@@ -469,8 +469,8 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     <div class="eyebrow">Proposal · 5 November 2026 · repos revised 19 November 2026</div>
     <h1>GeoStack layer map</h1>
     <p class="lead">The same number of layers as today, cut by a different test. Core holds the maths and plumbing that knows no geography, so GeoML dissolves into it. GeoNumerics holds geophysical maths on plain arrays; the data toolkits sit above it and wrap its kernels in carriers; the physics models sit on top.</p>
-    <p class="lead">Beneath Core sit the third-party foundations the whole stack is built on: JAX, Equinox, lineax, optimistix, diffrax, optax, NumPyro and the array libraries. The function-approximation core, <span class="mono">functax</span>, goes in tier 0 of geocore, the one placement where geotoolz and gridax can both import it; integrix (integration over time, space and spectrum) and argminax (optimisation with uncertainty at the optimum) sit just above it.</p>
-    <p class="lead">The libraries are released from <b>eight repos</b>, drawn as dotted outlines in the figures: geocore, pipekit, geo-inference and pyrox in Core, one repo for GeoNumerics, then geotoolz, geomodels and geobench. A repo imports only from repos below it, and none is so large that one task needs more than a small part of it.</p>
+    <p class="lead">Beneath Core sit the third-party foundations the whole stack is built on: JAX, Equinox, optax, NumPyro and the array libraries. Three of them, lineax, optimistix and diffrax, are drawn inside mathax as inherited: pinned and read with it, never written. The function-approximation core, <span class="mono">functax</span>, goes in the lowest tier of our own code in mathax, just above them, the one placement where geotoolz and gridax can both import it; integrix (integration over time, space and spectrum) and argminax (optimisation with uncertainty at the optimum) sit just above it.</p>
+    <p class="lead">The libraries are released from <b>eight repos</b>, drawn as dotted outlines in the figures: mathax, pipekit, inferax and pyrox in Core, one repo for GeoNumerics, then geotoolz, geomodels and geobench. A repo imports only from repos below it, and none is so large that one task needs more than a small part of it.</p>
   </header>
 
   <section class="figure" aria-labelledby="clean-title">
@@ -495,7 +495,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     </div>
     <div class="canvas">
       <svg class="graph" id="graph" viewBox="0 0 1567 1450" role="img" aria-labelledby="graph-desc">
-        <desc id="graph-desc">Dependency graph of the GeoStack libraries in the proposed layers. Third-party foundations at the bottom: JAX, Equinox, jaxtyping, lineax, optimistix, diffrax, einx, optax, NumPyro, FlowJAX, interpax, NumPy, SciPy, xarray, pyproj, Shapely, rasterio and georeader. Core above them holds four repos: the proposed geocore (gaussx, functax, integrix, kernellib, geonnax), pipekit above it (pipekit-ops, pipekit-array, pipekit-train, pipekit-cycle, pipekit-jax, pipekit-evaluate), the proposed geo-inference (argminax, gauss_flows, filterax, vardax, manipy) and pyrox on top (pyrox, pyrox-gauss, pyrox-xtreme, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm). GeoNumerics above Core is one proposed repo, in four tiers: geophysix; spectraldiffx, radiomax and the placeholder meshax; gridax; then diagnostix and tracerax. GeoStack sits above GeoNumerics: the geotoolz repo (geoarray, geocloud, geopatcher, geoops, geocatalog, geoproducts, xrproducts, xrops), with georeader among the third-party foundations. GeoModels (radtrax, sesmax-core, sesmax-ocean, plumax, and the planned sesmax-atmos) sit above both, and applications on top.</desc>
+        <desc id="graph-desc">Dependency graph of the GeoStack libraries in the proposed layers. Third-party foundations at the bottom: JAX, Equinox, jaxtyping, lineax, optimistix, diffrax, einx, optax, NumPyro, FlowJAX, interpax, NumPy, SciPy, xarray, pyproj, Shapely, rasterio and georeader. Core above them holds four repos: the proposed mathax (gaussx, functax, integrix, kernellib, geonnax), pipekit above it (pipekit-ops, pipekit-array, pipekit-train, pipekit-cycle, pipekit-jax, pipekit-evaluate), the proposed inferax (argminax, gauss_flows, filterax, vardax, manipy) and pyrox on top (pyrox, pyrox-gauss, pyrox-xtreme, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm). GeoNumerics above Core is one proposed repo, in four tiers: geophysix; spectraldiffx, radiomax and the placeholder meshax; gridax; then diagnostix and tracerax. GeoStack sits above GeoNumerics: the geotoolz repo (geoarray, geocloud, geopatcher, geoops, geocatalog, geoproducts, xrproducts, xrops), with georeader among the third-party foundations. GeoModels (radtrax, sesmax-core, sesmax-ocean, plumax, and the planned sesmax-atmos) sit above both, and applications on top.</desc>
         <defs>
           <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow-default"/></marker>
           <marker id="arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="arrow-hot"/></marker>
@@ -515,7 +515,8 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
   <section class="section" aria-labelledby="repos-title">
     <h2 id="repos-title">Eight repos</h2>
     <p class="sub">The layers say what a library may import; the repos say where it is released from. Each repo is a uv workspace whose packages install on their own, with one lockfile, one CI and per-package versions. <b>A repo imports only from repos below it</b>, and inside a repo the tiers hold, checked by an import linter. Moving code between two libraries of the same repo is one pull request, and a new library needs no new repo. Today the same libraries are spread over about 25 repos.</p>
-    <p class="sub"><b>A repo is split when it holds two clusters that one task rarely touches together</b> and the cut leaves the imports running one way. That is what separates pyrox from geo-inference, and it keeps every repo small enough for one person or one agent to hold.</p>
+    <p class="sub"><b>A repo is split when it holds two clusters that one task rarely touches together</b> and the cut leaves the imports running one way. That is what separates pyrox from inferax, and it keeps every repo small enough for one person or one agent to hold.</p>
+    <p class="sub"><b>Core's repos carry no "geo" in their names.</b> Core is the maths and plumbing that knows no geography, so its four repos are named for what they do: mathax (maths with no data in it), inferax (estimates with their uncertainty), pyrox (probabilistic models) and pipekit (pipelines). They were drafted as mathax and inferax. The geography starts at GeoNumerics. <b>mathax inherits lineax, optimistix and diffrax</b>: third-party libraries that gaussx, functax, integrix and argminax extend, which we read and pin together but do not contribute to, the way geostack holds georeader. They sit at the bottom of mathax in the figures and stay among the foundations everywhere else on the page.</p>
     <p class="sub"><b>GeoNumerics is one repo, not two.</b> It was planned as geogrids (constants, grids and the operations on them) and, above it, geofields (diagnostix, tracerax, radiomax: what is computed from fields and observations). As the code landed, geofields turned out to hold no cluster: none of its three libraries imports another. diagnostix leans on gridax and geophysix below it, and was designed with gridax's analysis kernels; radiomax needs only geophysix; tracerax, since its first decision (23 November 2026), imports functax, integrix and geophysix, with gridax only behind an extra. A repo whose libraries never change together gets none of what a repo is for (one lockfile, one CI run, a move between libraries in one pull request), so the two are one repo, about 54,000 lines of source, a third of geotoolz. tracerax stays out of Core because it knows the ground, the boundary layer and the sphere.</p>
     <div class="table-wrap">
       <table>
@@ -525,16 +526,16 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
           <tr><td class="lib">geomodels</td><td>GeoModels</td><td>sesmax-core, sesmax-ocean, sesmax-atmos, radtrax, plumax</td><td>proposed: the sesmax repo plus two repos today. Open: sesmax and the methane pair as two repos</td><td>geotoolz and below</td></tr>
           <tr><td class="lib">geotoolz</td><td>GeoStack</td><td>geoarray, geocloud, geopatcher, geoops, geocatalog, geoproducts, xrops, xrproducts; xrcf proposed</td><td>today: the xrtoolz repo was folded in, November 2026; the <code>geotoolz</code> and <code>xrtoolz</code> umbrellas hold no code</td><td>GeoNumerics and below</td></tr>
           <tr><td class="lib">GeoNumerics (name open)</td><td>GeoNumerics</td><td>geophysix, spectraldiffx, radiomax, gridax (finitevolX until November 2026), diagnostix, tracerax. Placeholder: meshax</td><td>proposed: six repos today, one library not started. Constants, spheres and structured grids, the operations on them, and what is computed with them: Eulerian diagnostics and Lagrangian particles on top</td><td>the Core repos</td></tr>
-          <tr><td class="lib">pyrox</td><td>Core</td><td>pyrox, pyrox-gauss, pyrox-xtreme, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm</td><td>today, as a workspace of seven: the two packages of NumPyro distributions have joined, pyrox-gauss (the Gaussian classes that were in gaussx) and pyrox-xtreme (xtremax until November 2026)</td><td>geo-inference and below</td></tr>
-          <tr><td class="lib">geo-inference</td><td>Core</td><td>argminax, gauss_flows, filterax, vardax, manipy</td><td>proposed: five repos today</td><td>geocore and pipekit</td></tr>
-          <tr><td class="lib">pipekit</td><td>Core</td><td>pipekit-ops, pipekit-array, pipekit-train, pipekit-cycle, pipekit-jax, pipekit-evaluate; pipekit-experiment until it moves to geobench</td><td>today</td><td>geocore: pipekit-jax takes its scans and adjoints from integrix</td></tr>
-          <tr><td class="lib">geocore</td><td>Core</td><td>gaussx, functax, integrix, kernellib, geonnax</td><td>proposed: five repos today</td><td>the foundations</td></tr>
+          <tr><td class="lib">pyrox</td><td>Core</td><td>pyrox, pyrox-gauss, pyrox-xtreme, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm</td><td>today, as a workspace of seven: the two packages of NumPyro distributions have joined, pyrox-gauss (the Gaussian classes that were in gaussx) and pyrox-xtreme (xtremax until November 2026)</td><td>inferax and below</td></tr>
+          <tr><td class="lib">inferax</td><td>Core</td><td>argminax, gauss_flows, filterax, vardax, manipy</td><td>proposed: five repos today. An estimate with its uncertainty, from a cost or a likelihood</td><td>mathax and pipekit</td></tr>
+          <tr><td class="lib">pipekit</td><td>Core</td><td>pipekit-ops, pipekit-array, pipekit-train, pipekit-cycle, pipekit-jax, pipekit-evaluate; pipekit-experiment until it moves to geobench</td><td>today</td><td>mathax: pipekit-jax takes its scans and adjoints from integrix</td></tr>
+          <tr><td class="lib">mathax</td><td>Core</td><td>gaussx, functax, integrix, kernellib, geonnax; inherits lineax, optimistix and diffrax (third-party, read, never written)</td><td>proposed: five repos today. Maths with no data in it</td><td>the foundations</td></tr>
         </tbody>
       </table>
     </div>
     <p class="sub"><b>Tiers are numbered per repo.</b> A library imports lower tiers of its own repo and anything in the repos below it. Layer-wide numbers would rank every library of one repo against every library of another in the same layer; the tier labels in the figures restart at T0 in each repo, and the check under the import graph judges an import between two repos of one layer by the repo order.</p>
     <p class="sub"><b>gridax, in one package.</b> gridax was planned as a code-free umbrella over two packages split at the backend: gridax-core, structured grids as data on NumPy, and gridax-ops, finitevolX renamed, on JAX. It shipped as one package instead (gridax #477), because its operators are written against the array API: they run on NumPy, so xrops and diagnostix import gridax without bringing in JAX, and the same code runs on JAX, CuPy or any array that array-api-compat knows. JAX stays behind an extra, for the elliptic and multigrid solvers and the pipekit layer. finitevolX is retired. The library was renamed because nearly all of it assumes a rectangular <code>[j, i]</code> array with a ghost ring: it is Arakawa C-grid operations, not finite volumes in general. spectraldiffx keeps its grids, which are the nodes of its transforms, and does not import gridax. Vertical modes, forcing and the PDE driver moved to sesmax-core, and the time steppers, the semi-Lagrangian scheme included, to <code>integrix.march</code>.</p>
-    <p class="sub"><b>The test between geocore and geo-inference.</b> geocore is maths with no data in it: operators, bases, quadrature, kernels, network layers. geo-inference takes a cost or a likelihood and returns an estimate with its uncertainty. So argminax (curvature at the minimum, Laplace, the Bayesian learning rule) and manipy (manifold alignment fitted to data) sit in geo-inference, and nothing in geocore imports either. pipekit sits between the two: it needs integrix from geocore, and vardax in geo-inference needs pipekit. pyrox sits on top: its packages import argminax, filterax and gauss_flows, and nothing in geo-inference imports pyrox, which also keeps filterax and vardax out of the NumPyro packages.</p>
+    <p class="sub"><b>The test between mathax and inferax.</b> mathax is maths with no data in it: operators, bases, quadrature, kernels, network layers. inferax takes a cost or a likelihood and returns an estimate with its uncertainty. So argminax (curvature at the minimum, Laplace, the Bayesian learning rule) and manipy (manifold alignment fitted to data) sit in inferax, and nothing in mathax imports either. pipekit sits between the two: it needs integrix from mathax, and vardax in inferax needs pipekit. pyrox sits on top: its packages import argminax, filterax and gauss_flows, and nothing in inferax imports pyrox, which also keeps filterax and vardax out of the NumPyro packages.</p>
     <p class="sub"><b>pyrox-gauss, proposed.</b> gaussx holds eight NumPyro distribution classes behind an optional extra: three multivariate normals, <code>LGSSM</code>, <code>MarkovGaussian</code> and the GMRFs. They move to pyrox-gauss, so gaussx imports no NumPyro and every NumPyro distribution class of the stack is released from the pyrox repo. <b>pyrox-gauss imports gaussx and NumPyro, not pyrox</b>: the bridge takes any distribution as an argument (<code>pyrox_sample(name, dist)</code>), a NumPyro <code>Distribution</code> cannot also be an Equinox module (the two metaclasses conflict), and the model packages already build the distribution from the hyperparameters they sample. So pyrox and pyrox-gauss sit side by side, and pyrox-gp, pyrox-lgm and pyrox-ssm import both. The multivariate normals, <code>LGSSM</code>, <code>MarkovGaussian</code> and the KL registration move as they are; the GMRFs are split, a plain core staying in gaussx for its Laplace and VB code and for argminax, and the <code>Distribution</code> wrapper going to pyrox-gauss.</p>
     <p class="sub"><b>Still open.</b> The name of the GeoNumerics repo. meshax is on the map as a placeholder for unstructured meshes in it, one package on the array API in the same shape as gridax; it has no code, and does not start until a second consumer exists. The model registry now in pipekit-experiment, which should stay in pipekit when the tracking adapters move to geobench, because the applications will need it and must not import a benchmark repo; pipekit-train and vardax reach pipekit-experiment through extras today, which the move has to keep inside pipekit. <b>optax_bayes is retired:</b> the Bayesian learning rule lives in <code>argminax.blr</code> from argminax 0.0.7.</p>
   </section>
@@ -618,7 +619,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
 
   <section class="section" aria-labelledby="core2-title">
     <h2 id="core2-title">Core, reorganised</h2>
-    <p class="sub">Every foundation gets at most one home in Core, and a new library is created only once a second consumer exists. Three new libraries meet that bar today: functax, integrix and argminax. Each card says what the library is, which foundation it extends (◇) or replaces outright (↺, no longer a dependency), what it builds on in the stack (↓) and who builds on it (↑). Core's packages are released from four repos, geocore, pipekit, geo-inference and pyrox (see Eight repos above), drawn as dotted outlines in the figures and one card per package here.</p>
+    <p class="sub">Every foundation gets at most one home in Core, and a new library is created only once a second consumer exists. Three new libraries meet that bar today: functax, integrix and argminax. Each card says what the library is, which foundation it extends (◇) or replaces outright (↺, no longer a dependency), what it builds on in the stack (↓) and who builds on it (↑). Core's packages are released from four repos, mathax, pipekit, inferax and pyrox (see Eight repos above), drawn as dotted outlines in the figures and one card per package here.</p>
     <div class="legend-kinds"><span class="chip">imports today</span><span class="chip planned">planned</span><span class="chip ext">foundation it extends</span><span class="chip gone">replaced: design borrowed, no dependency</span><span class="lk-arrow">◇ extends</span><span class="lk-arrow">↺ replaces</span><span class="lk-arrow">↓ builds on</span><span class="lk-arrow">↑ used by</span></div>
     <div class="tiers band-core" id="tiers-core"></div>
     <h3 class="minor">What moves</h3>
@@ -817,7 +818,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     </div>
     <h3 class="minor small">What it changes in the graph</h3>
     <ul class="decide">
-      <li><b>geonnax moves to tier 1 of geocore</b>, because it now imports functax (tier 0).</li>
+      <li><b>geonnax moves to tier 1 of mathax</b>, because it now imports functax (tier 0).</li>
       <li><b>kernellib, vardax, sesmax-core and pyrox-gp import functax instead of geonnax.</b> kernellib's import of geonnax is the one that already breaks the layer rule in the proposed layers (both are tier 1); it goes away with the move.</li>
       <li><b>pyrox-nn becomes geonnax's one consumer</b> in the stack; applications are the rest.</li>
       <li><b>pyrox-nn stops importing pyrox-gp.</b> Its three imports from pyrox-gp were bases (geonnax's, re-exported), a kernel's spectral density (kernellib maths) and the prior-freezing helper (pyrox machinery). With each taken from its home, pyrox-gp and pyrox-nn are siblings at tier 1 of pyrox.</li>
@@ -888,7 +889,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
         <li>The layer table and tiers in <code>scripts/dependency_graph.py</code>, and the diagram it generates.</li>
         <li>One capability index per layer: Core replaces GeoML.</li>
         <li>The pixi environments: <code>geoml</code> becomes <code>core</code>, or merges into the default.</li>
-        <li>Five imports were planned to go away, and four have: kernellib and pyrox-gp take their bases from functax instead of geonnax (the geonnax split), pyrox-nn no longer imports pyrox-gp, and the pyrox core no longer imports gaussx. The fifth, geoproducts importing geoops behind an extra, stays until its presets become data. Every other import found today fits as it is, with vardax in geo-inference, above pipekit, and gridax in the middle of the GeoNumerics repo, above geophysix and spectraldiffx and below diagnostix and tracerax.</li>
+        <li>Five imports were planned to go away, and four have: kernellib and pyrox-gp take their bases from functax instead of geonnax (the geonnax split), pyrox-nn no longer imports pyrox-gp, and the pyrox core no longer imports gaussx. The fifth, geoproducts importing geoops behind an extra, stays until its presets become data. Every other import found today fits as it is, with vardax in inferax, above pipekit, and gridax in the middle of the GeoNumerics repo, above geophysix and spectraldiffx and below diagnostix and tracerax.</li>
       </ul>
     </div>
   </section>
@@ -936,9 +937,9 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
   // x, y are node centres in the 1240 × 1450 viewBox (GeoNumerics shifted by NUM_SHIFT; Core and Foundations by CORE_SHIFT)
   const NODES = [
     { id: "pyrox-xtreme",  layer: "core",     tier: 0, today: "geoml",    ws: "pyrox", x: 150, y: 728, why: "pyrox-xtreme (today's xtremax): extreme-value distributions and models on NumPyro" },
-    { id: "geonnax",       layer: "core",     tier: 1, today: "geoml",    x: 320, y: 640, why: "network layers, neural operators, neural fields and encoders, on functax bases" },
-    { id: "gaussx",        layer: "core",     tier: 0, today: "core", x: 490, y: 728, why: "structured linear algebra; imported by almost everything" },
-    { id: "functax",    layer: "core",     tier: 0, today: "core",     x: 670, y: 728, why: "interpolation core: JAX, Equinox, lineax, einx only" },
+    { id: "geonnax",       layer: "core",     tier: 2, today: "geoml",    x: 320, y: 640, why: "network layers, neural operators, neural fields and encoders, on functax bases" },
+    { id: "gaussx",        layer: "core",     tier: 1, today: "core", x: 490, y: 728, why: "structured linear algebra; imported by almost everything" },
+    { id: "functax",    layer: "core",     tier: 1, today: "core",     x: 670, y: 728, why: "interpolation core: JAX, Equinox, lineax, einx only" },
     { id: "pipekit-array", layer: "core",     tier: 1, today: "core", ws: "pipekit", x: 0, y: 0, why: "pipekit-array: named arrays, dim Operators and KernelOp over the array API; 3.9k lines" },
     { id: "pipekit-train", layer: "core",     tier: 4, today: "core", ws: "pipekit", x: 0, y: 0, why: "pipekit-train: training loops for emulators and amortised inference; 4.5k lines" },
     { id: "pipekit-cycle", layer: "core",     tier: 2, today: "core", ws: "pipekit", x: 0, y: 0, why: "pipekit-cycle: time stepping, DA cycles, observation operators, adjoint specs; 2.1k lines" },
@@ -947,11 +948,11 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     { id: "pipekit-experiment", layer: "bench", tier: 0, today: "core", ws: "pipekit", x: 505, y: 52, why: "pipekit-experiment: tracking adapters (MLflow, W&B, DVC, Hydra, Metaflow) and a model registry; 1.4k lines" },
     { id: "pipekit-ops",   layer: "core",     tier: 0, today: "core", ws: "pipekit", x: 865, y: 728, why: "pipekit-ops: the core, Operators, Sequential, Graph, configs, caching, control flow; no dependencies; 4.6k lines" },
     { id: "gauss_flows",   layer: "core",     tier: 0, today: "geoml",    x: 362, y: 640, why: "normalising flows" },
-    { id: "kernellib",     layer: "core",     tier: 1, today: "geoml",    x: 511, y: 640, why: "kernels as operators" },
+    { id: "kernellib",     layer: "core",     tier: 2, today: "geoml",    x: 511, y: 640, why: "kernels as operators" },
     { id: "filterax",      layer: "core",     tier: 0, today: "geoml",    x: 648, y: 640, why: "Kalman filters; localisation is distance maths" },
     { id: "vardax",        layer: "core",     tier: 1, today: "geoml",    x: 680, y: 560, why: "variational data assimilation and observation operators" },
     { id: "argminax",      layer: "core",     tier: 0, today: "core",     x: 781, y: 640, why: "optimisation with uncertainty at the optimum: solvers, curvature, adjoints and the Bayesian learning rule (from optax_bayes)" },
-    { id: "integrix",   layer: "core",     tier: 1, today: "core",     x: 914, y: 640, why: "integration over time, space, spectrum and probability: rules, scans, time stepping, adjoints" },
+    { id: "integrix",   layer: "core",     tier: 2, today: "core",     x: 914, y: 640, why: "integration over time, space, spectrum and probability: rules, scans, time stepping, adjoints" },
     { id: "pyrox",         layer: "core",     tier: 0, today: "geoml",    ws: "pyrox", x: 73,  y: 640, why: "pyrox: the Equinox-to-NumPyro bridge (PyroxModule, Parameterized) and ensemble inference; 2k lines" },
     { id: "pyrox-gp",      layer: "core",     tier: 1, today: "geoml",    ws: "pyrox", x: 200, y: 560, why: "pyrox-gp: Gaussian-process building blocks: kernels, guides, likelihoods, sparse GPs, pathwise sampling; 8.9k lines" },
     { id: "pyrox-lgm",     layer: "core",     tier: 1, today: "geoml",    ws: "pyrox", x: 360, y: 560, why: "pyrox-lgm: latent Gaussian models: GMRF components, PC priors, inla(); 4.7k lines" },
@@ -1008,8 +1009,8 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     ] }
   ];
   const REPO = {
-    gaussx: "geocore", functax: "geocore", integrix: "geocore", kernellib: "geocore", geonnax: "geocore",
-    argminax: "geo-inference", gauss_flows: "geo-inference", filterax: "geo-inference", vardax: "geo-inference", manipy: "geo-inference",
+    gaussx: "mathax", functax: "mathax", integrix: "mathax", kernellib: "mathax", geonnax: "mathax",
+    argminax: "inferax", gauss_flows: "inferax", filterax: "inferax", vardax: "inferax", manipy: "inferax",
     pyrox: "pyrox", "pyrox-gauss": "pyrox", "pyrox-gp": "pyrox", "pyrox-lgm": "pyrox", "pyrox-nn": "pyrox", "pyrox-ssm": "pyrox", "pyrox-xtreme": "pyrox",
     geophysix: "geonumerics", spectraldiffx: "geonumerics", gridax: "geonumerics", meshax: "geonumerics",
     diagnostix: "geonumerics", tracerax: "geonumerics", radiomax: "geonumerics",
@@ -1019,9 +1020,11 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
   const CORE_SHIFT = 474;
   const CORE_Y = { 0: 1210, 1: 1149, 2: 1088, 3: 1027, 4: 966 };
   const CORE_X = {
-    // geocore
+    // mathax
     gaussx: 120, functax: 250, integrix: 80, kernellib: 189, geonnax: 294,
-    // geo-inference
+    // mathax inherits, below its own tiers
+    lineax: 70, optimistix: 180, diffrax: 292,
+    // inferax
     argminax: 415, gauss_flows: 524, filterax: 633, manipy: 722, vardax: 564,
     // pyrox
     pyrox: 862, "pyrox-gauss": 961, "pyrox-xtreme": 1088, "pyrox-gp": 833, "pyrox-nn": 932, "pyrox-lgm": 1035, "pyrox-ssm": 1142,
@@ -1029,18 +1032,23 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     "pipekit-ops": 1372, "pipekit-array": 1292, "pipekit-train": 1372, "pipekit-cycle": 1372, "pipekit-jax": 1287, "pipekit-evaluate": 1447,
   };
   const NUM_SHIFT = 200;
+  const INHERITED = ["lineax", "optimistix", "diffrax"];
   FOUND_ROWS.forEach((row) => {
-    const widths = row.ids.map(([id]) => Math.round(id.length * 8.1 + 26));
-    const total = widths.reduce((a, b) => a + b, 0);
-    const gap = (1507 - total) / (row.ids.length - 1);
+    const kept = row.ids.filter(([id]) => !INHERITED.includes(id));
+    const widthOf = (id) => Math.round(id.length * 8.1 + 26);
+    const widths = row.ids.map(([id]) => widthOf(id));
+    const total = kept.reduce((a, [id]) => a + widthOf(id), 0);
+    const gap = (1507 - total) / (kept.length - 1);
     let x = 30;
     row.ids.forEach(([id, why], i) => {
+      if (INHERITED.includes(id)) { NODES.push({ id, layer: "found", tier: 0, today: "ext", x: 0, y: 0, why: `${why}; inherited by mathax`, ext: true, inherited: true }); return; }
       NODES.push({ id, layer: "found", tier: 0, today: "ext", x: x + widths[i] / 2, y: row.y, why, ext: true });
       x += widths[i] + gap;
     });
   });
   NODES.forEach((n) => { if (n.layer === "core" || n.layer === "found") n.y += CORE_SHIFT; if (n.layer === "numerics") n.y += NUM_SHIFT; if (n.layer === "core") { n.y = CORE_Y[n.tier]; n.x = CORE_X[n.id]; }
-    if (["models", "toolkits", "numerics"].includes(n.layer)) n.x += 273; });
+    if (["models", "toolkits", "numerics"].includes(n.layer)) n.x += 273;
+    if (n.inherited) { n.y = CORE_Y[0]; n.x = CORE_X[n.id]; } });
 
   // [importer, imported]: stack-to-stack dependencies today: base dependencies, extras and
   // imports (lazy and guarded too), from scripts/dependency_graph.py over the submodules at
@@ -1209,8 +1217,8 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
    { name: "shared · either carrier", x: 668, y: 352, w: 270, h: 272 },
    { name: "states · xarray (third-party)", x: 948, y: 352, w: 270, h: 272 },
    { name: "GeoNumerics repo · proposed, name open", x: 463, y: 690, w: 705, h: 199 },
-   { name: "geocore repo · proposed", x: 20, y: 1110, w: 329, h: 123 },
-   { name: "geo-inference repo · proposed", x: 361, y: 1110, w: 406, h: 123 },
+   { name: "mathax repo · proposed · 3 inherited", x: 20, y: 1044, w: 329, h: 189 },
+   { name: "inferax repo · proposed", x: 361, y: 1110, w: 406, h: 123 },
    { name: "pyrox repo · 7 today", x: 779, y: 1110, w: 420, h: 123 },
    { name: "pipekit repo · 6 in Core", x: 1211, y: 922, w: 326, h: 311 }].forEach((w) => {
     el("rect", { x: w.x, y: w.y, width: w.w, height: w.h, rx: 8, class: "workspace" }, bandsG);
@@ -1356,7 +1364,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
   }
 
   // ---------- rule check ----------
-  const REPO_RANK = { geocore: 0, pipekit: 1, "geo-inference": 2, pyrox: 3, geonumerics: 0 };
+  const REPO_RANK = { mathax: 0, pipekit: 1, "inferax": 2, pyrox: 3, geonumerics: 0 };
   const allowedProposed = (s, t) => {
     const a = byId[s], b = byId[t];
     if (a.layer !== b.layer) return LAYERS[a.layer].rank > LAYERS[b.layer].rank;
