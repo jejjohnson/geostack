@@ -158,7 +158,7 @@ Covariance kernels and scalable kernel methods on gaussx.
 | `Distance` | class | Distance-induced kernel, ``k(x, x') = σ² (\|x\|^a + \|x'\|^a - \|x - x'\|^a) / 2``. |
 | `DivergenceFree` | class | Divergence-free kernel: the covariance of a rotated gradient field. |
 | `DivergenceFreeFeatures` | class | Hilbert-space features of a divergence-free 2-D vector field. |
-| `EARTH_RADIUS_KM` | constant | `6371.0088` |
+| `EARTH_RADIUS_KM` | constant | `6371.008771415059` |
 | `EigenPro` | class | Kernel regression by EigenPro-preconditioned SGD (Ma & Belkin, 2017). |
 | `EigenProPreconditioner` | class | Spectral correction state for EigenPro kernel SGD. |
 | `Falkon` | class | Nyström kernel ridge regression solved by Falkon (Rudi et al., 2017). |

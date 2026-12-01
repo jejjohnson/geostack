@@ -17,7 +17,7 @@ This page is the GeoModels layer. It may import GeoML, GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at plumax 0.5.0, radtrax 0.2.1, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
+Listed at plumax 0.5.0, radtrax 0.2.1, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0, sesmax-param 0.0.0.
 
 ## Upstream: `plumax`
 
@@ -183,6 +183,98 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `pbl_height_bulk_richardson` | function | PBL height h from the bulk Richardson number of the analysis profiles. |
 | `to_prescribed_wind` | function | Expose a :class:`MetField` as the wind object the Eulerian solver takes. |
 
+### `plumax.population`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AdditiveMultiCovariatePOD` | class | Additive GLM with separate coefficients for each covariate. |
+| `CloglogPOD` | class | Complementary log-log GLM for asymmetric detection tails. |
+| `CoalMineVentilationIntensity` | class | Multi-scale operational intensity for underground coal mines. |
+| `ConcentrationProxyPOD` | class | GLM on the log-concentration proxy ln(Q/(U·p)). |
+| `ConstantIntensity` | class | Constant intensity for passive, continuously leaking infrastructure. |
+| `DiurnalSeasonalIntensity` | class | Additive diurnal + seasonal intensity for thermally active biogenic sources. |
+| `DiurnalSinusoidalIntensity` | class | Diurnal sinusoidal intensity for thermally driven infrastructure. |
+| `EmissionCatalog` | class | A population of detected emission events. |
+| `EmissionEvent` | class | A single detected emission event with its per-event posterior summary. |
+| `EventEvidence` | class | Nodes and log-weights of one event's (or a stack of events') mark integral. |
+| `FacilityConfig` | class | Immutable physical configuration of a single leaking facility. |
+| `FullVaryingCoefficientPOD` | class | Full varying-coefficient GLM with spectral and radiometric controls. |
+| `INTENSITY_REGISTRY` | constant | `{'constant': <class 'plumax.population._src.intensity.Con...` |
+| `InhomogeneousIntensityPosterior` | class | Posterior over a log-linear inhomogeneous intensity model. |
+| `InstrumentPOD` | class | One instrument's detection curve with its published calibration. |
+| `LandfillIntensity` | class | Multi-component intensity for municipal solid waste landfills. |
+| `LivestockFeedlotIntensity` | class | Bimodal diurnal + seasonal intensity for concentrated livestock operations. |
+| `LogIntensity` | class | A registry intensity as a pyrox-xtreme log-intensity on window time. |
+| `LogLogisticPOD` | class | Logistic POD on log-flux: the lognormal CDF approximation. |
+| `LogisticPOD` | class | Single-covariate logistic POD: the classic S-curve. |
+| `LognormalMark` | class | Lognormal f(q) = LN(q; μ, σ²). |
+| `LognormalParetoMark` | class | Lognormal body spliced to a Pareto tail at Q_break, continuous there. |
+| `MARKS` | constant | `{'powerlaw': <class 'plumax.population._src.marks.PowerLa...` |
+| `Mark` | class | A mark family f(Q \| θ), with θ passed by keyword. |
+| `MarkPosterior` | class | Posterior over a mark family's parameters, with importance diagnostics. |
+| `MixtureLognormalMark` | class | Mixture of K lognormals f(q) = Σₖ wₖ LN(q; μₖ, σₖ²). |
+| `OffshorePlatformIntensity` | class | Combined tidal and operational intensity for offshore oil & gas platforms. |
+| `OperationalScheduleIntensity` | class | Step-function intensity for facilities with fixed shift schedules. |
+| `PODRetention` | class | A probability-of-detection curve as a pyrox-xtreme retention callable. |
+| `POD_REGISTRY` | constant | `{'logistic': <class 'plumax.population._src.pod.LogisticP...` |
+| `ParadoxResult` | class | Container for a single Monte Carlo paradox simulation. |
+| `PerEventPosterior` | class | Structural type for a per-event ``Q`` posterior (payload v2). |
+| `PeriodicBatchIntensity` | class | Periodic narrow-pulse intensity for scheduled batch venting. |
+| `PoissonRatePosterior` | class | Gamma posterior over a homogeneous Poisson rate ``lambda``. |
+| `PowerLawMark` | class | Pareto power law f(q) = (α − 1)/q_min · (q/q_min)^(−α) on q ≥ q_min. |
+| `ProbitPOD` | class | Probit GLM on the concentration proxy. |
+| `Regime` | class | How an event's per-event posterior enters the mark integral. |
+| `SNRBasedPOD` | class | GLM on log-SNR: radiometric first-principles detection model. |
+| `SeasonalSinusoidalIntensity` | class | Annual sinusoidal intensity for biogenic / climate-driven sources. |
+| `SeasonallyModulatedDiurnalIntensity` | class | Diurnal intensity whose amplitude is seasonally modulated. |
+| `SizeDistributionPosterior` | class | Posterior over the lognormal population size-distribution parameters. |
+| `SpectralAwarePOD` | class | GLM with spectral band count and resolution as covariates. |
+| `TMTPPPosterior` | class | Posterior draws of the full TMTPP, by the site names of its model. |
+| `TotalEmission` | class | Posterior samples of a total emission, split into detected and missing mass. |
+| `VaryingCoefficientPOD` | class | Varying coefficient GLM: sensitivity β₁ depends on environment. |
+| `WeibullRenewalIntensity` | class | Weibull hazard function for pressure-driven, recharging sources. |
+| `WetlandPermafrostIntensity` | class | Sigmoid-gated seasonal intensity for high-latitude wetland/permafrost. |
+| `X_MAX_DEFAULT` | constant | `1000000.0` |
+| `X_MIN_DEFAULT` | constant | `10.0` |
+| `build_canonical_scenarios` | function | Six canonical test scenarios spanning the paradox regime. |
+| `calibration_prior` | function | Sample each instrument's (Q₅₀, k) under its published calibration. |
+| `catalog_evidence` | function | :func:`event_evidence` for every event, stacked along a leading axis. |
+| `compute_E_Pd` | function | Compute E[P_d] = ∫₀^∞ P_d(Q) · f(Q) dQ by log-space quadrature. |
+| `detection_process` | function | The detected-event process: POD-thinned, marked ground process. |
+| `effective_sample_size` | function | Deprecated alias of `integrix.expect.effective_sample_size` (plumax#253). |
+| `ess_report` | function | Per-event ESS of the importance weights at one θ, with a collapse warning. |
+| `event_evidence` | function | Nodes and log-weights of one event's importance-corrected mark integral. |
+| `event_from_posterior` | function | Build an :class:`EmissionEvent` from any Tier I-IV posterior. |
+| `expected_count` | function | Expected number of events in the horizon, E[N(t, t + h)] = Λ(t, t + h). |
+| `expected_wait_time` | function | Expected wait until the next event, E[Δt \| t] = ∫₀^∞ exp(−Λ(t, t + s)) ds. |
+| `fit_inhomogeneous_intensity` | function | Log-linear inhomogeneous Poisson-process intensity fit via NUTS. |
+| `fit_lognormal_size_distribution` | function | Hierarchical-Bayes fit of the lognormal population size distribution. |
+| `fit_poisson_rate` | function | Closed-form Gamma-Poisson posterior for a homogeneous event rate. |
+| `fit_size_distribution_iw` | function | Importance-corrected NUTS fit of the population size distribution. |
+| `load_pod_calibrations` | function | Read per-instrument calibrations from a CSV or YAML table. |
+| `log_gauss_hermite` | function | Deprecated alias of `integrix.expect.log_gauss_hermite`. |
+| `log_pod_union` | function | log P_d^∪ as the callable the TMTPP model and ``total_emission`` take. |
+| `log_simpson` | function | Deprecated alias of `integrix.expect.log_simpson`. |
+| `logistic_pod` | function | Parametric probability of detection (logistic sigmoid). |
+| `lognorm_cdf` | function | Lognormal CDF used as the probability-of-detection curve. |
+| `lognormal_pdf` | function | Evaluate the Lognormal probability density function. |
+| `make_mark` | function | Build a registry mark family by name. |
+| `make_process` | function | A pyrox-xtreme inhomogeneous Poisson process for a registry intensity. |
+| `mark_iw_model` | function | NumPyro model of the marks given the detections, importance-corrected. |
+| `occurrence_probability` | function | Probability of at least one event, P(N(t, t + h) ≥ 1) = 1 − exp(−Λ(t, t + h)). |
+| `padded_event_buffer` | function | Detection times as pyrox-xtreme's padded buffer on window time. |
+| `pareto_smoothed_log_weights` | function | Deprecated alias of `integrix.expect.pareto_smoothed_log_weights`. |
+| `pod_powerlaw_model` | function | NumPyro model for a POD-modified power law on observed fluxes. |
+| `pod_union` | function | Probability that any covering instrument detects a rate Q, at published values. |
+| `posterior_metric` | function | Posterior samples of a persistency metric, and their quantiles. |
+| `power_law` | function | Un-normalised power-law PDF: x⁻ᵅ. |
+| `run_mcmc` | function | Run NumPyro NUTS on the POD-modified power-law model. |
+| `run_scenario_grid` | function | Run the paradox simulation across multiple scenarios. |
+| `simulate_paradox` | function | Run a single Monte Carlo realisation of the Missing Mass Paradox. |
+| `tmtpp_iw_model` | function | NumPyro model of the full importance-corrected TMTPP likelihood. |
+| `tod_bin_index` | function | The hour-of-day bin of each time. |
+| `total_emission` | function | Posterior samples of the basin total, with the inferred missing mass. |
+
 ### `plumax.coupled`
 
 | Name | Kind | What it does |
@@ -228,6 +320,22 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `solve_coupled` | function | MAP and Laplace posterior of the coupled problem, on vardax. |
 | `solve_coupled_multistart` | function | The coupled solve from each start, keeping the lowest cost. |
 | `stack_observations` | function | Stack the instruments' observations, masks and variances for vardax. |
+
+### `plumax.operators`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `EulerianDispersion` | class | Eulerian finite-volume dispersion runner as a pipekit operator. |
+| `GaussianPlume` | class | Steady-state Gaussian plume forward model as a pipekit operator. |
+| `GaussianPuff` | class | Time-resolved Gaussian puff forward model as a pipekit operator. |
+| `LagrangianDispersion` | class | Markov-1 Lagrangian dispersion forward model as a pipekit operator. |
+
+### `plumax.adapters`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `EulerianForwardModel` | class | Expose an Eulerian dispersion RHS as a ``pipekit_cycle.ForwardModel``. |
+| `RadtranObservationOperator` | class | Expose the normalised Beer–Lambert forward as an ``ObservationOperator``. |
 
 ## Upstream: `radtrax`
 
@@ -296,6 +404,15 @@ Differentiable radiative transfer for methane remote sensing.
 |---|---|---|
 | `BeerLambert` | class | Beer–Lambert along the two-way path; no scattering, no emission. |
 | `RTSolver` | class | Protocol: optical properties, a surface and a geometry in, radiance out. |
+
+### `radtrax.surface`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Lambertian` | class | A Lambertian surface: ``R = A`` in every direction. |
+| `PolynomialAlbedo` | class | A Lambertian surface whose albedo is a Legendre series in wavenumber. |
+| `RossLi` | class | The Ross–Li kernel BRDF: ``R = f_iso + f_vol K_vol + f_geo K_geo``. |
+| `Surface` | class | Protocol: the surface's bidirectional reflectance factor. |
 
 ### `radtrax.instrument`
 
@@ -396,19 +513,294 @@ The sesmax workspace in one install; an umbrella that holds no code.
 
 Simple Earth-system models: state, terms, steppers, forcing.
 
+### `sesmax_core`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Accumulated` | class | A model that also integrates functions of its state, for their means. |
+| `AccumulatedState` | class | The state of a model, and the integrals of :class:`Accumulated`. |
+| `Compose` | class | Operator composition: ``Compose(outer, inner)(state) = outer(inner(state))``. |
+| `ConstantForcing` | class | Time-independent forcing field. |
+| `Covariates` | class | Known fields from outside a model, by name; none of them is trainable. |
+| `Diagnostics` | class | Base class for on-demand diagnostic quantities. |
+| `ForcingProtocol` | class | Base class for forcing terms. |
+| `ForcingTerm` | class | Lift a :class:`ForcingProtocol` field into the term algebra as a tendency. |
+| `InterpolatedForcing` | class | Forcing from samples (t_k, u_k), read between them as a diffrax path. |
+| `ModalTransform` | class | Precomputed layer-to-mode and mode-to-layer transforms. |
+| `Model` | class | Abstract base class defining the sesmax model contract. |
+| `NoForcing` | class | Zero forcing (free evolution). |
+| `OperatorTerm` | class | Lift a pipekit operator into the :class:`Term` algebra. |
+| `Params` | class | Base class for differentiable model parameters. |
+| `PhysConsts` | class | Base class for frozen physical constants. |
+| `Scaled` | class | A term multiplied by a scalar coefficient. |
+| `ScaledModel` | class | Integrate ``inner`` in transformed coordinates. |
+| `Scales` | class | Characteristic scales of a run. |
+| `State` | class | Base class for model state vectors. |
+| `StateAffine` | class | Per-leaf affine map on a ``State`` pytree: ``y = (x - loc) / scale``. |
+| `StratificationProfile` | class | Discrete vertical stratification for a layered ocean model. |
+| `Sum` | class | Additive composition of terms: ``sum_i terms[i](t, state, args)``. |
+| `Term` | class | A single additive contribution to a model right-hand side. |
+| `TermFn` | class | Adapt a plain callable into a :class:`Term`. |
+| `TermModel` | class | A :class:`Model` whose RHS is an assembled :class:`Term` tree. |
+| `add_to` | function | Build a placement that adds a field onto one named state component. |
+| `add_vector_to` | function | Build a placement that adds a component-major field onto named components. |
+| `append_to_dataset` | function | Append a Dataset to an existing zarr store along a dimension. |
+| `apply_scale_metadata` | function | Attach scale / transform metadata to an exported Dataset. |
+| `as_parameter` | function | Coerce a factory argument into a ``Params`` leaf. |
+| `build_diffrax_terms` | function | Build the diffrax term object for ``term``, IMEX-aware. |
+| `dataset_to_state` | function | Reconstruct a single State from an xarray Dataset. |
+| `explicit` | function | Tag ``term`` for the explicit stage of an IMEX integrator. |
+| `frozen` | function | Hide a parameter from gradients while keeping it a runtime value. |
+| `implicit` | function | Tag ``term`` for the implicit stage of an IMEX integrator. |
+| `load_dataset` | function | Open a zarr store as an xarray Dataset. |
+| `partition` | function | Split ``term`` into ``(explicit, implicit)`` sub-terms by kind. |
+| `pressure_from_divergence` | function | Solve for the pressure p at T points of a pressure projection. |
+| `pv_inversion` | function | QG potential-vorticity inversion for ψ_k at X points, layer by layer. |
+| `save_dataset` | function | Persist a Dataset to a zarr store. |
+| `scales_attrs` | function | Flat Dataset attrs describing the scale set a run used. |
+| `snapshots_to_dataset` | function | Convert a time-stacked PyTree of states to an xarray Dataset. |
+| `solve_pde` | function | Integrate dy/dt = P(f(t, B(y))) with `diffrax.diffeqsolve`. |
+| `stable_step` | function | Re-exported from `integrix`. |
+| `state_to_dataset` | function | Convert a single model State to an xarray Dataset. |
+| `streamfunction_from_vorticity` | function | Invert the vorticity-streamfunction relation for ψ at X points. |
+| `trainable_mask` | function | Boolean pytree marking which leaves an optimiser may update. |
+| `transform_attrs` | function | Per-variable ``loc`` / ``scale`` attrs for an affine transform. |
+
+### `sesmax_core.component`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AssertionFailedError` | class | A run fails a check its spec asks for. |
+| `Builder` | function | Re-exported from `collections`. |
+| `BuiltRun` | class | A model and the state it starts from. |
+| `Check` | function | Re-exported from `collections`. |
+| `Component` | class | What a component registers: its models, and what it knows about them. |
+| `Observable` | class | A field of the model on its grid: the map ``o`` of ``h = m ∘ L ∘ o``. |
+
+### `sesmax_core.da`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `FilteraxDynamics` | class | Adapt a sesmax forward model to filterax's flat-vector dynamics. |
+| `VardaxForwardModel` | class | Adapt a sesmax model to vardax's flat-vector ``ForwardModel``. |
+| `WindowOperator` | class | A control through a whole model run to the stacked observations. |
+| `make_ensemble` | function | Build a Gaussian-perturbed flat ensemble around a base state. |
+| `state_to_vector` | function | Flatten a state pytree to a 1-D vector plus its inverse. |
+
+### `sesmax_core.domain`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Domain` | class | Domain class for a rectangular domain |
+| `TimeDomain` | class | TimeDomain(tmin, tmax, dt) |
+
+### `sesmax_core.fields`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `each` | function | ``fn`` of arrays, or `gridax.combine` of it if an operand is a field. |
+| `is_field` | function | Whether ``x`` is a `gridax.CField` (the ``is_leaf`` of a state). |
+| `map_fields` | function | ``fn`` of the arrays of each field of ``state``, on the field's point. |
+| `placed` | function | ``array`` as a field at the point ``at``, if ``like`` is a field. |
+| `values` | function | The array of a field; an array as it is. |
+
+### `sesmax_core.flows`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `StateAffineBijection` | class | A :class:`StateAffine` as a flat flowjax bijection. |
+| `learned_prior` | function | Compose a fixed physical scaling with a learned flow into a prior. |
+| `to_flowjax` | function | Adapt a :class:`StateAffine` to the flowjax bijection interface. |
+
+### `sesmax_core.gfd`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `burger_to_g_prime` | function | Invert the per-interface Burger numbers into reduced gravities. |
+| `resolve_burger` | function | Settle the Burger number from ``burger`` or ``froude``. |
+| `resolve_burger_spherical` | function | Settle the Burger number from ``burger``, ``froude`` or ``lamb``. |
+
+### `sesmax_core.guards`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `guard_ceiling` | function | Return ``x`` unchanged, raising in-JIT if ``\|x\|`` exceeds ``ceil``. |
+| `guard_finite` | function | Return ``x`` unchanged, raising in-JIT if it holds any NaN/Inf. |
+| `guard_positive` | function | Return ``x`` unchanged, raising in-JIT if any element ``<= floor``. |
+
+### `sesmax_core.operators`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ModelOp` | class | A pipekit Operator wrapping *any* built sesmax forward model. |
+
+### `sesmax_core.solvers`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `imex_solver` | function | Re-exported from `integrix`. |
+| `imex_stepsize_controller` | function | Re-exported from `integrix`. |
+
+### `sesmax_core.train`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ModelStep` | class | One model step as a carrier-only operator: ``(t, s) ↦ (t + Δt, step(s))``. |
+| `rollout` | function | Step ``model`` ``n_steps`` times in one ``jax.lax.scan``. |
+| `rollout_loss` | function | Mean per-snapshot loss of a rollout against a reference trajectory. |
+| `state_mse` | function | l(s, sʳᵉᶠ) = ∑_fields mean((s - sʳᵉᶠ)²) over the array leaves. |
+
+### `sesmax_core.validation`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `reject_derived_kwargs` | function | Refuse forwarded arguments the factory derives for itself. |
+| `require_non_negative` | function | Raise if any named value is negative or not finite. |
+| `require_positive` | function | Raise if any named value is not finite and strictly positive. |
+
+### `sesmax_core.vertical`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `barotropic_filter` | function | Implicit external-gravity-wave (barotropic) mode filter. |
+| `build_coupling_matrix` | function | Build the tridiagonal vertical coupling (stratification) matrix A. |
+| `decompose_vertical_modes` | function | Eigendecompose the coupling matrix A to get Rossby radii and transforms. |
+| `layer_to_mode` | function | Transform a field from layer space to mode space. |
+| `mode_to_layer` | function | Transform a field from mode space to layer space. |
+| `multilayer` | function | Lift a 2D horizontal operator to multilayer/multimode fields. |
+
 ## Upstream: `sesmax-ocean`
 
 Simple ocean models: shallow water and quasi-geostrophic.
 
+### `sesmax_ocean.basins`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Basin` | class | A basin, the grid of its bundle and the strength of its wind. |
+| `bundle_covariates` | function | The fields of a bundle as covariates, under the names of its variables. |
+| `placeholder_bundle` | function | A made-up bundle of a basin, with the layout of a real one. |
+| `write_bundle` | function | Write a bundle as a Zarr store, in place of one that is there. |
+
+### `sesmax_ocean.checks`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `check_pv_inversion` | function | Does the inversion of a barotropic QG model undo its Laplacian? |
+| `check_static_stability` | function | Does the density of a layered model increase with depth? |
+
+### `sesmax_ocean.eval`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `compute_eval_metrics` | function | Compute every applicable reference-free metric for ``(model, state)``. |
+| `geostrophic_imbalance` | function | Dimensionless ageostrophic fraction of a shallow-water-type state. |
+| `kinetic_energy` | function | Domain-integrated kinetic energy ``0.5 ∫ (u² + v²) dA``. |
+| `qg_balance_residual` | function | Dimensionless PV-inversion residual for a **barotropic** QG model. |
+| `rms_divergence` | function | Root-mean-square horizontal divergence ``sqrt(<(∇·u)²>)``. |
+| `total_enstrophy` | function | Domain-integrated enstrophy ``0.5 ∫ ζ² dA`` with ``ζ = ∂v/∂x - ∂u/∂y``. |
+
+### `sesmax_ocean.forcing`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `geostrophic_currents` | function | Vector preset: incompressible ``(u, v)`` current-error forcing. |
+| `ssh_geostrophic` | function | SSH geostrophic preset: a radial-Gabor frame with a wavenumber-law prior. |
+| `sss_coastal` | function | Coastal SSS preset: placeable radial atoms with a prescribed prior. |
+| `sst_frontal` | function | SST preset: a smooth Matérn (HSGP) field over the box-Laplacian eigenbasis. |
+
+### `sesmax_ocean.qg`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BaroclinicQG` | class | Multilayer quasi-geostrophic model on an Arakawa C-grid. |
+| `BaroclinicQGDiagnostics` | class | Diagnostics for the multilayer QG model. |
+| `BaroclinicQGParams` | class | Differentiable parameters for the multilayer QG model. |
+| `BaroclinicQGPhysConsts` | class | Frozen physical constants for the multilayer QG model. |
+| `BaroclinicQGState` | class | State for the multilayer quasi-geostrophic model. |
+| `BarotropicQG` | class | Barotropic quasi-geostrophic model on an Arakawa C-grid. |
+| `BarotropicQGDiagnostics` | class | Diagnostics for the barotropic QG model. |
+| `BarotropicQGParams` | class | Differentiable parameters for the barotropic QG model. |
+| `BarotropicQGPhysConsts` | class | Frozen physical constants for the barotropic QG model. |
+| `BarotropicQGState` | class | State for the barotropic quasi-geostrophic model. |
+| `ReparamQGDiagnostics` | class | Diagnostics for the reparameterized QG model. |
+| `ReparameterizedQG` | class | Reparameterized QG model: multilayer SWM + geostrophic projection. |
+
+### `sesmax_ocean.resolution`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `check_deformation_radius` | function | Pre-flight: the first baroclinic deformation radius is resolved. |
+| `check_equatorial_deformation_radius` | function | Pre-flight: the equatorial deformation radius is resolved. |
+| `check_munk_width` | function | Pre-flight: the Munk (viscous) western boundary layer is resolved. |
+| `check_stommel_width` | function | Pre-flight: the Stommel (frictional) western boundary layer is resolved. |
+
+### `sesmax_ocean.scenarios`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Constants` | class | The constants of a basin. |
+| `ForcingFields` | class | Forcing fields computed ahead of the run, on the interior T-points. |
+| `Geometry` | class | The domain of a scenario. |
+| `IncompatiblePairError` | class | A scenario and a model that do not go together. |
+| `InitialCondition` | class | The shape of an initial condition, which a model turns into a state. |
+| `ModelEntry` | class | A model that can be asked for. |
+| `Scenario` | class | Everything a model needs from a scenario. |
+| `ScenarioEntry` | class | A scenario that can be asked for. |
+| `build_ocean_run` | function | Build the model and the initial state of a run. |
+| `build_scenario` | function | Build the scenario a ``scenario`` block names. |
+| `check_compatible` | function | A scenario and a model go together. |
+| `compatible_models` | function | The models a scenario goes with, by name. |
+| `get_model` | function | The model of a name. |
+| `get_scenario` | function | The scenario of a name. |
+
+### `sesmax_ocean.spherical`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `SphericalQG` | class | Barotropic quasi-geostrophic flow on a sphere. |
+| `SphericalQGDiagnostics` | class | Diagnostics for the spherical QG model. |
+| `SphericalQGParams` | class | Differentiable parameters for the spherical QG model. |
+| `SphericalQGPhysConsts` | class | Frozen physical constants for the spherical QG model. |
+| `SphericalQGState` | class | State for the spherical barotropic QG model. |
+| `SphericalSWM` | class | Shallow water on a sphere, vector-invariant form. |
+| `SphericalSWMDiagnostics` | class | Diagnostics for the spherical shallow water model. |
+| `SphericalSWMParams` | class | Differentiable parameters for the spherical shallow water model. |
+| `SphericalSWMPhysConsts` | class | Frozen physical constants for the spherical shallow water model. |
+| `SphericalSWMState` | class | State for the spherical shallow water model. |
+
+### `sesmax_ocean.swm`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `MultilayerSW2DDiagnostics` | class | Diagnostics for the multilayer 2D shallow water model. |
+| `MultilayerSW2DParams` | class | Differentiable parameters for the multilayer 2D shallow water model. |
+| `MultilayerSW2DPhysConsts` | class | Frozen physical constants for the multilayer 2D shallow water model. |
+| `MultilayerSW2DState` | class | State for the multilayer 2D nonlinear shallow water model. |
+| `MultilayerShallowWater2D` | class | Multilayer 2D nonlinear shallow water model (vector-invariant form). |
+| `NonlinearSW2DDiagnostics` | class | Diagnostics for the 2D nonlinear shallow water model. |
+| `NonlinearSW2DParams` | class | Differentiable parameters for the 2D nonlinear shallow water model. |
+| `NonlinearSW2DPhysConsts` | class | Frozen physical constants for the 2D nonlinear shallow water model. |
+| `NonlinearSW2DState` | class | State for the 2D nonlinear shallow water model. |
+| `NonlinearShallowWater2D` | class | 2D nonlinear shallow water model (vector-invariant form). |
+
 ## Upstream: `sesmax-experiment`
 
-What is done with a model: runs, monitors, checkpoints.
+What is done with a model: runs, problems, checkpoints.
 
 ### `sesmax_experiment.checkpoint`
 
 | Name | Kind | What it does |
 |---|---|---|
 | `SimulationCheckpointer` | class | Manages periodic checkpointing during long simulations. |
+
+### `sesmax_experiment.components`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `GROUP` | constant | `'sesmax.components'` |
+| `components` | function | Every installed component, by name. |
+| `find_model` | function | The component that offers a model, and its builder. |
 
 ### `sesmax_experiment.monitor`
 
@@ -417,11 +809,134 @@ What is done with a model: runs, monitors, checkpoints.
 | `BaseMonitor` | class | Inert base monitor — override only the hooks you care about. |
 | `ChunkInfo` | class | Context handed to a monitor at a diagnostic-chunk boundary. |
 | `ConservationDriftMonitor` | class | MONITOR (optionally FAIL-HARD): track drift of conserved invariants. |
+| `CostMonitor` | class | Watches a fit move: the cost ``J(w_i)`` and the gradient norm of each iteration. |
 | `EnergyGrowthMonitor` | class | MONITOR (optionally FAIL-HARD): flag large energy jumps between chunks. |
+| `ExpectedCostMonitor` | class | Compares the cost of a fit with its expectation at the minimum, ``N_y / 2``. |
+| `InnovationMonitor` | class | The chi-squared of the innovations of a fit at each iteration. |
 | `Monitor` | class | Structural protocol for a simulation monitor. |
 | `MonitorVerdict` | class | A monitor's response to a chunk. |
 | `NonFiniteMonitor` | class | FAIL-HARD: terminate the run if any state field holds NaN/Inf. |
+| `SignalMonitor` | class | Stop the run, resumably, at the next edge after a signal. |
 | `SolverHealthMonitor` | class | MONITOR: surface diffrax per-chunk solver statistics. |
+| `SteadyStateMonitor` | class | End the run, as complete, once a diagnostic has stopped changing. |
 | `ThroughputMonitor` | class | MONITOR: report simulated seconds per wallclock second per chunk. |
 | `WatchdogMonitor` | class | Stop the run, resumably, if cumulative wallclock exceeds a ceiling. |
 | `default_monitors` | function | The runner's default monitor set — preserves legacy behavior. |
+
+### `sesmax_experiment.problem`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Ensemble` | class | An ensemble Kalman process of filterax over the whitened control. |
+| `FitCheckpointing` | class | Writes ``(w_i, s_i)`` of a fit when ``due`` says, under ``directory``. |
+| `Gaussian` | class | Re-exported from `sesmax_param`. |
+| `Iterate` | class | One iteration of a fit: the control, the minimiser's memory, the cost. |
+| `LeastSquares` | class | Minimise ``J(w) = 1/2 \|\|(w, r(w))\|\|^2`` with a least-squares solver, from 0. |
+| `MaskedGaussian` | class | Re-exported from `sesmax_param`. |
+| `Method` | class | How a problem is solved. |
+| `Minimise` | class | Minimise ``J(w)`` with an optimistix minimiser, from ``w = 0``. |
+| `Observations` | class | ``y_t`` at every saved state of the window, with a diagonal error. |
+| `PointObservations` | class | ``y_i`` at ``(s_i, t_i)``: observations scattered in space and time. |
+| `Problem` | class | What is known, what is unknown and how well. |
+| `Result` | class | An estimate, with what is needed to judge it. |
+| `TwinResult` | class | An estimate next to the truth it was made from. |
+| `Variational` | class | vardax's 4D-Var on a problem whose one unknown is the initial state. |
+| `Window` | class | The assimilation window: ``T`` steps of ``dt`` from ``t0``, or ``T`` given times. |
+| `estimate` | function | ``z_hat = argmin J(z)``: the unknowns of a problem, by a method. |
+| `observation_operator` | function | ``h = m ∘ L ∘ o`` on a saved window: ``(T, ...)`` in each field to ``(N_y,)``. |
+| `priors` | function | All the priors the packages below declare for a model and a background. |
+| `simulate` | function | ``x_t(mu_z)``, or ``x_t(z)`` at a whitened control, over the window. |
+| `twin` | function | Truth from a model, observations from the truth, an estimate, its error. |
+
+### `sesmax_experiment.run`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AdvanceChunk` | class | Integrate a model from one edge of a timeline to the next. |
+| `ChunkFrame` | class | The state after a chunk, with what is known about the chunk. |
+| `ChunkedRun` | class | What a run returns. |
+| `Due` | class | A predicate on a :class:`ChunkFrame` that combines with ``\|`` and ``&``. |
+| `RunMonitors` | class | Ask every monitor about a frame, and stop the run if one wants to. |
+| `RunStopped` | class | A monitor stopped the run. |
+| `Timeline` | class | When the chunks of a run end, and which ends are snapshots. |
+| `at_snapshots` | function | Due at the snapshots of the run's timeline. |
+| `every_chunks` | function | Due after every ``n``-th chunk. |
+| `every_sim_seconds` | function | Due after the chunk in which a multiple of ``interval`` is reached. |
+| `every_wall_seconds` | function | Due after the first chunk that ends ``interval`` seconds of wall time later. |
+| `run_chunks` | function | Run a model in chunks, looking at the state between them. |
+
+### `sesmax_experiment.sim`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `CheckpointStore` | class | The checkpoints of a run, ``<directory>/<step>.zarr``. |
+| `Checkpointing` | class | When a run writes a checkpoint, and which ones it keeps. |
+| `DebugSpec` | class | Debug-mode override values. |
+| `IntegrationDivergedError` | class | A run was halted, because its state stopped making sense. |
+| `JsonLinesWriter` | class | Writes a line of JSON per step; a number that is not finite is ``null``. |
+| `MetricWriter` | class | Takes the numbers of a step, for a file or an experiment tracker. |
+| `ModelSpec` | class | YAML ``model:`` block — how we simulate. |
+| `OutputSpec` | class | Output-side configuration. |
+| `RunSpec` | class | Canonical specification for a single simulation run. |
+| `ScenarioSpec` | class | YAML ``scenario:`` block — what we simulate. |
+| `SimulationResult` | class | What a run wrote. |
+| `TimesteppingSpec` | class | Time integration window and snapshot cadence. |
+| `app` | function | Re-exported from `cyclopts`. |
+| `build_run` | function | Build the model and the initial state of a spec. |
+| `check_bounded_metric` | function | A metric of a run, between two bounds. |
+| `check_cfl` | function | The step of a run, against the stable one for a wave speed. |
+| `dump_yaml` | function | Persist a :class:`RunSpec` as YAML. |
+| `load_yaml` | function | Load a YAML config file into a :class:`RunSpec`. |
+| `main` | function | Entry point of the console script. |
+| `model_op` | function | The model of a spec as a pipekit operator, and its initial state. |
+| `open_run` | function | The snapshots of a run and of the runs it continues, as one dataset. |
+| `restart` | function | Run a spec from a saved state. |
+| `simulate` | function | Run a spec from its initial condition, and write its artifacts. |
+| `spinup` | function | Run a spec for its final state alone, which a restart then starts from. |
+| `timeline_of` | function | The times of a spec: a snapshot every ``save_interval``, and the end. |
+
+## Upstream: `sesmax-param`
+
+The parametric terms of a model: forcing, its bases, priors.
+
+### `sesmax_param`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BasisForcing` | class | Reduced-order forcing: a fixed space-time frame driven by a coefficient vector. |
+| `BiharmonicDiffusion` | class | Biharmonic diffusion ``dq/dt = -κ₄ ∇⁴q`` of each named field, at T. |
+| `ConstantInTime` | class | Time-independent gate: ``b(t) = ones(m)`` (the ``Phi_t = I`` case). |
+| `FourierInTime` | class | Cosine temporal gate ``b_a(t) = cos(omega_a t + phase_a)``. |
+| `GaussianWindowsInTime` | class | Localized temporal gate ``b_a(t) = exp(-(t - tau_a)^2 / (2 T_a^2))``. |
+| `HarmonicDiffusion` | class | Harmonic diffusion ``dq/dt = ∇·(κ ∇q)`` of each named field, at T. |
+| `HatInTime` | class | Piecewise-linear gate on knots, so the coefficients are values at the knots. |
+| `LinearDrag` | class | Linear drag ``du/dt = -r u`` on each named field. |
+| `Parameterization` | class | A term that reads the state. |
+| `QuadraticDrag` | class | Quadratic drag ``du/dt = -C_d ‖u‖ u / h`` on the velocity. |
+| `RayleighRelaxation` | class | Rayleigh relaxation ``dq/dt = -r (q - q_ref)`` of each named field. |
+| `SeasonalWindForcing` | class | Sinusoidal wind forcing with learnable amplitude. |
+| `SpatialBasis` | class | A precomputed spatial dictionary plus the per-mode prior std. |
+| `TemporalBasis` | class | Maps a scalar time to per-atom temporal weights ``b(t)``. |
+| `TransformedForcing` | class | Apply a pointwise transform to a base forcing (e.g. log-space synthesis). |
+| `VectorBasisForcing` | class | Reduced-order *vector* forcing: a fixed vector frame driven by coeffs. |
+| `VectorSpatialBasis` | class | A precomputed vector dictionary plus the per-mode prior std. |
+| `WindCurl2D` | class | Wind-stress curl forcing of the vorticity / QG potential vorticity. |
+| `WindStress2D` | class | Surface wind-stress forcing on a 2-D Arakawa C-grid. |
+| `WindStress3D` | class | Surface wind-stress forcing on a 3-D Arakawa C-grid. |
+| `WithPrior` | class | A leaf and the prior on its stored value. |
+| `control_filter` | function | Boolean filter selecting only ``coeffs`` for gradient updates. |
+| `lognormal` | function | A positive leaf with ``log z ~ N(log median, sigma^2)``. |
+| `matern_spectral_density` | function | Matérn power spectral density ``S(omega)`` at ``omega = sqrt_lambda``. |
+| `path_name` | function | The dotted name of a ``jax.tree_util`` key path, as ``priors`` writes it. |
+| `priors` | function | The prior of every leaf of a model that carries one, by path. |
+| `spatial_from_divfree` | function | Build a :class:`VectorSpatialBasis` of divergence-free velocity atoms. |
+| `spatial_from_eof` | function | Build a :class:`SpatialBasis` from empirical orthogonal functions (PCA). |
+| `spatial_from_fourier` | function | Build a :class:`SpatialBasis` from the box-Laplacian (HSGP) eigenbasis. |
+| `spatial_from_gabor` | function | Build a :class:`SpatialBasis` from a functax dyadic radial-Gabor frame. |
+| `spatial_from_graph_laplacian` | function | Build a :class:`SpatialBasis` from graph-Laplacian eigenvectors. |
+| `spatial_from_rbf` | function | Build a :class:`SpatialBasis` from a functax placeable radial basis. |
+| `spatial_from_spherical_rbf` | function | Build a :class:`SpatialBasis` from a geodesic (on-sphere) radial basis. |
+| `spatial_from_wavelet` | function | Build a :class:`SpatialBasis` from the orthonormal 2D wavelet basis. |
+| `tile_in_time` | function | Lift a spatial dictionary into a separable space-time frame. |
+| `wind_stress_tendency` | function | Momentum tendency from a surface wind stress. |
+| `with_prior` | function | A leaf with a prior; a leaf without one is fixed. |
