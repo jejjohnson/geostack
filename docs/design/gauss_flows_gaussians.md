@@ -247,7 +247,7 @@ class LowRankGaussian(AbstractOperatorGaussian):
         """The dense Σ, for tests and small D."""
 ```
 
-A precision-defined base wraps one of gaussx's GMRF modules, the way `NumpyroBase` wraps a NumPyro distribution:
+A precision-defined base wraps one of gaussx's GMRF modules, the way `NumpyroBase` (moving to pyrox-flows) wraps a NumPyro distribution:
 
 ```python
 class GaussianFieldLike(Protocol):
@@ -450,6 +450,22 @@ flowchart TD
 **Existing issues.** G2 closes [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138), since the class that has the bug is removed and its replacement passes G-G1. [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster inverse for `MixtureGaussianCDF`) stays a separate issue. Its root finder moves first: [argminax#110](https://github.com/jejjohnson/argminax/issues/110) puts gaussx's bracketed inverse and its `Chandrupatla` solver into `argminax.solve` as `monotone_inverse`, [gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) removes them from gaussx, and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) moves pyrox-nn's predictive quantiles onto it. gauss_flows's own `bisection_inverse` helper (`utils.py`, used by `MixtureGaussianCDF` and `MixtureLogisticCDF`) and the `optimistix.Bisection` loops in the mixture-CDF and deep-sigmoid couplings can then use `monotone_inverse`; it would be called at gauss_flows's tolerance, since its default `rtol=1e-4` is looser than the 1e-6 gauss_flows uses.
 
 **With the companion page.** Both pages bump gauss_flows's environment. Whichever dependency issue lands first (G1 here, F1 there) takes the jax, equinox and functax bump, and the other only adds its library.
+
+## NumPyro bridges move to pyrox-flows
+
+gauss_flows depends on numpyro only for three bridge modules, which move to a new pyrox workspace package, `pyrox-flows` (decided 1 Dec 2026):
+
+| Bridge | Lines | Issue |
+| --- | --- | --- |
+| `NumpyroBase` | 142 | [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591) |
+| `FlowDist` | 80 | replaced by flowjax's own bridge |
+| `FlowGuide` | 104 | [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591) |
+
+[gauss_flows#165](https://github.com/jejjohnson/gauss_flows/issues/165) then removes them and drops numpyro from gauss_flows's dependencies; it is blocked by pyrox#591. The two open issues about `FlowGuide` moved with them: [pyrox#592](https://github.com/jejjohnson/pyrox/issues/592) (was gauss_flows#154) and [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra, was gauss_flows#133).
+
+This follows the stack's rule that probabilistic programming lives in pyrox, as gaussx's NumPyro distributions moved to pyrox-gauss in gaussx#846. pyrox (GeoML tier 2) may import gauss_flows, and `pyrox-flows` stays at pyrox's own tier, because gauss_flows will sit at tier 1.
+
+**What it changes on this page.** G4's `LinearGaussianSSM` becomes the base that `tests/test_flows_kalman.py` uses in place of `NumpyroBase`, so gauss_flows#165 should land after G4, or keep a local test double until it does. The GMRF wrapper G6 follows `NumpyroBase`'s pattern but needs no NumPyro, so it stays in gauss_flows. A numpyro-free gauss_flows is also the precondition for splitting a small core package of maps out of gauss_flows (an idea raised on the [Reparametrisation page](./reparametrisation.md)'s thread, not yet decided).
 
 ## Open questions
 

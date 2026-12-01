@@ -24,7 +24,7 @@ numbering:
 - **Status:** open questions decided 1 Dec 2026; issues not yet filed
 - **Repositories:** argminax (the contract and the maps), paramax (storage, third-party, unchanged), gauss_flows (bijections and flows as reparametrisations), geonnax (uses the maps for its scales), sesmax (replaces its `positive` and `interval`)
 - **Companion pages:** [Shared conditioning](./shared_conditioning.md) (its scales use these maps), [gauss_flows Gaussians](./gauss_flows_gaussians.md), [Monotone maps](./monotone_maps.md)
-- **Related:** [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) (a prior is a paramax wrapper on the leaf, decided 1 Dec 2026), [gauss_flows#133](https://github.com/jejjohnson/gauss_flows/issues/133) (NeuTra preconditioning with a flow), argminax#48 (how `Reparametrised` composes with paramax)
+- **Related:** [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) (a prior is a paramax wrapper on the leaf, decided 1 Dec 2026), [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra preconditioning with a flow), argminax#48 (how `Reparametrised` composes with paramax)
 
 ## Decision
 
@@ -64,7 +64,7 @@ That is today's state, which produced the copies listed below.
 
 **gauss_flows builds structured parameters by hand.** `GaussianMixture` stores a log-diagonal and a strict lower triangle and assembles each component's Cholesky factor in `_build_L`, and stores its weights as logits put through `log_softmax`. `DeepSigmoidCoupling` stores its positive parameters as `Parameterize(_softplus_plus_floor, u)`. Each is a reparametrisation with no inverse, no Jacobian and no push-forward.
 
-**A trained flow is the same idea, learned.** A flow T maps a latent u with a simple distribution to x. Used as g, it gives a parameter space in which a posterior is close to Gaussian, which is what NeuTra preconditioning does ([gauss_flows#133](https://github.com/jejjohnson/gauss_flows/issues/133)) and what argminax's Laplace approximation would like: fit in u, report in x by pushing samples through T, as `Reparametrised.sample` already does for one bound.
+**A trained flow is the same idea, learned.** A flow T maps a latent u with a simple distribution to x. Used as g, it gives a parameter space in which a posterior is close to Gaussian, which is what NeuTra preconditioning does ([pyrox#593](https://github.com/jejjohnson/pyrox/issues/593)) and what argminax's Laplace approximation would like: fit in u, report in x by pushing samples through T, as `Reparametrised.sample` already does for one bound.
 
 **paramax is the storage the stack already uses.** paramax 0.0.5 is small: `AbstractUnwrappable`, `Parameterize(fn, *args, **kwargs)`, `NonTrainable`, `RealToIncreasingOnInterval`, `WeightNormalization` and `unwrap`, which replaces each wrapper by its value, innermost first. flowjax's distributions unwrap themselves in `log_prob` and `sample`, flowjax's losses unwrap the model, and sesmax's models unwrap theirs. Any callable can be the `fn` of a `Parameterize`, so every level of map here can be stored with it.
 
@@ -336,7 +336,7 @@ flowchart TD
   R1 --> B2["Conditioning page B2"]
 ```
 
-**Existing issues.** [gauss_flows#133](https://github.com/jejjohnson/gauss_flows/issues/133) (NeuTra) can use R3's adapter for its reparametrisation. [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) stays as decided; R4 changes how the constrained value is stored, not where the prior lives.
+**Existing issues.** [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra) can use R3's adapter for its reparametrisation; it moved from gauss_flows (#133) to pyrox with the NumPyro bridges. [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) stays as decided; R4 changes how the constrained value is stored, not where the prior lives.
 
 ## Open questions
 
