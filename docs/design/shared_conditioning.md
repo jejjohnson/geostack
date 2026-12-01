@@ -186,7 +186,7 @@ Today's `HyperSIREN` draws G from `eqx.nn.Linear`'s U(−1/√E, 1/√E) and mul
 | SIREN target variance | `geonnax.fields.siren_W_limit` | today (geonnax) |
 | Zero readout gives the initial transformer | `flowjax.utils.get_ravelled_pytree_constructor` | today (flowjax) |
 | Context vectors | `geonnax.encoders.GeoContextEncoder` | today (geonnax) |
-| Positive maps with inverse and log-value | `argminax.solve.Reparametrised` | today, log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
+| Positive maps with inverse and log-value | `argminax.reparam.Reparametrised` (today `argminax.solve`) | today, log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
 | Bayesian conditioners | `pyrox_nn` `BayesianAffineModulation` and friends | today (pyrox-nn) |
 
 Nothing is missing upstream.
@@ -196,7 +196,7 @@ The little that stays in gauss_flows is the flowjax adapters, the time gates `Ti
 
 ## Ownership
 
-1. **geonnax** owns the conditioner contract `(h, c) → y`, the identity-at-init rule and its helper, the hypernetwork calibration, and the context encoders. Its scales use argminax's maps (whether geonnax imports argminax is RP-O1 on the Reparametrisation page). It never imports gauss_flows, flowjax or NumPyro, and wraps none of its own fields in paramax.
+1. **geonnax** owns the conditioner contract `(h, c) → y`, the identity-at-init rule and its helper, the hypernetwork calibration, and the context encoders. Its scales use argminax's maps, and geonnax depends on argminax for them (RP-O1, decided 1 Dec 2026). It never imports gauss_flows, flowjax or NumPyro, and wraps none of its own fields in paramax.
 2. **gauss_flows** owns the flowjax adapters: conditional bijections and distributions that wrap geonnax's modulation, and the elementwise bijections built on argminax's maps. It also owns the time gates, GIN's centring and `pack_time_control`. It imports `geonnax.conditioning`, `geonnax.encoders` and argminax's maps, and re-exports none of their names.
 3. **pyrox-nn** keeps its Bayesian conditioners, with priors on the readout (`proj`, `generator`) only. A new trunk adds parameters without priors, which matches its stated rule. It pins geonnax v0.0.11 and imports the private `_GAMMA_ACTIVATIONS` and `GammaActivation` from `geonnax.conditioning`; geonnax main stopped re-exporting both when its code moved under `_src` ([geonnax#176](https://github.com/jejjohnson/geonnax/issues/176)), so its next bump breaks whatever this page decides. B2 gives it public names to import instead: argminax's maps, or geonnax's shorthand strings.
 4. **geostack** records gauss_flows in GeoML tier 1, beside kernellib, optax_bayes and xtremax.
@@ -205,7 +205,7 @@ The little that stays in gauss_flows is the flowjax adapters, the time gates `Ti
 
 ### A. Positive maps
 
-No new names here: the maps are `argminax.solve.Reparametrised` and `Composed`, with the log-value and log-derivative that the [Reparametrisation page](./reparametrisation.md) adds (R1).
+No new names here: the maps are `argminax.reparam.Reparametrised` and `Composed`, with the log-value and log-derivative that the [Reparametrisation page](./reparametrisation.md) adds (R1).
 
 ### B. geonnax.conditioning
 
@@ -215,7 +215,7 @@ No new names here: the maps are `argminax.solve.Reparametrised` and `Composed`, 
 class AffineModulation(AbstractConditioner):
     generator: eqx.nn.Linear
     trunk: eqx.nn.MLP | None = None
-    # an argminax.solve.AbstractReparametrisation, or "identity"
+    # an argminax.reparam.AbstractReparametrisation, or "identity"
     gamma_activation: AbstractReparametrisation | Literal["identity"] = eqx.field(
         static=True, default=Reparametrised("sigmoid", lower=0.0, upper=2.0)
     )
@@ -260,7 +260,7 @@ import jax.random as jr
 import gauss_flows as gf
 from geonnax.conditioning import AffineModulation
 from geonnax.encoders import GeoContextEncoder
-from argminax.solve import Composed, Reparametrised
+from argminax.reparam import Composed, Reparametrised
 
 # Shapes: D = 8 event dims; K = 7 context features; C = 16 features
 
@@ -270,7 +270,7 @@ from argminax.solve import Composed, Reparametrised
 context = GeoContextEncoder()(lat=45.0, lon=10.0, day_of_year=200.0,
                               extra={"wind": jnp.array([3.0, -1.0])})
 
-# today (argminax)
+# proposed (R1, the new module path)
 # r = σ⁻¹(0.1) = log(e^0.1 − 1), a raw value whose softplus is 0.1
 # → ()
 raw_init = Reparametrised("softplus").inverse(jnp.asarray(0.1))
@@ -334,7 +334,7 @@ The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.m
 - **The functax pins must move together.** geonnax and gauss_flows pin functax by git tag, and two tags cannot resolve together. Fallback: both move to the newest functax tag in the same week, with geostack's pin.
 - **pyrox-nn breaks on its next bump.** It imports two private names that geonnax main no longer re-exports. Fallback: issue B4 opens the pyrox-nn change and runs its conditioning tests before the release is announced.
 - **The conditioning files follow a guarded style.** [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) restyled `_conditioners.py` and `_inr.py` (merged 1 Dec 2026), and geonnax's `tests/test_code_style.py` now checks them. Mitigation: each geonnax issue runs that test.
-- **geonnax gains argminax's dependencies.** If RP-O1 decides that geonnax imports argminax, geonnax brings in gaussx, lineax and optimistix. Fallback: RP-O1's alternative, a duck-typed map with geonnax's own shorthands.
+- **geonnax gains argminax's dependencies.** geonnax imports argminax (RP-O1, decided), which brings in gaussx, lineax and optimistix. B2 adds the dependency, regenerates geonnax's dependency guard (generated before the Core layer, it names neither argminax nor functax), and checks that geonnax's consumers still resolve.
 - **Trained results change.** New initialisations change what notebooks and users get. There is no deprecation window; the changelogs say what moved, and E-G3 checks the notebook that exercises it.
 
 ## Follow-up issues

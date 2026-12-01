@@ -21,7 +21,7 @@ numbering:
 
 1 Dec 2026 · draft for review
 
-- **Status:** proposed
+- **Status:** open questions decided 1 Dec 2026; issues not yet filed
 - **Repositories:** argminax (the contract and the maps), paramax (storage, third-party, unchanged), gauss_flows (bijections and flows as reparametrisations), geonnax (uses the maps for its scales), sesmax (replaces its `positive` and `interval`)
 - **Companion pages:** [Shared conditioning](./shared_conditioning.md) (its scales use these maps), [gauss_flows Gaussians](./gauss_flows_gaussians.md), [Monotone maps](./monotone_maps.md)
 - **Related:** [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) (a prior is a paramax wrapper on the leaf, decided 1 Dec 2026), [gauss_flows#133](https://github.com/jejjohnson/gauss_flows/issues/133) (NeuTra preconditioning with a flow), argminax#48 (how `Reparametrised` composes with paramax)
@@ -36,7 +36,7 @@ Recommended: argminax owns reparametrisation, as one contract with three levels 
 | 2. Structured | Cholesky factor, simplex | argminax |
 | 3. Learned | any bijection or trained flow | gauss_flows adapter |
 
-argminax's `Reparametrised` already has `forward`, `inverse`, `derivative`, `push_forward` and `sample`. It gains the log-value and log-derivative, composition, and a `parameter(value)` method that returns a `paramax.Parameterize` behind an optional `argminax[paramax]` extra.
+argminax's `Reparametrised` already has `forward`, `inverse`, `derivative`, `push_forward` and `sample`. It moves from `argminax.solve` to a module of its own, `argminax.reparam` (RP-O2), and gains the log-value and log-derivative, composition, and a `parameter(value)` method that returns a `paramax.Parameterize` behind an optional `argminax[paramax]` extra.
 A small abstract class in argminax states the contract, so that a structured map or a gauss_flows flow plugs into the same Laplace push-forward and sampling.
 sesmax's `positive` and `interval`, gauss_flows's positivity helpers and hand-built Cholesky factor, and geonnax's FiLM scales all use these objects.
 
@@ -144,7 +144,7 @@ Fitting a Laplace posterior in u and sampling through T gives a posterior in x t
 
 | Need | Upstream name | State on main |
 | --- | --- | --- |
-| Elementwise maps with inverse and push-forward | `argminax.solve.Reparametrised` | today (argminax v0.0.11) |
+| Elementwise maps with inverse and push-forward | `argminax.solve.Reparametrised` (moving to `argminax.reparam`) | today (argminax v0.0.11) |
 | Laplace posterior in u | `argminax.solve.laplace_mode`, `Laplace` | today (argminax v0.0.11) |
 | Storage of unconditional parameters | `paramax.Parameterize`, `NonTrainable`, `unwrap` | today (paramax 0.0.5) |
 | Increasing knots | `paramax.RealToIncreasingOnInterval` | today (paramax 0.0.5) |
@@ -155,16 +155,16 @@ paramax is third-party (by flowjax's author), so nothing moves into it; argminax
 
 ## Ownership
 
-1. **argminax** owns the contract, the elementwise and structured maps, their Laplace push-forward and sampling, and `parameter()` behind the `argminax[paramax]` extra. It never imports gauss_flows, geonnax or sesmax.
+1. **argminax** owns, in `argminax.reparam`, the contract, the elementwise and structured maps, their Laplace push-forward and sampling, and `parameter()` behind the `argminax[paramax]` extra. It never imports gauss_flows, geonnax or sesmax.
 2. **gauss_flows** owns the adapter that makes a bijection or a trained flow a reparametrisation, and stores its own unconditional parameters through argminax's maps.
-3. **geonnax** applies argminax's maps to its conditioned scales and stores no field through paramax.
+3. **geonnax** depends on argminax (RP-O1), applies its maps to its conditioned scales, and stores no field through paramax.
 4. **sesmax** stores its constrained coefficients with `Reparametrised(...).parameter(value)` and keeps its priors on the leaf, as [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) decided; a prior wrapper and a reparametrisation wrapper nest, and the prior is on the stored u, as sesmax's param design already states for positive coefficients.
 5. **pyrox** keeps NumPyro's constraints; a bridge from this contract to NumPyro's transforms is pyrox's own follow-up if it wants one.
 
 ## API proposal
 
 ```python
-# argminax.solve
+# argminax.reparam (RP-O2; Reparametrised moves here from argminax.solve)
 
 class AbstractReparametrisation(eqx.Module):
     """x = g(u): a bijection from ℝᵐ onto a constrained set."""
@@ -216,7 +216,7 @@ class Simplex(AbstractReparametrisation):
 ```python
 # gauss_flows
 
-class BijectionReparametrisation(argminax.solve.AbstractReparametrisation):
+class BijectionReparametrisation(argminax.reparam.AbstractReparametrisation):
     """A flowjax bijection, or a trained flow's bijection, as g."""
 
     bijection: AbstractBijection
@@ -233,7 +233,7 @@ The markers name the issues under Follow-up issues.
 import jax.numpy as jnp
 import jax.random as jr
 import paramax
-from argminax.solve import CholeskyFactor, Composed, Reparametrised, Simplex
+from argminax.reparam import CholeskyFactor, Composed, Reparametrised, Simplex
 
 # Shapes: D = 4 event dims; K = 3 components
 
@@ -306,20 +306,20 @@ samples_x = reparam.sample(posterior_u, 1000, key=jr.key(0))
 
 ## Risks
 
-- **geonnax gains a heavier dependency.** argminax brings gaussx, lineax and optimistix (gaussx brings matfree). Most of geonnax's consumers already have them. Fallback: open question RP-O1's alternative, a duck-typed map in geonnax.
+- **geonnax gains a heavier dependency.** argminax brings gaussx, lineax and optimistix (gaussx brings matfree); RP-O1 accepted this. Most of geonnax's consumers already have them. The edge points down (Core sits below GeoML), but geonnax's `tests/test_dependency_rules.py` was generated before the Core layer and names neither argminax nor functax, so the conditioning page's B2 regenerates it with geostack's `scripts/dependency_graph.py --guard geonnax`.
 - **paramax is third-party.** Its API is small and stable in use, but it is not ours. Mitigation: argminax reaches it only through `parameter()` behind an extra, and every consumer pins it.
 - **A frozen flow inside `Parameterize` may not freeze.** If `non_trainable` does not stop gradients through a bound method, the flow trains with the model. Fallback: the `apply(u, T)` form above, which gate R-G5 checks.
-- **The name `solve` no longer fits.** Reparametrisation is used far beyond solving. Mitigation: open question RP-O2.
+- **Moving `Reparametrised` breaks its importers.** `argminax.solve.Reparametrised` leaves for `argminax.reparam` (RP-O2) with no deprecation window. Mitigation: R1 lists every importer on `origin/main` across the stack in its PR body and the consumers follow when they bump.
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed.
+Each issue is written to be self-contained when filed. The epic lives in argminax (RP-O3), with the other repositories' issues as cross-repo sub-issues.
 
 | ID | Repo | Title |
 | --- | --- | --- |
 | E | argminax | `[EPIC] one reparametrisation contract, from a positive scalar to a trained flow` |
-| R1 | argminax | `feat(solve): Reparametrised gains log_value, log_derivative, composition and parameter() under an argminax[paramax] extra` |
-| R2 | argminax | `feat(solve): AbstractReparametrisation, with CholeskyFactor and Simplex` |
+| R1 | argminax | `feat(reparam)!: Reparametrised moves to argminax.reparam and gains log_value, log_derivative, composition and parameter() under an argminax[paramax] extra` |
+| R2 | argminax | `feat(reparam): AbstractReparametrisation, with CholeskyFactor and Simplex` |
 | R3 | gauss_flows | `feat: BijectionReparametrisation, and the mixture and deep-sigmoid parameters through argminax's maps` |
 | R4 | sesmax | `refactor(sesmax-core): positive and interval from argminax's Reparametrised` |
 
@@ -340,9 +340,11 @@ flowchart TD
 
 ## Open questions
 
-1. **RP-O1. Does geonnax depend on argminax?** Recommended: yes, so that FiLM's scales are argminax's maps and their log-Jacobians are written once; most geonnax consumers already have argminax's dependencies. Alternative: geonnax accepts any object with `forward` and `log_value` and imports nothing, keeping its own string shorthands.
-2. **RP-O2. Does reparametrisation get its own argminax module?** Recommended: yes, `argminax.reparam`, since sesmax, gauss_flows and geonnax use it without solving anything; `Reparametrised` leaves `argminax.solve` with no deprecation window. Alternative: keep it in `argminax.solve`.
-3. **RP-O3. Where does the epic live?** Recommended: argminax, which owns the concept, with gauss_flows and sesmax issues as cross-repo sub-issues. Alternative: one geostack umbrella over all four pages.
+All three questions were decided on 1 Dec 2026, as recommended, and the page follows them.
+
+1. **RP-O1. Does geonnax depend on argminax?** Decided: yes, so that FiLM's scales are argminax's maps and their log-Jacobians are written once; most geonnax consumers already have argminax's dependencies.
+2. **RP-O2. Does reparametrisation get its own argminax module?** Decided: yes, `argminax.reparam`, since sesmax, gauss_flows and geonnax use it without solving anything; `Reparametrised` leaves `argminax.solve` with no deprecation window.
+3. **RP-O3. Where does the epic live?** Decided: argminax, which owns the concept, with the gauss_flows, sesmax and geonnax issues as cross-repo sub-issues.
 
 ## References
 

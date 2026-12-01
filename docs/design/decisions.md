@@ -285,6 +285,6 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ID | Decision or question | Status |
 | --- | --- | --- |
 | RP-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
-| RP-O1 | geonnax imports argminax, or takes a duck-typed map | open |
-| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | open |
-| RP-O3 | Where the epic lives | open |
+| RP-O1 | geonnax imports argminax, or takes a duck-typed map | **decided 1 Dec 2026**: yes |
+| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | **decided 1 Dec 2026**: yes, `argminax.reparam` |
+| RP-O3 | Where the epic lives | **decided 1 Dec 2026**: argminax |

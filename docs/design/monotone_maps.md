@@ -142,7 +142,7 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 | Closed-form derivative read-out | `SeriesInterpolant.derivative`, `Interpolant.derivative` | today (functax v0.0.15) |
 | Sorted cell search | `functax.interp.locate` | today (functax v0.0.15) |
 | Periodic knots | `functax.geometry.Axis` (periodic) | today (functax v0.0.15) |
-| Positive slopes from raw values | `argminax.solve.Reparametrised("softplus", lower=…)` | today; log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
+| Positive slopes from raw values | `argminax.reparam.Reparametrised("softplus", lower=…)` | today; log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
 | Mixture-CDF inverse | `argminax.solve.monotone_inverse` | proposed ([argminax#110](https://github.com/jejjohnson/argminax/issues/110)) |
 | Flow shells | `flowjax.bijections.AbstractBijection` | today (flowjax) |
 
