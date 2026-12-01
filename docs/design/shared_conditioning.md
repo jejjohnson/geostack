@@ -356,7 +356,7 @@ rotation = gf.Conditioner(jr.key(2), inner=gf.OrthogonalRotation(shape=(8,)),
 - **The dependency bump breaks gauss_flows.** jax 0.12 may break its numpyro, flowjax or diffrax use. Fallback: pin jax to geonnax's floor, 0.10.
 - **The functax pins must move together.** geonnax and gauss_flows pin functax by git tag, and two tags cannot resolve together. Fallback: both move to the newest functax tag in the same week, with geostack's pin.
 - **pyrox-nn breaks on its next bump.** It imports two private names that geonnax main no longer re-exports. Fallback: issue B4 opens the pyrox-nn change and runs its conditioning tests before the release is announced.
-- **The conditioning files are being restyled.** [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) is changing `_conditioners.py` and `_inr.py` now. Mitigation: the conditioning issues are blocked by it.
+- **The conditioning files follow a guarded style.** [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) restyled `_conditioners.py` and `_inr.py` (merged 1 Dec 2026), and geonnax's `tests/test_code_style.py` now checks them. Mitigation: each geonnax issue runs that test.
 - **Trained results change.** New initialisations change what notebooks and users get. There is no deprecation window; the changelogs say what moved, and E-G3 checks the notebook that exercises it.
 
 ## Follow-up issues
@@ -377,14 +377,14 @@ Each issue is written to be self-contained when filed. The epic lives in geostac
 | F3 | gauss_flows | `transforms: positive parameters and elementwise bijections use geonnax's maps` |
 | F4 | gauss_flows | `docs: conditioning in gauss_flows builds on geonnax; rerun notebook 08` |
 
-**Order.** S1 and geonnax#191 go first, in parallel. A1 needs nothing but lands after #191 to avoid conflicts; B1 and B3 follow #191; B2 needs A1 and B1. B4 releases A1 to B3. F1 needs only S1, so the environment risk shows early; it pins geonnax's current tag. F2 and F3 need F1 and B4. F4 comes last.
+**Order.** S1 goes first. A1, B1 and B3 start in parallel ([geonnax#191](https://github.com/jejjohnson/geonnax/issues/191), the restyle of the same files, merged on 1 Dec 2026); B2 needs A1 and B1. B4 releases A1 to B3. F1 needs only S1, so the environment risk shows early; it pins geonnax's current tag. F2 and F3 need F1 and B4. F4 comes last.
 
 ```mermaid
 flowchart TD
   S1["S1 tiers"] --> F1["F1 deps"]
-  G191["geonnax#191 style"] --> A1["A1 positive maps"]
-  G191 --> B1["B1 identity"]
-  G191 --> B3["B3 hypernetwork"]
+  A1["A1 positive maps"]
+  B1["B1 identity"]
+  B3["B3 hypernetwork"]
   A1 --> B2["B2 modulation"]
   B1 --> B2
   B2 --> B4["B4 release"]
