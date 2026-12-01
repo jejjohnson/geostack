@@ -23,7 +23,7 @@ numbering:
 
 1 Dec 2026 · draft for review
 
-- **Status:** proposed; package ownership updated by [gauss_flows layout](./gauss_flows_layout.md) (decided 1 Dec 2026)
+- **Status:** open questions decided 1 Dec 2026; package ownership updated by [gauss_flows layout](./gauss_flows_layout.md) (decided 1 Dec 2026)
 
 > **Updated 1 Dec 2026.** The [gauss_flows layout](./gauss_flows_layout.md) page moves the conditioners, their initialisation rules and the positive maps into `gauss-flows-maps`, a Core package of gauss_flows. geonnax keeps `ConditionedINR` and `HyperSIREN` and imports the conditioners from it; gauss_flows no longer imports geonnax, so the tier move S1 is dropped. The maths, gates and APIs below stand; where the page says geonnax or argminax owns a conditioner or a map, read `gauss-flows-maps`.
 - **Repositories:** geonnax (positive maps and conditioners), gauss_flows (flowjax adapters), geostack (dependency tiers), pyrox-nn (consumer)
@@ -381,10 +381,12 @@ flowchart TD
 
 ## Open questions
 
-1. **GC-O1. Should `HyperSIREN`'s default `init_scale` become 1?** Recommended: yes, so the generated SIREN starts at Sitzmann's initialisation as its docstring says. Alternative: keep 0.1 and state that the field starts at a tenth of Sitzmann's amplitude.
-2. **GC-O2. Should flows default to an exact zero readout or to 1e-2?** Recommended: exact zero, because B-G1 then holds exactly. Alternative: 1e-2, if the trunk's slow start shows up in E-G3.
-3. **GC-O3. Should geonnax rename the condition argument from `z` to `c`?** Recommended: yes, as positional-only parameters, so no caller breaks and the docs stop colliding with the flows' latent z.
-4. **GC-O4. Should gauss_flows's elementwise bijections (exp, softplus, tanh) come from argminax's maps or from flowjax's?** Recommended: argminax's maps through the gauss_flows reparametrisation page's adapter, because the log-derivative is then defined once for scales, parameters and bijections. Alternative: keep flowjax's `Exp`, `SoftPlus` and `Tanh` and use argminax's maps only for positive parameters.
+All four were decided on 1 Dec 2026, as recommended, and the page follows them.
+
+1. **GC-O1. Should `HyperSIREN`'s default `init_scale` become 1?** Decided: yes, so the generated SIREN starts at Sitzmann's initialisation as its docstring says.
+2. **GC-O2. Should flows default to an exact zero readout or to 1e-2?** Decided: an exact zero, so B-G1 holds exactly; 1e-2 stays available as `readout_scale`.
+3. **GC-O3. Should geonnax rename the condition argument from `z` to `c`?** Decided: yes. With the conditioners in `gauss-flows-maps`, the rename lands there (B2) and in geonnax's `ConditionedINR` and `HyperSIREN` (B4), as positional-only parameters.
+4. **GC-O4. Should gauss_flows's elementwise bijections (exp, softplus, tanh) come from the maps package's reparametrisation maps or from flowjax's?** Decided: the maps package's, so the log-derivative is defined once for scales, parameters and bijections (F3).
 
 ## References
 

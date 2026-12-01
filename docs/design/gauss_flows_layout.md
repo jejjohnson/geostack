@@ -20,7 +20,7 @@ numbering:
   code: true
 ---
 
-1 Dec 2026 · decided by the owner on 1 Dec 2026; issues not yet filed
+1 Dec 2026 · every decision on this page made by the owner on 1 Dec 2026
 
 - **Status:** decided 1 Dec 2026 (the split, the names and per-package layers)
 - **Repositories:** gauss_flows (split into two packages), geonnax, argminax, gaussx, pyrox, sesmax (consumers and donors), geostack (the dependency graph)
@@ -375,10 +375,23 @@ Each issue is written to be self-contained when filed.
 | L6 | argminax | `refactor!: Reparametrised leaves for gauss-flows-maps; push_forward and sample take a Protocol` |
 | L7 | geonnax | `refactor!: conditioners come from gauss-flows-maps; ConditionedINR and HyperSIREN stay` |
 | L8 | sesmax | `refactor(sesmax-core): positive and interval from gauss-flows-maps` |
+| L9 | gauss_flows (models) | `refactor(models): continuous flows and training reuse integrix, gaussx and pipekit where they own the piece` |
 
 [gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) (gaussx drops `mixture_quantile`) and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) (pyrox-nn's exact quantiles) point at L3 instead of argminax. The models-side issues of the [Gaussians](./gauss_flows_gaussians.md) and [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) pages land in `gauss-flows-models` or `gauss-flows-maps` by the rung table, and the gauss_flows conditioning page's gauss_flows issues F1 to F4 land in the maps package.
 
-**Order.** L1 and L2 go first and in parallel. L3, L4 and L5 follow L2. L6 follows L4, L7 follows L5, and L8 follows L4. gaussx#905 follows L3.
+**Order.** L1 and L2 go first and in parallel. L3, L4 and L5 follow L2. L6 follows L4, L7 follows L5, and L8 follows L4. gaussx#905 follows L3. L9 follows L2.
+
+**L9, the audit GL-D4 asks for.** Moving the continuous flows and the training code into the models package is the moment to hand each piece to the library that owns its concept. The candidates found on `origin/main` (1 Dec 2026), each to be confirmed in L9 before it moves:
+
+| Piece in gauss_flows today | Candidate owner | Why |
+| --- | --- | --- |
+| `continuous/_ode.py`: the ODE solve and its adjoint picked by name (`backsolve`, `direct`, `recursive checkpoint`) | integrix | integrix owns adjoint specs (`Checkpointed`, `Truncated`, `to_diffrax_adjoint`) and ODE stepping (`integrix.march`) |
+| `_divergence.py`: the Hutchinson divergence through matfree's stochastic trace | gaussx | gaussx owns stochastic trace and log-determinant estimators on lineax operators; the divergence is the trace of a Jacobian operator |
+| `inference/train.py`: a wrapper over flowjax's `fit_to_data` | pipekit-train, or kept | pipekit-train owns training loops; keep the wrapper if pipekit-train adds nothing for one flow |
+| `init/rbig.py`: per-dimension Gaussian mixtures fitted with scikit-learn | gauss_flows itself, or argminax | a JAX EM fit would drop scikit-learn from the models package; argminax only if it is a general fit |
+| `utils.py`: `stable_norm_logpdf` | gaussx, or `jax.scipy.stats.norm.logpdf` | a standard-normal log-density needs no helper of its own |
+
+functax already takes the interpolation pieces through the [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) page.
 
 ```mermaid
 flowchart TD
@@ -391,6 +404,7 @@ flowchart TD
   L4 --> L8["L8 sesmax"]
   L3 --> X905["gaussx#905"]
   L3 --> P590["pyrox#590"]
+  L2 --> L9["L9 reuse audit"]
 ```
 
 ## Decisions
@@ -400,9 +414,9 @@ flowchart TD
 | GL-D1 | gauss_flows splits into `gauss-flows-maps` (Core 1) and `gauss-flows-models` (GeoML 0) along the role ladder | decided 1 Dec 2026 |
 | GL-D2 | the names: `gauss-flows-maps` (not `-ops`, which means pipekit Operators in this stack) and `gauss-flows-models` | decided 1 Dec 2026 |
 | GL-D3 | geostack's graph gains per-package layers, rather than a separate repository for the maps package | decided 1 Dec 2026 |
-| GL-D4 | continuous-time flows go to the models package, so the maps package needs neither diffrax nor matfree | proposed |
+| GL-D4 | continuous-time flows go to the models package, so the maps package needs neither diffrax nor matfree; moving them is also the moment to hand pieces to integrix, gaussx or pipekit where those own them (L9) | decided 1 Dec 2026 |
 
-GL-D4 follows from the rung table and the measured imports but was not asked about; it is the one call on this page the owner has not yet made.
+GL-D4 was decided by the owner on 1 Dec 2026, with the instruction to refactor where needed and pull out pieces that belong in integrix, argminax or functax; L9 is that audit.
 
 ## References
 

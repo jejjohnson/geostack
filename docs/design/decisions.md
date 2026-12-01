@@ -258,10 +258,10 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ID | Decision or question | Status |
 | --- | --- | --- |
 | GC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
-| GC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | open |
-| GC-O2 | Flows start from an exact zero readout or from 1e-2 | open |
-| GC-O3 | geonnax renames the condition argument from `z` to `c` | open |
-| GC-O4 | Elementwise bijections from geonnax's maps or from flowjax's | open |
+| GC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | **decided 1 Dec 2026**: yes |
+| GC-O2 | Flows start from an exact zero readout or from 1e-2 | **decided 1 Dec 2026**: exact zero |
+| GC-O3 | geonnax renames the condition argument from `z` to `c` | **decided 1 Dec 2026**: yes |
+| GC-O4 | Elementwise bijections from the maps package's maps or from flowjax's | **decided 1 Dec 2026**: the maps package's maps |
 
 ## gauss_flows Gaussians (GG)
 
@@ -297,4 +297,4 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GL-D1 | gauss_flows splits into `gauss-flows-maps` (Core 1) and `gauss-flows-models` (GeoML 0) along the role ladder | **decided 1 Dec 2026** |
 | GL-D2 | Names `gauss-flows-maps` and `gauss-flows-models` | **decided 1 Dec 2026** |
 | GL-D3 | geostack's graph gains per-package layers | **decided 1 Dec 2026** |
-| GL-D4 | Continuous-time flows go to the models package | open (proposed) |
+| GL-D4 | Continuous-time flows go to the models package, with a reuse audit (L9) | **decided 1 Dec 2026** |
