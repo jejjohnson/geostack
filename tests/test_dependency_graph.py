@@ -327,38 +327,10 @@ def test_layer_figure_is_current() -> None:
 
 
 def _split_gauss_flows(monkeypatch: pytest.MonkeyPatch) -> dg.Graph:
-    """The graph as if gauss_flows were split in two (gauss_flows#173): the maps
-    in Core tier 1 and the models, which build on them, in GeoML tier 0."""
-    monkeypatch.setitem(
-        dg.PACKAGE_LAYERS, "gauss_flows", {"gauss-flows-maps": ("core", 1)}
-    )
-    whole = GRAPH.pkgs["gauss-flows"]
-    base = dg.repo_path("gauss_flows")
-    maps = dg.Package(
-        "gauss-flows-maps",
-        "gauss_flows",
-        "core",
-        base / "packages" / "gauss-flows-maps",
-        modules=[base / "packages" / "gauss-flows-maps" / "src" / "gauss_flows_maps"],
-    )
-    models = replace(whole, name="gauss-flows-models", base=whole.base | {maps.name})
-
-    def renamed(names: set[str]) -> set[str]:
-        return {models.name if n == whole.name else n for n in names}
-
-    pkgs = {
-        k: replace(v, base=renamed(v.base), extras=renamed(v.extras))
-        for k, v in GRAPH.pkgs.items()
-        if k != whole.name
-    }
-    pkgs |= {maps.name: maps, models.name: models}
-    imp = {
-        k: {(models.name if t == whole.name else t): ims for t, ims in v.items()}
-        for k, v in GRAPH.imports.items()
-        if k != whole.name
-    }
-    imp |= {maps.name: {}, models.name: GRAPH.imports[whole.name]}
-    return dg.graph(pkgs, imp)
+    """The real graph, where gauss_flows is a workspace of two packages
+    (gauss_flows#173): the maps in Core tier 1 (``PACKAGE_LAYERS``) and the
+    models, which build on them, in GeoML tier 0."""
+    return GRAPH
 
 
 def _with_edge(g: dg.Graph, source: str, target: str) -> dg.Graph:
@@ -409,19 +381,21 @@ def test_a_mixed_layer_guard_has_one_list_per_package(
         return forbidden | inside.get(dist, {})
 
     # maps may not use models, geonnax or argminax; models may use maps
-    assert {"gauss_flows", "geonnax", "argminax"} <= set(lists("gauss-flows-maps"))
+    assert {"gauss_flows_models", "geonnax", "argminax"} <= set(
+        lists("gauss-flows-maps")
+    )
     assert "gauss_flows_maps" not in lists("gauss-flows-models")
     assert "argminax" not in lists("gauss-flows-models")
     assert "geonnax" in lists("gauss-flows-models")
 
     def seed(dist: str, target: str) -> None:
-        mod = "gauss_flows_maps" if dist == "gauss-flows-maps" else "gauss_flows"
+        mod = dist.replace("-", "_")
         seeded = namespace["ROOT"] / f"packages/{dist}/src/{mod}/seeded.py"
         found = {f"{mod}.seeded": (seeded, [(target, "module", 1)])}
         namespace["_modules"] = lambda roots: found
         namespace["test_no_import_points_up"](dist)
 
-    for target in ("gauss_flows", "geonnax", "argminax"):
+    for target in ("gauss_flows_models", "geonnax", "argminax"):
         with pytest.raises(AssertionError, match=f"imports {target}"):
             seed("gauss-flows-maps", target)
     seed("gauss-flows-models", "gauss_flows_maps")  # the models build on the maps

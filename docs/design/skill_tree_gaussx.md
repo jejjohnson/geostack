@@ -78,7 +78,7 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | vardax | 20 | 14 | 1 | 3 | 0 | 0 | 0 | 2 |
 | gridax | 11 | 6 | 5 | 0 | 0 | 0 | 0 | 0 |
 | radtrax | 10 | 5 | 2 | 3 | 0 | 0 | 0 | 0 |
-| gauss-flows | 7 | 0 | 0 | 0 | 0 | 4 | 2 | 1 |
+| gauss-flows-models | 7 | 0 | 0 | 0 | 0 | 4 | 2 | 1 |
 | spectraldiffx | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | plumax | 6 | 4 | 0 | 1 | 0 | 0 | 0 | 1 |
 | pyrox-nn | 6 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
@@ -304,7 +304,7 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | vardax | Structures and primitives; Gaussians | Strategies (1); Inference and ensembles (2) |
 | gridax | Structures and primitives; Strategies |  |
 | radtrax | Structures and primitives; Gaussians | Strategies (2) |
-| gauss-flows | State space | Quadrature (2); Inference and ensembles (1) |
+| gauss-flows-models | State space | Quadrature (2); Inference and ensembles (1) |
 | spectraldiffx | Structures and primitives |  |
 | plumax | Structures and primitives | Gaussians (1); Inference and ensembles (1) |
 | pyrox-nn | Structures and primitives | Inference and ensembles (1) |

@@ -96,7 +96,8 @@ geonnax = { path = "references/geoml/geonnax", editable = true }
 kernellib = { path = "references/geoml/kernellib", editable = true }
 filterax = { path = "references/geoml/filterax", editable = true }
 vardax = { path = "references/geoml/vardax", editable = true }
-gauss-flows = { path = "references/geoml/gauss_flows", editable = true }
+gauss-flows-maps = { path = "references/geoml/gauss_flows/packages/gauss-flows-maps", editable = true }
+gauss-flows-models = { path = "references/geoml/gauss_flows/packages/gauss-flows-models", editable = true }
 pyrox = { path = "references/geoml/pyrox/packages/pyrox", editable = true }
 pyrox-gp = { path = "references/geoml/pyrox/packages/pyrox-gp", editable = true }
 pyrox-lgm = { path = "references/geoml/pyrox/packages/pyrox-lgm", editable = true }
@@ -191,7 +192,8 @@ geonnax = { path = "references/geoml/geonnax", editable = true }
 kernellib = { path = "references/geoml/kernellib", editable = true }
 filterax = { path = "references/geoml/filterax", editable = true }
 vardax = { path = "references/geoml/vardax", editable = true }
-gauss-flows = { path = "references/geoml/gauss_flows", editable = true }
+gauss-flows-maps = { path = "references/geoml/gauss_flows/packages/gauss-flows-maps", editable = true }
+gauss-flows-models = { path = "references/geoml/gauss_flows/packages/gauss-flows-models", editable = true }
 pyrox = { path = "references/geoml/pyrox/packages/pyrox", editable = true }
 pyrox-gp = { path = "references/geoml/pyrox/packages/pyrox-gp", editable = true }
 pyrox-lgm = { path = "references/geoml/pyrox/packages/pyrox-lgm", editable = true }

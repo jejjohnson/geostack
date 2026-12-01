@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.3.10, gauss-flows 0.1.9, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
+Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.3.10, gauss-flows-maps 0.2.0, gauss-flows-models 0.2.0, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
 
 ## Upstream: `geonnax`
 
@@ -482,39 +482,24 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `variational_cost_grad` | function | Gradient of `variational_cost` w.r.t. ``x``. |
 | `wavelet_basis` | function | Orthonormal wavelet (DWT) reduced basis on a periodic grid. |
 
-## Upstream: `gauss-flows`
+## Upstream: `gauss-flows-maps`
 
-Gaussianization (RBIG) and normalizing flows.
+Invertible and conditioned maps: bijections, surjections.
 
-### `gauss_flows`
+### `gauss_flows_maps.bijections`
 
 | Name | Kind | What it does |
 |---|---|---|
-| `AbstractStochastic` | class | Base class for transforms that are stochastic in **both** directions. |
-| `AbstractSurjection` | class | Base class for SurVAE surjective transforms. |
 | `ActNorm` | class | Activation normalization (ActNorm) for image-shaped events. |
 | `ActNorm1D` | class | Activation normalization (ActNorm) for 1-D events. |
 | `AffineCoupling` | class | Affine coupling layer. |
-| `Augment` | class | Generative surjection that appends conditionally sampled dimensions. |
 | `BatchNorm` | class | Invertible batch normalization layer for 1D inputs. |
 | `CircularRQSplineCoupling` | class | Coupling layer whose transformer is a circular rational quadratic spline. |
 | `CircularRationalQuadraticSpline` | class | Scalar rational quadratic spline with tied endpoint derivatives. |
-| `ClassCondDiagGaussian` | class | Class-conditional diagonal Gaussian with learned per-class parameters. |
-| `ClassCondFlow` | class | Class-conditional flow built on a `ClassCondDiagGaussian` base. |
-| `ConditionalDiagGaussian` | class | Diagonal Gaussian whose ``(loc, log_scale)`` are produced by a single net. |
-| `Conditioner` | class | Wrap an unconditional bijection with a context-amortised affine. |
-| `ConjugateTransformFilter` | class | Ensemble Kalman analysis performed in a Gaussianised latent space. |
 | `ContinuousAffineCoupling` | class | Time-gated affine coupling with optional control conditioning. |
 | `DeepSigmoidCoupling` | class | Coupling layer with a monotone single-layer sigmoidal transformer. |
-| `DiffeqConcat` | class | MLP vector field with a learnable scalar time embedding. |
-| `DiffeqMLP` | class | MLP vector field ``f(ode_time, x, condition)`` via concatenation. |
-| `FFJORD` | class | Continuous normalizing flow via a learned ODE. |
 | `FixedRotation` | class | Fixed (non-trainable) orthogonal rotation matrix. |
-| `FlowDist` | class | Wrap a flowjax ``Transformed`` distribution as a NumPyro distribution. |
-| `FlowGuide` | class | NumPyro variational guide using a Gaussianization flow. |
 | `GINCoupling` | class | Volume-preserving affine coupling from Sorrenson et al. (2020). |
-| `GaussianMixture` | class | Trainable multivariate Gaussian-mixture base distribution. |
-| `GaussianPCA` | class | Probabilistic-PCA Gaussian base distribution (low-rank + diagonal Σ). |
 | `GeneralizedDivisiveNormalization` | class | Generalized divisive normalization for image-shaped events ``(..., C)``. |
 | `GeneralizedDivisiveNormalization1D` | class | 1-D Generalized divisive normalization with full ``D x D`` coupling. |
 | `HaarWavelet` | class | Haar wavelet transform bijection (1-D, last axis). |
@@ -527,7 +512,6 @@ Gaussianization (RBIG) and normalizing flows.
 | `MixtureGaussianCDF` | class | Marginal Gaussianization via a mixture-of-Gaussians CDF. |
 | `MixtureGaussianCDFCoupling` | class | Coupling layer whose transformed half goes through a mixture-CDF. |
 | `MixtureLogisticCDF` | class | Marginal Gaussianization via a mixture-of-logistics CDF. |
-| `NumpyroBase` | class | Wrap any `numpyro.distributions.Distribution` as a flowjax base. |
 | `Orthogonal1x1Conv` | class | Orthogonal 1x1 convolution (Cayley-parameterised orthogonal mixing). |
 | `OrthogonalConvExponential` | class | Orthogonal convolution via the exponential of a skew-symmetric operator. |
 | `OrthogonalRotation` | class | Learnable orthogonal rotation via the Cayley map. |
@@ -536,48 +520,105 @@ Gaussianization (RBIG) and normalizing flows.
 | `PlanarFlow` | class | Planar normalizing-flow bijection (Rezende & Mohamed 2015). |
 | `RQSplineCoupling` | class | Rational quadratic spline coupling layer. |
 | `RQSplineMarginal` | class | Marginal Gaussianization via rational-quadratic splines. |
-| `SimpleAbsSurjection` | class | Elementwise absolute-value surjection with a random-sign inverse. |
-| `SimpleMaxPoolSurjection2d` | class | 2D max-pooling surjection with a learned residual decoder. |
-| `SimpleSortSurjection` | class | Sort along one axis; invert via independent per-slice permutations. |
-| `Slice` | class | Inference surjection that drops the trailing dimensions of a 1D event. |
 | `Squeeze` | class | Volume-preserving squeeze that trades spatial extent for channels. |
-| `StochasticPermutation` | class | Uniform random permutation along one axis (zero log-det). |
-| `SurVAEFlow` | class | Container that threads PRNG keys through a mixed bijection / surjection chain. |
 | `SylvesterFlow` | class | Sylvester normalizing flow (van den Berg et al. 2018). |
 | `TimeFourier` | class | Fourier-feature time gate with ``g(0) = 0`` by construction. |
 | `TimeIdentity` | class | Identity time gate ``g(t) = t``. |
 | `TimeTanh` | class | Tanh time gate with ``g(0) = 0`` by construction. |
-| `TransformFilter` | class | Run a Gaussian filter in warped coordinates. |
-| `UniformOnSphere` | class | Uniform distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+
+### `gauss_flows_maps.surjections`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbstractStochastic` | class | Base class for transforms that are stochastic in **both** directions. |
+| `AbstractSurjection` | class | Base class for SurVAE surjective transforms. |
+| `Augment` | class | Generative surjection that appends conditionally sampled dimensions. |
+| `SimpleAbsSurjection` | class | Elementwise absolute-value surjection with a random-sign inverse. |
+| `SimpleMaxPoolSurjection2d` | class | 2D max-pooling surjection with a learned residual decoder. |
+| `SimpleSortSurjection` | class | Sort along one axis; invert via independent per-slice permutations. |
+| `Slice` | class | Inference surjection that drops the trailing dimensions of a 1D event. |
+| `StochasticPermutation` | class | Uniform random permutation along one axis (zero log-det). |
 | `VAE` | class | Variational autoencoder as a SurVAE stochastic transform. |
-| `VonMisesFisher` | class | Von Mises–Fisher distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
-| `coupling_gaussianization_flow` | function | Construct a coupling-based Gaussianization flow. |
-| `entropy` | function | Differential entropy of a flow (flow-based Monte-Carlo estimator). |
-| `entropy_reduction` | function | Differential entropy of ``x`` via a Gaussianization flow (RBIG-way). |
+
+### `gauss_flows_maps.conditioning`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Conditioner` | class | Wrap an unconditional bijection with a context-amortised affine. |
+| `pack_time_control` | function | Pack time and optional control vector into one condition array. |
+| `time_control_cond_shape` | function | Return the FlowJax ``cond_shape`` for packed ``(time, control)`` inputs. |
+| `unpack_time_control` | function | Unpack a packed ``(time, control)`` condition. |
+
+### `gauss_flows_maps.sphere`
+
+| Name | Kind | What it does |
+|---|---|---|
 | `expmap_sphere` | function | Map a tangent vector at ``x`` to the sphere via the exponential map. |
+| `logmap_sphere` | function | Return the tangent vector at ``x`` whose exp-map reaches ``y``. |
+| `tangent_basis` | function | Return an orthonormal basis of the tangent space ``Tₓ Sᵈ``. |
+
+## Upstream: `gauss-flows-models`
+
+Gaussianization (RBIG) and normalizing flows, filters.
+
+### `gauss_flows_models.flows`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ClassCondFlow` | class | Class-conditional flow built on a `ClassCondDiagGaussian` base. |
+| `DiffeqConcat` | class | MLP vector field with a learnable scalar time embedding. |
+| `DiffeqMLP` | class | MLP vector field ``f(ode_time, x, condition)`` via concatenation. |
+| `FFJORD` | class | Continuous normalizing flow via a learned ODE. |
+| `SurVAEFlow` | class | Container that threads PRNG keys through a mixed bijection / surjection chain. |
+| `coupling_gaussianization_flow` | function | Construct a coupling-based Gaussianization flow. |
+| `gaussianization_flow` | function | Construct a Gaussianization flow. |
+| `iterative_rbig` | function | Construct an iterative RBIG (Rotation-Based Iterative Gaussianization) flow. |
+
+### `gauss_flows_models.filters`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ConjugateTransformFilter` | class | Ensemble Kalman analysis performed in a Gaussianised latent space. |
+| `TransformFilter` | class | Run a Gaussian filter in warped coordinates. |
+| `normalizing_kalman_filter` | function | Compose a state-space base with a per-timestep observation warp. |
+| `rbig_conjugate_filter` | function | Fit a Gaussianising warp to a prior ensemble with RBIG. |
+
+### `gauss_flows_models.distributions`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ClassCondDiagGaussian` | class | Class-conditional diagonal Gaussian with learned per-class parameters. |
+| `ConditionalDiagGaussian` | class | Diagonal Gaussian whose ``(loc, log_scale)`` are produced by a single net. |
+| `GaussianMixture` | class | Trainable multivariate Gaussian-mixture base distribution. |
+| `GaussianPCA` | class | Probabilistic-PCA Gaussian base distribution (low-rank + diagonal Σ). |
+| `UniformOnSphere` | class | Uniform distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+| `VonMisesFisher` | class | Von Mises–Fisher distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+
+### `gauss_flows_models.inference`
+
+| Name | Kind | What it does |
+|---|---|---|
 | `fit_gaussianization_flow` | function | Fit a Gaussianization flow to data by maximum likelihood. |
 | `fit_rbig` | function | Fit an iterative-Gaussianization (RBIG) flow to data in closed form. |
 | `fit_rbig_coupling` | function | Warm-start an RBIG-style coupling flow in closed form. |
+
+### `gauss_flows_models.info_theory`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `entropy` | function | Differential entropy of a flow (flow-based Monte-Carlo estimator). |
+| `entropy_reduction` | function | Differential entropy of ``x`` via a Gaussianization flow (RBIG-way). |
 | `gaussian_entropy` | function | Differential entropy of a Gaussian (analytical Gaussian closed form). |
 | `gaussian_kl_divergence` | function | KL divergence of two Gaussians (analytical Gaussian closed form). |
 | `gaussian_mutual_information` | function | Mutual information of Gaussian blocks (analytical Gaussian closed form). |
 | `gaussian_total_correlation` | function | Total correlation of a Gaussian (analytical Gaussian closed form). |
-| `gaussianization_flow` | function | Construct a Gaussianization flow. |
 | `information_reduction` | function | Total correlation removed between two representations (RBIG-way reduction). |
-| `iterative_rbig` | function | Construct an iterative RBIG (Rotation-Based Iterative Gaussianization) flow. |
 | `kl_divergence` | function | KL divergence KL(P ‖ Q) of flows (flow-based Monte-Carlo estimator). |
 | `kl_divergence_reduction` | function | KL divergence ``KL(P \|\| Q)`` via a reference Gaussianization (RBIG-way). |
-| `logmap_sphere` | function | Return the tangent vector at ``x`` whose exp-map reaches ``y``. |
 | `mutual_information` | function | Mutual information I(X; Y) of flows (flow-based Monte-Carlo estimator). |
 | `negentropy` | function | Negentropy of a flow (flow-based Monte-Carlo estimator). |
-| `normalizing_kalman_filter` | function | Compose a state-space base with a per-timestep observation warp. |
-| `pack_time_control` | function | Pack time and optional control vector into one condition array. |
-| `rbig_conjugate_filter` | function | Fit a Gaussianising warp to a prior ensemble with RBIG. |
-| `tangent_basis` | function | Return an orthonormal basis of the tangent space ``Tₓ Sᵈ``. |
-| `time_control_cond_shape` | function | Return the FlowJax ``cond_shape`` for packed ``(time, control)`` inputs. |
 | `total_correlation` | function | Total correlation of a flow (flow-based Monte-Carlo estimator). |
 | `total_correlation_reduction` | function | Total correlation of ``x`` via a Gaussianization flow (RBIG-way). |
-| `unpack_time_control` | function | Unpack a packed ``(time, control)`` condition. |
 
 ## Upstream: `pyrox`
 
