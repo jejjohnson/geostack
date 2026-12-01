@@ -447,7 +447,8 @@ Filed on 1 Dec 2026. Every issue is a sub-issue of its page's epic, and the epic
 | R3 | gauss_flows_reparametrisation.md | [gauss_flows#190](https://github.com/jejjohnson/gauss_flows/issues/190) |
 | L3 | gauss_flows_layout.md | [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110) |
 | NumPyro move | gauss_flows_gaussians.md | [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591), [gauss_flows#165](https://github.com/jejjohnson/gauss_flows/issues/165) |
-| N1, N3 | gauss_flows_monotone_maps.md | [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), to be re-scoped in place (pending the owner's OK) |
+| N1 | gauss_flows_monotone_maps.md | [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162), re-scoped in place on 1 Dec 2026 |
+| N3 | gauss_flows_monotone_maps.md | [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), re-scoped in place on 1 Dec 2026 |
 
 ## Decisions
 
