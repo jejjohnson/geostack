@@ -1491,7 +1491,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     "pipekit-train": ["training loops for emulators and amortised inference: TrainingLoop, datasets, losses, callbacks, sweeps, Blackjax tasks, sharding; Lightning through an extra",
                       "experiment tracking → <b>pipekit-experiment</b> (its <code>[experiment]</code> extra is declared but never imported: drop it); the Bayesian learning rule → <b>argminax</b>"],
     "pipekit-evaluate": ["the evaluation framework: the Unit × Lens × Stage taxonomy, scorers, reports, benchmark runs",
-                         "the metrics themselves → <b>diagnostix</b>; xskillscore and proper scores through extras"],
+                         "the metrics themselves → <b>diagnostix</b>, wrapped by <b>xrops.metrics</b>; its only extra is <code>cycle</code>"],
     "pipekit-experiment": ["experiment tracking adapters (MLflow, W&B, DVC, Hydra, Metaflow), runs, a content-addressed model registry (local and S3)",
                            "nothing in the stack imports it: it is experiment tooling, so it sits with GeoBench (and serves GeoApps)"]
   };

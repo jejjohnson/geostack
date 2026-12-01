@@ -144,7 +144,7 @@ SIDES = [
 # The "built on" strip: (lead, bold name, rest of the line), one per line.
 BASE = [
     ("built on: ", "pipekit-ops", " (the content hash, from pipekit_ops.saving)"),
-    ("declared as dependencies, but imported by no module: ", "NumPy · SciPy", ""),
+    ("declared as dependencies, but imported by no module: ", "NumPy", ""),
 ]
 
 THEMES = {

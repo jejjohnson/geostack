@@ -9,7 +9,7 @@ libraries. So the figure draws the empty state in place of the layers. geostack'
 ``docs/api/dependency_graph.md`` has no edge into pipekit-evaluate either. What it
 builds on is its own ``import`` lines on ``main``: ``pipekit_ops.saving`` at
 module level, ``pipekit_cycle.protocols`` under ``TYPE_CHECKING``, and nothing
-from NumPy or SciPy, which ``pyproject.toml`` declares. ``_icon.svg`` is
+from NumPy, which ``pyproject.toml`` declares. ``_icon.svg`` is
 pipekit's ``docs/assets/packages/pipekit-evaluate/icon.svg``, copied unchanged.
 Re-run after editing the data below, from the repo root::
 
@@ -46,8 +46,8 @@ BASE = [
     ("and ", "pipekit-cycle", " through its cycle extra, for type checking only"),
     (
         "declared but imported by no module: ",
-        "NumPy · SciPy",
-        ", and xskillscore and properscoring behind two extras",
+        "NumPy",
+        "",
     ),
 ]
 
@@ -132,7 +132,7 @@ def build(theme: str) -> str:
         "No package imports pipekit-evaluate on its main branch yet; geostack's "
         "report notebooks 14, 15 and 17 do, and they are not libraries. "
         "pipekit-evaluate builds on pipekit-ops, and on pipekit-cycle through its "
-        "cycle extra for type checking only; NumPy and SciPy are declared but "
+        "cycle extra for type checking only; NumPy is declared but "
         "imported by no module."
     )
     return (
