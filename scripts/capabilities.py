@@ -113,7 +113,8 @@ UPSTREAM_BLURB: dict[str, str] = {
     "kernellib": "Covariance kernels and scalable kernel methods on gaussx.",
     "filterax": "Differentiable ensemble Kalman filters and smoothers.",
     "vardax": "Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.",
-    "gauss-flows": "Gaussianization (RBIG) and normalizing flows.",
+    "gauss-flows-maps": "Invertible and conditioned maps: bijections, surjections.",
+    "gauss-flows-models": "Gaussianization (RBIG) and normalizing flows, filters.",
     "pyrox": "Equinox modules with NumPyro sample and param sites.",
     "pyrox-gp": "Gaussian processes for pyrox.",
     "pyrox-lgm": "Latent Gaussian models for pyrox.",
@@ -238,7 +239,20 @@ GEOML: dict[str, list[str]] = {
         "filterax.pipekit",
     ],
     "vardax": ["vardax"],
-    "gauss-flows": ["gauss_flows"],
+    # gauss_flows reaches every name through a public module
+    "gauss-flows-maps": [
+        "gauss_flows_maps.bijections",
+        "gauss_flows_maps.surjections",
+        "gauss_flows_maps.conditioning",
+        "gauss_flows_maps.sphere",
+    ],
+    "gauss-flows-models": [
+        "gauss_flows_models.flows",
+        "gauss_flows_models.filters",
+        "gauss_flows_models.distributions",
+        "gauss_flows_models.inference",
+        "gauss_flows_models.info_theory",
+    ],
     "pyrox": ["pyrox", "pyrox.inference"],
     "pyrox-gp": ["pyrox_gp"],
     "pyrox-lgm": ["pyrox_lgm"],
@@ -416,7 +430,7 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
         " the input warp x - offset of a kernel."
     ),
     "Squeeze": (
-        "pipekit_array.Squeeze drops named length-1 dims; gauss_flows.Squeeze is"
+        "pipekit_array.Squeeze drops named length-1 dims; gauss_flows_maps.bijections.Squeeze is"
         " a volume-preserving bijection that trades spatial extent for channels."
     ),
     "compose": (
@@ -521,7 +535,7 @@ _PLUMAX_LOGQUAD = (
     "deprecated plumax.population aliases forwarding to integrix.expect"
     " (plumax#253), until plumax#283 removes them"
 )
-_DIVERGENCES = "Gaussian divergences in both gauss_flows and gaussx"
+_DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
     "numerics": {
@@ -553,7 +567,7 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
     },
     "geoml": {
         "ApplyMask": _GRIDAX,
-        "Augment": "different objects in gauss_flows and xrtoolz",
+        "Augment": "different objects in gauss_flows_maps and xrtoolz",
         "Axis": "functax.geometry.Axis beside pipekit-evaluate's evaluation Axis",
         "Cubic": _FX_KERNELS,
         "DenseRank1": _NN_LAYERS,
