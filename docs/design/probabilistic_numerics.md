@@ -85,7 +85,7 @@ Eight decisions shape the page:
 4. **gaussx's uncertain-input GP predictions move to pyrox-gp.** `uncertain_gp_predict`, `uncertain_gp_predict_mc`, `uncertain_svgp_predict`, `uncertain_vgp_predict` and `uncertain_bgplvm_predict` are GP models; nothing outside gaussx uses them on main.
 5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one. The filter comes with what probdiffeq shows it needs: Taylor-mode initial derivatives, a fixed-point smoother and three calibrations.
 6. **Bayesian optimisation lives in argminax behind a surrogate protocol.** A surrogate is anything with `predict(X) → (mean, variance)`; pyrox-gp's `ConditionedGP` already has that method.
-7. **Probabilistic finite differences sit beside the classical stencils in `gridax.stencils`.** The kernel is any differentiable callable k(s, s′), so kernellib's `pairwise` serves without an import; JAX differentiates it, and the weights and variance come from `gaussx.conditional`, the same conditioning Bayesian quadrature uses. It waits for a named consumer.
+7. **Probabilistic finite differences sit beside the classical stencils in `gridax.stencils`.** The kernel is any differentiable callable $k(s, s')$, so kernellib's `pairwise` serves without an import; JAX differentiates it, and the weights and variance come from `gaussx.conditional`, the same conditioning Bayesian quadrature uses. It waits for a named consumer.
 8. **What conditions on data goes to filterax.** The line between integrix and filterax is what a method conditions on. The ODE filter conditions on the ODE's residual, so it is a solver and stays in integrix. The likelihood that fits an ODE's parameters to data, and the solver's covariance used as model error in an ensemble filter, condition on data, so they are estimation and go to filterax. Both rest on the same gaussx algebra.
 
 What does not change: the tiers in `scripts/dependency_graph.py`, the classical solvers, steppers and stencils (each probabilistic method is opt-in and the classical one stays the default), and the public names of kernellib, vardax and radtrax.
@@ -96,23 +96,29 @@ Most numerical methods in the stack return a number with no error bar, though ea
 
 | Unknown | What the method evaluates | Where it bites today |
 | --- | --- | --- |
-| a solve A δx = b | products A sᵢ along m directions | three capped CGs in vardax |
-| a band integral F | radiance at a few wavelengths | radtrax channel values |
-| a trajectory x(t) | the vector field at each step | step error never reaches Σ_η |
-| a minimiser of c(θ) | c at a point, one full run each | hand-tuned calibration |
-| a derivative 𝓛f(s₀) | f at a few stencil points | gradients of noisy, scattered data |
+| a solve $\mathbf{A} \delta\mathbf{x} = \mathbf{b}$ | products $\mathbf{A} \mathbf{S}$ along $m$ directions | three capped CGs in vardax |
+| a band integral $I$ | radiance at a few wavelengths | radtrax channel values |
+| a trajectory $\mathbf{x}(t)$ | the vector field at each step | step error never reaches $\boldsymbol{\Sigma}_ \eta$ |
+| a minimiser of $c(\boldsymbol{\theta})$ | $c$ at a point, one full run each | hand-tuned calibration |
+| a derivative $\mathcal{L} g$ at $s_ 0$ | $g$ at a few stencil points | gradients of noisy, scattered data |
 
-**vardax stops three CG iterations early and treats the rest as solved.** `IncrementalFourDVar` runs `GaussNewtonCG` with at most 30 inner steps by default. `LaplaceCovariance` applies Σ_x|y through `lx.CG(max_steps=200)`, and `GaussNewtonHessian` caps each covariance mat-vec at `n_krylov = 50` steps. Every marginal variance and posterior sample drawn from either operator is the result of a truncated solve, and nothing reports how much was left out.
+**vardax stops three CG iterations early and treats the rest as solved.** `IncrementalFourDVar` runs `GaussNewtonCG` with at most 30 inner steps by default. `LaplaceCovariance` applies $\boldsymbol{\Sigma}_ {x \mid y}$ through `lx.CG(max_steps=200)`, and `GaussNewtonHessian` caps each covariance mat-vec at `n_krylov = 50` steps. Every marginal variance and posterior sample drawn from either operator is the result of a truncated solve, and nothing reports how much was left out.
 
-**A channel value carries no error from its spectral sampling.** A band integral F = ∫ R(λ) L(λ) dλ over a spectral response R (radtrax has `landsat_srf` and `ecostress_srf`) is evaluated from a handful of line-by-line runs. When the wavelengths are too few, nothing warns.
+**A channel value carries no error from its spectral sampling.** A band integral $I = \int R(\lambda) L(\lambda) \mathrm{d}\lambda$ over a spectral response $R$ (radtrax has `landsat_srf` and `ecostress_srf`) is evaluated from a handful of line-by-line runs. When the wavelengths are too few, nothing warns.
 
-**The time-stepping error is not part of the model-error covariance.** A data-assimilation cycle tunes Σ_η by hand. The part of it that comes from the integrator could be computed, though it is usually the smaller part next to spatial discretisation and parametrisation error. The spatial part comes from the stencils; probabilistic stencils (below) are the first piece of it, and carrying it into Σ_η needs the probabilistic method of lines, which this page leaves for later.
+**The time-stepping error is not part of the model-error covariance.** A data-assimilation cycle tunes $\boldsymbol{\Sigma}_ \eta$ by hand. The part of it that comes from the integrator could be computed, though it is usually the smaller part next to spatial discretisation and parametrisation error. The spatial part comes from the stencils; probabilistic stencils (below) are the first piece of it, and carrying it into $\boldsymbol{\Sigma}_ \eta$ needs the probabilistic method of lines, which this page leaves for later.
 
 **There is no rule for where to evaluate next.** Without an estimate of what is still unknown, a calibration over expensive runs has no way to choose its next run or to stop.
 
-**A derivative of data carries no error from the stencil.** `nonuniform_coeffs` gives weights exact for polynomials up to the stencil's degree, and nothing says how far a field that is not a polynomial, or is measured with noise, departs from that. The geostrophic velocity across an altimeter track, u_n = (g/f) ∂η/∂s with s the along-track distance and u_n positive to the left of the direction of travel, is a slope of noisy, unevenly spaced sea-surface height, and its error bar today is guessed.
+**A derivative of data carries no error from the stencil.** `nonuniform_coeffs` gives weights exact for polynomials up to the stencil's degree, and nothing says how far a field that is not a polynomial, or is measured with noise, departs from that. The geostrophic velocity across an altimeter track is a slope of noisy, unevenly spaced sea-surface height $\eta_ \text{ssh}$,
 
-The classical rules do not go away. Many are the posterior mean under a particular prior: the trapezoid rule under Brownian motion, conjugate gradients under the prior covariance A⁻¹, and a multistep method under an integrated Wiener process. The probabilistic version keeps that mean and adds the variance.
+```math
+u_n = \frac{g_0}{f_\text{cor}} \frac{\partial \eta_\text{ssh}}{\partial s},
+```
+
+with $s$ the along-track distance, $g_ 0$ gravity, $f_ \text{cor}$ the Coriolis parameter, and $u_ n$ positive to the left of the direction of travel. Its error bar today is guessed.
+
+The classical rules do not go away. Many are the posterior mean under a particular prior: the trapezoid rule under Brownian motion, conjugate gradients under the prior covariance $\mathbf{A}^{-1}$, and a multistep method under an integrated Wiener process. The probabilistic version keeps that mean and adds the variance.
 
 ## User stories
 
@@ -120,7 +126,7 @@ The classical rules do not go away. Many are the posterior mean under a particul
 
 > As a radtrax developer, I want a channel value with a standard error from its spectral sampling, so that I can see when a band needs more line-by-line runs, and where.
 
-> As someone running a twin experiment, I want a forecast whose covariance includes the integrator's error, so that the step-size part of Σ_η is computed rather than tuned.
+> As someone running a twin experiment, I want a forecast whose covariance includes the integrator's error, so that the step-size part of $\boldsymbol{\Sigma}_ \eta$ is computed rather than tuned.
 
 > As a modeller fitting a small ODE model's parameters to noisy data, I want a likelihood that includes the solver's own error, so that a coarse step widens the fit's uncertainty rather than biasing it silently.
 
@@ -136,21 +142,26 @@ The classical rules do not go away. Many are the posterior mean under a particul
 
 | Symbol | Shape | Meaning |
 | --- | --- | --- |
-| A | D_x × D_x | a symmetric positive-definite operator |
-| b, δx | D_x | right-hand side and solution |
-| S | D_x × m | search directions after m steps |
-| Σ₀, Σ_m | D_x × D_x | prior and posterior covariance of δx |
-| μ | measure | what an integral is taken against |
-| k(x, x′) | scalar | a kernel |
-| z | N | kernel means, zₙ = ∫ k(x, xₙ) dμ(x) |
-| K | N × N | kernel matrix at the nodes |
-| X(t) | (q + 1) D_x | the state and its first q derivatives |
-| y_j | D_y | data at time t_j |
-| H, R | D_y × D_x, D_y × D_y | observation operator and noise covariance |
-| 𝓛 | linear functional | what is wanted from f: ∂/∂s at s₀, or ∫ · dμ |
-| s₀, s₁, …, s_N | scalars | the target point and the stencil points |
-| k_𝓛 | N | 𝓛 applied to k's first argument, (k_𝓛)ₙ = 𝓛k(·, sₙ) |
-| k_𝓛𝓛 | scalar | 𝓛 applied to both arguments of k |
+| $\mathbf{A}$ | $D_ x \times D_ x$ | a symmetric positive-definite operator |
+| $\mathbf{b}$, $\delta\mathbf{x}$ | $D_ x$ | right-hand side and solution |
+| $\mathbf{S}$ | $D_ x \times m$ | search directions after $m$ steps |
+| $\boldsymbol{\mu}_ 0$, $\boldsymbol{\mu}_ m$ | $D_ x$ | prior and posterior mean of $\delta\mathbf{x}$ |
+| $\boldsymbol{\Sigma}_ 0$, $\boldsymbol{\Sigma}_ m$ | $D_ x \times D_ x$ | prior and posterior covariance of $\delta\mathbf{x}$ |
+| $g$ | scalar function | the function a GP prior is put on: an integrand, or a field to differentiate |
+| $\Pi$ | measure | what an integral is taken against |
+| $k(\mathbf{x}, \mathbf{x}')$ | scalar | a kernel |
+| $\mathbf{g}$ | $N$ | values of $g$ at the $N$ nodes |
+| $\mathbf{K}$ | $N \times N$ | kernel matrix at the nodes |
+| $\mathbf{z}$ | $N$ | kernel means, $z_ n = \int k(\mathbf{x}, \mathbf{x}_ n) \mathrm{d}\Pi(\mathbf{x})$ |
+| $\mathbf{w}$ | $N$ | weights of a rule or a stencil |
+| $\boldsymbol{\xi}(t)$ | $(q + 1) D_ x$ | the state and its first $q$ derivatives |
+| $\mathbf{E}_ 0$, $\mathbf{E}_ 1$ | $D_ x \times (q + 1) D_ x$ | select $\mathbf{x}$ and $\dot{\mathbf{x}}$ from $\boldsymbol{\xi}$ |
+| $\mathbf{y}_ j$ | $D_ y$ | data at time $t_ j$ |
+| $\mathbf{H}$, $\boldsymbol{\Sigma}_ \varepsilon$ | $D_ y \times (q + 1) D_ x$, $D_ y \times D_ y$ | observation operator and noise covariance |
+| $\mathcal{L}$ | linear functional | what is wanted from $g$: $\partial / \partial s$ at $s_ 0$, or $\int \cdot \mathrm{d}\Pi$ (not a loss) |
+| $s_ 0, s_ 1, \ldots, s_ N$ | scalars | the target point and the stencil points |
+| $\mathbf{k}_ \mathcal{L}$ | $N$ | $\mathcal{L}$ applied to the first argument of $k$, at each node |
+| $k_ {\mathcal{L}\mathcal{L}}$ | scalar | $\mathcal{L}$ applied to both arguments of $k$ |
 
 ### One pattern
 
@@ -158,113 +169,113 @@ All five methods put a Gaussian prior on the unknown answer, treat each evaluati
 
 | Method | Unknown | Prior | One evaluation observes |
 | --- | --- | --- | --- |
-| BayesCG | δx | 𝒩(μ₀, Σ₀) | sᵢᵀ A δx = sᵢᵀ b |
-| Bayesian quadrature | F = ∫ f dμ | a GP on f | f at a node |
-| ODE filter | x(t) | an integrated Wiener process | the ODE residual, as zero |
-| Bayesian optimisation | argmin c | a GP on c | c at a point |
-| Probabilistic finite differences | 𝓛f = ∂f/∂s at s₀ | a GP on f | f at a stencil point |
+| BayesCG | $\delta\mathbf{x}$ | $\mathcal{N}(\boldsymbol{\mu}_ 0, \boldsymbol{\Sigma}_ 0)$ | a column of $\mathbf{S}^\top \mathbf{A} \delta\mathbf{x} = \mathbf{S}^\top \mathbf{b}$ |
+| Bayesian quadrature | $I = \int g \mathrm{d}\Pi$ | a GP on $g$ | $g$ at a node |
+| ODE filter | $\mathbf{x}(t)$ | an integrated Wiener process | the ODE residual, as zero |
+| Bayesian optimisation | $\mathrm{argmin}_ {\boldsymbol{\theta}} c$ | a GP on $c$ | $c$ at a point |
+| Probabilistic finite differences | $\mathcal{L} g$, the derivative at $s_ 0$ | a GP on $g$ | $g$ at a stencil point |
 
-Bayesian quadrature and finite differences are the same computation with a different 𝓛: the node values f(s₁), …, f(s_N) and the wanted quantity 𝓛f are jointly Gaussian, with covariance
+Bayesian quadrature and finite differences are the same computation with a different $\mathcal{L}$. The node values $\mathbf{g}$ and the wanted quantity $\mathcal{L} g$ are jointly Gaussian, with covariance
 
 ```math
-\begin{bmatrix} K & k_{\mathcal{L}} \\ k_{\mathcal{L}}^\top & k_{\mathcal{L}\mathcal{L}} \end{bmatrix},
+\begin{bmatrix} \mathbf{K} & \mathbf{k}_{\mathcal{L}} \\ \mathbf{k}_{\mathcal{L}}^\top & k_{\mathcal{L}\mathcal{L}} \end{bmatrix},
 ```
 
-and the answer is the conditional of the last entry given the others. With 𝓛 = ∫ · dμ, k_𝓛 is the kernel-mean vector z and k_𝓛𝓛 the initial error; with 𝓛 = ∂/∂s at s₀, both are derivatives of k. gaussx's `conditional` computes that conditional today, so both methods call it rather than each writing zᵀ K⁻¹ f.
+and the answer is the conditional of the last entry given the others. With $\mathcal{L} = \int \cdot \mathrm{d}\Pi$, $\mathbf{k}_ \mathcal{L}$ is the kernel-mean vector $\mathbf{z}$ and $k_ {\mathcal{L}\mathcal{L}}$ the initial error; with $\mathcal{L} = \partial / \partial s$ at $s_ 0$, both are derivatives of $k$. gaussx's `conditional` computes that conditional today, so both methods call it rather than each writing $\mathbf{z}^\top \mathbf{K}^{-1} \mathbf{g}$.
 
 ### BayesCG
 
-After m iterations with search directions S, conditioning the prior on Sᵀ A δx = Sᵀ b gives
+After $m$ iterations with search directions $\mathbf{S}$, conditioning the prior on $\mathbf{S}^\top \mathbf{A} \delta\mathbf{x} = \mathbf{S}^\top \mathbf{b}$ gives
 
 ```math
-\mu_m = \mu_0 + \Sigma_0 A S \left(S^\top A \Sigma_0 A S\right)^{-1} S^\top \left(b - A \mu_0\right),
+\boldsymbol{\mu}_m = \boldsymbol{\mu}_0 + \boldsymbol{\Sigma}_0 \mathbf{A} \mathbf{S} \left(\mathbf{S}^\top \mathbf{A} \boldsymbol{\Sigma}_0 \mathbf{A} \mathbf{S}\right)^{-1} \mathbf{S}^\top \left(\mathbf{b} - \mathbf{A} \boldsymbol{\mu}_0\right),
 ```
 
 ```math
-\Sigma_m = \Sigma_0 - \Sigma_0 A S \left(S^\top A \Sigma_0 A S\right)^{-1} S^\top A \Sigma_0.
+\boldsymbol{\Sigma}_m = \boldsymbol{\Sigma}_0 - \boldsymbol{\Sigma}_0 \mathbf{A} \mathbf{S} \left(\mathbf{S}^\top \mathbf{A} \boldsymbol{\Sigma}_0 \mathbf{A} \mathbf{S}\right)^{-1} \mathbf{S}^\top \mathbf{A} \boldsymbol{\Sigma}_0.
 ```
 
-With Σ₀ = A⁻¹ the mean is exactly the CG iterate (Cockayne et al., 2019), but that prior cannot be formed. A usable Σ₀ is either a Krylov prior estimated from a few extra iterations or, in vardax, the background covariance Σ_x. Either way Σ_m is Σ₀ minus a rank-m term, which is what gaussx's `LowRankUpdate` stores.
+With $\boldsymbol{\Sigma}_ 0 = \mathbf{A}^{-1}$ the mean is exactly the CG iterate (Cockayne et al., 2019), but that prior cannot be formed. A usable $\boldsymbol{\Sigma}_ 0$ is either a Krylov prior estimated from a few extra iterations or, in vardax, the background covariance $\boldsymbol{\Sigma}_ x$. Either way $\boldsymbol{\Sigma}_ m$ is $\boldsymbol{\Sigma}_ 0$ minus a rank-$m$ term, which is what gaussx's `LowRankUpdate` stores.
 
 ### Bayesian quadrature
 
-With N evaluations f at nodes x₁, …, x_N, the kernel matrix K and the kernel means z, the integral is Gaussian with
+With $N$ evaluations $\mathbf{g} \in \mathbb{R}^N$ at nodes $\mathbf{x}_ 1, \ldots, \mathbf{x}_ N$, the kernel matrix $\mathbf{K}$ and the kernel means $\mathbf{z}$, the integral is Gaussian with
 
 ```math
-\mathbb{E}[F \mid f] = z^\top K^{-1} f \text{ and } \mathbb{V}[F \mid f] = \iint k(x, x') \mathrm{d}\mu(x) \mathrm{d}\mu(x') - z^\top K^{-1} z.
+\mathbb{E}[I \mid \mathbf{g}] = \mathbf{z}^\top \mathbf{K}^{-1} \mathbf{g} \text{ and } \mathbb{V}[I \mid \mathbf{g}] = \iint k(\mathbf{x}, \mathbf{x}') \mathrm{d}\Pi(\mathbf{x}) \mathrm{d}\Pi(\mathbf{x}') - \mathbf{z}^\top \mathbf{K}^{-1} \mathbf{z}.
 ```
 
-The double integral is the initial error, the variance before any evaluation. The same two quantities give the worst-case error of any weighted rule w over the unit ball of the kernel's reproducing-kernel Hilbert space, which is the maximum mean discrepancy between μ and the rule (Briol et al., 2019):
+The double integral is the initial error, the variance before any evaluation. The same two quantities give the worst-case error of any rule with weights $\mathbf{w}$ over the unit ball of the kernel's reproducing-kernel Hilbert space, which is the maximum mean discrepancy between $\Pi$ and the rule (Briol et al., 2019):
 
 ```math
-e(w)^2 = \iint k \mathrm{d}\mu \mathrm{d}\mu - 2 w^\top z + w^\top K w.
+e(\mathbf{w})^2 = \iint k \mathrm{d}\Pi \mathrm{d}\Pi - 2 \mathbf{w}^\top \mathbf{z} + \mathbf{w}^\top \mathbf{K} \mathbf{w}.
 ```
 
-gaussx's Ψ₁ is z under a Gaussian measure. Its Ψ₀ = 𝔼[k(x, x)] is a different quantity from the initial error, so the initial error is new.
+gaussx's $\Psi_ 1$ is $\mathbf{z}$ under a Gaussian measure. Its $\Psi_ 0 = \mathbb{E}[k(\mathbf{x}, \mathbf{x})]$ is a different quantity from the initial error, so the initial error is new.
 
 ### ODE filter
 
-The state X(t) stacks x and its first q derivatives, under a q-times integrated Wiener prior (gaussx's `IntegratedWienerSDE` with `order = q`). A step predicts X_k from the prior's exact discretisation, then conditions on the ODE's residual, observed as zero (Schober, Särkkä and Hennig, 2019):
+The state $\boldsymbol{\xi}(t) = [\mathbf{x}(t); \dot{\mathbf{x}}(t); \ldots; \mathbf{x}^{(q)}(t)]$ stacks $\mathbf{x}$ and its first $q$ derivatives, under a $q$-times integrated Wiener prior (gaussx's `IntegratedWienerSDE` with `order = q`). A step predicts $\boldsymbol{\xi}_ k = \boldsymbol{\xi}(t_ k)$ from the prior's exact discretisation, then conditions on the residual of the ODE $\dot{\mathbf{x}} = f(\mathbf{x}, t)$, observed as zero (Schober, Särkkä and Hennig, 2019):
 
 ```math
-r_k = E_1 X(t_k) - f\left(E_0 X(t_k), t_k\right) \text{ and } r_k = 0 \text{ observed},
+\mathbf{r}_k = \mathbf{E}_1 \boldsymbol{\xi}_k - f\left(\mathbf{E}_0 \boldsymbol{\xi}_k, t_k\right) \text{ and } \mathbf{r}_k = \mathbf{0} \text{ observed}.
 ```
 
-where E₀ and E₁ select x and its first derivative from X. Linearising f at the predicted mean gives the EK1 update; dropping the Jacobian (using zero in its place) gives EK0, which is cheaper and explicit. The predicted residual's size is the local error that drives step-size control.
+Linearising $f$ at the predicted mean gives the EK1 update; dropping its Jacobian $\mathbf{J}_ f$ (using zero in its place) gives EK0, which is cheaper and explicit. The predicted residual's size is the local error that drives step-size control.
 
-**Initial derivatives.** The prior starts from X(0) = [x₀, ẋ(0), …, x⁽q⁾(0)], and only x₀ is given. Every higher derivative follows from the ODE (ẋ = f(x), ẍ = J_f f, and so on), and Taylor-mode automatic differentiation computes all q of them in one pass. Nested forward-mode derivatives give the same numbers at a cost that grows exponentially with q. Starting the derivatives at zero instead makes the first steps wrong and spoils the calibration. Accurate initialisation is one of the three fixes Krämer and Hennig (2024) give for unstable high-order filters, with the preconditioning and the square-root form below.
+**Initial derivatives.** The prior starts from $\boldsymbol{\xi}(t_ 0)$, and only $\mathbf{x}(t_ 0)$ is given. Every higher derivative follows from the ODE ($\dot{\mathbf{x}} = f(\mathbf{x})$, $\ddot{\mathbf{x}} = \mathbf{J}_ f f(\mathbf{x})$, and so on), and Taylor-mode automatic differentiation computes all $q$ of them in one pass. Nested forward-mode derivatives give the same numbers at a cost that grows exponentially with $q$. Starting the derivatives at zero instead makes the first steps wrong and spoils the calibration. Accurate initialisation is one of the three fixes Krämer and Hennig (2024) give for unstable high-order filters, with the preconditioning and the square-root form below.
 
-**Filter, smoother and fixed-point smoother.** The filter's X(t_k) is conditioned on the residuals up to t_k, which is what a forecast needs. A fixed-interval smoother (gaussx's `rts_smoother`) conditions every time on all the residuals, the better posterior for a whole trajectory, but it keeps every step, which adaptive steps make awkward. A fixed-point smoother keeps only the smoothed state at chosen save times as the solve goes, so an adaptive solve returns smoothed values on a save grid without storing the trajectory; probdiffeq recommends it as the method of choice for adaptive steps, after Krämer (2025), who reports that it keeps an adaptive solver's memory fixed.
+**Filter, smoother and fixed-point smoother.** The filter's $\boldsymbol{\xi}_ k$ is conditioned on the residuals up to $t_ k$, which is what a forecast needs. A fixed-interval smoother (gaussx's `rts_smoother`) conditions every time on all the residuals, the better posterior for a whole trajectory, but it keeps every step, which adaptive steps make awkward. A fixed-point smoother keeps only the smoothed state at chosen save times as the solve goes, so an adaptive solve returns smoothed values on a save grid without storing the trajectory; probdiffeq recommends it as the method of choice for adaptive steps, after Krämer (2025), who reports that it keeps an adaptive solver's memory fixed.
 
 **Calibration.** The diffusion of the prior sets the size of the covariance. It can be fixed, estimated once for the whole run by maximum likelihood from the normalised residuals, or estimated afresh at each step from the latest residual. The single estimate suits a problem whose difficulty is steady; the per-step one follows a problem whose local error changes along the run. Bosch, Hennig and Tronarp (2021) compare these choices and how they work with adaptive steps.
 
 ### ODE parameters from the filter's likelihood
 
-With data y_j = H x(t_j) + ε_j, ε_j ~ 𝒩(0, R), at J times, the smoother's posterior over the trajectory for parameters θ is a Gauss–Markov chain, stored backward in time. A Kalman filter over that chain, with the data as its observations, returns the marginal likelihood as a by-product:
+With data $\mathbf{y}_ j = \mathbf{H} \boldsymbol{\xi}(t_ j) + \boldsymbol{\varepsilon}_ j$, $\boldsymbol{\varepsilon}_ j \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_ \varepsilon)$, at $J$ times, the smoother's posterior over the trajectory for parameters $\boldsymbol{\theta}$ is a Gauss–Markov chain, stored backward in time. A Kalman filter over that chain, with the data as its observations, returns the marginal likelihood as a by-product:
 
 ```math
-\log p(y_{1:J} \mid \theta) = \sum_{j=1}^{J} \log \mathcal{N}\left(y_j ; H \mu_{j \mid j-1}(\theta), H \Sigma_{j \mid j-1}(\theta) H^\top + R\right),
+\log p(\mathbf{y}_{1:J} \mid \boldsymbol{\theta}) = \sum_{j=1}^{J} \log \mathcal{N}\left(\mathbf{y}_j ; \mathbf{H} \boldsymbol{\mu}_{\xi, j \mid j-1}(\boldsymbol{\theta}), \mathbf{H} \boldsymbol{\Sigma}_{\xi, j \mid j-1}(\boldsymbol{\theta}) \mathbf{H}^\top + \boldsymbol{\Sigma}_\varepsilon\right),
 ```
 
-where μ_j|j−1 and Σ_j|j−1 are the chain's predicted moments at t_j. Because the solver's error is inside Σ_j|j−1, a coarse step widens the likelihood rather than biasing it, and the likelihood is smooth in θ, so it can be optimised or sampled with no adjoint through a classical solver (Tronarp, Bosch and Hennig, 2022). filterax's `KalmanSmoother` already runs this pass: an exact Kalman filter and RTS smoother over irregular observation times, with masked entries and the log-likelihood. The ODE posterior supplies its transitions and process noise, in reversed time, so the likelihood is one constructor, `KalmanSmoother.from_ode_solution`.
+where $\boldsymbol{\mu}_ {\xi, j \mid j-1}$ and $\boldsymbol{\Sigma}_ {\xi, j \mid j-1}$ are the chain's predicted moments at $t_ j$. Because the solver's error is inside $\boldsymbol{\Sigma}_ {\xi, j \mid j-1}$, a coarse step widens the likelihood rather than biasing it, and the likelihood is smooth in $\boldsymbol{\theta}$, so it can be optimised or sampled with no adjoint through a classical solver (Tronarp, Bosch and Hennig, 2022). filterax's `KalmanSmoother` already runs this pass: an exact Kalman filter and RTS smoother over irregular observation times, with masked entries and the log-likelihood. The ODE posterior supplies its transitions and process noise, in reversed time, so the likelihood is one constructor, `KalmanSmoother.from_ode_solution`.
 
 ### Bayesian optimisation
 
-With a surrogate's predictive mean m(θ) and standard deviation s(θ) for the cost, and the best cost c⋆ observed so far, the expected improvement is a closed-form Gaussian expectation:
+With a surrogate's predictive mean $\mu_ c(\boldsymbol{\theta})$ and standard deviation $\sigma_ c(\boldsymbol{\theta})$ for the cost $c$, and the best cost $c^\star$ observed so far, the expected improvement is a closed-form Gaussian expectation:
 
 ```math
-\mathrm{EI}(\theta) = \left(c^\star - m(\theta)\right) \Phi(u) + s(\theta) \varphi(u) \text{ and } u = \frac{c^\star - m(\theta)}{s(\theta)}.
+\mathrm{EI}(\boldsymbol{\theta}) = \left(c^\star - \mu_c(\boldsymbol{\theta})\right) \Phi(\gamma) + \sigma_c(\boldsymbol{\theta}) \varphi(\gamma) \text{ and } \gamma = \frac{c^\star - \mu_c(\boldsymbol{\theta})}{\sigma_c(\boldsymbol{\theta})}.
 ```
 
-Here Φ and φ are the standard normal distribution and density functions. The next run is the maximiser of EI, found by a multi-start gradient optimiser (Garnett, 2023).
+Here $\Phi$ and $\varphi$ are the standard normal distribution and density functions. The next run is the maximiser of EI, found by a multi-start gradient optimiser (Garnett, 2023).
 
 ### Probabilistic finite differences
 
-With values f = (f(s₁), …, f(s_N)) on a stencil around s₀, measured with noise variance σ_ε² (zero for exact values), the derivative is Gaussian with
+With values $\mathbf{g} = (g(s_ 1), \ldots, g(s_ N))$ on a stencil around $s_ 0$, measured with noise variance $\sigma_ \varepsilon^2$ (zero for exact values), the derivative is Gaussian with
 
 ```math
-\mathbb{E}[\mathcal{L}f \mid f] = w^\top f \text{ and } \mathbb{V}[\mathcal{L}f \mid f] = k_{\mathcal{L}\mathcal{L}} - k_{\mathcal{L}}^\top w, \text{ where } w = \left(K + \sigma_\varepsilon^2 I\right)^{-1} k_{\mathcal{L}}.
+\mathbb{E}[\mathcal{L} g \mid \mathbf{g}] = \mathbf{w}^\top \mathbf{g} \text{ and } \mathbb{V}[\mathcal{L} g \mid \mathbf{g}] = k_{\mathcal{L}\mathcal{L}} - \mathbf{k}_{\mathcal{L}}^\top \mathbf{w}, \text{ where } \mathbf{w} = \left(\mathbf{K} + \sigma_\varepsilon^2 \mathbf{I}\right)^{-1} \mathbf{k}_{\mathcal{L}}.
 ```
 
-The weights w are the stencil. In one dimension, as the lengthscale of a squared-exponential kernel grows without bound, the kernel interpolant tends to the polynomial interpolant (Driscoll and Fornberg, 2002), so w tends to the weights of `nonuniform_coeffs`. The variance is the truncation error, now a distribution, and the same formula takes scattered points and noisy values. probfindiff implements this (Krämer, Schmidt and Hennig, 2022).
+The weights $\mathbf{w}$ are the stencil. In one dimension, as the lengthscale of a squared-exponential kernel grows without bound, the kernel interpolant tends to the polynomial interpolant (Driscoll and Fornberg, 2002), so $\mathbf{w}$ tends to the weights of `nonuniform_coeffs`. The variance is the truncation error, now a distribution, and the same formula takes scattered points and noisy values. probfindiff implements this (Krämer, Schmidt and Hennig, 2022).
 
 ## Background numerics
 
-**BayesCG.** The extra cost over CG is storing S and A S, 2 m D_x values, and one m × m solve. At m = 30 and D_x = 10⁶ that is 6 × 10⁷ floats, which fits. CG's directions lose A-orthogonality in finite precision, so the posterior covariance needs reorthogonalised directions or an explicit solve with Sᵀ A Σ₀ A S rather than the CG recurrences' diagonal form.
+**BayesCG.** The extra cost over CG is storing $\mathbf{S}$ and $\mathbf{A} \mathbf{S}$, $2 m D_ x$ values, and one $m \times m$ solve. At $m = 30$ and $D_ x = 10^6$ that is $6 \times 10^7$ floats, which fits. CG's directions lose $\mathbf{A}$-orthogonality in finite precision, so the posterior covariance needs reorthogonalised directions or an explicit solve with $\mathbf{S}^\top \mathbf{A} \boldsymbol{\Sigma}_ 0 \mathbf{A} \mathbf{S}$ rather than the CG recurrences' diagonal form.
 
-**Bayesian quadrature.** N is small (tens of nodes), so a dense Cholesky of K with a jitter is fine. The cost is in the kernel means: a closed form when the kernel and measure have one (a squared-exponential kernel against a Gaussian or a box measure), else a numerical rule. The numerical rule's own error must sit well below the quadrature variance, or the variance is wrong.
+**Bayesian quadrature.** $N$ is small (tens of nodes), so a dense Cholesky of $\mathbf{K}$ with a jitter is fine. The cost is in the kernel means: a closed form when the kernel and measure have one (a squared-exponential kernel against a Gaussian or a box measure), else a numerical rule. The numerical rule's own error must sit well below the quadrature variance, or the variance is wrong.
 
-**ODE filter.** The state is (q + 1) D_x. A dense covariance is fine for Lorenz-sized systems and impossible for a sesmax state. The prior's covariance factors as a Kronecker product (a (q + 1) × (q + 1) block times I_D, as gaussx's `Kronecker` stores it) under EK0, and as a block diagonal under a diagonal EK1, so both large-state forms reduce to gaussx's structured operators. Two numerical traps:
-- The integrated Wiener transition at small steps spans many orders of magnitude across its derivatives. A Nordsieck-style rescaling of the state (preconditioning; Krämer and Hennig, 2024) is needed for q ≥ 2, and gaussx's `IntegratedWienerSDE` does not have it.
+**ODE filter.** The state has $(q + 1) D_ x$ entries. A dense covariance is fine for Lorenz-sized systems and impossible for a sesmax state. The prior's covariance factors as a Kronecker product (a $(q + 1) \times (q + 1)$ block times $\mathbf{I}_ {D_ x}$, as gaussx's `Kronecker` stores it) under EK0, and as a block diagonal under a diagonal EK1, so both large-state forms reduce to gaussx's structured operators. Two numerical traps:
+- The integrated Wiener transition at small steps spans many orders of magnitude across its derivatives. A Nordsieck-style rescaling of the state (preconditioning; Krämer and Hennig, 2024) is needed for $q \ge 2$, and gaussx's `IntegratedWienerSDE` does not have it.
 - The covariance has to stay positive semi-definite over thousands of steps, so the filter runs in square-root form; gaussx's Kalman filters already offer it.
 
-Taylor-mode differentiation in JAX is `jax.experimental.jet`, which is experimental; recursive forward mode is the fallback, exact and cheap for q ≤ 3. A fixed-point smoother holds one (q + 1) D_x state and its covariance per save time. The parameter likelihood costs one smoothed solve and one Kalman pass per θ, and its gradient comes from differentiating both.
+Taylor-mode differentiation in JAX is `jax.experimental.jet`, which is experimental; recursive forward mode is the fallback, exact and cheap for $q \le 3$. A fixed-point smoother holds one $(q + 1) D_ x$ state and its covariance per save time. The parameter likelihood costs one smoothed solve and one Kalman pass per $\boldsymbol{\theta}$, and its gradient comes from differentiating both.
 
 Stiff problems are a third limit: EK0 behaves like an explicit method and is unstable on stiff terms, and EK1 needs the Jacobian, so the filter's first users are small non-stiff systems.
 
-**Bayesian optimisation.** Each round refits the surrogate (O(n³) for n runs, negligible for tens of runs) and maximises the acquisition from several starts. The cost per round is dominated by the expensive run it chooses.
+**Bayesian optimisation.** Each round refits the surrogate ($O(n^3)$ for $n$ runs, negligible for tens of runs) and maximises the acquisition from several starts. The cost per round is dominated by the expensive run it chooses.
 
-**Probabilistic finite differences.** A stencil has a handful of points, so K is a few-by-few dense matrix and the cost is in forming k_𝓛 and k_𝓛𝓛, by JAX derivatives of the kernel callable. On a uniform grid the weights are the same at every interior point and are computed once; on scattered points each target needs its own solve, batched with `vmap`. K becomes ill-conditioned as the lengthscale grows past the stencil's width, which is the regime that approaches the classical weights: like `nonuniform_coeffs`, the solve works in units of the stencil's widest distance, and the flat-limit oracle stops at a lengthscale where float64 still resolves K.
+**Probabilistic finite differences.** A stencil has a handful of points, so $\mathbf{K}$ is a few-by-few dense matrix and the cost is in forming $\mathbf{k}_ \mathcal{L}$ and $k_ {\mathcal{L}\mathcal{L}}$, by JAX derivatives of the kernel callable. On a uniform grid the weights are the same at every interior point and are computed once; on scattered points each target needs its own solve, batched with `vmap`. $\mathbf{K}$ becomes ill-conditioned as the lengthscale grows past the stencil's width, which is the regime that approaches the classical weights: like `nonuniform_coeffs`, the solve works in units of the stencil's widest distance, and the flat-limit oracle stops at a lengthscale where float64 still resolves $\mathbf{K}$.
 
 ## What it builds on
 
@@ -276,7 +287,7 @@ Surveyed on origin/main, 1 Dec 2026.
 | solver interface | gaussx `AbstractSolverStrategy`, `CGSolver` | exists |
 | low-rank covariance | gaussx `LowRankUpdate` | exists |
 | mean and covariance | gaussx `GaussianState` | exists |
-| condition on Hx = y, matrix-free | gaussx | **gap** |
+| condition on $\mathbf{H} \mathbf{x} = \mathbf{y}$, matrix-free | gaussx | **gap** |
 | conditioning on entries | gaussx `conditional` | exists, entries only |
 | integrated Wiener prior | gaussx `IntegratedWienerSDE` | exists |
 | its preconditioning | gaussx | **gap** |
@@ -304,7 +315,7 @@ Surveyed on origin/main, 1 Dec 2026.
 | derivatives of a kernel | JAX autodiff; kernellib `Derivative` | exist |
 | a joint Gaussian's conditional | gaussx `conditional` | exists |
 
-**The conditioning gap.** gaussx's `conditional` conditions on observed entries of a joint Gaussian. BayesCG conditions on linear functionals Sᵀ A δx, with a covariance that is an operator. A matrix-free `condition_linear(state, H, y)` that returns a `GaussianState` with a `LowRankUpdate` covariance goes in gaussx; BayesCG is its first user.
+**The conditioning gap.** gaussx's `conditional` conditions on observed entries of a joint Gaussian. BayesCG conditions on linear functionals $\mathbf{S}^\top \mathbf{A} \delta\mathbf{x}$, with a covariance that is an operator. A matrix-free `condition_linear(state, H, y)` that returns a `GaussianState` with a `LowRankUpdate` covariance goes in gaussx; BayesCG is its first user.
 
 **The preconditioning gap.** The Nordsieck-style rescaling of `IntegratedWienerSDE`'s transition goes in gaussx `_ssm`, beside the exact discretisation it rescales. It is useful to any long integrated-Wiener smoother, not only the ODE filter.
 
@@ -323,14 +334,14 @@ Surveyed on origin/main, 1 Dec 2026.
 3. **argminax** (Core 1) minimises filterax's negative parameter likelihood with its existing optimisers, and owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
 4. **kernellib** (GeoML 1) owns closed-form kernel means as optional methods on its kernels. The methods take plain arrays, so kernellib imports nothing new.
 5. **pyrox-gp** (GeoML 3) receives the uncertain-input GP predictions, now built on integrix's kernel means. It provides the `fit` that turns runs into a `ConditionedGP` with learned hyperparameters, which argminax uses as a surrogate.
-6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads Σ_m from the solve's `stats`, and adds the 4D-Var increment's Σ_m to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
+6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads $\boldsymbol{\Sigma}_ m$ from the solve's `stats`, and adds the 4D-Var increment's $\boldsymbol{\Sigma}_ m$ to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
 7. **radtrax** runs the Bayesian quadrature pilot on one band.
 8. **gridax** (GeoNumerics) owns `probabilistic_coeffs` in `gridax.stencils`, behind its `jax` extra, which already declares gaussx. `gridax.stencils` is array-agnostic and imports no JAX today, so `probabilistic_coeffs` imports JAX and gaussx inside the function and names `gridax[jax]` in its error when they are missing; `import gridax.stencils` stays NumPy-only. `bayes_quad` and `probabilistic_coeffs` both condition through `gaussx.conditional`.
 9. **filterax** (GeoML 2) owns `KalmanSmoother.from_ode_solution`, the parameter likelihood, beside `from_sde`; filterax's ensemble processes (EKI, EKS) can fit the same likelihood without gradients. It also owns a noise model that adds the ODE filter's step covariance to a forecast ensemble's model error. It reads the solution's arrays and imports nothing new.
 
-**The kernel-mean protocol.** A kernel may define `gaussian_kernel_mean(mean, cov, nodes)`, `box_kernel_mean(lower, upper, nodes)` and the matching `*_initial_error` methods, all on arrays. integrix calls the method that matches the measure when the kernel has it, and otherwise integrates numerically: with gaussx's sigma-point rules for a Gaussian, and with Gauss–Kronrod or a functax rule for a box. gaussx's `AnalyticalPsiStatistics` (Ψ₀, Ψ₁, Ψ₂ as methods) is the precedent, and folds into this protocol when it moves.
+**The kernel-mean protocol.** A kernel may define `gaussian_kernel_mean(mean, cov, nodes)`, `box_kernel_mean(lower, upper, nodes)` and the matching `*_initial_error` methods, all on arrays. integrix calls the method that matches the measure when the kernel has it, and otherwise integrates numerically: with gaussx's sigma-point rules for a Gaussian, and with Gauss–Kronrod or a functax rule for a box. gaussx's `AnalyticalPsiStatistics` ($\Psi_ 0$, $\Psi_ 1$, $\Psi_ 2$ as methods) is the precedent, and folds into this protocol when it moves.
 
-**The kernel callable.** `probabilistic_coeffs` takes a kernel as any differentiable function k(s, s′) of two points, returning a scalar. A kernellib pointwise kernel passes its `pairwise` method, which takes (D,) points, so `probabilistic_coeffs` hands each offset over as a (1,) array; a lambda works as well. gridax imports nothing from GeoML.
+**The kernel callable.** `probabilistic_coeffs` takes a kernel as any differentiable function $k(s, s')$ of two points, returning a scalar. A kernellib pointwise kernel passes its `pairwise` method, which takes (D,) points, so `probabilistic_coeffs` hands each offset over as a (1,) array; a lambda works as well. gridax imports nothing from GeoML.
 
 **The surrogate protocol.** A surrogate has `predict(X) → (mean, variance)`. The loop takes a `fit(X, y) → surrogate` callable, so hyperparameter learning stays with the surrogate's library; pyrox-gp's fit runs through pipekit-train like the stack's other training loops. Any emulator with a predictive variance (an ensemble, say) can stand in for the GP.
 
@@ -545,7 +556,7 @@ states = ix.march.run(solver, lorenz63, t0=0.0, y0=x0, dt=0.025, n_steps=400)
 # states.mean[:, :3], diagonal of states.cov       # (K, D_x), (K, D_x)
 ```
 
-**Fitting ρ of Lorenz-63 to noisy data.**
+**Fitting $\rho$ of Lorenz-63 to noisy data.**
 
 ```python
 import filterax as fx
@@ -626,26 +637,26 @@ Here `dz` holds each point's signed distances to its N neighbours along the trac
 
 ## Build order
 
-Five steps, each gated on a closed-form oracle and, where a consumer sees the variance, a calibration check. Calibration means the true error behaves like a draw from the posterior: over many runs the normalised error (truth − mean) / std is close to 𝒩(0, 1), and the 95 % interval covers the truth within the bound its sampling distribution allows. A step that fails its calibration gate ships nothing to a consumer.
+Five steps, each gated on a closed-form oracle and, where a consumer sees the variance, a calibration check. Calibration means the true error behaves like a draw from the posterior: over many runs the normalised error, (truth − mean) / standard deviation, is close to $\mathcal{N}(0, 1)$, and the 95 % interval covers the truth within the bound its sampling distribution allows. A step that fails its calibration gate ships nothing to a consumer.
 
 1. **BayesCG in gaussx, then vardax.** `condition_linear`, `BayesCGSolver` and `bayes_cg` first; then vardax passes it to `LaplaceCovariance` and `GaussNewtonHessian` behind an argument.
-    - Oracle: with Σ₀ = A⁻¹ on small dense systems, the mean equals the CG iterates to round-off, and at m = D_x the covariance is zero.
-    - Calibration: with the Krylov prior, the error in the Σ_m metric over random SPD systems follows a χ² with D_x degrees of freedom.
+    - Oracle: with $\boldsymbol{\Sigma}_ 0 = \mathbf{A}^{-1}$ on small dense systems, the mean equals the CG iterates to round-off, and at $m = D_ x$ the covariance is zero.
+    - Calibration: with the Krylov prior, the squared error in the norm of $\boldsymbol{\Sigma}_ m^{+}$ (a pseudo-inverse, since $\boldsymbol{\Sigma}_ m$ has rank $D_ x - m$) over random SPD systems follows a $\chi^2$ distribution with $D_ x - m$ degrees of freedom.
     - Consumer gate: on a small linear-Gaussian vardax problem whose exact posterior variance is computed densely, the BayesCG-corrected marginals cover the truth at a budget where the plain CG marginals do not.
 2. **The two moves, then Bayesian quadrature.** Move the kernel expectations to `integrix.expect` and the uncertain-input predictions to pyrox-gp, with their tests and no change of behaviour; then add the measures, `kernel_mean`, `initial_error`, `bayes_quad`, `rule_error`, and kernellib's closed forms.
-    - Oracle: the moved functions pass their gaussx tests unchanged. Kernel means match adaptive quadrature to 10⁻¹⁰. Under a Brownian-motion kernel on a box, the posterior mean equals the trapezoid rule.
+    - Oracle: the moved functions pass their gaussx tests unchanged. Kernel means match adaptive quadrature to $10^{-10}$. Under a Brownian-motion kernel on a box, the posterior mean equals the trapezoid rule.
     - Calibration: coverage on integrals of random draws from the prior; then one radtrax band as a pilot, against a dense line-by-line reference.
 3. **The ODE filter.** gaussx's preconditioned transition, single-step square-root functions and fixed-point smoother first; then `ODEFilter` and `taylor_coefficients` in integrix, and `KalmanSmoother.from_ode_solution` in filterax.
-    - Oracle: a linear ODE dx/dt = F x, solved exactly by exp(F t) x₀; the mean converges at the order of the prior. probdiffeq, with the same prior, linearisation and calibration, matches the means and covariances on Lorenz-63.
-    - Oracle for the new pieces: the Taylor coefficients of ẋ = x are all x₀, and those of a polynomial vector field match its closed form; the fixed-point smoother equals `rts_smoother` at its save times; for a linear ODE with linear-Gaussian data, the likelihood from `from_ode_solution` approaches the exact Kalman likelihood of the linear system as the step shrinks.
+    - Oracle: a linear ODE $\dot{\mathbf{x}} = \mathbf{F} \mathbf{x}$, solved exactly by $\mathbf{x}(t) = \exp(\mathbf{F} t) \mathbf{x}(0)$; the mean converges at the order of the prior. probdiffeq, with the same prior, linearisation and calibration, matches the means and covariances on Lorenz-63.
+    - Oracle for the new pieces: the Taylor coefficients of $\dot{\mathbf{x}} = \mathbf{x}$ are all $\mathbf{x}(0)$, and those of a polynomial vector field match its closed form; the fixed-point smoother equals `rts_smoother` at its save times; for a linear ODE with linear-Gaussian data, the likelihood from `from_ode_solution` approaches the exact Kalman likelihood of the linear system as the step shrinks.
     - Calibration: normalised errors over steps and initial conditions, on the linear ODE and on Lorenz-63 against a fine-step reference.
-    - Parameter gate: ρ of Lorenz-63 recovered from noisy data, with the truth inside the fit's interval at its nominal rate over seeds.
+    - Parameter gate: $\rho$ of Lorenz-63 recovered from noisy data, with the truth inside the fit's interval at its nominal rate over seeds.
 4. **Bayesian optimisation in argminax**, with pyrox-gp's surrogate fit.
     - Oracle: the minimiser of a known test function, within a fixed budget of runs.
     - Gate: lower regret than random search at the same budget, over seeds.
 5. **Probabilistic finite differences in gridax**, once a consumer is named (the geostrophic current is the candidate).
     - Oracle: in one dimension, as the lengthscale grows, the weights approach `nonuniform_coeffs` on the same offsets; `bayes_quad` and `probabilistic_coeffs` agree with a direct `gaussx.conditional` on the assembled joint covariance.
-    - Calibration: on draws from the prior, with and without noise, the normalised errors of the derivative follow 𝒩(0, 1).
+    - Calibration: on draws from the prior, with and without noise, the normalised errors of the derivative follow $\mathcal{N}(0, 1)$.
 
 ## Alternatives considered
 
@@ -674,16 +685,16 @@ Five steps, each gated on a closed-form oracle and, where a consumer sees the va
 
 **Wrapping probfindiff.** [probfindiff](https://pypi.org/project/probfindiff/) computes these weights in JAX, but its last release is 0.0.2 (February 2023). The method is a few lines on kernel derivatives and `gaussx.conditional`, so it is cheaper to write beside `nonuniform_coeffs`, where its oracle already lives.
 
-**Doing nothing.** The truncated vardax solves stay invisible in its covariances, channel values carry no sampling error, and Σ_η stays tuned by hand.
+**Doing nothing.** The truncated vardax solves stay invisible in its covariances, channel values carry no sampling error, and $\boldsymbol{\Sigma}_ \eta$ stays tuned by hand.
 
 ## Risks and open questions
 
 The largest risk is an error bar that is confidently wrong: every method here is only as calibrated as its prior, which is why each step is gated on a calibration check before any consumer sees it.
 
-- **BayesCG's prior.** Σ₀ = A⁻¹ reproduces CG but cannot be formed. Whether the Krylov prior or vardax's Σ_x is the better calibrated on vardax's problems is the first experiment of step 1.
+- **BayesCG's prior.** $\boldsymbol{\Sigma}_ 0 = \mathbf{A}^{-1}$ reproduces CG but cannot be formed. Whether the Krylov prior or vardax's $\boldsymbol{\Sigma}_ x$ is the better calibrated on vardax's problems is the first experiment of step 1.
 - **Scale and stiffness.** The ODE filter's large-state forms (isotropic, block diagonal) lose some calibration, and stiff systems need EK1's Jacobian. sesmax is a later experiment, not a first user.
-- **Taylor mode in JAX.** `jax.experimental.jet` may change or go; the recursive forward-mode fallback keeps q ≤ 3 working either way.
-- **What the covariance covers.** The ODE filter's covariance is the time-stepping error only, not the model's structural error. Σ_η must still carry the rest, and a consumer that replaces Σ_η with it is overconfident.
+- **Taylor mode in JAX.** `jax.experimental.jet` may change or go; the recursive forward-mode fallback keeps $q \le 3$ working either way.
+- **What the covariance covers.** The ODE filter's covariance is the time-stepping error only, not the model's structural error. $\boldsymbol{\Sigma}_ \eta$ must still carry the rest, and a consumer that replaces $\boldsymbol{\Sigma}_ \eta$ with it is overconfident.
 - **When it pays.** Bayesian quadrature and optimisation pay off only when each evaluation is expensive. A band sampled on a dense line-by-line grid does not need them, so the radtrax pilot should pick a band where it is not. For a differentiable model, argminax's gradient-based calibration usually beats Bayesian optimisation; the latter is for non-differentiable or very expensive runs.
 - **A stencil without a consumer.** Nothing in the stack asks for a derivative's error bar today, so step 5 waits for one rather than shipping first.
 
@@ -692,7 +703,7 @@ Not in this page: probabilistic solvers for PDEs, which condition a GP on the PD
 Decisions asked of the reader:
 
 1. **vardax default.** Once BayesCG passes its gates, does its covariance enter vardax's posterior covariances by default, or stay behind an argument?
-2. **The 4D-Var increment.** Should the increment's Σ_m be added to the analysis covariance, or only reported beside it, given that the Laplace covariance already comes from the same Gauss–Newton Hessian?
+2. **The 4D-Var increment.** Should the increment's $\boldsymbol{\Sigma}_ m$ be added to the analysis covariance, or only reported beside it, given that the Laplace covariance already comes from the same Gauss–Newton Hessian?
 3. **Measures' home.** The measures start in `integrix.expect`. If gaussx or pyrox-gp later need them, should they move down to gaussx?
 4. **Step 5's consumer.** Is the geostrophic current from along-track altimetry the right first user of probabilistic stencils, or is there one closer to the stack's models?
 
