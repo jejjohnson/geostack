@@ -2115,7 +2115,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zc.lockfile-4.0-pyhd8ed1ab_0.conda
       - pypi: ./references/geoml/filterax
-      - pypi: ./references/geoml/gauss_flows
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-maps
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
       - pypi: ./references/geoml/geonnax
       - pypi: ./references/geoml/kernellib
       - pypi: ./references/geoml/manipy
@@ -2550,7 +2551,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
       - pypi: ./references/geoml/filterax
-      - pypi: ./references/geoml/gauss_flows
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-maps
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
       - pypi: ./references/geoml/geonnax
       - pypi: ./references/geoml/kernellib
       - pypi: ./references/geoml/manipy
@@ -3048,7 +3050,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/xyzservices-2026.9.1-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/noarch/zc.lockfile-4.0-pyhd8ed1ab_0.conda
       - pypi: ./references/geoml/filterax
-      - pypi: ./references/geoml/gauss_flows
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-maps
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
       - pypi: ./references/geoml/geonnax
       - pypi: ./references/geoml/kernellib
       - pypi: ./references/geoml/manipy
@@ -3491,7 +3494,8 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zlib-ng-2.3.3-h31dac16_1.conda
       - conda: https://conda.anaconda.org/conda-forge/osx-arm64/zstd-1.5.7-hf451053_7.conda
       - pypi: ./references/geoml/filterax
-      - pypi: ./references/geoml/gauss_flows
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-maps
+      - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
       - pypi: ./references/geoml/geonnax
       - pypi: ./references/geoml/kernellib
       - pypi: ./references/geoml/manipy
@@ -19161,22 +19165,32 @@ packages:
   - lineax>=0.1.1
   - optax>=0.2
   requires_python: '>=3.12'
-- pypi: ./references/geoml/gauss_flows
-  name: gauss-flows
+- pypi: ./references/geoml/gauss_flows/packages/gauss-flows-maps
+  name: gauss-flows-maps
   requires_dist:
   - jax>=0.4.30
   - jaxlib>=0.4.30
   - flowjax>=0.9
   - equinox>=0.10
-  - numpyro>=0.13
   - paramax
   - jaxtyping
   - einops>=0.8.2
   - optimistix>=0.0.9
+  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.6
+  requires_python: '>=3.12,<3.14'
+- pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
+  name: gauss-flows-models
+  requires_dist:
+  - gauss-flows-maps @ ./references/geoml/gauss_flows/packages/gauss-flows-maps
+  - jax>=0.4.30
+  - jaxlib>=0.4.30
+  - flowjax>=0.9
+  - equinox>=0.10
+  - paramax
+  - jaxtyping
   - scikit-learn>=1.3
   - diffrax>=0.7.2,<0.8
   - matfree>=0.6,<0.7
-  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.6
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/geoml/geonnax
   name: geonnax

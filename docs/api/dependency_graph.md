@@ -123,7 +123,6 @@ flowchart TB
   plumax -.-> vardax
   pyrox --> argminax
   pyrox -.-> filterax
-  pyrox -.-> gauss_flows
   pyrox --> geonnax
   pyrox --> kernellib
   radiomax --> geophysix
@@ -148,7 +147,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 47 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 48 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -232,7 +231,7 @@ is the rule's name in [](#tbl-dg-violations).
 | GeoNumerics | 2 | tracerax | Lagrangian particles |
 | GeoNumerics | 1 | gridax, radiomax | grids and finite volume, and observation geometry and radiometry |
 | GeoNumerics | 0 | geophysix, spectraldiffx | physical facts about the Earth, and spectral methods |
-| Core | 1 | argminax, integrix | optimisation and integration |
+| Core | 1 | argminax, integrix, gauss_flows (gauss-flows-maps) | optimisation and integration |
 | Core | 0 | functax, gaussx, pipekit | pipelines, linear algebra, Gaussians and function approximation |
 <!-- tier-table:end -->
 :::
@@ -272,11 +271,7 @@ The fixes:
    broken anyway: geotoolz-patcher has `geopatcher.temporal`, not
    `geopatcher.time`.
 
-gauss_flows's guarded gaussx import stays undeclared, as an exception in
-`UNDECLARED_OK`. gaussx is not on PyPI, and gauss_flows's `[interp]` extra
-(interpax) caps lineax below what gaussx needs. Tried as a `[gaussx]` extra,
-it forked the lock and moved the plain install to a jax that its numpyro
-cannot import, so most of its tests could no longer be collected.
+gauss-flows-models's guarded gaussx import (the transform filters) stays undeclared, as an exception in `UNDECLARED_OK`, until gauss_flows#183 declares gaussx; geostack#343 then removes the entry.
 
 (dg-open)=
 ## Open questions
@@ -343,8 +338,8 @@ cannot import, so most of its tests could no longer be collected.
 | sesmax | spectraldiffx | base | `sesmax-core → spectraldiffx` |
 | sesmax | vardax | extra | `sesmax-core → vardax` |
 | filterax | gaussx | base | `filterax → gaussx` |
-| gauss_flows | functax | base | `gauss-flows → functax` |
-| gauss_flows | gaussx | import | `gauss-flows → gaussx` |
+| gauss_flows | functax | base | `gauss-flows-maps → functax` |
+| gauss_flows | gaussx | import | `gauss-flows-models → gaussx` |
 | geonnax | functax | base | `geonnax → functax` |
 | kernellib | functax | base | `kernellib → functax` |
 | kernellib | gaussx | base | `kernellib → gaussx` |
@@ -353,7 +348,6 @@ cannot import, so most of its tests could no longer be collected.
 | pyrox | argminax | base | `pyrox-lgm → argminax` |
 | pyrox | filterax | extra | `pyrox-ssm → filterax` |
 | pyrox | functax | base | `pyrox-gp → functax` |
-| pyrox | gauss_flows | extra | `pyrox-gp → gauss-flows` |
 | pyrox | gaussx | base | `pyrox-gauss → gaussx` |
 | pyrox | geonnax | base | `pyrox-nn → geonnax` |
 | pyrox | kernellib | base | `pyrox-gp → kernellib` |

@@ -90,11 +90,12 @@ PACKAGE_TIERS: dict[str, dict[str, int]] = {
 #: {repository: {package: (layer, tier)}}; the repository keeps its own layer and
 #: tier in ``TIERS``. An edge inside the repository between two layers is checked
 #: like an edge between repositories, and the repository's guard test gets one
-#: forbidden list per package. ``gauss-flows-maps`` (Core, tier 1) joins this table
-#: when the gauss_flows submodule is bumped to its workspace split
-#: (gauss_flows#173, geostack#342): a listed package that does not exist is a
-#: ``stale-package-layer``, and it does not exist before the split.
-PACKAGE_LAYERS: dict[str, dict[str, tuple[str, int]]] = {}
+#: forbidden list per package. gauss_flows is a workspace whose maps package sits
+#: in Core so that geonnax, argminax and sesmax can import it (gauss_flows#173,
+#: geostack#342); gauss-flows-models keeps the repository's GeoML tier 0.
+PACKAGE_LAYERS: dict[str, dict[str, tuple[str, int]]] = {
+    "gauss_flows": {"gauss-flows-maps": ("core", 1)},
+}
 #: what each tier holds, for the page
 TIER_ROLES = {
     "core": (
@@ -131,10 +132,9 @@ KNOWN: dict[tuple[str, str, str], str] = {}
 #: with a library that cannot be installed beside the package. Each repository's
 #: guard test carries the same list. {(package, imported distribution): reason}
 UNDECLARED_OK: dict[tuple[str, str], str] = {
-    ("gauss-flows", "gaussx"): (
-        "gaussx is not on PyPI, and gauss_flows' [interp] extra (interpax) caps"
-        " lineax below what gaussx needs; a [gaussx] extra forks the lock and"
-        " moves the base install to a jax its numpyro cannot import"
+    ("gauss-flows-models", "gaussx"): (
+        "the transform filters import gaussx lazily; gauss_flows#183 declares"
+        " it, and geostack#343 then removes this entry"
     ),
 }
 #: repositories that are not ours: a leaf we read, never write (AGENTS.md)
