@@ -96,7 +96,7 @@ The correction term carries σ⁻², not σ⁻⁴; the σ⁻⁴ in today's code 
 A full-covariance mixture component with mean μ_k and Cholesky factor L_k uses the same function on the operator L_k L_kᵀ, and the mixture is
 
 ```math
-\log p(x) = \operatorname{logsumexp}_k \left[ \log w_k + \log \mathcal{N}(x;\, \mu_k, L_k L_k^\top) \right],
+\log p(x) = \mathrm{logsumexp}_k \left[ \log w_k + \log \mathcal{N}(x;\, \mu_k, L_k L_k^\top) \right],
 ```
 
 where the weights w_k sum to one; the log-sum-exp stays in gauss_flows.

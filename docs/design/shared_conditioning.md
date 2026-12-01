@@ -162,7 +162,7 @@ A hypernetwork generates a target layer's parameters from the embedding.
 If the entries of G are independent with mean zero and variance v_G, and the embedding's entries have second moment m₂ = E[e_k²] independently of G, then each generated weight has variance
 
 ```math
-\operatorname{Var}\!\left[(W_t)_{ij}\right] = E \, v_G \, m_2 .
+\mathrm{Var}\!\left[(W_t)_{ij}\right] = E \, v_G \, m_2 .
 ```
 
 To start the generated layer at a target initialisation with variance v* (for example a SIREN layer's U(−a, a), with v* = a²/3), the generator's variance is set to
