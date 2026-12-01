@@ -19175,8 +19175,10 @@ packages:
   - paramax
   - jaxtyping
   - einops>=0.8.2
+  - einx>=0.4.3
   - optimistix>=0.0.9
-  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.6
+  - lineax
+  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.15
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/geoml/gauss_flows/packages/gauss-flows-models
   name: gauss-flows-models
@@ -19188,9 +19190,9 @@ packages:
   - equinox>=0.10
   - paramax
   - jaxtyping
-  - scikit-learn>=1.3
   - diffrax>=0.7.2,<0.8
-  - matfree>=0.6,<0.7
+  - lineax>=0.1.1
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/geoml/geonnax
   name: geonnax
@@ -19200,7 +19202,8 @@ packages:
   - jaxtyping>=0.2
   - einops>=0.8.2
   - einx>=0.4.3
-  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.10
+  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.15
+  - gauss-flows-maps @ git+https://github.com/jejjohnson/gauss_flows.git@gauss-flows-maps-v0.2.1#subdirectory=packages/gauss-flows-maps
   requires_python: '>=3.12'
 - pypi: ./references/geoml/kernellib
   name: kernellib
