@@ -524,7 +524,6 @@ _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
 )
-_NN_LAYERS = "layers in both geonnax and pyrox-nn"
 _SAME_NAME = "different objects under one name in several GeoML and GeoStack libraries"
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
