@@ -593,9 +593,9 @@ Simple Earth-system models: state, terms, steppers, forcing.
 | `spatial_from_divfree` | function | Build a :class:`VectorSpatialBasis` of divergence-free velocity atoms. |
 | `spatial_from_eof` | function | Build a :class:`SpatialBasis` from empirical orthogonal functions (PCA). |
 | `spatial_from_fourier` | function | Build a :class:`SpatialBasis` from the box-Laplacian (HSGP) eigenbasis. |
-| `spatial_from_gabor` | function | Build a :class:`SpatialBasis` from a geonnax dyadic radial-Gabor frame. |
+| `spatial_from_gabor` | function | Build a :class:`SpatialBasis` from a functax dyadic radial-Gabor frame. |
 | `spatial_from_graph_laplacian` | function | Build a :class:`SpatialBasis` from graph-Laplacian eigenvectors. |
-| `spatial_from_rbf` | function | Build a :class:`SpatialBasis` from a geonnax placeable radial basis. |
+| `spatial_from_rbf` | function | Build a :class:`SpatialBasis` from a functax placeable radial basis. |
 | `spatial_from_spherical_rbf` | function | Build a :class:`SpatialBasis` from a geodesic (on-sphere) radial basis. |
 | `spatial_from_wavelet` | function | Build a :class:`SpatialBasis` from the orthonormal 2D wavelet basis. |
 | `stable_step` | function | Re-exported from `integrix`. |

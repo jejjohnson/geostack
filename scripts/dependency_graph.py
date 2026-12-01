@@ -131,12 +131,7 @@ KNOWN: dict[tuple[str, str, str], str] = {}
 #: imports that stay undeclared on purpose, and why: a guarded integration
 #: with a library that cannot be installed beside the package. Each repository's
 #: guard test carries the same list. {(package, imported distribution): reason}
-UNDECLARED_OK: dict[tuple[str, str], str] = {
-    ("gauss-flows-models", "gaussx"): (
-        "the transform filters import gaussx lazily; gauss_flows#183 declares"
-        " it, and geostack#343 then removes this entry"
-    ),
-}
+UNDECLARED_OK: dict[tuple[str, str], str] = {}
 #: repositories that are not ours: a leaf we read, never write (AGENTS.md)
 THIRD_PARTY = {"georeader": "georeader-spaceml"}
 SKIP_DIRS = {"tests", "test", "docs", "examples", "notebooks", "scripts", "benchmarks"}

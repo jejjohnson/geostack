@@ -101,7 +101,7 @@ flowchart TB
   filterax --> gaussx
   gauss_flows --> functax
   gauss_flows --> gaussx
-  geonnax --> functax
+  geonnax --> gauss_flows
   geophysix --> pipekit
   geotoolz --> functax
   geotoolz --> georeader
@@ -127,11 +127,10 @@ flowchart TB
   pyrox --> kernellib
   radiomax --> geophysix
   radtrax --> argminax
-  radtrax --> geonnax
+  radtrax --> functax
   radtrax -.-> geotoolz
   radtrax --> radiomax
   sesmax -.-> filterax
-  sesmax --> geonnax
   sesmax --> gridax
   sesmax --> integrix
   sesmax --> spectraldiffx
@@ -320,8 +319,8 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | plumax | tracerax | base | `plumax → tracerax` |
 | plumax | vardax | extra | `plumax → vardax` |
 | radtrax | argminax | base | `radtrax → argminax` |
+| radtrax | functax | base | `radtrax → functax` |
 | radtrax | gaussx | base | `radtrax → gaussx` |
-| radtrax | geonnax | base | `radtrax → geonnax` |
 | radtrax | geophysix | base | `radtrax → geophysix` |
 | radtrax | georeader | extra | `radtrax → georeader-spaceml` |
 | radtrax | geotoolz | extra | `radtrax → geotoolz-ops` |
@@ -330,7 +329,6 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | sesmax | filterax | extra | `sesmax-core → filterax` |
 | sesmax | functax | base | `sesmax-core → functax` |
 | sesmax | gaussx | base | `sesmax-core → gaussx` |
-| sesmax | geonnax | base | `sesmax-core → geonnax` |
 | sesmax | geophysix | base | `sesmax-core → geophysix` |
 | sesmax | gridax | base | `sesmax-core → gridax` |
 | sesmax | integrix | base | `sesmax-core → integrix` |
@@ -339,8 +337,9 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | sesmax | vardax | extra | `sesmax-core → vardax` |
 | filterax | gaussx | base | `filterax → gaussx` |
 | gauss_flows | functax | base | `gauss-flows-maps → functax` |
-| gauss_flows | gaussx | import | `gauss-flows-models → gaussx` |
+| gauss_flows | gaussx | base | `gauss-flows-models → gaussx` |
 | geonnax | functax | base | `geonnax → functax` |
+| geonnax | gauss_flows | base | `geonnax → gauss-flows-maps` |
 | kernellib | functax | base | `kernellib → functax` |
 | kernellib | gaussx | base | `kernellib → gaussx` |
 | manipy | gaussx | base | `manipy-jax → gaussx` |

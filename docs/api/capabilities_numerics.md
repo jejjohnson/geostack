@@ -835,6 +835,24 @@ Function approximation: bases, quadrature rules, interpolation.
 | `surface_grad` | function | The surface gradient ∇_S f of a field on the unit sphere. |
 | `surface_grad_enu` | function | The east and north components of the surface gradient, at a (λ, φ). |
 
+### `functax.filter`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BOUNDARIES` | constant | `('reflect', 'mirror', 'nearest', 'wrap', 'constant')` |
+| `bilateral_filter` | function | Smooth ``x`` with weights that fall with distance and with value difference. |
+| `box_filter` | function | The moving average of ``x`` over a centred box window. |
+| `box_kernel` | function | The ``size`` equal weights 1/size of a centred moving average. |
+| `correlate1d` | function | Correlate ``x`` with 1-D weights along one axis. |
+| `fft_filter` | function | Correlate ``x`` with a full kernel through the FFT. |
+| `gaussian_filter` | function | Smooth ``x`` with a separable Gaussian, one 1-D pass per filtered axis. |
+| `gaussian_kernel` | function | The 2r + 1 weights of a sampled Gaussian, normalised to sum to 1. |
+| `local_moments` | function | The windowed mean μ and variance σ² of ``x`` over a box window. |
+| `median_filter` | function | The median of the valid values in every centred window. |
+| `percentile_filter` | function | The q-th percentile of the valid values in every centred window. |
+| `sliding_windows` | function | Every window centred on every cell, flattened along a new last axis. |
+| `window_map` | function | Reduce every window of ``x`` to one value per cell. |
+
 ### `functax.geometry`
 
 | Name | Kind | What it does |

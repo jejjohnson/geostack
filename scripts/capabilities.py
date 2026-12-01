@@ -159,6 +159,7 @@ NUMERICS: dict[str, list[str]] = {
             for sub in (
                 "basis",
                 "diffops",
+                "filter",
                 "geometry",
                 "interp",
                 "project",
@@ -523,7 +524,6 @@ _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
 )
-_NN_LAYERS = "layers in both geonnax and pyrox-nn"
 _SAME_NAME = "different objects under one name in several GeoML and GeoStack libraries"
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
@@ -571,25 +571,19 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "Augment": "different objects in gauss_flows_maps and xrtoolz",
         "Axis": "functax.geometry.Axis beside pipekit-evaluate's evaluation Axis",
         "Cubic": _FX_KERNELS,
-        "DenseRank1": _NN_LAYERS,
         "Difference": _GRIDAX,
         "Graph": "kernellib's Graph beside pipekit's operator Graph",
         "Identity": "functax.interp.Identity beside geoops' Identity operator",
         "ImplicitAdjoint": _VARDAX,
         "Kernel": "functax.interp's RBF kernel protocol beside pyrox-gp's Kernel",
         "Kronecker": "Kronecker structures in both gaussx and pyrox-lgm",
-        "LayerNormEnsemble": _NN_LAYERS,
         "Linear": _FX_KERNELS,
         "LinearBasis": "functax.interp.LinearBasis beside vardax's LinearBasis",
         "LinearObs": _VARDAX,
-        "MCSigmoidDenseFA": _NN_LAYERS,
-        "MCSoftmaxDenseFA": _NN_LAYERS,
-        "MultiHeadAttentionBE": _NN_LAYERS,
         "OrthogonalRandomFeatures": "random features in geonnax, kernellib, pyrox-nn",
         "Pick": "pipekit_ops' on a dict of outputs beside gridax.pipekit's on a tuple",
         "Prior": "different objects in pipekit-evaluate and vardax",
         "RBF": _FX_KERNELS,
-        "RandomFeatureGaussianProcess": _NN_LAYERS,
         "RecursiveCheckpointAdjoint": _VARDAX,
         "ReducedBasis": _VARDAX,
         "SphericalHarmonicTransform": "spherical harmonics, geonnax and spectraldiffx",

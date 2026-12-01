@@ -29,14 +29,14 @@ A unit's name here is its key in functax's `shelf.toml`, which holds the title a
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
 | Geometry | ⓪ | numerics, geoscience | `functax.geometry` 31 | 31 |
-| Errors | ⓪ | numerics | `functax.exceptions` 7, `functax` 1 | 8 |
+| Errors | ⓪ | numerics | `functax.filter` 13, `functax.exceptions` 7, `functax` 1 | 21 |
 | Interp | ① ②, setup | numerics | `functax.interp` 70 | 70 |
 | Basis | ① | numerics, ML | `functax.basis` 50 | 50 |
 | Quad | ⓪ ① | numerics | `functax.quad` 13 | 13 |
 | Diffops | ① | numerics | `functax.diffops` 8 | 8 |
 | Project | ① ④ | numerics | `functax.project` 4 | 4 |
 | Transform | setup | numerics | `functax.transform` 6 | 6 |
-| **All** | | | | **190** |
+| **All** | | | | **203** |
 <!-- shelf:units:end -->
 :::
 
@@ -61,9 +61,10 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:uses:begin -->
 | Dependent package | Names used | Geometry | Errors | Interp | Basis | Quad | Diffops | Project | Transform |
 |---|---|---|---|---|---|---|---|---|---|
-| geonnax | 68 | 14 | 0 | 0 | 41 | 1 | 8 | 0 | 4 |
+| geonnax | 15 | 1 | 0 | 0 | 10 | 0 | 0 | 0 | 4 |
 | kernellib | 15 | 2 | 0 | 0 | 12 | 1 | 0 | 0 | 0 |
 | tracerax | 13 | 7 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
+| sesmax-core | 12 | 0 | 0 | 3 | 9 | 0 | 0 | 0 | 0 |
 | pyrox-nn | 8 | 1 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | vardax | 8 | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | spectraldiffx | 7 | 1 | 0 | 0 | 2 | 2 | 0 | 0 | 2 |
@@ -74,7 +75,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | plumax | 5 | 2 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
 | pyrox-lgm | 5 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-array | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| sesmax-core | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| radtrax | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
 
@@ -84,9 +85,10 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:cards:begin -->
 | Dependent package | Cards | Also uses |
 |---|---|---|
-| geonnax | Geometry; Basis; Diffops; Transform | Quad (1) |
+| geonnax | Basis; Transform | Geometry (1) |
 | kernellib | Basis | Geometry (2); Quad (1) |
 | tracerax | Geometry; Interp | Quad (1) |
+| sesmax-core | Interp; Basis |  |
 | pyrox-nn | Basis | Geometry (1) |
 | vardax | Geometry; Basis | Interp (2) |
 | spectraldiffx | none | Geometry (1); Basis (2); Quad (2); Transform (2) |
@@ -97,7 +99,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | plumax | Interp | Geometry (2) |
 | pyrox-lgm | Geometry | Interp (2) |
 | geotoolz-array | Geometry |  |
-| sesmax-core | Interp |  |
+| radtrax | none | Basis (1) |
 <!-- shelf:cards:end -->
 :::
 

@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.4.0, gauss-flows-maps 0.2.0, gauss-flows-models 0.2.0, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
+Listed at geonnax 0.1.0, kernellib 0.0.22, filterax 0.0.8, vardax 0.4.0, gauss-flows-maps 0.2.1, gauss-flows-models 0.2.0, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
 
 ## Upstream: `geonnax`
 
@@ -27,103 +27,105 @@ Basis functions, neural layers and coordinate transforms in Equinox.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `AbstractConditioner` | class | Duck-typed protocol for ``(h, z) -> y`` conditioning layers. |
-| `AffineModulation` | class | Feature-wise Linear Modulation (FiLM): ``y = γ(z) ⊙ h + β(z)``. |
 | `AntiAliasedActivation` | class | A pointwise nonlinearity between band-limited function spaces. |
 | `Attention` | class | Pre-norm multi-head self-attention with cosine (QK-normalised) similarity. |
 | `BasisSpectralConv` | class | Spectral convolution in a precomputed basis: per-mode channel mixing. |
-| `BasisTransform` | class | Frozen analysis / synthesis pair for a precomputed basis. |
-| `Block` | class | Conv → GroupNorm → SiLU, the residual-block primitive. |
+| `BasisTransform` | class | Frozen analysis and synthesis pair for a precomputed basis. |
+| `Block` | class | Conv, GroupNorm, SiLU: the residual-block primitive. |
 | `CNO` | class | Convolutional Neural Operator: lift → U-Net of band-limited blocks → project. |
 | `CNOBlock` | class | Convolution then band-limited activation: the CNO I, D and U blocks. |
-| `CNOResBlock` | class | The CNO residual (R) block, $v \mapsto v + K_2\,\Sigma\,K_1 v$. |
+| `CNOResBlock` | class | The CNO residual (R) block, `v ↦ v + K₂ Σ K₁ v`. |
 | `CPTensor` | class | Canonical-Polyadic (CP / PARAFAC) factorization. |
-| `Cartesian3DEncoder` | class | Lift a single lon/lat coordinate onto the unit sphere $S^2$. |
-| `ConcatConditioner` | class | Concatenate ``h`` and ``z`` then apply a single ``Linear``. |
+| `Cartesian3DEncoder` | class | Lift a single longitude and latitude onto the unit sphere `S²`. |
 | `ConditionedINR` | class | Wrap an inner network's per-layer activations with conditioners. |
-| `ConvNeXtBlock` | class | ConvNeXt-V2 block: depthwise conv → norm → MLP with GRN (Woo et al., 2023). |
-| `CyclicEncoder` | class | Encode a single periodic input as concatenated cos/sin features. |
+| `ConvGRUCell` | class | A convolutional GRU cell: one step of the GRU with convolutions. |
+| `ConvLSTMCell` | class | A convolutional LSTM cell: one step of the LSTM with convolutions. |
+| `ConvLSTMState` | class | The state of a `ConvLSTMCell`: the hidden field h and the cell field c. |
+| `ConvNeXtBlock` | class | ConvNeXt-V2 block: depthwise conv, norm, MLP with GRN (Woo et al., 2023). |
+| `CyclicEncoder` | class | Encode a single periodic input as concatenated cosine and sine features. |
 | `DeepVSSGPCore` | class | Deterministic deep RFF spectral core. |
-| `Deg2Rad` | class | Element-wise degrees-to-radians conversion. |
-| `DenseRank1` | class | Rank-1 ensemble dense layer (deterministic BatchEnsemble core). |
-| `DenseTensor` | class | A full, un-factorised tensor. |
+| `Deg2Rad` | class | Element-wise conversion from degrees to radians. |
+| `DenseRank1` | class | Rank-1 ensemble dense layer, the deterministic BatchEnsemble core. |
+| `DenseTensor` | class | A full, un-factorised tensor `T`. |
 | `DomainPadding` | class | Zero-pad spatial axes by a fraction of their size, then crop back. |
-| `Downsample` | class | Memory-efficient factor-2 downsample: space-to-depth, then ``1x1`` conv. |
-| `FNO` | class | Fourier Neural Operator: lifting → Fourier blocks → projection. |
-| `FNOBlock` | class | One Fourier layer: spectral conv + pointwise skip, then an activation. |
-| `FourierFilter` | class | Single Fourier filter: $g(x) = \sin(\Omega x + \varphi)$. |
-| `FourierNet` | class | Multiplicative Fourier Filter Network (Fathony et al., ICLR 2021). |
-| `GaborFilter` | class | Single Gabor filter: $g(x) = \sin(\Omega x + \varphi) \odot \exp(-\tfrac{\gamma}{2}\\|x - \mu\\|^2)$. |
-| `GaborNet` | class | Multiplicative Gabor Filter Network (Fathony et al., ICLR 2021). |
+| `Downsample` | class | Factor-2 downsample by space-to-depth, then a `1×1` convolution. |
+| `FFTConv` | class | A "same" convolution with a full kernel, computed as a product of spectra. |
+| `FNO` | class | Fourier Neural Operator: lifting, Fourier blocks, then projection. |
+| `FNOBlock` | class | One Fourier layer: a spectral convolution plus a pointwise skip. |
+| `FourierFilter` | class | Single Fourier filter, `g(x) = sin(Ω x + φ)`. |
+| `FourierNet` | class | Multiplicative Fourier Filter Network (Fathony et al., 2021). |
+| `GaborFilter` | class | Single Gabor filter, a sinusoid under a Gaussian envelope. |
+| `GaborNet` | class | Multiplicative Gabor Filter Network (Fathony et al., 2021). |
 | `GaussianFourierEncoder` | class | Gaussian random Fourier-feature positional encoding (Tancik et al., 2020). |
-| `GaussianRegressionHead` | class | Heteroscedastic Gaussian regression head (mean plus log-scale). |
+| `GaussianRegressionHead` | class | Heteroscedastic Gaussian regression head (mean and log-scale). |
 | `GeneratedSiren` | class | Wrapper around a SIREN whose layers consume generated weights. |
 | `GeoContextEncoder` | class | Encode geoscience metadata into a single context vector. |
 | `GeoFNO` | class | Geo-FNO: a Fourier neural operator on per-sample point clouds. |
 | `GlobalResponseNorm` | class | Global Response Normalization (Woo et al., 2023, "ConvNeXt-V2"). |
 | `HeteroscedasticHead` | class | Shared state and init for the FA-noise heteroscedastic layers. |
 | `HybridSphericalSlepianEncoder` | class | Concatenate low-bandwidth global SHs with local Slepian cap modes. |
-| `HyperLinear` | class | Generate a target ``Linear``'s ``(W, b)`` from ``z``, then apply. |
-| `HyperSIREN` | function | NIF-style ShapeNet/ParameterNet composite (Pan, Brunton, Kutz — JMLR 2023). |
+| `HyperSIREN` | function | Build the NIF-style ShapeNet and ParameterNet composite. |
 | `LNO` | class | Local Neural Operator: pad → local core → crop, marched with `jax.lax.scan`. |
 | `LaplaceRandomFeatureCovariance` | class | Laplace-approximation precision for an SNGP output head. |
-| `LayerNormEnsemble` | class | Per-ensemble-member LayerNorm (deterministic core). |
+| `LayerNormEnsemble` | class | Per-ensemble-member LayerNorm, the deterministic core. |
 | `LearnedDeformation` | class | A learned chart from the physical domain onto the latent torus (Geo-FNO). |
-| `LinearAttention` | class | Pre-norm linear attention — ``O(n)`` in the number of spatial positions. |
-| `LinearChainCRF` | class | Deterministic linear-chain CRF — forward algorithm plus Viterbi decoding. |
-| `LonLatScale` | class | Affine-rescale a single lon/lat pair into ``[-1, 1]``. |
-| `MCSigmoidDenseFA` | class | Heteroscedastic multi-label output layer (FA noise + sigmoid). |
-| `MCSoftmaxDenseFA` | class | Heteroscedastic multi-class output layer (FA noise + softmax). |
+| `LinearAttention` | class | Pre-norm linear attention, linear in the number of spatial positions. |
+| `LinearChainCRF` | class | Deterministic linear-chain CRF: forward algorithm plus Viterbi decoding. |
+| `LocalConv` | class | A locally connected layer: a convolution whose kernel differs at every location. |
+| `LonLatScale` | class | Affine-rescale a single longitude and latitude pair into `[-1, 1]`. |
+| `MCSigmoidDenseFA` | class | Heteroscedastic multi-label output layer (FA noise and sigmoid). |
+| `MCSoftmaxDenseFA` | class | Heteroscedastic multi-class output layer (FA noise and softmax). |
 | `MSWT` | class | Multi-Scale Wavelet Transformer operator (Wang et al., 2026). |
-| `MSWTBlock` | class | Pre-norm wavelet-attention block: an attention residual, then an FFN residual. |
-| `ManifoldNO` | class | Manifold Neural Operator: lifting → basis blocks → projection. |
-| `ManifoldNOBlock` | class | One manifold-operator layer: basis spectral conv + pointwise skip. |
+| `MSWTBlock` | class | Pre-norm wavelet-attention block: an attention residual, then a feed-forward one. |
+| `ManifoldNO` | class | Manifold neural operator: lifting, basis blocks and projection. |
+| `ManifoldNOBlock` | class | One manifold-operator layer: a basis spectral conv plus a pointwise skip. |
 | `MixtureOfGaussiansDenseHead` | class | Deterministic mixture-density-network output head. |
 | `MultiHeadAttentionBE` | class | Multi-head attention with BatchEnsemble rank-1 projections. |
 | `MultiScaleSIREN` | class | Parallel frequency-banded SIRENs summed at the readout. |
 | `NCPContinuousPerturb` | class | Input perturbation for the Noise Contrastive Prior pattern. |
 | `NestedResidualUNet` | class | A small residual U-Net used as one stage block (Qin et al., 2020, "U²-Net"). |
 | `NeuralFieldMLP` | class | The BayesNF spatiotemporal network as a deterministic `equinox.Module`. |
-| `OrthogonalRandomFeatures` | class | Orthogonal Random Features (Yu et al., 2016) — variance-reduced RFF. |
-| `RandomFeatureGaussianProcess` | class | SNGP output layer (Liu et al., 2020) — deterministic core. |
-| `Rank1ProjInit` | class | Per-projection BatchEnsemble inits used by `MultiHeadAttentionBE`. |
+| `OrthogonalRandomFeatures` | class | Orthogonal Random Features (Yu et al., 2016), a variance-reduced RFF. |
+| `RandomFeatureGaussianProcess` | class | SNGP output layer (Liu et al., 2020), deterministic core. |
+| `Rank1ProjInit` | class | One rank-1 BatchEnsemble projection, bundled as a single pytree leaf. |
 | `ResnetBlock` | class | Two `Block`s with squeeze-excitation and a residual skip. |
-| `SFNO` | class | Spherical Fourier Neural Operator: lift → spherical blocks → project. |
+| `SFNO` | class | Spherical Fourier Neural Operator: lifting, spherical blocks, then projection. |
 | `SIREN` | class | Multi-layer sinusoidal representation network (Sitzmann et al., NeurIPS 2020). |
-| `SeparableINR` | class | A rank-$r$ separable neural field over $A$ input axes. |
-| `SirenDense` | class | Sine-activated dense layer: ``y = sin(ω · (W x + b))`` or ``y = W x + b``. |
+| `SeparableINR` | class | A rank-r separable neural field over A input axes. |
+| `SirenDense` | class | Sine-activated dense layer, the single primitive of a SIREN. |
 | `SirenLayerSpec` | class | Static per-layer metadata shared by deterministic and Bayesian SIRENs. |
 | `SirenLayerType` | function | Re-exported from `typing`. |
-| `SlepianEncoder` | class | Deterministic Slepian-cap positional encoder on $S^2$. |
-| `SpectralConv` | class | Fourier spectral convolution over ``num_spatial_dims = len(n_modes)`` axes. |
-| `SpectralNormalization` | class | Wrap an Equinox linear layer to be $c$-Lipschitz via power iteration. |
-| `SphericalFNOBlock` | class | One spherical Fourier layer: spherical spectral conv + pointwise skip. |
+| `SlepianEncoder` | class | Deterministic Slepian-cap positional encoder on `S²`. |
+| `SpectralConv` | class | Fourier spectral convolution over `num_spatial_dims = len(n_modes)` axes. |
+| `SpectralNormalization` | class | Wrap a linear layer so that it is approximately `c`-Lipschitz. |
+| `SphericalFNOBlock` | class | One spherical Fourier layer: a spherical spectral convolution plus a skip. |
 | `SphericalHarmonicEncoder` | class | Real spherical-harmonic features on the unit 2-sphere for a single point. |
-| `SphericalSpectralConv` | class | Spherical spectral convolution: per-degree channel mixing in SH space. |
-| `SphericalWaveletConv` | class | Per-scale channel mixing in the spherical-wavelet domain. |
+| `SphericalSpectralConv` | class | Mix channels with one matrix per spherical-harmonic degree. |
+| `SphericalWaveletConv` | class | Mix channels with one matrix per needlet scale. |
 | `SqueezeExcitation` | class | Squeeze-and-Excitation channel gating (Hu et al., 2018). |
-| `Stage` | class | One encoder/decoder stage: a leaf block, then an optional nested U-Net. |
-| `StandardizedConv` | class | Convolution with optional on-the-fly weight standardization. |
+| `Stage` | class | One encoder or decoder stage: a leaf block, then an optional nested U-Net. |
+| `StandardizedConv` | class | Convolution with optional on-the-fly weight standardisation. |
 | `TTTensor` | class | Tensor-Train (Matrix-Product) factorization. |
 | `TuckerTensor` | class | Tucker factorization: a small core contracted with per-mode factor matrices. |
-| `UNet` | class | Dimension-flexible U-Net with modern blocks, attention, and nested stages. |
-| `Upsample` | class | Factor-2 upsample via pixel-shuffle: ``1x1`` conv, then depth-to-space. |
-| `WNO` | class | Wavelet Neural Operator: lifting → wavelet blocks → projection. |
-| `WNOBlock` | class | One wavelet layer: wavelet conv + pointwise skip, then an activation. |
+| `UNet` | class | Dimension-flexible U-Net with modern blocks, attention and nested stages. |
+| `Upsample` | class | Factor-2 upsample by pixel shuffle: a `1×1` convolution, then depth-to-space. |
+| `WNO` | class | Wavelet Neural Operator: lifting, wavelet blocks, then projection. |
+| `WNOBlock` | class | One wavelet layer: a wavelet convolution plus a pointwise skip. |
 | `WaveletAttention` | class | Self-attention performed inside the wavelet domain (Wang et al., 2026). |
-| `WaveletConv` | class | Wavelet-domain channel mixing — the wavelet analogue of ``SpectralConv``. |
+| `WaveletConv` | class | Wavelet-domain channel mixing, the wavelet analogue of `SpectralConv`. |
 | `WindowedAttention` | class | Swin-style windowed multi-head self-attention with cosine similarity. |
-| `apply_rank1_proj` | function | Apply ``y_i = ((x ⊙ s_i) @ W) ⊙ r_i + b_i`` per ensemble member. |
-| `band_limited_resize` | function | Resample a periodic field onto a new grid by Fourier truncation / zero-padding. |
-| `build_siren_specs` | function | Produce per-layer specs for a depth-``depth`` SIREN, first + hidden… + last. |
-| `cno_receptive_radius` | function | Effective receptive radius, in grid points, of a `CNO` run on its input grid. |
-| `hetero_noisy_logits` | function | Sample ``num_mc_samples`` heteroscedastic logits for one example. |
+| `apply_rank1_proj` | function | Apply the per-member rank-1 projection `yᵢ = ((x ⊙ sᵢ) W) ⊙ rᵢ + bᵢ`. |
+| `band_limited_resize` | function | Resample a periodic field onto a new grid by Fourier truncation or padding. |
+| `build_siren_specs` | function | Produce the per-layer specs of a SIREN: first, hidden layers, then last. |
+| `cno_receptive_radius` | function | Effective receptive radius, in grid points, of a `CNO` on its input grid. |
+| `hetero_noisy_logits` | function | Sample heteroscedastic logits for one example. |
 | `init_factorized_tensor` | function | Construct a factorized tensor of the requested kind. |
-| `init_rank1_proj` | function | Glorot-init shared kernel + per-member rank-1 vectors + zero bias. |
-| `log_spaced_omegas` | function | Return ``num_scales`` log-spaced frequencies spanning the closed band. |
-| `mfn_forward` | function | Pure-JAX MFN forward pass given user-supplied filter and linear callables. |
-| `orthogonal_blocks` | function | Build the ORF frequency matrix as ``[Q_1 S_1, ..., Q_K S_K]``. |
-| `siren_W_limit` | function | Return the half-width ``a`` of the ``U(-a, a)`` weight init for a SIREN layer. |
+| `init_rank1_proj` | function | Draw a Glorot kernel, per-member rank-1 vectors and zero biases. |
+| `log_spaced_omegas` | function | Return `num_scales` log-spaced frequencies spanning the closed band. |
+| `mfn_forward` | function | Pure-JAX MFN forward pass for user-supplied filter and linear callables. |
+| `orthogonal_blocks` | function | Build the ORF frequency matrix `W = [Q₁S₁, …, Q_K S_K]`. |
+| `scan_cell` | function | Run a recurrent cell over the leading time axis with `jax.lax.scan`. |
+| `siren_W_limit` | function | Return the half-width `a` of the `U(-a, a)` weight init for a SIREN layer. |
 
 ## Upstream: `kernellib`
 
@@ -156,7 +158,7 @@ Covariance kernels and scalable kernel methods on gaussx.
 | `Distance` | class | Distance-induced kernel, ``k(x, x') = σ² (\|x\|^a + \|x'\|^a - \|x - x'\|^a) / 2``. |
 | `DivergenceFree` | class | Divergence-free kernel: the covariance of a rotated gradient field. |
 | `DivergenceFreeFeatures` | class | Hilbert-space features of a divergence-free 2-D vector field. |
-| `EARTH_RADIUS_KM` | constant | `6371.0088` |
+| `EARTH_RADIUS_KM` | constant | `6371.008771415059` |
 | `EigenPro` | class | Kernel regression by EigenPro-preconditioned SGD (Ma & Belkin, 2017). |
 | `EigenProPreconditioner` | class | Spectral correction state for EigenPro kernel SGD. |
 | `Falkon` | class | Nyström kernel ridge regression solved by Falkon (Rudi et al., 2017). |
@@ -544,7 +546,11 @@ Invertible and conditioned maps: bijections, surjections.
 
 | Name | Kind | What it does |
 |---|---|---|
+| `AbstractConditioner` | class | Protocol for `(h, z) → y` conditioning layers. |
+| `AffineModulation` | class | Feature-wise linear modulation (FiLM): `y = γ(z) ⊙ h + β(z)`. |
+| `ConcatConditioner` | class | Concatenate `h` and `z`, then apply one `Linear`. |
 | `Conditioner` | class | Wrap an unconditional bijection with a context-amortised affine. |
+| `HyperLinear` | class | Generate a target `Linear`'s `(W, b)` from `z`, then apply it. |
 | `pack_time_control` | function | Pack time and optional control vector into one condition array. |
 | `time_control_cond_shape` | function | Return the FlowJax ``cond_shape`` for packed ``(time, control)`` inputs. |
 | `unpack_time_control` | function | Unpack a packed ``(time, control)`` condition. |
@@ -772,65 +778,6 @@ Latent Gaussian models for pyrox.
 ## Upstream: `pyrox-nn`
 
 Bayesian neural networks for pyrox.
-
-### `pyrox_nn`
-
-| Name | Kind | What it does |
-|---|---|---|
-| `ArcCosineFourierFeatures` | class | Random features for the arc-cosine kernel (Cho & Saul, 2009). |
-| `BayesianAffineModulation` | class | `geonnax.AffineModulation` with Normal priors on the FiLM generator. |
-| `BayesianConcatConditioner` | class | `geonnax.ConcatConditioner` with Normal priors on the projection. |
-| `BayesianFourierNet` | class | FourierNet with Bayesian priors on all filter and linear weights. |
-| `BayesianGaborNet` | class | GaborNet with Bayesian priors on all filter and linear weights. |
-| `BayesianHyperLinear` | class | `geonnax.HyperLinear` with Normal priors on the generator only. |
-| `BayesianNeuralField` | class | The full Bayesian Neural Field architecture, wrapping `geonnax.NeuralFieldMLP`. |
-| `BayesianSIREN` | class | SIREN with regime-scaled Normal priors on all layer weights. |
-| `BayesianSlepianEncoder` | class | Slepian encoder with NumPyro sites for cap radius and centre. |
-| `ConditionedRFFNet` | class | Conditional analogue of `pyrox_nn.RandomKitchenSinks`. |
-| `DeepVSSGP` | class | Deep Random Feature Expansion for Variational SSGP (Cutajar et al. 2017). |
-| `DenseDVI` | class | Deterministic Variational Inference dense layer (Wu et al., 2018). |
-| `DenseFlipout` | class | Bayesian dense layer with Flipout sign-flip structure. |
-| `DenseHierarchical` | class | Hierarchical Bayesian dense layer with multiplicative shrinkage. |
-| `DenseNCP` | class | Noise Contrastive Prior dense layer (Hafner et al., 2019). |
-| `DenseRank1` | class | Rank-1 ensemble dense layer. |
-| `DenseReparameterization` | class | Bayesian dense layer via the reparameterization trick. |
-| `DenseVariational` | class | Dense layer with a user-supplied prior factory. |
-| `DenseVariationalDropout` | class | Sparse variational dropout dense layer. |
-| `FourierFeatures` | class | Per-input dyadic-frequency Fourier basis. |
-| `GaussianRegressionHead` | class | Bayesian heteroscedastic regression head (mean plus log-scale). |
-| `HSGPFeatures` | class | Hilbert-Space Gaussian Process feature layer (Riutort-Mayol et al., 2023). |
-| `HyperFourierFeatures` | class | Random Fourier features with ``(W, b, log_lengthscale)`` from a parameter net. |
-| `InteractionFeatures` | class | Element-wise products on selected pairs of input columns. |
-| `LaplaceCosineFeatures` | class | Cosine-bias variant of random Fourier features for the Laplace kernel. |
-| `LaplaceFourierFeatures` | class | SSGP-style RFF layer with Laplace (Matern-1/2) spectral density. |
-| `LastLayerLaplace` | class | Gaussian posterior over a selected parameter group of a fitted model. |
-| `LayerNormEnsemble` | class | Per-ensemble-member LayerNorm. |
-| `MCSigmoidDenseFA` | class | Heteroscedastic multi-label output layer (FA noise + sigmoid). |
-| `MCSoftmaxDenseFA` | class | Heteroscedastic multi-class output layer (FA noise + softmax). |
-| `MaternCosineFeatures` | class | Cosine-bias variant of random Fourier features for the Matern kernel. |
-| `MaternFourierFeatures` | class | SSGP-style RFF layer with Matern spectral density. |
-| `MultiHeadAttentionBE` | class | Multi-head attention with BatchEnsemble rank-1 projections. |
-| `NCPNormalOutput` | class | Output-side Noise Contrastive Prior layer (Hafner et al., 2018). |
-| `RBFCosineFeatures` | class | Cosine-bias variant of random Fourier features for the RBF kernel. |
-| `RBFFourierFeatures` | class | SSGP-style RFF layer with RBF spectral density. |
-| `RandomFeatureGaussianProcess` | class | SNGP output layer (Liu et al., 2020). |
-| `RandomKitchenSinks` | class | Random Kitchen Sinks: RFF + a learned linear head. |
-| `SeasonalFeatures` | class | Period-and-harmonic cos/sin basis on a scalar time axis. |
-| `SphericalHarmonicFeatures` | class | Weight-space GP on the sphere $S^2$ from real spherical harmonics. |
-| `Standardization` | class | Apply a fixed-coefficient affine standardization. |
-| `VariationalFourierFeatures` | class | VSSGP — RFF with a learnable variational posterior over frequencies. |
-| `cyclic_encode` | function | Re-exported from `geonnax`. |
-| `deg2rad` | function | Re-exported from `geonnax`. |
-| `fourier_features` | function | Re-exported from `functax`. |
-| `interaction_features` | function | Re-exported from `geonnax`. |
-| `last_layer_laplace` | function | Fit a post-hoc GGN Laplace posterior over a parameter group. |
-| `lonlat_scale` | function | Re-exported from `geonnax`. |
-| `lonlat_to_cartesian3d` | function | Re-exported from `geonnax`. |
-| `seasonal_features` | function | Re-exported from `functax`. |
-| `seasonal_frequencies` | function | Re-exported from `functax`. |
-| `spherical_harmonic_encode` | function | Re-exported from `geonnax`. |
-| `standardize` | function | Re-exported from `geonnax`. |
-| `unstandardize` | function | Re-exported from `geonnax`. |
 
 ## Upstream: `pyrox-ssm`
 
