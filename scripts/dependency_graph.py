@@ -901,9 +901,7 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
         for p in g.pkgs.values()
         if p.repo == repo
     }
-    # the libraries some package of the repository may not use
-    names = {d for found in [forbidden, *inside.values()] for d in found.values()}
-    up = sorted({g.pkgs[d].repo for d in names} - {repo})
+    up = sorted({g.pkgs[d].repo for d in forbidden.values()})
 
     def q(v: object) -> str:
         if isinstance(v, tuple):
@@ -969,7 +967,7 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
         )
     inside_note = (
         "stack libraries that one package of {repo} may not use besides\n#: "
-        "FORBIDDEN, because they sit above its own layer or tier"
+        "FORBIDDEN, above its own layer or tier"
         if mixed
         else "packages of {repo} that one of its packages may not use, because they "
         "sit in\n#: a higher package tier"
