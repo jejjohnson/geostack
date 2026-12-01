@@ -7,7 +7,9 @@ date: 2026-12-01
 keywords:
   - Gaussian
   - normalizing flows
+  - low-rank Gaussian
   - probabilistic PCA
+  - factor analysis
   - Kalman filter
   - gaussx
   - gauss_flows
@@ -31,8 +33,9 @@ numbering:
 Recommended: gauss_flows declares gaussx as a base dependency and takes every Gaussian density, sample, entropy, divergence and Kalman recursion with a non-diagonal covariance from it.
 gauss_flows keeps thin `flowjax.distributions.AbstractDistribution` shells that hold the parameters and call gaussx, plus what is not Gaussian maths: the mixture's log-sum-exp over components, total correlation and mutual information as differences of entropies, and the Kalman flow's composition.
 Diagonal Gaussians whose log-scale is known keep their change-of-variables form, because routing them through a covariance operator loses precision (see the background maths).
+`GaussianPCA` becomes `LowRankGaussian`, one shell for any low-rank-plus-diagonal covariance, with isotropic noise (probabilistic PCA) or a free diagonal (factor analysis).
 
-What does not change: gaussx itself, gauss_flows's public class names, and its flowjax-facing API (`log_prob`, `sample`, `cond_shape`).
+What does not change: gaussx itself, gauss_flows's other public class names, and its flowjax-facing API (`log_prob`, `sample`, `cond_shape`). `GaussianPCA` is removed with no deprecation window; the PR body lists the old and new names, and pyrox-gp's `tests/gp/test_latent_factor.py`, which uses it as an oracle, follows when it bumps.
 
 Alternative: keep gauss_flows's own Gaussian code and only fix [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138).
 It is the smallest change, but it leaves a second copy of the Woodbury identity and the Kalman recursion to drift, and the gaussx tests stay skipped.
@@ -40,6 +43,8 @@ It is the smallest change, but it leaves a second copy of the Woodbury identity 
 ## Motivation
 
 **gauss_flows re-derives Gaussian maths that gaussx owns, and one copy is wrong.** `GaussianPCA` hand-writes the Woodbury identity and the matrix-determinant lemma for Σ = W Wᵀ + σ² I, and its quadratic form divides the correction term by σ⁴ where the identity gives σ² ([gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138)). `GaussianMixture` hand-writes a Cholesky log-density for its full-covariance mode. `info_theory.py` computes `gaussian_entropy` and `gaussian_kl_divergence` with dense `jnp.linalg.slogdet`. gaussx v0.8.4 has `gaussian_log_prob`, `gaussian_entropy`, `gaussian_kl`, `sample_mvn`, `low_rank_plus_diag` and `woodbury_solve` on lineax operators, with structural dispatch.
+
+**`GaussianPCA` is a low-rank Gaussian with nothing specific to PCA.** It has no eigendecomposition and no fit from data. What it adds over 𝒩(μ, W Wᵀ + σ² I) is the tie of the noise to one scalar σ², a `log_sigma` parameter with a 10⁻¹² floor on σ², and a dense `covariance()` helper for tests. Its sampler, x = μ + W z + σ ε, is the draw `gaussx.sample_mvn` already makes for a `LowRankUpdate` (L_A₀ z₁ + U D^½ z₂, at O(DK) cost). Tying the noise to one scalar is a choice, not a structure: a free diagonal is factor analysis, which gaussx's `low_rank_plus_diag` takes as readily.
 
 **gauss_flows uses gaussx only behind a guard, so its gaussx tests are skipped in CI.** `transform_filter.py` and `conjugate_filter.py` import gaussx through `_require_gaussx`, and `tests/test_flows_conjugate_filter.py` skips itself when gaussx is not importable, which it never is in CI because nothing declares it. geostack's dependency check allows this as the one entry in `UNDECLARED_OK` (`scripts/dependency_graph.py`): "gaussx is not on PyPI, and gauss_flows' [interp] extra (interpax) caps lineax below what gaussx needs". gauss_flows replaced interpax with functax on main and has no extras left, so the reason is gone.
 
@@ -51,6 +56,8 @@ It is the smallest change, but it leaves a second copy of the Woodbury identity 
 
 > As a user of gauss_flows's low-rank base, I want its log-density to come from the same code as gaussx's, so that it is correct and gets gaussx's solver choices.
 
+> As a user whose variables have different noise levels, I want the low-rank base with a per-dimension noise variance, so that I can fit factor analysis without writing a new distribution.
+
 > As a maintainer of gauss_flows, I want the filter tests that need gaussx to run in CI, so that a change to either library that breaks them is seen.
 
 > As a user of the normalizing Kalman filter, I want its documented example to run with gauss_flows and gaussx alone, so that I do not need a library above gauss_flows to try it.
@@ -60,7 +67,7 @@ It is the smallest change, but it leaves a second copy of the Woodbury identity 
 ### Symbols
 
 The event is x ∈ ℝᴰ, with mean μ ∈ ℝᴰ and covariance Σ ∈ ℝ^(D×D).
-For the probabilistic-PCA base, the loading is W ∈ ℝ^(D×K) with K ≤ D, and σ² > 0 is the isotropic noise variance.
+For the low-rank base, the loading is W ∈ ℝ^(D×K) with K ≤ D, and the noise covariance is Ψ = diag(ψ) with every ψ_i > 0; isotropic noise is ψ = σ² 1 for one σ² > 0.
 For a diagonal Gaussian, the scale is γ ∈ ℝᴰ with γ = σ_+(r) for a raw value r and a positive map σ_+ (exp in gauss_flows today).
 For the state-space base, y_1:T are observations with y_t ∈ ℝᴹ, and the state follows a linear-Gaussian model with transition A, observation matrix H, and noise covariances Q and R.
 
@@ -77,21 +84,23 @@ Routing it through a covariance operator diag(γ²) would recompute log det from
 So `ConditionalDiagGaussian`, `ClassCondDiagGaussian` and the diagonal mode of `GaussianMixture` keep this form; the [shared-conditioning page](./shared_conditioning.md) gives them one implementation through geonnax.
 
 Every other covariance goes to gaussx.
-For the probabilistic-PCA base [1],
+For the low-rank base,
 
 ```math
-\Sigma = W W^\top + \sigma^2 I, \qquad \log p(x) = \log \mathcal{N}(x;\, \mu, \Sigma),
+\Sigma = W W^\top + \Psi, \qquad \log p(x) = \log \mathcal{N}(x;\, \mu, \Sigma),
 ```
 
 which gaussx evaluates through `low_rank_plus_diag` and `gaussian_log_prob`.
-By the Woodbury identity and the matrix-determinant lemma, with the K × K capacitance M = σ² I + Wᵀ W,
+Isotropic noise, Ψ = σ² I, is probabilistic PCA [1]; a free diagonal is factor analysis [2].
+By the Woodbury identity and the matrix-determinant lemma, with the K × K capacitance M = I + Wᵀ Ψ⁻¹ W,
 
 ```math
-\Sigma^{-1} = \sigma^{-2} \left( I - W M^{-1} W^\top \right), \qquad \log \det \Sigma = (D - K) \log \sigma^2 + \log \det M,
+\Sigma^{-1} = \Psi^{-1} - \Psi^{-1} W M^{-1} W^\top \Psi^{-1}, \qquad \log \det \Sigma = \sum_{i=1}^{D} \log \psi_i + \log \det M,
 ```
 
 so the cost is O(DK² + K³) instead of O(D³).
-The correction term carries σ⁻², not σ⁻⁴; the σ⁻⁴ in today's code is the bug in [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138).
+With Ψ = σ² I the inverse is σ⁻² (I − W (σ² I + Wᵀ W)⁻¹ Wᵀ), so the correction term carries σ⁻², not σ⁻⁴; the σ⁻⁴ in today's `GaussianPCA` is the bug in [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138).
+A sample is x = μ + W z + Ψ^½ ε with z ∈ ℝᴷ and ε ∈ ℝᴰ standard normal, at O(DK) cost without forming Σ.
 
 A full-covariance mixture component with mean μ_k and Cholesky factor L_k uses the same function on the operator L_k L_kᵀ, and the mixture is
 
@@ -119,7 +128,7 @@ with s_0 ~ 𝒩(m_0, P_0).
 
 **`jit`, `grad` and `vmap`.** The gaussx functions act on one event and are batched with `jax.vmap`, as flowjax distributions are. Solver strategies are static configuration.
 
-**Cost.** gaussx's structural dispatch should make `GaussianPCA`'s log-density cost what the hand-written Woodbury costs (unverified; gate G-G5). `kalman_filter` is a sequential scan over T steps of O(N³ + M³), the same as a hand-written filter; gaussx also has `parallel_kalman_filter` for long series.
+**Cost.** gaussx's structural dispatch should make `LowRankGaussian`'s log-density cost what today's hand-written Woodbury costs (unverified; gate G-G5). `kalman_filter` is a sequential scan over T steps of O(N³ + M³), the same as a hand-written filter; gaussx also has `parallel_kalman_filter` for long series.
 
 ## What it builds on
 
@@ -144,19 +153,42 @@ gaussx has no distribution objects any more: they moved to pyrox-gauss (gaussx#8
 
 ## API proposal
 
-The public names and constructors of `GaussianPCA`, `GaussianMixture`, `ClassCondDiagGaussian`, `ConditionalDiagGaussian` and the `info_theory` functions do not change; only their bodies do.
+`LowRankGaussian` replaces `GaussianPCA`. It holds the parameters and calls gaussx; it has no maths of its own.
 
 ```python
-class GaussianPCA(AbstractDistribution):
-    def _covariance(self) -> gx.LowRankUpdate:
-        """Σ = W Wᵀ + σ² I as gaussx.low_rank_plus_diag(σ² 1, W)."""
+NoiseKind = Literal["isotropic", "diagonal"]
+
+
+class LowRankGaussian(AbstractDistribution):
+    """𝒩(μ, W Wᵀ + Ψ): probabilistic PCA with isotropic Ψ, factor analysis with diagonal Ψ."""
+
+    loc: Float[Array, " D"]
+    W: Float[Array, "D K"]
+    # one entry for "isotropic", D entries for "diagonal"
+    log_noise_scale: Float[Array, " P"]
+    noise: NoiseKind = eqx.field(static=True)
+    eps: float = eqx.field(static=True)
+    shape: tuple[int]
+    cond_shape: None = None
+
+    def __init__(self, key, event_shape, rank, *, noise="isotropic", loc=0.0,
+                 log_noise_scale_init=0.0, W_init_scale=0.1, eps=1e-12): ...
+
+    def covariance_operator(self) -> gx.LowRankUpdate:
+        """Σ = W Wᵀ + Ψ as gaussx.low_rank_plus_diag(ψ, W), with ψ = exp(2 log s) + eps."""
+
+    def covariance(self) -> Float[Array, "D D"]:
+        """The dense Σ, for tests and small D."""
 
     def _log_prob(self, x, condition=None):
-        """gaussx.gaussian_log_prob(self.loc, self._covariance(), x)."""
+        """gaussx.gaussian_log_prob(self.loc, self.covariance_operator(), x)."""
 
     def _sample(self, key, condition=None):
-        """loc + W z + σ ε, unchanged: O(DK) without forming Σ."""
+        """gaussx.sample_mvn(self.loc, self.covariance_operator(), key=key)[0]."""
 ```
+
+The old `GaussianPCA(key, event_shape, latent_dim, log_sigma_init=…)` is `LowRankGaussian(key, event_shape, rank, log_noise_scale_init=…)` with the default `noise="isotropic"`; σ is the noise scale s.
+The public names and constructors of `GaussianMixture`, `ClassCondDiagGaussian`, `ConditionalDiagGaussian` and the `info_theory` functions do not change; only their bodies do.
 
 `GaussianMixture`'s full-covariance mode builds each component's covariance as an operator from its Cholesky factor and calls `gaussian_log_prob`; its diagonal mode does not change.
 `info_theory.gaussian_entropy` and `gaussian_kl_divergence` wrap their dense array arguments as PSD-tagged lineax operators and call gaussx.
@@ -196,17 +228,22 @@ import jax.numpy as jnp
 import jax.random as jr
 import gauss_flows as gf
 
-# Shapes: D = 50 event dims; K = 5 PCA rank; T = 8 steps; M = 4 channels
-
-# today (gauss_flows)
-# x ~ 𝒩(μ, W Wᵀ + σ² I)
-# event (D,)
-pca_base = gf.GaussianPCA(jr.key(0), event_shape=(50,), latent_dim=5)
+# Shapes: D = 50 event dims; K = 5 rank; T = 8 steps; M = 4 channels
 
 # proposed (G2)
-# log 𝒩(x; μ, W Wᵀ + σ² I) through gx.low_rank_plus_diag and gx.gaussian_log_prob
+# probabilistic PCA: x ~ 𝒩(μ, W Wᵀ + σ² I)
+# event (D,)
+pca_base = gf.LowRankGaussian(jr.key(0), event_shape=(50,), rank=5)
+
+# proposed (G2)
+# factor analysis: x ~ 𝒩(μ, W Wᵀ + diag(ψ))
+# event (D,)
+fa_base = gf.LowRankGaussian(jr.key(1), event_shape=(50,), rank=5, noise="diagonal")
+
+# proposed (G2)
+# log 𝒩(x; μ, W Wᵀ + Ψ) through gx.low_rank_plus_diag and gx.gaussian_log_prob
 # (D,) → ()
-log_density = pca_base.log_prob(jnp.zeros(50))
+log_density = fa_base.log_prob(jnp.zeros(50))
 
 # proposed (G4)
 # s_t = A s_{t−1} + q_t,  y_t = H s_t + v_t
@@ -229,15 +266,15 @@ nkf = gf.normalizing_kalman_filter(ssm, warp)
 
 | Gate | Passes when |
 | --- | --- |
-| G-G1 PCA | equals the dense density to 1e-5 |
+| G-G1 low rank | equals the dense density to 1e-5 |
 | G-G2 mixture | equals dense components to 1e-5 |
 | G-G3 info theory | equals closed forms to 1e-5 |
 | G-G4 Kalman | doctest runs; log-likelihood matches gaussx |
-| G-G5 cost | PCA log-density within 1.5× of today |
+| G-G5 cost | low-rank log-density within 1.5× of today |
 | G-G6 skips | no gaussx test skips in CI |
 | G-G7 environment | gauss_flows suite passes on the new lock |
 
-**G-G1 PCA.** For D = 50, K = 5 and σ² ∈ {0.1, 1, 10}, `GaussianPCA.log_prob` equals `jax.scipy.stats.multivariate_normal.logpdf` with the dense W Wᵀ + σ² I to 1e-5 relative in float32. Today it fails for σ² ≠ 1 ([gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138)).
+**G-G1 low rank.** For D = 50 and K = 5, `LowRankGaussian.log_prob` equals `jax.scipy.stats.multivariate_normal.logpdf` with the dense W Wᵀ + Ψ to 1e-5 relative in float32: with isotropic noise for σ² ∈ {0.1, 1, 10}, and with diagonal noise for ψ drawn log-uniformly over [0.1, 10]. Samples from 10⁵ draws have a sample covariance within 3 standard errors of Σ in every entry. Today's `GaussianPCA` fails the isotropic case for σ² ≠ 1 ([gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138)).
 
 **G-G2 mixture.** The full-covariance mixture equals a log-sum-exp of dense per-component `multivariate_normal.logpdf` to 1e-5, for 3 components in 6 dimensions.
 
@@ -245,7 +282,7 @@ nkf = gf.normalizing_kalman_filter(ssm, warp)
 
 **G-G4 Kalman.** The `normalizing_kalman_filter` example runs as a doctest with `LinearGaussianSSM`, and with an identity warp its `log_prob` equals `gaussx.kalman_filter(...).log_likelihood` to 1e-5, masked and unmasked.
 
-**G-G5 cost.** At D = 1000 and K = 10, the jitted `GaussianPCA.log_prob` takes at most 1.5 times the time of today's hand-written version, measured after warm-up (the 1.5 is an estimate of what structural dispatch should cost).
+**G-G5 cost.** At D = 1000 and K = 10, the jitted `LowRankGaussian.log_prob` takes at most 1.5 times the time of today's hand-written `GaussianPCA.log_prob`, measured after warm-up (the 1.5 is an estimate of what structural dispatch should cost).
 
 **G-G6 skips.** CI reports zero skipped tests in `tests/test_flows_conjugate_filter.py`, and `_require_gaussx` is gone.
 
@@ -267,7 +304,7 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | E | gauss_flows | `[EPIC] gauss_flows takes its Gaussian maths from gaussx` |
 | S2 | geostack | `chore(stack): drop gauss_flows's undeclared-gaussx exception` |
 | G1 | gauss_flows | `deps: declare gaussx as a base dependency and move to its jax and lineax floors` |
-| G2 | gauss_flows | `distributions: GaussianPCA and the full-covariance mixture on gaussx` |
+| G2 | gauss_flows | `distributions: LowRankGaussian replaces GaussianPCA, and the full-covariance mixture runs on gaussx` |
 | G3 | gauss_flows | `info_theory: Gaussian entropy and KL divergence from gaussx` |
 | G4 | gauss_flows | `flows: a LinearGaussianSSM base on gaussx for the normalizing Kalman filter` |
 
@@ -275,13 +312,13 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 
 ```mermaid
 flowchart TD
-  G1["G1 declare gaussx"] --> G2["G2 PCA, mixture"]
+  G1["G1 declare gaussx"] --> G2["G2 low rank, mixture"]
   G1 --> G3["G3 info theory"]
   G1 --> G4["G4 Kalman base"]
   S2["S2 drop exception"] --- G1
 ```
 
-**Existing issues.** G2 closes [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138).
+**Existing issues.** G2 closes [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138), since the class that has the bug is removed and its replacement passes G-G1.
 
 **With the companion page.** Both pages bump gauss_flows's environment. Whichever dependency issue lands first (G1 here, F1 there) takes the jax, equinox and functax bump, and the other only adds its library.
 
@@ -293,4 +330,5 @@ flowchart TD
 ## References
 
 1. Tipping, M. E. and Bishop, C. M. (1999). Probabilistic principal component analysis. *Journal of the Royal Statistical Society B*, 61(3), 611–622.
-2. de Bézenac, E., Rangapuram, S. S., Benidis, K., Bohlke-Schneider, M., Kurle, R., Stella, L., Hasson, H., Gallinari, P. and Januschowski, T. (2020). Normalizing Kalman filters for multivariate time series analysis. *NeurIPS*.
+2. Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*, section 12.2.4 (factor analysis). Springer.
+3. de Bézenac, E., Rangapuram, S. S., Benidis, K., Bohlke-Schneider, M., Kurle, R., Stella, L., Hasson, H., Gallinari, P. and Januschowski, T. (2020). Normalizing Kalman filters for multivariate time series analysis. *NeurIPS*.
