@@ -205,7 +205,7 @@ from diagnostix.columns import buoyancy_frequency_squared
 
 ## Decisions and open questions
 
-Six decided, one leaning. Each entry gives the position first, then the trade-off. The decisions of 24 Nov 2026 and the measurements behind them are in [diagnostix#15](https://github.com/jejjohnson/diagnostix/issues/15).
+Eleven decided, one open. Each entry gives the position first, then the trade-off. The decisions of 24 Nov 2026 and the measurements behind them are in [diagnostix#15](https://github.com/jejjohnson/diagnostix/issues/15).
 
 ### 1. Layer: GeoNumerics tier 2
 
@@ -234,6 +234,26 @@ Six decided, one leaning. Each entry gives the position first, then the trade-of
 ### 7. Scores here, benchmarks in pipekit-evaluate
 
 **Decided (1 Dec 2026, [diagnostix#85](https://github.com/jejjohnson/diagnostix/issues/85)).** A score is a function of a prediction and a truth; a benchmark that fixes the data, the splits and the leaderboard is pipekit-evaluate's. xrops' `rank_methods` moves there, as a ranking of an `EvaluationReport` ([pipekit#354](https://github.com/jejjohnson/pipekit/issues/354)), not here. Of the other formulas xrops still holds, the segmented PSD, CSD and coherence move to `diagnostix.spectra` ([diagnostix#87](https://github.com/jejjohnson/diagnostix/issues/87)), and `gradient_difference` and `phase_shift_error` to `diagnostix.skill` ([diagnostix#88](https://github.com/jejjohnson/diagnostix/issues/88)); the energy distance and MMD belong to kernellib, and xrops keeps a NumPy copy of `energy_distance` because it runs without JAX; `ssim`, `centroid_displacement`, instance matching, residual binning and `wasserstein_1` stay in xrops.
+
+### 8. The continuous wavelet transform goes to functax
+
+**Decided (1 Dec 2026, [geostack#355](https://github.com/jejjohnson/geostack/issues/355), [diagnostix#95](https://github.com/jejjohnson/diagnostix/issues/95)).** The 1-D transform, its Morlet, Paul and derivative-of-Gaussian mothers, the scale grid and the cone of influence move from `diagnostix.spectra` to `functax.transform`, and the directional 2-D Morlet transform moves there from xrops. A transform is a basis, and functax owns the transforms. diagnostix keeps the statistics on top of it: wavelet power, its significance and the local spectrum. This replaces the part of decision 5 that ported the wavelet transforms here. The cost is that functax's transforms must run on NumPy as `functax.filter` does, or diagnostix loses its NumPy path ([functax#197](https://github.com/jejjohnson/functax/issues/197), [functax#198](https://github.com/jejjohnson/functax/issues/198)).
+
+### 9. One EOF implementation, in functax
+
+**Decided (1 Dec 2026, [geostack#355](https://github.com/jejjohnson/geostack/issues/355), [diagnostix#95](https://github.com/jejjohnson/diagnostix/issues/95)).** `functax.basis.eof_basis` is the one EOF. It gains weights and a NumPy path ([functax#200](https://github.com/jejjohnson/functax/issues/200)); `diagnostix.eofs` keeps the explained variance, the projection and the reconstruction on top of it, and geoops' `fit_pca` calls it. This replaces decision 6: the objection there was that `eof_basis` requires JAX and takes no weights, and both are being removed. diagnostix still supplies the area weights from gridax, the truncation and the reading of the modes.
+
+### 10. p-values stay with the caller
+
+**Decided (1 Dec 2026, [geostack#355](https://github.com/jejjohnson/geostack/issues/355), [diagnostix#95](https://github.com/jejjohnson/diagnostix/issues/95)).** A test in diagnostix returns a statistic and its degrees of freedom, as `diebold_mariano` already does, and the caller takes the p-value from `scipy.stats`.
+
+### 11. Buoyancy frequency and lapse rate stay in diagnostix
+
+**Decided (1 Dec 2026, [geostack#355](https://github.com/jejjohnson/geostack/issues/355), [diagnostix#95](https://github.com/jejjohnson/diagnostix/issues/95)).** Both need a vertical derivative of a column, which [diagnostix#20](https://github.com/jejjohnson/diagnostix/issues/20) placed in diagnostix. The difference along an uneven vertical coordinate itself is gridax's ([gridax#613](https://github.com/jejjohnson/gridax/issues/613)).
+
+### 12. Bootstrap resampling, sliced Wasserstein and C2ST stay open
+
+**Open (1 Dec 2026, [geostack#355](https://github.com/jejjohnson/geostack/issues/355), [diagnostix#95](https://github.com/jejjohnson/diagnostix/issues/95)).** No library owns them today, and C2ST exists only as a private helper in rbig's benchmarks.
 
 ## Roadmap
 
