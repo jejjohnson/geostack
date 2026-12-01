@@ -45,13 +45,13 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | Operators and composition | ⑤ ⑥ | geoscience, data | `pipekit_ops.operators` 43, `pipekit_ops.carriers` 23, `pipekit_ops.core` 21, `pipekit_ops.testing` 2 | 89 |
 | Control and execution | ⑥ | data | `pipekit_ops.execution` 11, `pipekit_ops.observe` 9 | 20 |
 | Recipes as data | ⑥ | data | `pipekit_ops.saving` 15 | 15 |
-| Named arrays | ⓪ ① ⑤ | geoscience, ML | `pipekit_array.named` 43, `pipekit_array.arrays` 31, `pipekit_array.operators` 29, `pipekit_array.testing` 19, `pipekit_array.bridges` 9, `pipekit_array.kernels` 7, `pipekit_array` 1 | 139 |
+| Named arrays | ⓪ ① ⑤ | geoscience, ML | `pipekit_array.named` 43, `pipekit_array.arrays` 31, `pipekit_array.operators` 29, `pipekit_array.testing` 28, `pipekit_array.bridges` 9, `pipekit_array.kernels` 7, `pipekit_array` 1 | 148 |
 | Cycles | ⑥ | ML, geoscience | `pipekit_cycle.protocols` 14, `pipekit_cycle.cycles` 13, `pipekit_cycle.components` 7, `pipekit_cycle.assimilation` 4 | 38 |
 | JAX bridge | ⑤ ⑥ | ML | `pipekit_jax.cycle` 3, `pipekit_jax` 2, `pipekit_jax.model_op` 1, `pipekit_jax.operator` 1 | 7 |
 | Training | ⑥ | ML | `pipekit_train.backends` 20, `pipekit_train.loop` 9, `pipekit_train.data` 6, `pipekit_train.losses` 6, `pipekit_train.sweep` 4 | 45 |
 | Evaluation | ⑥ | ML | `pipekit_evaluate.benchmark` 16, `pipekit_evaluate.scoring` 12, `pipekit_evaluate.reports` 3, `pipekit_evaluate` 1 | 32 |
 | Experiments and registries | orchestration | data | `pipekit_experiment.registry` 3, `pipekit_experiment.run` 3, `pipekit_experiment.artifacts` 2, `pipekit_experiment.protocols` 2 | 10 |
-| **All** | | | | **395** |
+| **All** | | | | **404** |
 <!-- shelf:units:end -->
 :::
 

@@ -76,8 +76,8 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | kernellib | 25 | 16 | 9 | 0 | 0 | 0 | 0 | 0 |
 | argminax | 22 | 10 | 6 | 0 | 0 | 0 | 0 | 6 |
 | vardax | 20 | 14 | 1 | 3 | 0 | 0 | 0 | 2 |
-| gridax | 11 | 6 | 5 | 0 | 0 | 0 | 0 | 0 |
 | radtrax | 10 | 5 | 2 | 3 | 0 | 0 | 0 | 0 |
+| gridax | 9 | 4 | 5 | 0 | 0 | 0 | 0 | 0 |
 | gauss-flows | 7 | 0 | 0 | 0 | 0 | 4 | 2 | 1 |
 | spectraldiffx | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | plumax | 6 | 4 | 0 | 1 | 0 | 0 | 0 | 1 |
@@ -302,8 +302,8 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | kernellib | Structures and primitives; Strategies |  |
 | argminax | Structures and primitives; Strategies; Inference and ensembles |  |
 | vardax | Structures and primitives; Gaussians | Strategies (1); Inference and ensembles (2) |
-| gridax | Structures and primitives; Strategies |  |
 | radtrax | Structures and primitives; Gaussians | Strategies (2) |
+| gridax | Structures and primitives; Strategies |  |
 | gauss-flows | State space | Quadrature (2); Inference and ensembles (1) |
 | spectraldiffx | Structures and primitives |  |
 | plumax | Structures and primitives | Gaussians (1); Inference and ensembles (1) |
