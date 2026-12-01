@@ -25,7 +25,7 @@ numbering:
 
 - **Status:** proposed
 - **Repositories:** gauss_flows (flowjax distributions), gaussx (Gaussian maths, unchanged), geostack (dependency graph)
-- **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it.
+- **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax.
 - **Related:** [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138) (wrong σ power in `GaussianPCA`), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), gaussx#846 (the NumPyro distributions leave gaussx for pyrox-gauss)
 
 ## Decision
@@ -83,7 +83,7 @@ For the state-space base, y_1:T are observations with y_t ∈ ℝᴹ, and the st
 A diagonal Gaussian whose scale comes from a positive map is an affine flow of a standard normal, x = μ + γ ⊙ ε with ε ~ 𝒩(0, I), and its density is the change-of-variables formula:
 
 ```math
-\log p(x) = \sum_{i=1}^{D} \left[ \log \mathcal{N}\!\left(\frac{x_i - \mu_i}{\gamma_i};\, 0, 1\right) - \log \sigma_+(r_i) \right].
+\log p(x) = \sum_{i=1}^{D} \left[ \log \mathcal{N}\left(\frac{x_i - \mu_i}{\gamma_i}; 0, 1\right) - \log \sigma_+(r_i) \right].
 ```
 
 Its log-determinant is Σ log σ_+(r), which is computed from the raw value r and stays finite.
@@ -94,7 +94,7 @@ Every other covariance goes to gaussx.
 For the low-rank base,
 
 ```math
-\Sigma = W W^\top + \Psi, \qquad \log p(x) = \log \mathcal{N}(x;\, \mu, \Sigma),
+\Sigma = W W^\top + \Psi \text{ and } \log p(x) = \log \mathcal{N}(x; \mu, \Sigma),
 ```
 
 which gaussx evaluates through `low_rank_plus_diag` and `gaussian_log_prob`.
@@ -102,7 +102,7 @@ Isotropic noise, Ψ = σ² I, is probabilistic PCA [1]; a free diagonal is facto
 By the Woodbury identity and the matrix-determinant lemma, with the K × K capacitance M = I + Wᵀ Ψ⁻¹ W,
 
 ```math
-\Sigma^{-1} = \Psi^{-1} - \Psi^{-1} W M^{-1} W^\top \Psi^{-1}, \qquad \log \det \Sigma = \sum_{i=1}^{D} \log \psi_i + \log \det M,
+\Sigma^{-1} = \Psi^{-1} - \Psi^{-1} W M^{-1} W^\top \Psi^{-1} \text{ and } \log \det \Sigma = \sum_{i=1}^{D} \log \psi_i + \log \det M,
 ```
 
 so the cost is O(DK² + K³) instead of O(D³).
@@ -112,7 +112,7 @@ A sample is x = μ + W z + Ψ^½ ε with z ∈ ℝᴷ and ε ∈ ℝᴰ standard
 A full-covariance mixture component with mean μ_k and Cholesky factor L_k uses the same function on the operator L_k L_kᵀ, and the mixture is
 
 ```math
-\log p(x) = \mathrm{logsumexp}_k \left[ \log w_k + \log \mathcal{N}(x;\, \mu_k, L_k L_k^\top) \right],
+\log p(x) = \mathrm{logsumexp}_k \left[ \log w_k + \log \mathcal{N}(x; \mu_k, L_k L_k^\top) \right],
 ```
 
 where the weights w_k sum to one; the log-sum-exp stays in gauss_flows.
@@ -123,7 +123,7 @@ Total correlation and mutual information stay in gauss_flows, written as differe
 The linear-Gaussian state-space base has the density p(y_1:T) of the model
 
 ```math
-s_t = A\, s_{t-1} + q_t, \quad q_t \sim \mathcal{N}(0, Q); \qquad y_t = H\, s_t + v_t, \quad v_t \sim \mathcal{N}(0, R),
+s_t = A s_{t-1} + q_t \text{ with } q_t \sim \mathcal{N}(0, Q) \text{ and } y_t = H s_t + v_t \text{ with } v_t \sim \mathcal{N}(0, R),
 ```
 
 with s_0 ~ 𝒩(m_0, P_0).
@@ -138,7 +138,7 @@ A structured base is 𝒩(μ, Σ) whose covariance, or whose precision Λ = Σ�
 Defined by a covariance, the base needs only the two functions gaussx already has:
 
 ```math
-x = \mu + L z, \quad z \sim \mathcal{N}(0, I), \quad L L^\top = \Sigma; \qquad \log p(x) = \log \mathcal{N}(x;\, \mu, \Sigma).
+x = \mu + L z \text{ with } z \sim \mathcal{N}(0, I) \text{ where } L L^\top = \Sigma \text{ and } \log p(x) = \log \mathcal{N}(x; \mu, \Sigma).
 ```
 
 `sample_mvn` chooses L by structure, and `gaussian_log_prob` chooses its solve and log-determinant by structure:

@@ -25,7 +25,7 @@ numbering:
 
 - **Status:** proposed
 - **Repositories:** geonnax (positive maps and conditioners), gauss_flows (flowjax adapters), geostack (dependency tiers), pyrox-nn (consumer)
-- **Companion page:** [Gaussian maths in gauss_flows](./gauss_flows_gaussians.md), which moves gauss_flows's Gaussian densities onto gaussx and does not depend on this page.
+- **Companion page:** [Gaussian maths in gauss_flows](./gauss_flows_gaussians.md), which moves gauss_flows's Gaussian densities onto gaussx and does not depend on this page. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax.
 - **Related:** [geostack#252](https://github.com/jejjohnson/geostack/issues/252) (geocore workspace), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) (house style for `conditioning`), [gauss_flows#31](https://github.com/jejjohnson/gauss_flows/issues/31) (hypernetwork flow regressor), [gauss_flows#125](https://github.com/jejjohnson/gauss_flows/issues/125) (transforms and initialisation epic)
 
 ## Decision
@@ -123,19 +123,19 @@ Four closed forms make it useful everywhere it appears:
 The readout's output is split into a raw location r_β ∈ ℝᶜ and a raw scale r_γ ∈ ℝᶜ, and a positive map σ from part A turns r_γ into the scale:
 
 ```math
-\begin{bmatrix} r_\beta \\ r_\gamma \end{bmatrix} = W\,\varphi(c) + b, \qquad \beta = r_\beta, \qquad \gamma = \sigma(r_\gamma), \qquad y = \gamma \odot h + \beta.
+\begin{bmatrix} r_\beta \\ r_\gamma \end{bmatrix} = W \varphi(c) + b \text{ and } \beta = r_\beta \text{ and } \gamma = \sigma(r_\gamma) \text{ and } y = \gamma \odot h + \beta.
 ```
 
 Because the map is elementwise in h, its log-Jacobian is the sum of the log-values from part A:
 
 ```math
-\log \left| \det \frac{\partial y}{\partial h} \right| = \sum_{i=1}^{C} \log \sigma\!\left(r_{\gamma,i}\right).
+\log \left| \det \frac{\partial y}{\partial h} \right| = \sum_{i=1}^{C} \log \sigma\left(r_{\gamma,i}\right).
 ```
 
 The same map is a conditional diagonal Gaussian when h is standard normal noise ε ~ 𝒩(0, I): the sample is x = β(c) + γ(c) ⊙ ε, and by change of variables
 
 ```math
-\log p(x \mid c) = \sum_{i=1}^{C} \left[ \log \mathcal{N}\!\left(\frac{x_i - \beta_i(c)}{\gamma_i(c)};\, 0, 1\right) - \log \sigma\!\left(r_{\gamma,i}\right) \right].
+\log p(x \mid c) = \sum_{i=1}^{C} \left[ \log \mathcal{N}\left(\frac{x_i - \beta_i(c)}{\gamma_i(c)}; 0, 1\right) - \log \sigma\left(r_{\gamma,i}\right) \right].
 ```
 
 So `ConditionalDiagGaussian` and `Conditioner` in gauss_flows are both affine modulation; they differ only in what h is.
@@ -162,13 +162,13 @@ A hypernetwork generates a target layer's parameters from the embedding.
 If the entries of G are independent with mean zero and variance v_G, and the embedding's entries have second moment m₂ = E[e_k²] independently of G, then each generated weight has variance
 
 ```math
-\mathrm{Var}\!\left[(W_t)_{ij}\right] = E \, v_G \, m_2 .
+\mathrm{Var}\left[(W_t)_{ij}\right] = E v_G m_2 .
 ```
 
 To start the generated layer at a target initialisation with variance v* (for example a SIREN layer's U(−a, a), with v* = a²/3), the generator's variance is set to
 
 ```math
-v_G = \frac{s^2 \, v^\star}{E \, m_2},
+v_G = \frac{s^2 v^\star}{E m_2},
 ```
 
 where s is an overall `init_scale`; with s = 1 the generated layer starts exactly at the target's variance.

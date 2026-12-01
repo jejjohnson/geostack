@@ -38,6 +38,7 @@ When a status changes, change it on the page first, then here.
 | NF | [Neural fields](./neural_fields.md) |
 | SC | [Shared conditioning](./shared_conditioning.md) |
 | GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
+| MM | [Monotone maps](./monotone_maps.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -267,3 +268,13 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GG-D1 | gauss_flows declares gaussx and takes every non-diagonal Gaussian computation from it; diagonal Gaussians with a known log-scale keep the change-of-variables form; `GaussianPCA` becomes `LowRankGaussian` (isotropic or diagonal noise) | open (proposed) |
 | GG-O1 | `info_theory` takes lineax operators as well as arrays | **decided 1 Dec 2026**: yes |
 | GG-O2 | `LinearGaussianSSM` takes time-varying matrices | **decided 1 Dec 2026**: yes |
+
+## Monotone maps (MM)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| MM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
+| MM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | open |
+| MM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | open |
+| MM-O3 | gauss_flows drops flowjax's spline everywhere | open |
+| MM-O4 | Where the epic lives | open |
