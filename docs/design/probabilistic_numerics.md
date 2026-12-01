@@ -1,19 +1,20 @@
 ---
-title: "Probabilistic numerics: where solvers that report their own error belong"
-subtitle: "Design · ODE filters, BayesCG, Bayesian quadrature and Bayesian optimisation, and the kernellib split they motivate"
+title: "Probabilistic numerics: solvers that report their own error"
+subtitle: "Design · BayesCG, Bayesian quadrature, ODE filters and Bayesian optimisation, each in the repository that owns its classical method"
 short_title: Probabilistic numerics
-description: "Where probabilistic numerical methods go in the stack: ODE filters and Bayesian quadrature in integrix, BayesCG in gaussx, Bayesian optimisation in pyrox-gp; integrix re-ranked above kernellib, and kernellib split into a Core package and a models package."
+description: "Where probabilistic numerical methods go in the stack: BayesCG in gaussx, Bayesian quadrature and kernel means in integrix.expect, the ODE filter in integrix.march on gaussx's state-space machinery, and Bayesian optimisation in argminax behind a surrogate protocol that pyrox-gp's GPs satisfy. No tier changes; gaussx's kernel expectations move to integrix and its uncertain-input GP predictions to pyrox-gp. Surveyed on origin/main on 1 December 2026."
 date: 2026-12-01
 keywords:
   - probabilistic numerics
-  - ODE filter
   - BayesCG
   - Bayesian quadrature
+  - kernel mean embedding
+  - ODE filter
   - Bayesian optimisation
-  - integrix
-  - kernellib
   - gaussx
-  - dependency tiers
+  - integrix
+  - argminax
+  - vardax
 numbering:
   heading_1: true
   heading_2: true
@@ -22,352 +23,476 @@ numbering:
   code: true
 ---
 
-Every numerical method in the stack sees a finite set of evaluations and returns one number. A probabilistic method treats those evaluations as observations of the unknown answer and returns a posterior: the classical answer as its mean, plus what the evaluations could not pin down. This page says where each method goes, what it reuses, and what the stack's tiers must change to hold it. The pieces are checked against the [capability indexes](../api/capabilities_numerics.md) and the [dependency graph](../api/dependency_graph.md) at this commit.
+1 Dec 2026 · draft for review
 
-(probnum-decision)=
+- **Status:** the homes and the two moves were agreed in review on 1 Dec 2026; the questions at the end are open.
+- **Repositories:** gaussx (BayesCG, linear conditioning, the ODE filter's prior), integrix (measures, kernel means, Bayesian quadrature, the ODE filter), argminax (Bayesian optimisation), pyrox-gp (uncertain-input GPs, the GP surrogate), kernellib (closed-form kernel means), vardax and radtrax (first consumers).
+- **Related:** [geostack#290](https://github.com/jejjohnson/geostack/issues/290) (solver boundaries: gaussx owns every generic solve, integrix every time-integration scheme), [Stack layer map](./stack_layer_map.md) (tiers), [capability indexes](../api/capabilities_numerics.md).
+
 ## Decision
 
-Probabilistic numerics belongs in Core, one tier below everything that would use it, and most of its machinery already ships: gaussx has Gaussian conditioning, integrated-Wiener priors and Kalman filters; integrix has the quadrature rules, the ODE steppers and an `Integral` result that already carries an error estimate. What is missing is the step that turns a computation's evaluations into a posterior over its answer, and hands that posterior to the inference downstream.
+Every numerical method in the stack sees a finite set of evaluations and returns one number. A probabilistic method treats those evaluations as observations of the unknown answer and returns a posterior: the classical answer as its mean, plus what the evaluations could not pin down. Each method goes in the repository that already owns its classical counterpart, and no tier changes.
 
-| Method | Home | Built from | First user |
+| Method | Home | Classical counterpart there | First user |
 | --- | --- | --- | --- |
-| ODE filter | integrix, a new `ode_filter` module | probdiffeq behind an extra; gaussx priors and filters as the fallback | sesmax and plumax time steps, whose step-size error becomes part of $\gmat{\Sigma}_\eta$ |
-| Probabilistic linear solver (BayesCG) | gaussx, as a solver strategy | gaussx `conditional`, `CGSolver` | argminax `GaussNewtonCG`, and through it vardax `IncrementalFourDVar` |
-| Bayesian quadrature | integrix, taking kernellib's kernels through a `kernels` extra | gaussx `conditional`; integrix `Integral` | radtrax band integrals |
-| Bayesian optimisation | pyrox-gp | pyrox-gp GPs; argminax optimisers | calibrating a sesmax or plumax parameter |
+| BayesCG | gaussx strategies | `CGSolver` | vardax posterior covariances |
+| Bayesian quadrature | `integrix.expect` | `monte_carlo`, `qmc` | a radtrax band integral |
+| ODE filter | `integrix.march` | the steppers | Lorenz-63 and Lorenz-96 cycles |
+| Bayesian optimisation | `argminax.bayesopt` | the optimisers | calibrating a costly run |
 
-Build the ODE filter and BayesCG first: each feeds an uncertainty that the stack's inference already needs and currently fakes, the model-error covariance and the unfinished 4D-Var solve. Bayesian quadrature needs the [tier change](#probnum-tiers) first: integrix above kernellib, with kernellib split into a Core package and a models package.
-
-```text
-Home in the stack        New piece                 First user, and what it gains
-─────────────────        ─────────                 ─────────────────────────────
-integrix (Core 2)   ──▶  ODE filter           ──▶  sesmax, plumax, DA cycles
-                         wraps probdiffeq          step error becomes part of Σ_η
-
-gaussx (Core 0)     ──▶  BayesCG              ──▶  argminax, then vardax
-                         a solver strategy         Σ_m enters the analysis covariance
-
-integrix + kernellib──▶  Bayesian quadrature  ──▶  radtrax band integrals
-(Core 2 and 1)           kernel means, a rule      a channel value with its error
-
-pyrox-gp (GeoML 3)  ──▶  Bayesian optimisation──▶  sesmax, plumax calibration
-                         acquisition functions     chooses the next expensive run
-                                                          │
-                                                          ▼
-                         GeoBench: the computation term of the error budget,
-                         measured instead of assumed
+```mermaid
+flowchart BT
+  subgraph core0["Core 0"]
+    gaussx["gaussx<br/>BayesCG · linear conditioning<br/>preconditioned IWP prior"]
+  end
+  subgraph core1["Core 1"]
+    integrix["integrix<br/>expect: measures, kernel means, Bayesian quadrature<br/>march: ODE filter"]
+    argminax["argminax<br/>bayesopt: acquisitions, ask/tell"]
+  end
+  subgraph above["GeoML and above"]
+    kernellib["kernellib<br/>closed-form kernel means"]
+    pyroxgp["pyrox-gp<br/>GP surrogate · uncertain-input GPs"]
+    vardax["vardax<br/>Laplace and Gauss–Newton covariances"]
+    radtrax["radtrax<br/>band integrals"]
+  end
+  integrix --> gaussx
+  argminax --> gaussx
+  vardax --> gaussx
+  pyroxgp --> integrix
+  radtrax --> integrix
+  kernellib -. "satisfies the kernel-mean protocol" .-> integrix
+  pyroxgp -. "satisfies the surrogate protocol" .-> argminax
 ```
 
-## The problem
+Solid arrows are imports. Dotted arrows are structural protocols: kernellib and pyrox-gp implement methods that integrix and argminax call, and no import is added in either direction.
 
-Most numerical methods in the stack return a number with no error bar, though each saw only a finite set of evaluations; the few that report an error (integrix's Gauss–Kronrod and quasi-Monte Carlo rules, adaptive step-size control) keep it to themselves rather than hand a distribution downstream.
+Six decisions shape the page:
 
-| Unknown | What the method evaluates | Where it bites | Probabilistic method |
-| --- | --- | --- | --- |
-| an integral $F = \int_{\mathcal{S}} R(\lambda) L(\lambda) \mathrm{d}\lambda$ over a channel | the radiance $L$ at a few wavelengths, each a line-by-line run | radtrax band integrals: too few wavelengths, no warning | Bayesian quadrature |
-| a solve $\mat{A} \delta\vect{x} = \vect{b}$ | products $\mat{A} \vect{s}_i$ along $m$ search directions | vardax incremental 4D-Var: CG capped at `max_cg_steps`, the rest silently treated as solved | BayesCG |
-| a trajectory $\mathrm{d}\vect{x} / \mathrm{d}t = f(\vect{x}, t)$ | the vector field $f$ at each step | sesmax and plumax steps: step-size error never reaches $\gmat{\Sigma}_\eta$ | an ODE filter |
-| an optimum $\mathrm{argmin}_{\gvect{\theta}} c(\gvect{\theta})$ | the cost $c$, each a full simulation | calibrating a drag coefficient or a dispersion parameter | Bayesian optimisation |
+1. **BayesCG is a gaussx solve strategy.** Its posterior covariance is the prior minus a low-rank term, returned as a `GaussianState` whose covariance is a `LowRankUpdate`.
+2. **Bayesian quadrature returns an `Expectation`.** The scalar result of `integrix.expect` already carries a value and a standard error; the quadrature posterior's standard deviation fills the second. `Integral` is unchanged.
+3. **gaussx's kernel expectations move to `integrix.expect`.** `kernel_expectations`, `compute_psi_statistics` and `AnalyticalPsiStatistics` become the Gaussian case of integrix's kernel means and its kernel-mean protocol. Nothing outside gaussx uses them on main.
+4. **gaussx's uncertain-input GP predictions move to pyrox-gp.** `uncertain_gp_predict`, `uncertain_gp_predict_mc`, `uncertain_svgp_predict`, `uncertain_vgp_predict` and `uncertain_bgplvm_predict` are GP models; nothing outside gaussx uses them on main.
+5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one.
+6. **Bayesian optimisation lives in argminax behind a surrogate protocol.** A surrogate is anything with `predict(X) → (mean, variance)`; pyrox-gp's `ConditionedGP` already has that method.
 
-Here $\lambda$ is wavelength, $R$ a channel's spectral response, $\mathcal{S}$ its band, $\mat{A} \in \mathbb{R}^{D_x \times D_x}$ the Gauss–Newton Hessian of the 4D-Var cost, $\vect{b} \in \mathbb{R}^{D_x}$ the negative gradient, $\delta\vect{x}$ the increment, and $c$ a scalar cost.
+What does not change: the tiers in `scripts/dependency_graph.py`, the classical solvers and steppers (each probabilistic method is opt-in and the classical one stays the default), and the public names of kernellib, vardax and radtrax.
 
-The cost of leaving it out is in three places:
+## Motivation
 
-- **Error budgets.** GeoBench's error budget has a computation term that is assumed zero; it is never measured.
-- **Downstream inference.** An analysis covariance that ignores an unfinished solve, or a model-error covariance tuned by hand, is overconfident in a way nobody can trace.
-- **Effort.** Without an estimate of what is still unknown, there is no rule for where to evaluate next or when to stop.
+Most numerical methods in the stack return a number with no error bar, though each saw only a finite set of evaluations. The few that estimate an error (integrix's Gauss–Kronrod and quasi-Monte Carlo rules, adaptive step-size control) keep it as a tolerance check rather than hand a distribution downstream.
 
-The classical rules do not go away. Many are the posterior mean under a particular prior: the trapezoid rule under Brownian motion, conjugate gradients under the prior covariance $\mat{A}^{-1}$, Runge–Kutta-like steps under an integrated Wiener process. The probabilistic version keeps that mean and adds the variance.
-
-## Today
-
-The parts each method needs already ship, mostly in gaussx and integrix; what is missing is the assembly and two small pieces.
-
-| Piece | Where | Role |
+| Unknown | What the method evaluates | Where it bites today |
 | --- | --- | --- |
-| `IntegratedWienerSDE`, `MaternSDE`, `sde_autocovariance` | gaussx | the ODE filter's prior and its discretised transition |
-| `kalman_filter`, `nonlinear_kalman_filter`, `rts_smoother` | gaussx | the ODE filter's predict, linearised update and smoother |
-| `conditional`, `gaussian_log_prob` | gaussx | the conditioning behind BayesCG and Bayesian quadrature |
-| `AbstractSolverStrategy`, `CGSolver`, `PreconditionedCGSolver` | gaussx | the solver interface BayesCG joins |
-| `Integral`, `integrate`, `GaussKronrod`, `qmc`, `monte_carlo` | integrix | the quadrature result type, which already carries an error estimate |
-| `run`, `AbstractStepper`, `DiffraxForwardModel`, `imex_stepsize_controller` | integrix | the steppers and forward models an ODE filter sits beside |
-| `GaussNewtonCG` | argminax.solve | incremental 4D-Var's inner CG, capped at `max_cg_steps` |
-| `IncrementalFourDVar`, `LaplaceCovariance`, `GaussNewtonHessian` | vardax | the analysis and its covariance, which take BayesCG's covariance |
-| `ForwardModel` | pipekit-cycle | the protocol an ODE-filter forward model satisfies |
-| kernels | kernellib | priors for Bayesian quadrature and optimisation |
-| GP models | pyrox-gp | the surrogate for Bayesian optimisation |
+| a solve A δx = b | products A sᵢ along m directions | three capped CGs in vardax |
+| a band integral F | radiance at a few wavelengths | radtrax channel values |
+| a trajectory x(t) | the vector field at each step | step error never reaches Σ_η |
+| a minimiser of c(θ) | c at a point, one full run each | hand-tuned calibration |
 
-:::{important} Missing
-No kernel mean embedding ($\int k(\vect{x}, \vect{x}_n) \mathrm{d}\mu(\vect{x})$ against a measure $\mu$) anywhere, which Bayesian quadrature needs. No acquisition function (expected improvement, an upper confidence bound), which Bayesian optimisation needs. No probabilistic solver of any kind.
-:::
+**vardax stops three CG iterations early and treats the rest as solved.** `IncrementalFourDVar` runs `GaussNewtonCG` with at most 30 inner steps by default. `LaplaceCovariance` applies Σ_x|y through `lx.CG(max_steps=200)`, and `GaussNewtonHessian` caps each covariance mat-vec at `n_krylov = 50` steps. Every marginal variance and posterior sample drawn from either operator is the result of a truncated solve, and nothing reports how much was left out.
 
-## The components
+**A channel value carries no error from its spectral sampling.** A band integral F = ∫ R(λ) L(λ) dλ over a spectral response R (radtrax has `landsat_srf` and `ecostress_srf`) is evaluated from a handful of line-by-line runs. When the wavelengths are too few, nothing warns.
 
-All four methods are one pattern: a Gaussian prior on the unknown answer, the method's evaluations as exact linear or linearised observations of it, and Gaussian conditioning. They differ only in what the unknown is and what an evaluation observes.
+**The time-stepping error is not part of the model-error covariance.** A data-assimilation cycle tunes Σ_η by hand. The part of it that comes from the integrator could be computed, though it is usually the smaller part next to spatial discretisation and parametrisation error.
 
-| Method | Unknown | Prior | Each evaluation observes | Supplied by |
-| --- | --- | --- | --- | --- |
-| Bayesian quadrature | the integral $F$ | a GP on the integrand $f$, kernel $k$ | $f$ at a point | gaussx `conditional`; kernel means (missing) |
-| BayesCG | the solution $\delta\vect{x}$ | $\mathcal{N}(\gvect{\mu}_0, \gmat{\Sigma}_0)$ | one projection $\vect{s}_i^\top \mat{A} \delta\vect{x} = \vect{s}_i^\top \vect{b}$ | gaussx `conditional`, `CGSolver` |
-| ODE filter | the trajectory $\vect{x}(t)$ | an integrated Wiener process on $\vect{x}$ and its derivatives | the ODE's residual at a step, observed as zero | gaussx `IntegratedWienerSDE`, `nonlinear_kalman_filter`; or probdiffeq |
-| Bayesian optimisation | the minimiser of $c$ | a GP on $c$ | $c$ at a point | pyrox-gp; acquisition (missing) |
+**There is no rule for where to evaluate next.** Without an estimate of what is still unknown, a calibration over expensive runs has no way to choose its next run or to stop.
 
-**Bayesian quadrature.** With $N$ evaluations $\vect{f} \in \mathbb{R}^{N}$ at points $\lambda_n$, the kernel matrix $\mat{K} \in \mathbb{R}^{N \times N}$ and kernel means $\vect{z} \in \mathbb{R}^{N}$ with $z_n = \int k(\lambda, \lambda_n) \mathrm{d}\lambda$, the integral is Gaussian with
+The classical rules do not go away. Many are the posterior mean under a particular prior: the trapezoid rule under Brownian motion, conjugate gradients under the prior covariance A⁻¹, and a multistep method under an integrated Wiener process. The probabilistic version keeps that mean and adds the variance.
 
-$$
-\mathbb{E}[F \mid \vect{f}] = \vect{z}^\top \mat{K}^{-1} \vect{f}, \ \ \ \ \mathbb{V}[F \mid \vect{f}] = \int \int k(\lambda, \lambda') \mathrm{d}\lambda \mathrm{d}\lambda' - \vect{z}^\top \mat{K}^{-1} \vect{z}.
-$$
+## User stories
 
-**BayesCG.** After $m$ iterations with search directions $\mat{S} \in \mathbb{R}^{D_x \times m}$, conditioning gives
+> As a vardax user, I want the marginal variances from `LaplaceCovariance` to include what the capped CG left unsolved, so that a small Krylov budget gives wider error bars rather than silently narrower ones.
 
-$$
-\gvect{\mu}_m = \gvect{\mu}_0 + \gmat{\Sigma}_0 \mat{A} \mat{S} (\mat{S}^\top \mat{A} \gmat{\Sigma}_0 \mat{A} \mat{S})^{-1} \mat{S}^\top (\vect{b} - \mat{A} \gvect{\mu}_0),
-$$
+> As a radtrax developer, I want a channel value with a standard error from its spectral sampling, so that I can see when a band needs more line-by-line runs, and where.
 
-$$
-\gmat{\Sigma}_m = \gmat{\Sigma}_0 - \gmat{\Sigma}_0 \mat{A} \mat{S} (\mat{S}^\top \mat{A} \gmat{\Sigma}_0 \mat{A} \mat{S})^{-1} \mat{S}^\top \mat{A} \gmat{\Sigma}_0.
-$$
+> As someone running a twin experiment, I want a forecast whose covariance includes the integrator's error, so that the step-size part of Σ_η is computed rather than tuned.
 
-With $\gmat{\Sigma}_0 = \mat{A}^{-1}$ the mean is exactly the CG iterate [@cockayne2019bayescg], but that $\gmat{\Sigma}_0$ cannot be formed; a usable covariance needs another prior ([risks](#probnum-risks)).
+> As a modeller calibrating a parameter that costs a full simulation per evaluation, I want the next run chosen by a surrogate of the cost, so that eight runs do the work of a grid of fifty.
 
-**ODE filter.** The state $\vect{X}(t) \in \mathbb{R}^{(q+1) D_x}$ stacks $\vect{x}$ and its first $q$ derivatives. A step predicts $\vect{X}_k$ from the prior, then conditions on the ODE's residual, observed as zero:
+> As a gaussx maintainer, I want gaussx to hold Gaussian algebra and solves, not GP models or kernel integrals, so that its scope matches its name.
 
-$$
-\vect{r}_k = \dot{\vect{x}}(t_k) - f(\vect{x}(t_k), t_k), \ \ \ \ \vect{r}_k = \vect{0} \ \text{observed}.
-$$
+## Background maths
 
-The mean tracks a Runge–Kutta-like solver; the covariance $\gmat{\Sigma}_{x,k}$ grows with the step size and the curvature of $f$, and is the solver's error as a distribution.
+### Symbols
 
-## Where each piece goes
-
-Each method goes in the lowest repository that may hold all of its parts. Edges point down across layers, and within a layer a repository imports only lower tiers. In Core today gaussx, functax and pipekit are tier 0 and argminax and integrix tier 1; kernellib is GeoML tier 1, and pyrox and vardax GeoML tier 3. So nothing in Core may hold a GP, and integrix may not import kernellib until kernellib's kernels rank below it ([the tier change](#probnum-tiers)).
-
-| Component | Options | Recommendation | Why |
-| --- | --- | --- | --- |
-| ODE filter | (a) integrix wraps probdiffeq behind an extra; (b) integrix builds it on gaussx; (c) a new package | (a) now, (b) when the filter needs gaussx's structured operators | probdiffeq is a maintained MIT JAX library with calibration, step-size adaptation and smoothers; (b) gives one Kalman implementation but rebuilds all of that; (c) adds a repository for one module |
-| BayesCG | (a) gaussx, beside `CGSolver`; (b) argminax, inside `GaussNewtonCG` | (a) | it is linear algebra with a covariance; argminax and vardax take it through the solver-strategy interface they already use |
-| Bayesian quadrature | (a) integrix imports kernellib's kernels, once they rank below it; (b) a rule in integrix that takes arrays, with kernel means in kernellib; (c) all in kernellib | (a) | integrix owns integration and kernellib owns kernels, so integration with a kernel is integrix's; (b) keeps them apart only by plumbing every caller repeats; (c) needs adaptive quadrature in kernellib, which may not import integrix |
-| Bayesian optimisation | (a) pyrox-gp; (b) a module in kernellib; (c) argminax | (a) | it needs a GP posterior and an optimiser; pyrox may import both kernellib and argminax, while argminax may import neither GP |
-
-Two smaller pieces land with them: kernel mean embeddings, with closed forms in kernellib for the stationary kernels against uniform and Gaussian measures and the numerical general case in integrix; and acquisition functions in pyrox-gp.
-
-(probnum-tiers)=
-### The tier change: integrix above kernellib
-
-Put kernellib's kernels in Core tier 1 and move integrix to Core tier 2; then integrix may import the kernels, and the kernels may never import integrix. The reason is the one integrix already follows: it sits above the libraries that describe what it integrates, functax for functions and gaussx for Gaussians, and kernels are a third such object. kernellib's code already behaves like a Core library: it imports only functax and gaussx. Nothing in Core imports integrix, and every repository that imports either one sits higher (plumax, sesmax, vardax, pyrox, manipy, gridax, tracerax), so no edge breaks.
-
-| Package | Today | Proposed | Imports in the stack |
-| --- | --- | --- | --- |
-| gaussx, functax, pipekit | Core 0 | Core 0 | — |
-| argminax | Core 1 | Core 1 | gaussx |
-| kernellib (the core) | GeoML 1 | Core 1 | functax, gaussx |
-| integrix | Core 1 | Core 2 | functax, gaussx; kernellib behind a `kernels` extra |
-| kernellib-models (new) | — | GeoML 1 | kernellib, integrix, argminax, gaussx |
-
-- **One direction only.** Anything kernellib's core would need from integrix goes into integrix or into kernellib-models instead; `tests/test_dependency_graph.py` fails on the reverse edge.
-- **An optional edge.** The import sits behind `integrix[kernels]`, lazily, so base integrix stays light and the GeoNumerics environment installs no kernellib unless asked.
-- **A longer upgrade chain.** gaussx → kernellib → integrix → sesmax, plumax, vardax: a breaking change in kernellib's core now reaches the models through integrix, so kernellib's deprecation-first rule matters more.
-
-### Splitting kernellib: a core and a models package
-
-Split kernellib along a boundary its code already obeys, and the one-way rule binds only the part with no reason to break it. kernellib's own `AGENTS.md` layers its code $0 \to 1 \to 2$: layers 0 and 1 are the functional kernels, kernel classes, derivatives, operators, features, heuristics and graphs; layer 2 is the estimators, dependence measures, decompositions and density, plus the scikit-learn adapters, and imports layers 0 and 1 but never the reverse.
-
-gauss_flows already works this way: its maps package sits in Core tier 1 through `PACKAGE_LAYERS` in `scripts/dependency_graph.py`, while gauss-flows-models keeps the repository's GeoML tier ([#350](https://github.com/jejjohnson/geostack/pull/350), [#351](https://github.com/jejjohnson/geostack/pull/351)). kernellib's core is one more entry there, `"kernellib": {"kernellib": ("core", 1)}`, with kernellib-models keeping GeoML tier 1, and integrix moves to tier 2 in `TIERS`.
-
-| Package | Holds | Rank | May import |
-| --- | --- | --- | --- |
-| `kernellib` (the core) | layers 0 and 1: kernels, operators, features, derivatives, graphs, `kernellib.functional` | Core 1 | functax, gaussx |
-| `kernellib-models`, imported as `kernellib_models` | layer 2 and `kernellib.sklearn`: KRR, Falkon, EigenPro, HSIC, CKA, MMD, kernel PCA, eigenmaps, kernel density | GeoML 1 | the core, integrix, argminax, gaussx, pipekit-train |
-
-What it buys:
-
-- **The core never needs integrix.** Its integrals use fixed functax rules; the integrals the estimators want (a kernel density estimate normalised numerically for any kernel, MMD against a distribution rather than samples, kernel-quadrature estimators) move with them into kernellib-models, which may import integrix.
-- **Core stays small.** Estimator changes and scikit-learn stay out of Core, so integrix's dependents see only kernel changes.
-- **Kernels and estimators sit on their own shelves.** Kernels describe; estimators learn.
-
-Only one downstream library notices:
-
-| Downstream | Imports | Needs |
+| Symbol | Shape | Meaning |
 | --- | --- | --- |
-| pyrox (gp, lgm) | kernels, graphs, `structure_matrix`, `graph_null_space`, `funk_hecke_coefficients`, `derivative_inputs` | the core |
-| plumax | `kernellib.functional.matern_kernel` | the core |
-| manipy (GeoML tier 2) | kernels, graphs, `knn_graph`, `LaplacianEigenmaps`, `SchrodingerEigenmaps` | the core and kernellib-models |
+| A | D_x × D_x | a symmetric positive-definite operator |
+| b, δx | D_x | right-hand side and solution |
+| S | D_x × m | search directions after m steps |
+| Σ₀, Σ_m | D_x × D_x | prior and posterior covariance of δx |
+| μ | measure | what an integral is taken against |
+| k(x, x′) | scalar | a kernel |
+| z | N | kernel means, zₙ = ∫ k(x, xₙ) dμ(x) |
+| K | N × N | kernel matrix at the nodes |
+| X(t) | (q + 1) D_x | the state and its first q derivatives |
 
-:::{warning} A hard move, not a deprecation
-A shim in `kernellib` that lazily imports `kernellib_models` and warns would be an upward edge: the dependency test counts lazy imports, and its `KNOWN` list may only shrink. So `kernellib.KRR` and the other moved names raise an error naming their new home, in one coordinated pair of PRs with manipy. That bends kernellib's deprecation-first rule, and its release notes should say so.
-:::
+### One pattern
 
-### Which integrals go where
+All four methods put a Gaussian prior on the unknown answer, treat each evaluation as an exact linear (or linearised) observation of it, and condition. They differ in what the unknown is and what an evaluation observes.
 
-Kernels need integrals too, and kernellib already computes two: the Funk–Hecke spectrum of a kernel on the sphere, $a_l = 2\pi \int_{-1}^{1} k(t) P_l(t) \mathrm{d}t$ with $P_l$ the Legendre polynomial of degree $l$, by Gauss–Legendre with 256 nodes (its spherical-harmonic and Slepian features); and the Bessel function $K_\nu$ in the Matérn kernel, by the trapezoid rule in log space. Both take their nodes from `functax.quad`, which holds quadrature rules as data and sits below both libraries, so the split has three levels.
+| Method | Unknown | Prior | One evaluation observes |
+| --- | --- | --- | --- |
+| BayesCG | δx | 𝒩(μ₀, Σ₀) | sᵢᵀ A δx = sᵢᵀ b |
+| Bayesian quadrature | F = ∫ f dμ | a GP on f | f at a node |
+| ODE filter | x(t) | an integrated Wiener process | the ODE residual, as zero |
+| Bayesian optimisation | argmin c | a GP on c | c at a point |
 
-```text
-integrix (Core 2)         integrals taken WITH a kernel
-                          a tolerance, an error estimate, a choice of rule
-                          Bayesian quadrature · footprints · Nyström · rule error as MMD
-     │ imports (kernels extra)              │ rules
-     ▼                                      │
-kernellib (Core 1)        integrals that DEFINE a kernel
-                          a fixed rule at a fixed accuracy, every call
-                          Funk–Hecke spectra · Bessel K_ν · closed-form kernel means
-     │ rules                                │
-     ▼                                      ▼
-functax.quad (Core 0)     rules as data: nodes and weights
-                          Gauss–Legendre, Clenshaw–Curtis, trapezoid, Simpson, sphere rules
+### BayesCG
 
-kernellib ──✗──▶ integrix   never: the dependency-graph test refuses it
+After m iterations with search directions S, conditioning the prior on Sᵀ A δx = Sᵀ b gives
+
+```math
+\mu_m = \mu_0 + \Sigma_0 A S \left(S^\top A \Sigma_0 A S\right)^{-1} S^\top \left(b - A \mu_0\right),
 ```
 
-The test for a new integral: if it is part of the kernel's own definition, needed every time the kernel is evaluated at an accuracy fixed in advance, it stays in kernellib with a functax rule; if something is integrated against a kernel and the answer needs a tolerance, an error estimate or a choice of rule, it goes in integrix.
+```math
+\Sigma_m = \Sigma_0 - \Sigma_0 A S \left(S^\top A \Sigma_0 A S\right)^{-1} S^\top A \Sigma_0.
+```
 
-Four cases at the line:
+With Σ₀ = A⁻¹ the mean is exactly the CG iterate (Cockayne et al., 2019), but that prior cannot be formed. A usable Σ₀ is either a Krylov prior estimated from a few extra iterations or, in vardax, the background covariance Σ_x. Either way Σ_m is Σ₀ minus a rank-m term, which is what gaussx's `LowRankUpdate` stores.
 
-- **Kernels over regions.** The covariance of two footprint averages, $k(A, B) = \int_A \int_B k(\vect{s}, \vect{s}') \mathrm{d}\vect{s} \mathrm{d}\vect{s}' / (\vert A \vert \vert B \vert)$, is a kernel defined by an integral over arbitrary shapes. Closed forms (a squared-exponential kernel over boxes, through the error function) go in kernellib as a fast path; the general case goes in integrix as a subclass of kernellib's `AbstractKernel`. It is also the footprint-aware observation operator the stack lacks, so it is the case to settle first.
-- **The spectral density of a product of kernels** is a convolution of their densities. kernellib does not need it, since random features draw a product's frequencies by adding draws; evaluating the density would go in integrix.
-- **Kernel means:** closed forms in kernellib, numerical ones in integrix.
-- **A kernel density estimate's normalising constant:** closed form for the standard kernels, so it stays in kernellib's core; a numerical one goes in kernellib-models.
+### Bayesian quadrature
 
-## Proposed API
+With N evaluations f at nodes x₁, …, x_N, the kernel matrix K and the kernel means z, the integral is Gaussian with
 
-Each method returns the classical answer as its mean and adds a covariance. The names are proposals; the markers follow the [overview examples](../overview_examples.md#ex-markers), and `today*` marks a name that ships with an argument that is proposed.
+```math
+\mathbb{E}[F \mid f] = z^\top K^{-1} f \text{ and } \mathbb{V}[F \mid f] = \iint k(x, x') \mathrm{d}\mu(x) \mathrm{d}\mu(x') - z^\top K^{-1} z.
+```
 
-**ODE filter**, in integrix, wrapping probdiffeq:
+The double integral is the initial error, the variance before any evaluation. The same two quantities give the worst-case error of any weighted rule w over the unit ball of the kernel's reproducing-kernel Hilbert space, which is the maximum mean discrepancy between μ and the rule (Briol et al., 2019):
+
+```math
+e(w)^2 = \iint k \mathrm{d}\mu \mathrm{d}\mu - 2 w^\top z + w^\top K w.
+```
+
+gaussx's Ψ₁ is z under a Gaussian measure. Its Ψ₀ = 𝔼[k(x, x)] is a different quantity from the initial error, so the initial error is new.
+
+### ODE filter
+
+The state X(t) stacks x and its first q derivatives, under a q-times integrated Wiener prior (gaussx's `IntegratedWienerSDE` with `order = q`). A step predicts X_k from the prior's exact discretisation, then conditions on the ODE's residual, observed as zero (Schober, Särkkä and Hennig, 2019):
+
+```math
+r_k = E_1 X(t_k) - f\left(E_0 X(t_k), t_k\right) \text{ and } r_k = 0 \text{ observed},
+```
+
+where E₀ and E₁ select x and its first derivative from X. Linearising f at the predicted mean gives the EK1 update; dropping the Jacobian (using zero in its place) gives EK0, which is cheaper and explicit. The prior's diffusion is calibrated from the residuals by a quasi-maximum-likelihood estimate, and the predicted residual's size is the local error that drives step-size control.
+
+### Bayesian optimisation
+
+With a surrogate's predictive mean m(θ) and standard deviation s(θ) for the cost, and the best cost c⋆ observed so far, the expected improvement is a closed-form Gaussian expectation:
+
+```math
+\mathrm{EI}(\theta) = \left(c^\star - m(\theta)\right) \Phi(u) + s(\theta) \varphi(u) \text{ and } u = \frac{c^\star - m(\theta)}{s(\theta)}.
+```
+
+Here Φ and φ are the standard normal distribution and density functions. The next run is the maximiser of EI, found by a multi-start gradient optimiser (Garnett, 2023).
+
+## Background numerics
+
+**BayesCG.** The extra cost over CG is storing S and A S, 2 m D_x values, and one m × m solve. At m = 30 and D_x = 10⁶ that is 6 × 10⁷ floats, which fits. CG's directions lose A-orthogonality in finite precision, so the posterior covariance needs reorthogonalised directions or an explicit solve with Sᵀ A Σ₀ A S rather than the CG recurrences' diagonal form.
+
+**Bayesian quadrature.** N is small (tens of nodes), so a dense Cholesky of K with a jitter is fine. The cost is in the kernel means: a closed form when the kernel and measure have one (a squared-exponential kernel against a Gaussian or a box measure), else a numerical rule. The numerical rule's own error must sit well below the quadrature variance, or the variance is wrong.
+
+**ODE filter.** The state is (q + 1) D_x. A dense covariance is fine for Lorenz-sized systems and impossible for a sesmax state. The prior's covariance factors as a Kronecker product (a (q + 1) × (q + 1) block times I_D, as gaussx's `Kronecker` stores it) under EK0, and as a block diagonal under a diagonal EK1, so both large-state forms reduce to gaussx's structured operators. Two numerical traps:
+- The integrated Wiener transition at small steps spans many orders of magnitude across its derivatives. A Nordsieck-style rescaling of the state (preconditioning) is needed for q ≥ 2, and gaussx's `IntegratedWienerSDE` does not have it.
+- The covariance has to stay positive semi-definite over thousands of steps, so the filter runs in square-root form; gaussx's Kalman filters already offer it.
+
+Stiff problems are a third limit: EK0 behaves like an explicit method and is unstable on stiff terms, and EK1 needs the Jacobian, so the filter's first users are small non-stiff systems.
+
+**Bayesian optimisation.** Each round refits the surrogate (O(n³) for n runs, negligible for tens of runs) and maximises the acquisition from several starts. The cost per round is dominated by the expensive run it chooses.
+
+## What it builds on
+
+Surveyed on origin/main, 1 Dec 2026.
+
+| Need | Upstream name | State |
+| --- | --- | --- |
+| solve with a report | gaussx `linear_solve_with_info`, `SolveInfo` | exists |
+| solver interface | gaussx `AbstractSolverStrategy`, `CGSolver` | exists |
+| low-rank covariance | gaussx `LowRankUpdate` | exists |
+| mean and covariance | gaussx `GaussianState` | exists |
+| condition on Hx = y, matrix-free | gaussx | **gap** |
+| conditioning on entries | gaussx `conditional` | exists, entries only |
+| integrated Wiener prior | gaussx `IntegratedWienerSDE` | exists |
+| its preconditioning | gaussx | **gap** |
+| square-root predict and update | gaussx Kalman filters | exist, filter-level |
+| structured covariances | gaussx `Kronecker`, `BlockDiag` | exist |
+| sigma-point rules | gaussx `GaussHermiteIntegrator` and others | exist |
+| kernel expectations | gaussx `kernel_expectations` | exists, moves |
+| scalar result with an error | integrix `Expectation` | exists |
+| measures | integrix | **gap** |
+| quadrature rules | integrix `GaussKronrod`; functax `quad` | exist |
+| stepper interface | integrix `AbstractStepper`, `run` | exists |
+| step-size control | integrix `imex_stepsize_controller`; diffrax | exists |
+| GP posterior with variance | pyrox-gp `ConditionedGP.predict` | exists |
+| gradient optimisers | argminax (optimistix) | exist |
+| truncated solves to fix | vardax `LaplaceCovariance`, `GaussNewtonHessian` | exist |
+| spectral responses | radtrax `landsat_srf`, `ecostress_srf` | exist |
+
+**The conditioning gap.** gaussx's `conditional` conditions on observed entries of a joint Gaussian. BayesCG conditions on linear functionals Sᵀ A δx, with a covariance that is an operator. A matrix-free `condition_linear(state, H, y)` that returns a `GaussianState` with a `LowRankUpdate` covariance goes in gaussx; BayesCG is its first user.
+
+**The preconditioning gap.** The Nordsieck-style rescaling of `IntegratedWienerSDE`'s transition goes in gaussx `_ssm`, beside the exact discretisation it rescales. It is useful to any long integrated-Wiener smoother, not only the ODE filter.
+
+**The single-step gap.** gaussx's public square-root Kalman forms run a whole filter over a sequence of observations. The ODE filter takes one step at a time inside integrix's loop, so it needs square-root predict and update steps as public functions. `nonlinear_kalman_predict` and `nonlinear_kalman_update` are public but take dense covariances.
+
+**The measure gap.** `integrix.expect` takes samples or a sampler, never a measure. Bayesian quadrature needs a small set: a Gaussian (gaussx's `GaussianState`, not a new class), a box, a weighted box (a density on a box, such as a spectral response), the sphere (functax's sphere rules) and an empirical measure.
+
+## Ownership
+
+1. **gaussx** (Core 0) owns `BayesCGSolver`, its Krylov prior and the scale calibration, `condition_linear`, a lineax-solver form of `BayesCGSolver` (as gaussx already writes `_MINRES`) that returns its posterior in the solution's `stats`, the preconditioned integrated-Wiener transition and the single-step square-root predict and update. It loses `kernel_expectations`, `compute_psi_statistics`, `AnalyticalPsiStatistics` and the five `uncertain_*_predict` functions.
+2. **integrix** (Core 1) owns the measures, `kernel_mean`, `initial_error`, `bayes_quad` and `rule_error` in `integrix.expect`, with the Gaussian kernel expectations moved in from gaussx. It owns the `ODEFilter` stepper in `integrix.march`. These are its first imports of gaussx, which it already declares as a dependency. probdiffeq is a test dependency.
+3. **argminax** (Core 1) owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
+4. **kernellib** (GeoML 1) owns closed-form kernel means as optional methods on its kernels. The methods take plain arrays, so kernellib imports nothing new.
+5. **pyrox-gp** (GeoML 3) receives the uncertain-input GP predictions, now built on integrix's kernel means. It provides the `fit` that turns runs into a `ConditionedGP` with learned hyperparameters, which argminax uses as a surrogate.
+6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads Σ_m from the solve's `stats`, and adds the 4D-Var increment's Σ_m to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
+7. **radtrax** runs the Bayesian quadrature pilot on one band.
+
+**The kernel-mean protocol.** A kernel may define `gaussian_kernel_mean(mean, cov, nodes)`, `box_kernel_mean(lower, upper, nodes)` and the matching `*_initial_error` methods, all on arrays. integrix calls the method that matches the measure when the kernel has it, and otherwise integrates numerically: with gaussx's sigma-point rules for a Gaussian, and with Gauss–Kronrod or a functax rule for a box. gaussx's `AnalyticalPsiStatistics` (Ψ₀, Ψ₁, Ψ₂ as methods) is the precedent, and folds into this protocol when it moves.
+
+**The surrogate protocol.** A surrogate has `predict(X) → (mean, variance)`. The loop takes a `fit(X, y) → surrogate` callable, so hyperparameter learning stays with the surrogate's library; pyrox-gp's fit runs through pipekit-train like the stack's other training loops. Any emulator with a predictive variance (an ensemble, say) can stand in for the GP.
+
+## API proposal
+
+The names are proposals. The markers follow the [overview examples](../overview_examples.md#ex-markers), and `today*` marks a name that ships with an argument that is proposed.
+
+**gaussx.**
 
 ```python
-import integrix as ix
+# Shapes: D_x = state size; m = CG steps; M = observations
 
-# Shapes: D_x = state size; K = 400 steps; q = 2 derivatives in the prior
+# proposed
+# solves A δx = b; the posterior of δx is 𝒩(μ_m, Σ_m), Σ_m = Σ₀ − rank-m term
+class BayesCGSolver(AbstractSolverStrategy):
+    max_steps: int
+    prior: Literal["krylov", "given"]          # "given": Σ₀ passed to bayes_cg
+    rtol: float
+    atol: float
 
-# proposed (step 1)
-# X(t) = [x, ẋ, ẍ],  dX = F_c X dt + L_c db
-solver = ix.ode_filter.ODEFilter(num_derivatives=2, backend="probdiffeq")
+# proposed
+# → GaussianState(mean (D_x,), cov LowRankUpdate (D_x, D_x)), SolveInfo
+def bayes_cg(operator, vector, *, solver: BayesCGSolver, prior_cov=None): ...
 
-# proposed (step 1)
-# r_k = ẋ(t_k) − f(x(t_k), t_k), observed as 0
-solution = solver.solve(vector_field, x0, t0=0.0, t1=10.0, dt=0.025)
-# solution.mean                                         # (K, D_x)
-# solution.marginal_variance                            # (K, D_x)
+# proposed
+# 𝒩(μ, Σ) conditioned on H x = y, matrix-free; H is (M, D_x) as an operator
+# → GaussianState with cov = Σ − Σ Hᵀ (H Σ Hᵀ + R)⁻¹ H Σ as a LowRankUpdate
+def condition_linear(state: GaussianState, H, y, *, noise=None): ...
+
+# today* (preconditioned: the transition in Nordsieck-scaled coordinates)
+IntegratedWienerSDE(diffusion, order, P_0, preconditioned=True)
 ```
 
-**BayesCG**, in gaussx, consumed by argminax and vardax:
+**integrix.expect.**
 
 ```python
-import argminax
+# Shapes: N = nodes; D = input dimension
+
+# proposed: measures
+Box(lower, upper)                           # (D,), (D,)
+WeightedBox(density, lower, upper)          # density: (D,) → ()
+Sphere(radius)
+Empirical(samples, weights)                 # (S, D), (S,)
+# a Gaussian measure is gaussx.GaussianState(mean, cov)
+
+# proposed
+# zₙ = ∫ k(x, xₙ) dμ(x); closed form from the kernel when it has one
+def kernel_mean(kernel, measure, nodes, *, rule=None) -> Array: ...          # (N,)
+
+# proposed
+# ∫∫ k(x, x′) dμ(x) dμ(x′)
+def initial_error(kernel, measure, *, rule=None) -> Array: ...               # ()
+
+# proposed
+# 𝔼[F | f] = zᵀ K⁻¹ f, 𝕍[F | f] = initial error − zᵀ K⁻¹ z
+def bayes_quad(kernel, measure, nodes, values) -> Expectation: ...
+
+# proposed
+# e(w)² = ∫∫ k − 2 wᵀ z + wᵀ K w, the MMD between μ and the rule
+def rule_error(kernel, measure, nodes, weights) -> Array: ...                # ()
+
+# moved from gaussx (Gaussian measure; Ψ₀, Ψ₁, Ψ₂)
+def kernel_expectations(kernel_fn, state, X_train, integrator): ...
+```
+
+**integrix.march.**
+
+```python
+# Shapes: D_x = state size; q = derivatives in the prior
+
+# proposed
+# X = [x, ẋ, …, x⁽q⁾]; predict with the IWP prior, condition on r = E₁X − f(E₀X, t) = 0
+class ODEFilter(AbstractStepper):
+    num_derivatives: int                    # q
+    linearisation: Literal["ek0", "ek1", "diagonal_ek1"]
+    covariance: Literal["dense", "isotropic", "blockdiag"]
+    calibrate: bool                         # quasi-MLE of the diffusion
+```
+
+**argminax.bayesopt.**
+
+```python
+# Shapes: D_θ = parameters; n = runs so far
+
+# proposed
+class Surrogate(Protocol):
+    def predict(self, X) -> tuple[Array, Array]: ...    # (M,), (M,)
+
+# proposed
+# EI(θ) = (c⋆ − m) Φ(u) + s φ(u), u = (c⋆ − m)/s
+def expected_improvement(mean, variance, best) -> Array: ...
+
+# proposed
+# ask: θ_next = argmax acquisition; tell: add (θ, c) and refit
+class BayesOpt(eqx.Module):
+    fit: Callable[[Array, Array], Surrogate]
+    acquisition: Callable
+    bounds: tuple[Array, Array]             # (D_θ,), (D_θ,)
+```
+
+## API usage examples
+
+**BayesCG in a vardax covariance.**
+
+```python
 import gaussx as gx
 import vardax as vdx
 
-# Shapes: D_x = state size; m = 20 CG steps
+# Shapes: D_x = 4096 state; 50 CG steps per mat-vec
 
-# proposed (step 2)
-# μ_m, Σ_m from the projections Sᵀ A δx = Sᵀ b
-strategy = gx.BayesCGSolver(max_steps=20, prior="krylov")
+# proposed
+# Σ_m covers the part of Λ_x|y⁻¹ v the capped CG did not reach
+solver = gx.BayesCGSolver(max_steps=50, prior="krylov", rtol=1e-6, atol=1e-6)
 
-# today* (argminax.solve)
-solver = argminax.solve.GaussNewtonCG(linear_solver=strategy)
-
-# today* (vardax)
-# Σ_(x|y) ≈ (Gauss–Newton Hessian)⁻¹ + Σ_m
-analysis = vdx.IncrementalFourDVar(prior, obs_op, obs_error, solver=solver)
+# today* (vardax: solver= takes a lineax solver today, and ignores Σ_m)
+posterior = vdx.LaplaceCovariance(solver=solver)(analysis, model, batch)
+# marginal variances of posterior                    # (D_x,), now with Σ_m
 ```
 
-**Bayesian quadrature**, in integrix, taking a kernellib kernel through the `kernels` extra:
+**A band integral with an error bar.**
 
 ```python
 import integrix as ix
 import kernellib as kl
+from radtrax.geo import landsat_srf
 
 # Shapes: N = 12 wavelengths
+
+# today (radtrax): R(λ) of one band on a fine grid, srf.matrix[0]
+srf = landsat_srf("L8", bands=("B7",))
 
 # today (kernellib)
 kernel = kl.Matern(nu=2.5, lengthscale=8.0, variance=1.0)
 
-# proposed (step 5)
-# z_n = ∫ k(λ, λ_n) dμ(λ): kernellib's closed form, else quadrature
-means = ix.kernels.kernel_mean(kernel, measure=ix.Uniform(lo, hi), points=wavelengths)
+# proposed
+# dμ(λ) = R(λ) dλ / ∫R dλ, so F is the band average radtrax reports
+band = ix.expect.WeightedBox(density=response_fn, lower=lo, upper=hi)
 
-# proposed (step 5)
-# 𝔼[F | f] = zᵀ K⁻¹ f,  𝕍[F | f] = ∫∫ k − zᵀ K⁻¹ z
-band = ix.kernels.bayes_quad(kernel, values, points=wavelengths, means=means)
-# band.value, band.variance                              # (), ()
-
-# proposed (step 5)
-# e(w) = ‖μ − Σ w_n δ_{λ_n}‖ in the kernel's space: the MMD of the rule
-worst_case = ix.kernels.rule_error(kernel, ix.Uniform(lo, hi), rule)  # ()
+# proposed
+# F̂ = zᵀ K⁻¹ L, σ_F = √(initial error − zᵀ K⁻¹ z)
+result = ix.expect.bayes_quad(kernel, band, nodes=wavelengths, values=radiances)
+# result.value, result.standard_error               # (), ()
 ```
 
-**Bayesian optimisation**, in pyrox-gp:
+Here `response_fn` interpolates `srf.matrix[0]` on `srf.wavelengths_hr_nm`, and `radiances` are the 12 line-by-line runs at `wavelengths`.
+
+**An ODE filter on Lorenz-63.**
 
 ```python
-import pyrox_gp
+import integrix as ix
 
-# Shapes: D_θ = 1 parameter; 8 runs
+# Shapes: D_x = 3; K = 400 steps; q = 2
 
-# proposed (step 6)
-# θ_next = argmax_θ EI(θ), the expected improvement under the GP on c
-loop = pyrox_gp.bayesopt.Loop(
-    kernel, acquisition="expected_improvement", bounds=(0.0, 1e-3)
-)
-result = loop.run(cost, n_runs=8, key=key)
+# proposed
+solver = ix.march.ODEFilter(num_derivatives=2, linearisation="ek1", covariance="dense", calibrate=True)
+
+# today* (run takes any AbstractStepper; the filter's state is a GaussianState)
+states = ix.march.run(solver, lorenz63, t0=0.0, y0=x0, dt=0.025, n_steps=400)
+# states.mean[:, :3], diagonal of states.cov       # (K, D_x), (K, D_x)
 ```
 
-## How the rest of the stack uses it
+**Calibrating one parameter.**
 
-Five consumers take a covariance they now assume to be zero or tune by hand; each opts in, and the classical path stays the default until a method's calibration check passes.
+```python
+import argminax
+import pyrox_gp
 
-| Consumer | Takes | What changes | Edge it uses |
-| --- | --- | --- | --- |
-| vardax `IncrementalFourDVar` | BayesCG's $\gmat{\Sigma}_m$ at each outer loop | the analysis covariance includes what the capped CG left unsolved | vardax → argminax → gaussx (exist) |
-| pipekit-cycle DA cycles | an ODE-filter forward model with a covariance per step | the step-size part of $\gmat{\Sigma}_\eta$ is computed, not tuned | a structural `ForwardModel`; no new import |
-| sesmax, plumax | the ODE filter as an integrator option | a run reports where its time stepping is unresolved | sesmax, plumax → integrix (both exist) |
-| radtrax band integrals | Bayesian quadrature over wavelength | a channel value carries the error of its spectral sampling, and the next line-by-line run goes where it shrinks it most | radtrax → integrix (new, allowed) |
-| GeoBench | all of the above | the computation term of the error budget is measured, so the remaining terms are not overstated | geobench-suites → the libraries, through extras |
+# Shapes: D_θ = 1; 8 runs
+
+# proposed
+loop = argminax.bayesopt.BayesOpt(
+    fit=pyrox_gp.surrogate_fit(kernel),                 # proposed: returns a ConditionedGP
+    acquisition=argminax.bayesopt.expected_improvement,
+    bounds=(jnp.array([0.0]), jnp.array([1e-3])),
+)
+
+# proposed
+result = loop.run(cost, n_runs=8, key=key)
+# result.best_theta, result.history                  # (D_θ,), (8, D_θ + 1)
+```
 
 ## Build order
 
-Six steps, each gated on a closed-form oracle or a calibration check; a step that fails its calibration gate ships nothing to a consumer. Calibration means the true error, measured against the posterior's spread, behaves like a draw from it: over many runs the normalised error $(\text{truth} - \text{mean}) / \text{std}$ is close to $\mathcal{N}(0, 1)$, and the 95% interval covers the truth within the bound its sampling distribution allows.
+Four steps, each gated on a closed-form oracle and, where a consumer sees the variance, a calibration check. Calibration means the true error behaves like a draw from the posterior: over many runs the normalised error (truth − mean) / std is close to 𝒩(0, 1), and the 95 % interval covers the truth within the bound its sampling distribution allows. A step that fails its calibration gate ships nothing to a consumer.
 
-1. **ODE filter in integrix**, behind a `probdiffeq` extra.
-    - Oracle: a linear ODE $\mathrm{d}\vect{x} / \mathrm{d}t = \mat{F} \vect{x}$, solved exactly by $\exp(\mat{F} t) \vect{x}_0$; the mean converges at the order of the prior.
-    - Calibration: normalised errors over steps and seeds, on the linear ODE and on Lorenz-63 against a fine-step reference.
-2. **BayesCG in gaussx**, as a solver strategy.
-    - Oracle: with $\gmat{\Sigma}_0 = \mat{A}^{-1}$ on small dense systems, the mean equals the CG iterates to round-off; at $m = D_x$ the covariance is zero.
-    - Calibration: with the usable prior, the error in the $\gmat{\Sigma}_m$ metric over random SPD systems follows a $\chi^2$ with $D_x$ degrees of freedom.
-3. **Wiring, opt-in.** argminax `GaussNewtonCG` takes a strategy; vardax adds $\gmat{\Sigma}_m$ to its analysis covariance behind a flag; pipekit-cycle takes the ODE filter's covariance as part of $\gmat{\Sigma}_\eta$.
-    - Gate: on GeoBench's exact-oracle cards (`cal.lgss`, `cal.l63`), analysis coverage holds or improves, and no default result changes.
-4. **The split and the tier change, in one migration.** Make kernellib a uv workspace and move layer 2 and `kernellib.sklearn` into kernellib-models; put the core in Core tier 1 through `PACKAGE_LAYERS`, as gauss_flows does; move integrix to Core tier 2 in `TIERS`; move manipy's two imports; add the `integrix[kernels]` extra; regenerate the dependency-graph page, the README diagram and the capability indexes; update the layer lists in `AGENTS.md`.
-    - Gate: `tests/test_dependency_graph.py` passes with no new entry in `KNOWN`; pyrox and plumax pass unchanged; every environment that installs integrix without the extra installs no kernellib.
-5. **Integration with kernels in integrix**: kernel means, Bayesian quadrature, a rule's worst-case error; closed-form kernel means in kernellib.
-    - Oracle: kernel means match adaptive quadrature to $10^{-10}$; under a Brownian-motion kernel the posterior mean equals the trapezoid rule; a rule's worst-case error matches kernellib's `mmd_squared` between samples of the measure and the weighted nodes, in the limit.
-    - Calibration: coverage on integrals of random draws from the prior; then one radtrax band integral as a pilot.
-6. **Bayesian optimisation in pyrox-gp.**
-    - Oracle: the minimiser of a known test function within a fixed budget of runs.
+1. **BayesCG in gaussx, then vardax.** `condition_linear`, `BayesCGSolver` and `bayes_cg` first; then vardax passes it to `LaplaceCovariance` and `GaussNewtonHessian` behind an argument.
+    - Oracle: with Σ₀ = A⁻¹ on small dense systems, the mean equals the CG iterates to round-off, and at m = D_x the covariance is zero.
+    - Calibration: with the Krylov prior, the error in the Σ_m metric over random SPD systems follows a χ² with D_x degrees of freedom.
+    - Consumer gate: on a small linear-Gaussian vardax problem whose exact posterior variance is computed densely, the BayesCG-corrected marginals cover the truth at a budget where the plain CG marginals do not.
+2. **The two moves, then Bayesian quadrature.** Move the kernel expectations to `integrix.expect` and the uncertain-input predictions to pyrox-gp, with their tests and no change of behaviour; then add the measures, `kernel_mean`, `initial_error`, `bayes_quad`, `rule_error`, and kernellib's closed forms.
+    - Oracle: the moved functions pass their gaussx tests unchanged. Kernel means match adaptive quadrature to 10⁻¹⁰. Under a Brownian-motion kernel on a box, the posterior mean equals the trapezoid rule.
+    - Calibration: coverage on integrals of random draws from the prior; then one radtrax band as a pilot, against a dense line-by-line reference.
+3. **The ODE filter.** gaussx's preconditioned transition and single-step square-root functions first, then `ODEFilter` in integrix.
+    - Oracle: a linear ODE dx/dt = F x, solved exactly by exp(F t) x₀; the mean converges at the order of the prior. probdiffeq, with the same prior, linearisation and calibration, matches the means and covariances on Lorenz-63.
+    - Calibration: normalised errors over steps and initial conditions, on the linear ODE and on Lorenz-63 against a fine-step reference.
+4. **Bayesian optimisation in argminax**, with pyrox-gp's surrogate fit.
+    - Oracle: the minimiser of a known test function, within a fixed budget of runs.
     - Gate: lower regret than random search at the same budget, over seeds.
 
 ## Alternatives considered
 
-| Alternative | Status | Verdict |
-| --- | --- | --- |
-| [probdiffeq](https://pypi.org/project/probdiffeq/) | JAX, MIT, version 0.9.2 (June 2026); integrated-Wiener and Ornstein–Uhlenbeck priors, filters and smoothers, calibration, step-size adaptation | **Adopt, wrapped.** integrix exposes it behind an extra and its own result type, so a later switch to gaussx changes no consumer; the cost is a second Kalman implementation in the environment |
-| [ProbNum](https://pypi.org/project/probnum/) | linear solvers, quadrature, ODE solvers and filters; last release 0.1.25 (April 2023), beta | **Reject.** No release in over three years, and not built on JAX |
-| A new package for all four methods | — | **Reject.** It would import gaussx, integrix, kernellib and pyrox, so it could only sit in GeoML, above the Core repositories that should own the solver and the quadrature |
-| Do nothing | — | **Reject.** The model-error covariance stays tuned by hand, the capped 4D-Var solve stays invisible in the analysis covariance, and GeoBench's computation term stays assumed |
+| Alternative | Verdict |
+| --- | --- |
+| Wrap probdiffeq in integrix | test oracle only |
+| ProbNum | reject |
+| One new package for all four | reject |
+| Bayesian quadrature in gaussx | reject |
+| Bayesian optimisation in pyrox-gp | reject |
+| integrix above a split kernellib | deferred |
+| Do nothing | reject |
 
-(probnum-risks)=
+**Wrapping probdiffeq.** [probdiffeq](https://pypi.org/project/probdiffeq/) is a maintained JAX library with the filters, smoothers, calibration and step-size adaptation this page needs. Wrapping it would ship the ODE filter fastest, at the price of a second Kalman implementation beside gaussx's and a runtime dependency on another library's state types. The stack has no users yet, so the gaussx build costs little in disruption, and probdiffeq stays useful as the reference the tests compare against.
+
+**ProbNum.** [ProbNum](https://pypi.org/project/probnum/) covers linear solvers, quadrature and ODE filters, but its last release is 0.1.25 (April 2023) and it is not built on JAX.
+
+**One new package.** A package holding all four methods would import gaussx, integrix and pyrox-gp, so it could only sit in GeoML, above the Core repositories that own the classical solvers and rules.
+
+**Bayesian quadrature in gaussx.** gaussx already holds Gaussian-measure rules and the kernel expectations, so the Gaussian case would fit there. A band integral is against a uniform or weighted measure, though, and integration against a measure is integrix's job; splitting by measure would put one method in two places.
+
+**Bayesian optimisation in pyrox-gp.** pyrox-gp can import both the GP and argminax's optimisers. But the loop and its acquisitions are optimisation and need only a predictive mean and variance; behind a protocol they serve any surrogate, and only the fit is GP-specific.
+
+**The tier change.** The first draft of this page moved integrix to Core tier 2 above kernellib, and split kernellib into a Core package and a models package, so that integrix could import kernels. The kernel-mean protocol removes the need. A kernellib split may still be worth doing for its own reasons (keeping scikit-learn and the estimators out of the kernel layer) on its own page.
+
+**Doing nothing.** The truncated vardax solves stay invisible in its covariances, channel values carry no sampling error, and Σ_η stays tuned by hand.
+
 ## Risks and open questions
 
 The largest risk is an error bar that is confidently wrong: every method here is only as calibrated as its prior, which is why each step is gated on a calibration check before any consumer sees it.
 
-- **BayesCG's prior.** $\gmat{\Sigma}_0 = \mat{A}^{-1}$ reproduces CG but cannot be formed. A Krylov-subspace prior estimated from a few extra iterations is the published route; the 4D-Var's own prior covariance $\gmat{\Sigma}_x$ is the alternative. Which one is calibrated on vardax's problems is the first experiment of step 2.
-- **Scale.** A dense covariance over a sesmax state ($10^5$ to $10^6$ values) is impossible; the ODE filter needs a diagonal or isotropic covariance there. Whether probdiffeq's covariance forms fit sesmax's states is the first thing step 1 tests.
-- **What the covariance covers.** The ODE filter's covariance is the time-stepping error only, not the model's structural error; $\gmat{\Sigma}_\eta$ must still carry the rest, and a consumer that replaces $\gmat{\Sigma}_\eta$ with it is overconfident.
-- **When it pays.** Bayesian quadrature and optimisation pay off only when each evaluation is expensive. A radtrax band sampled on a dense line-by-line grid does not need them; the pilot in step 5 should pick a band where it is not.
-- **Adaptive accuracy inside kernellib's core.** A later wish for, say, a Funk–Hecke spectrum to a tolerance is answered by a better fixed rule from functax, or by moving that feature into integrix or kernellib-models.
+- **BayesCG's prior.** Σ₀ = A⁻¹ reproduces CG but cannot be formed. Whether the Krylov prior or vardax's Σ_x is the better calibrated on vardax's problems is the first experiment of step 1.
+- **Scale and stiffness.** The ODE filter's large-state forms (isotropic, block diagonal) lose some calibration, and stiff systems need EK1's Jacobian. sesmax is a later experiment, not a first user.
+- **What the covariance covers.** The ODE filter's covariance is the time-stepping error only, not the model's structural error. Σ_η must still carry the rest, and a consumer that replaces Σ_η with it is overconfident.
+- **When it pays.** Bayesian quadrature and optimisation pay off only when each evaluation is expensive. A band sampled on a dense line-by-line grid does not need them, so the radtrax pilot should pick a band where it is not. For a differentiable model, argminax's gradient-based calibration usually beats Bayesian optimisation; the latter is for non-differentiable or very expensive runs.
 
 Decisions asked of the reader:
 
-1. **ODE filters:** wrap probdiffeq, or build on gaussx so the stack has one Kalman implementation?
-2. **Result type:** extend integrix's `Integral` with a variance, or add one shared "answer with a posterior" type in gaussx?
-3. **Default:** does BayesCG's covariance enter vardax's analysis covariance by default once it passes its gates, or behind a flag?
-4. **Tiers:** split kernellib into a core (Core tier 1) and kernellib-models (GeoML tier 1), and rank integrix Core tier 2, so integrix may import the kernels and the models may import integrix? Kernels over regions are the case to test it against first.
+1. **vardax default.** Once BayesCG passes its gates, does its covariance enter vardax's posterior covariances by default, or stay behind an argument?
+2. **The 4D-Var increment.** Should the increment's Σ_m be added to the analysis covariance, or only reported beside it, given that the Laplace covariance already comes from the same Gauss–Newton Hessian?
+3. **Measures' home.** The measures start in `integrix.expect`. If gaussx or pyrox-gp later need them, should they move down to gaussx?
 
-Sources: [probdiffeq](https://pypi.org/project/probdiffeq/) and [ProbNum](https://pypi.org/project/probnum/) on PyPI, read 1 December 2026; BayesCG after {cite:t}`cockayne2019bayescg`; the capability indexes, the dependency graph and the submodules at this commit.
+## References
+
+1. Hennig, P., Osborne, M. A. and Kersting, H. P. (2022). *Probabilistic Numerics: Computation as Machine Learning*. Cambridge University Press. [doi:10.1017/9781316681411](https://doi.org/10.1017/9781316681411).
+2. Cockayne, J., Oates, C. J., Ipsen, I. C. F. and Girolami, M. (2019). A Bayesian conjugate gradient method (with discussion). *Bayesian Analysis* 14(3), 937–1012. [doi:10.1214/19-BA1145](https://doi.org/10.1214/19-BA1145).
+3. Briol, F.-X., Oates, C. J., Girolami, M., Osborne, M. A. and Sejdinovic, D. (2019). Probabilistic integration: a role in statistical computation? *Statistical Science* 34(1), 1–22. [doi:10.1214/18-STS660](https://doi.org/10.1214/18-STS660).
+4. Schober, M., Särkkä, S. and Hennig, P. (2019). A probabilistic model for the numerical solution of initial value problems. *Statistics and Computing* 29(1), 99–122. [doi:10.1007/s11222-017-9798-7](https://doi.org/10.1007/s11222-017-9798-7).
+5. Garnett, R. (2023). *Bayesian Optimization*. Cambridge University Press. [doi:10.1017/9781108348973](https://doi.org/10.1017/9781108348973).
+6. [probdiffeq](https://pypi.org/project/probdiffeq/) 0.9.3 (5 November 2026) and [ProbNum](https://pypi.org/project/probnum/) 0.1.25 (3 April 2023) on PyPI, read 1 December 2026.
