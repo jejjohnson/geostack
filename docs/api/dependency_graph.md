@@ -101,7 +101,7 @@ flowchart TB
   filterax --> gaussx
   gauss_flows --> functax
   gauss_flows --> gaussx
-  geonnax --> functax
+  geonnax --> gauss_flows
   geophysix --> pipekit
   geotoolz --> functax
   geotoolz --> georeader
@@ -147,7 +147,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 48 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 48 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -339,8 +339,9 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | sesmax | vardax | extra | `sesmax-core → vardax` |
 | filterax | gaussx | base | `filterax → gaussx` |
 | gauss_flows | functax | base | `gauss-flows-maps → functax` |
-| gauss_flows | gaussx | import | `gauss-flows-models → gaussx` |
+| gauss_flows | gaussx | base | `gauss-flows-models → gaussx` |
 | geonnax | functax | base | `geonnax → functax` |
+| geonnax | gauss_flows | base | `geonnax → gauss-flows-maps` |
 | kernellib | functax | base | `kernellib → functax` |
 | kernellib | gaussx | base | `kernellib → gaussx` |
 | manipy | gaussx | base | `manipy-jax → gaussx` |

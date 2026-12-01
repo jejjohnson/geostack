@@ -1,4 +1,5 @@
-- **Provides.** Gaussianization (RBIG) and normalizing flows: bijections, coupling layers, surjections and base distributions, with NumPyro wrappers.
-- **Start from.** `gauss_flows.AffineCoupling`, `gauss_flows.RQSplineCoupling`, `gauss_flows.FFJORD`, `gauss_flows.FlowDist`, `gauss_flows.FlowGuide`.
-- **Keep.** `FlowDist` and `FlowGuide` are the NumPyro entry points: pass them where a distribution or a guide is expected.
-- **Open the repository when.** You need more than these names: it has no skill yet, so read its section of GeoStack's GeoML capability index.
+- **Provides.** Invertible and conditioned maps in `gauss-flows-maps` (bijections, surjections, conditioners, constrained-parameter maps, monotone inverses), and the flows, base distributions, filters and information measures built on them in `gauss-flows-models`.
+- **Start from.** `gauss_flows_maps.bijections.AffineCoupling`, `gauss_flows_maps.conditioning.AffineModulation`, `gauss_flows_maps.reparam.Reparametrised`, `gauss_flows_maps.monotone.monotone_inverse`, `gauss_flows_models.flows.gaussianization_flow`, `gauss_flows_models.flows.FFJORD`.
+- **Keep.** Every name is reached through its public module (`gauss_flows_maps.bijections`, not `gauss_flows_maps`); a layer sees one event (`x.shape == self.shape`) and returns a scalar log-determinant, as FlowJax does.
+- **Never.** Import `gauss_flows_models` from a Core library: only `gauss-flows-maps` sits in Core.
+- **Open the repository when.** You need more than these names: it has no skill yet, so read its `AGENTS.md` and its section of GeoStack's GeoML capability index.

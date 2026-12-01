@@ -61,7 +61,7 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:uses:begin -->
 | Dependent package | Names used | Geometry | Errors | Interp | Basis | Quad | Diffops | Project | Transform |
 |---|---|---|---|---|---|---|---|---|---|
-| geonnax | 68 | 14 | 0 | 0 | 41 | 1 | 8 | 0 | 4 |
+| geonnax | 15 | 1 | 0 | 0 | 10 | 0 | 0 | 0 | 4 |
 | kernellib | 15 | 2 | 0 | 0 | 12 | 1 | 0 | 0 | 0 |
 | tracerax | 13 | 7 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
 | pyrox-nn | 8 | 1 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
@@ -84,7 +84,7 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:cards:begin -->
 | Dependent package | Cards | Also uses |
 |---|---|---|
-| geonnax | Geometry; Basis; Diffops; Transform | Quad (1) |
+| geonnax | Basis; Transform | Geometry (1) |
 | kernellib | Basis | Geometry (2); Quad (1) |
 | tracerax | Geometry; Interp | Quad (1) |
 | pyrox-nn | Basis | Geometry (1) |
