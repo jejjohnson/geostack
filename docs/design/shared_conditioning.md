@@ -2,7 +2,7 @@
 title: "Shared conditioning: positive maps and conditioners in geonnax, used by gauss_flows"
 subtitle: "Design · geonnax, gauss_flows, pyrox-nn and the dependency graph"
 short_title: Shared conditioning
-description: "gauss_flows and geonnax each implement conditioning (FiLM, hypernetworks, location and scale heads) and initialise it differently, and positive maps such as softplus are written inline across the stack. This page puts positive maps and conditioners in geonnax, fixes how they start training, and moves gauss_flows to GeoML tier 1 so that its conditional layers become thin flowjax adapters over them. Surveyed on origin/main on 1 December 2026."
+description: "gauss_flows and geonnax each implement conditioning (FiLM, hypernetworks, location and scale heads) and initialise it differently, and positive maps such as softplus are written inline across the stack. This page settles the conditioners' maths and initialisation; the gauss_flows layout page puts them in gauss-flows-maps, a Core package that geonnax and gauss-flows-models both import. Surveyed on origin/main on 1 December 2026."
 date: 2026-12-01
 keywords:
   - conditioning
@@ -23,14 +23,16 @@ numbering:
 
 1 Dec 2026 · draft for review
 
-- **Status:** proposed
+- **Status:** proposed; package ownership updated by [gauss_flows layout](./gauss_flows_layout.md) (decided 1 Dec 2026)
+
+> **Updated 1 Dec 2026.** The [gauss_flows layout](./gauss_flows_layout.md) page moves the conditioners, their initialisation rules and the positive maps into `gauss-flows-maps`, a Core package of gauss_flows. geonnax keeps `ConditionedINR` and `HyperSIREN` and imports the conditioners from it; gauss_flows no longer imports geonnax, so the tier move S1 is dropped. The maths, gates and APIs below stand; where the page says geonnax or argminax owns a conditioner or a map, read `gauss-flows-maps`.
 - **Repositories:** geonnax (positive maps and conditioners), gauss_flows (flowjax adapters), geostack (dependency tiers), pyrox-nn (consumer)
 - **Companion page:** [Gaussian maths in gauss_flows](./gauss_flows_gaussians.md), which moves gauss_flows's Gaussian densities onto gaussx and does not depend on this page. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax, and [Reparametrisation](./reparametrisation.md), which owns the positive maps this page's scales use.
 - **Related:** [geostack#252](https://github.com/jejjohnson/geostack/issues/252) (geocore workspace), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) (house style for `conditioning`), [gauss_flows#31](https://github.com/jejjohnson/gauss_flows/issues/31) (hypernetwork flow regressor), [gauss_flows#125](https://github.com/jejjohnson/gauss_flows/issues/125) (transforms and initialisation epic)
 
 ## Decision
 
-Recommended: geonnax owns the conditioning primitives, and gauss_flows moves from GeoML tier 0 to tier 1 so that it can import them. The positive maps the scales use are argminax's reparametrisations, set out on the [Reparametrisation page](./reparametrisation.md), not a new family in geonnax.
+Decided (1 Dec 2026, [gauss_flows layout](./gauss_flows_layout.md)): `gauss-flows-maps` owns the conditioning primitives and the positive maps their scales use; geonnax and `gauss-flows-models` both import them, and neither imports the other.
 The conditioning primitives are the conditioner contract, one identity-at-init rule, and a variance-matched initialisation for hypernetworks.
 gauss_flows keeps only the adapters that turn a conditioner into a flowjax bijection or distribution, plus the pieces specific to flows: time gates, GIN's centring and `pack_time_control`.
 
@@ -43,12 +45,12 @@ The page has two parts:
 
 | Part | Owner | What it settles |
 | --- | --- | --- |
-| A. Positive maps | argminax ([Reparametrisation](./reparametrisation.md)) | geonnax and gauss_flows use argminax's maps |
-| B. Conditioning | geonnax.conditioning | identity at init, hypernetwork scale |
+| A. Positive maps | `gauss-flows-maps` ([Reparametrisation](./reparametrisation.md)) | one family of maps for every consumer |
+| B. Conditioning | `gauss-flows-maps` | identity at init, hypernetwork scale |
 
 ## Motivation
 
-**The tier rule is the only thing in the way.** gauss_flows and geonnax share GeoML tier 0, so `tests/test_dependency_rules.py` in gauss_flows lists geonnax as forbidden. The tier was a grouping ("layers and flows"), not a judgement: the only repository that depends on gauss_flows is pyrox-gp in tier 2, and geonnax imports nothing from flows. The layer-map designs agree with the direction: [geostack#252](https://github.com/jejjohnson/geostack/issues/252) puts geonnax in geocore and [geostack#253](https://github.com/jejjohnson/geostack/issues/253) puts gauss_flows in geo-inference above it.
+**The first draft hit the tier rule.** gauss_flows and geonnax share GeoML tier 0, so neither may import the other, and the first draft moved gauss_flows up a tier to import geonnax's conditioners. The [gauss_flows layout](./gauss_flows_layout.md) page removes the need: the conditioners move into `gauss-flows-maps` in Core, which both import, and both stay at tier 0.
 
 **Positive maps are written inline across the stack.** `softplus` appears 52 times in gauss_flows's source on main (`actnorm`, `gdn`, `mixture_cdf`, `deepsigmoid`, `planar`, `circular_spline`, `init/rbig`), 17 times in geonnax, 17 in pyrox and 2 in kernellib. Each call site re-derives the inverse it needs for an initial value (`_inv_softplus` in gauss_flows's `gdn.py`) or the log it needs for a Jacobian. The [Reparametrisation page](./reparametrisation.md) collects these, with argminax's `Reparametrised` and sesmax's `positive` and `interval`, into one argminax contract.
 
@@ -196,10 +198,11 @@ The little that stays in gauss_flows is the flowjax adapters, the time gates `Ti
 
 ## Ownership
 
-1. **geonnax** owns the conditioner contract `(h, c) → y`, the identity-at-init rule and its helper, the hypernetwork calibration, and the context encoders. Its scales use argminax's maps, and geonnax depends on argminax for them (RP-O1, decided 1 Dec 2026). It never imports gauss_flows, flowjax or NumPyro, and wraps none of its own fields in paramax.
-2. **gauss_flows** owns the flowjax adapters: conditional bijections and distributions that wrap geonnax's modulation, and the elementwise bijections built on argminax's maps. It also owns the time gates, GIN's centring and `pack_time_control`. It imports `geonnax.conditioning`, `geonnax.encoders` and argminax's maps, and re-exports none of their names.
-3. **pyrox-nn** keeps its Bayesian conditioners, with priors on the readout (`proj`, `generator`) only. A new trunk adds parameters without priors, which matches its stated rule. It pins geonnax v0.0.11 and imports the private `_GAMMA_ACTIVATIONS` and `GammaActivation` from `geonnax.conditioning`; geonnax main stopped re-exporting both when its code moved under `_src` ([geonnax#176](https://github.com/jejjohnson/geonnax/issues/176)), so its next bump breaks whatever this page decides. B2 gives it public names to import instead: argminax's maps, or geonnax's shorthand strings.
-4. **geostack** records gauss_flows in GeoML tier 1, beside kernellib, optax_bayes and xtremax.
+1. **`gauss-flows-maps`** (Core, tier 1) owns the conditioner contract `(h, c) → y`, `ConcatConditioner`, `AffineModulation`, `HyperLinear`, `zero_readout`, the identity-at-init rule, the hypernetwork calibration, the positive maps, the time gates and `pack_time_control`. It imports nothing from geonnax, argminax or `gauss-flows-models`.
+2. **geonnax** keeps the ③ models built from conditioners, `ConditionedINR`, `GeneratedSiren` and `HyperSIREN` (which needs `siren_W_limit`), and the context encoders. It imports the conditioners from `gauss-flows-maps`, and wraps none of its own fields in paramax.
+3. **`gauss-flows-models`** (GeoML, tier 0) owns the conditional flows and distributions built from the maps package's conditioners. It imports neither geonnax nor argminax.
+4. **pyrox-nn** keeps its Bayesian conditioners, with priors on the readout (`proj`, `generator`) only; the fields keep their names and only its import path changes, to `gauss-flows-maps`. It pins geonnax v0.0.11 and imports the private `_GAMMA_ACTIVATIONS` and `GammaActivation` from `geonnax.conditioning`, which geonnax main no longer re-exports ([geonnax#176](https://github.com/jejjohnson/geonnax/issues/176)), so its next bump moves to the maps package's public names.
+5. **geostack** registers `gauss-flows-maps` in Core tier 1 through per-package layers ([gauss_flows layout](./gauss_flows_layout.md), L1); gauss_flows and geonnax stay at GeoML tier 0.
 
 ## API proposal
 
@@ -321,7 +324,7 @@ The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.m
 
 **B-G3 round trip.** For each gauss_flows conditional bijection, after 10 random gradient steps, the inverse of the forward map returns x to 1e-5, and the two log-Jacobians sum to zero to 1e-5.
 
-**E-G1 environment.** gauss_flows's full test suite passes after adding geonnax and moving to its floors. A scratch resolution on 1 Dec 2026 moved jax from 0.9.2 to 0.12.1, numpyro from 0.20.0 to 0.22.0, flowjax from 19.1.0 to 19.2.1 and functax from v0.0.6 to v0.0.10; the tests were not run. If the companion page's dependency issue lands first, this one only adds geonnax.
+**E-G1 environment.** gauss_flows's full test suite passes after the workspace split (the layout page's L2) and the move to its dependencies' floors. A scratch resolution on 1 Dec 2026 moved jax from 0.9.2 to 0.12.1, flowjax from 19.1.0 to 19.2.1 and functax from v0.0.6 to v0.0.10; the tests were not run.
 
 **E-G2 consumers.** pyrox-nn's conditioning tests pass against the geonnax release that carries part B.
 
@@ -330,48 +333,46 @@ The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.m
 ## Risks
 
 - **A zero readout slows the trunk's first step.** The trunk has no gradient at step 0. Fallback: `readout_scale=1e-2` for flows, which is what `ContinuousAffineCoupling` uses today.
-- **The dependency bump breaks gauss_flows.** jax 0.12 may break its numpyro, flowjax or diffrax use. Fallback: pin jax to geonnax's floor, 0.10.
+- **The dependency bump breaks gauss_flows.** jax 0.12 may break its flowjax or diffrax use. Fallback: pin jax to 0.10, the floor of geonnax and gaussx.
 - **The functax pins must move together.** geonnax and gauss_flows pin functax by git tag, and two tags cannot resolve together. Fallback: both move to the newest functax tag in the same week, with geostack's pin.
-- **pyrox-nn breaks on its next bump.** It imports two private names that geonnax main no longer re-exports. Fallback: issue B4 opens the pyrox-nn change and runs its conditioning tests before the release is announced.
+- **pyrox-nn breaks on its next bump.** It imports two private names that geonnax main no longer re-exports. Fallback: B5 moves pyrox-nn to the maps package's public names and runs its conditioning tests before the release is announced.
 - **The conditioning files follow a guarded style.** [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) restyled `_conditioners.py` and `_inr.py` (merged 1 Dec 2026), and geonnax's `tests/test_code_style.py` now checks them. Mitigation: each geonnax issue runs that test.
-- **geonnax gains argminax's dependencies.** geonnax imports argminax (RP-O1, decided), which brings in gaussx, lineax and optimistix. B2 adds the dependency, regenerates geonnax's dependency guard (generated before the Core layer, it names neither argminax nor functax), and checks that geonnax's consumers still resolve.
+- **geonnax gains a dependency.** geonnax imports `gauss-flows-maps`, which brings flowjax (with optax, lineax, paramax and tqdm) and optimistix. B4 adds it and regenerates geonnax's dependency guard, which was generated before the Core layer and names neither functax nor the new package.
 - **Trained results change.** New initialisations change what notebooks and users get. There is no deprecation window; the changelogs say what moved, and E-G3 checks the notebook that exercises it.
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed. The epic lives in geostack, because the work spans four repositories.
+Each issue is written to be self-contained when filed. The issues follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md); the layout page's L2 (the workspace) comes first.
 
 | ID | Repo | Title |
 | --- | --- | --- |
-| E | geostack | `[EPIC] shared conditioning: conditioners in geonnax, used by gauss_flows` |
-| S1 | geostack | `chore(stack): put gauss_flows in GeoML tier 1 so that it may import geonnax` |
-| B1 | geonnax | `fix(conditioning): conditioners start as the identity for every condition` |
-| B2 | geonnax | `feat(conditioning): AffineModulation takes an argminax map, a trunk and a public modulation` |
-| B3 | geonnax | `fix(conditioning): HyperLinear and HyperSIREN start at the target layer's initial variance` |
-| B4 | geonnax | `chore(release): release geonnax with the conditioning changes, and move pyrox-nn onto it` |
-| F1 | gauss_flows | `deps: depend on geonnax and move to its jax, equinox and functax floors` |
-| F2 | gauss_flows | `transforms: conditional layers wrap geonnax's modulation and start as the identity` |
-| F3 | gauss_flows | `transforms: positive parameters and elementwise bijections use argminax's maps` |
-| F4 | gauss_flows | `docs: conditioning in gauss_flows builds on geonnax; rerun notebook 08` |
+| E | geostack | `[EPIC] shared conditioning: conditioners in gauss-flows-maps, used by geonnax and gauss-flows-models` |
+| B1 | gauss_flows (maps) | `fix(maps): conditioners start as the identity for every condition` |
+| B2 | gauss_flows (maps) | `feat(maps): AffineModulation takes a positive map, a trunk and a public modulation` |
+| B3 | gauss_flows (maps) | `fix(maps): HyperLinear starts at the target layer's initial variance` |
+| B4 | geonnax | `refactor!: conditioners come from gauss-flows-maps; HyperSIREN passes its SIREN target variance` (the layout page's L7) |
+| B5 | pyrox | `refactor(pyrox-nn): Bayesian conditioners wrap gauss-flows-maps's conditioners` |
+| F2 | gauss_flows (models) | `transforms: conditional layers wrap the maps package's modulation and start as the identity` |
+| F3 | gauss_flows (maps) | `feat(maps): positive parameters and elementwise bijections use the reparametrisation maps` |
+| F4 | gauss_flows (models) | `docs: conditioning in gauss_flows; rerun notebook 08` |
 
-The first draft's A1 (positive maps in geonnax) is replaced by R1 on the [Reparametrisation page](./reparametrisation.md).
+The first draft's S1 (gauss_flows above geonnax) and F1 (gauss_flows depends on geonnax) are dropped: neither library imports the other. B1 to B3 move the work of the first draft's geonnax issues into the maps package, where the conditioners now live.
 
-**Order.** S1 goes first. B1 and B3 start in parallel ([geonnax#191](https://github.com/jejjohnson/geonnax/issues/191), the restyle of the same files, merged on 1 Dec 2026); B2 needs R1 and B1. B4 releases B1 to B3. F1 needs only S1, so the environment risk shows early; it pins geonnax's current tag. F2 needs F1 and B4; F3 needs F1 and R1. F4 comes last.
+**Order.** The layout page's L2 goes first. B1 and B3 follow L5 (which moves the conditioners in); B2 needs B1 and the layout page's L4 (the maps). B4 and B5 follow B1 to B3. F2 and F3 follow B2; F4 comes last.
 
 ```mermaid
 flowchart TD
-  S1["S1 tiers"] --> F1["F1 deps"]
-  R1["R1 argminax maps (Reparametrisation page)"]
-  B1["B1 identity"]
-  B3["B3 hypernetwork"]
-  R1 --> B2["B2 modulation"]
+  L2["L2 workspace"] --> L5["L5 conditioners move in"]
+  L5 --> B1["B1 identity"]
+  L5 --> B3["B3 hypernetwork"]
+  L4["L4 reparam maps"] --> B2["B2 modulation"]
   B1 --> B2
-  B2 --> B4["B4 release"]
+  B1 --> B4["B4 geonnax"]
+  B2 --> B4
   B3 --> B4
-  F1 --> F2["F2 conditional layers"]
-  B4 --> F2
-  F1 --> F3["F3 positive parameters"]
-  R1 --> F3
+  B2 --> B5["B5 pyrox-nn"]
+  B2 --> F2["F2 conditional layers"]
+  B2 --> F3["F3 positive parameters"]
   F2 --> F4["F4 docs, notebook"]
   F3 --> F4
 ```
