@@ -21,24 +21,26 @@ numbering:
 
 1 Dec 2026 · draft for review
 
-- **Status:** open questions decided 1 Dec 2026; issues not yet filed
+- **Status:** open questions decided 1 Dec 2026; RP-O1 and RP-O2 superseded the same day by [gauss_flows layout](./gauss_flows_layout.md); issues not yet filed
+
+> **Updated 1 Dec 2026.** The [gauss_flows layout](./gauss_flows_layout.md) page puts the contract and every map on this page into `gauss-flows-maps`, a Core package of gauss_flows, and leaves argminax the Laplace push-forward and sampling, which take any map through a `Protocol`. A gauss_flows bijection or flow is then a reparametrisation directly, so the adapter of level 3 disappears. The maths, gates and API below stand; where the page says `argminax.reparam`, read `gauss_flows_maps.reparam`.
 - **Repositories:** argminax (the contract and the maps), paramax (storage, third-party, unchanged), gauss_flows (bijections and flows as reparametrisations), geonnax (uses the maps for its scales), sesmax (replaces its `positive` and `interval`)
 - **Companion pages:** [Shared conditioning](./shared_conditioning.md) (its scales use these maps), [gauss_flows Gaussians](./gauss_flows_gaussians.md), [Monotone maps](./monotone_maps.md)
 - **Related:** [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) (a prior is a paramax wrapper on the leaf, decided 1 Dec 2026), [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra preconditioning with a flow), argminax#48 (how `Reparametrised` composes with paramax)
 
 ## Decision
 
-Recommended: argminax owns reparametrisation, as one contract with three levels of map, and paramax stores the unconditional parameters that use it.
+Decided (1 Dec 2026, with the package from the [gauss_flows layout](./gauss_flows_layout.md)): `gauss-flows-maps` owns reparametrisation, as one contract with three levels of map, and paramax stores the unconditional parameters that use it.
 
 | Level | Map g | Owner |
 | --- | --- | --- |
-| 1. Elementwise | exp, softplus, sigmoid, compositions | argminax `Reparametrised` |
-| 2. Structured | Cholesky factor, simplex | argminax |
-| 3. Learned | any bijection or trained flow | gauss_flows adapter |
+| 1. Elementwise | exp, softplus, sigmoid, compositions | `gauss-flows-maps` (`Reparametrised`, from argminax) |
+| 2. Structured | Cholesky factor, simplex | `gauss-flows-maps` |
+| 3. Learned | any bijection or trained flow | `gauss-flows-maps` (bijections) and `gauss-flows-models` (flows) |
 
-argminax's `Reparametrised` already has `forward`, `inverse`, `derivative`, `push_forward` and `sample`. It moves from `argminax.solve` to a module of its own, `argminax.reparam` (RP-O2), and gains the log-value and log-derivative, composition, and a `parameter(value)` method that returns a `paramax.Parameterize` behind an optional `argminax[paramax]` extra.
-A small abstract class in argminax states the contract, so that a structured map or a gauss_flows flow plugs into the same Laplace push-forward and sampling.
-sesmax's `positive` and `interval`, gauss_flows's positivity helpers and hand-built Cholesky factor, and geonnax's FiLM scales all use these objects.
+argminax's `Reparametrised` already has `forward`, `inverse`, `derivative`, `push_forward` and `sample`. Its map moves to `gauss_flows_maps.reparam` and gains the log-value and log-derivative, composition, and a `parameter(value)` method that returns a `paramax.Parameterize` (paramax is a dependency of the maps package, through flowjax, so no extra is needed).
+argminax keeps `push_forward` and `sample` as functions over any object with `forward` and `inverse`, typed by a `Protocol`, so it never imports the maps package.
+sesmax's `positive` and `interval`, gauss_flows's positivity helpers and hand-built Cholesky factor, and FiLM's scales all use these objects.
 
 What does not change: paramax (a third-party library, used as is), how flowjax and sesmax unwrap their models, sesmax's priors on the leaf ([sesmax#268](https://github.com/jejjohnson/sesmax/issues/268)), and pyrox, which keeps NumPyro's constraints.
 
@@ -155,9 +157,9 @@ paramax is third-party (by flowjax's author), so nothing moves into it; argminax
 
 ## Ownership
 
-1. **argminax** owns, in `argminax.reparam`, the contract, the elementwise and structured maps, their Laplace push-forward and sampling, and `parameter()` behind the `argminax[paramax]` extra. It never imports gauss_flows, geonnax or sesmax.
-2. **gauss_flows** owns the adapter that makes a bijection or a trained flow a reparametrisation, and stores its own unconditional parameters through argminax's maps.
-3. **geonnax** depends on argminax (RP-O1), applies its maps to its conditioned scales, and stores no field through paramax.
+1. **`gauss-flows-maps`** (Core, tier 1) owns, in `gauss_flows_maps.reparam`, the contract, the elementwise and structured maps, and `parameter()`. Its bijections are reparametrisations of level 3 as they stand. It imports nothing from argminax, geonnax or sesmax.
+2. **argminax** owns the Laplace push-forward and sampling through a map, as functions over a `Protocol`. It never imports gauss_flows.
+3. **geonnax** imports the maps for its conditioned scales and stores no field through paramax.
 4. **sesmax** stores its constrained coefficients with `Reparametrised(...).parameter(value)` and keeps its priors on the leaf, as [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) decided; a prior wrapper and a reparametrisation wrapper nest, and the prior is on the stored u, as sesmax's param design already states for positive coefficients.
 5. **pyrox** keeps NumPyro's constraints; a bridge from this contract to NumPyro's transforms is pyrox's own follow-up if it wants one.
 
@@ -313,38 +315,36 @@ samples_x = reparam.sample(posterior_u, 1000, key=jr.key(0))
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed. The epic lives in argminax (RP-O3), with the other repositories' issues as cross-repo sub-issues.
+Each issue is written to be self-contained when filed. They follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md), whose L-numbers they share, and its epic.
 
 | ID | Repo | Title |
 | --- | --- | --- |
-| E | argminax | `[EPIC] one reparametrisation contract, from a positive scalar to a trained flow` |
-| R1 | argminax | `feat(reparam)!: Reparametrised moves to argminax.reparam and gains log_value, log_derivative, composition and parameter() under an argminax[paramax] extra` |
-| R2 | argminax | `feat(reparam): AbstractReparametrisation, with CholeskyFactor and Simplex` |
-| R3 | gauss_flows | `feat: BijectionReparametrisation, and the mixture and deep-sigmoid parameters through argminax's maps` |
-| R4 | sesmax | `refactor(sesmax-core): positive and interval from argminax's Reparametrised` |
+| R1 | gauss_flows (maps) | the layout page's L4: `feat(maps): reparametrisations: Reparametrised, Composed, CholeskyFactor, Simplex and parameter()` |
+| R2 | argminax | the layout page's L6: `refactor!: Reparametrised leaves for gauss-flows-maps; push_forward and sample take a Protocol` |
+| R3 | gauss_flows (models) | `distributions: GaussianMixture's Cholesky factors and weights, and DeepSigmoidCoupling's parameters, through the maps package` |
+| R4 | sesmax | the layout page's L8: `refactor(sesmax-core): positive and interval from gauss-flows-maps` |
 
-geonnax's use of these maps is the conditioning page's B2, which now builds on R1 instead of a geonnax map of its own; that page's A1 is replaced by R1.
+The first draft's adapter `BijectionReparametrisation` is gone: a bijection in the maps package already has `forward`, `inverse` and a log-determinant, which is all argminax's `Protocol` asks for.
 
-**Order.** R1 goes first. R2 follows it in argminax. R3 needs R2 and the gauss_flows dependency issue of the [Gaussians page](./gauss_flows_gaussians.md) (G1), which brings gaussx and so argminax's environment. R4 needs R1.
+**Order.** R1 follows the layout page's L2 (the workspace). R2, R3 and R4 follow R1.
 
 ```mermaid
 flowchart TD
-  R1["R1 elementwise, parameter()"] --> R2["R2 contract, structured"]
-  R2 --> R3["R3 gauss_flows adapter"]
-  G1["Gaussians page G1"] --> R3
-  R1 --> R4["R4 sesmax"]
-  R1 --> B2["Conditioning page B2"]
+  L2["L2 workspace"] --> R1["R1 maps (L4)"]
+  R1 --> R2["R2 argminax (L6)"]
+  R1 --> R3["R3 mixture, deep sigmoid"]
+  R1 --> R4["R4 sesmax (L8)"]
 ```
 
-**Existing issues.** [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra) can use R3's adapter for its reparametrisation; it moved from gauss_flows (#133) to pyrox with the NumPyro bridges. [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) stays as decided; R4 changes how the constrained value is stored, not where the prior lives.
+**Existing issues.** [pyrox#593](https://github.com/jejjohnson/pyrox/issues/593) (NeuTra) can use any flow as a reparametrisation directly. [sesmax#268](https://github.com/jejjohnson/sesmax/issues/268) stays as decided; R4 changes how the constrained value is stored, not where the prior lives.
 
 ## Open questions
 
 All three questions were decided on 1 Dec 2026, as recommended, and the page follows them.
 
-1. **RP-O1. Does geonnax depend on argminax?** Decided: yes, so that FiLM's scales are argminax's maps and their log-Jacobians are written once; most geonnax consumers already have argminax's dependencies.
-2. **RP-O2. Does reparametrisation get its own argminax module?** Decided: yes, `argminax.reparam`, since sesmax, gauss_flows and geonnax use it without solving anything; `Reparametrised` leaves `argminax.solve` with no deprecation window.
-3. **RP-O3. Where does the epic live?** Decided: argminax, which owns the concept, with the gauss_flows, sesmax and geonnax issues as cross-repo sub-issues.
+1. **RP-O1. Does geonnax depend on argminax?** Decided yes, then superseded the same day by the [gauss_flows layout](./gauss_flows_layout.md): geonnax depends on `gauss-flows-maps` instead. The original answer: so that FiLM's scales are argminax's maps and their log-Jacobians are written once; most geonnax consumers already have argminax's dependencies.
+2. **RP-O2. Does reparametrisation get its own argminax module?** Decided yes, then superseded the same day: the maps live in `gauss_flows_maps.reparam`. The original answer: `argminax.reparam`, since sesmax, gauss_flows and geonnax use it without solving anything; `Reparametrised` leaves `argminax.solve` with no deprecation window.
+3. **RP-O3. Where does the epic live?** Decided argminax, then superseded the same day: the work is filed under the gauss_flows layout's issues. The original answer: argminax, which owns the concept, with the gauss_flows, sesmax and geonnax issues as cross-repo sub-issues.
 
 ## References
 

@@ -288,7 +288,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | RP-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
 | RP-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
 | RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
-| RP-O3 | Where the epic lives | **decided 1 Dec 2026**: argminax |
+| RP-O3 | Where the epic lives | decided 1 Dec 2026 (argminax), **superseded** by GL-D1: filed with the layout's issues |
 
 ## gauss_flows layout (GL)
 
