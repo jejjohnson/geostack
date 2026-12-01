@@ -36,6 +36,11 @@ When a status changes, change it on the page first, then here.
 | SL | [Levels across the stack](./stack_levels.md) |
 | ES | [esmax](./esmax.md) |
 | NF | [Neural fields](./neural_fields.md) |
+| GC | [gauss_flows conditioning](./gauss_flows_conditioning.md) |
+| GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
+| GM | [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) |
+| GR | [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) |
+| GL | [gauss_flows layout](./gauss_flows_layout.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -247,3 +252,49 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | NF-O5 | SWOT wave-correlated noise in case 9 | open |
 | NF-O6 | Ownership of field derivatives (`geonnax.diffops` vs `xrgrad` vs spectraldiffx) | open |
 | NF-O7 | Whether compression is worth building | open (research, geostack#86) |
+
+## gauss_flows conditioning (GC)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
+| GC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | **decided 1 Dec 2026**: yes |
+| GC-O2 | Flows start from an exact zero readout or from 1e-2 | **decided 1 Dec 2026**: exact zero |
+| GC-O3 | geonnax renames the condition argument from `z` to `c` | **decided 1 Dec 2026**: yes |
+| GC-O4 | Elementwise bijections from the maps package's maps or from flowjax's | **decided 1 Dec 2026**: the maps package's maps |
+
+## gauss_flows Gaussians (GG)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GG-D1 | gauss_flows declares gaussx and takes every non-diagonal Gaussian computation from it; diagonal Gaussians with a known log-scale keep the change-of-variables form; `GaussianPCA` becomes `LowRankGaussian` (isotropic or diagonal noise) | open (proposed) |
+| GG-O1 | `info_theory` takes lineax operators as well as arrays | **decided 1 Dec 2026**: yes |
+| GG-O2 | `LinearGaussianSSM` takes time-varying matrices | **decided 1 Dec 2026**: yes |
+
+## gauss_flows monotone maps (GM)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
+| GM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | **decided 1 Dec 2026**: safeguarded Newton |
+| GM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
+| GM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
+| GM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
+
+## gauss_flows reparametrisation (GR)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GR-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
+| GR-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
+| GR-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
+| GR-O3 | Where the epic lives | decided 1 Dec 2026 (argminax), **superseded** by GL-D1: filed with the layout's issues |
+
+## gauss_flows layout (GL)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GL-D1 | gauss_flows splits into `gauss-flows-maps` (Core 1) and `gauss-flows-models` (GeoML 0) along the role ladder | **decided 1 Dec 2026** |
+| GL-D2 | Names `gauss-flows-maps` and `gauss-flows-models` | **decided 1 Dec 2026** |
+| GL-D3 | geostack's graph gains per-package layers | **decided 1 Dec 2026** |
+| GL-D4 | Continuous-time flows go to the models package, with a reuse audit (L9) | **decided 1 Dec 2026** |
