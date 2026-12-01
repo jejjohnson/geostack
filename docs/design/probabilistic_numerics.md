@@ -2,7 +2,7 @@
 title: "Probabilistic numerics: solvers that report their own error"
 subtitle: "Design · BayesCG, Bayesian quadrature, ODE filters, Bayesian optimisation and probabilistic finite differences, each in the repository that owns its classical method"
 short_title: Probabilistic numerics
-description: "Where probabilistic numerical methods go in the stack: BayesCG in gaussx, Bayesian quadrature and kernel means in integrix.expect, the ODE filter in integrix.march on gaussx's state-space machinery, Bayesian optimisation in argminax behind a surrogate protocol that pyrox-gp's GPs satisfy, and probabilistic finite-difference weights in gridax.stencils beside the classical ones. No tier changes; gaussx's kernel expectations move to integrix and its uncertain-input GP predictions to pyrox-gp. Surveyed on origin/main on 1 December 2026."
+description: "Where probabilistic numerical methods go in the stack: BayesCG in gaussx, Bayesian quadrature and kernel means in integrix.expect, the ODE filter in integrix.march on gaussx's state-space machinery with its parameter likelihood in filterax, Bayesian optimisation in argminax behind a surrogate protocol that pyrox-gp's GPs satisfy, and probabilistic finite-difference weights in gridax.stencils beside the classical ones. No tier changes; gaussx's kernel expectations move to integrix and its uncertain-input GP predictions to pyrox-gp. Surveyed on origin/main on 1 December 2026."
 date: 2026-12-01
 keywords:
   - probabilistic numerics
@@ -28,7 +28,7 @@ numbering:
 1 Dec 2026 · draft for review
 
 - **Status:** the homes and the two moves were agreed in review on 1 Dec 2026; the questions at the end are open.
-- **Repositories:** gaussx (BayesCG, linear conditioning, the ODE filter's prior), integrix (measures, kernel means, Bayesian quadrature, the ODE filter), argminax (Bayesian optimisation), gridax (probabilistic finite differences), pyrox-gp (uncertain-input GPs, the GP surrogate), kernellib (closed-form kernel means), vardax and radtrax (first consumers).
+- **Repositories:** gaussx (BayesCG, linear conditioning, the ODE filter's prior), integrix (measures, kernel means, Bayesian quadrature, the ODE filter), argminax (Bayesian optimisation), gridax (probabilistic finite differences), filterax (the ODE-parameter likelihood, the solver's covariance as model error), pyrox-gp (uncertain-input GPs, the GP surrogate), kernellib (closed-form kernel means), vardax and radtrax (first consumers).
 - **Related:** [geostack#290](https://github.com/jejjohnson/geostack/issues/290) (solver boundaries: gaussx owns every generic solve, integrix every time-integration scheme), [Stack layer map](./stack_layer_map.md) (tiers), [capability indexes](../api/capabilities_numerics.md).
 
 ## Decision
@@ -60,6 +60,7 @@ flowchart BT
     pyroxgp["pyrox-gp<br/>GP surrogate · uncertain-input GPs"]
     vardax["vardax<br/>Laplace and Gauss–Newton covariances"]
     radtrax["radtrax<br/>band integrals"]
+    filterax["filterax<br/>KalmanSmoother from an ODE solution"]
   end
   integrix --> gaussx
   argminax --> gaussx
@@ -70,19 +71,22 @@ flowchart BT
   kernellib -. "satisfies the kernel-mean protocol" .-> integrix
   pyroxgp -. "satisfies the surrogate protocol" .-> argminax
   kernellib -. "pairwise is a kernel callable" .-> gridax
+  filterax --> gaussx
+  integrix -. "ODE posterior read as a Gauss–Markov chain" .-> filterax
 ```
 
-Solid arrows are imports; gridax's import of gaussx already exists, behind its `jax` extra. Dotted arrows are structural protocols: kernellib and pyrox-gp implement methods that integrix, argminax and gridax call, and no import is added in either direction.
+Solid arrows are imports; gridax's import of gaussx already exists, behind its `jax` extra. Dotted arrows are structural protocols: kernellib and pyrox-gp implement methods that integrix, argminax and gridax call, and filterax reads the arrays of an integrix solution; no import is added in either direction.
 
-Seven decisions shape the page:
+Eight decisions shape the page:
 
 1. **BayesCG is a gaussx solve strategy.** Its posterior covariance is the prior minus a low-rank term, returned as a `GaussianState` whose covariance is a `LowRankUpdate`.
 2. **Bayesian quadrature returns an `Expectation`.** The scalar result of `integrix.expect` already carries a value and a standard error; the quadrature posterior's standard deviation fills the second. `Integral` is unchanged.
 3. **gaussx's kernel expectations move to `integrix.expect`.** `kernel_expectations`, `compute_psi_statistics` and `AnalyticalPsiStatistics` become the Gaussian case of integrix's kernel means and its kernel-mean protocol. Nothing outside gaussx uses them on main.
 4. **gaussx's uncertain-input GP predictions move to pyrox-gp.** `uncertain_gp_predict`, `uncertain_gp_predict_mc`, `uncertain_svgp_predict`, `uncertain_vgp_predict` and `uncertain_bgplvm_predict` are GP models; nothing outside gaussx uses them on main.
-5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one. The filter comes with what probdiffeq shows it needs: Taylor-mode initial derivatives, a fixed-point smoother, three calibrations, and a likelihood for fitting an ODE's parameters to data.
+5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one. The filter comes with what probdiffeq shows it needs: Taylor-mode initial derivatives, a fixed-point smoother and three calibrations.
 6. **Bayesian optimisation lives in argminax behind a surrogate protocol.** A surrogate is anything with `predict(X) → (mean, variance)`; pyrox-gp's `ConditionedGP` already has that method.
 7. **Probabilistic finite differences sit beside the classical stencils in `gridax.stencils`.** The kernel is any differentiable callable k(s, s′), so kernellib's `pairwise` serves without an import; JAX differentiates it, and the weights and variance come from `gaussx.conditional`, the same conditioning Bayesian quadrature uses. It waits for a named consumer.
+8. **What conditions on data goes to filterax.** The line between integrix and filterax is what a method conditions on. The ODE filter conditions on the ODE's residual, so it is a solver and stays in integrix. The likelihood that fits an ODE's parameters to data, and the solver's covariance used as model error in an ensemble filter, condition on data, so they are estimation and go to filterax. Both rest on the same gaussx algebra.
 
 What does not change: the tiers in `scripts/dependency_graph.py`, the classical solvers, steppers and stencils (each probabilistic method is opt-in and the classical one stays the default), and the public names of kernellib, vardax and radtrax.
 
@@ -222,7 +226,7 @@ With data y_j = H x(t_j) + ε_j, ε_j ~ 𝒩(0, R), at J times, the smoother's p
 \log p(y_{1:J} \mid \theta) = \sum_{j=1}^{J} \log \mathcal{N}\left(y_j ; H \mu_{j \mid j-1}(\theta), H \Sigma_{j \mid j-1}(\theta) H^\top + R\right),
 ```
 
-where μ_j|j−1 and Σ_j|j−1 are the chain's predicted moments at t_j. Because the solver's error is inside Σ_j|j−1, a coarse step widens the likelihood rather than biasing it, and the likelihood is smooth in θ, so it can be optimised or sampled with no adjoint through a classical solver (Tronarp, Bosch and Hennig, 2022). gaussx's `kalman_filter` already returns the log-likelihood (`FilterState.log_likelihood`), so this is assembly.
+where μ_j|j−1 and Σ_j|j−1 are the chain's predicted moments at t_j. Because the solver's error is inside Σ_j|j−1, a coarse step widens the likelihood rather than biasing it, and the likelihood is smooth in θ, so it can be optimised or sampled with no adjoint through a classical solver (Tronarp, Bosch and Hennig, 2022). filterax's `KalmanSmoother` already runs this pass: an exact Kalman filter and RTS smoother over irregular observation times, with masked entries and the log-likelihood. The ODE posterior supplies its transitions and process noise, in reversed time, so the likelihood is one constructor, `KalmanSmoother.from_ode_solution`.
 
 ### Bayesian optimisation
 
@@ -289,6 +293,8 @@ Surveyed on origin/main, 1 Dec 2026.
 | fixed-interval smoother | gaussx `rts_smoother` | exists |
 | fixed-point smoother | gaussx | **gap** |
 | log-likelihood of a Kalman pass | gaussx `kalman_filter` | exists |
+| Kalman smoother over irregular times | filterax `KalmanSmoother` (`from_sde`, `smooth`) | exists |
+| model-error noise for ensemble filters | filterax `AbstractNoise` | exists |
 | GP posterior with variance | pyrox-gp `ConditionedGP.predict` | exists |
 | gradient optimisers | argminax (optimistix) | exist |
 | truncated solves to fix | vardax `LaplaceCovariance`, `GaussNewtonHessian` | exist |
@@ -313,13 +319,14 @@ Surveyed on origin/main, 1 Dec 2026.
 ## Ownership
 
 1. **gaussx** (Core 0) owns `BayesCGSolver`, its Krylov prior and the scale calibration, `condition_linear`, a lineax-solver form of `BayesCGSolver` (as gaussx already writes `_MINRES`) that returns its posterior in the solution's `stats`, the preconditioned integrated-Wiener transition, the single-step square-root predict and update, and the fixed-point smoother. It loses `kernel_expectations`, `compute_psi_statistics`, `AnalyticalPsiStatistics` and the five `uncertain_*_predict` functions.
-2. **integrix** (Core 1) owns the measures, `kernel_mean`, `initial_error`, `bayes_quad` and `rule_error` in `integrix.expect`, with the Gaussian kernel expectations moved in from gaussx. It owns the `ODEFilter` stepper in `integrix.march`, with `taylor_coefficients` for its initial state and `ode_log_marginal` for the parameter likelihood. These are its first imports of gaussx, which it already declares as a dependency. probdiffeq is a test dependency.
-3. **argminax** (Core 1) minimises the negative parameter likelihood with its existing optimisers, and owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
+2. **integrix** (Core 1) owns the measures, `kernel_mean`, `initial_error`, `bayes_quad` and `rule_error` in `integrix.expect`, with the Gaussian kernel expectations moved in from gaussx. It owns the `ODEFilter` stepper in `integrix.march`, with `taylor_coefficients` for its initial state. Its solution exposes the smoother's backward chain (transitions, process noise, means) as arrays, which is all filterax reads. These are its first imports of gaussx, which it already declares as a dependency. probdiffeq is a test dependency.
+3. **argminax** (Core 1) minimises filterax's negative parameter likelihood with its existing optimisers, and owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
 4. **kernellib** (GeoML 1) owns closed-form kernel means as optional methods on its kernels. The methods take plain arrays, so kernellib imports nothing new.
 5. **pyrox-gp** (GeoML 3) receives the uncertain-input GP predictions, now built on integrix's kernel means. It provides the `fit` that turns runs into a `ConditionedGP` with learned hyperparameters, which argminax uses as a surrogate.
 6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads Σ_m from the solve's `stats`, and adds the 4D-Var increment's Σ_m to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
 7. **radtrax** runs the Bayesian quadrature pilot on one band.
 8. **gridax** (GeoNumerics) owns `probabilistic_coeffs` in `gridax.stencils`, behind its `jax` extra, which already declares gaussx. `gridax.stencils` is array-agnostic and imports no JAX today, so `probabilistic_coeffs` imports JAX and gaussx inside the function and names `gridax[jax]` in its error when they are missing; `import gridax.stencils` stays NumPy-only. `bayes_quad` and `probabilistic_coeffs` both condition through `gaussx.conditional`.
+9. **filterax** (GeoML 2) owns `KalmanSmoother.from_ode_solution`, the parameter likelihood, beside `from_sde`; filterax's ensemble processes (EKI, EKS) can fit the same likelihood without gradients. It also owns a noise model that adds the ODE filter's step covariance to a forecast ensemble's model error. It reads the solution's arrays and imports nothing new.
 
 **The kernel-mean protocol.** A kernel may define `gaussian_kernel_mean(mean, cov, nodes)`, `box_kernel_mean(lower, upper, nodes)` and the matching `*_initial_error` methods, all on arrays. integrix calls the method that matches the measure when the kernel has it, and otherwise integrates numerically: with gaussx's sigma-point rules for a Gaussian, and with Gauss–Kronrod or a functax rule for a box. gaussx's `AnalyticalPsiStatistics` (Ψ₀, Ψ₁, Ψ₂ as methods) is the precedent, and folds into this protocol when it moves.
 
@@ -420,12 +427,20 @@ class ODEFilter(AbstractStepper):
 # proposed
 # [x(t₀), ẋ(t₀), …, x⁽q⁾(t₀)] by Taylor mode, ẋ = f(x, t)
 def taylor_coefficients(vector_field, x0, t0, *, order) -> Array: ...  # (q + 1, D_x)
+```
 
+**filterax.**
 
-# proposed
-# log p(y₁:J | θ) by a Kalman pass over the smoother's backward chain
-# data (J, D_y); obs_op H (D_y, D_x); noise R (D_y, D_y)
-def ode_log_marginal(solution, times, data, *, obs_op, noise) -> Array: ...  # ()
+```python
+# Shapes: J = observation times; D_y = observed size; D_x = (q + 1) × state size
+
+# proposed: beside from_sde
+# F_k, Σ_η,k from the ODE posterior's backward chain between t_J > … > t_1
+# obs_model H (D_y, D_x) picks x from X; obs_noise R (D_y, D_y)
+smoother = KalmanSmoother.from_ode_solution(solution, times, obs_model, obs_noise)
+
+# today: log p(y₁:J | θ) of the observed entries
+result = smoother.smooth(observations, mask)  # result.log_likelihood: ()
 ```
 
 **argminax.bayesopt.**
@@ -533,6 +548,7 @@ states = ix.march.run(solver, lorenz63, t0=0.0, y0=x0, dt=0.025, n_steps=400)
 **Fitting ρ of Lorenz-63 to noisy data.**
 
 ```python
+import filterax as fx
 import integrix as ix
 import optimistix as optx
 
@@ -552,7 +568,8 @@ smoother = ix.march.ODEFilter(
 # −log p(y₁:J | ρ); the solver's error is inside the predicted covariances
 def loss(rho, args):
     solution = ix.march.run(smoother, lorenz63, 0.0, x0, 0.025, 400, args=rho)
-    return -ix.march.ode_log_marginal(solution, t_obs, y, obs_op=H, noise=R)
+    likelihood = fx.KalmanSmoother.from_ode_solution(solution, t_obs, H, R)
+    return -likelihood.smooth(y).log_likelihood
 
 
 # today (optimistix, which argminax wraps)
@@ -618,9 +635,9 @@ Five steps, each gated on a closed-form oracle and, where a consumer sees the va
 2. **The two moves, then Bayesian quadrature.** Move the kernel expectations to `integrix.expect` and the uncertain-input predictions to pyrox-gp, with their tests and no change of behaviour; then add the measures, `kernel_mean`, `initial_error`, `bayes_quad`, `rule_error`, and kernellib's closed forms.
     - Oracle: the moved functions pass their gaussx tests unchanged. Kernel means match adaptive quadrature to 10⁻¹⁰. Under a Brownian-motion kernel on a box, the posterior mean equals the trapezoid rule.
     - Calibration: coverage on integrals of random draws from the prior; then one radtrax band as a pilot, against a dense line-by-line reference.
-3. **The ODE filter.** gaussx's preconditioned transition, single-step square-root functions and fixed-point smoother first; then `ODEFilter`, `taylor_coefficients` and `ode_log_marginal` in integrix.
+3. **The ODE filter.** gaussx's preconditioned transition, single-step square-root functions and fixed-point smoother first; then `ODEFilter` and `taylor_coefficients` in integrix, and `KalmanSmoother.from_ode_solution` in filterax.
     - Oracle: a linear ODE dx/dt = F x, solved exactly by exp(F t) x₀; the mean converges at the order of the prior. probdiffeq, with the same prior, linearisation and calibration, matches the means and covariances on Lorenz-63.
-    - Oracle for the new pieces: the Taylor coefficients of ẋ = x are all x₀, and those of a polynomial vector field match its closed form; the fixed-point smoother equals `rts_smoother` at its save times; for a linear ODE with linear-Gaussian data, `ode_log_marginal` approaches the exact Kalman likelihood of the linear system as the step shrinks.
+    - Oracle for the new pieces: the Taylor coefficients of ẋ = x are all x₀, and those of a polynomial vector field match its closed form; the fixed-point smoother equals `rts_smoother` at its save times; for a linear ODE with linear-Gaussian data, the likelihood from `from_ode_solution` approaches the exact Kalman likelihood of the linear system as the step shrinks.
     - Calibration: normalised errors over steps and initial conditions, on the linear ODE and on Lorenz-63 against a fine-step reference.
     - Parameter gate: ρ of Lorenz-63 recovered from noisy data, with the truth inside the fit's interval at its nominal rate over seeds.
 4. **Bayesian optimisation in argminax**, with pyrox-gp's surrogate fit.
@@ -670,7 +687,7 @@ The largest risk is an error bar that is confidently wrong: every method here is
 - **When it pays.** Bayesian quadrature and optimisation pay off only when each evaluation is expensive. A band sampled on a dense line-by-line grid does not need them, so the radtrax pilot should pick a band where it is not. For a differentiable model, argminax's gradient-based calibration usually beats Bayesian optimisation; the latter is for non-differentiable or very expensive runs.
 - **A stencil without a consumer.** Nothing in the stack asks for a derivative's error bar today, so step 5 waits for one rather than shipping first.
 
-Not in this page: probabilistic solvers for PDEs, which condition a GP on the PDE's residual at collocation points (Pförtner et al., 2022), and the probabilistic method of lines, which puts probabilistic stencils in space under the ODE filter in time, so that the model-error covariance carries both discretisation errors (Krämer, Schmidt and Hennig, 2022). Both build on steps 3 and 5 and have no home with a classical counterpart today; they get their own page when sesmax or another model needs them.
+Not in this page: probabilistic solvers for PDEs, which condition a GP on the PDE's residual at collocation points (Pförtner et al., 2022), and the probabilistic method of lines, which puts probabilistic stencils in space under the ODE filter in time, so that the model-error covariance carries both discretisation errors (Krämer, Schmidt and Hennig, 2022). Both build on steps 3 and 5 and get their own page when sesmax or another model needs them. Their homes follow the solver-boundary rules of [geostack#290](https://github.com/jejjohnson/geostack/issues/290) rather than this page's: integrix may not import gridax, so a PDE filter cannot live there. gridax would supply the semi-discrete operator with its discretisation covariance, integrix's `ODEFilter` would take that covariance as an extra Gaussian term at each step, and sesmax-core's PDE driver, `solve_pde`, would join them, with no new edge.
 
 Decisions asked of the reader:
 
