@@ -55,6 +55,7 @@ argminax is small, new, and extends another library's protocols, so most of what
 |---|---|---|---|---|---|
 | vardax | 6 | 5 | 1 | 0 | 0 |
 | pyrox-nn | 3 | 0 | 1 | 2 | 0 |
+| sesmax-experiment | 3 | 0 | 1 | 2 | 0 |
 | pyrox-lgm | 2 | 2 | 0 | 0 | 0 |
 | plumax | 1 | 0 | 1 | 0 | 0 |
 <!-- shelf:uses:end -->
@@ -99,6 +100,7 @@ Its `AGENTS.md` puts the boundary in one line, "one step is gaussx's; the loop i
 |---|---|---|
 | vardax | Solvers and adjoints (subclasses `KStep`) | Curvature (1) |
 | pyrox-nn | none | Curvature (1); Diagnostics (2) |
+| sesmax-experiment | none | Curvature (1); Diagnostics (2) |
 | pyrox-lgm | none | Solvers and adjoints (2) |
 | plumax | none | Curvature (1) |
 <!-- shelf:cards:end -->

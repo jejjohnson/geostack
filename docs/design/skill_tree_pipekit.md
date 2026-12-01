@@ -64,13 +64,14 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | geotoolz-ops | 32 | 20 | 3 | 2 | 7 | 0 | 0 | 0 | 0 | 0 |
 | gridax | 23 | 8 | 0 | 0 | 14 | 0 | 1 | 0 | 0 | 0 |
 | geotoolz-array | 22 | 8 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
-| sesmax-experiment | 12 | 8 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
+| sesmax-experiment | 13 | 9 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
 | xrtoolz-ops | 11 | 6 | 0 | 0 | 4 | 0 | 0 | 0 | 1 | 0 |
 | radiomax | 8 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
 | vardax | 8 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | geophysix | 6 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-patcher | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 |
 | plumax | 6 | 2 | 0 | 0 | 3 | 0 | 0 | 1 | 0 | 0 |
+| sesmax-testing | 5 | 0 | 0 | 0 | 4 | 0 | 1 | 0 | 0 | 0 |
 | sesmax-core | 4 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | geotoolz-products | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | radtrax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -138,6 +139,7 @@ That is two structures, one primitive, two strategies, one model, four steps, te
 | geophysix | Named arrays |  |
 | geotoolz-patcher | Operators and composition (subclasses `Operator`); Training (subclasses `TrainingDataset`) | Named arrays (1) |
 | plumax | Operators and composition (subclasses `Operator`); Named arrays | Training (1) |
+| sesmax-testing | Named arrays; JAX bridge (subclasses `JaxOperator`) |  |
 | sesmax-core | Operators and composition (subclasses `Operator`); JAX bridge (subclasses `JaxOperator`) |  |
 | geotoolz-products | none | Operators and composition (1) |
 | radtrax | Operators and composition (subclasses `Operator`) |  |

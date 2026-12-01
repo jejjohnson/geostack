@@ -127,11 +127,10 @@ flowchart TB
   pyrox --> kernellib
   radiomax --> geophysix
   radtrax --> argminax
-  radtrax --> geonnax
+  radtrax --> functax
   radtrax -.-> geotoolz
   radtrax --> radiomax
   sesmax -.-> filterax
-  sesmax --> geonnax
   sesmax --> gridax
   sesmax --> integrix
   sesmax --> spectraldiffx
@@ -147,7 +146,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 48 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 48 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -320,8 +319,8 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | plumax | tracerax | base | `plumax → tracerax` |
 | plumax | vardax | extra | `plumax → vardax` |
 | radtrax | argminax | base | `radtrax → argminax` |
+| radtrax | functax | base | `radtrax → functax` |
 | radtrax | gaussx | base | `radtrax → gaussx` |
-| radtrax | geonnax | base | `radtrax → geonnax` |
 | radtrax | geophysix | base | `radtrax → geophysix` |
 | radtrax | georeader | extra | `radtrax → georeader-spaceml` |
 | radtrax | geotoolz | extra | `radtrax → geotoolz-ops` |
@@ -330,7 +329,6 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | sesmax | filterax | extra | `sesmax-core → filterax` |
 | sesmax | functax | base | `sesmax-core → functax` |
 | sesmax | gaussx | base | `sesmax-core → gaussx` |
-| sesmax | geonnax | base | `sesmax-core → geonnax` |
 | sesmax | geophysix | base | `sesmax-core → geophysix` |
 | sesmax | gridax | base | `sesmax-core → gridax` |
 | sesmax | integrix | base | `sesmax-core → integrix` |

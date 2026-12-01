@@ -129,7 +129,8 @@ UPSTREAM_BLURB: dict[str, str] = {
     "sesmax": "The sesmax workspace in one install; an umbrella that holds no code.",
     "sesmax-core": "Simple Earth-system models: state, terms, steppers, forcing.",
     "sesmax-ocean": "Simple ocean models: shallow water and quasi-geostrophic.",
-    "sesmax-experiment": "What is done with a model: runs, monitors, checkpoints.",
+    "sesmax-experiment": "What is done with a model: runs, problems, checkpoints.",
+    "sesmax-param": "The parametric terms of a model: forcing, its bases, priors.",
 }
 
 NUMERICS: dict[str, list[str]] = {
@@ -320,16 +321,19 @@ GEOMODELS: dict[str, list[str]] = {
                 "component",
                 "da",
                 "domain",
+                "fields",
                 "flows",
                 "forcing",
                 "gfd",
+                "guards",
                 "io",
                 "operators",
                 "scales",
                 "solvers",
                 "terms",
-                "testing",
                 "train",
+                "validation",
+                "vertical",
             )
         ),
     ],
@@ -337,12 +341,32 @@ GEOMODELS: dict[str, list[str]] = {
         "sesmax_ocean",
         *(
             f"sesmax_ocean.{sub}"
-            for sub in ("eval", "forcing", "qg", "resolution", "spherical", "swm")
+            for sub in (
+                "basins",
+                "checks",
+                "eval",
+                "forcing",
+                "qg",
+                "resolution",
+                "scenarios",
+                "spherical",
+                "swm",
+            )
         ),
     ],
     "sesmax-experiment": [
         "sesmax_experiment",
-        *(f"sesmax_experiment.{sub}" for sub in ("checkpoint", "monitor", "run")),
+        *(
+            f"sesmax_experiment.{sub}"
+            for sub in ("checkpoint", "components", "monitor", "problem", "run", "sim")
+        ),
+    ],
+    "sesmax-param": [
+        "sesmax_param",
+        *(
+            f"sesmax_param.{sub}"
+            for sub in ("basis", "forcing", "parameterizations", "priors")
+        ),
     ],
 }
 
@@ -518,7 +542,6 @@ _GRIDAX = "gridax's function on a C-grid beside another library's on something e
 _DIFFOPS = (
     "gridax's on a C-grid, functax.diffops' on a function and kernellib's on a kernel"
 )
-_TOY_MODELS = "toy models in both sesmax_core.testing and vardax"
 _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
@@ -635,8 +658,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "Diagnostics": _SAME_NAME,
         "Domain": _SAME_NAME,
         "InstrumentSpec": _PORTED,
-        "Lorenz63": _TOY_MODELS,
-        "Lorenz96": _TOY_MODELS,
         "ModelOp": "geoops' ModelOp beside sesmax_core.operators' ModelOp",
         "PosteriorCovariance": (
             "functax.interp's kriging covariance beside plumax.les_fvm's"
