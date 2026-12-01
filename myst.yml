@@ -118,6 +118,8 @@ project:
                 - file: docs/design/libraries/pyrox_ssm.md
         - file: docs/design/esmax.md
         - file: docs/design/neural_fields.md
+        - file: docs/design/shared_conditioning.md
+        - file: docs/design/gauss_flows_gaussians.md
         - file: docs/design/decisions.md
     - title: Reports
       children:

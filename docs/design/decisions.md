@@ -36,6 +36,8 @@ When a status changes, change it on the page first, then here.
 | SL | [Levels across the stack](./stack_levels.md) |
 | ES | [esmax](./esmax.md) |
 | NF | [Neural fields](./neural_fields.md) |
+| SC | [Shared conditioning](./shared_conditioning.md) |
+| GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -247,3 +249,21 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | NF-O5 | SWOT wave-correlated noise in case 9 | open |
 | NF-O6 | Ownership of field derivatives (`geonnax.diffops` vs `xrgrad` vs spectraldiffx) | open |
 | NF-O7 | Whether compression is worth building | open (research, geostack#86) |
+
+## Shared conditioning (SC)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| SC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
+| SC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | open |
+| SC-O2 | Flows start from an exact zero readout or from 1e-2 | open |
+| SC-O3 | geonnax renames the condition argument from `z` to `c` | open |
+| SC-O4 | Elementwise bijections from geonnax's maps or from flowjax's | open |
+
+## gauss_flows Gaussians (GG)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GG-D1 | gauss_flows declares gaussx and takes every non-diagonal Gaussian computation from it; diagonal Gaussians with a known log-scale keep the change-of-variables form | open (proposed) |
+| GG-O1 | `info_theory` takes lineax operators as well as arrays | open |
+| GG-O2 | `LinearGaussianSSM` takes time-varying matrices | open |
