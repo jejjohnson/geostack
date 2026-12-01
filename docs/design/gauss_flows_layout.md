@@ -24,7 +24,7 @@ numbering:
 
 - **Status:** decided 1 Dec 2026 (the split, the names and per-package layers)
 - **Repositories:** gauss_flows (split into two packages), geonnax, argminax, gaussx, pyrox, sesmax (consumers and donors), geostack (the dependency graph)
-- **Supersedes:** where the four companion pages put things: [Shared conditioning](./shared_conditioning.md) (conditioners in geonnax, and its tier move S1), [Reparametrisation](./reparametrisation.md) (the contract in `argminax.reparam`, RP-O1 and RP-O2), and the destination of [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110). The maths, gates and API of those pages stand; only the package that owns each name changes.
+- **Supersedes:** where the four companion pages put things: [gauss_flows conditioning](./gauss_flows_conditioning.md) (conditioners in geonnax, and its tier move S1), [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) (the contract in `argminax.reparam`, GR-O1 and GR-O2), and the destination of [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110). The maths, gates and API of those pages stand; only the package that owns each name changes.
 
 ## Decision
 
@@ -112,7 +112,7 @@ Each piece of the four companion pages sits on one rung and in one package.
 Every edge points down a tier or a layer.
 The three conflicts are gone:
 
-1. **gauss_flows and geonnax.** Neither imports the other; both import the maps package, so they stay side by side at GeoML tier 0 and the conditioning page's tier move S1 is dropped.
+1. **gauss_flows and geonnax.** Neither imports the other; both import the maps package, so they stay side by side at GeoML tier 0 and the gauss_flows conditioning page's tier move S1 is dropped.
 2. **gauss_flows and argminax.** The models package needs nothing from argminax, because `monotone_inverse` is in the maps package and a flow already is a map; argminax needs nothing from gauss_flows, because it types maps with a `Protocol`. Neither imports the other.
 3. **gaussx.** `mixture_quantile` and `Chandrupatla` move up into the maps package, which gaussx never imports.
 
@@ -188,7 +188,7 @@ def monotone_inverse(fn, target, lower, upper, *, solver=None, rtol=1e-4, atol=1
                      max_steps=64, throw=False): ...
 ```
 
-The conditioner, map and inverse signatures are those of the [Shared conditioning](./shared_conditioning.md), [Reparametrisation](./reparametrisation.md) and [Monotone maps](./monotone_maps.md) pages.
+The conditioner, map and inverse signatures are those of the [gauss_flows conditioning](./gauss_flows_conditioning.md), [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) and [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) pages.
 
 ### gauss-flows-models (`gauss_flows_models`)
 
@@ -196,12 +196,12 @@ The conditioner, map and inverse signatures are those of the [Shared conditionin
 | --- | --- | --- |
 | `flows` | `gaussianization_flow`, `coupling_gaussianization_flow`, `iterative_rbig`, `SurVAEFlow`, `ClassCondFlow` | `gauss_flows` flows |
 | `flows` | `FFJORD`, `DiffeqMLP`, `DiffeqConcat` | `gauss_flows` continuous bijections and `nn` (GL-D4) |
-| `distributions` | `LowRankGaussian`, `StructuredGaussian`, `GMRFBase`, `LinearGaussianSSM` | new or renamed ([Gaussians page](./gauss_flows_gaussians.md)) |
+| `distributions` | `LowRankGaussian`, `StructuredGaussian`, `GMRFBase`, `LinearGaussianSSM` | new or renamed ([gauss_flows Gaussians page](./gauss_flows_gaussians.md)) |
 | `distributions` | `GaussianMixture`, `ClassCondDiagGaussian`, `ConditionalDiagGaussian`, `UniformOnSphere`, `VonMisesFisher` | `gauss_flows` distributions |
 | `filters` | `normalizing_kalman_filter`, `TransformFilter`, `ConjugateTransformFilter`, `rbig_conjugate_filter` | `gauss_flows` flows |
 | `inference` | `fit_gaussianization_flow`, `fit_rbig`, `fit_rbig_coupling` | `gauss_flows` inference, init |
 | `info_theory` | `entropy`, `negentropy`, `total_correlation`, `mutual_information`, `kl_divergence`, `entropy_reduction`, `total_correlation_reduction`, `kl_divergence_reduction`, `information_reduction` | `gauss_flows` |
-| `info_theory` | `gaussian_entropy`, `gaussian_kl_divergence`, `gaussian_total_correlation`, `gaussian_mutual_information` | `gauss_flows`, on gaussx ([Gaussians page](./gauss_flows_gaussians.md)) |
+| `info_theory` | `gaussian_entropy`, `gaussian_kl_divergence`, `gaussian_total_correlation`, `gaussian_mutual_information` | `gauss_flows`, on gaussx ([gauss_flows Gaussians page](./gauss_flows_gaussians.md)) |
 
 Leaving gauss_flows for good: `GaussianPCA` (replaced by `LowRankGaussian`), and `NumpyroBase`, `FlowDist` and `FlowGuide` (to pyrox-flows, [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591), [gauss_flows#165](https://github.com/jejjohnson/gauss_flows/issues/165)).
 
@@ -225,7 +225,7 @@ dependencies = ["gauss-flows-maps", "flowjax", "diffrax", "matfree", "scikit-lea
                 "gaussx @ git+…", "functax[jax] @ git+…"]
 ```
 
-Each package gets its own release-please component and tag (`gauss-flows-maps-vX.Y.Z`, `gauss-flows-models-vX.Y.Z`), as pyrox's members do. Version floors are set by L2 from the environment gate E-G1 of the conditioning page.
+Each package gets its own release-please component and tag (`gauss-flows-maps-vX.Y.Z`, `gauss-flows-models-vX.Y.Z`), as pyrox's members do. Version floors are set by L2 from the environment gate E-G1 of the gauss_flows conditioning page.
 
 ### What the consumers change
 
@@ -376,7 +376,7 @@ Each issue is written to be self-contained when filed.
 | L7 | geonnax | `refactor!: conditioners come from gauss-flows-maps; ConditionedINR and HyperSIREN stay` |
 | L8 | sesmax | `refactor(sesmax-core): positive and interval from gauss-flows-maps` |
 
-[gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) (gaussx drops `mixture_quantile`) and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) (pyrox-nn's exact quantiles) point at L3 instead of argminax. The models-side issues of the [Gaussians](./gauss_flows_gaussians.md) and [Monotone maps](./monotone_maps.md) pages land in `gauss-flows-models` or `gauss-flows-maps` by the rung table, and the conditioning page's gauss_flows issues F1 to F4 land in the maps package.
+[gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) (gaussx drops `mixture_quantile`) and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) (pyrox-nn's exact quantiles) point at L3 instead of argminax. The models-side issues of the [Gaussians](./gauss_flows_gaussians.md) and [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) pages land in `gauss-flows-models` or `gauss-flows-maps` by the rung table, and the gauss_flows conditioning page's gauss_flows issues F1 to F4 land in the maps package.
 
 **Order.** L1 and L2 go first and in parallel. L3, L4 and L5 follow L2. L6 follows L4, L7 follows L5, and L8 follows L4. gaussx#905 follows L3.
 

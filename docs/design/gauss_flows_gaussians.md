@@ -27,7 +27,7 @@ numbering:
 
 > **Updated 1 Dec 2026.** Under the [gauss_flows layout](./gauss_flows_layout.md), every distribution, filter and information-theory function on this page lives in `gauss-flows-models` (GeoML), which declares gaussx; `gauss-flows-maps` (Core) does not need gaussx. `monotone_inverse` comes from `gauss-flows-maps`, not argminax.
 - **Repositories:** gauss_flows (flowjax distributions), gaussx (Gaussian maths, unchanged), geostack (dependency graph)
-- **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax. [Reparametrisation](./reparametrisation.md) stores the mixture's Cholesky factors and weights through argminax's structured maps.
+- **Companion page:** [gauss_flows conditioning](./gauss_flows_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [gauss_flows monotone maps](./gauss_flows_monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax. [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) stores the mixture's Cholesky factors and weights through argminax's structured maps.
 - **Related:** [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138) (wrong σ power in `GaussianPCA`), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), gaussx#846 (the NumPyro distributions leave gaussx for pyrox-gauss)
 
 ## Decision
@@ -90,7 +90,7 @@ A diagonal Gaussian whose scale comes from a positive map is an affine flow of a
 
 Its log-determinant is Σ log σ_+(r), which is computed from the raw value r and stays finite.
 Routing it through a covariance operator diag(γ²) would recompute log det from γ², which underflows to −∞ once γ² falls below float32's smallest normal number (about 1.2 × 10⁻³⁸, so γ below about 10⁻¹⁹).
-So `ConditionalDiagGaussian`, `ClassCondDiagGaussian` and the diagonal mode of `GaussianMixture` keep this form; the [shared-conditioning page](./shared_conditioning.md) gives them one implementation through geonnax.
+So `ConditionalDiagGaussian`, `ClassCondDiagGaussian` and the diagonal mode of `GaussianMixture` keep this form; the [gauss_flows conditioning page](./gauss_flows_conditioning.md) gives them one implementation through geonnax.
 
 Every other covariance goes to gaussx.
 For the low-rank base,
@@ -467,7 +467,7 @@ gauss_flows depends on numpyro only for three bridge modules, which move to a ne
 
 This follows the stack's rule that probabilistic programming lives in pyrox, as gaussx's NumPyro distributions moved to pyrox-gauss in gaussx#846. pyrox (GeoML tier 2) may import gauss_flows, and `pyrox-flows` stays at pyrox's own tier, because gauss_flows will sit at tier 1.
 
-**What it changes on this page.** G4's `LinearGaussianSSM` becomes the base that `tests/test_flows_kalman.py` uses in place of `NumpyroBase`, so gauss_flows#165 should land after G4, or keep a local test double until it does. The GMRF wrapper G6 follows `NumpyroBase`'s pattern but needs no NumPyro, so it stays in gauss_flows. A numpyro-free gauss_flows is also the precondition for splitting a small core package of maps out of gauss_flows (an idea raised on the [Reparametrisation page](./reparametrisation.md)'s thread, not yet decided).
+**What it changes on this page.** G4's `LinearGaussianSSM` becomes the base that `tests/test_flows_kalman.py` uses in place of `NumpyroBase`, so gauss_flows#165 should land after G4, or keep a local test double until it does. The GMRF wrapper G6 follows `NumpyroBase`'s pattern but needs no NumPyro, so it stays in gauss_flows. A numpyro-free gauss_flows is also the precondition for splitting a small core package of maps out of gauss_flows (an idea raised on the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md)'s thread, not yet decided).
 
 ## Open questions
 

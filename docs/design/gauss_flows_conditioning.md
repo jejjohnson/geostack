@@ -1,7 +1,7 @@
 ---
 title: "Shared conditioning: positive maps and conditioners in geonnax, used by gauss_flows"
 subtitle: "Design · geonnax, gauss_flows, pyrox-nn and the dependency graph"
-short_title: Shared conditioning
+short_title: gauss_flows conditioning
 description: "gauss_flows and geonnax each implement conditioning (FiLM, hypernetworks, location and scale heads) and initialise it differently, and positive maps such as softplus are written inline across the stack. This page settles the conditioners' maths and initialisation; the gauss_flows layout page puts them in gauss-flows-maps, a Core package that geonnax and gauss-flows-models both import. Surveyed on origin/main on 1 December 2026."
 date: 2026-12-01
 keywords:
@@ -27,7 +27,7 @@ numbering:
 
 > **Updated 1 Dec 2026.** The [gauss_flows layout](./gauss_flows_layout.md) page moves the conditioners, their initialisation rules and the positive maps into `gauss-flows-maps`, a Core package of gauss_flows. geonnax keeps `ConditionedINR` and `HyperSIREN` and imports the conditioners from it; gauss_flows no longer imports geonnax, so the tier move S1 is dropped. The maths, gates and APIs below stand; where the page says geonnax or argminax owns a conditioner or a map, read `gauss-flows-maps`.
 - **Repositories:** geonnax (positive maps and conditioners), gauss_flows (flowjax adapters), geostack (dependency tiers), pyrox-nn (consumer)
-- **Companion page:** [Gaussian maths in gauss_flows](./gauss_flows_gaussians.md), which moves gauss_flows's Gaussian densities onto gaussx and does not depend on this page. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax, and [Reparametrisation](./reparametrisation.md), which owns the positive maps this page's scales use.
+- **Companion page:** [gauss_flows Gaussians](./gauss_flows_gaussians.md), which moves gauss_flows's Gaussian densities onto gaussx and does not depend on this page. See also [gauss_flows monotone maps](./gauss_flows_monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax, and [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md), which owns the positive maps this page's scales use.
 - **Related:** [geostack#252](https://github.com/jejjohnson/geostack/issues/252) (geocore workspace), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), [geonnax#191](https://github.com/jejjohnson/geonnax/issues/191) (house style for `conditioning`), [gauss_flows#31](https://github.com/jejjohnson/gauss_flows/issues/31) (hypernetwork flow regressor), [gauss_flows#125](https://github.com/jejjohnson/gauss_flows/issues/125) (transforms and initialisation epic)
 
 ## Decision
@@ -45,14 +45,14 @@ The page has two parts:
 
 | Part | Owner | What it settles |
 | --- | --- | --- |
-| A. Positive maps | `gauss-flows-maps` ([Reparametrisation](./reparametrisation.md)) | one family of maps for every consumer |
+| A. Positive maps | `gauss-flows-maps` ([gauss_flows reparametrisation](./gauss_flows_reparametrisation.md)) | one family of maps for every consumer |
 | B. Conditioning | `gauss-flows-maps` | identity at init, hypernetwork scale |
 
 ## Motivation
 
 **The first draft hit the tier rule.** gauss_flows and geonnax share GeoML tier 0, so neither may import the other, and the first draft moved gauss_flows up a tier to import geonnax's conditioners. The [gauss_flows layout](./gauss_flows_layout.md) page removes the need: the conditioners move into `gauss-flows-maps` in Core, which both import, and both stay at tier 0.
 
-**Positive maps are written inline across the stack.** `softplus` appears 52 times in gauss_flows's source on main (`actnorm`, `gdn`, `mixture_cdf`, `deepsigmoid`, `planar`, `circular_spline`, `init/rbig`), 17 times in geonnax, 17 in pyrox and 2 in kernellib. Each call site re-derives the inverse it needs for an initial value (`_inv_softplus` in gauss_flows's `gdn.py`) or the log it needs for a Jacobian. The [Reparametrisation page](./reparametrisation.md) collects these, with argminax's `Reparametrised` and sesmax's `positive` and `interval`, into one argminax contract.
+**Positive maps are written inline across the stack.** `softplus` appears 52 times in gauss_flows's source on main (`actnorm`, `gdn`, `mixture_cdf`, `deepsigmoid`, `planar`, `circular_spline`, `init/rbig`), 17 times in geonnax, 17 in pyrox and 2 in kernellib. Each call site re-derives the inverse it needs for an initial value (`_inv_softplus` in gauss_flows's `gdn.py`) or the log it needs for a Jacobian. The [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md) collects these, with argminax's `Reparametrised` and sesmax's `positive` and `interval`, into one argminax contract.
 
 **The same conditioning head is written six times, and each starts in a different place.**
 
@@ -99,7 +99,7 @@ A raw (unconstrained) value is r ∈ ℝ, and a positive map σ sends it to γ =
 
 ### A. Positive maps
 
-The scales use argminax's elementwise reparametrisations; the [Reparametrisation page](./reparametrisation.md) gives their maths, stable forms and gates.
+The scales use argminax's elementwise reparametrisations; the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md) gives their maths, stable forms and gates.
 This page needs two things from a map σ: the log-value log σ(r), which is the log-Jacobian of a scale, and the identity value r₀ = σ⁻¹(1), at which the scale is exactly one.
 FiLM's shorthands map onto argminax's objects:
 
@@ -173,7 +173,7 @@ Today's `HyperSIREN` draws G from `eqx.nn.Linear`'s U(−1/√E, 1/√E) and mul
 
 ## Background numerics
 
-**Precision.** All map and modulation code runs in the dtype of its input. argminax's stable forms keep log-values finite in float32 for |r| ≤ 100 (gate R-G1 on the Reparametrisation page).
+**Precision.** All map and modulation code runs in the dtype of its input. argminax's stable forms keep log-values finite in float32 for |r| ≤ 100 (gate R-G1 on the gauss_flows reparametrisation page).
 
 **`jit`, `grad` and `vmap`.** Every primitive acts on one example, as the rest of geonnax does, and is batched with `jax.vmap`. The map, its bound and the trunk's shape are static fields, so changing them recompiles and nothing branches on traced values.
 
@@ -188,13 +188,13 @@ Today's `HyperSIREN` draws G from `eqx.nn.Linear`'s U(−1/√E, 1/√E) and mul
 | SIREN target variance | `geonnax.fields.siren_W_limit` | today (geonnax) |
 | Zero readout gives the initial transformer | `flowjax.utils.get_ravelled_pytree_constructor` | today (flowjax) |
 | Context vectors | `geonnax.encoders.GeoContextEncoder` | today (geonnax) |
-| Positive maps with inverse and log-value | `argminax.reparam.Reparametrised` (today `argminax.solve`) | today, log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
+| Positive maps with inverse and log-value | `argminax.reparam.Reparametrised` (today `argminax.solve`) | today, log-value proposed ([gauss_flows reparametrisation](./gauss_flows_reparametrisation.md), R1) |
 | Bayesian conditioners | `pyrox_nn` `BayesianAffineModulation` and friends | today (pyrox-nn) |
 
 Nothing is missing upstream.
 The little that stays in gauss_flows is the flowjax adapters, the time gates `TimeFourier`, `TimeTanh` and `TimeIdentity` (whose g(0) = 0 rule belongs to continuous-time flows), GIN's centring of the log-scales and `pack_time_control`.
 
-**Why the positive maps are in argminax.** argminax's `Reparametrised` already has the forward map, its inverse, its derivative and a Laplace push-forward, and sesmax and gauss_flows need the same objects for unconditional parameters; the [Reparametrisation page](./reparametrisation.md) argues the move. functax is not a home: it is built around expansions f̂(x) = Σⱼ cⱼ φⱼ(x), and a scalar map is neither a basis nor an operation on one.
+**Why the positive maps are in argminax.** argminax's `Reparametrised` already has the forward map, its inverse, its derivative and a Laplace push-forward, and sesmax and gauss_flows need the same objects for unconditional parameters; the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md) argues the move. functax is not a home: it is built around expansions f̂(x) = Σⱼ cⱼ φⱼ(x), and a scalar map is neither a basis nor an operation on one.
 
 ## Ownership
 
@@ -208,7 +208,7 @@ The little that stays in gauss_flows is the flowjax adapters, the time gates `Ti
 
 ### A. Positive maps
 
-No new names here: the maps are `argminax.reparam.Reparametrised` and `Composed`, with the log-value and log-derivative that the [Reparametrisation page](./reparametrisation.md) adds (R1).
+No new names here: the maps are `argminax.reparam.Reparametrised` and `Composed`, with the log-value and log-derivative that the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md) adds (R1).
 
 ### B. geonnax.conditioning
 
@@ -249,13 +249,13 @@ The strings `"exp"`, `"softplus"` and `"one_plus_tanh"` stay as shorthands for t
 
 `Conditioner`, `ConditionalDiagGaussian`, `ContinuousAffineCoupling` and `GINCoupling` each hold a `modulation: geonnax.conditioning.AffineModulation` in place of their own network. The couplings built on flowjax's `Coupling` call `zero_readout` on its `conditioner` field after construction. Their constructors take `cond_dim`, `nn_width`, `nn_depth`, `activation`, `readout_scale` and `scale_map`, or a pre-built `modulation`; the pre-built `context_net` and `param_net` arguments go, with no deprecation window.
 
-The positive parameters in `actnorm`, `gdn`, `mixture_cdf`, `planar`, `circular_spline` and `init/rbig` are stored with `Reparametrised(...).parameter(value)`; `deepsigmoid` and `GaussianMixture` move in the Reparametrisation page's R3.
+The positive parameters in `actnorm`, `gdn`, `mixture_cdf`, `planar`, `circular_spline` and `init/rbig` are stored with `Reparametrised(...).parameter(value)`; `deepsigmoid` and `GaussianMixture` move in the gauss_flows reparametrisation page's R3.
 
 ## API usage examples
 
 The running example is a conditional density p(y | c) for an 8-dimensional vector y, conditioned on where and when it was observed and on the wind there.
 The context c is the 7-vector from `GeoContextEncoder`: three spherical coordinates, two cyclic day-of-year features and a 2-vector of wind.
-The markers name the issues under Follow-up issues: `proposed (B2)` is issue B2, and `R1` is on the Reparametrisation page.
+The markers name the issues under Follow-up issues: `proposed (B2)` is issue B2, and `R1` is on the gauss_flows reparametrisation page.
 
 ```python
 import jax.numpy as jnp
@@ -316,7 +316,7 @@ rotation = gf.Conditioner(jr.key(2), inner=gf.OrthogonalRotation(shape=(8,)),
 | E-G2 consumers | pyrox-nn conditioning tests pass |
 | E-G3 notebook | notebook 08 NLL within 2% of main |
 
-The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.md).
+The maps' own gate is R-G1 on the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md).
 
 **B-G1 identity.** For 64 random pairs (h, c) with c ~ 𝒩(0, 4I), in float32, every conditioner with `readout_scale=0` returns h exactly, for every positive map. In gauss_flows, every conditional bijection's output and log-Jacobian at init equal those of its unconditional inner bijection to 1e-6, and `ConditionalDiagGaussian.log_prob` equals the standard normal's to 1e-6.
 
@@ -324,7 +324,7 @@ The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.m
 
 **B-G3 round trip.** For each gauss_flows conditional bijection, after 10 random gradient steps, the inverse of the forward map returns x to 1e-5, and the two log-Jacobians sum to zero to 1e-5.
 
-**E-G1 environment.** gauss_flows's full test suite passes after the workspace split (the layout page's L2) and the move to its dependencies' floors. A scratch resolution on 1 Dec 2026 moved jax from 0.9.2 to 0.12.1, flowjax from 19.1.0 to 19.2.1 and functax from v0.0.6 to v0.0.10; the tests were not run.
+**E-G1 environment.** gauss_flows's full test suite passes after the workspace split (the gauss_flows layout page's L2) and the move to its dependencies' floors. A scratch resolution on 1 Dec 2026 moved jax from 0.9.2 to 0.12.1, flowjax from 19.1.0 to 19.2.1 and functax from v0.0.6 to v0.0.10; the tests were not run.
 
 **E-G2 consumers.** pyrox-nn's conditioning tests pass against the geonnax release that carries part B.
 
@@ -342,7 +342,7 @@ The maps' own gate is R-G1 on the [Reparametrisation page](./reparametrisation.m
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed. The issues follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md); the layout page's L2 (the workspace) comes first.
+Each issue is written to be self-contained when filed. The issues follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md); the gauss_flows layout page's L2 (the workspace) comes first.
 
 | ID | Repo | Title |
 | --- | --- | --- |
@@ -350,7 +350,7 @@ Each issue is written to be self-contained when filed. The issues follow the rep
 | B1 | gauss_flows (maps) | `fix(maps): conditioners start as the identity for every condition` |
 | B2 | gauss_flows (maps) | `feat(maps): AffineModulation takes a positive map, a trunk and a public modulation` |
 | B3 | gauss_flows (maps) | `fix(maps): HyperLinear starts at the target layer's initial variance` |
-| B4 | geonnax | `refactor!: conditioners come from gauss-flows-maps; HyperSIREN passes its SIREN target variance` (the layout page's L7) |
+| B4 | geonnax | `refactor!: conditioners come from gauss-flows-maps; HyperSIREN passes its SIREN target variance` (the gauss_flows layout page's L7) |
 | B5 | pyrox | `refactor(pyrox-nn): Bayesian conditioners wrap gauss-flows-maps's conditioners` |
 | F2 | gauss_flows (models) | `transforms: conditional layers wrap the maps package's modulation and start as the identity` |
 | F3 | gauss_flows (maps) | `feat(maps): positive parameters and elementwise bijections use the reparametrisation maps` |
@@ -358,7 +358,7 @@ Each issue is written to be self-contained when filed. The issues follow the rep
 
 The first draft's S1 (gauss_flows above geonnax) and F1 (gauss_flows depends on geonnax) are dropped: neither library imports the other. B1 to B3 move the work of the first draft's geonnax issues into the maps package, where the conditioners now live.
 
-**Order.** The layout page's L2 goes first. B1 and B3 follow L5 (which moves the conditioners in); B2 needs B1 and the layout page's L4 (the maps). B4 and B5 follow B1 to B3. F2 and F3 follow B2; F4 comes last.
+**Order.** The layout page's L2 goes first. B1 and B3 follow L5 (which moves the conditioners in); B2 needs B1 and the gauss_flows layout page's L4 (the maps). B4 and B5 follow B1 to B3. F2 and F3 follow B2; F4 comes last.
 
 ```mermaid
 flowchart TD
@@ -381,10 +381,10 @@ flowchart TD
 
 ## Open questions
 
-1. **SC-O1. Should `HyperSIREN`'s default `init_scale` become 1?** Recommended: yes, so the generated SIREN starts at Sitzmann's initialisation as its docstring says. Alternative: keep 0.1 and state that the field starts at a tenth of Sitzmann's amplitude.
-2. **SC-O2. Should flows default to an exact zero readout or to 1e-2?** Recommended: exact zero, because B-G1 then holds exactly. Alternative: 1e-2, if the trunk's slow start shows up in E-G3.
-3. **SC-O3. Should geonnax rename the condition argument from `z` to `c`?** Recommended: yes, as positional-only parameters, so no caller breaks and the docs stop colliding with the flows' latent z.
-4. **SC-O4. Should gauss_flows's elementwise bijections (exp, softplus, tanh) come from argminax's maps or from flowjax's?** Recommended: argminax's maps through the Reparametrisation page's adapter, because the log-derivative is then defined once for scales, parameters and bijections. Alternative: keep flowjax's `Exp`, `SoftPlus` and `Tanh` and use argminax's maps only for positive parameters.
+1. **GC-O1. Should `HyperSIREN`'s default `init_scale` become 1?** Recommended: yes, so the generated SIREN starts at Sitzmann's initialisation as its docstring says. Alternative: keep 0.1 and state that the field starts at a tenth of Sitzmann's amplitude.
+2. **GC-O2. Should flows default to an exact zero readout or to 1e-2?** Recommended: exact zero, because B-G1 then holds exactly. Alternative: 1e-2, if the trunk's slow start shows up in E-G3.
+3. **GC-O3. Should geonnax rename the condition argument from `z` to `c`?** Recommended: yes, as positional-only parameters, so no caller breaks and the docs stop colliding with the flows' latent z.
+4. **GC-O4. Should gauss_flows's elementwise bijections (exp, softplus, tanh) come from argminax's maps or from flowjax's?** Recommended: argminax's maps through the gauss_flows reparametrisation page's adapter, because the log-derivative is then defined once for scales, parameters and bijections. Alternative: keep flowjax's `Exp`, `SoftPlus` and `Tanh` and use argminax's maps only for positive parameters.
 
 ## References
 

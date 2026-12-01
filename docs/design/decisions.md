@@ -36,10 +36,10 @@ When a status changes, change it on the page first, then here.
 | SL | [Levels across the stack](./stack_levels.md) |
 | ES | [esmax](./esmax.md) |
 | NF | [Neural fields](./neural_fields.md) |
-| SC | [Shared conditioning](./shared_conditioning.md) |
+| GC | [gauss_flows conditioning](./gauss_flows_conditioning.md) |
 | GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
-| MM | [Monotone maps](./monotone_maps.md) |
-| RP | [Reparametrisation](./reparametrisation.md) |
+| GM | [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) |
+| GR | [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) |
 | GL | [gauss_flows layout](./gauss_flows_layout.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
@@ -253,15 +253,15 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | NF-O6 | Ownership of field derivatives (`geonnax.diffops` vs `xrgrad` vs spectraldiffx) | open |
 | NF-O7 | Whether compression is worth building | open (research, geostack#86) |
 
-## Shared conditioning (SC)
+## gauss_flows conditioning (GC)
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| SC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
-| SC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | open |
-| SC-O2 | Flows start from an exact zero readout or from 1e-2 | open |
-| SC-O3 | geonnax renames the condition argument from `z` to `c` | open |
-| SC-O4 | Elementwise bijections from geonnax's maps or from flowjax's | open |
+| GC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
+| GC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | open |
+| GC-O2 | Flows start from an exact zero readout or from 1e-2 | open |
+| GC-O3 | geonnax renames the condition argument from `z` to `c` | open |
+| GC-O4 | Elementwise bijections from geonnax's maps or from flowjax's | open |
 
 ## gauss_flows Gaussians (GG)
 
@@ -271,24 +271,24 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GG-O1 | `info_theory` takes lineax operators as well as arrays | **decided 1 Dec 2026**: yes |
 | GG-O2 | `LinearGaussianSSM` takes time-varying matrices | **decided 1 Dec 2026**: yes |
 
-## Monotone maps (MM)
+## gauss_flows monotone maps (GM)
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| MM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
-| MM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | **decided 1 Dec 2026**: safeguarded Newton |
-| MM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
-| MM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
-| MM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
+| GM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
+| GM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | **decided 1 Dec 2026**: safeguarded Newton |
+| GM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
+| GM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
+| GM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
 
-## Reparametrisation (RP)
+## gauss_flows reparametrisation (GR)
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| RP-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
-| RP-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
-| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
-| RP-O3 | Where the epic lives | decided 1 Dec 2026 (argminax), **superseded** by GL-D1: filed with the layout's issues |
+| GR-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
+| GR-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
+| GR-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
+| GR-O3 | Where the epic lives | decided 1 Dec 2026 (argminax), **superseded** by GL-D1: filed with the layout's issues |
 
 ## gauss_flows layout (GL)
 

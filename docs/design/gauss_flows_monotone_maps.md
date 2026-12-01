@@ -1,7 +1,7 @@
 ---
 title: "Monotone maps in functax: inverses and rational-quadratic splines for gauss_flows"
 subtitle: "Design · functax, gauss_flows and flowjax"
-short_title: Monotone maps
+short_title: gauss_flows monotone maps
 description: "gauss_flows's elementwise bijections are monotone one-dimensional maps: a histogram CDF on functax interpolants, rational-quadratic splines from flowjax, and mixture CDFs. functax's interpolants have derivatives but no inverse, so gauss_flows fits a second interpolant on swapped axes, and its splines come from a second library. This page adds an exact inverse to functax's monotone 1-D interpolants and a rational-quadratic scheme, and keeps only flowjax shells in gauss_flows. Surveyed on origin/main on 1 December 2026."
 date: 2026-12-01
 keywords:
@@ -25,7 +25,7 @@ numbering:
 
 > **Updated 1 Dec 2026.** Under the [gauss_flows layout](./gauss_flows_layout.md), the histogram, spline and mixture-CDF bijections and `monotone_inverse` live in `gauss-flows-maps` (Core, tier 1), which may import functax (tier 0). functax's part of this page is unchanged.
 - **Repositories:** functax (monotone interpolants, their inverse, the rational-quadratic scheme), gauss_flows (flowjax shells), flowjax (no longer used for splines)
-- **Companion pages:** [Reparametrisation](./reparametrisation.md) (its positive maps parameterise the spline slopes here), [Shared conditioning](./shared_conditioning.md) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
+- **Companion pages:** [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) (its positive maps parameterise the spline slopes here), [gauss_flows conditioning](./gauss_flows_conditioning.md) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
 - **Related:** [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162) (`HistogramCDF`'s workarounds), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster mixture-CDF inverse), [functax#115](https://github.com/jejjohnson/functax/issues/115) (gaps the Wave 5 consumers found), [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110) (`monotone_inverse`)
 
 ## Decision
@@ -131,7 +131,7 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 
 **Gradients.** The inverse is defined with `jax.custom_jvp`: its tangent with respect to v is 1/f′ at the root, and with respect to the knots, values and slopes it follows from differentiating f(f⁻¹(v)) = v. No gradient flows through the Newton iterations.
 
-**Flat cells.** A `Pchip` or `Steffen` cell with h_k = 0 is flat, so its inverse is not unique and 1/f′ is infinite. `inverse` requires strictly increasing values (decided, MM-O2).
+**Flat cells.** A `Pchip` or `Steffen` cell with h_k = 0 is flat, so its inverse is not unique and 1/f′ is infinite. `inverse` requires strictly increasing values (decided, GM-O2).
 
 **`jit` and `vmap`.** The cell search and the cell solve are array operations with static loop counts, so `inverse` is traceable and batches over targets and over a leading batch of fields, as the forward read does.
 
@@ -144,7 +144,7 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 | Closed-form derivative read-out | `SeriesInterpolant.derivative`, `Interpolant.derivative` | today (functax v0.0.15) |
 | Sorted cell search | `functax.interp.locate` | today (functax v0.0.15) |
 | Periodic knots | `functax.geometry.Axis` (periodic) | today (functax v0.0.15) |
-| Positive slopes from raw values | `gauss_flows_maps.reparam.Reparametrised("softplus", lower=…)` | today; log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
+| Positive slopes from raw values | `gauss_flows_maps.reparam.Reparametrised("softplus", lower=…)` | today; log-value proposed ([gauss_flows reparametrisation](./gauss_flows_reparametrisation.md), R1) |
 | Mixture-CDF inverse | `gauss_flows_maps.monotone.monotone_inverse` | proposed ([gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110)) |
 | Flow shells | `flowjax.bijections.AbstractBijection` | today (flowjax) |
 
@@ -218,7 +218,7 @@ class RationalQuadraticTransformer(AbstractBijection):
 
 Its array leaves are the raw parameters, so flowjax's `Coupling` can still ravel them and have a conditioner predict them. `RQSplineMarginal`, `RQSplineCoupling` and `CircularRationalQuadraticSpline` keep their names and constructors and use it; the circular one sets `periodic=True` and ties its end slopes.
 
-`MixtureGaussianCDF` and `MixtureLogisticCDF` replace gauss_flows's `bisection_inverse` helper with `monotone_inverse` from the same package (see the [Gaussians page](./gauss_flows_gaussians.md) and [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114)).
+`MixtureGaussianCDF` and `MixtureLogisticCDF` replace gauss_flows's `bisection_inverse` helper with `monotone_inverse` from the same package (see the [gauss_flows Gaussians page](./gauss_flows_gaussians.md) and [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114)).
 
 ## API usage examples
 
@@ -289,11 +289,11 @@ x_again = spline.inverse(y)
 - **The cubic inverse is slow in float32 near flat cells.** A nearly flat Pchip cell has a tiny slope, so Newton steps are large and bisection takes over. Fallback: raise the fixed step count for float32, or use the closed-form cubic root for such cells.
 - **flowjax's spline has behaviour users rely on.** Its softmax adjustment and tail conventions shape trained models. Mitigation: gate M-G3 matches it to float32 precision before the switch; trained checkpoints are not portable across the switch, and the changelog says so.
 - **functax's API rules.** functax keeps one parameterisation per module and puts updates behind `with_*` methods. Mitigation: `from_slopes` returns an ordinary `SeriesInterpolant`, so no new module type appears; the flow-specific parameterisation (softmax, positive maps) stays in gauss_flows.
-- **The slope map's log-value is not shipped yet.** The transformer's slopes are `Reparametrised("softplus", lower=min_slope)`, whose forward and inverse argminax has today; the map moves to `gauss-flows-maps`, and its `log_value` waits for R1 on the [Reparametrisation page](./reparametrisation.md). Fallback: take the log of `forward` until R1 lands.
+- **The slope map's log-value is not shipped yet.** The transformer's slopes are `Reparametrised("softplus", lower=min_slope)`, whose forward and inverse argminax has today; the map moves to `gauss-flows-maps`, and its `log_value` waits for R1 on the [gauss_flows reparametrisation page](./gauss_flows_reparametrisation.md). Fallback: take the log of `forward` until R1 lands.
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed. The epic lives in gauss_flows (MM-O4), with M1 and M2 as cross-repo sub-issues.
+Each issue is written to be self-contained when filed. The epic lives in gauss_flows (GM-O4), with M1 and M2 as cross-repo sub-issues.
 
 | ID | Repo | Title |
 | --- | --- | --- |
@@ -304,7 +304,7 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | N2 | gauss_flows (maps) | `transforms: rational-quadratic splines on functax instead of flowjax` |
 | N3 | gauss_flows (maps) | `transforms: mixture-CDF inverses through monotone_inverse` |
 
-**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the Reparametrisation page's R1 when it has landed), and N3 needs gauss_flows#166 only. N1 to N3 run in parallel in `gauss-flows-maps`.
+**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the gauss_flows reparametrisation page's R1 when it has landed), and N3 needs gauss_flows#166 only. N1 to N3 run in parallel in `gauss-flows-maps`.
 
 ```mermaid
 flowchart TD
@@ -320,10 +320,10 @@ flowchart TD
 
 All four questions were decided on 1 Dec 2026, as recommended, and the page follows them.
 
-1. **MM-O1. Safeguarded Newton or the closed-form cubic root for the Hermite inverse?** Decided: safeguarded Newton with a fixed step count, because Cardano's formula loses precision in float32 when the cubic is nearly quadratic or nearly linear.
-2. **MM-O2. What should `inverse` do on a flat cell?** Decided: require strictly increasing values and raise `ValidationError` where the host can check, since a flow never wants a flat CDF.
-3. **MM-O3. Should gauss_flows drop flowjax's spline everywhere?** Decided: yes, so that one spline family serves the marginal, coupling and circular bijections.
-4. **MM-O4. Where does the epic live?** Decided: gauss_flows, with the functax issues as cross-repo sub-issues.
+1. **GM-O1. Safeguarded Newton or the closed-form cubic root for the Hermite inverse?** Decided: safeguarded Newton with a fixed step count, because Cardano's formula loses precision in float32 when the cubic is nearly quadratic or nearly linear.
+2. **GM-O2. What should `inverse` do on a flat cell?** Decided: require strictly increasing values and raise `ValidationError` where the host can check, since a flow never wants a flat CDF.
+3. **GM-O3. Should gauss_flows drop flowjax's spline everywhere?** Decided: yes, so that one spline family serves the marginal, coupling and circular bijections.
+4. **GM-O4. Where does the epic live?** Decided: gauss_flows, with the functax issues as cross-repo sub-issues.
 
 ## References
 
