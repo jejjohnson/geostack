@@ -24,6 +24,8 @@ numbering:
 1 Dec 2026 · draft for review
 
 - **Status:** proposed
+
+> **Updated 1 Dec 2026.** Under the [gauss_flows layout](./gauss_flows_layout.md), every distribution, filter and information-theory function on this page lives in `gauss-flows-models` (GeoML), which declares gaussx; `gauss-flows-maps` (Core) does not need gaussx. `monotone_inverse` comes from `gauss-flows-maps`, not argminax.
 - **Repositories:** gauss_flows (flowjax distributions), gaussx (Gaussian maths, unchanged), geostack (dependency graph)
 - **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax. [Reparametrisation](./reparametrisation.md) stores the mixture's Cholesky factors and weights through argminax's structured maps.
 - **Related:** [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138) (wrong σ power in `GaussianPCA`), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), gaussx#846 (the NumPyro distributions leave gaussx for pyrox-gauss)
@@ -428,12 +430,12 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | --- | --- | --- |
 | E | gauss_flows | `[EPIC] gauss_flows takes its Gaussian maths from gaussx` |
 | S2 | geostack | `chore(stack): drop gauss_flows's undeclared-gaussx exception` |
-| G1 | gauss_flows | `deps: declare gaussx as a base dependency and move to its jax and lineax floors` |
-| G2 | gauss_flows | `distributions: LowRankGaussian replaces GaussianPCA, and the full-covariance mixture runs on gaussx` |
-| G3 | gauss_flows | `info_theory: Gaussian entropy and KL divergence from gaussx` |
-| G4 | gauss_flows | `flows: a LinearGaussianSSM base on gaussx for the normalizing Kalman filter, with a Gaussian-process constructor` |
-| G5 | gauss_flows | `distributions: StructuredGaussian, a base for any gaussx covariance operator` |
-| G6 | gauss_flows | `distributions: GMRFBase, a base over gaussx's Gaussian Markov random fields` |
+| G1 | gauss_flows (models) | `deps: declare gaussx as a base dependency and move to its jax and lineax floors` |
+| G2 | gauss_flows (models) | `distributions: LowRankGaussian replaces GaussianPCA, and the full-covariance mixture runs on gaussx` |
+| G3 | gauss_flows (models) | `info_theory: Gaussian entropy and KL divergence from gaussx` |
+| G4 | gauss_flows (models) | `flows: a LinearGaussianSSM base on gaussx for the normalizing Kalman filter, with a Gaussian-process constructor` |
+| G5 | gauss_flows (models) | `distributions: StructuredGaussian, a base for any gaussx covariance operator` |
+| G6 | gauss_flows (models) | `distributions: GMRFBase, a base over gaussx's Gaussian Markov random fields` |
 
 **Order.** G1 goes first: it declares gaussx, removes `_require_gaussx`, turns the skipped tests on and regenerates the dependency guard. S2 lands with it, since geostack's check and gauss_flows's guard carry the same list. G2, G3, G4 and G6 need only G1 and run in parallel. G5 follows G2, because G2 introduces `AbstractOperatorGaussian`, which both `LowRankGaussian` and `StructuredGaussian` subclass.
 
@@ -447,7 +449,7 @@ flowchart TD
   S2["S2 drop exception"] --- G1
 ```
 
-**Existing issues.** G2 closes [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138), since the class that has the bug is removed and its replacement passes G-G1. [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster inverse for `MixtureGaussianCDF`) stays a separate issue. Its root finder moves first: [argminax#110](https://github.com/jejjohnson/argminax/issues/110) puts gaussx's bracketed inverse and its `Chandrupatla` solver into `argminax.solve` as `monotone_inverse`, [gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) removes them from gaussx, and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) moves pyrox-nn's predictive quantiles onto it. gauss_flows's own `bisection_inverse` helper (`utils.py`, used by `MixtureGaussianCDF` and `MixtureLogisticCDF`) and the `optimistix.Bisection` loops in the mixture-CDF and deep-sigmoid couplings can then use `monotone_inverse`; it would be called at gauss_flows's tolerance, since its default `rtol=1e-4` is looser than the 1e-6 gauss_flows uses.
+**Existing issues.** G2 closes [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138), since the class that has the bug is removed and its replacement passes G-G1. [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster inverse for `MixtureGaussianCDF`) stays a separate issue. Its root finder moves first: [argminax#110](https://github.com/jejjohnson/argminax/issues/110), re-aimed by the [gauss_flows layout](./gauss_flows_layout.md) (its L3), puts gaussx's bracketed inverse and its `Chandrupatla` solver into `gauss-flows-maps` as `monotone_inverse`, [gaussx#905](https://github.com/jejjohnson/gaussx/issues/905) removes them from gaussx, and [pyrox#590](https://github.com/jejjohnson/pyrox/issues/590) moves pyrox-nn's predictive quantiles onto it. gauss_flows's own `bisection_inverse` helper (`utils.py`, used by `MixtureGaussianCDF` and `MixtureLogisticCDF`) and the `optimistix.Bisection` loops in the mixture-CDF and deep-sigmoid couplings can then use `monotone_inverse`; it would be called at gauss_flows's tolerance, since its default `rtol=1e-4` is looser than the 1e-6 gauss_flows uses.
 
 **With the companion page.** Both pages bump gauss_flows's environment. Whichever dependency issue lands first (G1 here, F1 there) takes the jax, equinox and functax bump, and the other only adds its library.
 
