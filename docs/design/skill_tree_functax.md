@@ -29,14 +29,14 @@ A unit's name here is its key in functax's `shelf.toml`, which holds the title a
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
 | Geometry | ⓪ | numerics, geoscience | `functax.geometry` 31 | 31 |
-| Errors | ⓪ | numerics | `functax.exceptions` 7, `functax` 1 | 8 |
+| Errors | ⓪ | numerics | `functax.filter` 13, `functax.exceptions` 7, `functax` 1 | 21 |
 | Interp | ① ②, setup | numerics | `functax.interp` 70 | 70 |
 | Basis | ① | numerics, ML | `functax.basis` 50 | 50 |
 | Quad | ⓪ ① | numerics | `functax.quad` 13 | 13 |
 | Diffops | ① | numerics | `functax.diffops` 8 | 8 |
 | Project | ① ④ | numerics | `functax.project` 4 | 4 |
 | Transform | setup | numerics | `functax.transform` 6 | 6 |
-| **All** | | | | **190** |
+| **All** | | | | **203** |
 <!-- shelf:units:end -->
 :::
 

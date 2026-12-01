@@ -160,6 +160,7 @@ NUMERICS: dict[str, list[str]] = {
             for sub in (
                 "basis",
                 "diffops",
+                "filter",
                 "geometry",
                 "interp",
                 "project",
