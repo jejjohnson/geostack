@@ -507,7 +507,6 @@ def tier_of(pkg: Package) -> int:
     return own.get(pkg.name, TIERS[pkg.layer].get(pkg.repo, 0))
 
 
-
 def violations(g: Graph) -> dict[tuple[str, str, str], str]:
     """Every rule the graph breaks: {(rule, a, b): evidence}.
 
@@ -715,11 +714,10 @@ def tier_table(g: Graph) -> str:
                 for r, own in sorted(PACKAGE_TIERS.items())
                 if TIERS[lay].get(r) is not None and tier in own.values()
             ]
-            repos += [
-                f"{r} ({', '.join(sorted(n for n, lt in own.items() if lt == (lay, tier)))})"
-                for r, own in sorted(PACKAGE_LAYERS.items())
-                if (lay, tier) in own.values()
-            ]
+            for r, own in sorted(PACKAGE_LAYERS.items()):
+                here = sorted(n for n, lt in own.items() if lt == (lay, tier))
+                if here:
+                    repos.append(f"{r} ({', '.join(here)})")
             rows.append(f"| {TITLES[lay]} | {tier} | {', '.join(repos)} | {role} |")
     return "\n".join(rows)
 
@@ -867,7 +865,9 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
             p.name: {
                 m: q.name
                 for m, q in mods.items()
-                if (inside_ok(p, q) if q in own else not allowed(q, p.layer, tier_of(p)))
+                if not (
+                    inside_ok(p, q) if q in own else allowed(q, p.layer, tier_of(p))
+                )
             }
             for p in own
         }

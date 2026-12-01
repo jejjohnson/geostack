@@ -342,10 +342,22 @@ def _split_gauss_flows(monkeypatch: pytest.MonkeyPatch) -> dg.Graph:
         modules=[base / "packages" / "gauss-flows-maps" / "src" / "gauss_flows_maps"],
     )
     models = replace(whole, name="gauss-flows-models", base=whole.base | {maps.name})
-    pkgs = {k: v for k, v in GRAPH.pkgs.items() if k != "gauss-flows"}
+
+    def renamed(names: set[str]) -> set[str]:
+        return {models.name if n == whole.name else n for n in names}
+
+    pkgs = {
+        k: replace(v, base=renamed(v.base), extras=renamed(v.extras))
+        for k, v in GRAPH.pkgs.items()
+        if k != whole.name
+    }
     pkgs |= {maps.name: maps, models.name: models}
-    imp = {k: v for k, v in GRAPH.imports.items() if k != "gauss-flows"}
-    imp |= {maps.name: {}, models.name: GRAPH.imports["gauss-flows"]}
+    imp = {
+        k: {(models.name if t == whole.name else t): ims for t, ims in v.items()}
+        for k, v in GRAPH.imports.items()
+        if k != whole.name
+    }
+    imp |= {maps.name: {}, models.name: GRAPH.imports[whole.name]}
     return dg.graph(pkgs, imp)
 
 
@@ -380,7 +392,7 @@ def test_a_package_may_import_a_lower_layer_in_its_own_repository(
         row.startswith("| Core | 1 |") and "gauss_flows (gauss-flows-maps)" in row
         for row in table
     )
-    assert any(row.startswith("| GeoML | 0 |") and "gauss_flows" in row for row in table)
+    assert any(r.startswith("| GeoML | 0 |") and "gauss_flows" in r for r in table)
 
 
 def test_a_mixed_layer_guard_has_one_list_per_package(
@@ -405,7 +417,8 @@ def test_a_mixed_layer_guard_has_one_list_per_package(
     def seed(dist: str, target: str) -> None:
         mod = "gauss_flows_maps" if dist == "gauss-flows-maps" else "gauss_flows"
         seeded = namespace["ROOT"] / f"packages/{dist}/src/{mod}/seeded.py"
-        namespace["_modules"] = lambda roots: {f"{mod}.seeded": (seeded, [(target, "module", 1)])}
+        found = {f"{mod}.seeded": (seeded, [(target, "module", 1)])}
+        namespace["_modules"] = lambda roots: found
         namespace["test_no_import_points_up"](dist)
 
     for target in ("gauss_flows", "geonnax", "argminax"):
