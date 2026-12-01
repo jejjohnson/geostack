@@ -26,7 +26,7 @@ numbering:
 > **Updated 1 Dec 2026.** Under the [gauss_flows layout](./gauss_flows_layout.md), the histogram, spline and mixture-CDF bijections and `monotone_inverse` live in `gauss-flows-maps` (Core, tier 1), which may import functax (tier 0). functax's part of this page is unchanged.
 - **Repositories:** functax (monotone interpolants, their inverse, the rational-quadratic scheme), gauss_flows (flowjax shells), flowjax (no longer used for splines)
 - **Companion pages:** [Reparametrisation](./reparametrisation.md) (its positive maps parameterise the spline slopes here), [Shared conditioning](./shared_conditioning.md) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
-- **Related:** [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162) (`HistogramCDF`'s workarounds), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster mixture-CDF inverse), [functax#115](https://github.com/jejjohnson/functax/issues/115) (gaps the Wave 5 consumers found), [argminax#110](https://github.com/jejjohnson/argminax/issues/110) (`monotone_inverse`)
+- **Related:** [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162) (`HistogramCDF`'s workarounds), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster mixture-CDF inverse), [functax#115](https://github.com/jejjohnson/functax/issues/115) (gaps the Wave 5 consumers found), [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110) (`monotone_inverse`)
 
 ## Decision
 
@@ -34,7 +34,7 @@ Recommended: functax owns monotone one-dimensional maps.
 Its 1-D interpolants that are monotone by construction (`Linear` on increasing data, `Pchip`, `Steffen`) gain an exact `inverse`, and a new `RationalQuadratic` series scheme gives the spline that neural spline flows use, with a closed-form inverse.
 A series interpolant can also be built from given values and slopes, which is how a flow parameterises a spline.
 gauss_flows keeps flowjax shells: `HistogramCDF` inverts its forward interpolant instead of fitting a second one, and its rational-quadratic splines (marginal, coupling and circular) are built on functax instead of flowjax.
-The mixture CDFs stay in gauss_flows; their inverse uses `monotone_inverse` from `gauss-flows-maps` once [argminax#110](https://github.com/jejjohnson/argminax/issues/110) (re-aimed there by the [gauss_flows layout](./gauss_flows_layout.md)) lands, because a mixture CDF is not an interpolant.
+The mixture CDFs stay in gauss_flows; their inverse uses `monotone_inverse` from `gauss-flows-maps` once [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110) (re-aimed there by the [gauss_flows layout](./gauss_flows_layout.md)) lands, because a mixture CDF is not an interpolant.
 
 What does not change: functax's forward reads, plans and derivatives; gauss_flows's public bijection names and their flowjax API.
 
@@ -123,7 +123,7 @@ taken as ξ = 2c / (−b − √(b² − 4ac)), the form that avoids cancellatio
 
 ### Mixture CDFs are not interpolants
 
-A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell form, so it stays in gauss_flows. Its inverse is a bracketed root find on an increasing function, which is what `monotone_inverse` in `gauss-flows-maps` does ([argminax#110](https://github.com/jejjohnson/argminax/issues/110), re-aimed).
+A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell form, so it stays in gauss_flows. Its inverse is a bracketed root find on an increasing function, which is what `monotone_inverse` in `gauss-flows-maps` does ([gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110), re-aimed).
 
 ## Background numerics
 
@@ -145,14 +145,14 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 | Sorted cell search | `functax.interp.locate` | today (functax v0.0.15) |
 | Periodic knots | `functax.geometry.Axis` (periodic) | today (functax v0.0.15) |
 | Positive slopes from raw values | `gauss_flows_maps.reparam.Reparametrised("softplus", lower=…)` | today; log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
-| Mixture-CDF inverse | `gauss_flows_maps.monotone.monotone_inverse` | proposed ([argminax#110](https://github.com/jejjohnson/argminax/issues/110)) |
+| Mixture-CDF inverse | `gauss_flows_maps.monotone.monotone_inverse` | proposed ([gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110)) |
 | Flow shells | `flowjax.bijections.AbstractBijection` | today (flowjax) |
 
 ## Ownership
 
 1. **functax** owns monotone 1-D interpolants: their forward read, derivative, inverse, the rational-quadratic scheme, and building a series interpolant from given slopes. It imports nothing from `gauss-flows-maps`, flowjax or argminax.
 2. **`gauss-flows-maps`** owns the flowjax shells, which are ⓪ structures on the role ladder ([gauss_flows layout](./gauss_flows_layout.md)): how raw network outputs become knots, values and slopes (softmax widths and heights, positive slopes, tails), the log-determinant as the sum of log f′, the fitting of `HistogramCDF` from data, and the mixture CDFs. It stops importing `flowjax.bijections.RationalQuadraticSpline`.
-3. **`gauss-flows-maps`** also owns the general bracketed inverse used for mixture CDFs ([argminax#110](https://github.com/jejjohnson/argminax/issues/110), re-aimed there).
+3. **`gauss-flows-maps`** also owns the general bracketed inverse used for mixture CDFs ([gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110), re-aimed there).
 
 ## API proposal
 
@@ -304,13 +304,13 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | N2 | gauss_flows (maps) | `transforms: rational-quadratic splines on functax instead of flowjax` |
 | N3 | gauss_flows (maps) | `transforms: mixture-CDF inverses through monotone_inverse` |
 
-**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the Reparametrisation page's R1 when it has landed), and N3 needs argminax#110 (re-aimed to the maps package) only. N1 to N3 run in parallel in `gauss-flows-maps`.
+**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the Reparametrisation page's R1 when it has landed), and N3 needs gauss_flows#166 only. N1 to N3 run in parallel in `gauss-flows-maps`.
 
 ```mermaid
 flowchart TD
   M1["M1 inverse"] --> N1["N1 HistogramCDF"]
   M2["M2 RationalQuadratic"] --> N2["N2 splines"]
-  A110["argminax#110 monotone_inverse, re-aimed to maps"] --> N3["N3 mixture CDFs"]
+  A110["gauss_flows#166 monotone_inverse"] --> N3["N3 mixture CDFs"]
   R1["R1 positive maps (optional)"] -.-> N2
 ```
 

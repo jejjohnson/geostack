@@ -24,7 +24,7 @@ numbering:
 
 - **Status:** decided 1 Dec 2026 (the split, the names and per-package layers)
 - **Repositories:** gauss_flows (split into two packages), geonnax, argminax, gaussx, pyrox, sesmax (consumers and donors), geostack (the dependency graph)
-- **Supersedes:** where the four companion pages put things: [Shared conditioning](./shared_conditioning.md) (conditioners in geonnax, and its tier move S1), [Reparametrisation](./reparametrisation.md) (the contract in `argminax.reparam`, RP-O1 and RP-O2), and the destination of [argminax#110](https://github.com/jejjohnson/argminax/issues/110). The maths, gates and API of those pages stand; only the package that owns each name changes.
+- **Supersedes:** where the four companion pages put things: [Shared conditioning](./shared_conditioning.md) (conditioners in geonnax, and its tier move S1), [Reparametrisation](./reparametrisation.md) (the contract in `argminax.reparam`, RP-O1 and RP-O2), and the destination of [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110). The maths, gates and API of those pages stand; only the package that owns each name changes.
 
 ## Decision
 
@@ -204,7 +204,7 @@ Each issue is written to be self-contained when filed.
 | --- | --- | --- |
 | L1 | geostack | `feat(dependency-graph): per-package layers, with gauss-flows-maps in Core tier 1` |
 | L2 | gauss_flows | `build: a uv workspace of gauss-flows-maps and gauss-flows-models, with no behaviour change` |
-| L3 | gauss_flows | `feat(maps): monotone_inverse and Chandrupatla` (re-aims [argminax#110](https://github.com/jejjohnson/argminax/issues/110)) |
+| L3 | gauss_flows | [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166): `feat(maps): monotone_inverse and Chandrupatla` (filed as argminax#110, transferred 1 Dec 2026) |
 | L4 | gauss_flows | `feat(maps): reparametrisations: Reparametrised, Composed, CholeskyFactor, Simplex and parameter()` |
 | L5 | gauss_flows | `feat(maps): conditioners with identity at init and hyperfan calibration` |
 | L6 | argminax | `refactor!: Reparametrised leaves for gauss-flows-maps; push_forward and sample take a Protocol` |
