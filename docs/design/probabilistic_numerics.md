@@ -264,18 +264,21 @@ The names are proposals. The markers follow the [overview examples](../overview_
 # solves A δx = b; the posterior of δx is 𝒩(μ_m, Σ_m), Σ_m = Σ₀ − rank-m term
 class BayesCGSolver(AbstractSolverStrategy):
     max_steps: int
-    prior: Literal["krylov", "given"]          # "given": Σ₀ passed to bayes_cg
+    prior: Literal["krylov", "given"]  # "given": Σ₀ passed to bayes_cg
     rtol: float
     atol: float
+
 
 # proposed
 # → GaussianState(mean (D_x,), cov LowRankUpdate (D_x, D_x)), SolveInfo
 def bayes_cg(operator, vector, *, solver: BayesCGSolver, prior_cov=None): ...
 
+
 # proposed
 # 𝒩(μ, Σ) conditioned on H x = y, matrix-free; H is (M, D_x) as an operator
 # → GaussianState with cov = Σ − Σ Hᵀ (H Σ Hᵀ + R)⁻¹ H Σ as a LowRankUpdate
 def condition_linear(state: GaussianState, H, y, *, noise=None): ...
+
 
 # today* (preconditioned: the transition in Nordsieck-scaled coordinates)
 IntegratedWienerSDE(diffusion, order, P_0, preconditioned=True)
@@ -287,27 +290,32 @@ IntegratedWienerSDE(diffusion, order, P_0, preconditioned=True)
 # Shapes: N = nodes; D = input dimension
 
 # proposed: measures
-Box(lower, upper)                           # (D,), (D,)
-WeightedBox(density, lower, upper)          # density: (D,) → ()
+Box(lower, upper)  # (D,), (D,)
+WeightedBox(density, lower, upper)  # density: (D,) → ()
 Sphere(radius)
-Empirical(samples, weights)                 # (S, D), (S,)
+Empirical(samples, weights)  # (S, D), (S,)
 # a Gaussian measure is gaussx.GaussianState(mean, cov)
+
 
 # proposed
 # zₙ = ∫ k(x, xₙ) dμ(x); closed form from the kernel when it has one
-def kernel_mean(kernel, measure, nodes, *, rule=None) -> Array: ...          # (N,)
+def kernel_mean(kernel, measure, nodes, *, rule=None) -> Array: ...  # (N,)
+
 
 # proposed
 # ∫∫ k(x, x′) dμ(x) dμ(x′)
-def initial_error(kernel, measure, *, rule=None) -> Array: ...               # ()
+def initial_error(kernel, measure, *, rule=None) -> Array: ...  # ()
+
 
 # proposed
 # 𝔼[F | f] = zᵀ K⁻¹ f, 𝕍[F | f] = initial error − zᵀ K⁻¹ z
 def bayes_quad(kernel, measure, nodes, values) -> Expectation: ...
 
+
 # proposed
 # e(w)² = ∫∫ k − 2 wᵀ z + wᵀ K w, the MMD between μ and the rule
-def rule_error(kernel, measure, nodes, weights) -> Array: ...                # ()
+def rule_error(kernel, measure, nodes, weights) -> Array: ...  # ()
+
 
 # moved from gaussx (Gaussian measure; Ψ₀, Ψ₁, Ψ₂)
 def kernel_expectations(kernel_fn, state, X_train, integrator): ...
@@ -321,10 +329,10 @@ def kernel_expectations(kernel_fn, state, X_train, integrator): ...
 # proposed
 # X = [x, ẋ, …, x⁽q⁾]; predict with the IWP prior, condition on r = E₁X − f(E₀X, t) = 0
 class ODEFilter(AbstractStepper):
-    num_derivatives: int                    # q
+    num_derivatives: int  # q
     linearisation: Literal["ek0", "ek1", "diagonal_ek1"]
     covariance: Literal["dense", "isotropic", "blockdiag"]
-    calibrate: bool                         # quasi-MLE of the diffusion
+    calibrate: bool  # quasi-MLE of the diffusion
 ```
 
 **argminax.bayesopt.**
@@ -334,18 +342,20 @@ class ODEFilter(AbstractStepper):
 
 # proposed
 class Surrogate(Protocol):
-    def predict(self, X) -> tuple[Array, Array]: ...    # (M,), (M,)
+    def predict(self, X) -> tuple[Array, Array]: ...  # (M,), (M,)
+
 
 # proposed
 # EI(θ) = (c⋆ − m) Φ(u) + s φ(u), u = (c⋆ − m)/s
 def expected_improvement(mean, variance, best) -> Array: ...
+
 
 # proposed
 # ask: θ_next = argmax acquisition; tell: add (θ, c) and refit
 class BayesOpt(eqx.Module):
     fit: Callable[[Array, Array], Surrogate]
     acquisition: Callable
-    bounds: tuple[Array, Array]             # (D_θ,), (D_θ,)
+    bounds: tuple[Array, Array]  # (D_θ,), (D_θ,)
 ```
 
 ## API usage examples
@@ -402,7 +412,9 @@ import integrix as ix
 # Shapes: D_x = 3; K = 400 steps; q = 2
 
 # proposed
-solver = ix.march.ODEFilter(num_derivatives=2, linearisation="ek1", covariance="dense", calibrate=True)
+solver = ix.march.ODEFilter(
+    num_derivatives=2, linearisation="ek1", covariance="dense", calibrate=True
+)
 
 # today* (run takes any AbstractStepper; the filter's state is a GaussianState)
 states = ix.march.run(solver, lorenz63, t0=0.0, y0=x0, dt=0.025, n_steps=400)
@@ -419,7 +431,7 @@ import pyrox_gp
 
 # proposed
 loop = argminax.bayesopt.BayesOpt(
-    fit=pyrox_gp.surrogate_fit(kernel),                 # proposed: returns a ConditionedGP
+    fit=pyrox_gp.surrogate_fit(kernel),  # proposed: returns a ConditionedGP
     acquisition=argminax.bayesopt.expected_improvement,
     bounds=(jnp.array([0.0]), jnp.array([1e-3])),
 )
