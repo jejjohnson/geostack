@@ -302,9 +302,9 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | E | gauss_flows | `[EPIC] gauss_flows's elementwise bijections build on functax's monotone maps` |
 | M1 | functax | `feat(interp): inverse of monotone 1-D interpolants (Linear, Pchip, Steffen)` |
 | M2 | functax | `feat(interp): RationalQuadratic, a monotone series scheme with a closed-form inverse, and from_slopes` |
-| N1 | gauss_flows (maps) | `transforms: HistogramCDF inverts its forward interpolant exactly` |
+| N1 | gauss_flows (maps) | [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162): `transforms: HistogramCDF inverts its forward interpolant exactly, with no workarounds` |
 | N2 | gauss_flows (maps) | `transforms: rational-quadratic splines on functax instead of flowjax` |
-| N3 | gauss_flows (maps) | `transforms: mixture-CDF inverses through monotone_inverse` |
+| N3 | gauss_flows (maps) | [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114): `transforms: mixture-CDF inverses through monotone_inverse, from a tight per-dimension bracket` |
 
 **Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the gauss_flows reparametrisation page's R1 when it has landed), and N3 needs gauss_flows#166 only. N1 to N3 run in parallel in `gauss-flows-maps`.
 
@@ -316,7 +316,7 @@ flowchart TD
   R1["R1 positive maps (optional)"] -.-> N2
 ```
 
-**Existing issues.** N1 covers both workarounds of [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162): the density read moves to `derivative()` (its blocker [functax#116](https://github.com/jejjohnson/functax/issues/116) is closed), and the repeated-knots nudge disappears because no swapped interpolant is fitted. The recommendation is to extend #162 in place to become N1 rather than file a new issue. N3 is [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), re-scoped to call `monotone_inverse` instead of writing its own Newton loop.
+**Existing issues.** N1 covers both workarounds of [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162): the density read moves to `derivative()` (its blocker [functax#116](https://github.com/jejjohnson/functax/issues/116) is closed), and the repeated-knots nudge disappears because no swapped interpolant is fitted. #162 was rewritten in place as N1 on 1 Dec 2026. N3 is [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), rewritten in place the same day to call `monotone_inverse` instead of writing its own Newton loop. Both are sub-issues of the monotone maps epic [gauss_flows#171](https://github.com/jejjohnson/gauss_flows/issues/171).
 
 ## Open questions
 
