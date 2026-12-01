@@ -72,7 +72,7 @@ Six decisions shape the page:
 2. **Bayesian quadrature returns an `Expectation`.** The scalar result of `integrix.expect` already carries a value and a standard error; the quadrature posterior's standard deviation fills the second. `Integral` is unchanged.
 3. **gaussx's kernel expectations move to `integrix.expect`.** `kernel_expectations`, `compute_psi_statistics` and `AnalyticalPsiStatistics` become the Gaussian case of integrix's kernel means and its kernel-mean protocol. Nothing outside gaussx uses them on main.
 4. **gaussx's uncertain-input GP predictions move to pyrox-gp.** `uncertain_gp_predict`, `uncertain_gp_predict_mc`, `uncertain_svgp_predict`, `uncertain_vgp_predict` and `uncertain_bgplvm_predict` are GP models; nothing outside gaussx uses them on main.
-5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one.
+5. **The ODE filter is built on gaussx, with probdiffeq as a test oracle.** The stack keeps one Kalman implementation; probdiffeq is a test dependency of integrix, never a runtime one. The filter comes with what probdiffeq shows it needs: Taylor-mode initial derivatives, a fixed-point smoother, three calibrations, and a likelihood for fitting an ODE's parameters to data.
 6. **Bayesian optimisation lives in argminax behind a surrogate protocol.** A surrogate is anything with `predict(X) → (mean, variance)`; pyrox-gp's `ConditionedGP` already has that method.
 
 What does not change: the tiers in `scripts/dependency_graph.py`, the classical solvers and steppers (each probabilistic method is opt-in and the classical one stays the default), and the public names of kernellib, vardax and radtrax.
@@ -106,6 +106,8 @@ The classical rules do not go away. Many are the posterior mean under a particul
 
 > As someone running a twin experiment, I want a forecast whose covariance includes the integrator's error, so that the step-size part of Σ_η is computed rather than tuned.
 
+> As a modeller fitting a small ODE model's parameters to noisy data, I want a likelihood that includes the solver's own error, so that a coarse step widens the fit's uncertainty rather than biasing it silently.
+
 > As a modeller calibrating a parameter that costs a full simulation per evaluation, I want the next run chosen by a surrogate of the cost, so that eight runs do the work of a grid of fifty.
 
 > As a gaussx maintainer, I want gaussx to hold Gaussian algebra and solves, not GP models or kernel integrals, so that its scope matches its name.
@@ -125,6 +127,8 @@ The classical rules do not go away. Many are the posterior mean under a particul
 | z | N | kernel means, zₙ = ∫ k(x, xₙ) dμ(x) |
 | K | N × N | kernel matrix at the nodes |
 | X(t) | (q + 1) D_x | the state and its first q derivatives |
+| y_j | D_y | data at time t_j |
+| H, R | D_y × D_x, D_y × D_y | observation operator and noise covariance |
 
 ### One pattern
 
@@ -175,7 +179,23 @@ The state X(t) stacks x and its first q derivatives, under a q-times integrated 
 r_k = E_1 X(t_k) - f\left(E_0 X(t_k), t_k\right) \text{ and } r_k = 0 \text{ observed},
 ```
 
-where E₀ and E₁ select x and its first derivative from X. Linearising f at the predicted mean gives the EK1 update; dropping the Jacobian (using zero in its place) gives EK0, which is cheaper and explicit. The prior's diffusion is calibrated from the residuals by a quasi-maximum-likelihood estimate, and the predicted residual's size is the local error that drives step-size control.
+where E₀ and E₁ select x and its first derivative from X. Linearising f at the predicted mean gives the EK1 update; dropping the Jacobian (using zero in its place) gives EK0, which is cheaper and explicit. The predicted residual's size is the local error that drives step-size control.
+
+**Initial derivatives.** The prior starts from X(0) = [x₀, ẋ(0), …, x⁽q⁾(0)], and only x₀ is given. Every higher derivative follows from the ODE (ẋ = f(x), ẍ = J_f f, and so on), and Taylor-mode automatic differentiation computes all q of them in one pass. Nested forward-mode derivatives give the same numbers at a cost that grows exponentially with q. Starting the derivatives at zero instead makes the first steps wrong and spoils the calibration.
+
+**Filter, smoother and fixed-point smoother.** The filter's X(t_k) is conditioned on the residuals up to t_k, which is what a forecast needs. A fixed-interval smoother (gaussx's `rts_smoother`) conditions every time on all the residuals, the better posterior for a whole trajectory, but it keeps every step, which adaptive steps make awkward. A fixed-point smoother keeps only the smoothed state at chosen save times as the solve goes, so an adaptive solve returns smoothed values on a save grid without storing the trajectory; probdiffeq recommends it as the method of choice for adaptive steps.
+
+**Calibration.** The diffusion of the prior sets the size of the covariance. It can be fixed, estimated once for the whole run by maximum likelihood from the normalised residuals, or estimated afresh at each step from the latest residual. The single estimate suits a problem whose difficulty is steady; the per-step one follows a problem whose local error changes along the run.
+
+### ODE parameters from the filter's likelihood
+
+With data y_j = H x(t_j) + ε_j, ε_j ~ 𝒩(0, R), at J times, the smoother's posterior over the trajectory for parameters θ is a Gauss–Markov chain, stored backward in time. A Kalman filter over that chain, with the data as its observations, returns the marginal likelihood as a by-product:
+
+```math
+\log p(y_{1:J} \mid \theta) = \sum_{j=1}^{J} \log \mathcal{N}\left(y_j ; H \mu_{j \mid j-1}(\theta), H \Sigma_{j \mid j-1}(\theta) H^\top + R\right),
+```
+
+where μ_j|j−1 and Σ_j|j−1 are the chain's predicted moments at t_j. Because the solver's error is inside Σ_j|j−1, a coarse step widens the likelihood rather than biasing it, and the likelihood is smooth in θ, so it can be optimised or sampled with no adjoint through a classical solver. gaussx's `kalman_filter` already returns the log-likelihood (`FilterState.log_likelihood`), so this is assembly.
 
 ### Bayesian optimisation
 
@@ -196,6 +216,8 @@ Here Φ and φ are the standard normal distribution and density functions. The n
 **ODE filter.** The state is (q + 1) D_x. A dense covariance is fine for Lorenz-sized systems and impossible for a sesmax state. The prior's covariance factors as a Kronecker product (a (q + 1) × (q + 1) block times I_D, as gaussx's `Kronecker` stores it) under EK0, and as a block diagonal under a diagonal EK1, so both large-state forms reduce to gaussx's structured operators. Two numerical traps:
 - The integrated Wiener transition at small steps spans many orders of magnitude across its derivatives. A Nordsieck-style rescaling of the state (preconditioning) is needed for q ≥ 2, and gaussx's `IntegratedWienerSDE` does not have it.
 - The covariance has to stay positive semi-definite over thousands of steps, so the filter runs in square-root form; gaussx's Kalman filters already offer it.
+
+Taylor-mode differentiation in JAX is `jax.experimental.jet`, which is experimental; recursive forward mode is the fallback, exact and cheap for q ≤ 3. A fixed-point smoother holds one (q + 1) D_x state and its covariance per save time. The parameter likelihood costs one smoothed solve and one Kalman pass per θ, and its gradient comes from differentiating both.
 
 Stiff problems are a third limit: EK0 behaves like an explicit method and is unstable on stiff terms, and EK1 needs the Jacobian, so the filter's first users are small non-stiff systems.
 
@@ -224,6 +246,10 @@ Surveyed on origin/main, 1 Dec 2026.
 | quadrature rules | integrix `GaussKronrod`; functax `quad` | exist |
 | stepper interface | integrix `AbstractStepper`, `run` | exists |
 | step-size control | integrix `imex_stepsize_controller`; diffrax | exists |
+| Taylor-mode derivatives | none in the stack | **gap** |
+| fixed-interval smoother | gaussx `rts_smoother` | exists |
+| fixed-point smoother | gaussx | **gap** |
+| log-likelihood of a Kalman pass | gaussx `kalman_filter` | exists |
 | GP posterior with variance | pyrox-gp `ConditionedGP.predict` | exists |
 | gradient optimisers | argminax (optimistix) | exist |
 | truncated solves to fix | vardax `LaplaceCovariance`, `GaussNewtonHessian` | exist |
@@ -235,13 +261,17 @@ Surveyed on origin/main, 1 Dec 2026.
 
 **The single-step gap.** gaussx's public square-root Kalman forms run a whole filter over a sequence of observations. The ODE filter takes one step at a time inside integrix's loop, so it needs square-root predict and update steps as public functions. `nonlinear_kalman_predict` and `nonlinear_kalman_update` are public but take dense covariances.
 
+**The Taylor-mode gap.** No library in the stack uses `jax.experimental.jet`. `taylor_coefficients(vector_field, x0, t0, order)`, the first q derivatives of an initial-value problem's solution, goes in `integrix.march` beside the filter that needs it.
+
+**The fixed-point gap.** gaussx has a fixed-interval smoother but no fixed-point smoother. Smoothing a Gauss–Markov chain at chosen times is generic state-space work, so it goes in gaussx `_ssm` beside `rts_smoother`.
+
 **The measure gap.** `integrix.expect` takes samples or a sampler, never a measure. Bayesian quadrature needs a small set: a Gaussian (gaussx's `GaussianState`, not a new class), a box, a weighted box (a density on a box, such as a spectral response), the sphere (functax's sphere rules) and an empirical measure.
 
 ## Ownership
 
-1. **gaussx** (Core 0) owns `BayesCGSolver`, its Krylov prior and the scale calibration, `condition_linear`, a lineax-solver form of `BayesCGSolver` (as gaussx already writes `_MINRES`) that returns its posterior in the solution's `stats`, the preconditioned integrated-Wiener transition and the single-step square-root predict and update. It loses `kernel_expectations`, `compute_psi_statistics`, `AnalyticalPsiStatistics` and the five `uncertain_*_predict` functions.
-2. **integrix** (Core 1) owns the measures, `kernel_mean`, `initial_error`, `bayes_quad` and `rule_error` in `integrix.expect`, with the Gaussian kernel expectations moved in from gaussx. It owns the `ODEFilter` stepper in `integrix.march`. These are its first imports of gaussx, which it already declares as a dependency. probdiffeq is a test dependency.
-3. **argminax** (Core 1) owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
+1. **gaussx** (Core 0) owns `BayesCGSolver`, its Krylov prior and the scale calibration, `condition_linear`, a lineax-solver form of `BayesCGSolver` (as gaussx already writes `_MINRES`) that returns its posterior in the solution's `stats`, the preconditioned integrated-Wiener transition, the single-step square-root predict and update, and the fixed-point smoother. It loses `kernel_expectations`, `compute_psi_statistics`, `AnalyticalPsiStatistics` and the five `uncertain_*_predict` functions.
+2. **integrix** (Core 1) owns the measures, `kernel_mean`, `initial_error`, `bayes_quad` and `rule_error` in `integrix.expect`, with the Gaussian kernel expectations moved in from gaussx. It owns the `ODEFilter` stepper in `integrix.march`, with `taylor_coefficients` for its initial state and `ode_log_marginal` for the parameter likelihood. These are its first imports of gaussx, which it already declares as a dependency. probdiffeq is a test dependency.
+3. **argminax** (Core 1) minimises the negative parameter likelihood with its existing optimisers, and owns `argminax.bayesopt`: the `Surrogate` protocol, the acquisitions (expected improvement, probability of improvement, a lower confidence bound) and the ask/tell loop that maximises them with its own optimisers.
 4. **kernellib** (GeoML 1) owns closed-form kernel means as optional methods on its kernels. The methods take plain arrays, so kernellib imports nothing new.
 5. **pyrox-gp** (GeoML 3) receives the uncertain-input GP predictions, now built on integrix's kernel means. It provides the `fit` that turns runs into a `ConditionedGP` with learned hyperparameters, which argminax uses as a surrogate.
 6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads Σ_m from the solve's `stats`, and adds the 4D-Var increment's Σ_m to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
@@ -282,6 +312,11 @@ def condition_linear(state: GaussianState, H, y, *, noise=None): ...
 
 # today* (preconditioned: the transition in Nordsieck-scaled coordinates)
 IntegratedWienerSDE(diffusion, order, P_0, preconditioned=True)
+
+
+# proposed
+# p(x_s | residuals up to t) at save times s, updated as each step arrives
+def fixed_point_smoother(state, transition, save_times): ...
 ```
 
 **integrix.expect.**
@@ -332,7 +367,19 @@ class ODEFilter(AbstractStepper):
     num_derivatives: int  # q
     linearisation: Literal["ek0", "ek1", "diagonal_ek1"]
     covariance: Literal["dense", "isotropic", "blockdiag"]
-    calibrate: bool  # quasi-MLE of the diffusion
+    strategy: Literal["filter", "smoother", "fixedpoint"]
+    calibration: Literal["none", "mle", "dynamic"]
+
+
+# proposed
+# [x(t₀), ẋ(t₀), …, x⁽q⁾(t₀)] by Taylor mode, ẋ = f(x, t)
+def taylor_coefficients(vector_field, x0, t0, *, order) -> Array: ...  # (q + 1, D_x)
+
+
+# proposed
+# log p(y₁:J | θ) by a Kalman pass over the smoother's backward chain
+# data (J, D_y); obs_op H (D_y, D_x); noise R (D_y, D_y)
+def ode_log_marginal(solution, times, data, *, obs_op, noise) -> Array: ...  # ()
 ```
 
 **argminax.bayesopt.**
@@ -413,12 +460,45 @@ import integrix as ix
 
 # proposed
 solver = ix.march.ODEFilter(
-    num_derivatives=2, linearisation="ek1", covariance="dense", calibrate=True
+    num_derivatives=2,
+    linearisation="ek1",
+    covariance="dense",
+    strategy="filter",
+    calibration="mle",
 )
 
 # today* (run takes any AbstractStepper; the filter's state is a GaussianState)
 states = ix.march.run(solver, lorenz63, t0=0.0, y0=x0, dt=0.025, n_steps=400)
 # states.mean[:, :3], diagonal of states.cov       # (K, D_x), (K, D_x)
+```
+
+**Fitting ρ of Lorenz-63 to noisy data.**
+
+```python
+import integrix as ix
+import optimistix as optx
+
+# Shapes: D_x = 3; J = 40 observations of all three variables
+
+# proposed
+smoother = ix.march.ODEFilter(
+    num_derivatives=3,
+    linearisation="ek1",
+    covariance="dense",
+    strategy="smoother",
+    calibration="mle",
+)
+
+
+# proposed
+# −log p(y₁:J | ρ); the solver's error is inside the predicted covariances
+def loss(rho, args):
+    solution = ix.march.run(smoother, lorenz63, 0.0, x0, 0.025, 400, args=rho)
+    return -ix.march.ode_log_marginal(solution, t_obs, y, obs_op=H, noise=R)
+
+
+# today (optimistix, which argminax wraps)
+rho_hat = optx.minimise(loss, optx.BFGS(rtol=1e-6, atol=1e-6), 20.0).value  # ()
 ```
 
 **Calibrating one parameter.**
@@ -452,9 +532,11 @@ Four steps, each gated on a closed-form oracle and, where a consumer sees the va
 2. **The two moves, then Bayesian quadrature.** Move the kernel expectations to `integrix.expect` and the uncertain-input predictions to pyrox-gp, with their tests and no change of behaviour; then add the measures, `kernel_mean`, `initial_error`, `bayes_quad`, `rule_error`, and kernellib's closed forms.
     - Oracle: the moved functions pass their gaussx tests unchanged. Kernel means match adaptive quadrature to 10⁻¹⁰. Under a Brownian-motion kernel on a box, the posterior mean equals the trapezoid rule.
     - Calibration: coverage on integrals of random draws from the prior; then one radtrax band as a pilot, against a dense line-by-line reference.
-3. **The ODE filter.** gaussx's preconditioned transition and single-step square-root functions first, then `ODEFilter` in integrix.
+3. **The ODE filter.** gaussx's preconditioned transition, single-step square-root functions and fixed-point smoother first; then `ODEFilter`, `taylor_coefficients` and `ode_log_marginal` in integrix.
     - Oracle: a linear ODE dx/dt = F x, solved exactly by exp(F t) x₀; the mean converges at the order of the prior. probdiffeq, with the same prior, linearisation and calibration, matches the means and covariances on Lorenz-63.
+    - Oracle for the new pieces: the Taylor coefficients of ẋ = x are all x₀, and those of a polynomial vector field match its closed form; the fixed-point smoother equals `rts_smoother` at its save times; for a linear ODE with linear-Gaussian data, `ode_log_marginal` approaches the exact Kalman likelihood of the linear system as the step shrinks.
     - Calibration: normalised errors over steps and initial conditions, on the linear ODE and on Lorenz-63 against a fine-step reference.
+    - Parameter gate: ρ of Lorenz-63 recovered from noisy data, with the truth inside the fit's interval at its nominal rate over seeds.
 4. **Bayesian optimisation in argminax**, with pyrox-gp's surrogate fit.
     - Oracle: the minimiser of a known test function, within a fixed budget of runs.
     - Gate: lower regret than random search at the same budget, over seeds.
@@ -471,7 +553,7 @@ Four steps, each gated on a closed-form oracle and, where a consumer sees the va
 | integrix above a split kernellib | deferred |
 | Do nothing | reject |
 
-**Wrapping probdiffeq.** [probdiffeq](https://pypi.org/project/probdiffeq/) is a maintained JAX library with the filters, smoothers, calibration and step-size adaptation this page needs. Wrapping it would ship the ODE filter fastest, at the price of a second Kalman implementation beside gaussx's and a runtime dependency on another library's state types. The stack has no users yet, so the gaussx build costs little in disruption, and probdiffeq stays useful as the reference the tests compare against.
+**Wrapping probdiffeq.** [probdiffeq](https://pypi.org/project/probdiffeq/) is a maintained JAX library with the filters, smoothers, calibration and step-size adaptation this page needs. Wrapping it would ship the ODE filter fastest, at the price of a second Kalman implementation beside gaussx's and a runtime dependency on another library's state types. The stack has no users yet, so the gaussx build costs little in disruption, and probdiffeq stays useful as the reference the tests compare against. Beyond the filter it holds Taylor-mode initialisation (`jetexpand_ode_*`), fixed-interval and fixed-point smoothers, three calibrations (`solver`, `solver_mle`, `solver_dynamic`) and a likelihood for ODE parameters (`loss_lml_timeseries`); this page takes all four. Its README warns of sudden API changes, which is a further reason to keep it out of the runtime.
 
 **ProbNum.** [ProbNum](https://pypi.org/project/probnum/) covers linear solvers, quadrature and ODE filters, but its last release is 0.1.25 (April 2023) and it is not built on JAX.
 
@@ -491,6 +573,7 @@ The largest risk is an error bar that is confidently wrong: every method here is
 
 - **BayesCG's prior.** Σ₀ = A⁻¹ reproduces CG but cannot be formed. Whether the Krylov prior or vardax's Σ_x is the better calibrated on vardax's problems is the first experiment of step 1.
 - **Scale and stiffness.** The ODE filter's large-state forms (isotropic, block diagonal) lose some calibration, and stiff systems need EK1's Jacobian. sesmax is a later experiment, not a first user.
+- **Taylor mode in JAX.** `jax.experimental.jet` may change or go; the recursive forward-mode fallback keeps q ≤ 3 working either way.
 - **What the covariance covers.** The ODE filter's covariance is the time-stepping error only, not the model's structural error. Σ_η must still carry the rest, and a consumer that replaces Σ_η with it is overconfident.
 - **When it pays.** Bayesian quadrature and optimisation pay off only when each evaluation is expensive. A band sampled on a dense line-by-line grid does not need them, so the radtrax pilot should pick a band where it is not. For a differentiable model, argminax's gradient-based calibration usually beats Bayesian optimisation; the latter is for non-differentiable or very expensive runs.
 
