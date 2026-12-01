@@ -40,6 +40,7 @@ When a status changes, change it on the page first, then here.
 | GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
 | MM | [Monotone maps](./monotone_maps.md) |
 | RP | [Reparametrisation](./reparametrisation.md) |
+| GL | [gauss_flows layout](./gauss_flows_layout.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -285,6 +286,15 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ID | Decision or question | Status |
 | --- | --- | --- |
 | RP-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
-| RP-O1 | geonnax imports argminax, or takes a duck-typed map | **decided 1 Dec 2026**: yes |
-| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | **decided 1 Dec 2026**: yes, `argminax.reparam` |
+| RP-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
+| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
 | RP-O3 | Where the epic lives | **decided 1 Dec 2026**: argminax |
+
+## gauss_flows layout (GL)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GL-D1 | gauss_flows splits into `gauss-flows-maps` (Core 1) and `gauss-flows-models` (GeoML 0) along the role ladder | **decided 1 Dec 2026** |
+| GL-D2 | Names `gauss-flows-maps` and `gauss-flows-models` | **decided 1 Dec 2026** |
+| GL-D3 | geostack's graph gains per-package layers | **decided 1 Dec 2026** |
+| GL-D4 | Continuous-time flows go to the models package | open (proposed) |
