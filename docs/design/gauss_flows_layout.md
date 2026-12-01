@@ -20,7 +20,7 @@ numbering:
   code: true
 ---
 
-1 Dec 2026 · every decision on this page made by the owner on 1 Dec 2026
+1 Dec 2026 · every decision on this page made by the owner on 1 Dec 2026; issues filed the same day (see Filed issues)
 
 - **Status:** decided 1 Dec 2026 (the split, the names and per-package layers)
 - **Repositories:** gauss_flows (split into two packages), geonnax, argminax, gaussx, pyrox, sesmax (consumers and donors), geostack (the dependency graph)
@@ -406,6 +406,48 @@ flowchart TD
   L3 --> P590["pyrox#590"]
   L2 --> L9["L9 reuse audit"]
 ```
+
+## Filed issues
+
+Filed on 1 Dec 2026. Every issue is a sub-issue of its page's epic, and the epics are sub-issues of the umbrella; the blocked-by links follow each page's Order section.
+
+| Draft ID | Page | Issue |
+| --- | --- | --- |
+| Umbrella epic | — | [gauss_flows#167](https://github.com/jejjohnson/gauss_flows/issues/167) |
+| Layout epic | gauss_flows_layout.md | [gauss_flows#168](https://github.com/jejjohnson/gauss_flows/issues/168) |
+| Conditioning epic | gauss_flows_conditioning.md | [gauss_flows#169](https://github.com/jejjohnson/gauss_flows/issues/169) |
+| Gaussians epic | gauss_flows_gaussians.md | [gauss_flows#170](https://github.com/jejjohnson/gauss_flows/issues/170) |
+| Monotone maps epic | gauss_flows_monotone_maps.md | [gauss_flows#171](https://github.com/jejjohnson/gauss_flows/issues/171) |
+| Reparametrisation epic | gauss_flows_reparametrisation.md | [gauss_flows#172](https://github.com/jejjohnson/gauss_flows/issues/172) |
+| L1 | gauss_flows_layout.md | [geostack#342](https://github.com/jejjohnson/geostack/issues/342) |
+| L2 | gauss_flows_layout.md | [gauss_flows#173](https://github.com/jejjohnson/gauss_flows/issues/173) |
+| L4 (also GR's R1) | gauss_flows_layout.md | [gauss_flows#174](https://github.com/jejjohnson/gauss_flows/issues/174) |
+| L5 | gauss_flows_layout.md | [gauss_flows#175](https://github.com/jejjohnson/gauss_flows/issues/175) |
+| L6 (also GR's R2) | gauss_flows_layout.md | [argminax#111](https://github.com/jejjohnson/argminax/issues/111) |
+| L7 (also GC's B4) | gauss_flows_layout.md | [geonnax#205](https://github.com/jejjohnson/geonnax/issues/205) |
+| L8 (also GR's R4) | gauss_flows_layout.md | [sesmax#340](https://github.com/jejjohnson/sesmax/issues/340) |
+| L9 | gauss_flows_layout.md | [gauss_flows#176](https://github.com/jejjohnson/gauss_flows/issues/176) |
+| B1 | gauss_flows_conditioning.md | [gauss_flows#177](https://github.com/jejjohnson/gauss_flows/issues/177) |
+| B2 | gauss_flows_conditioning.md | [gauss_flows#178](https://github.com/jejjohnson/gauss_flows/issues/178) |
+| B3 | gauss_flows_conditioning.md | [gauss_flows#179](https://github.com/jejjohnson/gauss_flows/issues/179) |
+| B5 | gauss_flows_conditioning.md | [pyrox#594](https://github.com/jejjohnson/pyrox/issues/594) |
+| F2 | gauss_flows_conditioning.md | [gauss_flows#180](https://github.com/jejjohnson/gauss_flows/issues/180) |
+| F3 | gauss_flows_conditioning.md | [gauss_flows#181](https://github.com/jejjohnson/gauss_flows/issues/181) |
+| F4 | gauss_flows_conditioning.md | [gauss_flows#182](https://github.com/jejjohnson/gauss_flows/issues/182) |
+| S2 | gauss_flows_gaussians.md | [geostack#343](https://github.com/jejjohnson/geostack/issues/343) |
+| G1 | gauss_flows_gaussians.md | [gauss_flows#183](https://github.com/jejjohnson/gauss_flows/issues/183) |
+| G2 | gauss_flows_gaussians.md | [gauss_flows#184](https://github.com/jejjohnson/gauss_flows/issues/184) |
+| G3 | gauss_flows_gaussians.md | [gauss_flows#185](https://github.com/jejjohnson/gauss_flows/issues/185) |
+| G4 | gauss_flows_gaussians.md | [gauss_flows#186](https://github.com/jejjohnson/gauss_flows/issues/186) |
+| G5 | gauss_flows_gaussians.md | [gauss_flows#187](https://github.com/jejjohnson/gauss_flows/issues/187) |
+| G6 | gauss_flows_gaussians.md | [gauss_flows#188](https://github.com/jejjohnson/gauss_flows/issues/188) |
+| M1 | gauss_flows_monotone_maps.md | [functax#190](https://github.com/jejjohnson/functax/issues/190) |
+| M2 | gauss_flows_monotone_maps.md | [functax#191](https://github.com/jejjohnson/functax/issues/191) |
+| N2 | gauss_flows_monotone_maps.md | [gauss_flows#189](https://github.com/jejjohnson/gauss_flows/issues/189) |
+| R3 | gauss_flows_reparametrisation.md | [gauss_flows#190](https://github.com/jejjohnson/gauss_flows/issues/190) |
+| L3 | gauss_flows_layout.md | [gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166) (filed as argminax#110) |
+| NumPyro move | gauss_flows_gaussians.md | [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591), [gauss_flows#165](https://github.com/jejjohnson/gauss_flows/issues/165) |
+| N1, N3 | gauss_flows_monotone_maps.md | [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), to be re-scoped in place (pending the owner's OK) |
 
 ## Decisions
 

@@ -342,6 +342,8 @@ The maps' own gate is R-G1 on the [gauss_flows reparametrisation page](./gauss_f
 
 ## Follow-up issues
 
+Filed on 1 Dec 2026: the draft IDs below map to issue numbers in the [Filed issues](./gauss_flows_layout.md#filed-issues) table of the gauss_flows layout page.
+
 Each issue is written to be self-contained when filed. The issues follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md); the gauss_flows layout page's L2 (the workspace) comes first.
 
 | ID | Repo | Title |

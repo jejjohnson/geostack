@@ -424,6 +424,8 @@ gp_base = gf.LinearGaussianSSM.from_sde(gx.MaternSDE(order=1), times, obs_noise=
 
 ## Follow-up issues
 
+Filed on 1 Dec 2026: the draft IDs below map to issue numbers in the [Filed issues](./gauss_flows_layout.md#filed-issues) table of the gauss_flows layout page.
+
 Each issue is written to be self-contained when filed. The epic lives in gauss_flows, where all but one issue's code changes.
 
 | ID | Repo | Title |

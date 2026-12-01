@@ -315,6 +315,8 @@ samples_x = reparam.sample(posterior_u, 1000, key=jr.key(0))
 
 ## Follow-up issues
 
+Filed on 1 Dec 2026: the draft IDs below map to issue numbers in the [Filed issues](./gauss_flows_layout.md#filed-issues) table of the gauss_flows layout page.
+
 Each issue is written to be self-contained when filed. They follow the repositories of the [gauss_flows layout](./gauss_flows_layout.md), whose L-numbers they share, and its epic.
 
 | ID | Repo | Title |
