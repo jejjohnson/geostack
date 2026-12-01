@@ -41,7 +41,7 @@ Every numerical method in the stack sees a finite set of evaluations and returns
 | Bayesian quadrature | `integrix.expect` | `monte_carlo`, `qmc` | a radtrax band integral |
 | ODE filter | `integrix.march` | the steppers | Lorenz-63 and Lorenz-96 cycles |
 | Bayesian optimisation | `argminax.bayesopt` | the optimisers | calibrating a costly run |
-| probabilistic finite differences | `gridax.stencils` | `nonuniform_coeffs` | to be named (step 5) |
+| Probabilistic finite differences | `gridax.stencils` | `nonuniform_coeffs` | to be named (step 5) |
 
 ```mermaid
 flowchart BT
@@ -102,11 +102,11 @@ Most numerical methods in the stack return a number with no error bar, though ea
 
 **A channel value carries no error from its spectral sampling.** A band integral F = ∫ R(λ) L(λ) dλ over a spectral response R (radtrax has `landsat_srf` and `ecostress_srf`) is evaluated from a handful of line-by-line runs. When the wavelengths are too few, nothing warns.
 
-**The time-stepping error is not part of the model-error covariance.** A data-assimilation cycle tunes Σ_η by hand. The part of it that comes from the integrator could be computed, though it is usually the smaller part next to spatial discretisation and parametrisation error. The spatial part comes from the stencils, which is where probabilistic finite differences apply.
+**The time-stepping error is not part of the model-error covariance.** A data-assimilation cycle tunes Σ_η by hand. The part of it that comes from the integrator could be computed, though it is usually the smaller part next to spatial discretisation and parametrisation error. The spatial part comes from the stencils; probabilistic stencils (below) are the first piece of it, and carrying it into Σ_η needs the probabilistic method of lines, which this page leaves for later.
 
 **There is no rule for where to evaluate next.** Without an estimate of what is still unknown, a calibration over expensive runs has no way to choose its next run or to stop.
 
-**A derivative of data carries no error from the stencil.** `nonuniform_coeffs` gives weights exact for polynomials up to the stencil's degree, and nothing says how far a field that is not a polynomial, or is measured with noise, departs from that. Geostrophic velocity from along-track sea-surface height, u = −(g/f) ∂η/∂y, is a slope of noisy, unevenly spaced data, and its error bar today is guessed.
+**A derivative of data carries no error from the stencil.** `nonuniform_coeffs` gives weights exact for polynomials up to the stencil's degree, and nothing says how far a field that is not a polynomial, or is measured with noise, departs from that. The geostrophic velocity across an altimeter track, u_n = (g/f) ∂η/∂s with s the along-track distance and u_n positive to the left of the direction of travel, is a slope of noisy, unevenly spaced sea-surface height, and its error bar today is guessed.
 
 The classical rules do not go away. Many are the posterior mean under a particular prior: the trapezoid rule under Brownian motion, conjugate gradients under the prior covariance A⁻¹, and a multistep method under an integrated Wiener process. The probabilistic version keeps that mean and adds the variance.
 
@@ -158,7 +158,7 @@ All five methods put a Gaussian prior on the unknown answer, treat each evaluati
 | Bayesian quadrature | F = ∫ f dμ | a GP on f | f at a node |
 | ODE filter | x(t) | an integrated Wiener process | the ODE residual, as zero |
 | Bayesian optimisation | argmin c | a GP on c | c at a point |
-| probabilistic finite differences | 𝓛f = ∂f/∂s at s₀ | a GP on f | f at a stencil point |
+| Probabilistic finite differences | 𝓛f = ∂f/∂s at s₀ | a GP on f | f at a stencil point |
 
 Bayesian quadrature and finite differences are the same computation with a different 𝓛: the node values f(s₁), …, f(s_N) and the wanted quantity 𝓛f are jointly Gaussian, with covariance
 
@@ -167,6 +167,7 @@ Bayesian quadrature and finite differences are the same computation with a diffe
 ```
 
 and the answer is the conditional of the last entry given the others. With 𝓛 = ∫ · dμ, k_𝓛 is the kernel-mean vector z and k_𝓛𝓛 the initial error; with 𝓛 = ∂/∂s at s₀, both are derivatives of k. gaussx's `conditional` computes that conditional today, so both methods call it rather than each writing zᵀ K⁻¹ f.
+
 ### BayesCG
 
 After m iterations with search directions S, conditioning the prior on Sᵀ A δx = Sᵀ b gives
@@ -318,11 +319,11 @@ Surveyed on origin/main, 1 Dec 2026.
 5. **pyrox-gp** (GeoML 3) receives the uncertain-input GP predictions, now built on integrix's kernel means. It provides the `fit` that turns runs into a `ConditionedGP` with learned hyperparameters, which argminax uses as a surrogate.
 6. **vardax** passes `BayesCGSolver` to `LaplaceCovariance` and `GaussNewtonHessian` and reads Σ_m from the solve's `stats`, and adds the 4D-Var increment's Σ_m to the analysis covariance after the solve. `GaussNewtonCG` and optimistix are untouched.
 7. **radtrax** runs the Bayesian quadrature pilot on one band.
-8. **gridax** (GeoNumerics) owns `probabilistic_coeffs` in `gridax.stencils`, behind its `jax` extra, which already declares gaussx. `bayes_quad` and `probabilistic_coeffs` both condition through `gaussx.conditional`.
+8. **gridax** (GeoNumerics) owns `probabilistic_coeffs` in `gridax.stencils`, behind its `jax` extra, which already declares gaussx. `gridax.stencils` is array-agnostic and imports no JAX today, so `probabilistic_coeffs` imports JAX and gaussx inside the function and names `gridax[jax]` in its error when they are missing; `import gridax.stencils` stays NumPy-only. `bayes_quad` and `probabilistic_coeffs` both condition through `gaussx.conditional`.
 
 **The kernel-mean protocol.** A kernel may define `gaussian_kernel_mean(mean, cov, nodes)`, `box_kernel_mean(lower, upper, nodes)` and the matching `*_initial_error` methods, all on arrays. integrix calls the method that matches the measure when the kernel has it, and otherwise integrates numerically: with gaussx's sigma-point rules for a Gaussian, and with Gauss–Kronrod or a functax rule for a box. gaussx's `AnalyticalPsiStatistics` (Ψ₀, Ψ₁, Ψ₂ as methods) is the precedent, and folds into this protocol when it moves.
 
-**The kernel callable.** `probabilistic_coeffs` takes a kernel as any differentiable function k(s, s′) of two points, returning a scalar. A kernellib pointwise kernel passes its `pairwise` method; a lambda works as well. gridax imports nothing from GeoML.
+**The kernel callable.** `probabilistic_coeffs` takes a kernel as any differentiable function k(s, s′) of two points, returning a scalar. A kernellib pointwise kernel passes its `pairwise` method, which takes (D,) points, so `probabilistic_coeffs` hands each offset over as a (1,) array; a lambda works as well. gridax imports nothing from GeoML.
 
 **The surrogate protocol.** A surrogate has `predict(X) → (mean, variance)`. The loop takes a `fit(X, y) → surrogate` callable, so hyperparameter learning stays with the surrogate's library; pyrox-gp's fit runs through pipekit-train like the stack's other training loops. Any emulator with a predictive variance (an ensemble, say) can stand in for the GP.
 
@@ -592,14 +593,14 @@ from gridax.stencils import probabilistic_coeffs
 kernel = kl.RBF(lengthscale=25e3, variance=0.01)  # metres; m² of η
 
 # proposed
-# w, σ² for ∂η/∂y at each point from its N neighbours; σ_ε² = (0.03 m)²
+# w, σ² for ∂η/∂s at each point from its N neighbours; σ_ε² = (0.03 m)²
 weights, variance = probabilistic_coeffs(
     kernel.pairwise, dz, derivative=1, noise=0.03**2
 )  # (P, N), (P,)
 
-# ∂η/∂y ≈ wᵀ η, and u = −(g/f) ∂η/∂y
+# ∂η/∂s ≈ wᵀ η, and u_n = (g/f) ∂η/∂s, positive to the left of the track
 slope = einx.dot("p n, p n -> p", weights, eta_stencils)  # (P,)
-velocity = -(9.81 / coriolis) * slope  # (P,)
+velocity = (9.81 / coriolis) * slope  # (P,)
 # σ_u = (g/|f|) σ
 velocity_std = (9.81 / jnp.abs(coriolis)) * jnp.sqrt(variance)  # (P,)
 ```
