@@ -233,7 +233,7 @@ Six decided, one leaning. Each entry gives the position first, then the trade-of
 
 ### 7. Scores here, benchmarks in pipekit-evaluate
 
-**Leaning.** A score is a function of a prediction and a truth; a benchmark that fixes the data, the splits and the leaderboard is pipekit-evaluate's. xrops' `metrics/leaderboard.py` moves there, not here.
+**Decided (1 Dec 2026, [diagnostix#85](https://github.com/jejjohnson/diagnostix/issues/85)).** A score is a function of a prediction and a truth; a benchmark that fixes the data, the splits and the leaderboard is pipekit-evaluate's. xrops' `rank_methods` moves there, as a ranking of an `EvaluationReport` ([pipekit#354](https://github.com/jejjohnson/pipekit/issues/354)), not here. Of the other formulas xrops still holds, the segmented PSD, CSD and coherence move to `diagnostix.spectra` ([diagnostix#87](https://github.com/jejjohnson/diagnostix/issues/87)), and `gradient_difference` and `phase_shift_error` to `diagnostix.skill` ([diagnostix#88](https://github.com/jejjohnson/diagnostix/issues/88)); the energy distance and MMD belong to kernellib, and xrops keeps a NumPy copy of `energy_distance` because it runs without JAX; `ssim`, `centroid_displacement`, instance matching, residual binning and `wasserstein_1` stay in xrops.
 
 ## Roadmap
 
