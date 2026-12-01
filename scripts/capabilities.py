@@ -430,8 +430,9 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
         " the input warp x - offset of a kernel."
     ),
     "Squeeze": (
-        "pipekit_array.Squeeze drops named length-1 dims; gauss_flows_maps.bijections.Squeeze is"
-        " a volume-preserving bijection that trades spatial extent for channels."
+        "pipekit_array.Squeeze drops named length-1 dims;"
+        " gauss_flows_maps.bijections.Squeeze is a volume-preserving bijection"
+        " that trades spatial extent for channels."
     ),
     "compose": (
         "pipekit_ops.compose composes operators right to left;"
