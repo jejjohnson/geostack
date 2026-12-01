@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.3.10, gauss-flows-maps 0.2.0, gauss-flows-models 0.2.0, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
+Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.4.0, gauss-flows-maps 0.2.0, gauss-flows-models 0.2.0, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
 
 ## Upstream: `geonnax`
 
@@ -467,7 +467,7 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `reconstruction_loss` | function | Mean-squared reconstruction loss. |
 | `simulate_lorenz63` | function | Simulate the Lorenz-63 system and return the state trajectory. |
 | `simulate_lorenz96` | function | Simulate the Lorenz-96 system and return the state trajectory. |
-| `simulation_based_calibration` | function | Rank histogram of true draws within posterior samples (Talts et al. 2018). |
+| `simulation_based_calibration` | function | Rank of each state component among its posterior samples (Talts et al. 2018). |
 | `solve_4dvarnet_1d` | function | Run the full 1-D 4DVarNet solver for ``n_steps`` iterations. |
 | `solve_4dvarnet_1d_fixedpoint` | function | Run ``n_fp_steps`` fixed-point projection steps using ``jax.lax.scan``. |
 | `solve_4dvarnet_2d` | function | Run the full 2-D 4DVarNet solver for ``n_steps`` iterations. |

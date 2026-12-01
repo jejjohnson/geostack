@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx 0.8.1, gridax 0.3.5, spectraldiffx 0.1.2, functax 0.0.15, argminax 0.0.7, integrix 0.0.13, geophysix 0.0.10, radiomax 0.0.13, tracerax 0.2.0.
+Listed at gaussx 0.8.1, gridax 0.4.0, spectraldiffx 0.1.2, functax 0.0.15, argminax 0.0.7, integrix 0.0.13, geophysix 0.0.11, radiomax 0.0.14, tracerax 0.2.0.
 
 ## Upstream: `gaussx`
 
@@ -440,8 +440,8 @@ Structured grids, masks and the finite-volume operators on them.
 | `Mask3D` | class | Unified Arakawa C-grid mask for a 3-D Cartesian domain. |
 | `Neumann` | class | A gradient ``∂φ/∂n`` along the outward normal. |
 | `Outflow` | class | Zero gradient by copy: every layer holds the nearest interior node. |
-| `Periodic` | class | Wrap around: ``φ_{-k} = φ_{N+1-k}``, the node one period away. |
-| `Reflective` | class | Even symmetry about the wall: ``φ_{-k} = φ_k``. |
+| `Periodic` | class | Wrap around: ``φ(−k) = φ(N+1−k)``, the node one period away. |
+| `Reflective` | class | Even symmetry about the wall: ``φ(−k) = φₖ``. |
 | `Robin` | class | A mixed condition at the wall, ``a φ + b ∂φ/∂n = c``. |
 | `Slip` | class | The tangential velocity at a solid wall, from no-slip to free-slip. |
 | `SphericalAGrid2D` | class | 2-D collocated grid on a sphere. |
@@ -461,7 +461,7 @@ Structured grids, masks and the finite-volume operators on them.
 | `advect_vertical` | function | The vertical part of the tendency of a tracer, ``-∂(w q)/∂z``, at T. |
 | `agrid_from` | function | The collocated grid of a georeferenced raster. |
 | `apply_mask` | function | A field with ``fill`` on the dry points of its point. |
-| `arakawa_jacobian` | function | The Arakawa (1966) Jacobian ``J(a, b) = ∂ₓa ∂ᵧb - ∂ᵧa ∂ₓb``, at T. |
+| `arakawa_jacobian` | function | The Arakawa (1966) Jacobian ``J(a, b) = ∂ₓa ∂_y b - ∂_y a ∂ₓb``, at T. |
 | `area_mean` | function | Area-weighted mean over the interior T cells. |
 | `area_sum` | function | Area-weighted sum over the interior T cells. |
 | `area_weights` | function | The T-cell areas of a 2-D grid: ``grid.area()`` in a chosen namespace. |
@@ -508,15 +508,15 @@ Structured grids, masks and the finite-volume operators on them.
 | `difference` | function | The difference of a field along an axis, at ``dst``. |
 | `diffuse` | function | The harmonic diffusion of a tracer, ``∇·(κ∇f)``, at T. |
 | `diffuse_vertical` | function | The vertical diffusion of a tracer, ``∂(κ ∂f/∂z)/∂z``, at T. |
-| `diffusive_fluxes` | function | The fluxes whose divergence is :func:`diffuse`, ``κ δₓf`` and ``κ δᵧf``. |
+| `diffusive_fluxes` | function | The fluxes whose divergence is :func:`diffuse`, ``κ δₓf`` and ``κ δ_y f``. |
 | `dilate_mask` | function | Binary dilation by 1 cell with an n-D *cross* structuring element. |
 | `divergence` | function | The horizontal divergence of a vector, at T. |
 | `embed` | function | A field from its interior, with ``fill`` on the ghost ring. |
 | `enstrophy` | function | Enstrophy (pointwise). |
 | `fill_ghosts` | function | Fill the ghost ring of a field, or of every field of a state. |
 | `geostrophic_velocity` | function | The geostrophic velocity of a free surface, at U and V. |
-| `grad_perp` | function | The rotated gradient of a streamfunction, ``(u, v) = (-∂ᵧψ, ∂ₓψ)``. |
-| `gradient` | function | The horizontal gradient of a scalar: ``(∂ₓf, ∂ᵧf)``. |
+| `grad_perp` | function | The rotated gradient of a streamfunction, ``(u, v) = (−∂_yψ, ∂ₓψ)``. |
+| `gradient` | function | The horizontal gradient of a scalar: ``(∂ₓf, ∂_yf)``. |
 | `h_from_pooled` | function | Inverse of :func:`pool_bool` for binary inputs. |
 | `interior` | function | A field without its ghost ring. |
 | `interpolate` | function | The value at each point of ``dst``, from the points of ``src`` around it. |
@@ -538,7 +538,7 @@ Structured grids, masks and the finite-volume operators on them.
 | `reconstruct` | function | The advective flux ``q̂ u`` on the faces along ``axis``. |
 | `rusanov_flux` | function | Local Lax--Friedrichs (Rusanov) numerical flux at faces along ``axis``. |
 | `select` | function | One region of a field, by name, read-only. |
-| `shear_strain` | function | The shear strain ``δₓv + δᵧu``, at X. |
+| `shear_strain` | function | The shear strain ``δₓv + δ_y u``, at X. |
 | `smooth_abs` | function | Smooth approximation of ``\|x\|`` with a nonzero gradient at the origin. |
 | `smooth_clamp` | function | Smooth approximation of ``max(x, x_min)`` (a soft lower clamp). |
 | `smooth_max` | function | Smooth approximation of the elementwise ``max(x, y)``. |
@@ -551,7 +551,7 @@ Structured grids, masks and the finite-volume operators on them.
 | `superbee` | function | Superbee flux limiter. |
 | `sw_potential_vorticity` | function | The shallow-water potential vorticity ``(ζ + f) / h``, at X. |
 | `t_point_coordinates` | function | Coordinates of every T point of a Cartesian grid, one row per point. |
-| `tensor_strain` | function | The normal (tensor) strain ``δₓu - δᵧv``, at T. |
+| `tensor_strain` | function | The normal (tensor) strain ``δₓu - δ_y v``, at T. |
 | `to_dimarray` | function | The data, dims and labels of a field as a ``pipekit_array.DimArray``. |
 | `to_right` | function | A field on left faces (MITgcm's U, on the west one) as one on right faces. |
 | `upwind_flux` | function | Compute upwind flux with automatic stencil fallback near boundaries. |
@@ -559,7 +559,7 @@ Structured grids, masks and the finite-volume operators on them.
 | `vertical_velocity` | function | The vertical velocity of a non-divergent flow, at W. |
 | `volume_mean` | function | Volume-weighted mean over the interior T cells, ``(∑ V x) / (∑ V)``. |
 | `volume_sum` | function | Volume-weighted sum over the interior T cells. |
-| `volume_weights` | function | The T-cell volumes of a 3-D grid, area times ``dz`` (``xp`` as in :func:`area_weights`). |
+| `volume_weights` | function | The T-cell volumes of a 3-D grid, area times ``Δz`` (``xp`` as in :func:`area_weights`). |
 | `vortex_force` | function | The vortex force, ``(+q v, -q u)``, at U and V. |
 | `vorticity_flux_upwind` | function | Dissipative upwind vortex-force fluxes on a C-grid. |
 
@@ -596,10 +596,10 @@ Structured grids, masks and the finite-volume operators on them.
 | `ApplyMask` | class | Zero a field on the dry points of its stagger (``jnp.where``, NaN-safe). |
 | `AvailablePE` | class | ½ g′ (h − H)² at T-points.  ``T → T``. |
 | `Coriolis` | class | Coriolis tendencies on a β-plane, ``(U, V) → (U, V)``. |
-| `Curl` | class | Relative vorticity ζ = δₓv / Δx − δᵧu / Δy at X-points.  ``(U, V) → X``. |
+| `Curl` | class | Relative vorticity ζ = δₓv / Δx − δ_y u / Δy at X-points.  ``(U, V) → X``. |
 | `DIFFERENCES` | constant | `(('x', 'T', 'U'), ('x', 'U', 'T'), ('x', 'V', 'X'), ('x',...` |
 | `Difference` | class | Difference between staggered points, ``δ / Δ``. |
-| `Divergence` | class | ∇·(u, v) at T-points: δₓu / Δx + δᵧv / Δy.  ``(U, V) → T``. |
+| `Divergence` | class | ∇·(u, v) at T-points: δₓu / Δx + δ_y v / Δy.  ``(U, V) → T``. |
 | `DomainIntegral` | class | ∑_interior x ΔA over the T-cells (`area_sum`).  ``T → [*batch]``. |
 | `DomainMean` | class | Area-weighted interior mean ⟨x⟩ (`area_mean`).  ``T → [*batch]``. |
 | `Enstrophy` | class | ½ ζ² at X-points.  ``(U, V) → X``. |
@@ -607,7 +607,7 @@ Structured grids, masks and the finite-volume operators on them.
 | `FVXOperator` | class | Base for finitevolX pipekit operators. |
 | `FillGhosts` | class | Fill the ghost ring with a boundary condition.  ``x → x``. |
 | `GHOST_FILLERS` | constant | `{'periodic': BC(faces={'x': (Periodic(), Periodic()), 'y'...` |
-| `GradPerp` | class | Rotated gradient (u, v) = (−∂ᵧψ, ∂ₓψ) of a streamfunction.  ``T → (U, V)``. |
+| `GradPerp` | class | Rotated gradient (u, v) = (−∂_y ψ, ∂ₓψ) of a streamfunction.  ``T → (U, V)``. |
 | `GridOperator` | class | An `FVXOperator` on a 2-D Cartesian C-grid. |
 | `INTERPOLATIONS` | constant | `(('T', 'U'), ('T', 'V'), ('T', 'X'), ('U', 'T'), ('U', 'V...` |
 | `Interp` | class | Interpolation between staggered points (a two- or four-point mean). |
@@ -615,14 +615,14 @@ Structured grids, masks and the finite-volume operators on them.
 | `Laplacian` | class | Five-point Laplacian ∇²h at T-points.  ``T → T``. |
 | `LinComb` | class | Linear combination y = ∑ᵢ cᵢ xᵢ (coefficients are learnable leaves). |
 | `MASK_KINDS` | constant | `{'T': 'default', 'U': 'default', 'V': 'default', 'X': 'st...` |
-| `OkuboWeiss` | class | W = σₙ² + σₛ² − ζ² at T-points (W < 0: vortex cores).  ``(U, V) → T``. |
+| `OkuboWeiss` | class | W = σₙ² + σ_s² − ζ² at T-points (W < 0: vortex cores).  ``(U, V) → T``. |
 | `Pick` | class | Select one output of a tuple-valued node: ``(a, b, …) → [index]``. |
 | `PotentialVorticity` | class | Shallow-water PV q = (ζ + f) / h at X-points.  ``(U, V, T, T) → X``. |
 | `QGPotentialVorticity` | class | Single-layer QG PV q = (∇²ψ + β (y − y₀)) / f₀ at T-points.  ``T → T``. |
-| `RelativeVorticity` | class | ζ = δₓv / Δx − δᵧu / Δy at X-points.  ``(U, V) → X``. |
+| `RelativeVorticity` | class | ζ = δₓv / Δx − δ_y u / Δy at X-points.  ``(U, V) → X``. |
 | `SCHEMES` | constant | `{'euler': <function euler_step>, 'heun': <function heun_s...` |
 | `STRAIN_COMPONENTS` | constant | `{'shear': <function shear_strain>, 'tensor': <function te...` |
-| `Strain` | class | A strain component: shear σₛ (X), tensor σₙ (T) or σₛ² + σₙ² (T). |
+| `Strain` | class | A strain component: shear σ_s (X), tensor σₙ (T) or σ_s² + σₙ² (T). |
 | `TotalEnergy` | class | E = ∑_interior (KE + APE) ΔA (`area_sum`), one value per leading index. |
 | `graph_halo` | function | The halo of a graph: how many cells around a point its result reads. |
 | `over_leading` | function | Lift ``fn`` on ``[*core]`` arrays to ``[*batch, *core]`` arrays. |
