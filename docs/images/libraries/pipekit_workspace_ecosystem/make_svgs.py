@@ -100,8 +100,7 @@ LOWER = [
         "pipekit-evaluate",
         "evaluate",
         "scores and reports",
-        ("NumPy · SciPy",),
-        ("extras: xskillscore", "properscoring"),
+        ("NumPy",),
     ),
     Package(
         "pipekit-cycle",

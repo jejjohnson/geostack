@@ -67,5 +67,5 @@
 <path d="M730 720.0 L716 720.0" stroke="#9CA3AF" stroke-width="2" marker-end="url(#ah-light)"/>
 <rect x="20" y="860.0" width="926" height="66" rx="10" fill="#F3F4F6" stroke="#D1D5DB"/>
 <text x="483.0" y="887.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6B7280">built on: <tspan font-weight="700" fill="#1F2937">pipekit-ops</tspan> (the content hash, from pipekit_ops.saving)</text>
-<text x="483.0" y="909.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6B7280">declared as dependencies, but imported by no module: <tspan font-weight="700" fill="#1F2937">NumPy · SciPy</tspan></text>
+<text x="483.0" y="909.0" text-anchor="middle" font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#6B7280">declared as dependencies, but imported by no module: <tspan font-weight="700" fill="#1F2937">NumPy</tspan></text>
 </svg>
