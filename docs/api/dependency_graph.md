@@ -130,7 +130,9 @@ flowchart TB
   radtrax --> functax
   radtrax -.-> geotoolz
   radtrax --> radiomax
+  sesmax --> argminax
   sesmax -.-> filterax
+  sesmax --> gauss_flows
   sesmax --> gridax
   sesmax --> integrix
   sesmax --> spectraldiffx
@@ -146,7 +148,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 48 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 50 packages and 77 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -326,14 +328,16 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | radtrax | geotoolz | extra | `radtrax → geotoolz-ops` |
 | radtrax | pipekit | extra | `radtrax → pipekit-ops` |
 | radtrax | radiomax | base | `radtrax → radiomax` |
+| sesmax | argminax | base | `sesmax-experiment → argminax` |
 | sesmax | filterax | extra | `sesmax-core → filterax` |
 | sesmax | functax | base | `sesmax-core → functax` |
+| sesmax | gauss_flows | base | `sesmax-core → gauss-flows-maps` |
 | sesmax | gaussx | base | `sesmax-core → gaussx` |
 | sesmax | geophysix | base | `sesmax-core → geophysix` |
 | sesmax | gridax | base | `sesmax-core → gridax` |
 | sesmax | integrix | base | `sesmax-core → integrix` |
 | sesmax | pipekit | base | `sesmax-core → pipekit-array` |
-| sesmax | spectraldiffx | base | `sesmax-core → spectraldiffx` |
+| sesmax | spectraldiffx | base | `sesmax-testing → spectraldiffx` |
 | sesmax | vardax | extra | `sesmax-core → vardax` |
 | filterax | gaussx | base | `filterax → gaussx` |
 | gauss_flows | functax | base | `gauss-flows-maps → functax` |
