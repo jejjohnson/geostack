@@ -191,7 +191,7 @@ The old `GaussianPCA(key, event_shape, latent_dim, log_sigma_init=…)` is `LowR
 The public names and constructors of `GaussianMixture`, `ClassCondDiagGaussian`, `ConditionalDiagGaussian` and the `info_theory` functions do not change; only their bodies do.
 
 `GaussianMixture`'s full-covariance mode builds each component's covariance as an operator from its Cholesky factor and calls `gaussian_log_prob`; its diagonal mode does not change.
-`info_theory.gaussian_entropy` and `gaussian_kl_divergence` wrap their dense array arguments as PSD-tagged lineax operators and call gaussx.
+`info_theory.gaussian_entropy`, `gaussian_kl_divergence`, `gaussian_total_correlation` and `gaussian_mutual_information` accept a lineax operator as well as a dense array (GG-O1); an array is wrapped as a PSD-tagged operator, and both call gaussx.
 
 A new distribution gives `normalizing_kalman_filter` a base gauss_flows owns:
 
@@ -199,10 +199,11 @@ A new distribution gives `normalizing_kalman_filter` a base gauss_flows owns:
 class LinearGaussianSSM(AbstractDistribution):
     """p(y_1:T) of a linear-Gaussian state-space model; event shape (T, M)."""
 
-    transition: Float[Array, "N N"]
-    obs_model: Float[Array, "M N"]
-    process_noise: Float[Array, "N N"]
-    obs_noise: Float[Array, "M M"]
+    # each may carry a leading T axis for a time-varying model (GG-O2)
+    transition: Float[Array, "*T N N"]
+    obs_model: Float[Array, "*T M N"]
+    process_noise: Float[Array, "*T N N"]
+    obs_noise: Float[Array, "*T M M"]
     init_mean: Float[Array, " N"]
     init_cov: Float[Array, "N N"]
     shape: tuple[int, int]
@@ -324,8 +325,11 @@ flowchart TD
 
 ## Open questions
 
-1. **GG-O1. Should `info_theory` take lineax operators as well as arrays?** Recommended: yes, as an additional input type, so a structured covariance stays structured. Alternative: arrays only, as today, wrapped inside.
-2. **GG-O2. Should `LinearGaussianSSM` take time-varying matrices?** Recommended: yes, since `gaussx.kalman_filter` already accepts a leading T axis on every matrix. Alternative: time-invariant only, as the old `gaussx.LGSSM` example used.
+Both questions were decided on 1 Dec 2026, and the API proposal follows them.
+
+
+1. **GG-O1. Should `info_theory` take lineax operators as well as arrays?** Decided 1 Dec 2026: yes, as an additional input type, so a structured covariance stays structured; a dense array is wrapped as a PSD-tagged operator, as before.
+2. **GG-O2. Should `LinearGaussianSSM` take time-varying matrices?** Decided 1 Dec 2026: yes, since `gaussx.kalman_filter` already accepts a leading T axis on every matrix; a time-invariant model passes matrices without that axis.
 
 ## References
 

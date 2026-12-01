@@ -265,5 +265,5 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ID | Decision or question | Status |
 | --- | --- | --- |
 | GG-D1 | gauss_flows declares gaussx and takes every non-diagonal Gaussian computation from it; diagonal Gaussians with a known log-scale keep the change-of-variables form; `GaussianPCA` becomes `LowRankGaussian` (isotropic or diagonal noise) | open (proposed) |
-| GG-O1 | `info_theory` takes lineax operators as well as arrays | open |
-| GG-O2 | `LinearGaussianSSM` takes time-varying matrices | open |
+| GG-O1 | `info_theory` takes lineax operators as well as arrays | **decided 1 Dec 2026**: yes |
+| GG-O2 | `LinearGaussianSSM` takes time-varying matrices | **decided 1 Dec 2026**: yes |
