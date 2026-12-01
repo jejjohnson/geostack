@@ -21,7 +21,7 @@ numbering:
 
 1 Dec 2026 · draft for review
 
-- **Status:** proposed
+- **Status:** open questions decided 1 Dec 2026; issues not yet filed
 - **Repositories:** functax (monotone interpolants, their inverse, the rational-quadratic scheme), gauss_flows (flowjax shells), flowjax (no longer used for splines)
 - **Companion pages:** [Shared conditioning](./shared_conditioning.md) (its positive maps parameterise the spline slopes here) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
 - **Related:** [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162) (`HistogramCDF`'s workarounds), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster mixture-CDF inverse), [functax#115](https://github.com/jejjohnson/functax/issues/115) (gaps the Wave 5 consumers found), [argminax#110](https://github.com/jejjohnson/argminax/issues/110) (`monotone_inverse`)
@@ -129,7 +129,7 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 
 **Gradients.** The inverse is defined with `jax.custom_jvp`: its tangent with respect to v is 1/f′ at the root, and with respect to the knots, values and slopes it follows from differentiating f(f⁻¹(v)) = v. No gradient flows through the Newton iterations.
 
-**Flat cells.** A `Pchip` or `Steffen` cell with h_k = 0 is flat, so its inverse is not unique and 1/f′ is infinite. `inverse` requires strictly increasing values (open question MM-O2).
+**Flat cells.** A `Pchip` or `Steffen` cell with h_k = 0 is flat, so its inverse is not unique and 1/f′ is infinite. `inverse` requires strictly increasing values (decided, MM-O2).
 
 **`jit` and `vmap`.** The cell search and the cell solve are array operations with static loop counts, so `inverse` is traceable and batches over targets and over a leading batch of fields, as the forward read does.
 
@@ -291,10 +291,11 @@ x_again = spline.inverse(y)
 
 ## Follow-up issues
 
-Each issue is written to be self-contained when filed.
+Each issue is written to be self-contained when filed. The epic lives in gauss_flows (MM-O4), with M1 and M2 as cross-repo sub-issues.
 
 | ID | Repo | Title |
 | --- | --- | --- |
+| E | gauss_flows | `[EPIC] gauss_flows's elementwise bijections build on functax's monotone maps` |
 | M1 | functax | `feat(interp): inverse of monotone 1-D interpolants (Linear, Pchip, Steffen)` |
 | M2 | functax | `feat(interp): RationalQuadratic, a monotone series scheme with a closed-form inverse, and from_slopes` |
 | N1 | gauss_flows | `transforms: HistogramCDF inverts its forward interpolant exactly` |
@@ -315,10 +316,12 @@ flowchart TD
 
 ## Open questions
 
-1. **MM-O1. Safeguarded Newton or the closed-form cubic root for the Hermite inverse?** Recommended: safeguarded Newton with a fixed step count, because Cardano's formula loses precision in float32 when the cubic is nearly quadratic or nearly linear. Alternative: the closed-form root, with a cancellation-safe branch per case.
-2. **MM-O2. What should `inverse` do on a flat cell?** Recommended: require strictly increasing values and raise `ValidationError` where the host can check, since a flow never wants a flat CDF. Alternative: return the left end of the flat run, which is the generalised inverse of a CDF.
-3. **MM-O3. Should gauss_flows drop flowjax's spline everywhere?** Recommended: yes, so that one spline family serves the marginal, coupling and circular bijections. Alternative: keep flowjax's spline in the couplings and use functax only for the marginal and circular ones.
-4. **MM-O4. Where does the epic live?** Recommended: gauss_flows, since the motivation and three of five issues are there, with the functax issues as cross-repo children. Alternative: one geostack umbrella over this page and its two companions.
+All four questions were decided on 1 Dec 2026, as recommended, and the page follows them.
+
+1. **MM-O1. Safeguarded Newton or the closed-form cubic root for the Hermite inverse?** Decided: safeguarded Newton with a fixed step count, because Cardano's formula loses precision in float32 when the cubic is nearly quadratic or nearly linear.
+2. **MM-O2. What should `inverse` do on a flat cell?** Decided: require strictly increasing values and raise `ValidationError` where the host can check, since a flow never wants a flat CDF.
+3. **MM-O3. Should gauss_flows drop flowjax's spline everywhere?** Decided: yes, so that one spline family serves the marginal, coupling and circular bijections.
+4. **MM-O4. Where does the epic live?** Decided: gauss_flows, with the functax issues as cross-repo sub-issues.
 
 ## References
 

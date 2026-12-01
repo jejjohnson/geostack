@@ -274,7 +274,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ID | Decision or question | Status |
 | --- | --- | --- |
 | MM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
-| MM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | open |
-| MM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | open |
-| MM-O3 | gauss_flows drops flowjax's spline everywhere | open |
-| MM-O4 | Where the epic lives | open |
+| MM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | **decided 1 Dec 2026**: safeguarded Newton |
+| MM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
+| MM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
+| MM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
