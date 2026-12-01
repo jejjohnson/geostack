@@ -65,7 +65,7 @@ What does not change: the maths, gates and APIs of the four companion pages, flo
 
 > As a flow author, I want the parts I compose (layers, conditioners, maps) separate from the models I fit, so that each has one obvious home.
 
-## The rungs
+## Background: the rungs
 
 Each piece of the four companion pages sits on one rung and in one package.
 
@@ -95,7 +95,7 @@ Each piece of the four companion pages sits on one rung and in one package.
 
 **argminax keeps the algorithms over maps.** The Laplace push-forward and sampling through a map are ④ algorithms; they take any object with `forward` through a `Protocol`, so argminax does not import the maps package.
 
-## Dependencies
+## Background: dependencies
 
 | Package | Layer, tier | Imports (ours) |
 | --- | --- | --- |
@@ -139,27 +139,98 @@ geostack's `scripts/dependency_graph.py` gives each repository one layer (the `C
 The script gains a `PACKAGE_LAYERS` table, `{"gauss_flows": {"gauss-flows-maps": ("core", 1)}}`, read wherever it now reads the repository's layer, and its rules and generated guards treat the package as a Core repository of tier 1.
 Recommended over giving the maps package its own repository, because workspaces are where the stack is heading ([geostack#252](https://github.com/jejjohnson/geostack/issues/252), [geostack#253](https://github.com/jejjohnson/geostack/issues/253)).
 
+## Background numerics
+
+**Nothing computes differently.** The split moves modules between packages; no forward map, inverse, log-determinant or initialisation changes in L2. The numerical changes of the companion pages (identity at init, the hypernetwork scale, exact monotone inverses, gaussx densities) land in their own issues, each with its own gates.
+
+**paramax storage is unchanged.** A `Parameterize` leaf is unwrapped by flowjax's distributions inside `log_prob` and `sample`, by flowjax's losses, and by sesmax's models, exactly as today; `parameter()` only builds the leaf.
+
+**One `jit` boundary.** Neither package jits internally; the caller jits once at the top, as in the rest of the stack.
+
+**Import cost.** `import gauss_flows_maps` must not import diffrax, matfree, scikit-learn or numpyro (gate GL-G4), so a consumer such as argminax's tests or geonnax pays only for flowjax and optimistix.
+
 ## API proposal
 
-```python
-# gauss_flows_maps
-#   bijections     the contract, layers, spline and histogram bijections, time gates
-#   surjections    surjections and stochastic transforms
-#   reparam        Reparametrised, Composed, CholeskyFactor, Simplex, parameter()
-#   conditioning   AbstractConditioner, ConcatConditioner, AffineModulation, HyperLinear,
-#                  zero_readout, Conditioner (a conditioned bijection)
-#   monotone       monotone_inverse, Chandrupatla
-#
-# gauss_flows_models
-#   flows          Gaussianization, RBIG, SurVAE, class-conditional and continuous-time flows
-#   distributions  LowRankGaussian, StructuredGaussian, GMRFBase, LinearGaussianSSM, mixtures
-#   filters        normalizing_kalman_filter, transform and conjugate filters
-#   inference      training and RBIG initialisation
-#   info_theory    entropy, total correlation, mutual information, KL
-```
+Each package's root lists its public modules, and every name is reached through its module (`gauss_flows_maps.bijections.AffineCoupling`), as in functax and argminax. A name keeps its spelling when it moves; only the import path changes, with no deprecation window.
+
+### gauss-flows-maps (`gauss_flows_maps`)
+
+| Module | Public names | Today |
+| --- | --- | --- |
+| `bijections` | `ActNorm`, `ActNorm1D`, `BatchNorm`, `GeneralizedDivisiveNormalization`, `GeneralizedDivisiveNormalization1D` | `gauss_flows` normalisation |
+| `bijections` | `AffineCoupling`, `GINCoupling`, `ContinuousAffineCoupling`, `DeepSigmoidCoupling`, `MixtureGaussianCDFCoupling`, `RQSplineCoupling`, `CircularRQSplineCoupling` | `gauss_flows` coupling |
+| `bijections` | `HistogramCDF`, `InverseGaussCDF`, `MixtureGaussianCDF`, `MixtureLogisticCDF`, `RQSplineMarginal`, `CircularRationalQuadraticSpline` | `gauss_flows` elementwise |
+| `bijections` | `FixedRotation`, `HouseholderRotation`, `OrthogonalRotation`, `Invertible1x1Conv`, `Orthogonal1x1Conv`, `OrthogonalConvExponential`, `LULinearPermute`, `MatrixExponential`, `HaarWavelet` | `gauss_flows` linear |
+| `bijections` | `PeriodicShift`, `PeriodicWrap`, `PlanarFlow`, `SylvesterFlow`, `Squeeze` | `gauss_flows` periodic, classic, reshape |
+| `bijections` | `TimeFourier`, `TimeTanh`, `TimeIdentity` | `gauss_flows` `nn` |
+| `surjections` | `AbstractSurjection`, `AbstractStochastic`, `ConditionalDistribution`, `Augment`, `Slice`, `SimpleAbsSurjection`, `SimpleMaxPoolSurjection2d`, `SimpleSortSurjection`, `StochasticPermutation`, `VAE` | `gauss_flows` surjections, stochastic |
+| `sphere` | `expmap_sphere`, `logmap_sphere`, `tangent_basis` | `gauss_flows` |
+| `reparam` | `AbstractReparametrisation`, `Reparametrised`, `Composed`, `CholeskyFactor`, `Simplex` | argminax `Reparametrised`; new |
+| `conditioning` | `AbstractConditioner`, `ConcatConditioner`, `AffineModulation`, `HyperLinear`, `Conditioner`, `zero_readout` | geonnax; `gauss_flows.Conditioner` |
+| `conditioning` | `pack_time_control`, `unpack_time_control`, `time_control_cond_shape` | `gauss_flows` |
+| `monotone` | `monotone_inverse`, `Chandrupatla` | gaussx ([gauss_flows#166](https://github.com/jejjohnson/gauss_flows/issues/166)) |
+
+geonnax's alias `FiLM` for `AffineModulation` is dropped: with no users, one name per object is simpler.
+The bijections keep flowjax's `AbstractBijection` as their base, so `flowjax.distributions.Transformed`, `flowjax.bijections.Chain` and `Coupling` keep working; flowjax's base class is imported from flowjax, never re-exported.
 
 ```python
-# argminax: the algorithms over maps, with no import of gauss_flows_maps
+# gauss_flows_maps.reparam: the contract every map satisfies (proposed, L4)
+class AbstractReparametrisation(eqx.Module):
+    def forward(self, u): ...
+    def inverse(self, x): ...
+    def log_det_jacobian(self, u) -> Float[Array, ""]: ...
+    def parameter(self, value) -> paramax.Parameterize:
+        """Parameterize(self.forward, self.inverse(value))."""
+
+
+# gauss_flows_maps.monotone (proposed, gauss_flows#166)
+def monotone_inverse(fn, target, lower, upper, *, solver=None, rtol=1e-4, atol=1e-6,
+                     max_steps=64, throw=False): ...
+```
+
+The conditioner, map and inverse signatures are those of the [Shared conditioning](./shared_conditioning.md), [Reparametrisation](./reparametrisation.md) and [Monotone maps](./monotone_maps.md) pages.
+
+### gauss-flows-models (`gauss_flows_models`)
+
+| Module | Public names | Today |
+| --- | --- | --- |
+| `flows` | `gaussianization_flow`, `coupling_gaussianization_flow`, `iterative_rbig`, `SurVAEFlow`, `ClassCondFlow` | `gauss_flows` flows |
+| `flows` | `FFJORD`, `DiffeqMLP`, `DiffeqConcat` | `gauss_flows` continuous bijections and `nn` (GL-D4) |
+| `distributions` | `LowRankGaussian`, `StructuredGaussian`, `GMRFBase`, `LinearGaussianSSM` | new or renamed ([Gaussians page](./gauss_flows_gaussians.md)) |
+| `distributions` | `GaussianMixture`, `ClassCondDiagGaussian`, `ConditionalDiagGaussian`, `UniformOnSphere`, `VonMisesFisher` | `gauss_flows` distributions |
+| `filters` | `normalizing_kalman_filter`, `TransformFilter`, `ConjugateTransformFilter`, `rbig_conjugate_filter` | `gauss_flows` flows |
+| `inference` | `fit_gaussianization_flow`, `fit_rbig`, `fit_rbig_coupling` | `gauss_flows` inference, init |
+| `info_theory` | `entropy`, `negentropy`, `total_correlation`, `mutual_information`, `kl_divergence`, `entropy_reduction`, `total_correlation_reduction`, `kl_divergence_reduction`, `information_reduction` | `gauss_flows` |
+| `info_theory` | `gaussian_entropy`, `gaussian_kl_divergence`, `gaussian_total_correlation`, `gaussian_mutual_information` | `gauss_flows`, on gaussx ([Gaussians page](./gauss_flows_gaussians.md)) |
+
+Leaving gauss_flows for good: `GaussianPCA` (replaced by `LowRankGaussian`), and `NumpyroBase`, `FlowDist` and `FlowGuide` (to pyrox-flows, [pyrox#591](https://github.com/jejjohnson/pyrox/issues/591), [gauss_flows#165](https://github.com/jejjohnson/gauss_flows/issues/165)).
+
+### The workspace
+
+```toml
+# gauss_flows/pyproject.toml (the workspace root; no package of its own)
+[tool.uv.workspace]
+members = ["packages/*"]
+
+# packages/gauss-flows-maps/pyproject.toml
+[project]
+name = "gauss-flows-maps"
+dependencies = ["jax", "equinox", "jaxtyping", "einops", "einx", "paramax",
+                "flowjax", "optimistix", "functax[jax] @ git+…"]
+
+# packages/gauss-flows-models/pyproject.toml
+[project]
+name = "gauss-flows-models"
+dependencies = ["gauss-flows-maps", "flowjax", "diffrax", "matfree", "scikit-learn",
+                "gaussx @ git+…", "functax[jax] @ git+…"]
+```
+
+Each package gets its own release-please component and tag (`gauss-flows-maps-vX.Y.Z`, `gauss-flows-models-vX.Y.Z`), as pyrox's members do. Version floors are set by L2 from the environment gate E-G1 of the conditioning page.
+
+### What the consumers change
+
+```python
+# argminax: algorithms over any map, with no import of gauss_flows_maps (proposed, L6)
 class Reparametrisation(Protocol):
     def forward(self, u): ...
     def inverse(self, x): ...
@@ -168,7 +239,101 @@ def push_forward(reparam: Reparametrisation, posterior: Laplace) -> Laplace: ...
 def sample(reparam: Reparametrisation, posterior: Laplace, n: int, *, key) -> Array: ...
 ```
 
-The module names are proposed; the issue that creates each package settles them.
+geonnax's `geonnax.conditioning` keeps `ConditionedINR`, `GeneratedSiren` and `HyperSIREN`, whose `conditioner_cls` now takes the classes of `gauss_flows_maps.conditioning` (L7). sesmax-core's `positive(value)` and `interval(value, lower, upper)` become `Reparametrised("softplus").parameter(value)` and `Reparametrised("sigmoid", lower=lower, upper=upper).parameter(value)` (L8). pyrox-nn's Bayesian conditioners import from `gauss_flows_maps.conditioning` and keep swapping `proj` and `generator`.
+
+## API usage examples
+
+The blocks use the code-sketch markers; `proposed (L2)` is the layout's issue L2, and names whose only change is the import path are marked with the issue that moves them. The running example is a 2-D conditional density, a neural field over sea-surface temperature, and a positive viscosity in an ocean model.
+
+**A flow author** composes layers from the maps package and fits a model from the models package.
+
+```python
+import jax.random as jr
+from gauss_flows_maps.bijections import AffineCoupling
+from gauss_flows_models.flows import gaussianization_flow
+from gauss_flows_models.inference import fit_gaussianization_flow
+
+# Shapes: D = 2 event dims; N = 5,000 samples
+
+# proposed (L2; today gauss_flows.gaussianization_flow)
+# p(x) = 𝒩(T⁻¹(x); 0, I) |det ∂T⁻¹/∂x|, T a chain of marginal and rotation layers
+flow = gaussianization_flow(jr.key(0), n_dims=2, n_layers=8)
+
+# proposed (L2; today gauss_flows.fit_gaussianization_flow)
+# maximum likelihood on the samples
+# (N, D) → model, losses
+flow, losses = fit_gaussianization_flow(jr.key(1), flow, samples)
+
+# proposed (L2; today gauss_flows.AffineCoupling)
+# one coupling layer conditioned on a 3-vector, to chain by hand
+coupling = AffineCoupling(jr.key(2), shape=(2,), cond_dim=3)
+```
+
+**A neural-field author** in geonnax conditions a SIREN on a context with the maps package's FiLM.
+
+```python
+import jax.numpy as jnp
+import jax.random as jr
+from gauss_flows_maps.conditioning import AffineModulation
+from geonnax.conditioning import ConditionedINR
+from geonnax.fields import SIREN
+
+# Shapes: D_in = 2 coordinates; K = 4 context features; C = 64 hidden features
+
+# today (geonnax)
+# a 4-layer SIREN on (lon, lat), 64 features wide
+inner = SIREN.init(2, 64, 1, depth=4, key=jr.key(0))
+
+# proposed (L7)
+# y = γ(c) ⊙ h + β(c) after every hidden layer; the identity at init (B1)
+field = ConditionedINR.init(inner, conditioner_cls=AffineModulation, cond_dim=4,
+                            key=jr.key(1))
+
+# today (geonnax)
+# (D_in,), (K,) → (1,)
+sst = field(jnp.array([0.1, -0.3]), jnp.zeros(4))
+```
+
+**A retrieval in argminax** fits a Laplace posterior in an unconstrained u and reports it in x through a maps-package map, which argminax never imports.
+
+```python
+import jax.random as jr
+from argminax.solve import laplace_mode, sample
+from gauss_flows_maps.reparam import Reparametrised
+
+# Shapes: P = 3 parameters; S = 1,000 draws
+
+# proposed (L4)
+# x = 10⁻⁶ + softplus(u)
+positive = Reparametrised("softplus", lower=1e-6)
+
+# today* (argminax)
+# û, Σ_u from a Laplace fit of the cost written in u
+posterior_u = laplace_mode(cost_in_u, u0)
+
+# proposed (L6)
+# x_s = g(u_s), u_s ~ 𝒩(û, Σ_u); argminax reads only forward and inverse
+# → (S, P)
+draws_x = sample(positive, posterior_u, 1000, key=jr.key(0))
+```
+
+**A modeller in sesmax** stores a positive viscosity as a paramax leaf.
+
+```python
+import paramax
+from gauss_flows_maps.reparam import Reparametrised
+
+# proposed (L8; today sesmax_core positive(1e-4))
+# ν = softplus(u), stored as u = softplus⁻¹(10⁻⁴)
+viscosity = Reparametrised("softplus").parameter(1e-4)
+
+# today (paramax)
+# ν = 10⁻⁴ after unwrapping
+# → ()
+nu = paramax.unwrap(viscosity)
+```
+
+`samples`, `cost_in_u` and `u0` are the user's; `laplace_mode`'s arguments are sketched (`today*`).
 
 ## Gates
 
