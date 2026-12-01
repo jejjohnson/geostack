@@ -86,6 +86,15 @@ PACKAGE_TIERS: dict[str, dict[str, int]] = {
     "geotoolz": {"xrtoolz": 2, "xrtoolz-ops": 2, "xrtoolz-products": 2},
     "pyrox": {"pyrox-gauss": 1, "pyrox-xtreme": 1},
 }
+#: packages that sit in a different layer from the rest of their repository:
+#: {repository: {package: (layer, tier)}}; the repository keeps its own layer and
+#: tier in ``TIERS``. An edge inside the repository between two layers is checked
+#: like an edge between repositories, and the repository's guard test gets one
+#: forbidden list per package. ``gauss-flows-maps`` (Core, tier 1) joins this table
+#: when the gauss_flows submodule is bumped to its workspace split
+#: (gauss_flows#173, geostack#342): a listed package that does not exist is a
+#: ``stale-package-layer``, and it does not exist before the split.
+PACKAGE_LAYERS: dict[str, dict[str, tuple[str, int]]] = {}
 #: what each tier holds, for the page
 TIER_ROLES = {
     "core": (
@@ -221,14 +230,14 @@ def packages() -> dict[str, Package]:
     out: dict[str, Package] = {}
     for directory in DIRS:
         for repo in sorted(p for p in (REFS / directory).iterdir() if p.is_dir()):
-            layer = "core" if repo.name in CORE else directory
+            home = "core" if repo.name in CORE else directory
             members = sorted((repo / "packages").glob("*/pyproject.toml"))
             for pyproject in members or [repo / "pyproject.toml"]:
                 meta = tomllib.loads(pyproject.read_text(encoding="utf-8"))
                 project = meta.get("project") or meta["tool"]["poetry"]
-                pkg = Package(
-                    _norm(project["name"]), repo.name, layer, pyproject.parent
-                )
+                name = _norm(project["name"])
+                layer = PACKAGE_LAYERS.get(repo.name, {}).get(name, (home,))[0]
+                pkg = Package(name, repo.name, layer, pyproject.parent)
                 pkg.base, pkg.extras = declared(project)
                 pkg.modules = _roots(meta, pkg.path)
                 out[pkg.name] = pkg
@@ -469,7 +478,14 @@ class Graph:
 
     @property
     def repos(self) -> dict[str, str]:
-        return {p.repo: p.layer for p in self.pkgs.values()}
+        """Each repository's layer: that of its packages not in ``PACKAGE_LAYERS``."""
+        out: dict[str, str] = {}
+        for p in self.pkgs.values():
+            if p.name not in PACKAGE_LAYERS.get(p.repo, {}):
+                out[p.repo] = p.layer
+        for p in self.pkgs.values():
+            out.setdefault(p.repo, p.layer)
+        return out
 
 
 def graph(pkgs: dict[str, Package], imp: dict[str, dict[str, list[Import]]]) -> Graph:
@@ -483,9 +499,13 @@ def build() -> Graph:
 
 
 def tier_of(pkg: Package) -> int:
-    """A package's tier: its own in ``PACKAGE_TIERS``, else its repository's."""
+    """A package's tier: its own in ``PACKAGE_LAYERS``, then in ``PACKAGE_TIERS``,
+    else its repository's."""
+    if pkg.name in PACKAGE_LAYERS.get(pkg.repo, {}):
+        return PACKAGE_LAYERS[pkg.repo][pkg.name][1]
     own = PACKAGE_TIERS.get(pkg.repo, {})
     return own.get(pkg.name, TIERS[pkg.layer].get(pkg.repo, 0))
+
 
 
 def violations(g: Graph) -> dict[tuple[str, str, str], str]:
@@ -521,10 +541,18 @@ def violations(g: Graph) -> dict[tuple[str, str, str], str]:
                 out[("stale-package-tier", name, repo)] = (
                     "no such package in this repository; remove it from PACKAGE_TIERS"
                 )
+    for repo, own in PACKAGE_LAYERS.items():
+        for name in own:
+            if name not in g.pkgs or g.pkgs[name].repo != repo:
+                out[("stale-package-layer", name, repo)] = (
+                    "no such package in this repository; remove it from PACKAGE_LAYERS"
+                )
     for e in g.pkg_edges:
         a, b = g.pkgs[e.source], g.pkgs[e.target]
         evidence = e.kind + (f", {e.via}" if e.via else "")
-        if a.repo == b.repo:
+        # inside one repository, packages of one layer use the package tiers;
+        # packages of two layers are checked like two repositories
+        if a.repo == b.repo and a.layer == b.layer:
             if tier_of(b) > tier_of(a):
                 out[("package-tier", e.source, e.target)] = evidence
             continue
@@ -532,7 +560,7 @@ def violations(g: Graph) -> dict[tuple[str, str, str], str]:
             out[("upward", e.source, e.target)] = evidence
         elif a.layer == b.layer and tier_of(b) >= tier_of(a):
             out[("tier", e.source, e.target)] = evidence
-        if a.repo in THIRD_PARTY:
+        if a.repo in THIRD_PARTY and a.repo != b.repo:
             out[("third-party", e.source, e.target)] = evidence
     for p, found in g.imports.items():
         pkg = g.pkgs[p]
@@ -687,6 +715,11 @@ def tier_table(g: Graph) -> str:
                 for r, own in sorted(PACKAGE_TIERS.items())
                 if TIERS[lay].get(r) is not None and tier in own.values()
             ]
+            repos += [
+                f"{r} ({', '.join(sorted(n for n, lt in own.items() if lt == (lay, tier)))})"
+                for r, own in sorted(PACKAGE_LAYERS.items())
+                if (lay, tier) in own.values()
+            ]
             rows.append(f"| {TITLES[lay]} | {tier} | {', '.join(repos)} | {role} |")
     return "\n".join(rows)
 
@@ -730,6 +763,10 @@ RULE_NOUNS = {
     "stale-package-tier": (
         "package tier for a missing package",
         "package tiers for missing packages",
+    ),
+    "stale-package-layer": (
+        "package layer for a missing package",
+        "package layers for missing packages",
     ),
 }
 
@@ -804,24 +841,57 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
     tier = TIERS[layer][repo]
     base = repo_path(repo)
     path = GUARD_PATHS.get(repo, "tests/test_dependency_rules.py")
+    own = [p for p in g.pkgs.values() if p.repo == repo]
+    mixed = len({p.layer for p in own}) > 1
+    mods = {_module_name(m): p for p in g.pkgs.values() for m in p.modules}
 
-    def allowed(other: Package) -> bool:
+    def allowed(other: Package, lay: str = layer, at: int = tier) -> bool:
         if other.repo == repo:
             return True
-        if other.layer == layer:
-            return tier_of(other) < tier
-        return LAYER_RANK[other.layer] < LAYER_RANK[layer]
+        if other.layer == lay:
+            return tier_of(other) < at
+        return LAYER_RANK[other.layer] < LAYER_RANK[lay]
 
-    mods = {_module_name(m): p for p in g.pkgs.values() for m in p.modules}
-    forbidden = {m: p.name for m, p in mods.items() if not allowed(p)}
-    ok = {m: p.name for m, p in mods.items() if allowed(p)}
-    own = [p for p in g.pkgs.values() if p.repo == repo]
-    inside = {
-        p.name: {
-            m: q.name for m, q in mods.items() if q in own and tier_of(q) > tier_of(p)
+    def inside_ok(p: Package, q: Package) -> bool:
+        """Whether package ``p`` may use ``q``, another package of its repository."""
+        if p.layer != q.layer:
+            return LAYER_RANK[q.layer] < LAYER_RANK[p.layer]
+        return tier_of(q) <= tier_of(p)
+
+    if mixed:
+        # a repository with packages in several layers: each package has its own
+        # forbidden list. The common part is FORBIDDEN, the rest goes to each
+        # package's entry in FORBIDDEN_INSIDE, with its packages of a higher
+        # layer or tier.
+        per_package = {
+            p.name: {
+                m: q.name
+                for m, q in mods.items()
+                if (inside_ok(p, q) if q in own else not allowed(q, p.layer, tier_of(p)))
+            }
+            for p in own
         }
-        for p in own
-    }
+        forbidden = {
+            m: d
+            for m, d in next(iter(per_package.values())).items()
+            if all(found.get(m) == d for found in per_package.values())
+        }
+        ok = {m: p.name for m, p in mods.items() if m not in forbidden}
+        inside = {
+            name: {m: d for m, d in found.items() if m not in forbidden}
+            for name, found in per_package.items()
+        }
+    else:
+        forbidden = {m: p.name for m, p in mods.items() if not allowed(p)}
+        ok = {m: p.name for m, p in mods.items() if allowed(p)}
+        inside = {
+            p.name: {
+                m: q.name
+                for m, q in mods.items()
+                if q in own and tier_of(q) > tier_of(p)
+            }
+            for p in own
+        }
     inside = {k: v for k, v in inside.items() if v}
     packages = {
         p.name: (
@@ -831,7 +901,9 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
         for p in g.pkgs.values()
         if p.repo == repo
     }
-    up = sorted({g.pkgs[d].repo for d in forbidden.values()})
+    # the libraries some package of the repository may not use
+    names = {d for found in [forbidden, *inside.values()] for d in found.values()}
+    up = sorted({g.pkgs[d].repo for d in names} - {repo})
 
     def q(v: object) -> str:
         if isinstance(v, tuple):
@@ -885,6 +957,23 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
         f" {repo} package of a lower tier may import or depend on them."
         for t, names in sorted(by_tier.items())
     )
+    if mixed:
+        lays = ", ".join(
+            f"{p.name} in {TITLES[p.layer]}, tier {tier_of(p)}"
+            for p in sorted(own, key=lambda p: p.name)
+        )
+        inside_rule += (
+            f" {repo} has packages in more than one layer ({lays}), so each"
+            f" package has its own list of what it may not use: FORBIDDEN, which"
+            f" holds for all of them, and its entry in FORBIDDEN_INSIDE."
+        )
+    inside_note = (
+        "stack libraries that one package of {repo} may not use besides\n#: "
+        "FORBIDDEN, because they sit above its own layer or tier"
+        if mixed
+        else "packages of {repo} that one of its packages may not use, because they "
+        "sit in\n#: a higher package tier"
+    ).format(repo=repo)
     intro = textwrap.fill(
         f"{repo} sits in {TITLES[layer]}, tier {tier} ({TIER_ROLES[layer][tier]})."
         f" Its packages must not import or depend on"
@@ -905,6 +994,7 @@ def guard(repo: str, g: Graph | None = None) -> tuple[str, str]:
         forbidden=literal(forbidden),
         allowed=literal(ok),
         inside=nested(inside),
+        inside_note=inside_note,
         skip_dirs="{" + "".join(f"\n    {q(d)}," for d in sorted(SKIP_DIRS)) + "\n}",
         exceptions=reasons(
             {v[1]: why for v, why in UNDECLARED_OK.items() if v[0] in packages}
