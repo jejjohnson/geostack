@@ -17,7 +17,7 @@ This page is the GeoStack layer. It may import GeoNumerics.
 
 <!-- upstream -->
 
-Listed at pipekit-ops 0.4.0, pipekit 0.3.1, pipekit-array 0.3.1, pipekit-cycle 0.3.1, pipekit-evaluate 0.3.1, pipekit-experiment 0.2.1, pipekit-jax 0.4.1, pipekit-train 0.3.1, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.7.2, xrtoolz-products 0.5.1.
+Listed at pipekit-ops 0.4.0, pipekit 0.3.1, pipekit-array 0.3.2, pipekit-cycle 0.3.1, pipekit-evaluate 0.4.1, pipekit-experiment 0.2.1, pipekit-jax 0.4.1, pipekit-train 0.3.2, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.8.0, xrtoolz-products 0.5.1.
 
 ## Upstream: `pipekit-ops`
 

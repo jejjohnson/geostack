@@ -447,7 +447,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
@@ -849,7 +849,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -1292,7 +1292,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
@@ -1672,7 +1672,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -2155,7 +2155,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -2590,7 +2590,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -3094,7 +3094,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -3537,7 +3537,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -4119,7 +4119,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
@@ -4626,7 +4626,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -5134,7 +5134,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/04/d5/81d1403788f072e7d0e2b2fe539a0ae4410f27886ff52df094e5348c99ea/vegafusion-2.0.3-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -5580,7 +5580,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -6053,7 +6053,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -6472,7 +6472,7 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
       - pypi: https://files.pythonhosted.org/packages/0c/29/0348de65b8cc732daa3e33e67806420b2ae89bdce2b04af740289c5c6c8c/loguru-0.7.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
@@ -19341,8 +19341,9 @@ packages:
   - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.13
   - geonnax @ git+https://github.com/jejjohnson/geonnax@v0.0.10
   - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.11
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
-  - pipekit-cycle @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-cycle
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
+  - pipekit-cycle @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-cycle
+  - diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.11
   - xarray>=2024.0 ; extra == 'data'
   - numpy>=1.26 ; extra == 'data'
   - matplotlib>=3.9.0 ; extra == 'viz'
@@ -19363,9 +19364,9 @@ packages:
   - matplotlib>=3.9.0 ; extra == 'examples'
   - loguru>=0.7.2 ; extra == 'examples'
   - tqdm>=4.66.0 ; extra == 'examples'
-  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-jax ; extra == 'persist'
-  - pipekit-experiment @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-experiment ; extra == 'persist'
-  - pipekit-train @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-train ; extra == 'train'
+  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-jax ; extra == 'persist'
+  - pipekit-experiment @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-experiment ; extra == 'persist'
+  - pipekit-train @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-train ; extra == 'train'
   - vardax[data,viz,exp,jlab,examples,persist,train] ; extra == 'all'
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/geomodels/plumax
@@ -19547,8 +19548,8 @@ packages:
   - numpy>=1.26
   - pyproj>=3.6
   - affine>=2.4
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
-  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
+  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - functax @ git+https://github.com/jejjohnson/functax@v0.0.6
   - jax>=0.4.30 ; extra == 'jax'
   - xarray>=2024.10 ; extra == 'xarray'
@@ -19608,15 +19609,15 @@ packages:
   requires_dist:
   - geotoolz-array @ ./references/geostack/geotoolz/packages/geotoolz-array
   - numpy>=1.26
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.13
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.14
   - jaxtyping>=0.2.36
   - scipy>=1.11
   - affine>=2.4
   - pyproj>=3.6
   - pandas>=2.1
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
-  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
+  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - einx>=0.4
   - rasterio>=1.3 ; extra == 'raster'
   - geopandas>=0.14 ; extra == 'vector'
@@ -19645,12 +19646,12 @@ packages:
   - geotoolz-array[georeader] @ ./references/geostack/geotoolz/packages/geotoolz-array
   - georeader-spaceml>=2.1
   - numpy>=1.26
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
   - scipy>=1.11
   - typing-extensions>=4.0
   - rasterio>=1.3
   - pyproj>=3.6
-  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - xarray>=2024.1 ; extra == 'grid'
   - geopandas>=0.14 ; extra == 'vector'
   - shapely>=2.0 ; extra == 'vector'
@@ -19671,8 +19672,8 @@ packages:
   - dask[bag]>=2024.8.3 ; extra == 'patch-full'
   - geotoolz-array[jax] @ ./references/geostack/geotoolz/packages/geotoolz-array ; extra == 'patch-full'
   - geotoolz-cloud[cog] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'patch-full'
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops ; extra == 'pipekit'
-  - pipekit-train[equinox] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-train ; extra == 'train'
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops ; extra == 'pipekit'
+  - pipekit-train[equinox] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-train ; extra == 'train'
   - xarray>=2024.1 ; extra == 'train'
   - zarr>=3.0 ; extra == 'train'
   requires_python: '>=3.12'
@@ -19682,8 +19683,8 @@ packages:
   - geotoolz-array[georeader] @ ./references/geostack/geotoolz/packages/geotoolz-array
   - georeader-spaceml>=2.1
   - numpy>=1.26
-  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.13
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
+  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.14
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
   - typing-extensions>=4.0
   - rasterio>=1.3
   - affine>=2.4
@@ -19712,9 +19713,9 @@ packages:
   name: xrtoolz-ops
   requires_dist:
   - numpy>=1.26
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.3.4#subdirectory=packages/gridax
-  - diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.8
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.0#subdirectory=packages/gridax
+  - diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.11
   - dask[array]>=2024.10
   - jaxtyping>=0.2.34
   - scipy>=1.12
@@ -19724,11 +19725,11 @@ packages:
   - pyproj>=3.6
   - regionmask>=0.12
   - numpy-groupies>=0.11
-  - pipekit-array[xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-array[xarray] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - geotoolz-ops @ ./references/geostack/geotoolz/packages/geotoolz-ops
   - geotoolz-array @ ./references/geostack/geotoolz/packages/geotoolz-array
   - matplotlib>=3.8
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
   - xrtoolz-products @ ./references/geostack/geotoolz/packages/xrtoolz-products
   - netcdf4>=1.6
   - pywavelets>=1.4 ; extra == 'wavelets'
@@ -19738,14 +19739,14 @@ packages:
   - geopandas>=1.1.3 ; extra == 'vector'
   - shapely>=2.0 ; extra == 'vector'
   - rasterio>=1.3 ; extra == 'vector'
-  - pipekit-array[sklearn] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array ; extra == 'sklearn'
+  - pipekit-array[sklearn] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array ; extra == 'sklearn'
   - scikit-learn>=1.4 ; extra == 'sklearn'
   requires_python: '>=3.12'
 - pypi: ./references/geostack/geotoolz/packages/xrtoolz-products
   name: xrtoolz-products
   requires_dist:
   - numpy>=1.26
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
   - pandas>=2.1
   - xarray>=2024.10
   - copernicusmarine>=2.0 ; extra == 'cmems'
@@ -19801,10 +19802,7 @@ packages:
   requires_dist:
   - pipekit-ops @ ./references/geostack/pipekit/packages/pipekit-ops
   - numpy>=2.0
-  - scipy>=1.10
   - pipekit-cycle @ ./references/geostack/pipekit/packages/pipekit-cycle ; extra == 'cycle'
-  - xskillscore>=0.0.26 ; extra == 'xskill'
-  - properscoring>=0.1 ; extra == 'proper'
   requires_python: '>=3.12'
 - pypi: ./references/geostack/pipekit/packages/pipekit-experiment
   name: pipekit-experiment
@@ -19904,7 +19902,7 @@ packages:
   name: geophysix
   requires_dist:
   - numpy>=2.0
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - jax>=0.4.30 ; extra == 'jax'
   - xarray>=2024.6 ; extra == 'xarray'
   requires_python: '>=3.12'
@@ -19914,9 +19912,9 @@ packages:
   - numpy>=2.0.0
   - scipy>=1.14.0
   - jaxtyping>=0.3.0
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - jax>=0.4.38 ; extra == 'jax'
   - jaxlib>=0.4.38 ; extra == 'jax'
   - equinox>=0.11.0 ; extra == 'jax'
@@ -19924,7 +19922,7 @@ packages:
   - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.8.1 ; extra == 'jax'
   - spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git@0.1.2 ; extra == 'jax'
   - gridax[jax] @ ./references/numerics/gridax/packages/gridax ; extra == 'pipekit'
-  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-jax ; extra == 'pipekit'
+  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-jax ; extra == 'pipekit'
   - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.9 ; extra == 'pipekit'
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/numerics/integrix
@@ -19945,8 +19943,8 @@ packages:
   name: radiomax
   requires_dist:
   - numpy>=2.0
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - jax>=0.4.30 ; extra == 'jax'
   - xarray>=2024.6 ; extra == 'xarray'
   requires_python: '>=3.12'
@@ -20024,16 +20022,16 @@ packages:
   - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
   - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
   requires_python: '>=3.12'
-- pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.8#479c4791e6809c80be8b58e98f8237394be677bb
+- pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.11#de59e3ac00fdf6b5d390f7b25fa88c7d4159b794
   name: diagnostix
-  version: 0.0.8
+  version: 0.0.11
   requires_dist:
   - numpy>=2.0
   - jaxtyping>=0.3
-  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.3.4#subdirectory=packages/gridax
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
+  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.0#subdirectory=packages/gridax
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
   - jax>=0.4.38 ; extra == 'jax'
   - xarray>=2024.10 ; extra == 'xarray'
   requires_python: '>=3.12,<3.14'
