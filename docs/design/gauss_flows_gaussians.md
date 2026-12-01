@@ -25,7 +25,7 @@ numbering:
 
 - **Status:** proposed
 - **Repositories:** gauss_flows (flowjax distributions), gaussx (Gaussian maths, unchanged), geostack (dependency graph)
-- **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax.
+- **Companion page:** [Shared conditioning](./shared_conditioning.md), which moves gauss_flows's conditioning onto geonnax. This page does not depend on it. See also [Monotone maps](./monotone_maps.md), which puts the inverses and splines of gauss_flows's elementwise bijections in functax. [Reparametrisation](./reparametrisation.md) stores the mixture's Cholesky factors and weights through argminax's structured maps.
 - **Related:** [gauss_flows#138](https://github.com/jejjohnson/gauss_flows/issues/138) (wrong σ power in `GaussianPCA`), [geostack#253](https://github.com/jejjohnson/geostack/issues/253) (geo-inference workspace), gaussx#846 (the NumPyro distributions leave gaussx for pyrox-gauss)
 
 ## Decision

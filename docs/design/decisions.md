@@ -39,6 +39,7 @@ When a status changes, change it on the page first, then here.
 | SC | [Shared conditioning](./shared_conditioning.md) |
 | GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
 | MM | [Monotone maps](./monotone_maps.md) |
+| RP | [Reparametrisation](./reparametrisation.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -278,3 +279,12 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | MM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
 | MM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
 | MM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
+
+## Reparametrisation (RP)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| RP-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
+| RP-O1 | geonnax imports argminax, or takes a duck-typed map | open |
+| RP-O2 | Reparametrisation moves to its own module, `argminax.reparam` | open |
+| RP-O3 | Where the epic lives | open |

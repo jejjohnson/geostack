@@ -23,7 +23,7 @@ numbering:
 
 - **Status:** open questions decided 1 Dec 2026; issues not yet filed
 - **Repositories:** functax (monotone interpolants, their inverse, the rational-quadratic scheme), gauss_flows (flowjax shells), flowjax (no longer used for splines)
-- **Companion pages:** [Shared conditioning](./shared_conditioning.md) (its positive maps parameterise the spline slopes here) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
+- **Companion pages:** [Reparametrisation](./reparametrisation.md) (its positive maps parameterise the spline slopes here), [Shared conditioning](./shared_conditioning.md) and [gauss_flows Gaussians](./gauss_flows_gaussians.md) (the root-finder move, argminax#110, that the mixture CDFs use).
 - **Related:** [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162) (`HistogramCDF`'s workarounds), [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114) (a faster mixture-CDF inverse), [functax#115](https://github.com/jejjohnson/functax/issues/115) (gaps the Wave 5 consumers found), [argminax#110](https://github.com/jejjohnson/argminax/issues/110) (`monotone_inverse`)
 
 ## Decision
@@ -142,7 +142,7 @@ A mixture CDF F(x) = Σ_m w_m Φ((x − μ_m)/σ_m) has no knots and no per-cell
 | Closed-form derivative read-out | `SeriesInterpolant.derivative`, `Interpolant.derivative` | today (functax v0.0.15) |
 | Sorted cell search | `functax.interp.locate` | today (functax v0.0.15) |
 | Periodic knots | `functax.geometry.Axis` (periodic) | today (functax v0.0.15) |
-| Positive slopes from raw values | `geonnax.layers.Softplus` and friends | proposed ([Shared conditioning](./shared_conditioning.md), A1) |
+| Positive slopes from raw values | `argminax.solve.Reparametrised("softplus", lower=…)` | today; log-value proposed ([Reparametrisation](./reparametrisation.md), R1) |
 | Mixture-CDF inverse | `argminax.solve.monotone_inverse` | proposed ([argminax#110](https://github.com/jejjohnson/argminax/issues/110)) |
 | Flow shells | `flowjax.bijections.AbstractBijection` | today (flowjax) |
 
@@ -287,7 +287,7 @@ x_again = spline.inverse(y)
 - **The cubic inverse is slow in float32 near flat cells.** A nearly flat Pchip cell has a tiny slope, so Newton steps are large and bisection takes over. Fallback: raise the fixed step count for float32, or use the closed-form cubic root for such cells.
 - **flowjax's spline has behaviour users rely on.** Its softmax adjustment and tail conventions shape trained models. Mitigation: gate M-G3 matches it to float32 precision before the switch; trained checkpoints are not portable across the switch, and the changelog says so.
 - **functax's API rules.** functax keeps one parameterisation per module and puts updates behind `with_*` methods. Mitigation: `from_slopes` returns an ordinary `SeriesInterpolant`, so no new module type appears; the flow-specific parameterisation (softmax, positive maps) stays in gauss_flows.
-- **The positive maps are not shipped yet.** The transformer's slopes need a positive map with a floor. Fallback: use `jax.nn.softplus` plus the floor directly, and switch to geonnax's map when the conditioning page's A1 lands.
+- **The slope map's log-value is not shipped yet.** The transformer's slopes are `Reparametrised("softplus", lower=min_slope)`, which argminax has today; only its `log_value` waits for R1 on the [Reparametrisation page](./reparametrisation.md). Fallback: take the log of `forward` until R1 lands.
 
 ## Follow-up issues
 
@@ -302,14 +302,14 @@ Each issue is written to be self-contained when filed. The epic lives in gauss_f
 | N2 | gauss_flows | `transforms: rational-quadratic splines on functax instead of flowjax` |
 | N3 | gauss_flows | `transforms: mixture-CDF inverses through argminax's monotone_inverse` |
 
-**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the conditioning page's A1 when it has landed), and N3 needs argminax#110 only. N1 to N3 run in parallel in gauss_flows.
+**Order.** M1 and M2 run in parallel in functax and ship in one functax release. N1 needs M1, N2 needs M2 (and uses the Reparametrisation page's R1 when it has landed), and N3 needs argminax#110 only. N1 to N3 run in parallel in gauss_flows.
 
 ```mermaid
 flowchart TD
   M1["M1 inverse"] --> N1["N1 HistogramCDF"]
   M2["M2 RationalQuadratic"] --> N2["N2 splines"]
   A110["argminax#110 monotone_inverse"] --> N3["N3 mixture CDFs"]
-  A1["A1 positive maps (optional)"] -.-> N2
+  R1["R1 argminax maps (optional)"] -.-> N2
 ```
 
 **Existing issues.** N1 covers both workarounds of [gauss_flows#162](https://github.com/jejjohnson/gauss_flows/issues/162): the density read moves to `derivative()` (its blocker [functax#116](https://github.com/jejjohnson/functax/issues/116) is closed), and the repeated-knots nudge disappears because no swapped interpolant is fitted. The recommendation is to extend #162 in place to become N1 rather than file a new issue. N3 is [gauss_flows#114](https://github.com/jejjohnson/gauss_flows/issues/114), re-scoped to call `monotone_inverse` instead of writing its own Newton loop.
