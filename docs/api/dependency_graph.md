@@ -146,7 +146,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 48 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 49 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -344,9 +344,10 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | kernellib | gaussx | base | `kernellib → gaussx` |
 | manipy | gaussx | base | `manipy-jax → gaussx` |
 | manipy | kernellib | base | `manipy-jax → kernellib` |
-| pyrox | argminax | base | `pyrox-lgm → argminax` |
+| pyrox | argminax | base | `pyrox-gp → argminax` |
 | pyrox | filterax | extra | `pyrox-ssm → filterax` |
 | pyrox | functax | base | `pyrox-gp → functax` |
+| pyrox | gauss_flows | base | `pyrox-nn → gauss-flows-maps` |
 | pyrox | gaussx | base | `pyrox-gauss → gaussx` |
 | pyrox | geonnax | base | `pyrox-nn → geonnax` |
 | pyrox | kernellib | base | `pyrox-gp → kernellib` |
