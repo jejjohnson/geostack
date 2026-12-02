@@ -80,8 +80,8 @@
     <!-- column 2: the one density -->
     <div class="lane compute" id="lane-idea">
       <div class="lane-head"><span class="verb">one idea</span><span class="pkg">a density from a chain</span></div>
-      <div class="joint"><span class="m">{\log p_\theta(\mathbf{x}) \ge \log p(\mathbf{z}_L) + \textstyle\sum_{\ell} \mathcal{V}_\ell}</span></div>
-      <div class="note gf-first">equal when every layer is a bijection, as in a Gaussianization flow</div>
+      <div class="joint"><span class="m">{\log p_\theta(\mathbf{x}) \ge \mathbb{E}[\log p(\mathbf{z}_L) + \textstyle\sum_{\ell} \mathcal{V}_\ell]}</span></div>
+      <div class="note gf-first"><span class="m">\mathbb{E}</span> over the stochastic layers&#39; draws; equal when every layer is a bijection</div>
       <div class="term">
         <div class="lbl">fitted by likelihood, or block by block in closed form</div>
         <div class="eq"><span class="m">{\hat{\theta} = \mathrm{argmax}_\theta \textstyle\sum_n \log p_\theta(\mathbf{x}_n)}</span></div>

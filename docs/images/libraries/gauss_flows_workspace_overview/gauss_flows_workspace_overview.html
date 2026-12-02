@@ -86,8 +86,8 @@
     <!-- column 2: the one idea -->
     <div class="lane compute" id="lane-idea">
       <div class="lane-head"><span class="verb">one idea</span><span class="pkg">a term per layer</span></div>
-      <div class="joint"><span class="m">{\log p_\theta(\mathbf{x}) \ge \log p(\mathbf{z}_L) + \textstyle\sum_{\ell=1}^{L} \mathcal{V}_\ell}</span></div>
-      <div class="note gf-first">layer <span class="m">\ell</span> takes <span class="m">\mathbf{z}_{\ell-1}</span> to <span class="m">\mathbf{z}_\ell</span>, from <span class="m">\mathbf{z}_0 = \mathbf{x}</span> to the base</div>
+      <div class="joint"><span class="m">{\log p_\theta(\mathbf{x}) \ge \mathbb{E}[\log p(\mathbf{z}_L) + \textstyle\sum_{\ell=1}^{L} \mathcal{V}_\ell]}</span></div>
+      <div class="note gf-first">layer <span class="m">\ell</span> takes <span class="m">\mathbf{z}_{\ell-1}</span> to <span class="m">\mathbf{z}_\ell</span>, from <span class="m">\mathbf{z}_0 = \mathbf{x}</span>; <span class="m">\mathbb{E}</span> is over the stochastic layers&#39; draws</div>
       <div class="term">
         <div class="lbl">a bijection, exact</div>
         <div class="eq"><span class="m">{\mathcal{V}_\ell = \log \lvert \det \mathbf{J}_{T_\ell}(\mathbf{z}_{\ell-1}) \rvert}</span></div>
