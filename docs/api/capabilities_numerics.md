@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx 0.8.1, gridax 0.4.0, spectraldiffx 0.1.2, functax 0.0.15, argminax 0.0.7, integrix 0.0.13, geophysix 0.0.11, radiomax 0.0.14, tracerax 0.2.0.
+Listed at gaussx 0.8.4, gridax 0.4.0, spectraldiffx 0.1.2, functax 0.0.15, argminax 0.0.11, integrix 0.0.13, geophysix 0.0.11, radiomax 0.0.14, tracerax 0.2.0.
 
 ## Upstream: `gaussx`
 
@@ -59,9 +59,11 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `DenseFallbackWarning` | class | Warning emitted when a structured primitive materialises an operator. |
 | `DenseLogdet` | class | Exact log-determinant by gaussx's structural dispatch. |
 | `DenseSolver` | class | Exact solver strategy through gaussx structural dispatch. |
+| `DiagonalSplit` | class | A system A = base + diag(diagonal), read back into its two parts. |
 | `DiagonalizedOperator` | class | Linear operator A = W⁻¹ diag(γ) W given by a transform pair. |
 | `EigenDecomposition` | class | Precomputed eigendecomposition A = V diag(γ) V⁻¹ of a square matrix. |
 | `EmissionModel` | class | Linear observation (emission) model with a dense observation operator H. |
+| `FITCPreconditioner` | class | Nyström-plus-diagonal ("FITC") preconditioner of A = K_XX + Λ. |
 | `FifthOrderCubatureIntegrator` | class | Fifth-order fully symmetric cubature on 2 D_x² + 1 points. |
 | `FilterState` | class | Output of ``kalman_filter``: the filtered and predicted moments of x_t. |
 | `GaussHermiteIntegrator` | class | Gauss-Hermite integrator: a tensor-product rule on order^D_x points. |
@@ -120,6 +122,7 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `SLQLogdet` | class | Stochastic log-determinant by stochastic Lanczos quadrature (SLQ). |
 | `SLRResult` | class | Linear-Gaussian surrogate produced by statistical linear regression. |
 | `SRHTSketch` | class | Subsampled randomized Hadamard transform sketch. |
+| `SitePosterior` | class | 𝒩(μ_f\|y, Σ_f\|y) for a covariance-form prior and diagonal sites. |
 | `SketchAndPrecondLSMR` | class | Sketch-and-precondition LSMR for tall least squares (Rokhlin & Tygert, 2008). |
 | `SoftmaxLikelihood` | class | Softmax (categorical) likelihood for multi-class classification. |
 | `SolveInfo` | class | How a solve ended, from `linear_solve_with_info`. |
@@ -160,6 +163,7 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `circulant_from_symbol` | function | (Block-)circulant operator C = DFT⁻¹ diag(γ) DFT from its symbol γ. |
 | `collapsed_elbo` | function | Collapsed ELBO (Titsias bound) for sparse GP regression. |
 | `column_id` | function | Randomized column interpolative decomposition (Voronin & Martinsson, 2017). |
+| `compose_solver` | function | One strategy from a solver, a preconditioner and a log-determinant. |
 | `compute_psi_statistics` | function | Compute Ψ statistics, dispatching to analytical or numerical. |
 | `conditional` | function | Conditional p(x_A ∣ x_B = b) of a joint Gaussian 𝒩(μ, Σ) from observed entries. |
 | `conditional_interpolate` | function | Two-filter fusion at t from a filtered state and a backward message. |
@@ -313,6 +317,8 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `positive_semidefinite_tag` | constant | `positive_semidefinite_tag` |
 | `predict_mean` | function | Predictive mean of a GP at the test inputs, from a prediction cache. |
 | `predict_variance` | function | Predictive variance of a GP at the test inputs, from a prediction cache. |
+| `predictive_variance_sbpv` | function | Simulation-based predictive variance (SBPV), unbiased and consistent. |
+| `predictive_variance_spv` | function | Stochastic predictive variance (SPV) by Rademacher diagonal probes. |
 | `process_noise_covariance` | function | Model-noise covariance Σ_η,t of a step, from the stationary covariance. |
 | `product_operator` | function | Lazy product A B, applied right to left. |
 | `project` | function | Projection A_X = K_Xℐ K_ℐℐ⁻¹ onto the inducing inputs via Cholesky solves. |
@@ -326,6 +332,7 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `riemannian_psd_correction` | function | Riemannian gradient correction for PSD precision updates. |
 | `root_decomposition` | function | Root decomposition of an SPD operator: a tall factor R with A ≈ R Rᵀ. |
 | `root_inv_decomposition` | function | Inverse-root decomposition: a tall factor R⁻ with A⁻¹ ≈ R⁻ (R⁻)ᵀ. |
+| `row_kron` | function | Row-wise Kronecker (face-splitting) product A • B of two sparse operators. |
 | `rp_cholesky` | function | Randomly pivoted partial Cholesky of a PSD matrix A. |
 | `rts_interpolate` | function | Smoothed marginal at an unobserved step t from filtered and smoothed states. |
 | `rts_sample` | function | Joint draws of the state path x_1:T from p(x_1:T \| y_1:T). |
@@ -343,8 +350,11 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `selected_inverse` | function | The band of Σ = Λ⁻¹ for a symmetric positive-definite `BlockTriDiag`. |
 | `sigma_point_kalman_update` | function | One moment-matched update from evaluations the caller already has. |
 | `sigma_points` | function | Scaled unscented sigma points and weights, 2 D_x + 1 of them. |
+| `site_evidence_correction` | function | The correction from the pseudo-observation marginal to the site evidence. |
+| `site_log_evidence` | function | log Z of a Gaussian-site posterior, from its system A = K_XX + diag(d). |
 | `site_mean_var_from_natural` | function | Mean and variance of a site from its natural parameters. |
 | `site_natural_from_tilted` | function | Site natural parameters that turn the cavity into the tilted moments. |
+| `site_posterior` | function | The Gaussian posterior of diagonal sites under a covariance-form prior. |
 | `sites_to_precision` | function | Block-diagonal precision of the sites, as a `BlockTriDiag`. |
 | `sketch_and_solve` | function | Approximate least squares from a sketch. |
 | `soar_taper` | function | Second-order auto-regressive (SOAR) taper ρ(r) = (1 + \|r\| / L) exp(−\|r\| / L). |
@@ -359,6 +369,7 @@ Structured linear algebra and Gaussian primitives on lineax.
 | `spde_precision_grid` | function | SPDE precision on a regular grid: a function of a Kronecker sum. |
 | `spingp_log_likelihood` | function | Log marginal likelihood log p(y_1:T) of a zero-mean SpInGP prior. |
 | `spingp_posterior` | function | Posterior mean μ_x\|y and precision Λ_x\|y of x_1:T under SpInGP. |
+| `split_diagonal` | function | Read A = K + diag(d) back into its kernel part K and its diagonal d. |
 | `sqrt` | function | Principal matrix square root A^½ with structural dispatch, lazy where possible. |
 | `sqrt_inv_matmul` | function | Inverse square root times a matrix, A^−½ B, by contour quadrature. |
 | `sqrt_matmul` | function | Square root times a matrix, A^½ B, by contour quadrature. |
@@ -1020,6 +1031,7 @@ Optimisation with uncertainty at the minimum: solvers, curvature.
 |---|---|---|
 | `KStep` | class | Differentiate a minimiser through its last k iterate updates only. |
 | `OneStep` | class | Differentiate a minimiser through its last iterate update only. |
+| `safe_implicit_adjoint` | function | ``optx.ImplicitAdjoint`` whose linear solve never raises; safe inside NUTS. |
 | `to_optimistix_adjoint` | function | Return the optimistix adjoint that implements an adjoint spec. |
 
 ### `argminax.curvature`
@@ -1054,12 +1066,15 @@ Optimisation with uncertainty at the minimum: solvers, curvature.
 | `GaussNewtonCG` | class | Gauss–Newton or Levenberg–Marquardt, each step by a matrix-free inner CG. |
 | `LaplaceModeResult` | class | The Gaussian 𝒩(x̂, Λ_x∣y⁻¹) at the mode, with gaussx's `LaplaceResult` fields. |
 | `Reparametrised` | class | A bound on the state, imposed by solving in an unconstrained variable u. |
+| `SiteFixedPoint` | class | The fixed point s* = T(s*, args) of a site update, and how the loop ended. |
 | `SiteLaplaceResult` | class | The mode of a latent GP and the Newton site naturals there. |
+| `TolerantLinearSolver` | class | Wrap a lineax solver so a capped, stagnant or non-finite solve returns a value. |
 | `dual_solve` | function | Solve the 3D-Var increment in observation space. |
 | `incremental_dual_solve` | function | Incremental 3D-Var in observation space, for a nonlinear forward model. |
 | `laplace_mode` | function | Mode and Gaussian approximation of a latent Gaussian model, in precision form. |
 | `laplace_mode_covariance` | function | Laplace approximation of a GP with prior covariance K_XX, by damped Newton. |
 | `laplace_mode_sites` | function | Laplace approximation by damping the site naturals, given a posterior-mean map. |
+| `site_fixed_point` | function | Iterate s ← T(s, args) over Gaussian sites to a fixed point, differentiably. |
 
 ## Upstream: `integrix`
 
