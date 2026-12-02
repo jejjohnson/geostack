@@ -976,6 +976,7 @@ Extreme-value and point-process models in NumPyro.
 
 | Name | Kind | What it does |
 |---|---|---|
+| `XarrayQuantileRegressor` | class | Quantile regressor that operates on :class:`xr.DataArray` inputs. |
 | `constant_threshold` | function | Return a constant threshold value. |
 | `decluster_runs` | function | Decluster exceedances using the runs method. |
 | `decluster_separation` | function | Decluster by enforcing minimum separation between peaks. |
@@ -984,6 +985,7 @@ Extreme-value and point-process models in NumPyro.
 | `exceedance_counts` | function | Count the values above a threshold within each temporal block. |
 | `exceedance_rate` | function | The fraction of observed values above a threshold within each temporal block. |
 | `exceedance_statistic` | function | Summarise the values above a threshold within each temporal block. |
+| `quantile_regression_threshold` | function | Estimate a time-varying threshold via linear quantile regression. |
 | `quantile_threshold` | function | Calculate threshold based on a percentile of the data. |
 | `r_largest_block_maxima` | function | Extract r-largest order statistics from each block. |
 | `rolling_threshold` | function | Calculate time-varying threshold using a rolling window. |

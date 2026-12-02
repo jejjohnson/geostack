@@ -19184,12 +19184,12 @@ packages:
   name: gauss-flows-models
   requires_dist:
   - gauss-flows-maps @ ./references/geoml/gauss_flows/packages/gauss-flows-maps
-  - jax>=0.4.30
-  - jaxlib>=0.4.30
+  - jax>=0.10
+  - jaxlib>=0.10
   - flowjax>=0.9
-  - equinox>=0.10
+  - equinox>=0.13.8
   - paramax
-  - jaxtyping
+  - jaxtyping>=0.3
   - diffrax>=0.7.2,<0.8
   - lineax>=0.1.1
   - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
@@ -19203,7 +19203,7 @@ packages:
   - einops>=0.8.2
   - einx>=0.4.3
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.15
-  - gauss-flows-maps @ git+https://github.com/jejjohnson/gauss_flows.git@gauss-flows-maps-v0.2.1#subdirectory=packages/gauss-flows-maps
+  - gauss-flows-maps @ git+https://github.com/jejjohnson/gauss_flows.git@gauss-flows-maps-v0.3.0#subdirectory=packages/gauss-flows-maps
   requires_python: '>=3.12'
 - pypi: ./references/geoml/kernellib
   name: kernellib
@@ -19250,7 +19250,7 @@ packages:
 - pypi: ./references/geoml/pyrox/packages/pyrox-gauss
   name: pyrox-gauss
   requires_dist:
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.7.0
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
   - numpyro>=0.21
   - jax>=0.10.1
   - equinox>=0.13.8
@@ -19262,14 +19262,15 @@ packages:
   name: pyrox-gp
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.7.0
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
-  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.22
+  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.7
   - lineax>=0.1.1
+  - optimistix>=0.1.0
   - einx>=0.4.3
   - flowjax>=0.9
-  - optax>=0.2.8 ; extra == 'optax'
   - matplotlib>=3.10.9 ; extra == 'colab'
   - watermark>=2.6.0 ; extra == 'colab'
   - pandas>=3.0.3 ; extra == 'colab'
@@ -19280,12 +19281,12 @@ packages:
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
   - einx>=0.4.3
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.7.0
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
-  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.22
+  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - matfree>=0.6.0
   - numpyro>=0.21
-  - argminax[numpyro] @ git+https://github.com/jejjohnson/argminax.git@v0.0.6
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
   - optimistix>=0.1.0
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.7
   - xarray>=2025.1 ; extra == 'xarray'
@@ -19294,13 +19295,14 @@ packages:
   name: pyrox-nn
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.7.0
-  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.22
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - lineax>=0.1.1
-  - geonnax @ git+https://github.com/jejjohnson/geonnax.git@v0.0.11
-  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.7
+  - geonnax @ git+https://github.com/jejjohnson/geonnax.git@v0.2.0
+  - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.15
+  - gauss-flows-maps @ git+https://github.com/jejjohnson/gauss_flows.git@gauss-flows-maps-v0.3.0#subdirectory=packages/gauss-flows-maps
   - einx>=0.4.3
-  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.6
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
   - optax>=0.2.8 ; extra == 'optax'
   - pandas>=3.0.3 ; extra == 'bnf'
   - optax>=0.2.8 ; extra == 'bnf'
@@ -19315,13 +19317,14 @@ packages:
   name: pyrox-ssm
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.7.0
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - equinox>=0.13.8
   - lineax>=0.1.1
   - einx>=0.4.3
   - numpyro>=0.21
   - optimistix>=0.1.0
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
   - flowjax>=0.9 ; extra == 'flows'
   - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@bdb23f076ebaaf1ba042aa52ea593487cef3204e ; extra == 'flows'
   - filterax @ git+https://github.com/jejjohnson/filterax@v0.0.8 ; extra == 'ensemble'
@@ -19881,14 +19884,13 @@ packages:
   requires_dist:
   - einx>=0.4.3
   - equinox>=0.13.8
-  - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.6.13
+  - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.8.3
   - jax>=0.10
   - jaxlib>=0.10
   - jaxtyping>=0.3
   - lineax>=0.1.1
   - optimistix>=0.1.0,<0.2
   - matfree>=0.6.2 ; extra == 'matfree'
-  - numpyro>=0.21 ; extra == 'numpyro'
   - optax>=0.2.4 ; extra == 'optax'
   requires_python: '>=3.12'
 - pypi: ./references/numerics/functax
