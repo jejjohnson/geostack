@@ -65,7 +65,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | kernellib | 15 | 2 | 0 | 0 | 12 | 1 | 0 | 0 | 0 |
 | tracerax | 13 | 7 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
 | sesmax-core | 12 | 0 | 0 | 3 | 9 | 0 | 0 | 0 | 0 |
-| pyrox-nn | 8 | 1 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
+| pyrox-nn | 10 | 1 | 0 | 0 | 9 | 0 | 0 | 0 | 0 |
 | vardax | 8 | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
 | spectraldiffx | 7 | 1 | 0 | 0 | 2 | 2 | 0 | 0 | 2 |
 | gauss-flows-maps | 6 | 1 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |

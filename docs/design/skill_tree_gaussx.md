@@ -68,20 +68,20 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 <!-- shelf:uses:begin -->
 | Dependent package | Names used | Structures and primitives | Strategies | Gaussians | Gaussian processes | State space | Quadrature | Inference and ensembles |
 |---|---|---|---|---|---|---|---|---|
-| pyrox-gp | 46 | 10 | 6 | 3 | 9 | 0 | 14 | 4 |
+| pyrox-gp | 51 | 10 | 11 | 3 | 9 | 0 | 14 | 4 |
 | filterax | 37 | 5 | 2 | 3 | 0 | 5 | 1 | 21 |
-| pyrox-lgm | 34 | 16 | 0 | 3 | 0 | 4 | 9 | 2 |
-| pyrox-ssm | 34 | 3 | 2 | 1 | 1 | 16 | 8 | 3 |
+| pyrox-lgm | 37 | 17 | 0 | 4 | 0 | 4 | 10 | 2 |
+| pyrox-ssm | 37 | 3 | 2 | 1 | 1 | 18 | 9 | 3 |
 | pyrox-gauss | 26 | 9 | 3 | 8 | 0 | 6 | 0 | 0 |
 | kernellib | 25 | 16 | 9 | 0 | 0 | 0 | 0 | 0 |
 | argminax | 22 | 10 | 6 | 0 | 0 | 0 | 0 | 6 |
 | vardax | 20 | 14 | 1 | 3 | 0 | 0 | 0 | 2 |
+| gauss-flows-models | 19 | 5 | 0 | 5 | 0 | 6 | 2 | 1 |
 | radtrax | 10 | 5 | 2 | 3 | 0 | 0 | 0 | 0 |
 | gridax | 9 | 4 | 5 | 0 | 0 | 0 | 0 | 0 |
-| gauss-flows-models | 8 | 1 | 0 | 0 | 0 | 4 | 2 | 1 |
+| pyrox-nn | 7 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | spectraldiffx | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
 | plumax | 6 | 4 | 0 | 1 | 0 | 0 | 0 | 1 |
-| pyrox-nn | 6 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
 | sesmax-core | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | manipy-jax | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-ocean | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -294,7 +294,7 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 <!-- shelf:cards:begin -->
 | Dependent package | Cards | Also uses |
 |---|---|---|
-| pyrox-gp | Structures and primitives; Strategies (subclasses `AbstractPreconditioner`); Gaussians; Gaussian processes; Quadrature; Inference and ensembles |  |
+| pyrox-gp | Structures and primitives; Strategies (subclasses `AbstractLogdetStrategy`, `AbstractPreconditioner`); Gaussians; Gaussian processes; Quadrature; Inference and ensembles |  |
 | filterax | Structures and primitives; Gaussians; State space; Inference and ensembles | Strategies (2); Quadrature (1) |
 | pyrox-lgm | Structures and primitives; Gaussians (subclasses `GaussianMRF`, `IntrinsicGMRF`); State space; Quadrature | Inference and ensembles (2) |
 | pyrox-ssm | Structures and primitives; State space; Quadrature; Inference and ensembles | Strategies (2); Gaussians (1); Gaussian processes (1) |
@@ -302,12 +302,12 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | kernellib | Structures and primitives; Strategies |  |
 | argminax | Structures and primitives; Strategies; Inference and ensembles |  |
 | vardax | Structures and primitives; Gaussians | Strategies (1); Inference and ensembles (2) |
+| gauss-flows-models | Structures and primitives; Gaussians; State space | Quadrature (2); Inference and ensembles (1) |
 | radtrax | Structures and primitives; Gaussians | Strategies (2) |
 | gridax | Structures and primitives; Strategies |  |
-| gauss-flows-models | State space | Structures and primitives (1); Quadrature (2); Inference and ensembles (1) |
+| pyrox-nn | Structures and primitives | Strategies (1); Inference and ensembles (1) |
 | spectraldiffx | Structures and primitives |  |
 | plumax | Structures and primitives | Gaussians (1); Inference and ensembles (1) |
-| pyrox-nn | Structures and primitives | Inference and ensembles (1) |
 | sesmax-core | Strategies |  |
 | manipy-jax | Structures and primitives |  |
 | sesmax-ocean | Strategies |  |

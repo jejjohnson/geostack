@@ -57,6 +57,7 @@ argminax is small, new, and extends another library's protocols, so most of what
 | pyrox-nn | 3 | 0 | 1 | 2 | 0 |
 | pyrox-lgm | 2 | 2 | 0 | 0 | 0 |
 | plumax | 1 | 0 | 1 | 0 | 0 |
+| pyrox-gp | 1 | 1 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
 
@@ -101,6 +102,7 @@ Its `AGENTS.md` puts the boundary in one line, "one step is gaussx's; the loop i
 | pyrox-nn | none | Curvature (1); Diagnostics (2) |
 | pyrox-lgm | none | Solvers and adjoints (2) |
 | plumax | none | Curvature (1) |
+| pyrox-gp | none | Solvers and adjoints (1) |
 <!-- shelf:cards:end -->
 :::
 
