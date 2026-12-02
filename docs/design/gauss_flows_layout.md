@@ -85,7 +85,7 @@ Each piece of the four companion pages sits on one rung and in one package.
 | identity-at-init, hyperfan calibration | setup | maps | Shared conditioning page B1, B3 |
 | flows (`Transformed` builders, Gaussianization, RBIG, SurVAE, class-conditional) | ③ model | models | gauss_flows `flows/` |
 | distributions (`LowRankGaussian`, `StructuredGaussian`, `GMRFBase`, `LinearGaussianSSM`, mixtures, conditional Gaussians, sphere) | ③ model | models | gauss_flows `distributions/`, Gaussians page |
-| continuous-time flows (FFJORD) and their vector-field nets | ④ algorithm over a ⓪ field | models | gauss_flows `transforms/bijections/continuous/`, `nn/diffeq_nets.py`, `_divergence.py` |
+| continuous-time flows (FFJORD) and their vector-field nets | ⓪ structure (a continuous bijection and its fields) | models | gauss_flows `transforms/bijections/continuous/`, `nn/diffeq_nets.py`, `_divergence.py` |
 | `normalizing_kalman_filter`, transform and conjugate filters | ③ model, ④ algorithm | models | gauss_flows `flows/` |
 | information theory, training, RBIG initialisation | ④ algorithm, setup | models | gauss_flows `info_theory.py`, `inference/train.py`, `init/` |
 

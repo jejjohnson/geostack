@@ -1,8 +1,8 @@
 """Render the gauss_flows workspace overview schematic from its HTML source to a 2x PNG.
 
 ``gauss_flows_workspace_overview.html`` is the editable source;
-``gauss_flows_workspace_overview.png`` next to it is what the gauss_flows root README embeds,
-so the schematic is kept up to date in one place. Re-run after editing the HTML,
+``gauss_flows_workspace_overview.png`` next to it is what the gauss_flows root README
+embeds, so the schematic is kept up to date in one place. Re-run after editing the HTML,
 from the repo root::
 
     uv run --no-project --with playwright --with loguru --with cyclopts \\
