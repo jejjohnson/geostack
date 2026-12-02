@@ -304,10 +304,11 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| GX-D1 | gaussx becomes a uv workspace of three packages: sketch, linear algebra and Gaussians | **decided 2 Dec 2026** |
-| GX-D2 | Names `gaussx-sketch`, `gaussx-linalg` and `gaussx-dist` | **decided 2 Dec 2026** |
-| GX-D3 | functax may import `gaussx-sketch` behind an extra; functax moves to Core tier 1, integrix and `gauss-flows-maps` to Core tier 2 | **decided 2 Dec 2026** (the import); the tier move follows from it |
+| GX-D1 | gaussx becomes a uv workspace of three packages: sketch, linear algebra and Gaussian inference | **decided 2 Dec 2026** |
+| GX-D2 | Names `gaussx-sketch`, `gaussx-linalg` and `gaussx-infer` | **decided 2 Dec 2026** |
+| GX-D3 | functax does not import gaussx; `eof_basis` takes the truncated SVD as an argument | **decided 2 Dec 2026** |
 | GX-D4 | `gaussx-linalg` is not cut further | open (proposed) |
 | GX-O1 | The name `gaussx` is kept as a thin package that re-exports the three, or dropped | open |
-| GX-O2 | functax's extra is `sketch`, and `eof_basis` takes `method`, `key`, `oversample` and `n_power_iter` | open (proposed) |
+| GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
 | GX-O3 | A finer cut of the Gaussian package | deferred |
+| GX-O4 | Gaussian names that are matrix assembly move to `gaussx-linalg` | open |
