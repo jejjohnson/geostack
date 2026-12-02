@@ -388,7 +388,17 @@ _GP_KERNEL = (
     "pyrox-gp's kernel is kernellib's with priors and guides on its"
     " hyperparameters, and freezes into the kernellib kernel of the same name"
 )
+_NN_LAYER = (
+    "pyrox_nn's layer is a PyroxModule around geonnax's layer of the same name,"
+    " with priors on its weights"
+)
 ALLOWED_SHARED_NAMES: dict[str, str] = {
+    "DenseRank1": _NN_LAYER,
+    "LayerNormEnsemble": _NN_LAYER,
+    "MCSigmoidDenseFA": _NN_LAYER,
+    "MCSoftmaxDenseFA": _NN_LAYER,
+    "MultiHeadAttentionBE": _NN_LAYER,
+    "RandomFeatureGaussianProcess": _NN_LAYER,
     "BernoulliLikelihood": _GP_LIKELIHOOD,
     "GaussianLikelihood": _GP_LIKELIHOOD,
     "HeteroscedasticGaussianLikelihood": _GP_LIKELIHOOD,
