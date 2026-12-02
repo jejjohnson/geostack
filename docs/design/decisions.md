@@ -308,7 +308,8 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GX-D2 | Names `gaussx-sketch`, `gaussx-linalg` and `gaussx-infer` | **decided 2 Dec 2026** |
 | GX-D3 | functax does not import gaussx; `eof_basis` takes the truncated SVD as an argument | **decided 2 Dec 2026** |
 | GX-D4 | `gaussx-linalg` is not cut further | open (proposed) |
+| GX-D5 | A module is placed by what it computes (a probability law, or not), not by its folder | open (proposed) |
 | GX-O1 | The name `gaussx` is kept as a thin package that re-exports the three, or dropped | open |
 | GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
 | GX-O3 | A finer cut of the Gaussian package | deferred |
-| GX-O4 | Gaussian names that are matrix assembly move to `gaussx-linalg` | open |
+| GX-O4 | What happens to the code that is another library's subject (quantiles, great-circle distance, tapers, finite elements) | open |
