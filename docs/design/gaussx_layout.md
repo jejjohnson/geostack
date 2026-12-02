@@ -189,7 +189,9 @@ gaussx's own [architecture page](https://github.com/jejjohnson/gaussx/blob/main/
 | `_ssm` | `_distributions`, `_quadrature` |
 | `_inference` | `_distributions`, `_gmrf`, `_gp`, `_quadrature`, `_ssm` |
 
-**The graph after the split.** The graph lets an edge inside one repository stay level, so the three packages share gaussx's tier. functax moves up one tier to import the sketch package, and the two Core libraries that import functax move with it.
+## The graph after the split
+
+**Inside Core.** The graph lets an edge inside one repository stay level, so the three packages share gaussx's tier. functax moves up one tier to import the sketch package, and the two Core libraries that import functax move with it.
 
 | Package | Layer, tier today | After | Imports (ours) |
 | --- | --- | --- | --- |
@@ -198,11 +200,107 @@ gaussx's own [architecture page](https://github.com/jejjohnson/gaussx/blob/main/
 | `gaussx-linalg` | Core, 0 (in gaussx) | Core, 0 | `gaussx-sketch` |
 | `gaussx-dist` | Core, 0 (in gaussx) | Core, 0 | `gaussx-linalg` |
 | functax | Core, 0 | Core, 1 | `gaussx-sketch`, behind an extra |
-| argminax | Core, 1 | Core, 1 | gaussx; it does not import functax |
+| argminax | Core, 1 | Core, 1 | `gaussx-dist`; it does not import functax |
 | integrix | Core, 1 | Core, 2 | functax |
 | `gauss-flows-maps` | Core, 1 | Core, 2 | functax |
 
-In `scripts/dependency_graph.py` this is `functax: 1` and `integrix: 2` in `TIERS["core"]`, `("core", 2)` for `gauss-flows-maps` in `PACKAGE_LAYERS`, and a third entry in `TIER_ROLES["core"]`. No layer changes, and no library above Core is affected, since every layer above may import any tier of Core.
+In `scripts/dependency_graph.py` this is `functax: 1` and `integrix: 2` in `TIERS["core"]`, `("core", 2)` for `gauss-flows-maps` in `PACKAGE_LAYERS`, and a third entry in `TIER_ROLES["core"]`. No layer changes, and no library above Core changes its tier, since every layer above may import any tier of Core.
+
+**Every package that imports gaussx.** Nineteen packages in fourteen repositories import gaussx in their source today, and functax becomes the twentieth. Each edge of the figure is the highest gaussx package a consumer imports from; a consumer of `gaussx-dist` reaches the other two through it.
+
+```mermaid
+flowchart BT
+  subgraph gx["gaussx · Core 0"]
+    sketch["gaussx-sketch"]
+    linalg["gaussx-linalg"]
+    dist["gaussx-dist"]
+    linalg --> sketch
+    dist --> linalg
+  end
+  subgraph core["Core"]
+    functax["functax"]
+    argminax["argminax"]
+  end
+  subgraph numerics["GeoNumerics"]
+    spectraldiffx["spectraldiffx"]
+    gridax["gridax"]
+  end
+  subgraph geoml["GeoML"]
+    gfmodels["gauss-flows-models"]
+    kernellib["kernellib"]
+    pyroxgauss["pyrox-gauss"]
+    filterax["filterax"]
+    manipy["manipy"]
+    pyroxgp["pyrox-gp"]
+    pyroxlgm["pyrox-lgm"]
+    pyroxnn["pyrox-nn"]
+    pyroxssm["pyrox-ssm"]
+    vardax["vardax"]
+  end
+  subgraph geomodels["GeoModels"]
+    radtrax["radtrax"]
+    sesmaxcore["sesmax-core"]
+    sesmaxocean["sesmax-ocean"]
+    plumax["plumax"]
+  end
+  subgraph outside["Not in geostack's graph"]
+    somax["somax"]
+    optaxbayes["optax_bayes"]
+  end
+  functax -.-> sketch
+  spectraldiffx --> linalg
+  gridax --> linalg
+  manipy --> linalg
+  sesmaxcore --> linalg
+  sesmaxocean --> linalg
+  somax --> linalg
+  optaxbayes --> linalg
+  argminax --> dist
+  gfmodels --> dist
+  kernellib --> dist
+  pyroxgauss --> dist
+  filterax --> dist
+  pyroxgp --> dist
+  pyroxlgm --> dist
+  pyroxnn --> dist
+  pyroxssm --> dist
+  vardax --> dist
+  radtrax --> dist
+  plumax --> dist
+```
+
+The dashed edge is the new one, behind functax's extra.
+
+**What each one imports.** The counts are the public names its source imports from each of the three packages (tests and docs left out; `randomized_nystrom` counted with the linear algebra, where it stays). The graph asks that every import be declared, so a package declares each gaussx package it imports from by name, not only the highest.
+
+| Package | Layer, tier | Sketch | Linear algebra | Gaussian | Declares after the split |
+| --- | --- | --- | --- | --- | --- |
+| functax | Core, 1 | 1 (new) | 0 | 0 | `gaussx-sketch` (extra) |
+| argminax | Core, 1 | 1 | 15 | 9 | all three |
+| spectraldiffx | GeoNumerics, 0 | 0 | 7 | 0 | `gaussx-linalg` |
+| gridax | GeoNumerics, 1 | 0 | 9 | 0 | `gaussx-linalg` |
+| `gauss-flows-models` | GeoML, 0 | 0 | 5 | 14 | `gaussx-linalg`, `gaussx-dist` |
+| kernellib | GeoML, 1 | 3 | 19 | 3 | all three |
+| `pyrox-gauss` | GeoML, 1 | 0 | 13 | 14 | `gaussx-linalg`, `gaussx-dist` |
+| filterax | GeoML, 2 | 0 | 7 | 30 | `gaussx-linalg`, `gaussx-dist` |
+| manipy | GeoML, 2 | 0 | 3 | 0 | `gaussx-linalg` |
+| `pyrox-gp` | GeoML, 3 | 0 | 24 | 33 | `gaussx-linalg`, `gaussx-dist` |
+| `pyrox-lgm` | GeoML, 3 | 0 | 8 | 30 | `gaussx-linalg`, `gaussx-dist` |
+| `pyrox-nn` | GeoML, 3 | 0 | 6 | 1 | `gaussx-linalg`, `gaussx-dist` |
+| `pyrox-ssm` | GeoML, 3 | 0 | 5 | 33 | `gaussx-linalg`, `gaussx-dist` |
+| vardax | GeoML, 3 | 0 | 15 | 5 | `gaussx-linalg`, `gaussx-dist` |
+| radtrax | GeoModels, 0 | 1 | 6 | 3 | all three |
+| `sesmax-core` | GeoModels, 0 | 0 | 4 | 0 | `gaussx-linalg` |
+| `sesmax-ocean` | GeoModels, 0 | 0 | 3 | 0 | `gaussx-linalg` |
+| plumax | GeoModels, 1 | 0 | 4 | 3 | `gaussx-linalg`, `gaussx-dist` |
+| somax | not in the graph | 0 | 1 | 0 | `gaussx-linalg` |
+| optax_bayes | not in the graph | 0 | 4 | 0 | `gaussx-linalg` |
+
+The sketch names imported directly are `randomized_eigh` (argminax), `randomized_eigh`, `rp_cholesky` and `hadamard_transform` (kernellib) and `randomized_svd` (radtrax). `pyrox-nn`'s one Gaussian name and the three of kernellib, radtrax and plumax are what keeps each of them on `gaussx-dist`.
+
+**Declared and not imported.** Five `pyproject.toml` files list gaussx while no source file under them imports it: integrix, `gauss-flows-maps`, and the workspace roots of pyrox, sesmax and gridax. Each drops the line or, for a workspace root that only pins its members' version, renames it.
+
+**No package of the stack imports gaussx in the other layers.** pipekit, geotoolz, geophysix, radiomax, tracerax, diagnostix, geonnax and xtremax have no import of gaussx; the split changes nothing for them, and they gain three smaller packages they could import.
 
 ## What moves
 
