@@ -15,9 +15,9 @@ The [role ladder](#bg-role-ladder) climbed on one job: a 10-day local ETKF analy
 +++
 
 :::{important} TL;DR: one window, seven rungs
-- **The nouns are the ensemble, a structured covariance and the carrier.** The ensemble $\mat{X}_b$ is (member, field, y, x); the localised covariance is an operator that is never dense; the analysis is a `GeoArray` that remembers where it is on Earth.
+- **The nouns are the ensemble, a structured covariance and the carrier.** The ensemble $\mat{X}_{t \mid t-1}$ is (member, field, y, x); the localised covariance is an operator that is never dense; the analysis is a `GeoArray` that remembers where it is on Earth.
 - **The taper is an adverb.** Gaspari–Cohn, Gaussian or box-car plug into the same slot; the statement of the analysis does not change, only how smoothly far observations fade.
-- **The observation plan is the noun phrase.** Setup builds its weights $\mat{W}_H$ and indices $\mat{J}_H$ once, in float64; the forward map $\op{H}$ and its adjoint $\op{H}^\top$ both read it.
+- **The observation plan is the noun phrase.** Setup builds its weights $\mat{W}_H$ and indices $\mat{V}_H$ once, in float64; the forward map $\mat{H}$ and its adjoint $\mat{H}^\top$ both read it.
 - **`local_etkf` is the sentence, and it is cheap.** Every patch solves one 32 × 32 eigenproblem, whatever its size, so 300 patches go through in one `vmap`.
 - **The cycle is a graph, not a chain.** The background and the observations arrive on different geometries and meet at the analysis, so `DACycle` is a ⑥ recipe written as a `Graph`.
 :::
@@ -31,10 +31,10 @@ Sea-surface height and currents in a box from 25 to 55°N and 70 to 30°W, estim
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
-| Model grid, interior | $N_y \times N_x$ | 120 × 160 (122 × 162 with ghosts) | cells, 1/4° |
-| State fields (η at T, u at U, v at V) | $N_f$ | 3 | — |
-| State size | — | 57 600 | — |
-| Ensemble members | $k$ | 32 | — |
+| Model grid, interior | $N_\text{row} \times N_\text{col}$ | 120 × 160 (122 × 162 with ghosts) | cells, 1/4° |
+| State fields (η at T, u at U, v at V) | $N_{\mathcal{V}_x}$ | 3 | — |
+| State size | $D_x = N_{\Omega_x} N_{\mathcal{V}_x}$ | 57 600 | — |
+| Ensemble members | $N_{\mathcal{E}}$ | 32 | — |
 | Localisation length; taper cutoff | $c$ | 150; 300 | km |
 | Patch interior; patches | — | 8 × 8; 300 | cells; — |
 | Background grid (GLORYS12) | — | 360 × 480 | cells, 1/12° |
@@ -122,7 +122,7 @@ parallel tool
 
 :::{div}
 :class: gs-rlo-box gs-rlo-in
-<span class="gs-name">③ model · noun phrase</span>{span .gs-rlo-sub}`obs plan $(\mat{W}_H, \mat{J}_H)$, <span class="gs-mono">Background</span>`
+<span class="gs-name">③ model · noun phrase</span>{span .gs-rlo-sub}`obs plan $(\mat{W}_H, \mat{V}_H)$, <span class="gs-mono">Background</span>`
 :::
 
 :::{div}
@@ -201,7 +201,7 @@ What the verbs act on: the data (a plain array, a named array, a carrier) and th
 
 :::{div}
 :class: gs-rlo-noun
-<span class="gs-rlo-ico gs-rlo-band"></span>{span .gs-name}`$\rho \odot \gmat{\Sigma}$`<span class="gs-rlo-sub">remembers: banded, PSD, never dense</span>
+<span class="gs-rlo-ico gs-rlo-band"></span>{span .gs-name}`$\gmat{\rho} \odot \gmat{\Sigma}_x$`<span class="gs-rlo-sub">remembers: banded, PSD, never dense</span>
 :::
 
 :::{div}
@@ -220,7 +220,7 @@ Three nouns of the window, each with the one fact it remembers.
 |---|---|
 | Kind | a Module, or a third-party array |
 | How to tell | it is passed to things and does nothing on its own |
-| In the window | $\mat{X}_b$ (57 600 × 32), the localised covariance as a structured operator, the analysis `GeoArray`, the observation table |
+| In the window | $\mat{X}_{t \mid t-1}$ (57 600 × 32), the localised covariance as a structured operator, the analysis `GeoArray`, the observation table |
 | Goes wrong when | it computes a result on construction (a model in disguise), or is built from data by expensive work with no setup step |
 
 (bg-role-ladder-ocean-r1)=
@@ -244,14 +244,14 @@ One call on a noun, dispatched on its structure, with no state and no knowledge 
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-pill gs-rlo-mid
-<span class="gs-mono">gather</span>{span .gs-rlo-sub}`$(\vect{x}, \mat{W}_H, \mat{J}_H)$`{span .gs-rlo-sub}`$\sum_k w_{ik} x_{J_{ik}}$`
+<span class="gs-mono">gather</span>{span .gs-rlo-sub}`$(\vect{x}, \mat{W}_H, \mat{V}_H)$`{span .gs-rlo-sub}`$\sum_{j=1}^{8} w_{ij} x_{V_{ij}}$`
 :::
 
 <span class="gs-rlo-h"></span>
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-side
-{span .gs-name}`$\op{H}\vect{x}$`<span class="gs-rlo-sub">(obs,)</span>
+{span .gs-name}`$\mat{H}\vect{x}$`<span class="gs-rlo-sub">(obs,)</span>
 :::
 ::::
 
@@ -262,7 +262,7 @@ no state · $\mathcal{O}(\text{obs} \cdot 8)$ · same call for every member unde
 
 :::{div}
 :class: gs-figcap
-`gather` is the observation operator as a verb: $\op{H}\vect{x} = \sum_k w_{ik} x_{J_{ik}}$, eight taps per observation.
+`gather` is the observation operator as a verb: $\mat{H}\vect{x} = \sum_{j=1}^{8} w_{ij} x_{V_{ij}}$, where $j$ indexes the eight taps of an observation.
 :::
 :::::
 
@@ -270,7 +270,7 @@ no state · $\mathcal{O}(\text{obs} \cdot 8)$ · same call for every member unde
 |---|---|
 | Kind | a function: pure, arrays in and out, parameters on every call |
 | How to tell | it knows its noun and nothing about the method; `gather` knows weights and indices, not ensembles |
-| In the window | `gather` ($\op{H}$), `segment_sum` ($\op{H}^\top$), `eigh`, `solve`, great-circle distance; on the host, `geocatalog.query` and `write_cog` |
+| In the window | `gather` ($\mat{H}$), `segment_sum` ($\mat{H}^\top$), `eigh`, `solve`, great-circle distance; on the host, `geocatalog.query` and `write_cog` |
 | Goes wrong when | a flag changes its numerics: it has swallowed an adverb, so pass a strategy instead |
 
 (bg-role-ladder-ocean-r2)=
@@ -287,7 +287,7 @@ How a verb is done: settings only, no data, chosen by the caller. Swap it for an
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em gs-rlo-top
-<span class="gs-mono">local_etkf(…, taper=?)</span>{span .gs-rlo-sub}`$\tilde{\mat{R}}^{-1} = \op{diag}(\gvect{\rho}) \mat{R}^{-1}$`
+<span class="gs-mono">local_etkf(…, taper=?)</span>{span .gs-rlo-sub}`$\gmat{\Sigma}_{\varepsilon,\text{loc}}^{-1} = \op{diag}(\gvect{\rho}_y) \gmat{\Sigma}_\varepsilon^{-1}$`
 :::
 
 :::{div}
@@ -354,7 +354,7 @@ A noun with meaning and state: it holds fields $\gvect{\theta}$ and a state $\gv
 
 :::{div}
 :class: gs-rlo-box gs-rlo-in gs-rlo-em gs-rlo-plan
-<span class="gs-name">obs plan</span>{span .gs-rlo-pl}`$\gvect{\theta}$: method = <span class="gs-mono">bilinear</span>`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{W}_H$ (obs, 8)`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{J}_H$ (obs, 8)`
+<span class="gs-name">obs plan</span>{span .gs-rlo-pl}`$\gvect{\theta}$: method = <span class="gs-mono">bilinear</span>`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{W}_H$ (obs, 8)`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{V}_H$ (obs, 8)`
 :::
 
 ::::{div}
@@ -363,14 +363,14 @@ A noun with meaning and state: it holds fields $\gvect{\theta}$ and a state $\gv
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-ln
-$\op{H}\vect{x}$ (<span class="gs-mono">gather</span>)
+$\mat{H}\vect{x}$ (<span class="gs-mono">gather</span>)
 :::
 
 <span class="gs-rlo-h"></span>
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-ln
-$\op{H}^\top \vect{r}$ (<span class="gs-mono">scatter</span>)
+$\mat{H}^\top \vect{r}$ (<span class="gs-mono">scatter</span>)
 :::
 ::::
 :::::
@@ -390,43 +390,46 @@ The plan is built once in float64 and read by the forward map and its adjoint.
 |---|---|
 | Kind | a Module: setup may do untraceable work; the call afterwards is pure and jittable |
 | How to tell | it means something ("this observation network on this grid") and it remembers something between calls |
-| In the window | the obs plan $\mat{W}_H, \mat{J}_H$; the GLORYS → model plan; a `Background` with $\bar{\vect{x}}_b$ and anomalies; the land mask |
+| In the window | the obs plan $\mat{W}_H, \mat{V}_H$; the GLORYS → model plan; a `Background` with $\bar{\vect{x}}_{t \mid t-1}$ and anomalies; the land mask |
 | Goes wrong when | it also runs the method (split it, and the second user of the state appears), or it holds a carrier |
 
 (bg-role-ladder-ocean-r4)=
 ## ④ Algorithm: the sentence
 
-A method over models, as a function: do this, to that, this way. It takes models, data and strategies and holds nothing itself; it is where general machinery becomes someone's method. Write it last, using only the pieces already named. The local ETKF analysis in one patch [@hunt2007], with ensemble mean $\bar{\vect{x}}_b$, anomalies $\mat{X}_b'$, observation anomalies $\mat{Y}_b = \op{H}\mat{X}_b'$, observations $\vect{y}$, observation error $\mat{R}$, taper weights $\gvect{\rho}$ and $k$ members:
+A method over models, as a function: do this, to that, this way. It takes models, data and strategies and holds nothing itself; it is where general machinery becomes someone's method. Write it last, using only the pieces already named. The local ETKF analysis in one patch [@hunt2007], with ensemble mean $\bar{\vect{x}}_{t \mid t-1}$, anomalies $\tilde{\mat{X}}_{t \mid t-1}$, observation anomalies $\tilde{\mat{Y}} = \mat{H}\tilde{\mat{X}}_{t \mid t-1}$, observations $\vect{y}$, observation error $\gmat{\Sigma}_\varepsilon$, taper weights $\gvect{\rho}_y$ and $N_{\mathcal{E}}$ members, at assimilation step $t$:
 
 $$
-\tilde{\mat{R}}^{-1} = \op{diag}(\gvect{\rho}) \mat{R}^{-1}
+\gmat{\Sigma}_{\varepsilon,\text{loc}}^{-1} = \op{diag}(\gvect{\rho}_y) \gmat{\Sigma}_\varepsilon^{-1}
 $$ (eq-bg-role-ladder-ocean-taper)
 
 $$
-\tilde{\mat{P}}_a = ((k - 1) \mat{I} + \mat{Y}_b^\top \tilde{\mat{R}}^{-1} \mat{Y}_b)^{-1}
+\gmat{\Sigma}_a = ((N_{\mathcal{E}} - 1) \mat{I} + \tilde{\mat{Y}}^\top \gmat{\Sigma}_{\varepsilon,\text{loc}}^{-1} \tilde{\mat{Y}})^{-1}
 $$ (eq-bg-role-ladder-ocean-pa)
 
 $$
-\bar{\vect{w}}_a = \tilde{\mat{P}}_a \mat{Y}_b^\top \tilde{\mat{R}}^{-1} (\vect{y} - \op{H}\bar{\vect{x}}_b)
+\bar{\vect{a}} = \gmat{\Sigma}_a \tilde{\mat{Y}}^\top \gmat{\Sigma}_{\varepsilon,\text{loc}}^{-1} (\vect{y} - \mat{H}\bar{\vect{x}}_{t \mid t-1})
 $$ (eq-bg-role-ladder-ocean-wbar)
 
 $$
-\mat{W}_a = ((k - 1) \tilde{\mat{P}}_a)^{1/2}
+\mat{A} = ((N_{\mathcal{E}} - 1) \gmat{\Sigma}_a)^{1/2}
 $$ (eq-bg-role-ladder-ocean-wa)
 
 $$
-\mat{X}_a = \bar{\vect{x}}_b \vect{1}^\top + \mat{X}_b' (\bar{\vect{w}}_a \vect{1}^\top + \mat{W}_a)
+\mat{X}_{t \mid t} = \bar{\vect{x}}_{t \mid t-1} \vect{1}_{N_{\mathcal{E}}}^\top + \tilde{\mat{X}}_{t \mid t-1} (\bar{\vect{a}} \vect{1}_{N_{\mathcal{E}}}^\top + \mat{A})
 $$ (eq-bg-role-ladder-ocean-xa)
 
 **Where**
 
 | Symbol | Meaning | Shape | Unit |
 |---|---|---|---|
-| $\bar{\vect{x}}_b, \mat{X}_b'$ | background mean and anomalies in the patch | (state,), (state, member) | m, m s⁻¹ |
-| $\mat{Y}_b, \vect{y}$ | observation anomalies and observations in the halo | (obs, member), (obs,) | m |
-| $\mat{R}, \gvect{\rho}$ | observation-error covariance (diagonal) and taper weight per observation | (obs, obs), (obs,) | m², — |
-| $\tilde{\mat{P}}_a, \bar{\vect{w}}_a, \mat{W}_a$ | analysis covariance and weights in ensemble space | (member, member), (member,), (member, member) | — |
-| $\mat{X}_a, \vect{1}$ | analysis ensemble; a vector of ones | (state, member), (member,) | m, m s⁻¹; — |
+| $\bar{\vect{x}}_{t \mid t-1}, \tilde{\mat{X}}_{t \mid t-1}$ | background mean and anomalies in the patch | (state,), (state, member) | m, m s⁻¹ |
+| $\tilde{\mat{Y}}, \vect{y}$ | observation anomalies and observations in the halo | (obs, member), (obs,) | m |
+| $\mat{H}$ | observation operator (gather) | (obs, state) | — |
+| $\gmat{\Sigma}_\varepsilon, \gvect{\rho}_y$ | observation-error covariance (diagonal) and taper weight per observation | (obs, obs), (obs,) | m², — |
+| $\gmat{\Sigma}_a, \bar{\vect{a}}, \mat{A}$ | analysis covariance and weights in ensemble space | (member, member), (member,), (member, member) | — |
+| $\mat{X}_{t \mid t}, \vect{1}_{N_{\mathcal{E}}}$ | analysis ensemble; a vector of ones | (state, member), (member,) | m, m s⁻¹; — |
+
+This page stores the members as columns, shape (state, member), which is the transpose of the standard's rows, so the products above act on the right of the anomalies.
 
 (fig-bg-role-ladder-ocean-r4)=
 ::::::{div}
@@ -440,7 +443,7 @@ $$ (eq-bg-role-ladder-ocean-xa)
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-in
-⓪ $\mat{X}_b, \vect{y}, \mat{R}$
+⓪ $\mat{X}_{t \mid t-1}, \vect{y}, \gmat{\Sigma}_\varepsilon$
 :::
 
 :::{div}
@@ -470,7 +473,7 @@ $$ (eq-bg-role-ladder-ocean-xa)
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-xa
-$\mat{X}_a$
+$\mat{X}_{t \mid t}$
 :::
 :::::
 
@@ -484,12 +487,12 @@ Every input of `local_etkf` sits on a lower rung; the algorithm itself holds not
 |---|---|
 | Kind | a function |
 | How to tell | it takes models and strategies and holds nothing; if a line needs a piece not yet named, the explanation is missing one |
-| In the window | `local_etkf` per patch; `average_apply` ($\op{P}_\downarrow$ over the GLORYS plan); the model step over $\Delta t$ |
+| In the window | `local_etkf` per patch; `average_apply` ($\mat{D}_\downarrow$ over the GLORYS plan); the model step over $\Delta t$ |
 | Goes wrong when | it builds its own model inside (nothing can share it), or grows keyword flags (strategies waiting to be named) |
 
 :::{admonition} Running example
 :class: seealso
-Every patch solves one 32 × 32 eigenproblem for $\tilde{\mat{P}}_a$ and $\mat{W}_a$, whatever its number of cells, which is why the algorithm is cheap enough to `vmap` over 300 patches in one call.
+Every patch solves one 32 × 32 eigenproblem for $\gmat{\Sigma}_a$ and $\mat{A}$, whatever its number of cells, which is why the algorithm is cheap enough to `vmap` over 300 patches in one call.
 :::
 
 (bg-role-ladder-ocean-r5)=
@@ -506,7 +509,7 @@ One transformation, ready to chain: an Operator that lifts an algorithm onto a c
 
 :::{div}
 :class: gs-rlo-frame-head
-<span class="gs-name">⑤ <span class="gs-mono">LocalETKF</span></span>{span .gs-rlo-chip}`$\alpha = \{\text{cutoff\_km}: 300, \dots\}$`
+<span class="gs-name">⑤ <span class="gs-mono">LocalETKF</span></span>{span .gs-rlo-chip}`$\mathrm{cfg} = \{\text{cutoff\_km}: 300, \dots\}$`
 :::
 
 ::::{div}
@@ -519,7 +522,7 @@ One transformation, ready to chain: an Operator that lifts an algorithm onto a c
 
 :::{div}
 :class: gs-rlo-hl
-{span .gs-rlo-alab}`$\pi_\alpha$`<span class="gs-rlo-h"></span>
+{span .gs-rlo-alab}`$\pi_\mathrm{cfg}$`<span class="gs-rlo-h"></span>
 :::
 
 :::{div}
@@ -529,7 +532,7 @@ One transformation, ready to chain: an Operator that lifts an algorithm onto a c
 
 :::{div}
 :class: gs-rlo-hl
-{span .gs-rlo-alab}`$\iota_\alpha$`<span class="gs-rlo-h"></span>
+{span .gs-rlo-alab}`$\iota_\mathrm{cfg}$`<span class="gs-rlo-h"></span>
 :::
 
 :::{div}
@@ -546,7 +549,7 @@ obs enter as a call argument, not a field, so a graph can wire them
 
 :::{div}
 :class: gs-figcap
-The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
+The config never reaches the algorithm: $\mathrm{cfg} \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
 :::
 ::::::
 
@@ -604,7 +607,7 @@ read obs (own geometry)
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-setup
-plan $\op{H}$ (setup)
+plan $\mat{H}$ (setup)
 :::
 ::::
 :::::
@@ -674,7 +677,7 @@ Setup builds state from data or geometry, once, outside `jit`. In the window it 
 
 :::{div}
 :class: gs-rlo-box gs-rlo-in gs-rlo-o
-③ obs plan $\mat{W}_H, \mat{J}_H$
+③ obs plan $\mat{W}_H, \mat{V}_H$
 :::
 
 <span class="gs-rlo-h"></span>
@@ -730,19 +733,19 @@ One recipe, one config; a failed window is retried and resumes from `PatchJourna
 
 | Piece | Rung | Kind | Context · stage | Map properties |
 |---|---|---|---|---|
-| ensemble $\mat{X}_b$ `(member, field, y, x)` | ⓪ structure | array | apply · compute | — |
+| ensemble $\mat{X}_{t \mid t-1}$ `(member, field, y, x)` | ⓪ structure | array | apply · compute | — |
 | `GeoArray` of the analysis | ⓪ structure | carrier | host I/O · read, write | — |
 | `geocatalog.query` | ① primitive | function | host I/O · query | — |
-| gather with the plan, $\op{H}\vect{x}$ | ① primitive | function | apply · compute | surjection, gather, linear |
-| `eigh` of the $k \times k$ matrix | ① primitive | function | apply · compute | global over members, nonlinear |
+| gather with the plan, $\mat{H}\vect{x}$ | ① primitive | function | apply · compute | surjection, gather, linear |
+| `eigh` of the $N_{\mathcal{E}} \times N_{\mathcal{E}}$ matrix | ① primitive | function | apply · compute | global over members, nonlinear |
 | `LocalCache`, `parallel=8` | ② strategy | Module | host I/O · stage | — |
 | `SphericalCap(cutoff_km=300)` | ② strategy | Module | parallelism · split | — |
 | Gaspari–Cohn taper $\rho$, cutoff 300 km | ② strategy | Module | apply · compute | — |
 | `OverlapAdd(taper="cosine")` | ② strategy | Module | parallelism · combine | — |
-| obs plan $\mat{W}_H, \mat{J}_H$ | ③ model | Module | state from setup · plan; read in apply | — |
+| obs plan $\mat{W}_H, \mat{V}_H$ | ③ model | Module | state from setup · plan; read in apply | — |
 | `interp_plan`, `average_plan` | setup, beside | function | setup · plan | — |
 | `local_etkf` | ④ algorithm | function | apply · compute | lossy, local within the cutoff, nonlinear |
-| `average_apply`, $\op{P}_\downarrow$ | ④ algorithm | function | apply · compute | surjection, regrid, linear |
+| `average_apply`, $\mat{D}_\downarrow$ | ④ algorithm | function | apply · compute | surjection, regrid, linear |
 | `Reproject(engine="interp")` | ⑤ step | Operator | setup then apply · plan, compute | from its algorithm |
 | `WriteCOG` | ⑤ step | Operator | host I/O · write | — |
 | `DACycle` for the window | ⑥ recipe | Operator | all · index to publish | — |
@@ -768,10 +771,10 @@ What the ladder bought, against the three requests of [the problem](#bg-role-lad
 The [explaining recipe](#bg-role-ladder-explain) applied to the window.
 
 1. **Start from the sentence.** Update each patch's ensemble with the observations in its halo, weighting each observation by its distance.
-2. **Name the nouns.** The background ensemble $\mat{X}_b$ (state, member), in m and m s⁻¹; the observations $\vect{y}$ (obs,) in m; the observation error $\mat{R}$ (obs, obs) in m².
-3. **Name the verbs.** `gather` gives $\op{H}\vect{x} = \sum_k w_{ik} x_{J_{ik}}$; `eigh` gives the symmetric inverse and square root of a 32 × 32 matrix.
+2. **Name the nouns.** The background ensemble $\mat{X}_{t \mid t-1}$ (state, member), in m and m s⁻¹; the observations $\vect{y}$ (obs,) in m; the observation error $\gmat{\Sigma}_\varepsilon$ (obs, obs) in m².
+3. **Name the verbs.** `gather` gives $\mat{H}\vect{x} = \sum_{j=1}^{8} w_{ij} x_{V_{ij}}$; `eigh` gives the symmetric inverse and square root of a 32 × 32 matrix.
 4. **Name the adverbs.** The taper $\rho$ (Gaspari–Cohn, cutoff 300 km) and the eigen-solve; swapping either changes cost or smoothness, not the statement of the analysis.
-5. **Name the noun phrases.** The obs plan, whose state $\mat{W}_H, \mat{J}_H$ is built once by `interp_plan` and read by $\op{H}$ and $\op{H}^\top$.
+5. **Name the noun phrases.** The obs plan, whose state $\mat{W}_H, \mat{V}_H$ is built once by `interp_plan` and read by $\mat{H}$ and $\mat{H}^\top$.
 6. **Return to the sentence.** Write the five equations of [the algorithm](#bg-role-ladder-ocean-r4) using only the pieces above. Nothing new appears, so nothing is missing.
 7. **Go up only if the reader works there.** For a geoscientist: `LocalETKF` is the step that unwraps the ensemble `GeoArray`, and `DACycle` the recipe that splits, analyses and combines. For an ML reader, stop at move 6.
 

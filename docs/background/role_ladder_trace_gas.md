@@ -15,9 +15,9 @@ The [role ladder](#bg-role-ladder) climbed on one trace-gas source, in the four 
 +++
 
 :::{important} TL;DR: four stages, every rung
-- **The nouns are the radiance cube, the covariance and the carrier.** The cube is (band, y, x) in µW cm⁻² sr⁻¹ nm⁻¹; Σ is (band, band); the `Scene` remembers its pixel size and attributes.
+- **The nouns are the radiance cube, the covariance and the carrier.** The cube is (band, y, x) in µW cm⁻² sr⁻¹ nm⁻¹; Σ_y is (band, band); the `Scene` remembers its pixel size and attributes.
 - **The covariance estimator is an adverb.** `LedoitWolf` and `SampleCovariance` plug into the same slot; swapping them moves the rate from 5.683 to 5.678 kg s⁻¹ and changes no other line.
-- **The background is the noun phrase, fitted once and used twice.** The matched filter uses its solve, and the segmentation uses its noise level $\sigma_y$ as the threshold. That reuse is what the single notebook cell could not do.
+- **The background is the noun phrase, fitted once and used twice.** The matched filter uses its solve, and the segmentation uses its noise level $\sigma_{\hat\alpha}$ as the threshold. That reuse is what the single notebook cell could not do.
 - **Four sentences, four steps, two recipes.** `matched_filter`, `segment`, `emission_rate` and `fit_poisson_rate` are ④ algorithms; `MethaneRetrieval`, `PlumeSegmentation`, `EmissionRate` and `Persistency` wrap them as ⑤ steps; `plume_recipe` wires the first three into a graph per scene, and `persistency_recipe` runs the fourth per facility.
 - **Persistency changes the unit of work.** It reads the catalogue that every scene adds to, including the overpasses that saw nothing, and fits how often the facility emits as a thinned marked Poisson process. Its pieces sit on the same rungs: the catalogue is a noun, the size distribution an adverb, each instrument's detection curve a noun phrase, the rate fit a sentence.
 - **The recipe is data.** Saved as JSON and loaded back, it returns the same 5.68 kg s⁻¹, against a true 5.80.
@@ -32,20 +32,20 @@ The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
-| Scene | $\vect{x}$ | 40 × 96 × 96 | band × row × col |
+| Scene | $\mat{Y}$ | 40 × 96 × 96 | band × row × col |
 | Pixel size | $\Delta s$ | 60 | m |
 | True plume | — | 197 pixels at 3 000 | ppm m |
-| Filter noise | $\sigma_y$ | 435 | ppm m |
+| Filter noise | $\sigma_{\hat\alpha}$ | 435 | ppm m |
 | Wind speed | $U$ | 3.5 | m s⁻¹ |
 | True emission rate | $Q$ | 5.80 | kg s⁻¹ |
 | Recovered emission rate | $\hat{Q}$ | 5.68 | kg s⁻¹ |
-| Events per day (true); event duration | $\lambda$; $D_e$ | 2; 3 | day⁻¹; h |
-| Event sizes: lognormal median; spread | — ; $\sigma$ | 1 500; 1.1 | kg h⁻¹; — |
-| Overpasses in a year; window each | $W$; $\vert w \vert$ | 120; 0.125 | —; day |
-| Detection curve: midpoint; slope | $Q_{50}$; $k$ | 500; 3 | kg h⁻¹; — |
-| Mean detection probability | $\bar{p}$ | 0.811 | — |
-| Detections in the year | $n$ | 24 | — |
-| Rate posterior | $\lambda$ | 2.04 ± 0.41 | day⁻¹ |
+| Events per day (true); event duration | $\rho$; $t_\text{dur}$ | 2; 3 | day⁻¹; h |
+| Event sizes: lognormal median; spread | — ; $\sigma_Q$ | 1 500; 1.1 | kg h⁻¹; — |
+| Overpasses in a year; window each | $N_\text{window}$; $\vert w \vert$ | 120; 0.125 | —; day |
+| Detection curve: midpoint; slope | $Q_{50}$; $\gamma_\text{det}$ | 500; 3 | kg h⁻¹; — |
+| Mean detection probability | $P_\text{eff}$ | 0.811 | — |
+| Detections in the year | $N_\text{det}$ | 24 | — |
+| Rate posterior | $\rho$ | 2.04 ± 0.41 | day⁻¹ |
 :::
 
 (bg-role-ladder-trace-gas-problem)=
@@ -66,7 +66,7 @@ The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at
 :::{div}
 :class: gs-rltg-box gs-rltg-left gs-rltg-cell
 
-<span class="gs-rltg-l">read the scene</span><span class="gs-rltg-l">fit mean and covariance</span><span class="gs-rltg-l">build the methane signature</span><span class="gs-rltg-l">filter every pixel</span>{span .gs-rltg-l}`threshold at $3\sigma$`<span class="gs-rltg-l">drop small blobs</span>{span .gs-rltg-l}`pixel area $\times$ mass $\times$ wind`
+<span class="gs-rltg-l">read the scene</span><span class="gs-rltg-l">fit mean and covariance</span><span class="gs-rltg-l">build the methane signature</span><span class="gs-rltg-l">filter every pixel</span>{span .gs-rltg-l}`threshold at $3\sigma_{\hat\alpha}$`<span class="gs-rltg-l">drop small blobs</span>{span .gs-rltg-l}`pixel area $\times$ mass $\times$ wind`
 :::
 
 ::::{div}
@@ -75,7 +75,7 @@ The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at
 :::{div}
 :class: gs-rltg-box gs-rltg-dash gs-rltg-q3
 
-<span class="gs-rltg-b">Reuse</span>{span .gs-rltg-l}`another script needs $\sigma$, the noise`<span class="gs-rltg-fx">Copy the cell.</span>
+<span class="gs-rltg-b">Reuse</span>{span .gs-rltg-l}`another script needs $\sigma_{\hat\alpha}$, the noise`<span class="gs-rltg-fx">Copy the cell.</span>
 :::
 
 :::{div}
@@ -201,7 +201,7 @@ Each rung with its grammar, one piece from the scene, and how it scales. The das
 :::{div}
 :class: gs-rltg-sw
 
-<span class="gs-rltg-l">carriers above · arrays below</span><span class="gs-rltg-swl"></span>{span .gs-rltg-b}`jit boundary: unwrap $\pi$, compute, rewrap $\iota$`
+<span class="gs-rltg-l">carriers above · arrays below</span><span class="gs-rltg-swl"></span>{span .gs-rltg-b}`jit boundary: unwrap $\pi_\mathrm{cfg}$, compute, rewrap $\iota_\mathrm{cfg}$`
 :::
 
 ::::{div}
@@ -229,7 +229,7 @@ Each rung with its grammar, one piece from the scene, and how it scales. The das
 :::{div}
 :class: gs-rltg-box gs-rltg-left gs-rltg-in gs-rltg-tgt
 
-<span class="gs-rltg-b">③ model · noun phrase</span>{span .gs-rltg-s}`<span class="gs-rltg-c">Background</span> $(\gvect{\mu}, \gmat{\Sigma})$, <span class="gs-rltg-c">InstrumentPOD</span>`
+<span class="gs-rltg-b">③ model · noun phrase</span>{span .gs-rltg-s}`<span class="gs-rltg-c">Background</span> $(\gvect{\mu}_y, \gmat{\Sigma}_y)$, <span class="gs-rltg-c">InstrumentPOD</span>`
 :::
 
 :::{div}
@@ -277,7 +277,7 @@ Each rung with its grammar, one piece from the scene, and how it scales. The das
 :::{div}
 :class: gs-rltg-box gs-rltg-left gs-rltg-in
 
-<span class="gs-rltg-b">⓪ structure · noun</span>{span .gs-rltg-s}`<span class="gs-rltg-c">radiance</span> <span class="gs-rltg-c">(band, y, x)</span>, $\gmat{\Sigma}$, <span class="gs-rltg-c">EmissionCatalog</span>`
+<span class="gs-rltg-b">⓪ structure · noun</span>{span .gs-rltg-s}`<span class="gs-rltg-c">radiance</span> <span class="gs-rltg-c">(band, y, x)</span>, $\gmat{\Sigma}_y$, <span class="gs-rltg-c">EmissionCatalog</span>`
 :::
 
 :::{div}
@@ -360,7 +360,7 @@ What the verbs act on. It does nothing on its own; it records *what* something i
 :::{div}
 :class: gs-rltg-cap
 
-<span class="gs-rltg-b">radiance</span><span class="gs-rltg-cs">(band, y, x)</span>{span .gs-rltg-s}`$\mu\mathrm{W\ cm^{-2}\ sr^{-1}\ nm^{-1}}$`
+<span class="gs-rltg-b">radiance</span><span class="gs-rltg-cs">(band, y, x)</span>{span .gs-rltg-s}`$\mathrm{\mu W\ cm^{-2}\ sr^{-1}\ nm^{-1}}$`
 :::
 ::::
 
@@ -376,7 +376,7 @@ What the verbs act on. It does nothing on its own; it records *what* something i
 :::{div}
 :class: gs-rltg-cap
 
-{span .gs-rltg-b}`$\gmat{\Sigma}$`<span class="gs-rltg-s">remembers: symmetric, positive definite</span>
+{span .gs-rltg-b}`$\gmat{\Sigma}_y$`<span class="gs-rltg-s">remembers: symmetric, positive definite</span>
 :::
 ::::
 
@@ -409,7 +409,7 @@ Three nouns of the scene, each with the one fact it remembers.
 |---|---|
 | Kind | a Module, or a third-party array |
 | How to tell | it is passed to things and does nothing on its own |
-| In the job | the radiance cube (band, y, x); Σ (band, band); the `Scene` with its pixel size and attributes; for persistency, the event catalogue and the overpass windows |
+| In the job | the radiance cube (band, y, x); Σ_y (band, band); the `Scene` with its pixel size and attributes; for persistency, the event catalogue and the overpass windows |
 | Goes wrong when | the scene computes its own enhancement on construction (a model in disguise) |
 
 ```python
@@ -430,14 +430,14 @@ class Scene:
 ```python
 import plumax.population as pop
 
-# Shapes: I detections; W overpass windows
+# Shapes: N_det detections; N_window overpass windows
 
 # today (plumax)
 # one event per detection: time, place, rate and its spread
-catalog = pop.EmissionCatalog.from_events(events)              # → I events
+catalog = pop.EmissionCatalog.from_events(events)              # → N_det events
 # user
 # the start of every overpass window, detection or not
-window_starts = np.asarray(overpass_times)                      # (W,)
+window_starts = np.asarray(overpass_times)                      # (N_window,)
 ```
 
 (bg-role-ladder-trace-gas-r1)=
@@ -458,7 +458,7 @@ One call on a noun, a plain function of arrays and numbers. It knows nothing of 
 :::{div}
 :class: gs-rltg-box gs-rltg-in
 
-{span .gs-rltg-b}`$\gvect{\mu}, \vect{k}$`<span class="gs-rltg-cs">(band,) each</span>
+{span .gs-rltg-b}`$\gvect{\mu}_y, \vect{k}$`<span class="gs-rltg-cs">(band,) each</span>
 :::
 
 <span class="gs-rltg-ar"></span>
@@ -466,7 +466,7 @@ One call on a noun, a plain function of arrays and numbers. It knows nothing of 
 :::{div}
 :class: gs-rltg-box gs-rltg-in2 gs-rltg-hl gs-rltg-pill
 
-{span .gs-rltg-l}`<span class="gs-rltg-c">target_signature</span>$(\gvect{\mu}, \vect{k}, M)$`{span .gs-rltg-s}`$\vect{t} = -M (\vect{k} \odot \gvect{\mu})$`
+{span .gs-rltg-l}`<span class="gs-rltg-c">target_signature</span>$(\gvect{\mu}_y, \vect{k}, \mathrm{AMF})$`{span .gs-rltg-s}`$\vect{t} = -\mathrm{AMF} (\vect{k} \odot \gvect{\mu}_y)$`
 :::
 
 <span class="gs-rltg-ar"></span>
@@ -502,8 +502,8 @@ def target_signature(
     absorption: Float[np.ndarray, " band"],
     air_mass: float,
 ) -> Float[np.ndarray, " band"]:
-    """Radiance change per ppm m of methane: t = −M (k ⊙ μ)."""
-    # t = −M (k ⊙ μ)
+    """Radiance change per ppm m of methane: t = −AMF (k ⊙ μ_y)."""
+    # t = −AMF (k ⊙ μ_y)
     target = -air_mass * absorption * mean                    # (B,), (B,) → (B,)
     return target
 
@@ -530,21 +530,21 @@ def large_components(
     return plume
 ```
 
-**Persistency.** Its verb is the mean probability of detection: how likely the instrument is to see an event, averaged over the event sizes,
+**Persistency.** Its verb is the mean probability of detection: how likely the instrument is to see an event, averaged over the event sizes $Q \in \mathbb{R}_{\ge 0}$ with density $p(Q)$, where $P_d(Q) \in [0, 1]$,
 
 $$
-\bar{p} = \int_0^\infty P_d(Q) f(Q) \mathrm{d}Q
+P_\text{eff} = \mathbb{E}_{p(Q)}[P_d(Q)] = \int_0^\infty P_d(Q) p(Q) \mathrm{d}Q
 $$ (eq-bg-role-ladder-trace-gas-pbar)
 
 ```python
 # today* (plumax)
-# p̄ = ∫₀^∞ P_d(Q) f(Q) dQ, by quadrature in log Q
+# P_eff = 𝔼_p(Q)[P_d(Q)] = ∫₀^∞ P_d(Q) p(Q) dQ, by quadrature in log Q
 mean_detection = pop.compute_E_Pd(                               # → ()
     mu=np.log(1500.0), sigma=1.1, Q_50=500.0, k=3.0
 )
 ```
 
-`compute_E_Pd` uses a logistic curve in $Q$; with the log-logistic curve of the running example, $P_d(Q) = 1 / (1 + (Q_{50} / Q)^k)$, the same integral gives $\bar{p}$ = 0.811.
+`compute_E_Pd` uses a logistic curve in $Q$; with the log-logistic curve of the running example, $P_d(Q) = 1 / (1 + (Q_{50} / Q)^{\gamma_\text{det}})$, the same integral gives $P_\text{eff}$ = 0.811.
 
 (bg-role-ladder-trace-gas-r2)=
 ## ② Strategy: the adverb
@@ -567,7 +567,7 @@ How something is done: settings only, never data. Two strategies that answer the
 :::{div}
 :class: gs-rltg-box gs-rltg-in gs-rltg-hl
 
-<span class="gs-rltg-c">Background.fit(…, estimator=?)</span>{span .gs-rltg-s}`$\hat{\gmat{\Sigma}} =$ <span class="gs-rltg-c">estimator(spectra)</span>`
+<span class="gs-rltg-c">Background.fit(…, estimator=?)</span>{span .gs-rltg-s}`$\hat{\gmat{\Sigma}}_y =$ <span class="gs-rltg-c">estimator(spectra)</span>`
 :::
 ::::
 
@@ -583,13 +583,13 @@ How something is done: settings only, never data. Two strategies that answer the
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-<span class="gs-rltg-c">LedoitWolf</span>{span .gs-rltg-s}`shrink towards $\sigma^2 \mat{I}$`{span .gs-rltg-l}`$\hat{Q} = 5.683\ \mathrm{kg\ s^{-1}}$`
+<span class="gs-rltg-c">LedoitWolf</span>{span .gs-rltg-s}`shrink towards $\bar{\sigma}^2 \mat{I}$`{span .gs-rltg-l}`$\hat{Q} = 5.683\ \mathrm{kg\ s^{-1}}$`
 :::
 
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-<span class="gs-rltg-c">SampleCovariance</span>{span .gs-rltg-s}`the plain sample $\gmat{\Sigma}$`{span .gs-rltg-l}`$\hat{Q} = 5.678\ \mathrm{kg\ s^{-1}}$`
+<span class="gs-rltg-c">SampleCovariance</span>{span .gs-rltg-s}`the plain sample $\gmat{\Sigma}_y$`{span .gs-rltg-l}`$\hat{Q} = 5.678\ \mathrm{kg\ s^{-1}}$`
 :::
 ::::
 :::::
@@ -598,7 +598,7 @@ How something is done: settings only, never data. Two strategies that answer the
 :::{div}
 :class: gs-figcap
 
-Same algorithm, same statement of the filter; the estimator changes how Σ is estimated, and the rate moves in the third decimal.
+Same algorithm, same statement of the filter; the estimator changes how Σ_y is estimated, and the rate moves in the third decimal.
 :::
 :::::::
 
@@ -606,14 +606,14 @@ Same algorithm, same statement of the filter; the estimator changes how Σ is es
 |---|---|
 | Kind | a Module whose fields are settings |
 | How to tell | it holds no data from the scene, and a sibling can replace it |
-| In the job | `LedoitWolf` and `SampleCovariance` for Σ; `SigmaThreshold(k=3)` for candidate pixels; for persistency, the size distribution (`LognormalMark` or a sibling) and the intensity family (`"constant"`, diurnal, …) |
-| Goes wrong when | it keeps the fitted Σ (now it is a model), or the estimator is a string switch inside the filter, so nobody knows it is swappable |
+| In the job | `LedoitWolf` and `SampleCovariance` for Σ_y; `SigmaThreshold(k=3)` for candidate pixels; for persistency, the size distribution (`LognormalMark` or a sibling) and the intensity family (`"constant"`, diurnal, …) |
+| Goes wrong when | it keeps the fitted Σ_y (now it is a model), or the estimator is a string switch inside the filter, so nobody knows it is swappable |
 
 ```python
 # user
 @dataclasses.dataclass(frozen=True)
 class LedoitWolf:
-    """How to estimate Σ: shrink the sample covariance towards a scaled identity."""
+    """How to estimate Σ_y: shrink the sample covariance towards a scaled identity."""
 
     def __call__(
         self, spectra: Float[np.ndarray, "pixel band"]
@@ -625,7 +625,7 @@ class LedoitWolf:
 # user
 @dataclasses.dataclass(frozen=True)
 class SampleCovariance:
-    """How to estimate Σ: the plain sample covariance."""
+    """How to estimate Σ_y: the plain sample covariance."""
 
     def __call__(
         self, spectra: Float[np.ndarray, "pixel band"]
@@ -642,7 +642,7 @@ class SigmaThreshold:
     def __call__(
         self, values: Float[np.ndarray, "y x"], noise: float
     ) -> Bool[np.ndarray, "y x"]:
-        # c_n = 1[y_n > k σ_y]
+        # c_n = 1[α̂_n > k σ_α̂]
         return values > self.k * noise                        # (R, C) → (R, C)
 ```
 
@@ -650,7 +650,7 @@ class SigmaThreshold:
 
 ```python
 # today (plumax)
-# f(Q | θ): lognormal event sizes; θ = {μ, σ} is passed at the call
+# p(Q; θ): lognormal event sizes; θ = {μ_Q, σ_Q} is passed at the call
 mark = pop.LognormalMark()
 # today (plumax)
 # a sibling with a Pareto tail, for a few very large events
@@ -665,7 +665,7 @@ With 40 bands and 9 216 pixels the sample covariance is well conditioned, so shr
 (bg-role-ladder-trace-gas-r3)=
 ## ③ Model: the noun phrase
 
-A noun with meaning and fitted state: not "a matrix" but "this scene's background", with its mean and covariance and the things only it can answer (solve with Σ, the noise of a filter built on it). It exists so that two algorithms can share the state.
+A noun with meaning and fitted state: not "a matrix" but "this scene's background", with its mean and covariance and the things only it can answer (solve with Σ_y, the noise of a filter built on it). It exists so that two algorithms can share the state.
 
 (fig-bg-role-ladder-trace-gas-r3)=
 ::::::::{div}
@@ -688,7 +688,7 @@ A noun with meaning and fitted state: not "a matrix" but "this scene's backgroun
 :::{div}
 :class: gs-rltg-box gs-rltg-in gs-rltg-hl gs-rltg-left gs-rltg-bgbox
 
-<span class="gs-rltg-cb">Background</span>{span .gs-rltg-l}`$\gvect{\theta}$: estimator = LW`{span .gs-rltg-l}`$\gvect{\psi}$: $\gvect{\mu}$ <span class="gs-rltg-c">(band,)</span>`{span .gs-rltg-l}`$\gvect{\psi}$: $\gmat{\Sigma}$ <span class="gs-rltg-c">(band, band)</span>`
+<span class="gs-rltg-cb">Background</span>{span .gs-rltg-l}`$\gvect{\theta}$: estimator = LW`{span .gs-rltg-l}`$\gvect{\psi}$: $\gvect{\mu}_y$ <span class="gs-rltg-c">(band,)</span>`{span .gs-rltg-l}`$\gvect{\psi}$: $\gmat{\Sigma}_y$ <span class="gs-rltg-c">(band, band)</span>`
 :::
 
 :::::{div}
@@ -702,7 +702,7 @@ A noun with meaning and fitted state: not "a matrix" but "this scene's backgroun
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-{span .gs-rltg-l}`solve: $\gmat{\Sigma}^{-1}\vect{t}$`<span class="gs-rltg-cs">matched_filter</span>
+{span .gs-rltg-l}`solve: $\gmat{\Sigma}_y^{-1}\vect{t}$`<span class="gs-rltg-cs">matched_filter</span>
 :::
 ::::
 
@@ -714,7 +714,7 @@ A noun with meaning and fitted state: not "a matrix" but "this scene's backgroun
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-{span .gs-rltg-l}`noise: $\sigma_y$`<span class="gs-rltg-cs">segment</span>
+{span .gs-rltg-l}`noise: $\sigma_{\hat\alpha}$`<span class="gs-rltg-cs">segment</span>
 :::
 ::::
 :::::
@@ -734,14 +734,14 @@ Fitted once per scene, read by the filter and by the threshold.
 |---|---|
 | Kind | a Module: the fit may do untraceable work; the calls afterwards are pure |
 | How to tell | it means something ("this scene's background") and remembers something between calls |
-| In the job | `Background` with μ (band,) and Σ (band, band); for persistency, one `InstrumentPOD` per instrument |
-| Goes wrong when | the filter refits its own background on every call: then the segmentation cannot read the same $\sigma_y$, and the two stages drift apart |
+| In the job | `Background` with μ_y (band,) and Σ_y (band, band); for persistency, one `InstrumentPOD` per instrument |
+| Goes wrong when | the filter refits its own background on every call: then the segmentation cannot read the same $\sigma_{\hat\alpha}$, and the two stages drift apart |
 
 ```python
 # user
 @dataclasses.dataclass(frozen=True)
 class Background:
-    """What was fitted: the scene's mean spectrum μ and covariance Σ."""
+    """What was fitted: the scene's mean spectrum μ_y and covariance Σ_y."""
 
     mean: np.ndarray
     covariance: np.ndarray
@@ -752,18 +752,18 @@ class Background:
         spectra: Float[np.ndarray, "pixel band"],
         estimator: LedoitWolf | SampleCovariance = LedoitWolf(),
     ) -> Background:
-        # μ_b = (1 / P) ∑_n x_nb
+        # μ_y,b = (1 / P) ∑_n y_nb
         mean = einx.mean("[pixel] band", spectra)             # (P, B) → (B,)
-        # Σ, by the chosen strategy
+        # Σ_y, by the chosen strategy
         covariance = estimator(spectra)                       # (P, B) → (B, B)
         return cls(mean, covariance)
 
     def solve(self, vector: Float[np.ndarray, " band"]) -> Float[np.ndarray, " band"]:
-        # s = Σ⁻¹ t
+        # s = Σ_y⁻¹ t
         return np.linalg.solve(self.covariance, vector)       # (B,) → (B,)
 
     def noise(self, target: Float[np.ndarray, " band"]) -> float:
-        # σ_y = (tᵀ Σ⁻¹ t)^(−1/2)
+        # σ_α̂ = (tᵀ Σ_y⁻¹ t)^(−1/2)
         direction = self.solve(target)                        # (B,) → (B,)
         precision = einx.dot("band, band ->", target, direction)  # → ()
         return float(precision) ** -0.5
@@ -773,7 +773,7 @@ class Background:
 
 ```python
 # today (plumax)
-# P_d(Q) = 1 / (1 + (Q₅₀ / Q)^k), with a prior on Q₅₀ of 0.2 on the log scale
+# P_d(Q) = 1 / (1 + (Q₅₀ / Q)^γ_det), with a prior on Q₅₀ of 0.2 on the log scale
 pod = pop.InstrumentPOD(
     name="hyperspectral", model="log_logistic", q50=500.0, q50_std=0.2, slope=3.0
 )
@@ -782,28 +782,28 @@ pod = pop.InstrumentPOD(
 (bg-role-ladder-trace-gas-r4)=
 ## ④ Algorithm: the sentence
 
-A method over models, written as a function: do this, to that, in this way. It takes the model as an argument, so it never refits anything. The matched filter, with background mean $\gvect{\mu}$, covariance $\gmat{\Sigma}$, target signature $\vect{t}$ and the radiance $\vect{x}_n$ of pixel $n$:
+A method over models, written as a function: do this, to that, in this way. It takes the model as an argument, so it never refits anything. The matched filter, with background mean $\gvect{\mu}_y$, covariance $\gmat{\Sigma}_y$, target signature $\vect{t}$ and the radiance $\vect{y}_n$ of pixel $n$:
 
 $$
-\vect{s} = \gmat{\Sigma}^{-1} \vect{t}
+\vect{s} = \gmat{\Sigma}_y^{-1} \vect{t}
 $$ (eq-bg-role-ladder-trace-gas-s)
 
 $$
-y_n = \frac{\vect{s}^\top (\vect{x}_n - \gvect{\mu})}{\vect{t}^\top \vect{s}}
+\hat{\alpha}_n = \frac{\vect{s}^\top (\vect{y}_n - \gvect{\mu}_y)}{\vect{t}^\top \vect{s}}
 $$ (eq-bg-role-ladder-trace-gas-y)
 
 $$
-\sigma_y = (\vect{t}^\top \vect{s})^{-1/2}
+\sigma_{\hat\alpha} = (\vect{t}^\top \vect{s})^{-1/2}
 $$ (eq-bg-role-ladder-trace-gas-sigma)
 
 **Where**
 
 | Symbol | Meaning | Shape | Unit |
 |---|---|---|---|
-| $\vect{x}_n, \gvect{\mu}$ | radiance of pixel $n$; background mean | (band,) | µW cm⁻² sr⁻¹ nm⁻¹ |
-| $\gmat{\Sigma}$ | background covariance | (band, band) | (µW cm⁻² sr⁻¹ nm⁻¹)² |
+| $\vect{y}_n, \gvect{\mu}_y$ | radiance of pixel $n$; background mean | (band,) | µW cm⁻² sr⁻¹ nm⁻¹ |
+| $\gmat{\Sigma}_y$ | background covariance | (band, band) | (µW cm⁻² sr⁻¹ nm⁻¹)² |
 | $\vect{t}, \vect{s}$ | target signature; filter direction | (band,) | radiance per ppm m; its inverse-weighted form |
-| $y_n, \sigma_y$ | methane enhancement of pixel $n$; its noise level | () | ppm m |
+| $\hat{\alpha}_n, \sigma_{\hat\alpha}$ | methane enhancement of pixel $n$; its noise level | () | ppm m |
 
 (fig-bg-role-ladder-trace-gas-r4)=
 ::::::::{div}
@@ -824,7 +824,7 @@ $$ (eq-bg-role-ladder-trace-gas-sigma)
 :::{div}
 :class: gs-rltg-box gs-rltg-in
 
-{span .gs-rltg-l}`⓪ radiance $\vect{x}$`
+{span .gs-rltg-l}`⓪ radiance $\mat{Y}$`
 :::
 
 <span class="gs-rltg-ar gs-rltg-onlywide"></span>
@@ -848,7 +848,7 @@ $$ (eq-bg-role-ladder-trace-gas-sigma)
 :::{div}
 :class: gs-rltg-box gs-rltg-in
 
-{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}, \gmat{\Sigma}$`
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}_y, \gmat{\Sigma}_y$`
 :::
 
 <span class="gs-rltg-ar gs-rltg-onlywide"></span>
@@ -868,11 +868,11 @@ $$ (eq-bg-role-ladder-trace-gas-sigma)
 :::{div}
 :class: gs-rltg-box gs-rltg-in
 
-{span .gs-rltg-b}`$\vect{y}$`{span .gs-rltg-s}`<span class="gs-rltg-c">(y, x)</span> $\mathrm{ppm\ m}$`
+{span .gs-rltg-b}`$\hat{\gvect{\alpha}}$`{span .gs-rltg-s}`<span class="gs-rltg-c">(y, x)</span> $\mathrm{ppm\ m}$`
 :::
 ::::::
 
-{span .gs-rltg-note}`② enters through ③: the estimator chose $\gmat{\Sigma}$, the filter only uses it`
+{span .gs-rltg-note}`② enters through ③: the estimator chose $\gmat{\Sigma}_y$, the filter only uses it`
 :::::::
 
 :::{div}
@@ -896,18 +896,18 @@ def matched_filter(
     background: Background,
     target: Float[np.ndarray, " band"],
 ) -> Float[np.ndarray, "y x"]:
-    """Methane enhancement per pixel: y_n = sᵀ (x_n − μ) / (tᵀ s), s = Σ⁻¹ t."""
-    # s = Σ⁻¹ t
+    """Methane enhancement per pixel: α̂_n = sᵀ (y_n − μ_y) / (tᵀ s), s = Σ_y⁻¹ t."""
+    # s = Σ_y⁻¹ t
     direction = background.solve(target)                      # (B,) → (B,)
     # tᵀ s
     normalisation = einx.dot("band, band ->", target, direction)  # → ()
-    # r_n = x_n − μ
+    # r_n = y_n − μ_y
     residual = einx.subtract(                                 # (B, R, C) → (B, R, C)
         "band y x, band -> band y x", radiance, background.mean
     )
     # sᵀ r_n
     projection = einx.dot("band, band y x -> y x", direction, residual)  # → (R, C)
-    # y_n = sᵀ r_n / (tᵀ s)
+    # α̂_n = sᵀ r_n / (tᵀ s)
     enhancement = projection / normalisation                  # (R, C) → (R, C)
     return enhancement
 
@@ -919,7 +919,7 @@ def segment(
     min_pixels: int,
 ) -> Bool[np.ndarray, "y x"]:
     """Plume mask: candidates by the rule, then only the large pieces."""
-    # c_n = 1[y_n > k σ_y]
+    # c_n = 1[α̂_n > k σ_α̂]
     candidates = rule(values, noise)                          # (R, C) → (R, C)
     # b_n = c_n 1[|K(n)| ≥ N_min]
     plume = large_components(candidates, min_pixels)          # (R, C) → (R, C)
@@ -933,36 +933,36 @@ def emission_rate(
     wind: float,
     kappa: float,
 ) -> float:
-    """Emission rate from the plume's mass and the wind: Q = U κ a ∑ b y / L."""
+    """Emission rate from the plume's mass and the wind: Q = U κ a ∑ b α̂ / L."""
     # L = (a ∑_n b_n)^(1/2)
     length = (area * np.count_nonzero(plume)) ** 0.5          # → ()
-    # ∑_n b_n y_n
+    # ∑_n b_n α̂_n
     total = float(np.sum(values, where=plume))                # (R, C) → ()
-    # Q = U κ a ∑_n b_n y_n / L
+    # Q = U κ a ∑_n b_n α̂_n / L
     rate = wind * kappa * area * total / length               # → ()
     return rate
 ```
 
-**Persistency.** Its sentence counts the detections against the time the instrument looked, discounted by how likely it was to see an event. With a constant rate, sizes from the mark and a $\mathrm{Gamma}(\alpha_0, \beta_0)$ prior, the posterior on the rate is conjugate ([persistency explainer](#bg-cycle-persistency)):
+**Persistency.** Its sentence counts the detections against the time the instrument looked, discounted by how likely it was to see an event. With a constant rate, sizes from the mark and a $\mathrm{Gamma}(a_0, b_0)$ with $a_0, b_0 \in \mathbb{R}_{>0}$ prior, the posterior on the rate is conjugate ([persistency explainer](#bg-cycle-persistency)):
 
 $$
-\lambda \mid n \sim \mathrm{Gamma}(\alpha_0 + n, \beta_0 + W \vert w \vert \bar{p})
+\rho \mid N_\text{det} \sim \mathrm{Gamma}(a_0 + N_\text{det}, b_0 + N_\text{window} \vert w \vert P_\text{eff})
 $$ (eq-bg-role-ladder-trace-gas-rate)
 
 ```python
 # today* (plumax)
-# λ | n ~ Gamma(α₀ + n, β₀ + W |w| p̄): the effective exposure is the time looked × p̄
+# ρ | N_det ~ Gamma(a₀ + N_det, b₀ + N_window |w| P_eff): the effective exposure is the time looked × P_eff
 rate = pop.fit_poisson_rate(                                     # Gamma(25, 12.26)
     catalog,
     area=1.0,
-    # W |w| p̄, with the log-logistic p̄ = 0.811 of the running example
+    # N_window |w| P_eff, with the log-logistic P_eff = 0.811 of the running example
     duration=120 * 0.125 * 0.811,
     prior_shape=1.0,
     prior_rate=0.1,
 )
 ```
 
-With 24 detections this gives λ = 2.04 ± 0.41 events per day, around a true 2. When the rate varies through the day, or the sizes have to be learned with it, the same sentence is the full thinned marked Poisson process, sampled with NUTS (`tmtpp_iw_model`); the [persistency explainer](#bg-cycle-persistency) derives both.
+With 24 detections this gives ρ = 2.04 ± 0.41 events per day, around a true 2. When the rate varies through the day, or the sizes have to be learned with it, the same sentence is the full thinned marked Poisson process, sampled with NUTS (`tmtpp_iw_model`); the [persistency explainer](#bg-cycle-persistency) derives both.
 
 (bg-role-ladder-trace-gas-r5)=
 ## ⑤ Step: a sentence with its own settings
@@ -987,7 +987,7 @@ One transformation of real data, ready to chain. It has three parts: unwrap the 
 :::{div}
 :class: gs-rltg-chip
 
-{span .gs-rltg-l}`$\alpha$ =`<span class="gs-rltg-c">{"estimator": "ledoit_wolf"}</span>
+{span .gs-rltg-l}`$\mathrm{cfg}$ =`<span class="gs-rltg-c">{"estimator": "ledoit_wolf"}</span>
 :::
 ::::
 
@@ -1003,7 +1003,7 @@ One transformation of real data, ready to chain. It has three parts: unwrap the 
 :::{div}
 :class: gs-rltg-arw
 
-{span .gs-rltg-s}`$\pi_\alpha$`<span class="gs-rltg-ar"></span>
+{span .gs-rltg-s}`$\pi_\mathrm{cfg}$`<span class="gs-rltg-ar"></span>
 :::
 
 :::{div}
@@ -1015,24 +1015,24 @@ One transformation of real data, ready to chain. It has three parts: unwrap the 
 :::{div}
 :class: gs-rltg-arw
 
-{span .gs-rltg-s}`$\iota_\alpha$`<span class="gs-rltg-ar"></span>
+{span .gs-rltg-s}`$\iota_\mathrm{cfg}$`<span class="gs-rltg-ar"></span>
 :::
 
 :::{div}
 :class: gs-rltg-box gs-rltg-ex2
 
-<span class="gs-rltg-l">Scene</span>{span .gs-rltg-s}`$\vect{y}$, with $\sigma_y$`
+<span class="gs-rltg-l">Scene</span>{span .gs-rltg-s}`$\hat{\gvect{\alpha}}$, with $\sigma_{\hat\alpha}$`
 :::
 ::::
 
-{span .gs-rltg-note}`absorption and air mass come from the scene’s attrs, not from $\alpha$`
+{span .gs-rltg-note}`absorption and air mass come from the scene’s attrs, not from $\mathrm{cfg}$`
 :::::
 ::::::
 
 :::{div}
 :class: gs-figcap
 
-The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
+The config never reaches the algorithm: $\mathrm{cfg} \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
 :::
 :::::::
 
@@ -1063,7 +1063,7 @@ class MethaneRetrieval(pipekit_ops.Operator):
         background = Background.fit(spectra, strategy)
         target = target_signature(background.mean, absorption, air_mass)
         values = matched_filter(scene.data, background, target)   # → (R, C)
-        # --- rewrap: a carrier again, σ_y carried for the next step ---
+        # --- rewrap: a carrier again, σ_α̂ carried for the next step ---
         attrs = {"noise_ppm_m": background.noise(target)}
         return Scene(values, scene.pixel_m, attrs)
 
@@ -1109,8 +1109,8 @@ class Persistency(pipekit_ops.Operator):
 
     def _apply(self, catalog, window_starts, pods) -> dict:
         # --- unwrap: counts and exposure out of the carriers ---
-        # --- compute: ① p̄ from ③ the pods and ② the mark, then ④ the rate fit ---
-        # --- rewrap: λ, its interval, the wait time and the missed mass ---
+        # --- compute: ① P_eff from ③ the pods and ② the mark, then ④ the rate fit ---
+        # --- rewrap: ρ, its interval, the wait time and the missed mass ---
         ...
 ```
 
@@ -1163,7 +1163,7 @@ Steps in order, making one job from source to product. It contains no computatio
 :::{div}
 :class: gs-rltg-fork gs-rltg-fork2
 
-<span class="gs-rltg-fk"></span>{span .gs-rltg-fl}`$\vect{y}$`{span .gs-rltg-fr}`$\vect{y}, \sigma_y$`
+<span class="gs-rltg-fk"></span>{span .gs-rltg-fl}`$\hat{\gvect{\alpha}}$`{span .gs-rltg-fr}`$\hat{\gvect{\alpha}}, \sigma_{\hat\alpha}$`
 :::
 
 :::::{div}
@@ -1273,7 +1273,7 @@ Steps in order, making one job from source to product. It contains no computatio
 :::
 ::::
 
-{span .gs-rltg-note}`$\lambda$, its interval, the wait time, the missed mass`
+{span .gs-rltg-note}`$\rho$, its interval, the wait time, the missed mass`
 :::::
 
 <span class="gs-rltg-note">two graphs: the first runs once per scene, the second once per facility</span>
@@ -1360,7 +1360,7 @@ Setup builds state before anything is computed, outside `jit`. For one scene tha
 :::{div}
 :class: gs-rltg-box gs-rltg-in gs-rltg-left
 
-{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}, \gmat{\Sigma}$ (LedoitWolf)`
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}_y, \gmat{\Sigma}_y$ (LedoitWolf)`
 :::
 ::::
 
@@ -1384,7 +1384,7 @@ Setup builds state before anything is computed, outside `jit`. For one scene tha
 :::{div}
 :class: gs-rltg-box gs-rltg-in2 gs-rltg-left
 
-{span .gs-rltg-l}`attrs: air mass $M$, from geometry`
+{span .gs-rltg-l}`attrs: air mass $\mathrm{AMF}$, from geometry`
 :::
 ::::
 :::::
@@ -1410,7 +1410,7 @@ Setup builds state before anything is computed, outside `jit`. For one scene tha
 :::{div}
 :class: gs-rltg-box gs-rltg-in gs-rltg-left
 
-{span .gs-rltg-l}`③ <span class="gs-rltg-c">InstrumentPOD</span> per instrument $(Q_{50}, k)$`
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">InstrumentPOD</span> per instrument $(Q_{50}, \gamma_\text{det})$`
 :::
 ::::
 :::::
@@ -1426,11 +1426,11 @@ Built before anything runs, shared by two stages, never refit under a trace.
 :::
 ::::::::
 
-In the notebook the fit runs inside `MethaneRetrieval._apply`, to keep the file short, and the step hands $\sigma_y$ to the next step through the scene's attributes. In the stack the fit is setup: `Background.fit` runs once per scene, outside the trace, and the fitted `Background` is passed in, as the ocean example does with its observation plan. The roles do not change; only where the call sits does.
+In the notebook the fit runs inside `MethaneRetrieval._apply`, to keep the file short, and the step hands $\sigma_{\hat\alpha}$ to the next step through the scene's attributes. In the stack the fit is setup: `Background.fit` runs once per scene, outside the trace, and the fitted `Background` is passed in, as the ocean example does with its observation plan. The roles do not change; only where the call sits does.
 
 ```python
 # today (plumax)
-# each instrument's published (Q₅₀, k), read once; the table is the campaign's record
+# each instrument's published (Q₅₀, γ_det), read once; the table is the campaign's record
 pods = pop.load_pod_calibrations("pod_calibrations.yaml")       # → K instruments
 ```
 
@@ -1677,7 +1677,7 @@ In the notebook `EmissionRate` returns a number, not a posterior; the [quantific
 :::{div}
 :class: gs-rltg-elb gs-rltg-c3
 
-<span class="gs-rltg-elh"></span>{span .gs-rltg-elbl}`$\sigma_y$: fitted once, used twice`
+<span class="gs-rltg-elh"></span>{span .gs-rltg-elbl}`$\sigma_{\hat\alpha}$: fitted once, used twice`
 :::
 
 :::{div}
@@ -1810,7 +1810,7 @@ What the ladder bought, against the three requests of [the problem](#bg-role-lad
 | Swap | `estimator="sample"` picks another ② strategy; no other line changes | $\hat{Q}$ 5.683 → 5.678 kg s⁻¹ |
 | Save | `dumps` writes the recipe as JSON; `loads` rebuilds it | $\hat{Q}$ 5.683 kg s⁻¹, identical |
 | Check | the truth is known for the synthetic scene | $\hat{Q}$ 5.68 against 5.80 kg s⁻¹ |
-| Ask how often | `persistency_recipe` reads the catalogue every scene adds to | λ 2.04 ± 0.41 day⁻¹ against a true 2 (illustrative) |
+| Ask how often | `persistency_recipe` reads the catalogue every scene adds to | ρ 2.04 ± 0.41 day⁻¹ against a true 2 (illustrative) |
 
 The recipe as data is short, because everything below ⑤ is code and only settings are saved. These are the three operators of the saved graph; the graph also records which output feeds which input:
 
@@ -1828,14 +1828,14 @@ The recipe as data is short, because everything below ⑤ is code and only setti
 The [explaining recipe](#bg-role-ladder-explain) applied to the scene.
 
 1. **Start from the sentence.** Score each pixel by how much its radiance looks like the methane signature, measured against the scene's own background.
-2. **Name the nouns.** The radiance cube (band, y, x) in µW cm⁻² sr⁻¹ nm⁻¹; the covariance Σ (band, band); the scene with its 60 m pixels.
-3. **Name the verbs.** `target_signature` gives $\vect{t} = -M (\vect{k} \odot \gvect{\mu})$; `np.linalg.solve` gives $\gmat{\Sigma}^{-1}\vect{t}$.
-4. **Name the adverbs.** The covariance estimator (Ledoit–Wolf or the sample covariance); swapping it changes how Σ is estimated, not the statement of the filter.
-5. **Name the noun phrases.** The `Background`, whose state μ and Σ is fitted once per scene and read by the filter and the threshold.
+2. **Name the nouns.** The radiance cube (band, y, x) in µW cm⁻² sr⁻¹ nm⁻¹; the covariance Σ_y (band, band); the scene with its 60 m pixels.
+3. **Name the verbs.** `target_signature` gives $\vect{t} = -\mathrm{AMF} (\vect{k} \odot \gvect{\mu}_y)$; `np.linalg.solve` gives $\gmat{\Sigma}_y^{-1}\vect{t}$.
+4. **Name the adverbs.** The covariance estimator (Ledoit–Wolf or the sample covariance); swapping it changes how Σ_y is estimated, not the statement of the filter.
+5. **Name the noun phrases.** The `Background`, whose state μ_y and Σ_y is fitted once per scene and read by the filter and the threshold.
 6. **Return to the sentence.** Write the three equations of [the algorithm](#bg-role-ladder-trace-gas-r4) using only the pieces above. Nothing new appears, so nothing is missing.
 7. **Go up only if the reader works there.** For a geoscientist: `MethaneRetrieval` is the step that unwraps the scene, and `plume_recipe` the graph that retrieves, segments and quantifies. For an ML reader, stop at move 6.
 
-The same seven moves explain the persistency fit. The sentence: count the detections against the time the instrument looked, discounted by how likely it was to see an event. The nouns: the catalogue and the overpass windows. The verb: $\bar{p}$. The adverbs: the size distribution and the intensity family. The noun phrase: each instrument's detection curve. Back to the sentence: eq. {eq}`eq-bg-role-ladder-trace-gas-rate`. Up: the `Persistency` step and its recipe.
+The same seven moves explain the persistency fit. The sentence: count the detections against the time the instrument looked, discounted by how likely it was to see an event. The nouns: the catalogue and the overpass windows. The verb: $P_\text{eff}$. The adverbs: the size distribution and the intensity family. The noun phrase: each instrument's detection curve. Back to the sentence: eq. {eq}`eq-bg-role-ladder-trace-gas-rate`. Up: the `Persistency` step and its recipe.
 
 :::{admonition} Sources and status
 :class: dropdown

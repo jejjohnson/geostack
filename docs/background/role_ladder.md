@@ -117,12 +117,12 @@ Read it from the bottom: nouns, the verbs that act on them, the adverbs that say
 
 :::{div}
 :class: gs-rlw-cell
-<span class="gs-mono">Background</span> {span}`$(\gvect{\mu}, \gmat{\Sigma})$`
+<span class="gs-mono">Background</span> {span}`$(\gvect{\mu}_y, \gmat{\Sigma}_y)$`
 :::
 
 :::{div}
 :class: gs-rlw-cell
-obs plan {span}`$(\mat{W}_H, \mat{J}_H)$`
+obs plan {span}`$(\mat{W}_H, \mat{V}_H)$`
 :::
 
 ::::
@@ -158,10 +158,10 @@ Same rungs, same rules, two sciences. `matched_filter` and `local_etkf` are both
 
 | Rung | Grammar | What it is | Trace gas: retrieval; persistency | Ocean |
 |---|---|---|---|---|
-| ⓪ structure | noun | a thing the others act on | the radiance cube, Σ; the event catalogue | the ensemble, a PSD operator |
+| ⓪ structure | noun | a thing the others act on | the radiance cube, Σ_y; the event catalogue | the ensemble, a PSD operator |
 | ① primitive | verb | one call on a noun, no state | `target_signature`; `compute_E_Pd` | `gather`, `eigh` |
 | ② strategy | adverb | how to do it: settings, no data | `LedoitWolf`; `LognormalMark` | `GaspariCohn(c)` |
-| ③ model | noun phrase | a noun with meaning and fitted state | `Background` (μ, Σ); `InstrumentPOD` | obs plan $\mat{W}_H, \mat{J}_H$ |
+| ③ model | noun phrase | a noun with meaning and fitted state | `Background` (μ_y, Σ_y); `InstrumentPOD` | obs plan $\mat{W}_H, \mat{V}_H$ |
 | ④ algorithm | sentence | a method over models, as a function | `matched_filter`; `fit_poisson_rate` | `local_etkf` |
 | ⑤ step | sentence + settings | one transformation of a carrier, ready to chain | `MethaneRetrieval`; `Persistency` | `LocalETKF` |
 | ⑥ recipe | paragraph | steps in order, making one job | `plume_recipe`; `persistency_recipe` | `DACycle` |
@@ -203,7 +203,7 @@ Ask from the top. The first yes is the rung. What a name is called, or how much 
 ::::
 
 :::{warning}
-**A word in the name is not the role.** Answer from what a thing holds and does. An "observation operator" $\op{H}$ is a ① primitive over a ③ plan, not an Operator; a "forward model" with no fitted state is a function; `UnscentedIntegrator` is a ② strategy, not an algorithm; geoops' `RGBRecipe` is a ⑤ step, not a recipe. A name sits on exactly one rung; when it seems to sit on two, it is two things packaged together.
+**A word in the name is not the role.** Answer from what a thing holds and does. An "observation operator" $\mat{H}$ is a ① primitive over a ③ plan, not an Operator; a "forward model" with no fitted state is a function; `UnscentedIntegrator` is a ② strategy, not an algorithm; geoops' `RGBRecipe` is a ⑤ step, not a recipe. A name sits on exactly one rung; when it seems to sit on two, it is two things packaged together.
 :::
 
 | Name | Rung | Because |
@@ -218,18 +218,18 @@ Ask from the top. The first yes is the rung. What a name is called, or how much 
 (bg-role-ladder-kinds)=
 ## The role fixes the kind
 
-Each rung is packaged one way, so each contract is written once per kind. Here $\vect{x}$ is the data, $\vect{u}$ what a function needs to know about where the data sits (a transform, cell areas), $\gvect{\theta}$ parameters, $\gvect{\psi}$ fitted state and $\alpha$ a step's config.
+Each rung is packaged one way, so each contract is written once per kind. Here $\vect{x} \in \mathbb{R}^{D_x}$ is the data, $\vect{u} \in \mathbb{R}^{D_u}$ what a function needs to know about where the data sits (a transform, cell areas), $\gvect{\theta} \in \mathbb{R}^{D_\theta}$ parameters, $\gvect{\psi} \in \mathbb{R}^{D_\psi}$ fitted state and $\mathrm{cfg}$ a step's config.
 
 | Kind | Rungs | Form | Contract |
 |---|---|---|---|
 | function | ① ④ | $\vect{y} = f(\vect{x}, \vect{u}; \gvect{\theta})$ | pure, arrays in and out; never sees a name, a CRS or a fill value, so it traces |
 | Module | ⓪ ② ③ | $\gvect{\psi} = \op{setup}(\mat{X}, \vect{u}; \gvect{\theta})$, then $f(\vect{x}, \vect{u}; \gvect{\theta}, \gvect{\psi})$ | setup once, may be untraceable; the call is pure; never holds a carrier |
-| Operator | ⑤ ⑥ | $h[f, \gvect{\theta}](\vect{x}_\text{geo}; \alpha)$ | unwrap, compute on arrays, rewrap; $\alpha$ is JSON and never reaches $f$ |
+| Operator | ⑤ ⑥ | $\mathcal{S}[f; \gvect{\theta}](\vect{x}_\text{geo}; \mathrm{cfg})$ | unwrap, compute on arrays, rewrap; $\mathrm{cfg}$ is JSON and never reaches $f$ |
 
-The cut between the compiled region and the carriers follows. A ⑤ step unwraps with $\pi_\alpha$, calls a ④ algorithm and rewraps with $\iota_\alpha$:
+The cut between the compiled region and the carriers follows. A ⑤ step unwraps with $\pi_\mathrm{cfg}$, calls a ④ algorithm and rewraps with $\iota_\mathrm{cfg}$:
 
 $$
-h[f, \gvect{\theta}](\vect{x}_\text{geo}; \alpha) = \iota_\alpha(f(\pi_\alpha(\vect{x}_\text{geo}); \gvect{\theta}), \vect{x}_\text{geo})
+\mathcal{S}[f; \gvect{\theta}](\vect{x}_\text{geo}; \mathrm{cfg}) = \iota_\mathrm{cfg}(f(\pi_\mathrm{cfg}(\vect{x}_\text{geo}); \gvect{\theta}), \vect{x}_\text{geo})
 $$ (eq-bg-role-ladder-step)
 
 So the apply context is exactly rungs ⓪ to ④, and the step is the seam where the georeference leaves and comes back. Three invariants hold across the stack: arrays go everywhere; carriers stop at the step; configs stop at Operators. One entanglement is allowed and documented: a verb may take an adverb (`solve(A, b, solver=CGSolver())`), and some adverbs call verbs.
