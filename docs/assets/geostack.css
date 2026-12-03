@@ -113,7 +113,7 @@ html.dark {
 .gs-split, .gs-join { position: relative; height: 28px; }
 .gs-split::before { content: ""; position: absolute; left: 50%; top: 0; height: 50%; border-left: 1.4px solid var(--gs-muted); }
 .gs-split::after { content: ""; position: absolute; left: calc(25% - 3px); right: calc(25% - 3px); top: 50%; bottom: 7px; border: 1.4px solid var(--gs-muted); border-bottom: 0; }
-.gs-split > span { position: absolute; bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-split > .gs-split-l, .gs-split > .gs-split-r { position: absolute; bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
 .gs-split-l { left: calc(25% - 3px - 4.3px); }
 .gs-split-r { right: calc(25% - 3px - 5.7px); }
 .gs-join::before { content: ""; position: absolute; left: calc(25% - 3px); right: calc(25% - 3px); top: 0; height: 50%; border: 1.4px solid var(--gs-muted); border-top: 0; }
@@ -129,3 +129,165 @@ html.dark {
   .gs-switch { margin-left: 0; margin-right: 0; }
   .gs-arrow-label { white-space: normal; width: calc(50% - 12px); }
 }
+
+/* Numerical methods (gs-nm-) and scientific ML (gs-sml-): the chapter and part lists, the quadrivium, and the Matérn seam.
+   A box is a .gs-step with its shelf class: the name and its tags (.gs-tags: a P or D badge, the chapter number in .gs-lvl, a flag badge) on the first row, then the gloss and one row per line of libraries.
+   A grid holds the boxes of one part or sub-part in two columns (.gs-wide spans both) and falls to one column on phones. */
+.gs-nm-flow, .gs-sml-flow { max-width: 520px; }
+.gs-nm-flow .gs-step, .gs-sml-flow .gs-step { grid-template-columns: 1fr auto; align-items: center; }
+.gs-nm-flow .gs-q, .gs-nm-flow .gs-libs, .gs-sml-flow .gs-q, .gs-sml-flow .gs-libs { grid-column: 1 / -1; }
+.gs-nm-flow .gs-libs, .gs-sml-flow .gs-libs { overflow-wrap: anywhere; }
+.gs-nm-flow .gs-flow-title, .gs-sml-flow .gs-flow-title { margin-top: 14px; }
+.gs-nm-flow .gs-flow-title:first-child, .gs-sml-flow .gs-flow-title:first-child, .gs-nm-flow .gs-arrow + .gs-flow-title, .gs-sml-flow .gs-arrow + .gs-flow-title { margin-top: 2px; }
+.gs-nm-flow .gs-flow-title + .gs-flow-title, .gs-sml-flow .gs-flow-title + .gs-flow-title { margin-top: 10px; }
+.gs-nm-sub, .gs-sml-sub { font-weight: 500; letter-spacing: 0.06em; }
+.gs-nm-grid, .gs-sml-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* A numbered note on a box that is off its shelf or has no library: the flag colour. */
+.gs-nm-flag, .gs-sml-flag { background: var(--gs-flag); }
+
+/* Arrowhead at the foot of a .gs-join, where the join leads into a box rather than into the data-levels switch. */
+.gs-nm-head, .gs-sml-head { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+@media (max-width: 520px) {
+  .gs-nm-grid, .gs-sml-grid { grid-template-columns: 1fr; }
+}
+
+/* Data engineering (gs-de-): the carrier ladder. Its fork from DimArray labels each arm: "+ transform, CRS" left of the left arrow, "+ stagger" right of the right one.
+   The pair's column centres sit at 25% − 3px and 75% + 3px (see .gs-pair), so the labels are placed 8px beyond those. The jit boundary is a .gs-switch after the pair. */
+.gs-split.gs-de-split { height: 34px; }
+.gs-de-split-label { position: absolute; bottom: 4px; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); white-space: nowrap; }
+.gs-de-split-label-l { right: calc(75% + 3px + 8px); }
+.gs-de-split-label-r { left: calc(75% + 3px + 8px); }
+.gs-switch.gs-de-jit { margin-top: 10px; }
+
+/* On a phone the left label would run off the page, so both labels sit right of their arrows. */
+@media (max-width: 520px) {
+  .gs-de-split-label-l { right: auto; left: calc(25% - 3px + 8px); }
+}
+
+/* GeoBench (gs-gb-): the part headers, the experiment and twin-ladder flows, the activities loop, the methane cube, the card anatomy and the workspace.
+   Flows reuse .gs-flow .gs-flow-levels: a box is a .gs-step with its shelf class, the name (and a .gs-tags level tag) on the first row, then the gloss and one row per line of libraries. */
+
+/* Part header: a rule in the ink colour, the part number, its name and a gloss. */
+.gs-gb-part { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 2.5rem 0 0.5rem; padding: 14px 0 10px; border-top: 3px solid currentColor; }
+.gs-gb-pn { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-gb-pt { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.gs-gb-ps { font-size: 0.95rem; color: var(--gs-muted); }
+
+/* Flows: section titles after the first get room above; an identifier in mono sits where a name would. */
+.gs-gb-flow .gs-flow-title { margin-top: 4px; }
+.gs-gb-flow .gs-step + .gs-flow-title, .gs-gb-flow .gs-gb-grid + .gs-flow-title, .gs-gb-flow .gs-pair + .gs-flow-title { margin-top: 14px; }
+.gs-gb-flow .gs-libs { overflow-wrap: anywhere; }
+.gs-gb-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; overflow-wrap: anywhere; }
+
+/* Boxes in two columns (.gs-gb-full spans both); the boxes keep two columns on phones, as in the source. */
+.gs-gb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+.gs-gb-grid .gs-gb-full { grid-column: 1 / -1; }
+.gs-gb-gap { height: 24px; }
+
+/* Arrowhead at the foot of a .gs-join that leads into a box. */
+.gs-gb-head { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+/* A dashed elbow down the right-hand side, from one box to another, with its label set vertically beside it.
+   .gs-gb-loop holds the boxes and keeps a gutter on its right; the line's ends attach 30px inside its first box and 30px inside its last.
+   .gs-gb-loop-up puts the arrowhead at the top end (pointing left into the first box), .gs-gb-loop-down at the bottom end. */
+.gs-gb-loop { position: relative; padding-right: 40px; }
+.gs-gb-loop-line { position: absolute; right: 22px; width: 18px; top: 30px; bottom: 30px; border: 1.4px dashed var(--gs-muted); border-left: 0; }
+.gs-gb-loop-line::before { content: ""; position: absolute; left: 0; border: 5px solid transparent; border-right: 6px solid var(--gs-muted); border-left: 0; }
+.gs-gb-loop-up::before { top: -5.7px; }
+.gs-gb-loop-down::before { bottom: -5.7px; }
+.gs-gb-loop-label { position: absolute; left: calc(100% + 3px); top: 0; bottom: 0; writing-mode: vertical-rl; text-align: center; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); white-space: nowrap; }
+
+/* Methane cube, tier face: a roman tier and its name, then one tile per rung (landed, open, skipped), and a legend of the tiles. */
+.gs-gb-cube { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(6, minmax(22px, 32px)); align-items: center; gap: 4px 4px; }
+.gs-gb-cube-head { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-gb-cube-head.gs-gb-rung { text-align: center; }
+.gs-gb-corner { grid-column: span 2; }
+.gs-gb-tier { font-weight: 700; color: var(--gs-assemble); padding-right: 8px; }
+.gs-gb-tname { font-size: 0.875rem; color: var(--gs-muted); }
+.gs-gb-tile { display: grid; place-items: center; height: 24px; border-radius: 5px; font-size: 0.8rem; line-height: 1; color: var(--gs-muted); }
+.gs-gb-done { background: var(--gs-fit); }
+.gs-gb-open { border: 1.2px dashed var(--gs-fit); }
+.gs-gb-skip { border: 1px solid var(--gs-muted); }
+.gs-gb-cube-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin-top: 10px; font-size: 0.875rem; color: var(--gs-muted); }
+.gs-gb-cube-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.gs-gb-cube-key .gs-gb-tile { width: 16px; height: 12px; border-radius: 3px; }
+.gs-gb-cube-steps { margin: 6px 0 14px; font-size: 0.875rem; color: var(--gs-muted); }
+
+/* Application stack (gs-as-) and land extremes (gs-le-). */
+
+/* Application stack, one product line: a join that ends in an arrowhead on the step below it. */
+.gs-as-join > span { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+/* On a phone the paired steps are too narrow for the name and the tags on one row: the tags drop below the name. */
+@media (max-width: 520px) {
+  .gs-as-line .gs-pair .gs-step { grid-template-columns: 1fr; }
+  .gs-as-line .gs-pair .gs-tags { justify-self: start; }
+}
+
+/* Land extremes, the space axis: the result of each rung, in bold under its description. */
+.gs-le-res { grid-column: 1 / -1; font-size: 0.875rem; font-weight: 600; }
+
+/* Part E: ocean surface (gs-os-), sensor fusion (gs-sf-) and sources (gs-src-).
+   The flows build on .gs-flow-levels: a step's name and tags on the first row, then its question and libraries.
+   Sensor fusion keeps both figures as images (a plot on axes and a hub with diagonal arrows), so gs-sf- has no rules yet. */
+
+/* A numbered flag: a gs-badge in the flag colour, for dashed boxes with a note. */
+.gs-badge.gs-os-flag, .gs-badge.gs-src-flag { background: var(--gs-flag); }
+
+/* A join that ends in an arrowhead: <div class="gs-join"><span class="gs-os-head"></span></div>. */
+.gs-os-head, .gs-src-head { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+/* Labels beside the two arrowheads of a .gs-split (the ocean's model and observations tracks). */
+.gs-split > .gs-os-lab { position: absolute; bottom: 3px; border: 0; font-size: 0.75rem; font-style: italic; line-height: 1; color: var(--gs-muted); white-space: nowrap; }
+.gs-split > .gs-os-lab-l { right: calc(75% + 3px + 8px); }
+.gs-split > .gs-os-lab-r { left: calc(75% + 3px + 8px); }
+@media (max-width: 520px) {
+  .gs-split > .gs-os-lab-l { right: auto; left: calc(25% - 3px + 8px); }
+  .gs-split > .gs-os-lab-r { left: auto; right: calc(25% - 3px + 8px); }
+}
+
+/* Ocean model ladder: column heads over an axis arrow, then rows of cells under small row titles. */
+.gs-os-ladder .gs-flow-title { margin: 12px 0 6px; }
+.gs-os-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-os-axis { position: relative; height: 14px; margin: 4px 4px 0; }
+.gs-os-axis::before { content: ""; position: absolute; left: 0; right: 6px; top: 50%; border-top: 1.4px solid var(--gs-muted); }
+.gs-os-axis::after { content: ""; position: absolute; right: 0; top: calc(50% - 4.3px); border: 5px solid transparent; border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-os-axis-label { text-align: center; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+.gs-os-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gs-os-row-2 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.gs-os-row .gs-step { padding: 8px 10px; }
+@media (max-width: 520px) {
+  .gs-os-row .gs-step { padding: 7px 7px 7px 8px; }
+  .gs-os-row .gs-libs { font-size: 0.72rem; }
+}
+
+/* Sources ladders: arrow labels can wrap to two lines on a phone, so the arrows grow. */
+.gs-src-ladder .gs-arrow { height: 30px; }
+@media (max-width: 520px) {
+  .gs-src-ladder .gs-arrow { height: 40px; }
+}
+
+/* Sources: a three-way split into a row of three small boxes. Their gap is 8px, so the column centres sit at 1/6 − 2.67px, 1/2 and 5/6 + 2.67px. */
+.gs-src-split3 { position: relative; height: 28px; }
+.gs-src-split3::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 7px; border-left: 1.4px solid var(--gs-muted); }
+.gs-src-split3::after { content: ""; position: absolute; left: calc(100% / 6 - 2.67px); right: calc(100% / 6 - 2.67px); top: 50%; bottom: 7px; border: 1.4px solid var(--gs-muted); border-bottom: 0; }
+.gs-src-split3 > span { position: absolute; bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-src-split3-l { left: calc(100% / 6 - 2.67px - 4.3px); }
+.gs-src-split3-c { left: calc(50% - 4.3px); }
+.gs-src-split3-r { right: calc(100% / 6 - 2.67px - 5.7px); }
+.gs-src-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.gs-src-trio .gs-step { padding: 8px 10px; }
+.gs-src-trio .gs-libs { font-size: 0.75rem; overflow-wrap: anywhere; }
+@media (max-width: 520px) {
+  .gs-src-trio .gs-step { padding: 7px 6px 7px 7px; }
+  .gs-src-trio .gs-libs { font-size: 0.7rem; }
+}
+
+/* Sources: events as stems on a time line, each stem's height its size. A lost event is dashed with a hollow tip. */
+.gs-src-stems { grid-column: 1 / -1; display: block; position: relative; height: 54px; margin-top: 6px; border-bottom: 1px solid var(--gs-line); }
+.gs-src-stem { position: absolute; bottom: 0; width: 0; margin-left: -1.1px; border-left: 2.2px solid var(--gs-fit); }
+.gs-src-stem::after { content: ""; box-sizing: border-box; position: absolute; top: -3.1px; left: -4.2px; width: 6.2px; height: 6.2px; border-radius: 50%; background: var(--gs-fit); }
+.gs-src-stem.gs-src-lost { margin-left: -0.7px; border-left: 1.4px dashed var(--gs-muted); opacity: 0.6; }
+.gs-src-stem.gs-src-lost::after { top: -3.8px; left: -4.5px; width: 7.6px; height: 7.6px; background: transparent; border: 1.2px solid var(--gs-muted); }

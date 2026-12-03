@@ -30,13 +30,38 @@ A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges, t
 
 A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges and the SWOT swath. The running example is one ten-day window over the North Atlantic, 25–55°N, 70–30°W, from your Carrier arrays page: six inputs in five geometries, and only the state on the model grid.
 
-:::{figure} ../images/applications/ocean_surface/fig02.png
+::::{figure}
 :label: fig-app-ocean-surface-2
-:alt: Model and observations meet in sesmax's DA adapters, the only place the two tracks touch code.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels" aria-label="Ocean modelling and data assimilation: model and observations meet in the DA adapters">
+<div class="gs-step gs-step-none"><span class="gs-name">The ocean, now and next</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span><span class="gs-os-lab gs-os-lab-l">model</span><span class="gs-os-lab gs-os-lab-r">observations</span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-physics"><span class="gs-name">Grid, physics</span><span class="gs-libs">gridax</span><span class="gs-libs">geophysix</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Products</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-q">SSH, SST, in situ</span><span class="gs-libs">xrproducts</span></div>
+</div>
+<div class="gs-pair gs-os-arrows"><div class="gs-arrow"></div><div class="gs-arrow"></div></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Ocean model</span><span class="gs-q">QG, shallow water</span><span class="gs-libs">sesmax-ocean</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Corrections</span><span class="gs-q">altimetry</span><span class="gs-libs">radiomax</span></div>
+</div>
+<div class="gs-join"><span class="gs-os-head"></span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">DA adapters</span><span class="gs-q">dynamics, H, window</span><span class="gs-libs">sesmax_core.da</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-fit"><span class="gs-name">Sequential</span><span class="gs-q">ensemble filters</span><span class="gs-libs">filterax</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Variational</span><span class="gs-q">OI, 3D-Var, 4D-Var</span><span class="gs-libs">vardax</span></div>
+</div>
+<div class="gs-join"><span class="gs-os-head"></span></div>
+<div class="gs-step gs-step-orch"><span class="gs-name">The cycle</span><span class="gs-q">DA, ensemble DA, BFN</span><span class="gs-libs">pipekit-cycle · pipekit-jax</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-orch"><span class="gs-name">Evaluate</span><span class="gs-libs">sesmax_ocean.eval · diagnostix</span><span class="gs-libs">pipekit-evaluate</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Learned closures, emulators</span><span class="gs-libs">geonnax · sesmax_core.train</span></div>
+</div>
 
 Model and observations meet in sesmax's DA adapters, the only place the two tracks touch code.
-:::
+::::
 
 | Step | Libraries | Shelf |
 |---|---|---|
@@ -81,13 +106,42 @@ Chlorophyll is benchmarked as log₁₀ C, because its errors are multiplicative
 (app-ocean-surface-ladder)=
 ## The model ladder
 
-:::{figure} ../images/applications/ocean_surface/fig03.png
+::::{figure}
 :label: fig-app-ocean-surface-3
-:alt: Columns change the equations (linear, balanced, full shallow water), rows the structure. The two dashed cells are combinations nobody needs yet; the dashed closure is a gap. Modules: testing is sesmax_core.testing, the others sesmax_ocean.qg, .swm and .spherical.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-os-ladder" aria-label="The ocean model ladder: equations across, structure down">
+<div class="gs-os-cols"><span>Linear</span><span>Balanced</span><span>Full</span></div>
+<div class="gs-os-axis"></div>
+<div class="gs-os-axis-label">H<sub>CL</sub> · which equations</div>
+<div class="gs-flow-title">H<sub>SA</sub> · one layer, plane</div>
+<div class="gs-os-row">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Linear SW</span><span class="gs-libs">testing</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">QG</span><span class="gs-libs">qg</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">SW</span><span class="gs-libs">swm</span></div>
+</div>
+<div class="gs-flow-title">H<sub>SA</sub> · N layers</div>
+<div class="gs-os-row">
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Linear SW</span><span class="gs-libs">not built</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">QG</span><span class="gs-libs">qg</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">SW</span><span class="gs-libs">swm</span></div>
+</div>
+<div class="gs-flow-title">H<sub>SA</sub> · one layer, sphere</div>
+<div class="gs-os-row">
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Linear SW</span><span class="gs-libs">not built</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">QG</span><span class="gs-libs">spherical</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">SW</span><span class="gs-libs">spherical</span></div>
+</div>
+<div class="gs-flow-title">Bridge</div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Reparameterized QG</span><span class="gs-q">N-layer shallow water projected onto QG balance</span><span class="gs-libs">qg</span></div>
+<div class="gs-flow-title">H<sub>PP</sub> · process forms</div>
+<div class="gs-os-row gs-os-row-2">
+<div class="gs-step gs-step-physics"><span class="gs-name">Drag, damping</span><span class="gs-q">linear, quadratic</span><span class="gs-libs">sesmax_core</span><span class="gs-libs">gridax diffuse</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Sub-grid eddies</span><span class="gs-tags"><span class="gs-badge gs-os-flag">1</span></span><span class="gs-q">GM, Leith, backscatter</span><span class="gs-libs">no home</span></div>
+</div>
+</div>
 
 Columns change the equations (linear, balanced, full shallow water), rows the structure. The two dashed cells are combinations nobody needs yet; the dashed closure is a gap. Modules: testing is sesmax_core.testing, the others sesmax_ocean.qg, .swm and .spherical.
-:::
+::::
 
 | Model | Relaxes | Rung | In sesmax |
 |---|---|---|---|

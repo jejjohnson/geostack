@@ -25,12 +25,35 @@ Sources from retrieval to persistence, the ocean surface, sensor fusion, land ex
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-:::{figure} ../images/applications/application_stack/fig02.png
-:label: fig-app-application-stack-2
-:alt: Figure
-:width: 100%
+(fig-app-application-stack-2)=
+::::{grid} 1 2 3 3
 
+:::{card} Sources
+:link: sources.md
+a trace from a source: retrieval, plume, persistence · 11 cards
 :::
+
+:::{card} Ocean surface
+:link: ocean_surface.md
+SSH, SST, SSS and ocean colour from L1 to L5 · 19 cards
+:::
+
+:::{card} Sensor and observation fusion
+:link: sensor_fusion.md
+one field from sensors at different scales · 5 cards
+:::
+
+:::{card} Land extremes
+:link: land_extremes.md
+the tail of a field, and how warming moves it · 3 cards
+:::
+
+:::{card} Calibration
+:link: calibration.md
+exact oracles that test the engine · 3 cards
+:::
+
+::::
 
 (app-application-stack-what)=
 ## An application is a set of questions
@@ -77,13 +100,35 @@ L0 → L1, calibration of the instrument, stays out of scope: it is instrument e
 (app-application-stack-one-product-line-for-every-sensor)=
 ### One product line for every sensor
 
-:::{figure} ../images/applications/application_stack/fig04.png
+::::{figure}
 :label: fig-app-application-stack-4
-:alt: Each box carries its level transition. The carrier switches from GeoArray to xarray between L2 and L3, and the tools split with it. ML can enter at every step.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-as-line" aria-label="One product line for every sensor, from finding the data to running at scale">
+<div class="gs-step gs-step-data"><span class="gs-name">Find, stage</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">index</span></span><span class="gs-libs">geocatalog · geocloud</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Read, calibrate</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L0 → L1</span></span><span class="gs-q">GOES, Himawari, …</span><span class="gs-libs">geoproducts · radiomax</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Put sensors on one grid</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L1</span></span><span class="gs-q">the multimodal step</span><span class="gs-libs">geoproducts.stack · geoarray</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Retrieve</span><span class="gs-tags"><span class="gs-lvl">L1 → L2</span></span><span class="gs-libs">radiomax (empirical)</span><span class="gs-libs">radtrax (physical) · geoops masks</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-data"><span class="gs-name">Grid</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L2 → L3</span></span><span class="gs-libs">geoops: reproject, resample, mosaic</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Gap-fill</span><span class="gs-tags"><span class="gs-lvl">L2 → L3</span></span><span class="gs-libs">pyrox-gp</span><span class="gs-libs">kernellib</span><span class="gs-libs">vardax (OI)</span></div>
+</div>
+<div class="gs-join gs-as-join"><span></span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Model, assimilate</span><span class="gs-tags"><span class="gs-lvl">L3 → L4</span></span><span class="gs-libs">sesmax · plumax</span><span class="gs-libs">with filterax · vardax</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-fit"><span class="gs-name">Extremes</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span><span class="gs-libs">pyrox-xtreme</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Indicators</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span><span class="gs-libs">diagnostix</span></div>
+</div>
+<div class="gs-join gs-as-join"><span></span></div>
+<div class="gs-step gs-step-orch"><span class="gs-name">Run at scale, store</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-libs">geopatcher · pipekit</span><span class="gs-libs">geocloud: COG, Zarr</span></div>
+</div>
 
 Each box carries its level transition. The carrier switches from GeoArray to xarray between L2 and L3, and the tools split with it. ML can enter at every step.
-:::
+::::
 
 | Step | Libraries | Shelf |
 |---|---|---|

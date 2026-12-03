@@ -25,13 +25,55 @@ A curriculum in five parts on the arc of James-A. Goulet's *Probabilistic Machin
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-:::{figure} ../images/lenses/scientific_ml/fig02.png
+::::{figure}
 :label: fig-lens-scientific-ml-2
-:alt: Part II is the model, which could be sampled before any data; Part III is the problem: a target, and a method that is exact, approximate or amortized. Decisions, probabilistic solvers and two rungs of the ladder have no library.
-:width: 100%
+
+<div class="gs-flow gs-sml-flow" aria-label="Scientific-ML lens in five parts">
+<div class="gs-flow-title">I · Representation</div>
+<div class="gs-sml-grid">
+<div class="gs-step gs-step-describe"><span class="gs-name">Bases</span><span class="gs-q">f = Σ z_d φ_d, fixed φ</span><span class="gs-libs">functax</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Kernels</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">1</span></span><span class="gs-q">f = Σ αₙ k(·, xₙ)</span><span class="gs-libs">kernellib</span></div>
+<div class="gs-step gs-step-describe gs-wide"><span class="gs-name">Networks</span><span class="gs-q">f = g_net(x; θ), a learned basis</span><span class="gs-libs">geonnax</span></div>
+</div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">II · The model · what you believe</div>
+<div class="gs-sml-grid">
+<div class="gs-step gs-step-describe"><span class="gs-name">Gaussian forms</span><span class="gs-q">four forms of one field</span><span class="gs-libs">moment · precision</span><span class="gs-libs">spectral · SDE</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Beyond Gaussian</span><span class="gs-q">samples · transport</span><span class="gs-libs">implicit simulators</span><span class="gs-libs">EnKF · gauss_flows</span></div>
+<div class="gs-step gs-step-fit gs-wide"><span class="gs-name">Families on NumPyro</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">2</span></span><span class="gs-q">GP, LGM, state space, BNN, extremes</span><span class="gs-libs">pyrox-gp · -lgm · -ssm · -nn</span><span class="gs-libs">pyrox-xtreme · pyrox-gauss</span></div>
+</div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">III · The problem · what you compute</div>
+<div class="gs-flow-title gs-sml-sub">Target · what is unknown</div>
+<div class="gs-sml-grid">
+<div class="gs-step gs-step-fit"><span class="gs-name">Estimation</span><span class="gs-q">x per instance, θ fixed</span><span class="gs-libs">vardax · filterax</span><span class="gs-libs">argminax · plumax</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Learning</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-q">θ once, over a dataset</span><span class="gs-libs">pipekit-train</span><span class="gs-libs">pyrox · geonnax</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Bilevel</span><span class="gs-q">θ through x⋆(θ)</span><span class="gs-libs">argminax.adjoint</span><span class="gs-libs">pipekit-cycle</span></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">The computation</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">6</span></span><span class="gs-q">probabilistic numerics</span><span class="gs-libs">no home</span></div>
+</div>
+<div class="gs-flow-title gs-sml-sub">Method · exact → approximate → amortized</div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Exact</span><span class="gs-q">closed form: conditioning, Kalman, one solve</span><span class="gs-libs">gaussx · kernellib KRR</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Approximate</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">7</span></span><span class="gs-q">MAP, Laplace · moment matching · VI · sampling</span><span class="gs-libs">argminax · vardax · pyrox · NUTS</span><span class="gs-libs">SMC and ABC missing</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Amortized</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">4</span></span><span class="gs-q">a family learned once, one pass per instance</span><span class="gs-libs">vardax AmortizedPosterior · FourDVarNet</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">IV · Physics in the loop</div>
+<div class="gs-sml-grid">
+<div class="gs-step gs-step-physics"><span class="gs-name">Differentiable ops</span><span class="gs-libs">gridax</span><span class="gs-libs">spectraldiffx</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Hybrid models</span><span class="gs-libs">plumax · radtrax</span><span class="gs-libs">sesmax</span></div>
+</div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">V · Evaluate, decide</div>
+<div class="gs-sml-grid">
+<div class="gs-step gs-step-orch"><span class="gs-name">Scorers</span><span class="gs-q">the framework</span><span class="gs-libs">pipekit-evaluate</span><span class="gs-libs">kernellib MMD · HSIC</span></div>
+<div class="gs-step gs-step-physics gs-step-dashed"><span class="gs-name">Skill scores</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">3</span></span><span class="gs-q">the scores</span><span class="gs-libs">diagnostix</span></div>
+<div class="gs-step gs-step-plain gs-step-dashed gs-wide"><span class="gs-name">Decisions</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">5</span></span><span class="gs-q">value of information, where to look next</span><span class="gs-libs">no home</span></div>
+</div>
+</div>
 
 Part II is the model, which could be sampled before any data; Part III is the problem: a target, and a method that is exact, approximate or amortized. Decisions, probabilistic solvers and two rungs of the ladder have no library.
-:::
+::::
 
 | Step | Libraries | Shelf |
 |---|---|---|
@@ -87,13 +129,24 @@ Every target can be solved on every rung: exact, approximate, amortized. A cell 
 
 Part II fixes the form, Part III picks the method, and some pairings are much cheaper than others. One Matérn field shows why: the same Gaussian is dense as a moment, sparse as a precision, diagonal in a spectral basis and Markov in time.
 
-:::{figure} ../images/lenses/scientific_ml/fig03.png
+::::{figure}
 :label: fig-lens-scientific-ml-3
-:alt: One Matérn field, with length scale ℓ and smoothness α, in the four Gaussian forms. Each makes a different computation cheap.
-:width: 100%
+
+<div class="gs-flow gs-sml-flow" aria-label="One Matérn field in four Gaussian forms">
+<div class="gs-step gs-step-plain"><span class="gs-name">One Matérn field</span><span class="gs-q">length scale ℓ, smoothness α</span><span class="gs-libs">the same Gaussian, held four ways</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-describe"><span class="gs-name">Moment</span><span class="gs-q">Σ_x = K_XX, dense</span><span class="gs-libs">condition: O(N³)</span><span class="gs-libs">gaussx · kernellib</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Precision</span><span class="gs-q">(ℓ⁻² − ∇²)^(α/2) x = w</span><span class="gs-libs">sparse Λ_x</span><span class="gs-libs">spde_precision</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Spectral</span><span class="gs-q">Σ_x ≈ Φ Φᵀ</span><span class="gs-libs">O(N D_z²)</span><span class="gs-libs">RFF · HSGP</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">State space</span><span class="gs-q">dx = F_c x dt + L_c db</span><span class="gs-libs">O(T), in time</span><span class="gs-libs">MaternSDE · kalman</span></div>
+</div>
+<div class="gs-join"><span class="gs-sml-head"></span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Cheapest method per form</span><span class="gs-q">spectral, state space: exact</span><span class="gs-libs">precision: Laplace (INLA)</span><span class="gs-libs">moment: variational (SVGP)</span></div>
+</div>
 
 One Matérn field, with length scale ℓ and smoothness α, in the four Gaussian forms. Each makes a different computation cheap.
-:::
+::::
 
 | Form (II) | Method (III) | Gives | In the stack |
 |---|---|---|---|

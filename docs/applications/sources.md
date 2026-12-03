@@ -42,13 +42,54 @@ $$
 
 Four questions follow: **segment** (where is it?), **quantify** (how much?), **attribute** (from where?) and **persist** (how often?). The page's fit test asks for four conditions: a source, a known carrier flow, an image to segment, and events that recur. All four make a perfect fit, one weak condition a medium fit, and no source a poor one, where only segment and persist apply.
 
-:::{figure} ../images/applications/sources/fig02.png
+::::{figure}
 :label: fig-app-sources-2
-:alt: Segment, quantify, attribute and persist, as in plumax's applications page. The dashed boxes are where a tool sits in another library than the page says, or where the stack has no carrier yet.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels" aria-label="Sources through plumax's four questions: segment, quantify, attribute and persist">
+<div class="gs-flow-title">Segment · where is it?</div>
+<div class="gs-step gs-step-data"><span class="gs-name">Find, read</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-libs">geocatalog · geoproducts · xrproducts</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Observation H</span><span class="gs-q">spectroscopy, noise</span><span class="gs-libs">radtrax</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Background b</span><span class="gs-q">local or learned</span><span class="gs-libs">geoops · geonnax</span></div>
+</div>
+<div class="gs-join"><span class="gs-src-head"></span></div>
+<div class="gs-step gs-step-data gs-step-dashed"><span class="gs-name">Enhancement Δy = y − μ<sub>y</sub></span><span class="gs-tags"><span class="gs-badge gs-src-flag">1</span></span><span class="gs-q">matched filter</span><span class="gs-libs">geoops</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-data gs-step-dashed"><span class="gs-name">Mask, contours</span><span class="gs-tags"><span class="gs-badge gs-src-flag">1</span></span><span class="gs-q">threshold, components</span><span class="gs-libs">geoops</span></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Learned masks</span><span class="gs-q">with uncertainty</span><span class="gs-libs">geonnax · pyrox-nn</span></div>
+</div>
+<div class="gs-join"><span class="gs-src-head"></span></div>
+<div class="gs-flow-title">Quantify · how much?</div>
+<div class="gs-pair">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Carrier: air</span><span class="gs-libs">plumax.met</span></div>
+<div class="gs-step gs-step-assemble gs-step-dashed"><span class="gs-name">Carrier: ocean</span><span class="gs-tags"><span class="gs-badge gs-src-flag">4</span></span><span class="gs-q">not yet wired</span><span class="gs-libs">sesmax</span></div>
+</div>
+<div class="gs-join"><span class="gs-src-head"></span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Transport 𝓕</span><span class="gs-q">plume, puff, LES</span><span class="gs-libs">plumax</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Particles</span><span class="gs-q">drift, windage</span><span class="gs-libs">tracerax</span></div>
+</div>
+<div class="gs-pair gs-src-arrows"><div class="gs-arrow"></div><div class="gs-arrow"></div></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-data gs-step-dashed"><span class="gs-name">Mass balance</span><span class="gs-tags"><span class="gs-badge gs-src-flag">1</span></span><span class="gs-q">IME, cross-section</span><span class="gs-libs">geoops</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Bayesian</span><span class="gs-q">p(θ | y), NUTS</span><span class="gs-libs">plumax</span></div>
+</div>
+<div class="gs-join"><span class="gs-src-head"></span></div>
+<div class="gs-flow-title">Attribute · from where?</div>
+<div class="gs-pair">
+<div class="gs-step gs-step-assemble"><span class="gs-name">Footprints, inversion</span><span class="gs-q">linear, 4D-Var, fused</span><span class="gs-libs">plumax</span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">Entities</span><span class="gs-q">facility, operator</span><span class="gs-libs">app layer</span></div>
+</div>
+<div class="gs-pair gs-src-arrows"><div class="gs-arrow"></div><div class="gs-arrow"></div></div>
+<div class="gs-flow-title">Persist · how often?</div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Event catalogue, persistence</span><span class="gs-q">thinned marked point process, POD, totals</span><span class="gs-libs">plumax.population · pyrox-xtreme</span></div>
+</div>
 
 Segment, quantify, attribute and persist, as in plumax's applications page. The dashed boxes are where a tool sits in another library than the page says, or where the stack has no carrier yet.
-:::
+::::
 
 | Step | Libraries | Shelf |
 |---|---|---|
@@ -110,13 +151,26 @@ Each stage adds to three error tracks that never mix: **random** (removed by ave
 (app-sources-the-retrieval-ladder)=
 ### The retrieval ladder
 
-:::{figure} ../images/applications/sources/fig03.png
+::::{figure}
 :label: fig-app-sources-3
-:alt: Each arrow names the rung it changes. Scattering is dashed: the forward model stops at passive absorbers (note 3).
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-src-ladder" aria-label="The retrieval ladder, from a matched filter to radiative transfer coupled to transport">
+<div class="gs-flow-title">From a filter to radiative transfer</div>
+<div class="gs-step gs-step-data"><span class="gs-name">Matched filter</span><span class="gs-q">linear, one target signature, scene background</span><span class="gs-libs">radtrax.geo MatchedFilter</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>PP</sub> · a physical Jacobian</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Linearised Beer–Lambert</span><span class="gs-q">tangent-linear radiance</span><span class="gs-libs">LinearisedRadianceOperator</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>PP</sub> · drop the linearity</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Nonlinear Beer–Lambert</span><span class="gs-q">one slab, normalised by the background</span><span class="gs-libs">forward_nonlinear_normalized</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>SA</sub> · a layered column</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Layered column</span><span class="gs-q">per-layer p, T and gases</span><span class="gs-libs">LayeredRadianceOperator</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>CL</sub> · scattering</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Scattering</span><span class="gs-tags"><span class="gs-badge gs-src-flag">3</span></span><span class="gs-q">aerosol, cloud, multiple scattering</span><span class="gs-libs">no home</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>SA</sub> · coupled to transport</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Coupled to transport</span><span class="gs-q">plumax Tier IV</span><span class="gs-libs">plumax.coupled</span></div>
+</div>
 
 Each arrow names the rung it changes. Scattering is dashed: the forward model stops at passive absorbers (note 3).
-:::
+::::
 
 | Model | Relaxes | Rung | In the stack |
 |---|---|---|---|
@@ -142,13 +196,26 @@ Each arrow names the rung it changes. Scattering is dashed: the forward model st
 
 plumax's tiers are the model ladder: each step relaxes one hypothesis, and the population tier changes the question rather than the physics.
 
-:::{figure} ../images/applications/sources/fig04.png
+::::{figure}
 :label: fig-app-sources-4
-:alt: plumax's tiers, read as rungs. The arrows name the hypothesis each step relaxes; the population tier changes the question rather than the physics.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-src-ladder" aria-label="plumax's tiers as a hypothesis ladder, from the Gaussian plume to the population tier">
+<div class="gs-flow-title">plumax tiers · one forward interface</div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Gaussian plume</span><span class="gs-tags"><span class="gs-lvl">I</span></span><span class="gs-q">steady, closed form</span><span class="gs-libs">gauss_plume</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>SA</sub> · steady → transient</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Gaussian puff</span><span class="gs-tags"><span class="gs-lvl">I</span></span><span class="gs-q">transient, closed form</span><span class="gs-libs">gauss_puff</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>PP</sub> · stochastic paths</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Lagrangian particles</span><span class="gs-tags"><span class="gs-lvl">II</span></span><span class="gs-q">trajectories in a real wind</span><span class="gs-libs">lagrangian</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>CL</sub> · the transport PDE</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Eulerian finite volumes</span><span class="gs-tags"><span class="gs-lvl">III</span></span><span class="gs-q">mass conserved on a C-grid</span><span class="gs-libs">les_fvm · gridax</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">H<sub>SA</sub> · coupled to radiance</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Coupled</span><span class="gs-tags"><span class="gs-lvl">IV</span></span><span class="gs-q">transport + radiative transfer</span><span class="gs-libs">coupled · radtrax</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">the unit: event → population</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Population</span><span class="gs-tags"><span class="gs-lvl">V</span></span><span class="gs-q">events, rates, sizes, detection</span><span class="gs-libs">population</span></div>
+</div>
 
 plumax's tiers, read as rungs. The arrows name the hypothesis each step relaxes; the population tier changes the question rather than the physics.
-:::
+::::
 
 | Tier | Model | Relaxes | Rung | Done today |
 |---|---|---|---|---|
@@ -208,13 +275,28 @@ Grades and needs from [plumax: applications of the four questions beyond trace g
 
 Tiers I to IV ask how much one plume emits. Persistence asks how often the source emits, how big its events are, how many the satellites missed and how much it emitted in all. One model answers the four: events in time, each with a size, thinned by detection.
 
-:::{figure} ../images/applications/sources/fig05.png
+::::{figure}
 :label: fig-app-sources-5
-:alt: The same ten events before and after the sieve: four survive, and they are the big ones. Inversion recovers the source from the survivors and the curve that chose them.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-src-ladder" aria-label="One source over one year: true events pass a detection sieve, the detected catalogue is inverted for a posterior over the source, and three answers come from it">
+<div class="gs-flow-title">One source · one year</div>
+<div class="gs-step gs-step-physics"><span class="gs-name">True events</span><span class="gs-tags"><span class="gs-lvl">truth</span></span><span class="gs-q">λ(t): when · f(Q): how big</span><span class="gs-src-stems"><span class="gs-src-stem" style="left:4.5%;height:12px"></span><span class="gs-src-stem" style="left:12.7%;height:41px"></span><span class="gs-src-stem" style="left:21.6%;height:18px"></span><span class="gs-src-stem" style="left:28.4%;height:10px"></span><span class="gs-src-stem" style="left:38.8%;height:26px"></span><span class="gs-src-stem" style="left:49.3%;height:7px"></span><span class="gs-src-stem" style="left:59.7%;height:48px"></span><span class="gs-src-stem" style="left:70.9%;height:16px"></span><span class="gs-src-stem" style="left:81.3%;height:32px"></span><span class="gs-src-stem" style="left:93.3%;height:11px"></span></span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">thin: keep each with P<sub>d</sub>(Q)</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Detected events</span><span class="gs-tags"><span class="gs-lvl">seen</span></span><span class="gs-q">fewer, and bigger</span><span class="gs-src-stems"><span class="gs-src-stem gs-src-lost" style="left:4.5%;height:12px"></span><span class="gs-src-stem" style="left:12.7%;height:41px"></span><span class="gs-src-stem gs-src-lost" style="left:21.6%;height:18px"></span><span class="gs-src-stem gs-src-lost" style="left:28.4%;height:10px"></span><span class="gs-src-stem" style="left:38.8%;height:26px"></span><span class="gs-src-stem gs-src-lost" style="left:49.3%;height:7px"></span><span class="gs-src-stem" style="left:59.7%;height:48px"></span><span class="gs-src-stem gs-src-lost" style="left:70.9%;height:16px"></span><span class="gs-src-stem" style="left:81.3%;height:32px"></span><span class="gs-src-stem gs-src-lost" style="left:93.3%;height:11px"></span></span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">observe: p(Q<sub>i</sub> | Δy<sub>i</sub>) per event</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Detected catalogue</span><span class="gs-tags"><span class="gs-lvl">L4</span></span><span class="gs-q">times and per-event posteriors</span><span class="gs-libs">EmissionCatalog</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">invert: NUTS, reweighted</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Posterior over λ, f, P<sub>d</sub></span><span class="gs-tags"><span class="gs-lvl">L5</span></span><span class="gs-q">the source, apart from the sensor</span><span class="gs-libs">tmtpp_iw_model</span></div>
+<div class="gs-src-split3"><span class="gs-src-split3-l"></span><span class="gs-src-split3-c"></span><span class="gs-src-split3-r"></span></div>
+<div class="gs-src-trio">
+<div class="gs-step gs-step-fit"><span class="gs-name">When</span><span class="gs-q">count, wait</span><span class="gs-libs">expected_*</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">How much</span><span class="gs-q">total, missing</span><span class="gs-libs">total_emission</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">How seen</span><span class="gs-q">ρ per sensor</span><span class="gs-libs">proposed</span></div>
+</div>
+</div>
 
 The same ten events before and after the sieve: four survive, and they are the big ones. Inversion recovers the source from the survivors and the curve that chose them.
-:::
+::::
 
 (app-sources-three-layers-and-a-sieve)=
 ### Three layers and a sieve
