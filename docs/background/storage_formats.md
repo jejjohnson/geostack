@@ -43,97 +43,97 @@ Band B12 (2 190 nm, the band methane matched filters lean on) of one Sentinel-2 
 
 The four read paths as operators, the kinds of object and the symbols
 
-Each read path below is written as an operator: what you pass in, what the format already stores (the constants), what the reader works out on the way (the estimated quantities), and what comes back (the output). None of them has parameters to fit.
+Each read path below is written as an operator: what you pass in, what the format already stores (the <span class="gs-role gs-role-con">constants</span>), what the reader works out on the way (the <span class="gs-role gs-role-est">estimated</span> quantities), and what comes back (the <span class="gs-role gs-role-out">output</span>). Each symbol in the equations takes the colour of its role. None of them has parameters to fit.
 
 **1 · COG window read**
 
 Read a window from a COG. The tile size gives the tiles the window touches, the offsets in the TIFF header give their byte ranges, and the reader fetches exactly those, decodes and crops.
 
 $$
-\mathcal{I} = \{ \lfloor r_0 / P \rfloor, \ldots, \lfloor r_1 / P \rfloor \}
+\rEst{\mathcal{I}} = \{ \lfloor r_0 / \rCon{P} \rfloor, \ldots, \lfloor r_1 / \rCon{P} \rfloor \}
 $$
 
 $$
-\mathcal{J} = \{ \lfloor c_0 / P \rfloor, \ldots, \lfloor c_1 / P \rfloor \}
+\rEst{\mathcal{J}} = \{ \lfloor c_0 / \rCon{P} \rfloor, \ldots, \lfloor c_1 / \rCon{P} \rfloor \}
 $$
 
 $$
-k = i n_t + j, \ (i, j) \in \mathcal{I} \times \mathcal{J}
+\rEst{k} = i \rCon{n_t} + j, \ (i, j) \in \rEst{\mathcal{I}} \times \rEst{\mathcal{J}}
 $$
 
 $$
-\vect{x}_W = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [o_k, o_k + \ell_k))))
+\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | url, $W$ | `(), (4,)` | —, px |  |
-| Parameter | none |  |  | nothing to fit |
-| Constant | $P, n_t$ | `(), ()` | px, — | TIFF header |
-|  | $o_k, \ell_k$ | `(tile,)` | B | TileOffsets, TileByteCounts |
-| Estimated | $\mathcal{I}, \mathcal{J}, k$ | `(tile,)` | — | eq. 1–3 |
-| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 4 |
+| <span class="gs-role gs-role-in">Input</span> | url, $\rIn{W}$ | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P, n_t}$ | `(), ()` | px, — | TIFF header |
+|  | $\rCon{o_k, \ell_k}$ | `(tile,)` | B | TileOffsets, TileByteCounts |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ | `(tile,)` | — | eq. 1–3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 4 |
 
 **2 · GeoParquet query**
 
 The same scenes, found by a table query instead of a file name. Row-group statistics rule out whole groups first, and the bbox and time columns then filter the rows that remain.
 
 $$
-\mathrm{keep}_g \iff \vect{b}_g \cap B \neq \varnothing \wedge \tau_g \cap \mathcal{T} \neq \varnothing
+\rEst{\mathrm{keep}_g} \iff \rCon{\vect{b}_g} \cap \rIn{B} \neq \varnothing \wedge \rCon{\tau_g} \cap \rIn{\mathcal{T}} \neq \varnothing
 $$
 
 $$
-\mathrm{keep}_n \iff \mathrm{keep}_{g(n)} \wedge \vect{b}_n \cap B \neq \varnothing \wedge \tau_n \cap \mathcal{T} \neq \varnothing
+\rOut{\mathrm{keep}_n} \iff \rEst{\mathrm{keep}_{g(n)}} \wedge \rCon{\vect{b}_n} \cap \rIn{B} \neq \varnothing \wedge \rCon{\tau_n} \cap \rIn{\mathcal{T}} \neq \varnothing
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $B, \mathcal{T}$ | `(4,), (2,)` | m, time |  |
-| Parameter | none |  |  | nothing to fit |
-| Constant | $\vect{b}_g, \tau_g$ | `(group, 4), (group, 2)` | m, time | row-group statistics |
-|  | $\vect{b}_n, \tau_n$ | `(row, 4), (row, 2)` | m, time | bbox and time columns |
-| Estimated | $\mathrm{keep}_g$ | `(group,)` | bool | eq. 1 |
-| Output | $\mathrm{keep}_n$ | `(row,)` | bool | eq. 2 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{B, \mathcal{T}}$ | `(4,), (2,)` | m, time |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g, \tau_g}$ | `(group, 4), (group, 2)` | m, time | row-group statistics |
+|  | $\rCon{\vect{b}_n, \tau_n}$ | `(row, 4), (row, 2)` | m, time | bbox and time columns |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | `(group,)` | bool | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | `(row,)` | bool | eq. 2 |
 
 **3 · Zarr chunk read**
 
 The same tiles, addressed by a key instead of an offset. The chunk indices $\mathcal{I} \times \mathcal{J}$ are those of step 1, with chunk shape $(P, P)$, and each pair becomes a key in the store.
 
 $$
-\kappa_{ij} = \texttt{B12/c/}i\texttt{/}j
+\rEst{\kappa_{ij}} = \texttt{B12/c/}i\texttt{/}j
 $$
 
 $$
-\vect{x}_W = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\kappa_{ij})))
+\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\kappa_{ij}})))
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | store, $W$ | `(), (4,)` | —, px |  |
-| Parameter | none |  |  | nothing to fit |
-| Constant | $P$, codecs | `(), —` | px | zarr.json |
-| Estimated | $\kappa_{ij}$ | `(chunk,)` | key | eq. 2 |
-| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | store, $\rIn{W}$ | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$, codecs | `(), —` | px | zarr.json |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | `(chunk,)` | key | eq. 2 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 3 |
 
 **4 · Icechunk virtual read**
 
 The same keys, resolved to the original COG's bytes. The keys $\kappa_{ij}$ are those of step 3; the snapshot's manifest maps each one to a URL, an offset and a length, so the read fetches from the COG itself.
 
 $$
-(\mathrm{url}_k, o_k, \ell_k) = M_\sigma(\kappa_{ij})
+(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{M_\sigma}(\rEst{\kappa_{ij}})
 $$
 
 $$
-\vect{x}_W = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}_k, [o_k, o_k + \ell_k))))
+\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | repo@$\sigma$, $W$ | `(), (4,)` | —, px |  |
-| Parameter | none |  |  | nothing to fit |
-| Constant | $M_\sigma$ | `(chunk,)` | refs | the snapshot's manifest |
-| Estimated | $\kappa_{ij}$, $(\mathrm{url}_k, o_k, \ell_k)$ | `(chunk,)` | key, B | eq. 1–2 |
-| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$, $\rIn{W}$ | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | `(chunk,)` | refs | the snapshot's manifest |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$, $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | `(chunk,)` | key, B | eq. 1–2 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 3 |
 
 (bg-storage-formats-the-kinds-of-object-on-this-page)=
 ### The kinds of object on this page
@@ -288,32 +288,32 @@ Overviews repeat the same layout at half, quarter, … resolution, so a zoomed-o
 Works at any level, one call per window. It works out the tiles the window touches from the header, fetches their byte ranges, and returns the pixels as a `GeoArray` with the window's transform.
 
 $$
-\mathcal{I} = \{ \lfloor r_0 / P \rfloor, \ldots, \lfloor r_1 / P \rfloor \}
+\rEst{\mathcal{I}} = \{ \lfloor r_0 / \rCon{P} \rfloor, \ldots, \lfloor r_1 / \rCon{P} \rfloor \}
 $$
 
 $$
-\mathcal{J} = \{ \lfloor c_0 / P \rfloor, \ldots, \lfloor c_1 / P \rfloor \}
+\rEst{\mathcal{J}} = \{ \lfloor c_0 / \rCon{P} \rfloor, \ldots, \lfloor c_1 / \rCon{P} \rfloor \}
 $$
 
 $$
-k = i n_t + j
+\rEst{k} = i \rCon{n_t} + j
 $$
 
 $$
-\vect{x}_W = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [o_k, o_k + \ell_k))))
+\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
 $$
 
 *Nothing is trained. The tile size is the file's choice, and it sets how many bytes a small window costs.*
 
 | Group | Name | Note | Shape | Unit |
 |---|---|---|---|---|
-| In | url | the COG, on object storage or over HTTP | `()` | — |
-|  | $W$ window | a `PixelWindow`: row and column offset, height, width | `(4,)` | px |
-| Parameters $\gvect{\theta}$ | none | a read has nothing to fit | `—` |  |
-| Constants · in the file header | $P$, $n_t$ | TileWidth, and the tile grid it implies | `(), ()` | px |
-|  | $o_k, \ell_k$ | TileOffsets, TileByteCounts | `(tile,)` | B |
-| Estimated in each call | $\mathcal{I}, \mathcal{J}, k$ tiles touched | eq. 1–3 | `(tile,)` | — |
-| Out | $\vect{x}_W$ window | eq. 4; a `GeoArray` with the window's transform | `(band, row, col)` | DN |
+| <span class="gs-role gs-role-in">In</span> | url | the COG, on object storage or over HTTP | `()` | — |
+|  | $\rIn{W}$ window | a `PixelWindow`: row and column offset, height, width | `(4,)` | px |
+| <span class="gs-role gs-role-par">Parameters $\gvect{\theta}$</span> | none | a read has nothing to fit | `—` |  |
+| <span class="gs-role gs-role-con">Constants · in the file header</span> | $\rCon{P}$, $\rCon{n_t}$ | TileWidth, and the tile grid it implies | `(), ()` | px |
+|  | $\rCon{o_k, \ell_k}$ | TileOffsets, TileByteCounts | `(tile,)` | B |
+| <span class="gs-role gs-role-est">Estimated in each call</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ tiles touched | eq. 1–3 | `(tile,)` | — |
+| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_W}$ window | eq. 4; a `GeoArray` with the window's transform | `(band, row, col)` | DN |
 
 :::{admonition} Units check: **How many bytes does the window cost?**
 :class: tip
@@ -894,29 +894,29 @@ The read path as an operator, with the byte count
 Works at any level, one call per window. Zarr turns the window into chunk keys, Icechunk resolves each key to a byte range in the original COG, and the read returns the same pixels as the COG read.
 
 $$
-\kappa_{ij} = \texttt{B12/c/}i\texttt{/}j, \ (i, j) \in \mathcal{I} \times \mathcal{J}
+\rEst{\kappa_{ij}} = \texttt{B12/c/}i\texttt{/}j, \ (i, j) \in \mathcal{I} \times \mathcal{J}
 $$
 
 $$
-(\mathrm{url}_k, o_k, \ell_k) = M_\sigma(\kappa_{ij})
+(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{M_\sigma}(\rEst{\kappa_{ij}})
 $$
 
 $$
-\vect{x}_W = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}_k, [o_k, o_k + \ell_k))))
+\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
 $$
 
 *Zarr does eq. 1, Icechunk eq. 2, the object store and the codec eq. 3. Swappable: the snapshot $\sigma$, which pins exactly which files and bytes a read means.*
 
 | Group | Name | Note | Shape | Unit |
 |---|---|---|---|---|
-| In | repo@$\sigma$ | a read-only session on a branch, tag or snapshot id | `()` | — |
-|  | $W$ window | an `isel` on the opened array | `(4,)` | px |
-| Parameters $\gvect{\theta}$ | none | a read has nothing to fit | `—` |  |
-| Constants · in the snapshot | $M_\sigma$ manifest | key → reference for every chunk; read once per session | `(chunk,)` | refs |
+| <span class="gs-role gs-role-in">In</span> | repo@$\rIn{\sigma}$ | a read-only session on a branch, tag or snapshot id | `()` | — |
+|  | $\rIn{W}$ window | an `isel` on the opened array | `(4,)` | px |
+| <span class="gs-role gs-role-par">Parameters $\gvect{\theta}$</span> | none | a read has nothing to fit | `—` |  |
+| <span class="gs-role gs-role-con">Constants · in the snapshot</span> | $\rCon{M_\sigma}$ manifest | key → reference for every chunk; read once per session | `(chunk,)` | refs |
 |  | array metadata | shape, chunk shape $P$, the COG's codecs, written by VirtualiZarr | `—` | — |
-| Estimated in each call | $\kappa_{ij}$ keys | eq. 1, by Zarr | `(chunk,)` | key |
-|  | $(\mathrm{url}_k, o_k, \ell_k)$ references | eq. 2, by Icechunk | `(chunk,)` | B |
-| Out | $\vect{x}_W$ window | eq. 3; the same pixels as the COG read | `(row, col)` | DN |
+| <span class="gs-role gs-role-est">Estimated in each call</span> | $\rEst{\kappa_{ij}}$ keys | eq. 1, by Zarr | `(chunk,)` | key |
+|  | $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ references | eq. 2, by Icechunk | `(chunk,)` | B |
+| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_W}$ window | eq. 3; the same pixels as the COG read | `(row, col)` | DN |
 
 :::{admonition} Units check: **Does the Icechunk read cost what the COG read costs?**
 :class: tip

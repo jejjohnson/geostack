@@ -36,43 +36,43 @@ The third worked example of [the modeling cycle](#bg-modeling-cycle). Examples [
 A generative story of when the facility emits, how big each event is, and who saw it. Events arrive as a Poisson process with a daily cycle, sizes are lognormal, and an event is detected with the instrument's detection probability if an overpass window covers it.
 
 $$
-\{t_i\} \sim \mathrm{PoissonProcess}(\lambda(t))
+\{\rOut{t_i}\} \sim \mathrm{PoissonProcess}(\lambda(t))
 $$
 
 $$
-Q_i \sim \mathrm{LogNormal}(\mu, \sigma^2)
+\rOut{Q_i} \sim \mathrm{LogNormal}(\rPar{\mu}, \rPar{\sigma}^2)
 $$
 
 $$
-\delta_i \sim \mathrm{Bernoulli}\left(P_d(Q_i)\right) \text{ if } t_i \in w \text{ for some window } w
+\rOut{\delta_i} \sim \mathrm{Bernoulli}\left(\rCon{P_d}(\rOut{Q_i})\right) \text{ if } \rOut{t_i} \in \rExt{w} \text{ for some window } \rExt{w}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Parameter | $\lambda_0, A, t_\text{peak}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
-| Parameter | $\mu, \sigma$ | `(2,)` | log kg h⁻¹, — | the size distribution |
-| External input | $\{w\}$ | `(window,)` | days | who was looking when |
-| Constant | $P_d^{(k)}(Q)$ | — | — | published detection curve of instrument $k$ |
-| Output | $\{(t_i, Q_i) : \delta_i = 1\}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\lambda_0, A, t_\text{peak}}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mu, \sigma}$ | `(2,)` | log kg h⁻¹, — | the size distribution |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | `(window,)` | days | who was looking when |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P_d^{(k)}(Q)}$ | — | — | published detection curve of instrument $k$ |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\{(t_i, Q_i) : \delta_i = 1\}}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
 
 **2 · Thinned point-process fit**
 
 Fit the story to the catalogue with NUTS over the rate, the sizes and the detection curves. The likelihood counts the detections and also the windows that saw nothing, through the number of events each window should have caught.
 
 $$
-\bar{p}_w(\gvect{\theta}) = \int f(Q \mid \gvect{\theta}) P_{d,w}(Q) \mathrm{d}Q
+\bar{p}_w(\rOut{\gvect{\theta}}) = \int f(Q \mid \rOut{\gvect{\theta}}) P_{d,w}(Q) \mathrm{d}Q
 $$
 
 $$
-\log L(\gvect{\theta}) = \sum_i \left[\log \lambda(t_i) + \log f(Q_i) + \log P_{d,w_i}(Q_i)\right] - \sum_w \Lambda_w \bar{p}_w(\gvect{\theta})
+\log L(\rOut{\gvect{\theta}}) = \sum_i \left[\log \lambda(\rIn{t_i}) + \log f(\rIn{Q_i}) + \log P_{d,w_i}(\rIn{Q_i})\right] - \sum_w \rEst{\Lambda_w} \bar{p}_w(\rOut{\gvect{\theta}})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $t_i$, draws of $Q_i$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
-| External input | $\{w\}$ | `(window,)` | days | also the windows that saw nothing |
-| Estimated | $\Lambda_w = \int_w \lambda(t) \mathrm{d}t$ | `(window,)` | events | expected events per window |
-| Output | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{t_i}$, draws of $\rIn{Q_i}$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | `(window,)` | days | also the windows that saw nothing |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\Lambda_w = \int_w \lambda(t) \mathrm{d}t}$ | `(window,)` | events | expected events per window |
+| <span class="gs-role gs-role-out">Output</span> | draws of $\rOut{\gvect{\theta}}$ | `(draw, …)` | | the posterior |
 
 **3 · Persistency metrics**
 
@@ -87,14 +87,14 @@ $$
 $$
 
 $$
-M = \Lambda(0, T) \mathbb{E}_f[Q] D_e
+\rOut{M} = \Lambda(0, T) \mathbb{E}_f[Q] \rCon{D_e}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
-| Constant | $D_e$ | `()` | h | how long an event lasts |
-| Output | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
+| <span class="gs-role gs-role-in">Input</span> | draws of $\rIn{\gvect{\theta}}$ | `(draw, …)` | | the posterior |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{D_e}$ | `()` | h | how long an event lasts |
+| <span class="gs-role gs-role-out">Output</span> | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
 
 (bg-cycle-persistency-example)=
 ## The running example

@@ -1962,3 +1962,23 @@ span.gs-ba-up::before { content: ""; position: absolute; left: 50%; top: 0; bott
 .gs-par-legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 0.4rem; margin-top: 0.75rem; font-size: 0.875rem; color: var(--gs-muted); }
 .gs-par-key { display: inline-block; width: 16px; height: 11px; box-sizing: border-box; border: 1.4px solid var(--gs-sea); border-radius: 2px; background: var(--gs-sea-soft); }
 .gs-par-key-c { margin-left: 0.9rem; border-color: var(--gs-oracle); background: var(--gs-oracle); }
+
+/* Operator roles: the role words in the tables and the same symbols in the equations share one colour.
+   KaTeX writes \textcolor as an inline hex colour (the \rIn … \rOut macros in myst.yml), so dark mode remaps each hex here. */
+:root { --gs-role-in: #1d6bb5; --gs-role-ext: #7a4cc2; --gs-role-par: #a85d00; --gs-role-con: #5b6672; --gs-role-sta: #0a7a6e; --gs-role-est: #b02e74; --gs-role-out: #2b7a30; }
+html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a945; --gs-role-con: #a3adb8; --gs-role-sta: #4fd1bf; --gs-role-est: #f27cbd; --gs-role-out: #72d077; }
+.gs-role { font-weight: 600; }
+.gs-role-in { color: var(--gs-role-in); }
+.gs-role-ext { color: var(--gs-role-ext); }
+.gs-role-par { color: var(--gs-role-par); }
+.gs-role-con { color: var(--gs-role-con); }
+.gs-role-sta { color: var(--gs-role-sta); }
+.gs-role-est { color: var(--gs-role-est); }
+.gs-role-out { color: var(--gs-role-out); }
+.katex [style*="color:#1d6bb5"] { color: var(--gs-role-in) !important; }
+.katex [style*="color:#7a4cc2"] { color: var(--gs-role-ext) !important; }
+.katex [style*="color:#a85d00"] { color: var(--gs-role-par) !important; }
+.katex [style*="color:#5b6672"] { color: var(--gs-role-con) !important; }
+.katex [style*="color:#0a7a6e"] { color: var(--gs-role-sta) !important; }
+.katex [style*="color:#b02e74"] { color: var(--gs-role-est) !important; }
+.katex [style*="color:#2b7a30"] { color: var(--gs-role-out) !important; }

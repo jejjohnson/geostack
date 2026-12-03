@@ -36,81 +36,81 @@ The second worked example of [the modeling cycle](#bg-modeling-cycle). It starts
 Add up the gas in the plume and divide by the time it takes to leave. The integrated mass enhancement over the plume mask, times an effective wind and divided by the plume's length scale, gives the rate.
 
 $$
-\mathrm{IME} = \sum_{n \in \mathcal{M}} \kappa \hat{\alpha}_n a
+\rEst{\mathrm{IME}} = \sum_{n \in \rEst{\mathcal{M}}} \rCon{\kappa} \rIn{\hat{\alpha}_n} \rCon{a}
 $$
 
 $$
-Q = U_\text{eff} \mathrm{IME} / L
+\rOut{Q} = \rEst{U_\text{eff}} \rEst{\mathrm{IME}} / \rEst{L}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\hat{\alpha}$ | `(row, col)` | ppm·m | example 1's map |
-| External input | $U_{10}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
-| Parameter | $\theta_a, \theta_b$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
-| Constant | $\kappa, a$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
-| Estimated | $\mathcal{M}, L$ | `(row, col)`, `()` | bool, m | mask and its length scale |
-| Output | $Q$ | `()` | kg s⁻¹ | eq. 2 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | `(row, col)` | ppm·m | example 1's map |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a, \theta_b}$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa, a}$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}, L}$ | `(row, col)`, `()` | bool, m | mask and its length scale |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | `()` | kg s⁻¹ | eq. 2 |
 
 **2 · Column plume**
 
 To have something to compare with the image, plumax predicts it: what a steady plume looks like from above. A Gaussian cross-section that widens with distance from the source carries the line density $q$ over a background.
 
 $$
-w(d)^2 = w_0^2 + w_\text{ref}^2 (d / d_\text{ref})^{2b}
+w(\rEst{d})^2 = \rCon{w_0}^2 + \rPar{w_\text{ref}}^2 (\rEst{d} / \rCon{d_\text{ref}})^{2\rPar{b}}
 $$
 
 $$
-r(\vect{s}) = \frac{1}{\sqrt{2\pi} w(d)} \exp\left(-\frac{c^2}{2 w(d)^2}\right)
+r(\rIn{\vect{s}}) = \frac{1}{\sqrt{2\pi} w(\rEst{d})} \exp\left(-\frac{\rEst{c}^2}{2 w(\rEst{d})^2}\right)
 $$
 
 $$
-\Delta\Omega(\vect{s}) = q r(\vect{s}) + \Omega_\text{bg}
+\rOut{\Delta\Omega}(\rIn{\vect{s}}) = \rPar{q} r(\rIn{\vect{s}}) + \rPar{\Omega_\text{bg}}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{s}$ | `(pixel, 2)` | m | pixel centres |
-| Parameter | $q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}$ | `(7,)` | | the controls |
-| Constant | $w_0, d_\text{ref}$ | `()`, `()` | m, m | pixel blur, reference distance |
-| Estimated | $d, c$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
-| Output | $\Delta\Omega$ | `(row, col)` | kg m⁻² | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | `(pixel, 2)` | m | pixel centres |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}}$ | `(7,)` | | the controls |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{w_0, d_\text{ref}}$ | `()`, `()` | m, m | pixel blur, reference distance |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d, c}$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\Delta\Omega}$ | `(row, col)` | kg m⁻² | eq. 3 |
 
 **3 · Image fit**
 
 Fit the plume's controls to the map. The minimiser is the MAP estimate, and the Laplace approximation at it gives the posterior covariance, from which the line density and its uncertainty follow.
 
 $$
-\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \vect{y} - h(\gvect{\theta}) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \gvect{\mu}_\theta \Vert^2_{\gmat{\Sigma}_\theta^{-1}}
+\rOut{\gvect{\theta}^\star} = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \rIn{\vect{y}} - h(\gvect{\theta}) \Vert^2_{\rIn{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \rPar{\gvect{\mu}_\theta} \Vert^2_{\rPar{\gmat{\Sigma}_\theta}^{-1}}
 $$
 
 $$
-\gmat{\Sigma}_{\theta \mid y} = \left(\gmat{\Sigma}_\theta^{-1} + \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J}_h\right)^{-1}
+\rOut{\gmat{\Sigma}_{\theta \mid y}} = \left(\rPar{\gmat{\Sigma}_\theta}^{-1} + \mat{J}_h^\top \rIn{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_h\right)^{-1}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{y}, \gmat{\Sigma}_\varepsilon$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
-| Parameter | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
-| Output | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | the line density |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}, \gmat{\Sigma}_\varepsilon}$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{q, \sigma_q}$ | `()`, `()` | kg m⁻¹ | the line density |
 
 **4 · Wind**
 
 The one input the image cannot supply is the wind, applied after the fit and independent of it. The rate is the line density times the transport wind, and their log-variances add.
 
 $$
-Q = q U
+\rOut{Q} = \rIn{q} \rExt{U}
 $$
 
 $$
-\operatorname{Var}[\log Q] = \operatorname{Var}[\log q] + \operatorname{Var}[\log U]
+\operatorname{Var}[\log \rOut{Q}] = \operatorname{Var}[\log \rIn{q}] + \operatorname{Var}[\log \rExt{U}]
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | from the fit |
-| External input | $U, s_U$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
-| Output | $Q, \sigma_Q$ | `()`, `()` | kg s⁻¹ | the emission rate |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{q, \sigma_q}$ | `()`, `()` | kg m⁻¹ | from the fit |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U, s_U}$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q, \sigma_Q}$ | `()`, `()` | kg s⁻¹ | the emission rate |
 
 (bg-cycle-quantification-example)=
 ## The running example

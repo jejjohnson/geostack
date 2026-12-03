@@ -258,140 +258,140 @@ Day 32 at every level, as the difference from climatology: blue is $2.5\,\mathrm
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
 
-Each transition below is written as an operator. The rows of its table sort what it needs: the **input** is the data from the level below; an **external input** is information from outside, given per scene; a **parameter** $\theta$ was fitted or tuned and then held fixed; a **constant** is known physics and geometry; the **state** is the operator's own output from the last call; an **estimated** quantity is computed inside the call; the **output** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
+Each transition below is written as an operator. The rows of its table sort what it needs: the <span class="gs-role gs-role-in">input</span> is the data from the level below; an <span class="gs-role gs-role-ext">external input</span> is information from outside, given per scene; a <span class="gs-role gs-role-par">parameter</span> was fitted or tuned and then held fixed; a <span class="gs-role gs-role-con">constant</span> is known physics and geometry; the <span class="gs-role gs-role-sta">state</span> is the operator's own output from the last call; an <span class="gs-role gs-role-est">estimated</span> quantity is computed inside the call; the <span class="gs-role gs-role-out">output</span> is the next level. Each symbol in the equations takes the colour of its role. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
 
 **L1 · Read and calibrate**
 
 Turn the detector's counts into physical units and put each pixel on the ground. A linear calibration gives radiance, the inverse Planck function gives brightness temperature, and the orbit and attitude locate the pixel.
 
 $$
-L_{n,c} = \theta_{\text{gain},c} \mathrm{DN}_{n,c} + \theta_{\text{off},c}
+\rEst{L_{n,c}} = \rPar{\theta_{\text{gain},c}} \rIn{\mathrm{DN}_{n,c}} + \rPar{\theta_{\text{off},c}}
 $$
 
 $$
-T_{n,c} = \frac{c_2}{\lambda_c \ln(1 + c_1 / (\lambda_c^5 L_{n,c}))}
+\rOut{T_{n,c}} = \frac{\rCon{c_2}}{\rCon{\lambda_c} \ln(1 + \rCon{c_1} / (\rCon{\lambda_c}^5 \rEst{L_{n,c}}))}
 $$
 
 $$
-\vect{s}_n = \vect{s}_0(t) + \Delta s \mat{R}(\varphi) \vect{k}_n
+\rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{k}_n
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\mathrm{DN}$ | `(day, channel, line, pixel)` | counts |  |
-| External input | $\vect{s}_0(t), \varphi$ | `(day, 2), ()` | km, rad | orbit and attitude |
-| Parameter | $\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
-| Constant | $c_1, c_2, \lambda_c, \Delta s$ | `—` | Planck, µm, km |  |
-| Estimated | $L$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
-| Output | $T$ | `(day, channel, line, pixel)` | K | eq. 2 |
-|  | $\vect{s}$ | `(day, line, pixel, 2)` | km | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\mathrm{DN}}$ | `(day, channel, line, pixel)` | counts |  |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\vect{s}_0(t), \varphi}$ | `(day, 2), ()` | km, rad | orbit and attitude |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1, c_2, \lambda_c, \Delta s}$ | `—` | Planck, µm, km |  |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{L}$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{T}$ | `(day, channel, line, pixel)` | K | eq. 2 |
+|  | $\rOut{\vect{s}}$ | `(day, line, pixel, 2)` | km | eq. 3 |
 
 **L2 · Retrieve**
 
 Mask the clouds, then remove the atmosphere. A pixel warmer than $T_\text{cloud}$ in channel 1 counts as clear, and a split-window regression on the two channels turns each clear pixel into SST.
 
 $$
-m_n = \mathbf{1}[T_{n,1} > T_\text{cloud}]
+\rOut{m_n} = \mathbf{1}[\rIn{T_{n,1}} > \rPar{T_\text{cloud}}]
 $$
 
 $$
-\hat{x}_n = \theta_0 + \theta_1 T_{n,1} + \theta_2 (T_{n,1} - T_{n,2})
+\rOut{\hat{x}_n} = \rPar{\theta_0} + \rPar{\theta_1} \rIn{T_{n,1}} + \rPar{\theta_2} (\rIn{T_{n,1}} - \rIn{T_{n,2}})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $T$ | `(day, channel, line, pixel)` | K |  |
-| External input | none | `—` |  | full-physics retrievals take weather fields here |
-| Parameter | $\theta_0, \theta_1, \theta_2$ | `(3,)` | K, —, — | fitted on matchups |
-|  | $T_\text{cloud}$ | `()` | K | tuned |
-| Output | $m$ | `(day, line, pixel)` | bool | eq. 1 |
-|  | $\hat{x}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{T}$ | `(day, channel, line, pixel)` | K |  |
+| <span class="gs-role gs-role-ext">External input</span> | none | `—` |  | full-physics retrievals take weather fields here |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_0, \theta_1, \theta_2}$ | `(3,)` | K, —, — | fitted on matchups |
+|  | $\rPar{T_\text{cloud}}$ | `()` | K | tuned |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{m}$ | `(day, line, pixel)` | bool | eq. 1 |
+|  | $\rOut{\hat{x}}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
 
 **L3 · Grid and gap-fill**
 
 Average the clear pixels into grid cells, then fill the cells nothing saw. Optimal interpolation blends the cell averages with climatology through the background covariance $\mat{B}$ and returns a variance for every cell.
 
 $$
-y_i = \frac{1}{\vert \mathcal{N}_i \vert} \sum_{n \in \mathcal{N}_i} \hat{x}_n
+y_i = \frac{1}{\vert \rCon{\mathcal{N}_i} \vert} \sum_{n \in \rCon{\mathcal{N}_i}} \rIn{\hat{x}_n}
 $$
 
 $$
-\hat{\vect{x}} = \vect{x}_b + \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1} (\vect{y} - \mat{H} \vect{x}_b)
+\rOut{\hat{\vect{x}}} = \rCon{\vect{x}_b} + \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} (\rEst{\vect{y}} - \rEst{\mat{H}} \rCon{\vect{x}_b})
 $$
 
 $$
-\hat{\vect{v}} = \mathrm{diag}(\mat{B} - \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1} \mat{H} \mat{B})
+\rOut{\hat{\vect{v}}} = \mathrm{diag}(\rPar{\mat{B}} - \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} \rEst{\mat{H}} \rPar{\mat{B}})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\hat{x}, \vect{s}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
-| Parameter | $\mat{B}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
-|  | $\mat{R}$ | `(obs, obs)` | K² | diagonal, from the L2 error |
-| Constant | $\vect{x}_b$ | `(cell,)` | K | climatology |
-|  | $\mathcal{N}_i$ | `—` | — | pixels inside cell $i$: the grid definition |
-| Estimated | $\vect{y}, \mat{H}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
-| Output | $\hat{\vect{x}}$ | `(day, y, x)` | K | eq. 2 |
-|  | $\hat{\vect{v}}$ | `(day, y, x)` | K² | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{x}, \vect{s}}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
+|  | $\rPar{\mat{R}}$ | `(obs, obs)` | K² | diagonal, from the L2 error |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | `(cell,)` | K | climatology |
+|  | $\rCon{\mathcal{N}_i}$ | `—` | — | pixels inside cell $i$: the grid definition |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{y}, \mat{H}}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | `(day, y, x)` | K | eq. 2 |
+|  | $\rOut{\hat{\vect{v}}}$ | `(day, y, x)` | K² | eq. 3 |
 
 **L4 · Model and assimilate**
 
 Carry yesterday's analysis forward and correct it with today's map. A damped advection model makes the forecast, and a gain in each cell weighs it against the L3 map by their variances.
 
 $$
-\vect{x}_{f,t} = \vect{x}_b + \rho \mat{S} (\vect{x}_{a,t-1} - \vect{x}_b)
+\rEst{\vect{x}_{f,t}} = \rCon{\vect{x}_b} + \rPar{\rho} \rCon{\mat{S}} (\rSta{\vect{x}_{a,t-1}} - \rCon{\vect{x}_b})
 $$
 
 $$
-\vect{p}_{f,t} = \rho^2 \mat{S} \vect{p}_{a,t-1} + (1 - \rho^2) \sigma^2
+\rEst{\vect{p}_{f,t}} = \rPar{\rho}^2 \rCon{\mat{S}} \rSta{\vect{p}_{a,t-1}} + (1 - \rPar{\rho}^2) \rPar{\sigma}^2
 $$
 
 $$
-\vect{k}_t = \vect{p}_{f,t} \oslash (\vect{p}_{f,t} + \hat{\vect{v}}_t)
+\rEst{\vect{k}_t} = \rEst{\vect{p}_{f,t}} \oslash (\rEst{\vect{p}_{f,t}} + \rIn{\hat{\vect{v}}_t})
 $$
 
 $$
-\vect{x}_{a,t} = \vect{x}_{f,t} + \vect{k}_t \odot (\hat{\vect{x}}_t - \vect{x}_{f,t})
+\rOut{\vect{x}_{a,t}} = \rEst{\vect{x}_{f,t}} + \rEst{\vect{k}_t} \odot (\rIn{\hat{\vect{x}}_t} - \rEst{\vect{x}_{f,t}})
 $$
 
 $$
-\vect{p}_{a,t} = (1 - \vect{k}_t) \odot \vect{p}_{f,t}
+\rOut{\vect{p}_{a,t}} = (1 - \rEst{\vect{k}_t}) \odot \rEst{\vect{p}_{f,t}}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\hat{\vect{x}}_t, \hat{\vect{v}}_t$ | `(y, x) each` | K, K² | today's L3 |
-| State | $\vect{x}_{a,t-1}, \vect{p}_{a,t-1}$ | `(y, x) each` | K, K² | yesterday's output |
-| Parameter | $\rho, \sigma$ | `(), ()` | day⁻¹, K | model parameters |
-| Constant | $\mat{S}, \vect{x}_b$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
-| Estimated | $\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
-| Output | $\vect{x}_{a,t}$ | `(day, y, x)` | K | eq. 4 |
-|  | $\vect{p}_{a,t}$ | `(day, y, x)` | K² | eq. 5 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t, \hat{\vect{v}}_t}$ | `(y, x) each` | K, K² | today's L3 |
+| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}, \vect{p}_{a,t-1}}$ | `(y, x) each` | K, K² | yesterday's output |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho, \sigma}$ | `(), ()` | day⁻¹, K | model parameters |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}, \vect{x}_b}$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t}$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | `(day, y, x)` | K | eq. 4 |
+|  | $\rOut{\vect{p}_{a,t}}$ | `(day, y, x)` | K² | eq. 5 |
 
 **L5 · Derive**
 
 Compare each day with a long baseline and keep what lasts. A cell is hot when it is above its 90th percentile, it is in a heatwave when that holds for at least $D_\text{min}$ days, and connected hot regions become events.
 
 $$
-h_{t,i} = \mathbf{1}[x_{a,t,i} > q_i]
+\rEst{h_{t,i}} = \mathbf{1}[\rIn{x_{a,t,i}} > \rCon{q_i}]
 $$
 
 $$
-w_{t,i} = h_{t,i} \cdot \mathbf{1}[\text{run of } h \text{ through } t \text{ lasts} \ge D_\text{min}]
+\rOut{w_{t,i}} = \rEst{h_{t,i}} \cdot \mathbf{1}[\text{run of } \rEst{h} \text{ through } t \text{ lasts} \ge \rPar{D_\text{min}}]
 $$
 
 $$
-\mathcal{E} = \text{connected regions of } w \text{ in } (t, y, x)
+\rOut{\mathcal{E}} = \text{connected regions of } \rOut{w} \text{ in } (t, y, x)
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{x}_a$ | `(day, y, x)` | K |  |
-| Parameter | $D_\text{min}$ | `()` | days | 5, by convention |
-| Constant | $\vect{q}$ | `(y, x)` | K | 90th percentile of a long baseline |
-| Estimated | $h$ | `(day, y, x)` | bool | eq. 1 |
-| Output | $w$ | `(day, y, x)` | bool | eq. 2 |
-|  | $\mathcal{E}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{x}_a}$ | `(day, y, x)` | K |  |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{D_\text{min}}$ | `()` | days | 5, by convention |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{q}}$ | `(y, x)` | K | 90th percentile of a long baseline |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | `(day, y, x)` | bool | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{w}$ | `(day, y, x)` | bool | eq. 2 |
+|  | $\rOut{\mathcal{E}}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
 
 (bg-processing-levels-t01)=
 ### L0 → L1 · read and calibrate: undo the instrument

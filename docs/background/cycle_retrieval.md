@@ -35,63 +35,63 @@ The first of three worked examples of [the modeling cycle](#bg-modeling-cycle). 
 radtrax computes what the sensor would see: the optical depth of each layer, the radiance that reaches the sensor through all of them, and the value in each band. Nothing is fitted.
 
 $$
-\tau_l(\nu) = \sigma(\nu; p_l, T_l) x_l n_l \Delta z_l
+\tau_l(\nu) = \rCon{\sigma}(\nu; \rExt{p_l}, \rExt{T_l}) \rExt{x_l} n_l \Delta z_l
 $$
 
 $$
-L(\nu) = \frac{\mu_0}{\pi} \rho \exp\left(-m \sum_l \tau_l(\nu)\right)
+L(\nu) = \frac{\mu_0}{\pi} \rIn{\rho} \exp\left(-\rCon{m} \sum_l \tau_l(\nu)\right)
 $$
 
 $$
-y_b = \sum_g f_{bg} L(\nu_g)
+\rOut{y_b} = \sum_g \rCon{f_{bg}} L(\nu_g)
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\Delta X$ | `()` | ppm·m | methane added below the plume height |
-| Input | $\rho$ | `()` | — | surface albedo |
-| External input | $p_l, T_l, x_l$ | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
-| Constant | $\sigma, f_{bg}, m$ | — | | cross-sections, band responses, air mass |
-| Parameter | none | — | | nothing is fitted |
-| Output | $\vect{y}$ | `(band,)` | [L] | eq. 3 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\Delta X}$ | `()` | ppm·m | methane added below the plume height |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\rho}$ | `()` | — | surface albedo |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{p_l, T_l, x_l}$ | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma, f_{bg}, m}$ | — | | cross-sections, band responses, air mass |
+| <span class="gs-role gs-role-par">Parameter</span> | none | — | | nothing is fitted |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | `(band,)` | [L] | eq. 3 |
 
 **2 · Optimal estimation**
 
 Invert the forward model pixel by pixel, with Gauss–Newton on the full model. It is slow, and it is the referee that the fast method is checked against; the second equation is its posterior covariance.
 
 $$
-\hat{\gvect{\theta}}_n = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \vect{y}_n - F(\gvect{\theta}) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \gvect{\mu}_\theta \Vert^2_{\gmat{\Sigma}_\theta^{-1}}
+\rOut{\hat{\gvect{\theta}}_n} = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \rIn{\vect{y}_n} - \rCon{F}(\gvect{\theta}) \Vert^2_{\rCon{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \rPar{\gvect{\mu}_\theta} \Vert^2_{\rPar{\gmat{\Sigma}_\theta}^{-1}}
 $$
 
 $$
-\gmat{\Sigma}_{\theta \mid y} = \left(\mat{J}_F^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J}_F + \gmat{\Sigma}_\theta^{-1}\right)^{-1}
+\rOut{\gmat{\Sigma}_{\theta \mid y}} = \left(\mat{J}_F^\top \rCon{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_F + \rPar{\gmat{\Sigma}_\theta}^{-1}\right)^{-1}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{y}_n$ | `(band,)` | [L] | one pixel |
-| Constant | $F, \gmat{\Sigma}_\varepsilon$ | — | | the forward model and the noise |
-| Parameter | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
-| Output | $\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | `(band,)` | [L] | one pixel |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{F, \gmat{\Sigma}_\varepsilon}$ | — | | the forward model and the noise |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
 
 **3 · Matched filter**
 
 Replace the model by its tangent, which is fast; this is the method under test. The target signature is the background spectrum times the unit absorption, and each pixel's enhancement is its whitened projection onto that target.
 
 $$
-\vect{t} = \gvect{\mu}_y \odot \vect{k}
+\rEst{\vect{t}} = \rEst{\gvect{\mu}_y} \odot \rCon{\vect{k}}
 $$
 
 $$
-\hat{\alpha}_n = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y}_n - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
+\rOut{\hat{\alpha}_n} = \frac{\rEst{\vect{t}}^\top \rEst{\gmat{\Sigma}_y}^{-1} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})}{\rEst{\vect{t}}^\top \rEst{\gmat{\Sigma}_y}^{-1} \rEst{\vect{t}}}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{y}_n$ | `(row, col, band)` | [L] | the whole scene |
-| Constant | $\vect{k}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
-| Estimated | $\gvect{\mu}_y, \gmat{\Sigma}_y$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
-| Output | $\hat{\alpha}$ | `(row, col)` | ppm·m | eq. 2 |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | `(row, col, band)` | [L] | the whole scene |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{k}}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\gvect{\mu}_y, \gmat{\Sigma}_y}$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\alpha}}$ | `(row, col)` | ppm·m | eq. 2 |
 
 (bg-cycle-retrieval-example)=
 ## The running example

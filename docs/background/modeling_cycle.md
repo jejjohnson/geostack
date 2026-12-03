@@ -554,78 +554,78 @@ The six-step cycle of the overview. Arrows along the row are the order of work. 
 A generative story you can simulate: the parameters $\gvect{\theta}$ go through the model and the observation operator to a column map, plus Gaussian noise. One call takes 11 ms.
 
 $$
-\vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
+\rOut{\vect{y}} = h(f(\rIn{\gvect{\theta}})) + \gvect{\varepsilon}
 $$
 
 $$
-\gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \sigma_\varepsilon^2 \mat{I})
+\gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \rCon{\sigma_\varepsilon}^2 \mat{I})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\gvect{\theta} = (Q, a, \varphi)$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
-| External input | $U$ | `()` | m s⁻¹ | wind speed, from a forecast |
-| Constant | $\sigma_\varepsilon$ | `()` | g m⁻² | noise level of the retrieval |
-| Output | $\vect{y}$ | `(row, col)` | g m⁻² | 11 ms per call |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\gvect{\theta} = (Q, a, \varphi)}$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | `()` | m s⁻¹ | wind speed, from a forecast |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | `()` | g m⁻² | noise level of the retrieval |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | `(row, col)` | g m⁻² | 11 ms per call |
 
 **2 · Model-based inference**
 
 Invert the simple model slowly and carefully, by sampling its posterior. This is the trusted reference and the inner loop of the cycle; it takes 6 001 simulator calls and 67 s.
 
 $$
-p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})
+p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}) \rCon{p(\gvect{\theta})}
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| Constant | $f, h, p(\gvect{\theta})$ | `—` |  | the simulator and the prior |
-| Output | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f, h, p(\gvect{\theta})}$ | `—` |  | the simulator and the prior |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
 
 **3 · Emulator**
 
 Learn the simulator from its own output: fit a fast stand-in $\hat{f}$ to pairs made with step 1. Afterwards one call takes 0.35 ms.
 
 $$
-\gvect{\theta}_\text{emu}^\star = \mathrm{argmin}_{\gvect{\theta}_\text{emu}} \mathbb{E}_{\gvect{\theta}} \Vert f(\gvect{\theta}) - \hat{f}(\gvect{\theta}; \gvect{\theta}_\text{emu}) \Vert_2^2
+\rOut{\gvect{\theta}_\text{emu}^\star} = \mathrm{argmin}_{\rOut{\gvect{\theta}_\text{emu}}} \mathbb{E}_{\rIn{\gvect{\theta}}} \Vert \rIn{f(\gvect{\theta})} - \hat{f}(\rIn{\gvect{\theta}}; \rOut{\gvect{\theta}_\text{emu}}) \Vert_2^2
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | pairs $(\gvect{\theta}, f(\gvect{\theta}))$ | `(pair, …)` |  | from step 1 |
-| Output | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | 0.35 ms per call afterwards |
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | `(pair, …)` |  | from step 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | `—` |  | 0.35 ms per call afterwards |
 
 **4 · Emulator-based inference**
 
 Rerun step 2 with the stand-in in place of the simulator. The same posterior now takes 3.2 s instead of 67 s.
 
 $$
-p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}; \hat{f}) p(\gvect{\theta})
+p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}; \rPar{\hat{f}}) p(\rOut{\gvect{\theta}})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| Parameter | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | frozen |
-| Output | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | `—` |  | frozen |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
 
 **5 · Amortized inference**
 
 Skip the inversion altogether: train a network once on simulated pairs, so that it maps observations straight to a posterior. Each new scene then takes 0.46 ms.
 
 $$
-\gvect{\nu}^\star = \mathrm{argmin}_{\gvect{\nu}} \mathbb{E}_{(\gvect{\theta}, \vect{y})} [-\log q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})]
+\rPar{\gvect{\nu}^\star} = \mathrm{argmin}_{\rPar{\gvect{\nu}}} \mathbb{E}_{(\rIn{\gvect{\theta}}, \rIn{\vect{y}})} [-\log q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}})]
 $$
 
 $$
-q(\gvect{\theta} \mid \vect{y}; \gvect{\nu}^\star) \approx p(\gvect{\theta} \mid \vect{y})
+q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}^\star}) \approx p(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}})
 $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| Input | pairs $(\gvect{\theta}, \vect{y})$ | `(pair, …)` |  | from step 1, with noise added |
-| Parameter | $\gvect{\nu}^\star$ | `—` |  | trained once |
-| Output | mean and spread of $\gvect{\theta}$ | `(3,), (3,)` |  | 0.46 ms per scene |
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | `(pair, …)` |  | from step 1, with noise added |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | `—` |  | trained once |
+| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | `(3,), (3,)` |  | 0.46 ms per scene |
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model

@@ -11,6 +11,13 @@ project:
     '\gvect': '\boldsymbol{#1}'
     '\gmat': '\boldsymbol{#1}'
     '\op': '\mathrm{#1}'
+    '\rIn': '\textcolor{##1d6bb5}{#1}'
+    '\rExt': '\textcolor{##7a4cc2}{#1}'
+    '\rPar': '\textcolor{##a85d00}{#1}'
+    '\rCon': '\textcolor{##5b6672}{#1}'
+    '\rSta': '\textcolor{##0a7a6e}{#1}'
+    '\rEst': '\textcolor{##b02e74}{#1}'
+    '\rOut': '\textcolor{##2b7a30}{#1}'
   toc:
     - file: docs/index.md
     - file: docs/overview.md
