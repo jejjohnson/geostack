@@ -161,6 +161,7 @@ project:
     - title: Tutorials
       children:
         - file: docs/tutorials/getting_started.md
+        - file: docs/tutorials/jupyterlab.md
     - title: API Reference
       children:
         - file: docs/api/dependency_graph.md

@@ -183,7 +183,9 @@ make install                      # the uv developer loop and pre-commit hooks
 | `geoml` | + GeoNumerics, GeoML | `pixi run -e geoml …` |
 | `geomodels` | + GeoNumerics, GeoML, GeoModels | `pixi run -e geomodels …` |
 | `docs` | MyST | `pixi run -e docs docs-build` |
-| `jupyterlab`, `marimo` | notebooks | `pixi run -e jupyterlab lab`, `pixi run -e marimo marimo-edit` |
+| `viz` | GeoStack + Zarr, COG and vector viewing (lonboard, JupyterGIS, leafmap, icechunk, obstore) | a kernel for `jupyterlab` |
+| `jupyterlab`, `jupyterlab-ai` | the JupyterLab server and IDE extensions, no stack; kernels from the environments above ([guide](docs/tutorials/jupyterlab.md)) | `pixi run -e jupyterlab lab` |
+| `marimo` | marimo notebooks | `pixi run -e marimo marimo-edit` |
 
 ## Working in the repo
 
