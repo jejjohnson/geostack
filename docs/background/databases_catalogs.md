@@ -42,12 +42,33 @@ The B12 band from the other background pages is one asset of one scene. Here it 
 (bg-databases-catalogs-table)=
 ## A table
 
-:::{figure} ../images/background/databases_catalogs/fig01.svg
-:label: fig-bg-databases-catalogs-1
-:alt: A table of scenes with columns id, datetime, bbox, cloud and href; one row per scene; the highlighted row is a June scene over the site.
+(fig-bg-databases-catalogs-1)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-dc-fig
+
+<span class="gs-dc-n gs-dc-n0">column: one attribute, one type</span>
+
+::::{div}
+:class: gs-scroll
+
+:::{div}
+:class: gs-dc-tab
+
+<span class="gs-dc-h">id</span><span class="gs-dc-h">datetime</span><span class="gs-dc-h">bbox</span><span class="gs-dc-h">cloud</span><span class="gs-dc-h">href</span><span class="gs-dc-c gs-dc-m">S2_081301</span><span class="gs-dc-c gs-dc-m">2026-05-30T10:56</span>{span .gs-dc-c}`$-0.9,\ 39.0,\ 0.4,\ 40.0$`<span class="gs-dc-c">71.2</span><span class="gs-dc-c gs-dc-m">s3://…/081301/B12.tif</span><span class="gs-dc-c gs-dc-m gs-dc-hi">S2_081302</span><span class="gs-dc-c gs-dc-m gs-dc-hi">2026-06-02T10:46</span>{span .gs-dc-c .gs-dc-hi}`$-1.0,\ 38.9,\ 0.3,\ 39.9$`<span class="gs-dc-c gs-dc-hi">12.4</span><span class="gs-dc-c gs-dc-m gs-dc-hi">s3://…/081302/B12.tif</span><span class="gs-dc-c gs-dc-m">S2_081303</span><span class="gs-dc-c gs-dc-m">2026-06-02T11:02</span>{span .gs-dc-c}`$2.1,\ 41.0,\ 3.4,\ 42.0$`<span class="gs-dc-c">3.0</span><span class="gs-dc-c gs-dc-m">s3://…/081303/B12.tif</span><span class="gs-dc-c gs-dc-m">S2_081304</span><span class="gs-dc-c gs-dc-m">2026-06-04T10:56</span>{span .gs-dc-c}`$-8.2,\ 42.3,\ -6.9,\ 43.3$`<span class="gs-dc-c">55.9</span><span class="gs-dc-c gs-dc-m">s3://…/081304/B12.tif</span>
+:::
+::::
+
+<span class="gs-dc-n">row: one scene</span><span class="gs-dc-n gs-dc-n0">primary key: <span class="gs-dc-m">id</span>, unique, the name every other system uses for this row</span>
+:::::
+
+:::{div}
+:class: gs-figcap
 A catalog is a table: one row per scene, a few typed columns, and a column that says where the data lives. The page's table has 100 000 such rows.
 :::
+::::::
 
 A **schema** is the list of columns and their types. A **primary key** is a column whose value is unique per row; it is how a product record, a STAC item and a file on disk all refer to the same scene. Nothing else on this page works without one.
 
@@ -72,26 +93,171 @@ WHERE datetime >= '2026-06-01' AND datetime < '2026-07-01'
 (bg-databases-catalogs-index)=
 ## Indexes: how a query skips rows
 
-:::{figure} ../images/background/databases_catalogs/fig02.svg
-:label: fig-bg-databases-catalogs-2
-:alt: A full scan checks every row; a B-tree index on datetime finds the start of June in about 17 halving steps and reads only the June rows.
+(fig-bg-databases-catalogs-2)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-dc-fig
+
+<span class="gs-dc-t">Without an index: look at every row</span>
+
+:::{div}
+:class: gs-dc-strip
+
+<span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span><span class="gs-dc-rc"></span>
+:::
+
+<span class="gs-dc-n">100 000 rows checked</span><span class="gs-dc-t gs-dc-t2">With a B-tree on datetime: the values are kept sorted, so halve the range each step</span>
+
+:::{div}
+:class: gs-dc-track
+
+<span class="gs-dc-tk" style="left:50.1%"></span><span class="gs-dc-tk" style="left:75.1%"></span><span class="gs-dc-tk" style="left:81.4%"></span><span class="gs-dc-tk" style="left:87.7%"></span><span class="gs-dc-tk" style="left:84.5%"></span><span class="gs-dc-tk" style="left:85.3%"></span><span class="gs-dc-tk" style="left:86.1%"></span><span class="gs-dc-tk" style="left:83.8%"></span><span class="gs-dc-tn" style="left:50.1%">1</span><span class="gs-dc-tn" style="left:75.1%">2</span><span class="gs-dc-tn" style="left:87.7%">3</span><span class="gs-dc-tn" style="left:81.4%">4</span><span class="gs-dc-jb" style="left:85.6%"></span><span class="gs-dc-jl" style="left:85.6%">June 2026</span>
+:::
+
+:::{div}
+:class: gs-dc-ends
+
+<span class="gs-dc-s">2023</span><span class="gs-dc-s">2027</span>
+:::
+
+<span class="gs-dc-n">about 17 steps to find where June starts, then read the 2 120 June rows in order</span>
+::::
+
+:::{div}
+:class: gs-figcap
 An index is a second, sorted copy of one column with pointers back to the rows. It makes reads on that column fast and every write a little slower, since the index must be updated too.
 :::
+:::::
 
-:::{figure} ../images/background/databases_catalogs/fig03.svg
-:label: fig-bg-databases-catalogs-3
-:alt: A spatial index groups scene bounding boxes into larger boxes; a point query skips every group that cannot contain the point.
+(fig-bg-databases-catalogs-3)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-dc-fig
+
+<span class="gs-dc-t">A spatial index: boxes inside boxes</span>
+
+:::::{div}
+:class: gs-dc-sp
+
+::::{div}
+:class: gs-dc-sg
+
+:::{div}
+:class: gs-dc-grp
+
+<span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span>
+:::
+
+:::{div}
+:class: gs-dc-grp
+
+<span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span>
+:::
+
+:::{div}
+:class: gs-dc-grp
+
+<span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span>
+:::
+
+:::{div}
+:class: gs-dc-grp gs-dc-gh
+
+<span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb"></span><span class="gs-dc-rb gs-dc-rbh"></span><span class="gs-dc-rb gs-dc-rbh"><span class="gs-dc-dot"></span></span>
+:::
+::::
+
+::::{div}
+:class: gs-dc-sx
+
+<span class="gs-dc-l">The site is a point.</span><span class="gs-dc-s">Three of four groups cannot contain it: skipped whole.</span><span class="gs-dc-s">Inside the fourth, only the boxes that cover the point are kept.</span><span class="gs-dc-hl">1 178 of 100 000 scenes cover the site</span>
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 A B-tree sorts along one line, and a map has two. Spatial indexes (R-tree in SQLite, GiST in PostGIS) group nearby footprints into boxes, and boxes into bigger boxes, so a query discards whole regions at once. The index works on bounding boxes; the exact geometry test runs on the few rows that survive.
 :::
+:::::::
 
-:::{figure} ../images/background/databases_catalogs/fig04.svg
-:label: fig-bg-databases-catalogs-4
-:alt: Measured query times over 100 000 rows: 9.06 ms scanning in SQLite down to 0.28 ms with a B-tree on datetime.
+(fig-bg-databases-catalogs-4)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-dc-fig
+
+::::{div}
+:class: gs-dc-br
+
+<span class="gs-dc-bl">SQLite, no index (scan)</span>
+
+:::{div}
+:class: gs-dc-bt
+
+<span class="gs-dc-bar gs-dc-bar-set" style="width:80.0%"></span>{span .gs-dc-bv}`$6.71\ \mathrm{ms}$`
+:::
+::::
+
+::::{div}
+:class: gs-dc-br
+
+<span class="gs-dc-bl">Python list scan</span>
+
+:::{div}
+:class: gs-dc-bt
+
+<span class="gs-dc-bar gs-dc-bar-set" style="width:38.9%"></span>{span .gs-dc-bv}`$3.26\ \mathrm{ms}$`
+:::
+::::
+
+::::{div}
+:class: gs-dc-br
+
+<span class="gs-dc-bl">DuckDB over Parquet (row-group skip)</span>
+
+:::{div}
+:class: gs-dc-bt
+
+<span class="gs-dc-bar gs-dc-bar-in" style="width:38.7%"></span>{span .gs-dc-bv}`$3.25\ \mathrm{ms}$`
+:::
+::::
+
+::::{div}
+:class: gs-dc-br
+
+<span class="gs-dc-bl">SQLite, R-tree on bbox</span>
+
+:::{div}
+:class: gs-dc-bt
+
+<span class="gs-dc-bar gs-dc-bar-in" style="width:36.0%"></span>{span .gs-dc-bv}`$3.02\ \mathrm{ms}$`
+:::
+::::
+
+::::{div}
+:class: gs-dc-br
+
+<span class="gs-dc-bl">SQLite, B-tree on datetime</span>
+
+:::{div}
+:class: gs-dc-bt
+
+<span class="gs-dc-bar gs-dc-bar-in" style="width:1.9%"></span>{span .gs-dc-bv}`$0.16\ \mathrm{ms}$`
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 “Scenes over the site in June 2026” (23 hits) on 100 000 rows, best of five, one laptop-class core. PostgreSQL + PostGIS was not available in the sandbox and is not measured.
 :::
+::::::
 
 The time index wins here because June is the more selective filter (2 120 rows against 1 178). The database's **query planner** makes that choice for you when both indexes exist. At 100 000 rows every method answers in milliseconds; the gap grows with the table, since a scan grows with the row count and an index lookup with its logarithm.
 
@@ -105,12 +271,87 @@ The time index wins here because June is the more selective filter (2 120 rows a
 (bg-databases-catalogs-rowcol)=
 ## Row stores and column stores
 
-:::{figure} ../images/background/databases_catalogs/fig05.svg
-:label: fig-bg-databases-catalogs-5
-:alt: The same table laid out on disk by rows and by columns; averaging one column reads everything in the row store and one stripe in the column store.
+(fig-bg-databases-catalogs-5)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-dc-fig
+
+<span class="gs-dc-t">Row store: each row's values sit together</span>
+
+::::{div}
+:class: gs-dc-rw
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-cr gs-dc-c1"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c2"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c3"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c5"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-cr gs-dc-c1"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c2"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c3"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c5"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-cr gs-dc-c1"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c2"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c3"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c5"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-cr gs-dc-c1"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c2"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c3"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-cr gs-dc-c5"></span>
+:::
+::::
+
+<span class="gs-dc-n"><span class="gs-dc-m">avg(cloud)</span> walks every row and steps over the other four columns</span><span class="gs-dc-t gs-dc-t2">Column store: each column's values sit together</span>
+
+::::{div}
+:class: gs-dc-rw
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-c1 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c1 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c1 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c1 gs-dc-faint"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-c2 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c2 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c2 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c2 gs-dc-faint"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-c3 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c3 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c3 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c3 gs-dc-faint"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-c4 gs-dc-hot"></span><span class="gs-dc-cl gs-dc-c4 gs-dc-hot"></span>
+:::
+
+:::{div}
+:class: gs-dc-rg
+
+<span class="gs-dc-cl gs-dc-c5 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c5 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c5 gs-dc-faint"></span><span class="gs-dc-cl gs-dc-c5 gs-dc-faint"></span>
+:::
+::::
+
+<span class="gs-dc-n"><span class="gs-dc-m">avg(cloud)</span> reads one stripe; same-typed neighbours also compress well</span>
+:::::
+
+:::{div}
+:class: gs-figcap
 Same 100 000 rows, measured: mean cloud cover by month takes 30 ms in SQLite (rows) and 4.1 ms in DuckDB over Parquet (columns); the files are 24 MB and 5.2 MB. Fetching one scene by id takes 4 µs in the row store.
 :::
+::::::
 
 The two layouts suit two kinds of question. “Give me scene `S2_081302`” or “mark this scene processed” touches one row: a **row store** finds it through the primary key and changes it in place. “Mean cloud cover per month” touches one column of every row: a **column store** reads that column alone, and skips whole **row groups** whose min and max rule them out (the June query read 1 of 10).
 
@@ -135,12 +376,61 @@ hits = duckdb.sql("""
 (bg-databases-catalogs-txn)=
 ## Transactions and upserts
 
-:::{figure} ../images/background/databases_catalogs/fig06.svg
-:label: fig-bg-databases-catalogs-6
-:alt: Two statements run inside one transaction; a commit applies both, a crash applies neither.
+(fig-bg-databases-catalogs-6)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-dc-fig
+
+<span class="gs-dc-t">A transaction: several changes, one outcome</span>
+
+::::{div}
+:class: gs-dc-tx
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-bf gs-dc-before
+
+<span class="gs-dc-b">before</span><span class="gs-dc-s">scene row: old href</span>
+:::
+
+<span class="gs-dc-ar gs-dc-ar-pl gs-dc-arm"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-in
+
+<span class="gs-dc-m">UPDATE scenes SET href …</span>
+:::
+
+<span class="gs-dc-ar gs-dc-ar-in"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-in gs-dc-hl
+
+<span class="gs-dc-b">COMMIT: both</span>
+:::
+
+:::{div}
+:class: gs-dc-box gs-dc-in
+
+<span class="gs-dc-m">INSERT INTO products …</span>
+:::
+
+<span class="gs-dc-ar gs-dc-ar-set"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-set gs-dc-dash
+
+<span class="gs-dc-b">crash: neither</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 Measured on the page's SQLite file: an error raised between two writes left the first one undone. Compare the four PUTs on the object storage page, where the first two stay.
 :::
+::::::
 
 Databases promise four things about a transaction, known as ACID: it is **atomic** (all or nothing), leaves the data **consistent** with its rules (types, unique keys), is **isolated** from other transactions running at the same time, and is **durable** once committed. Atomic and isolated are the two the storage designs lean on.
 
@@ -157,12 +447,41 @@ An **upsert** inserts a row or updates the one with the same key. Running it twi
 (bg-databases-catalogs-where)=
 ## Where the database lives
 
-:::{figure} ../images/background/databases_catalogs/fig07.svg
-:label: fig-bg-databases-catalogs-7
-:alt: Three places a catalog can live: a database server such as PostgreSQL, an in-process engine such as SQLite or DuckDB, or a plain GeoParquet file.
+(fig-bg-databases-catalogs-7)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-dc-fig
+
+::::{div}
+:class: gs-dc-cards
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-card
+
+<span class="gs-dc-b">Server</span><span class="gs-dc-nm">PostgreSQL + PostGIS</span><span class="gs-dc-gap"></span><span class="gs-dc-s">many clients, many writers</span><span class="gs-dc-s">users, roles, backups</span><span class="gs-dc-s">you run or rent it</span>
+:::
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-card
+
+<span class="gs-dc-b">In-process</span><span class="gs-dc-nm">SQLite, DuckDB</span><span class="gs-dc-gap"></span><span class="gs-dc-s">a library inside your program</span><span class="gs-dc-s">one file on disk</span><span class="gs-dc-s">one writer at a time</span>
+:::
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-card
+
+<span class="gs-dc-b">A file</span><span class="gs-dc-nm">GeoParquet</span><span class="gs-dc-gap"></span><span class="gs-dc-s">no engine of its own</span><span class="gs-dc-s">any reader, any language</span><span class="gs-dc-s">change = rewrite the file</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 The same table and the same SQL in three homes. They differ in who may write, and in what you have to operate.
 :::
+::::::
 
 |  | PostgreSQL + PostGIS | SQLite / DuckDB | GeoParquet file |
 |---|---|---|---|
@@ -201,12 +520,91 @@ query = sa.select(scenes.c.id, scenes.c.href).where(
 (bg-databases-catalogs-stac)=
 ## STAC and pgstac
 
-:::{figure} ../images/background/databases_catalogs/fig08.svg
-:label: fig-bg-databases-catalogs-8
-:alt: STAC nests catalog, collection, item and asset; items can be served as static JSON, through a STAC API backed by pgstac in PostgreSQL, or as a stac-geoparquet file.
+(fig-bg-databases-catalogs-8)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-dc-fig
+
+:::::{div}
+:class: gs-dc-two
+
+::::{div}
+:class: gs-dc-col
+
+<span class="gs-dc-t">STAC: an agreed shape for the rows</span>
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-st
+
+<span class="gs-dc-b">Catalog</span><span class="gs-dc-s">links to collections</span>
+:::
+
+<span class="gs-dc-ad"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-st
+
+<span class="gs-dc-b">Collection</span><span class="gs-dc-s">one product: extent, bands</span>
+:::
+
+<span class="gs-dc-ad"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-set gs-dc-st
+
+<span class="gs-dc-b">Item</span><span class="gs-dc-s">one scene: geometry, datetime</span>
+:::
+
+<span class="gs-dc-ad"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-pl gs-dc-st
+
+<span class="gs-dc-b">Asset</span><span class="gs-dc-s">href to a file: the B12 COG</span>
+:::
+::::
+
+::::{div}
+:class: gs-dc-col
+
+<span class="gs-dc-t">…and three ways to serve them</span>
+
+:::{div}
+:class: gs-dc-box gs-dc-ex gs-dc-st
+
+<span class="gs-dc-b">Static JSON files</span><span class="gs-dc-s">follow links</span>
+:::
+
+:::{div}
+:class: gs-dc-box gs-dc-ex gs-dc-st
+
+<span class="gs-dc-b">stac-geoparquet</span><span class="gs-dc-s">one table file</span>
+:::
+
+:::{div}
+:class: gs-dc-box gs-dc-ex gs-dc-st
+
+<span class="gs-dc-b">STAC API</span><span class="gs-dc-s">search by place, time</span>
+:::
+
+<span class="gs-dc-ad gs-dc-ad-in"></span>
+
+:::{div}
+:class: gs-dc-box gs-dc-in gs-dc-st
+
+<span class="gs-dc-b">pgstac</span><span class="gs-dc-s">items stored in PostgreSQL</span>
+:::
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 STAC is a vocabulary, not a database: it fixes the names (`datetime`, `bbox`, `assets`) so any client can search any catalog. A STAC API is usually stac-fastapi in front of pgstac, which is a schema and a set of SQL functions inside PostgreSQL.
 :::
+:::::::
 
 A STAC **item** is one row of the catalog written as GeoJSON, with agreed names. The mapping to this page's table is direct: `id` is the primary key, `geometry` and `bbox` the footprint, `properties.datetime` the time, and each **asset** an `href` to a file such as the B12 COG.
 

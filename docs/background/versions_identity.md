@@ -43,12 +43,79 @@ The same band as the other background pages, stored as a Zarr array of 121 chunk
 (bg-versions-identity-identity)=
 ## Identity: a name that comes from the content
 
-:::{figure} ../images/background/versions_identity/fig01.svg
-:label: fig-bg-versions-identity-1
-:alt: SHA-256 turns the 60 MB band into a 64-digit fingerprint; changing one pixel by one changes 63 of the 64 digits.
+(fig-bg-versions-identity-1)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">A hash: any bytes in, one short fingerprint out</span>
+
+:::::{div}
+:class: gs-vi-rows
+
+::::{div}
+:class: gs-vi-row gs-vi-rs
+
+:::{div}
+:class: gs-vi-box gs-vi-pl
+
+<span class="gs-vi-b">band B12</span>{span .gs-vi-s}`$60\,280\,200\ \mathrm{B}$`
+:::
+
+<span class="gs-vi-ar gs-vi-ar-in"></span>
+
+:::{div}
+:class: gs-vi-box gs-vi-in
+
+<span class="gs-vi-b">SHA-256</span>
+:::
+
+<span class="gs-vi-ar gs-vi-ar-in"></span>
+
+:::{div}
+:class: gs-vi-hash gs-vi-hin
+
+<span class="gs-vi-m">ce51a570eb6e4d0b0b50a4c45e370ab9</span><span class="gs-vi-m">5c4d68f5b8dd87da82a02adf648fb406</span>
+:::
+::::
+
+::::{div}
+:class: gs-vi-row gs-vi-rs
+
+:::{div}
+:class: gs-vi-box gs-vi-pl
+
+{span .gs-vi-b}`one pixel $+1$`{span .gs-vi-s}`$60\,280\,200\ \mathrm{B}$`
+:::
+
+<span class="gs-vi-ar gs-vi-ar-set"></span>
+
+:::{div}
+:class: gs-vi-box gs-vi-in
+
+<span class="gs-vi-b">SHA-256</span>
+:::
+
+<span class="gs-vi-ar gs-vi-ar-set"></span>
+
+:::{div}
+:class: gs-vi-hash gs-vi-hset
+
+<span class="gs-vi-m">5d32c793384f3f313e96d34c69e57e4c</span><span class="gs-vi-m">450a188c36b609647d659307573e5668</span>
+:::
+::::
+:::::
+
+{span .gs-vi-n}`63 of 64 digits differ. Hashing the band took $54\ \mathrm{ms}$.`
+::::::
+
+:::{div}
+:class: gs-figcap
 Measured on a synthetic band of the running example's size. Same bytes always give the same hash; different bytes give a different one, for every practical purpose. A hash is a name the content gives itself.
 :::
+:::::::
 
 ```python
 import hashlib
@@ -69,31 +136,174 @@ A **hash function** maps any number of bytes to a fixed-length value. A good one
 (bg-versions-identity-snapshots)=
 ## Snapshots: versions that share what did not change
 
-:::{figure} ../images/background/versions_identity/fig02.svg
-:label: fig-bg-versions-identity-2
-:alt: Two versions of a band cut into 121 chunks; only the four chunks under the site window differ, so the store holds 125 chunks rather than 242.
+(fig-bg-versions-identity-2)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-vi-fig
+
+:::::{div}
+:class: gs-vi-cols
+
+::::{div}
+:class: gs-vi-gcol
+
+<span class="gs-vi-t">Version 1: 121 chunks</span>
+
+:::{div}
+:class: gs-vi-ch
+
+<span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span>
+:::
+::::
+
+::::{div}
+:class: gs-vi-gcol
+
+<span class="gs-vi-t">Version 2: the site window reprocessed</span>
+
+:::{div}
+:class: gs-vi-ch
+
+<span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc gs-vi-cc-hi"></span><span class="gs-vi-cc gs-vi-cc-hi"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc gs-vi-cc-hi"></span><span class="gs-vi-cc gs-vi-cc-hi"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span><span class="gs-vi-cc"></span>
+:::
+::::
+
+::::{div}
+:class: gs-vi-side
+
+<span class="gs-vi-hs">4 chunks changed</span><span class="gs-vi-s">(38, 39, 49, 50)</span><span class="gs-vi-gapl"></span><span class="gs-vi-s">117 are byte-for-byte the same, so they are stored once.</span><span class="gs-vi-gapl"></span><span class="gs-vi-hin">Stored: 125 chunks, not 242</span>
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 Measured in an Icechunk repository: the first commit wrote 121 chunk objects, the second added 4 (1.8 MB on top of 51.6 MB). A new version costs what changed, not a copy.
 :::
+:::::::
 
-:::{figure} ../images/background/versions_identity/fig03.svg
-:label: fig-bg-versions-identity-3
-:alt: Two snapshots, each a list from chunk key to stored chunk; they share 117 chunks and differ in four, and the old four are still stored.
+(fig-bg-versions-identity-3)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">A snapshot is a list of pointers</span>
+
+:::::{div}
+:class: gs-vi-snaps
+
+::::{div}
+:class: gs-vi-box gs-vi-ex gs-vi-snp gs-vi-g-s1
+
+<span class="gs-vi-b">snapshot <span class="gs-vi-m">E76W51X7…</span></span>{span .gs-vi-l .gs-vi-lk}`<span class="gs-vi-m">B12/c/3/5</span>&nbsp;$\to$ chunk $a$`{span .gs-vi-l .gs-vi-lk}`<span class="gs-vi-m">B12/c/3/6</span>&nbsp;$\to$ chunk $b$`<span class="gs-vi-s">… 119 more</span>
+::::
+
+<span class="gs-vi-ar gs-vi-ar-pl gs-vi-g-a1"></span>
+
+::::{div}
+:class: gs-vi-mc gs-vi-g-o
+
+:::{div}
+:class: gs-vi-box gs-vi-pl
+
+<span class="gs-vi-b">4 old chunks</span>
+:::
+
+<span class="gs-vi-s">still there: version 1 reads exactly as before</span>
+::::
+
+<span class="gs-vi-ar gs-vi-ar-in gs-vi-g-a2"></span>
+
+::::{div}
+:class: gs-vi-box gs-vi-in gs-vi-g-sh
+
+<span class="gs-vi-b">117 shared chunks</span>
+::::
+
+<span class="gs-vi-ar gs-vi-ar-in gs-vi-g-a3"></span>
+
+::::{div}
+:class: gs-vi-box gs-vi-ex gs-vi-snp gs-vi-g-s2
+
+<span class="gs-vi-b">snapshot <span class="gs-vi-m">HDTKHFT9…</span></span>{span .gs-vi-l .gs-vi-lk .gs-vi-lkset}`<span class="gs-vi-m">B12/c/3/5</span>&nbsp;$\to$ chunk $a'$`{span .gs-vi-l .gs-vi-lk .gs-vi-lkset}`<span class="gs-vi-m">B12/c/3/6</span>&nbsp;$\to$ chunk $b'$`<span class="gs-vi-s">… 119 more</span>
+::::
+
+<span class="gs-vi-ar gs-vi-ar-set gs-vi-g-a4"></span>
+
+::::{div}
+:class: gs-vi-mc gs-vi-g-n
+
+:::{div}
+:class: gs-vi-box gs-vi-set
+
+<span class="gs-vi-b">4 new chunks</span>
+:::
+
+<span class="gs-vi-s">never overwrote anything</span>
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 Nothing is edited in place. A change writes new chunks and a new list that points at them and at everything unchanged. Each list gets an id; that id names the whole state of the data.
 :::
+:::::::
 
 The rule that makes this work is **immutability**: a stored piece is never changed after it is written. Old versions cannot break, because nothing they point to is ever touched. The cost is that deleted data lingers until a clean-up (expiry and garbage collection) removes pieces no snapshot points to any more.
 
 (bg-versions-identity-history)=
 ## History: branches and tags
 
-:::{figure} ../images/background/versions_identity/fig04.svg
-:label: fig-bg-versions-identity-4
-:alt: Four snapshots in a chain, each with an id and a message; tag v1 is fixed on the second snapshot and branch main points at the latest.
+(fig-bg-versions-identity-4)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">History: each snapshot remembers its parent</span>
+
+::::{div}
+:class: gs-vi-tls
+
+:::{div}
+:class: gs-vi-tl
+
+<span class="gs-vi-pill gs-vi-pill-e"></span><span class="gs-vi-dr gs-vi-dr-a"></span><span class="gs-vi-m">1CECHNKR…</span><span class="gs-vi-s">repository created</span>
+:::
+
+:::{div}
+:class: gs-vi-tl
+
+<span class="gs-vi-pill gs-vi-pill-in">tag v1</span><span class="gs-vi-dr"></span><span class="gs-vi-m">E76W51X7…</span><span class="gs-vi-s">ingest 2026-06-12</span>
+:::
+
+:::{div}
+:class: gs-vi-tl
+
+<span class="gs-vi-pill gs-vi-pill-e"></span><span class="gs-vi-dr"></span><span class="gs-vi-m">HDTKHFT9…</span><span class="gs-vi-s">reprocess site window</span>
+:::
+
+:::{div}
+:class: gs-vi-tl
+
+<span class="gs-vi-pill gs-vi-pill-set">branch main</span><span class="gs-vi-dr gs-vi-dr-z gs-vi-dr-f"></span><span class="gs-vi-m">6XCPCASN…</span><span class="gs-vi-s">writer A</span>
+:::
+::::
+
+<span class="gs-vi-n">A tag never moves. A branch moves to each new snapshot. An id is forever.</span>
+:::::
+
+:::{div}
+:class: gs-figcap
 The actual history from the test repository. Reading tag `v1` returns the pixel as 3449; reading `main` returns 3450. Both are available at once, which is what “time travel” means.
 :::
+::::::
 
 ```python
 import icechunk
@@ -133,24 +343,148 @@ new = zarr.open_array(repo.readonly_session("main").store, path="B12")
 (bg-versions-identity-commit)=
 ## Commits: all or nothing, one writer at a time
 
-:::{figure} ../images/background/versions_identity/fig05.svg
-:label: fig-bg-versions-identity-5
-:alt: A commit in three steps: write new chunks, write the new snapshot, then move the branch pointer with a conditional write; only the last step is visible.
+(fig-bg-versions-identity-5)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">A commit: write everything new, then move one pointer</span>
+
+:::::{div}
+:class: gs-vi-stps
+
+::::{div}
+:class: gs-vi-stp
+
+<span class="gs-vi-bd">1</span>
+
+:::{div}
+:class: gs-vi-box gs-vi-pl
+
+<span class="gs-vi-b">write new chunks under fresh keys</span><span class="gs-vi-s">invisible: no snapshot points at them</span>
+:::
+::::
+
+::::{div}
+:class: gs-vi-stp
+
+<span class="gs-vi-bd">2</span>
+
+:::{div}
+:class: gs-vi-box gs-vi-pl
+
+<span class="gs-vi-b">write the new snapshot and its lists</span><span class="gs-vi-s">invisible: no branch points at it</span>
+:::
+::::
+
+::::{div}
+:class: gs-vi-stp
+
+<span class="gs-vi-bd">3</span>
+
+:::{div}
+:class: gs-vi-box gs-vi-set gs-vi-hl
+
+<span class="gs-vi-b">move the branch, on one condition: it has not moved since I started</span><span class="gs-vi-s">one small conditional write: the commit</span>
+:::
+::::
+:::::
+
+<span class="gs-vi-n">Crash before step 3: readers never see any of it.</span><span class="gs-vi-n gs-vi-n0">Two writers: the first moves the branch; the second's condition fails (<span class="gs-vi-m">ConflictError</span>) and it retries on top.</span>
+::::::
+
+:::{div}
+:class: gs-figcap
 Both behaviours were checked on the test repository: discarding a session left `main` where it was, and the second of two concurrent writers got a `ConflictError`. Step 3 is the conditional PUT from the object storage page.
 :::
+:::::::
 
 This is the same promise a database transaction makes ([databases and catalogs](#bg-databases-catalogs)), built from the only safe multi-object pattern a bucket offers ([object storage](#bg-object-storage)). It is what lets a catalog row and the chunks it describes appear together, or not at all.
 
 (bg-versions-identity-provenance)=
 ## Provenance: ids on the product
 
-:::{figure} ../images/background/versions_identity/fig06.svg
-:label: fig-bg-versions-identity-6
-:alt: Four inputs identify a product: the data snapshot id, the pipeline hash, the lock-file hash and the settings; the product is stamped with all four.
+(fig-bg-versions-identity-6)=
+::::::::{div}
+:class: gs-figure
 
+:::::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">What made this product?</span>
+
+::::::{div}
+:class: gs-vi-fan
+
+:::::{div}
+:class: gs-vi-ins
+
+::::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-inp
+
+:::{div}
+:class: gs-vi-inl
+
+<span class="gs-vi-b">data</span><span class="gs-vi-s">snapshot id</span>
+:::
+
+<span class="gs-vi-m">HDTKHFT9…</span>
+::::
+
+::::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-inp
+
+:::{div}
+:class: gs-vi-inl
+
+<span class="gs-vi-b">code</span><span class="gs-vi-s">pipeline hash</span>
+:::
+
+{span .gs-vi-v}`$\mathrm{sha256}\bigl(\mathrm{operators} \parallel \mathrm{weights}\bigr)$`
+::::
+
+::::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-inp
+
+:::{div}
+:class: gs-vi-inl
+
+<span class="gs-vi-b">environment</span><span class="gs-vi-s">lock-file hash</span>
+:::
+
+{span .gs-vi-v}`$\mathrm{sha256}\bigl(\texttt{pixi.lock}\bigr)$`
+::::
+
+::::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-inp
+
+:::{div}
+:class: gs-vi-inl
+
+<span class="gs-vi-b">settings</span><span class="gs-vi-s">in the pipeline's state</span>
+:::
+
+<span class="gs-vi-m">ridge</span>{span .gs-vi-v}`$= 0.5,\ \dots$`
+::::
+:::::
+
+<span class="gs-vi-jn"></span>
+
+:::::{div}
+:class: gs-vi-box gs-vi-in gs-vi-prod
+
+<span class="gs-vi-b">plume enhancement map</span><span class="gs-vi-s">stamped with all four</span>
+:::::
+::::::
+:::::::
+
+:::{div}
+:class: gs-figcap
 Versioning the data is half the answer. A product is reproducible when every input has an id and the product records them. Same four ids in, same product out, provided the code is deterministic (seeded).
 :::
+::::::::
 
 ```python
 import pipekit_ops.hashing
@@ -191,12 +525,67 @@ The two overlap in one place only, versioning large arrays, and are otherwise go
 | Knows how the data was made | yes: stages, dependencies, `dvc.lock` | no |
 | Storage | almost anything, Google Drive included | an object store with conditional writes (S3, GCS, Azure), or local disk |
 
-:::{figure} ../images/background/versions_identity/fig07.svg
-:label: fig-bg-versions-identity-7
-:alt: A git commit holds dvc.lock and the .dvc files, which record a content hash for each ordinary file in the DVC remote and a snapshot pointer for the array in the Icechunk repository.
+(fig-bg-versions-identity-7)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-vi-fig
+
+<span class="gs-vi-t">One git commit names both</span>
+
+::::{div}
+:class: gs-vi-dvc
+
+:::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-top
+
+<span class="gs-vi-b">git commit (tag <span class="gs-vi-m">v1</span>)</span>
+:::
+
+<span class="gs-vi-ad gs-vi-ad-pl"></span>
+
+:::{div}
+:class: gs-vi-box gs-vi-pl gs-vi-top2
+
+<span class="gs-vi-b"><span class="gs-vi-m">dvc.lock</span> · <span class="gs-vi-m">*.dvc</span> files</span>
+:::
+
+<span class="gs-vi-ad gs-vi-ad-in"></span><span class="gs-vi-ad gs-vi-ad-set"></span>
+
+:::{div}
+:class: gs-vi-box gs-vi-in
+
+<span class="gs-vi-l"><span class="gs-vi-m">labels.csv.dvc</span></span><span class="gs-vi-s">a content hash (MD5)</span>
+:::
+
+:::{div}
+:class: gs-vi-box gs-vi-set
+
+<span class="gs-vi-l"><span class="gs-vi-m">snapshot.json</span></span><span class="gs-vi-s">snapshot <span class="gs-vi-m">DYQD9P6W…</span></span>
+:::
+
+<span class="gs-vi-ad gs-vi-ad-in"></span><span class="gs-vi-ad gs-vi-ad-set"></span>
+
+:::{div}
+:class: gs-vi-box gs-vi-in
+
+<span class="gs-vi-b">DVC remote</span>{span .gs-vi-s}`1 file, $22\ \mathrm{kB}$ · Drive is fine`
+:::
+
+:::{div}
+:class: gs-vi-box gs-vi-set
+
+<span class="gs-vi-b">Icechunk repository</span>{span .gs-vi-s}`138 objects, $53\ \mathrm{MB}$ · an object store`
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 DVC keeps the pipeline and the ordinary files; Icechunk keeps the array. The join is a pointer file a few lines long: to DVC it is one more output, and inside it is the snapshot id.
 :::
+::::::
 
 ```text
 stages:

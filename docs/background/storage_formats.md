@@ -170,12 +170,51 @@ $r$ indexes pixel rows and $c$ pixel columns, from 0; $i$ and $j$ index tile row
 
 Our band is one file of 60.3 MB. A plain GeoTIFF stored in strips, or with its header at the end, forces a reader to fetch most of it to find anything. A Cloud-Optimized GeoTIFF puts the header first, stores the image in square tiles, and adds downsampled overviews, so the header alone says exactly which bytes hold which pixels.
 
-:::{figure} ../images/background/storage_formats/fig01.svg
-:label: fig-bg-storage-formats-1
-:alt: A COG: the band is cut into 11 by 11 tiles; the site window touches four of them; the file is a header followed by the tiles in order, and the reader fetches the header and four byte ranges.
+(fig-bg-storage-formats-1)=
+::::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-sf-two
+
+::::{div}
+:class: gs-sf-col
+
+{span .gs-sf-title}`The band B12: $11 \times 11$ tiles of $512\,\mathrm{px}$`
+
+:::{div}
+:class: gs-sf-g11
+<span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="gs-sf-hit"></span><span class="gs-sf-hit"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="gs-sf-hit"></span><span class="gs-sf-hit"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span>
+:::
+::::
+
+::::{div}
+:class: gs-sf-col
+
+{span .gs-sf-title}`Zoom: the 4 tiles the site touches`
+
+:::{div}
+:class: gs-sf-zoom
+<span class="gs-sf-z">tile 38</span><span class="gs-sf-z">tile 39</span><span class="gs-sf-z">tile 49</span><span class="gs-sf-z">tile 50</span><span class="gs-sf-site"></span>
+:::
+
+{span .gs-sf-sitelab}`the site: $100 \times 100\,\mathrm{px}$`
+::::
+:::::
+
+:::{div}
+:class: gs-sf-strip
+<span class="gs-sf-hdr">header</span><span class="gs-sf-ov">overviews</span>{span .gs-sf-tiles}`full-res tiles $0 \ldots 120$`<span class="gs-sf-mark" style="left: 49.2%"></span><span class="gs-sf-mark" style="left: 56%"></span>
+:::
+
+<span class="gs-sf-note">The file, in byte order (60 MB). The header lists where each tile starts and how long it is.</span>
+{span .gs-sf-fetch}`The reader fetches: the header, then 4 byte ranges $\approx$ 2 MB.`
+
+:::{div}
+:class: gs-figcap
 A COG answers "which bytes hold these pixels?" from its header alone. Our 100 × 100 site straddles a corner shared by four tiles, so four ranges are fetched.
 :::
+::::::::
 
 1. **Read the header**, a few kilobytes at the start of the file.
 2. **Work out which tiles** the window touches, by dividing pixel positions by the tile size.
@@ -295,12 +334,22 @@ $$
 
 Before reading any pixel you need the six June scenes that cover the site. That is a table question: which rows have a footprint over $B$ and a time inside $\mathcal{T}$? GeoParquet is Parquet with a standard geometry column, and it answers that question without reading the whole table.
 
-:::{figure} ../images/background/storage_formats/fig02.svg
-:label: fig-bg-storage-formats-2
-:alt: A GeoParquet table split into four row groups by time and stored by column. The footer's per-group statistics let the June query read only row group 2, and only three of its columns.
+(fig-bg-storage-formats-2)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-sf-pq">
+<span class="gs-sf-title">A catalog table, stored by column and by row group</span>
+<div class="gs-sf-tab"><span class="gs-sf-colh">id</span><span class="gs-sf-colh">filepath</span><span class="gs-sf-colh">start_time</span><span class="gs-sf-colh">geometry</span><span class="gs-sf-colh">bbox</span><span class="gs-sf-colh">cloud</span><span></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-rg"><span class="gs-sf-rgn">row group 0</span><span class="gs-sf-rgs">2025 · skipped</span></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-rg"><span class="gs-sf-rgn">row group 1</span><span class="gs-sf-rgs">Jan–May 2026 · skipped</span></span><span class="gs-sf-cell gs-sf-row"></span><span class="gs-sf-cell gs-sf-read"></span><span class="gs-sf-cell gs-sf-read"></span><span class="gs-sf-cell gs-sf-row"></span><span class="gs-sf-cell gs-sf-read"></span><span class="gs-sf-cell gs-sf-row"></span><span class="gs-sf-rg gs-sf-rg-on"><span class="gs-sf-rgn">row group 2</span><span class="gs-sf-rgs">Jun 2026 · read</span></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-cell"></span><span class="gs-sf-rg"><span class="gs-sf-rgn">row group 3</span><span class="gs-sf-rgs">Jul–Dec 2026 · skipped</span></span></div>
+<div class="gs-sf-foot"><span class="gs-sf-fbox">footer: min / max of every column, per row group</span></div>
+<span class="gs-sf-fetch">A June query over the site reads 1 row group and 3 columns, and returns 6 rows.</span>
+</div>
+
+:::{div}
+:class: gs-figcap
 The reader starts at the footer, keeps only row groups whose time range and bounding box can match, and fetches only the columns it asks for. Row-group sizes and dates are illustrative.
 :::
+::::::::
 
 Sorting decides how much a query skips. geocatalog's `build_raster_catalog` sorts rows by `start_time`, then by a Hilbert key of the geometry, by default, so rows close in time and space land in the same row groups.
 
@@ -361,12 +410,20 @@ $$
 
 A COG is one file with an internal index. Zarr turns the index inside out: each chunk is its own object, its name is computed from its position, and a small JSON file describes the array. Nothing has to be read to find a chunk; the key says where it is.
 
-:::{figure} ../images/background/storage_formats/fig03.svg
-:label: fig-bg-storage-formats-3
-:alt: A Zarr array cut into 11 by 11 chunks, each stored as its own object whose key is its position; the four chunks under the site map straight to four keys.
+(fig-bg-storage-formats-3)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-sf-two gs-sf-z3">
+<div class="gs-sf-col"><span class="gs-sf-title">The same band as Zarr: one object per chunk</span><div class="gs-sf-g11"><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="gs-sf-hit"></span><span class="gs-sf-hit"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="gs-sf-hit"></span><span class="gs-sf-hit"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span><span class="c"></span></div><span class="gs-sf-meta">zarr.json: shape, chunk shape, data type, codecs</span><span class="gs-sf-fetch">The key is computed from the position: nothing to look up.</span></div>
+<div class="gs-sf-keys"><span class="gs-sf-ks">s3://bkt/b12.zarr/</span><span class="gs-sf-km">zarr.json</span><span class="gs-sf-km">B12/zarr.json</span><span class="gs-sf-ks">B12/c/0/0</span><span class="gs-sf-ks">B12/c/0/1</span><span class="gs-sf-ks">…</span><span class="gs-sf-kh">B12/c/3/5</span><span class="gs-sf-kh">B12/c/3/6</span><span class="gs-sf-ks">…</span><span class="gs-sf-kh">B12/c/4/5</span><span class="gs-sf-kh">B12/c/4/6</span><span class="gs-sf-ks">…</span><span class="gs-sf-ks">B12/c/10/10</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Where a COG keeps an index of offsets, Zarr names each chunk by its position. The site window still needs the same four chunks.
 :::
+::::::::
 
 Version 3 adds sharding: many chunks packed into one object with a small index at its end, so a store need not hold millions of tiny objects.
 
@@ -436,12 +493,70 @@ Version 3 adds sharding: many chunks packed into one object, with an index at it
 
 A COG and a Zarr array store the same thing in the same way: a grid cut into compressed blocks, plus a small description. They differ in where the index lives (inside one file, or in the keys), in how many dimensions they allow, and in how georeferencing is written down.
 
-:::{figure} ../images/background/storage_formats/fig04.svg
-:label: fig-bg-storage-formats-4
-:alt: COG parts matched to Zarr parts: header to zarr.json, tiles to chunks with the same bytes, tile offsets to keys, compression to codecs, nodata to fill_value directly; georeferencing, overviews and extra dimensions need a convention.
+(fig-bg-storage-formats-4)=
+::::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-sf-map
+
+:::{div}
+:class: gs-sf-mrow gs-sf-mhead
+<span>COG</span><span></span><span>Zarr</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">header (IFD)</span><span class="gs-sf-link gs-sf-link-y">metadata</span><span class="gs-sf-box gs-sf-zar">zarr.json</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">tiles, in byte order</span><span class="gs-sf-link gs-sf-link-y">same bytes</span><span class="gs-sf-box gs-sf-zar">chunks, one object per key</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">TileOffsets, TileByteCounts</span><span class="gs-sf-link gs-sf-link-y">the index</span><span class="gs-sf-box gs-sf-zar">the key (or a shard index)</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">DEFLATE / ZSTD (+ predictor)</span><span class="gs-sf-link gs-sf-link-y">same, if the codec exists</span><span class="gs-sf-box gs-sf-zar">codec chain</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">nodata tag</span><span class="gs-sf-link gs-sf-link-y">direct</span><span class="gs-sf-box gs-sf-zar">fill_value</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">GeoKeys, geotransform</span><span class="gs-sf-link gs-sf-link-n">needs a convention</span><span class="gs-sf-box gs-sf-zar">attributes: CF spatial_ref, GeoZarr</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+<span class="gs-sf-box gs-sf-cog">overviews</span><span class="gs-sf-link gs-sf-link-n">needs a convention</span><span class="gs-sf-box gs-sf-zar">multiscales: one array per level</span>
+:::
+
+:::{div}
+:class: gs-sf-mrow
+{span .gs-sf-box .gs-sf-cog}`$2$-D image (+ bands)`<span class="gs-sf-link gs-sf-link-n">Zarr is more general</span><span class="gs-sf-box gs-sf-zar">any dims: time, band, y, x</span>
+:::
+
+:::{div}
+:class: gs-sf-legend
+<span><span class="gs-sf-lg gs-sf-lg-y"></span>maps directly</span><span><span class="gs-sf-lg gs-sf-lg-n"></span>maps only through an agreed convention</span>
+:::
+
+:::::
+
+:::{div}
+:class: gs-figcap
 The pixels and their compressed tiles map one-to-one. What a GIS needs to place them on the Earth does not, unless both sides agree on a convention.
 :::
+::::::::
 
 (bg-storage-formats-is-it-a-one-to-one-translation)=
 ### Is it a one-to-one translation?
@@ -500,12 +615,40 @@ The third route needs no copy at all: open the COG with VirtualiZarr's TIFF pars
 
 Look at boxes 1 and 3 again. A COG tile and a Zarr chunk are the same thing: a compressed block of pixels at a known place. A Zarr reader does not care whether the bytes of `B12/c/3/5` sit in their own object or inside a COG, as long as it can find them. That observation is all three tools below are built on.
 
-:::{figure} ../images/background/storage_formats/fig05.svg
-:label: fig-bg-storage-formats-5
-:alt: A Zarr key B12/c/3/5 points to a reference holding a URL, an offset and a length, which picks out tile 38's bytes inside the original COG.
+(fig-bg-storage-formats-5)=
+::::::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-sf-ref
+
+:::{div}
+:class: gs-sf-askbox
+<span class="gs-sf-muted">Zarr asks for key</span><span class="gs-sf-code gs-sf-hl">B12/c/3/5</span>
+:::
+
+<span class="gs-sf-ar"></span>
+
+:::{div}
+:class: gs-sf-refbox
+<span class="gs-sf-rt">reference</span><span class="gs-sf-code">url: …/B12.tif</span>{span .gs-sf-code}`offset: $o_{38}$`{span .gs-sf-code}`length: $\ell_{38}$`
+:::
+
+<span class="gs-sf-note gs-sf-note-l">A Zarr reader only needs the bytes. Where they live is the reference's job.</span>
+
+:::{div}
+:class: gs-sf-cogbar
+<span class="gs-sf-cog-h"></span><span class="gs-sf-cog-m"></span>
+:::
+
+{span .gs-sf-cogcap}`the original COG, untouched: bytes $[o_{38},\, o_{38} + \ell_{38})$`
+::::
+
+:::{div}
+:class: gs-figcap
 One reference per chunk turns existing files into a Zarr store without copying a byte.
 :::
+::::::::
 
 The reference in symbols
 
@@ -579,12 +722,60 @@ Concatenation needs every input to share chunk shape, codecs and grid. Six revis
 
 Icechunk is a storage engine for Zarr v3. A repository holds array metadata, chunks written into it, and references to chunks elsewhere, and every change goes through a transaction that ends in a commit. Each commit is a snapshot with an id; branches and tags name snapshots. Readers open a snapshot and see a consistent store, whatever writers are doing.
 
-:::{figure} ../images/background/storage_formats/fig06.svg
-:label: fig-bg-storage-formats-6
-:alt: Six June COG files at the bottom. kerchunk writes their references to a JSON file; VirtualiZarr holds them in memory as an xarray dataset and writes them out; Icechunk stores them in a repository whose commits form a timeline of snapshots with a branch and a tag.
+(fig-bg-storage-formats-6)=
+::::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-scroll gs-sf-scroll
+
+:::::{div}
+:class: gs-sf-three
+
+<span class="gs-sf-title gs-sf-t3">Three ways to hold references to the same six files</span>
+
+::::{div}
+:class: gs-sf-card
+<span class="gs-sf-cn">kerchunk</span>
+<span class="gs-sf-mini"><span class="gs-sf-muted">refs.json</span><span class="gs-sf-code">B12/3.5 → […]</span><span class="gs-sf-code">B12/3.6 → […]</span><span class="gs-sf-muted">…</span></span>
+<span class="gs-sf-desc">a file of references<br>no versions, no commits</span>
+::::
+
+::::{div}
+:class: gs-sf-card
+<span class="gs-sf-w gs-sf-wl">write</span><span class="gs-sf-w gs-sf-wr">write</span><span class="gs-sf-cn">VirtualiZarr</span>
+<span class="gs-sf-mini gs-sf-mini-ex"><span class="gs-sf-code">Dataset</span><span class="gs-sf-code">time: 6</span><span class="gs-sf-code">y, x: 5490</span><span class="gs-sf-muted">ManifestArray</span></span>
+<span class="gs-sf-desc">references in memory,<br>combined with xarray</span>
+::::
+
+::::{div}
+:class: gs-sf-card gs-sf-card-ice
+<span class="gs-sf-cn">Icechunk repo</span>
+
+:::{div}
+:class: gs-sf-tl
+<span></span><span></span><span class="gs-sf-tagl">tag: jun-2026</span><span class="gs-sf-node gs-sf-node-first"></span><span class="gs-sf-node"></span><span class="gs-sf-node gs-sf-node-on"></span>{span .gs-sf-sl}`$\sigma_1$`{span .gs-sf-sl}`$\sigma_2$`{span .gs-sf-sl}`$\sigma_3$`<span></span><span></span><span class="gs-sf-mainl">main</span>
+:::
+
+<span class="gs-sf-chunks"><span class="gs-sf-chunk"></span><span class="gs-sf-chunk"></span><span class="gs-sf-desc">real chunks</span></span>
+<span class="gs-sf-desc">+ references to files<br>each commit a snapshot</span>
+::::
+
+:::::
+
+:::{div}
+:class: gs-sf-files
+<span class="gs-sf-file">Jun 1 .tif</span><span class="gs-sf-file">Jun 6 .tif</span><span class="gs-sf-file">Jun 11 .tif</span><span class="gs-sf-file">Jun 16 .tif</span><span class="gs-sf-file">Jun 21 .tif</span><span class="gs-sf-file">Jun 26 .tif</span>
+:::
+
+<span class="gs-sf-note">the original COGs stay where they are; all three point into them</span>
+::::::
+
+:::{div}
+:class: gs-figcap
 kerchunk is a format for references, VirtualiZarr builds references as xarray objects, and Icechunk stores them (and real chunks) in versioned commits.
 :::
+::::::::
 
 |  | kerchunk | VirtualiZarr | Icechunk |
 |---|---|---|---|
@@ -620,12 +811,45 @@ $$
 
 This is the step the Level 2 collections design takes for granted. Write the six June B12 COGs into a repo as virtual references, then read the site window through Zarr. Five steps, and only one of them is new.
 
-:::{figure} ../images/background/storage_formats/fig07.svg
-:label: fig-bg-storage-formats-7
-:alt: Five steps: slice the cube, Zarr computes four chunk keys, Icechunk resolves them in the snapshot manifest to byte ranges, the object store fetches four ranges from the original COG, the codec decodes and crops to a 100 by 100 array.
+(fig-bg-storage-formats-7)=
+::::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-sf-steps
+
+:::{div}
+:class: gs-sf-st
+<span class="gs-sf-badge">1</span><span class="gs-sf-sn">You slice the cube</span><span class="gs-sf-sc">isel(time=0, y=2000:2100, x=3050:3150)</span><span class="gs-sf-pill">you</span>
+:::
+
+:::{div}
+:class: gs-sf-st
+<span class="gs-sf-badge">2</span><span class="gs-sf-sn">Zarr turns the window into keys</span><span class="gs-sf-sc">B12/c/3/5 · c/3/6 · c/4/5 · c/4/6</span><span class="gs-sf-pill">zarr</span>
+:::
+
+:::{div}
+:class: gs-sf-st
+<span class="gs-sf-badge">3</span>{span .gs-sf-sn}`Icechunk looks each key up in snapshot $\sigma$'s manifest`<span class="gs-sf-sc">key → (url, offset, length)</span><span class="gs-sf-pill">icechunk</span>
+:::
+
+:::{div}
+:class: gs-sf-st
+<span class="gs-sf-badge">4</span><span class="gs-sf-sn">The object store makes 4 ranged GETs on the original COG</span>{span .gs-sf-sc}`$\approx$ 2 MB of compressed tiles`<span class="gs-sf-pill">obstore</span>
+:::
+
+:::{div}
+:class: gs-sf-st
+<span class="gs-sf-badge">5</span><span class="gs-sf-sn">The codec decodes, the window is cropped</span><span class="gs-sf-sc">array (100, 100) of DN</span><span class="gs-sf-pill">codec</span>
+:::
+
+:::::
+
+:::{div}
+:class: gs-figcap
 Every step except the third is what any Zarr read does. Icechunk's only job on a read is to say, for snapshot σ, where each key's bytes are.
 :::
+::::::::
 
 ```python
 # Shapes: S = 6 scenes; per scene (y, x) = (5490, 5490) in 121 chunks; window 100 × 100
@@ -711,12 +935,17 @@ $$
 
 The formats in Part 1 are open standards with many readers. The tools in Part 2 are newer, and each needs its own client, so the choice is also a choice of who can open your data.
 
-:::{figure} ../images/background/storage_formats/fig08.svg
-:label: fig-bg-storage-formats-8
-:alt: Decision guide: a table goes to GeoParquet; one image on one grid for other tools goes to COG; many images on one grid, N-D or appended goes to Zarr; files you do not own and cannot copy go to virtual references, kept and versioned in Icechunk.
+(fig-bg-storage-formats-8)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-sf-dec"><div class="gs-sf-drow"><span class="gs-sf-q">Is it a table: a catalog, points, polygons?</span><span class="gs-sf-yes">yes</span><span class="gs-sf-ans"><span class="gs-sf-an">GeoParquet</span><span class="gs-sf-as">one row per thing</span></span></div><div class="gs-sf-drow gs-sf-dno"><span class="gs-sf-nolab">no</span></div><div class="gs-sf-drow"><span class="gs-sf-q">One image on one grid, for GIS and web tools?</span><span class="gs-sf-yes">yes</span><span class="gs-sf-ans"><span class="gs-sf-an">COG</span><span class="gs-sf-as">per-scene products</span></span></div><div class="gs-sf-drow gs-sf-dno"><span class="gs-sf-nolab">no</span></div><div class="gs-sf-drow"><span class="gs-sf-q">Many images on one grid, N-D, or appended over time?</span><span class="gs-sf-yes">yes</span><span class="gs-sf-ans"><span class="gs-sf-an">Zarr</span><span class="gs-sf-as">real chunks, can append</span></span></div><div class="gs-sf-drow gs-sf-dno"><span class="gs-sf-nolab">no</span></div><div class="gs-sf-drow"><span class="gs-sf-q">Files you don't own, too big to copy?</span><span class="gs-sf-yes">yes</span><span class="gs-sf-ans"><span class="gs-sf-an">virtual references</span><span class="gs-sf-as">versioned in Icechunk</span></span></div></div>
+
+:::{div}
+:class: gs-figcap
 Ask the questions top to bottom and stop at the first yes. The answers are not exclusive: the Level 2 collections design keeps COGs where they are, catalogs them in GeoParquet, and reads them as Zarr through Icechunk.
 :::
+::::::::
 
 Readers grouped by what they open. Two of them are already in your stack: `geocloud.cog` reads COGs with Development Seed's async-geotiff (the `[cog]` extra), and geocatalog reads GeoParquet with DuckDB.
 
@@ -753,12 +982,17 @@ lazycogs does in one call what `geocatalog` does in two: search STAC, cache the 
 (bg-storage-formats-the-numbers-path-by-path)=
 ## The numbers, path by path
 
-:::{figure} ../images/background/storage_formats/fig09.svg
-:label: fig-bg-storage-formats-9
-:alt: Bytes fetched before compression: 60.28 MB to download the band, 2.10 MB for a window read by COG, Zarr or Icechunk, 0.02 MB of pixels actually wanted.
+(fig-bg-storage-formats-9)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-sf-bars"><div class="gs-sf-brow"><span class="gs-sf-bl">Download the band</span><span class="gs-sf-track"><span class="gs-sf-bar gs-sf-b1" style="width: 80.000%"></span><span class="gs-sf-bv">60.28 MB</span></span></div><div class="gs-sf-brow"><span class="gs-sf-bl">COG / Zarr / Icechunk window</span><span class="gs-sf-track"><span class="gs-sf-bar gs-sf-b2" style="width: 2.784%"></span><span class="gs-sf-bv">2.10 MB</span></span></div><div class="gs-sf-brow"><span class="gs-sf-bl">Pixels you wanted</span><span class="gs-sf-track"><span class="gs-sf-bar gs-sf-b3" style="width: 0.026%"></span><span class="gs-sf-bv">0.02 MB</span></span></div><span class="gs-sf-note">bytes fetched before compression, linear scale</span></div>
+
+:::{div}
+:class: gs-figcap
 All three chunked paths fetch the same four tiles. The gap between the middle and bottom bars is the price of a tile size much larger than the window.
 :::
+::::::::
 
 | Path | What is read | Requests | Bytes, before compression |
 |---|---|---|---|

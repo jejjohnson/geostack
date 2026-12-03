@@ -44,19 +44,120 @@ An archive of synthetic two-band scenes (red and near-infrared) on a 10 m UTM gr
 (bg-geo-pipeline-stages)=
 ## Ten stages, three acts
 
-:::{figure} ../images/background/geo_pipeline/fig01.svg
-:label: fig-bg-geo-pipeline-1
-:alt: Ten stages in three acts: search, catalog and save find the data; stream, split, apply and combine compute on it; write, commit and publish keep the result.
+(fig-bg-geo-pipeline-1)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-gp-stages
+
+::::{div}
+:class: gs-gp-acth
+
+<span class="gs-gp-act">Find</span> <span class="gs-gp-actd">no pixel is decoded</span>
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-ex
+
+<span class="gs-gp-n">1</span> <span class="gs-gp-nm">Search</span> {span .gs-gp-a}`a question $\to$ file names` <span class="gs-gp-b">an archive's index</span> <span class="gs-gp-v1">STAC · CMR · a folder</span> <span class="gs-gp-v2">24 files</span>
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-ex
+
+<span class="gs-gp-n">2</span> <span class="gs-gp-nm">Catalog</span> {span .gs-gp-a}`file names $\to$ rows; a request $\to$ hits` <span class="gs-gp-b">headers only</span> <span class="gs-gp-v1 gs-libs">geocatalog</span> {span .gs-gp-v2}`24 rows $\to$ 6`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-ex
+
+<span class="gs-gp-n">3</span> <span class="gs-gp-nm">Save</span> {span .gs-gp-a}`hits $\to$ hits near the compute` <span class="gs-gp-b">bytes, undecoded</span> <span class="gs-gp-v1 gs-libs">geocatalog · geocloud</span> {span .gs-gp-v2}`6 files, $6.4\,\mathrm{MB}$`
+::::
+
+::::{div}
+:class: gs-gp-acth
+
+<span class="gs-gp-act">Compute</span> {span .gs-gp-actd}`split $\to$ apply $\to$ combine, on a lazy field`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-in
+
+<span class="gs-gp-n">4</span> <span class="gs-gp-nm">Stream</span> {span .gs-gp-a}`hits $\to$ one lazy field` <span class="gs-gp-b">pixels, on demand</span> <span class="gs-gp-v1 gs-libs">geocatalog · geopatcher</span> {span .gs-gp-v2}`$(2, 400, 500)$`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-in
+
+<span class="gs-gp-n">5</span> <span class="gs-gp-nm">Split</span> {span .gs-gp-a}`field $\to$ patches` <span class="gs-gp-b">pixels</span> <span class="gs-gp-v1 gs-libs">geopatcher</span> {span .gs-gp-v2}`$20 \times (2, 128, 128)$`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-in
+
+<span class="gs-gp-n">6</span> <span class="gs-gp-nm">Apply</span> {span .gs-gp-a}`patch $\to$ patch` <span class="gs-gp-b">pixels</span> <span class="gs-gp-v1 gs-libs">geoops</span> {span .gs-gp-v2}`$20 \times (128, 128)$`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-in
+
+<span class="gs-gp-n">7</span> <span class="gs-gp-nm">Combine</span> {span .gs-gp-a}`patches $\to$ one array` <span class="gs-gp-b">pixels</span> <span class="gs-gp-v1 gs-libs">geopatcher</span> {span .gs-gp-v2}`$(400, 500)$`
+::::
+
+::::{div}
+:class: gs-gp-acth
+
+<span class="gs-gp-act">Keep</span> <span class="gs-gp-actd">a file, a version, a record</span>
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-set
+
+<span class="gs-gp-n">8</span> <span class="gs-gp-nm">Write</span> {span .gs-gp-a}`array $\to$ file or store` <span class="gs-gp-b">a product</span> <span class="gs-gp-v1 gs-libs">geoops.io · geocloud</span> {span .gs-gp-v2}`1 COG, $1.3\,\mathrm{MB}$`
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-set
+
+<span class="gs-gp-n">9</span> <span class="gs-gp-nm">Commit</span> {span .gs-gp-a}`store $\to$ snapshot id` <span class="gs-gp-b">a version</span> <span class="gs-gp-new">new</span> <span class="gs-gp-v1 gs-libs">Icechunk</span> <span class="gs-gp-v2">1 snapshot</span>
+::::
+
+::::{div}
+:class: gs-gp-row gs-gp-set
+
+<span class="gs-gp-n">10</span> <span class="gs-gp-nm">Publish</span> {span .gs-gp-a}`snapshot + recipe $\to$ record` <span class="gs-gp-b">a row</span> <span class="gs-gp-new">new</span> <span class="gs-gp-v1 gs-libs">product catalog</span> <span class="gs-gp-v2">1 row</span>
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 The eight stages of the geotoolz diagram, with two added at the end. Each row says what goes in and what comes out, what the stage actually touches, which package owns it, and the running example's numbers.
 :::
+::::::
 
-:::{figure} ../images/background/geo_pipeline/fig02.svg
-:label: fig-bg-geo-pipeline-2
-:alt: The number of things at each stage: 24 files, 6 matching rows, 6 files, 1 field, 20 patches, 20 patches, 1 array, 1 file, 1 snapshot, 1 row.
+(fig-bg-geo-pipeline-2)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-gp-counts">
+<div class="gs-gp-crow"><span class="gs-gp-cl">Search</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-ct">24 files</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Catalog</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-ct">6 rows that match</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Save</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-cell gs-gp-ex"></span><span class="gs-gp-ct">6 files</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Stream</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-ct">1 field</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Split</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-ct">20 patches</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Apply</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-ct">20 patches</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Combine</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-in"></span><span class="gs-gp-ct">1 array</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Write</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-set"></span><span class="gs-gp-ct">1 file</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Commit</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-set"></span><span class="gs-gp-ct">1 snapshot</span></span></div>
+<div class="gs-gp-crow"><span class="gs-gp-cl">Publish</span><span class="gs-gp-cells"><span class="gs-gp-cell gs-gp-set"></span><span class="gs-gp-ct">1 row</span></span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 The shape every pipeline has: many candidates narrow to a few, the few become one field, the field fans out into patches and folds back into one result, and the result is kept three ways.
 :::
+::::
 
 (bg-geo-pipeline-find)=
 ## Act 1 · Find: from a question to a few files
@@ -106,12 +207,83 @@ The shape every pipeline has: many candidates narrow to a few, the few become on
 (bg-geo-pipeline-compute)=
 ## Act 2 · Compute: split, apply, combine
 
-:::{figure} ../images/background/geo_pipeline/fig03.svg
-:label: fig-bg-geo-pipeline-3
-:alt: A field is cut into overlapping patches, a function runs on each patch, and the results are merged with weights that fade towards each patch's edge.
+(fig-bg-geo-pipeline-3)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-scroll
+
+:::::{div}
+:class: gs-gp-sc
+
+<span class="gs-gp-hd gs-gp-c1 gs-gp-r1">The field</span> <span class="gs-gp-hd gs-gp-c3 gs-gp-r1 gs-gp-mid">Split</span> <span class="gs-gp-hd gs-gp-c5 gs-gp-r1 gs-gp-mid">Apply</span> <span class="gs-gp-hd gs-gp-c7 gs-gp-r1">Combine</span>
+
+::::{div}
+:class: gs-gp-fbox gs-gp-c1 gs-gp-r2s3
+
+<span class="gs-gp-w gs-gp-w0" style="left:4.8%;top:6.4%;width:39%;height:40%"></span> <span class="gs-gp-w gs-gp-w1" style="left:32.7%;top:28.4%;width:39%;height:40%"></span> <span class="gs-gp-w gs-gp-w2" style="left:46%;top:47.5%;width:39%;height:40%"></span>
+::::
+
+::::{div}
+:class: gs-gp-fbox gs-gp-fsea gs-gp-c7 gs-gp-r2s3
+
+<span class="gs-gp-w gs-gp-w0" style="left:6.4%;top:6.3%;width:49%;height:44%"></span> <span class="gs-gp-w gs-gp-w1" style="left:30.2%;top:28.6%;width:49%;height:44%"></span> <span class="gs-gp-w gs-gp-w2" style="left:41.3%;top:48.6%;width:49%;height:44%"></span>
+::::
+
+<span class="gs-gp-ar gs-gp-c2 gs-gp-r2"></span> <span class="gs-gp-ar gs-gp-c4 gs-gp-r2"></span>
+
+::::{div}
+:class: gs-gp-pa gs-gp-p0 gs-gp-c3 gs-gp-r2
+
+patch
+::::
+
+::::{div}
+:class: gs-gp-pa gs-gp-f gs-gp-c5 gs-gp-r2
+
+$f(\cdot)$
+::::
+
+<span class="gs-gp-ar gs-gp-c2 gs-gp-r3"></span> <span class="gs-gp-ar gs-gp-c4 gs-gp-r3"></span>
+
+::::{div}
+:class: gs-gp-pa gs-gp-p1 gs-gp-c3 gs-gp-r3
+
+patch
+::::
+
+::::{div}
+:class: gs-gp-pa gs-gp-f gs-gp-c5 gs-gp-r3
+
+$f(\cdot)$
+::::
+
+<span class="gs-gp-ar gs-gp-c2 gs-gp-r4"></span> <span class="gs-gp-ar gs-gp-c4 gs-gp-r4"></span>
+
+::::{div}
+:class: gs-gp-pa gs-gp-p2 gs-gp-c3 gs-gp-r4
+
+patch
+::::
+
+::::{div}
+:class: gs-gp-pa gs-gp-f gs-gp-c5 gs-gp-r4
+
+$f(\cdot)$
+::::
+
+<span class="gs-gp-join gs-gp-c6 gs-gp-r2s3"></span>
+
+<span class="gs-gp-note gs-gp-n1">overlapping windows, read on demand</span> <span class="gs-gp-note gs-gp-n2">weights fade each patch out towards its edges</span>
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 xarray's split → apply → combine, on space. Measured on the running example: 20 patches of 128 px with 32 px of overlap give the same NDVI as computing the whole site at once, to 2e-16.
 :::
+:::::::
 
 **Stream** presents the saved files as one **field**: an array on the request's grid that reads pixels only when a window is asked for. **Split** cuts the field into overlapping patches. **Apply** runs one operator on each patch. **Combine** merges the results, weighting each patch so that the seams disappear.
 
@@ -256,12 +428,129 @@ The record is the whole of what the next user needs:
 (bg-geo-pipeline-loop)=
 ## The loop
 
-:::{figure} ../images/background/geo_pipeline/fig04.svg
-:label: fig-bg-geo-pipeline-4
-:alt: Three laps of the same pipeline: each lap's published product is the archive the next lap searches, from reflectance to NDVI to anomalies to alerts.
+(fig-bg-geo-pipeline-4)=
+::::::::{div}
+:class: gs-figure
 
+:::::::{div}
+:class: gs-scroll
+
+::::::{div}
+:class: gs-gp-laps
+
+<span class="gs-gp-title">Publish feeds the next search</span>
+
+:::::{div}
+:class: gs-gp-lap
+
+::::{div}
+:class: gs-gp-bx gs-gp-ex
+
+<span class="gs-gp-t">L2 reflectance scenes</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c2"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-in
+
+{span .gs-gp-s1}`<span class="gs-libs">search</span> $\to$ $\ldots$ $\to$ <span class="gs-libs">publish</span>`
+
+<span class="gs-gp-s2">the same ten stages</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c4"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-set
+
+<span class="gs-gp-t">NDVI, June, per site</span>
+
+<span class="gs-gp-s2">L3</span>
+::::
+:::::
+
+::::{div}
+:class: gs-gp-elbow
+
+<span class="gs-gp-eL"></span> <span class="gs-gp-eM"></span> <span class="gs-gp-eR"></span>
+::::
+
+:::::{div}
+:class: gs-gp-lap
+
+::::{div}
+:class: gs-gp-bx gs-gp-ex
+
+<span class="gs-gp-t">NDVI, per month</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c2"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-in
+
+{span .gs-gp-s1}`<span class="gs-libs">search</span> $\to$ $\ldots$ $\to$ <span class="gs-libs">publish</span>`
+
+<span class="gs-gp-s2">the same ten stages</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c4"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-set
+
+<span class="gs-gp-t">anomaly vs 5-year mean</span>
+
+<span class="gs-gp-s2">L4</span>
+::::
+:::::
+
+::::{div}
+:class: gs-gp-elbow
+
+<span class="gs-gp-eL"></span> <span class="gs-gp-eM"></span> <span class="gs-gp-eR"></span>
+::::
+
+:::::{div}
+:class: gs-gp-lap
+
+::::{div}
+:class: gs-gp-bx gs-gp-ex
+
+<span class="gs-gp-t">anomalies, per site</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c2"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-in
+
+{span .gs-gp-s1}`<span class="gs-libs">search</span> $\to$ $\ldots$ $\to$ <span class="gs-libs">publish</span>`
+
+<span class="gs-gp-s2">the same ten stages</span>
+::::
+
+<span class="gs-gp-ar gs-gp-c4"></span>
+
+::::{div}
+:class: gs-gp-bx gs-gp-set
+
+<span class="gs-gp-t">drought alerts</span>
+
+<span class="gs-gp-s2">indicator</span>
+::::
+:::::
+
+<span class="gs-gp-foot">Each lap searches what the lap before published, and raises the processing level.</span>
+::::::
+:::::::
+
+:::{div}
+:class: gs-figcap
 Without publish, the chain ends in a file somebody has to know about. With it, the product catalog is an archive like any other, and a pipeline's output is the next pipeline's input.
 :::
+::::::::
 
 (bg-geo-pipeline-seams)=
 ## What crosses each seam
@@ -283,12 +572,39 @@ Because each seam is an object with a known shape, a stage can be replaced witho
 (bg-geo-pipeline-ladder)=
 ## The pipeline and the role ladder
 
-:::{figure} ../images/background/geo_pipeline/fig05.svg
-:label: fig-bg-geo-pipeline-5
-:alt: The ten stages drawn as ten steps inside one recipe; the Apply step opens onto the lower rungs of the role ladder, from algorithm down to structure.
+(fig-bg-geo-pipeline-5)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-gp-ladder">
+<span class="gs-gp-title">The pipeline is a recipe; each stage is a step</span>
+<div class="gs-gp-rec"><span class="gs-gp-reclab">⑥ recipe</span><div class="gs-gp-steps">
+<span class="gs-gp-stp"><span class="gs-gp-sn">Search</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Catalog</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Save</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Stream</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Split</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp gs-gp-stp-apply"><span class="gs-gp-sn">Apply</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Combine</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Write</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Commit</span><span class="gs-gp-sr">⑤ step</span></span>
+<span class="gs-gp-stp"><span class="gs-gp-sn">Publish</span><span class="gs-gp-sr">⑤ step</span></span>
+</div></div>
+<span class="gs-gp-inside">inside Apply</span>
+<div class="gs-gp-low"><div class="gs-gp-rungs">
+<span class="gs-gp-rung gs-gp-rung-hl">④ algorithm</span>
+<span class="gs-gp-rung">③ model</span>
+<span class="gs-gp-rung">② strategy</span>
+<span class="gs-gp-rung gs-gp-rung-hl">① primitive</span>
+<span class="gs-gp-rung">⓪ structure</span>
+</div><div class="gs-gp-side"><span class="gs-gp-sp">The lower rungs live inside one stage. They take arrays and know nothing of files, catalogs or snapshots.</span><span class="gs-gp-sp">Orchestration runs the recipe: per site, per month, on a schedule.</span></div></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 How this page meets the role ladder. The ladder describes what is inside a library; the pipeline describes what a job does from start to finish. They meet at rung ⑤: every stage is a step, and the science sits under one of them.
 :::
+::::
 
 (bg-geo-pipeline-update)=
 ## What Icechunk and the product catalog change

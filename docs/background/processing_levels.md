@@ -25,12 +25,128 @@ Earth-observation data are sorted into **levels**, from raw instrument output to
 (bg-processing-levels-levels)=
 ## The levels
 
-:::{figure} ../images/background/processing_levels/fig01.svg
-:label: fig-bg-processing-levels-1
-:alt: Six levels from L0 raw counts to L5 derived products, with the five transitions between them and a note that the in-memory carrier changes between L2 and L3.
+(fig-bg-processing-levels-1)=
+:::::{div}
+:class: gs-figure gs-pl-fig
+
+::::{div}
+:class: gs-pl-lv-grid
+
+:::{div}
+:class: gs-pl-box gs-pl-ex
+
+<span class="gs-pl-lv">L0</span><span class="gs-pl-b">Unstructured observations</span><span class="gs-pl-s">raw instrument output</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">detector counts, 2 channels</span>
+:::
+
+:::{div}
+:class: gs-pl-tr
+
+<span class="gs-pl-dn"></span><span class="gs-pl-v">read + calibrate</span>{span .gs-pl-d}`units change: counts $\to$ physics`
+:::
+
+:::{div}
+:class: gs-pl-box gs-pl-ex
+
+<span class="gs-pl-lv">L1</span><span class="gs-pl-b">Structured observations</span><span class="gs-pl-s">calibrated, located</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">brightness temperature, with positions</span>
+:::
+
+:::{div}
+:class: gs-pl-tr
+
+<span class="gs-pl-dn"></span><span class="gs-pl-v">retrieve</span>{span .gs-pl-d}`meaning changes: what was seen $\to$ what is there`
+:::
+
+:::{div}
+:class: gs-pl-box gs-pl-ex
+
+<span class="gs-pl-lv">L2</span><span class="gs-pl-b">Retrieved observations</span><span class="gs-pl-s">a geophysical variable per pixel, with gaps</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">SST on the swath, cloud-masked</span>
+:::
+
+:::{div}
+:class: gs-pl-tr
+
+<span class="gs-pl-dn"></span><span class="gs-pl-v">grid + gap-fill</span><span class="gs-pl-d">geometry and completeness change</span>
+:::
+
+:::{div}
+:class: gs-pl-sw
+
+{span .gs-pl-swl}`the carrier changes here: swath $\to$ cube`
+:::
+
+:::{div}
+:class: gs-pl-box gs-pl-sea
+
+<span class="gs-pl-lv">L3</span><span class="gs-pl-b">Analysis</span><span class="gs-pl-s">a regular, gap-filled grid</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">daily SST map with its variance</span>
+:::
+
+:::{div}
+:class: gs-pl-tr
+
+<span class="gs-pl-dn"></span><span class="gs-pl-v">model + assimilate</span><span class="gs-pl-d">time is connected: dynamics enter</span>
+:::
+
+:::{div}
+:class: gs-pl-box gs-pl-sea
+
+<span class="gs-pl-lv">L4</span><span class="gs-pl-b">Reanalysis and forecast</span><span class="gs-pl-s">a model constrained by data</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">SST carried by the flow, day after day</span>
+:::
+
+:::{div}
+:class: gs-pl-tr
+
+<span class="gs-pl-dn"></span><span class="gs-pl-v">derive</span><span class="gs-pl-d">a question is answered</span>
+:::
+
+:::{div}
+:class: gs-pl-box gs-pl-or
+
+<span class="gs-pl-lv">L5</span><span class="gs-pl-b">Derived products</span><span class="gs-pl-s">indicators, extremes, impacts</span>
+:::
+
+:::{div}
+:class: gs-pl-eg
+
+<span class="gs-pl-s">SST example</span><span class="gs-pl-t">marine heatwave events</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 Six levels and five transitions. Blue levels are observations in the sensor's own geometry; green are fields on a regular grid; orange is whatever answers the question. Each arrow changes one thing about the data, named beside it.
 :::
+:::::
 
 The names and numbers are those of the stack's [overview](https://jejjohnson.github.io/geostack/overview/). They follow the agencies' convention up to L2 and differ above it, so check which scheme a product uses before comparing labels.
 
@@ -481,12 +597,60 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 (bg-processing-levels-numbers)=
 ## The numbers, level by level
 
-:::{figure} ../images/background/processing_levels/fig08.svg
-:label: fig-bg-processing-levels-8
-:alt: Root-mean-square error against the truth: 0.85 K for climatology, 1.46 K for raw brightness temperature, 0.19 K for L2, 0.47 K for L3 and 0.27 K for L4.
+(fig-bg-processing-levels-8)=
+:::::{div}
+:class: gs-figure gs-pl-fig
+
+::::{div}
+:class: gs-pl-bars
+
+<span class="gs-pl-bl">Climatology (no data at all)</span>
+
+:::{div}
+:class: gs-pl-tk
+
+<span class="gs-pl-bar gs-pl-bar-or" style="width:36.1%"></span>{span .gs-pl-bv}`$0.85\,\mathrm{K}$`<span class="gs-pl-bn">reference</span>
+:::
+
+{span .gs-pl-bl}`L1 · $11\,\mathrm{\mu m}$ brightness temperature`
+
+:::{div}
+:class: gs-pl-tk
+
+<span class="gs-pl-bar gs-pl-bar-or" style="width:62.0%"></span>{span .gs-pl-bv}`$1.46\,\mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
+:::
+
+<span class="gs-pl-bl">L2 · retrieved SST</span>
+
+:::{div}
+:class: gs-pl-tk
+
+<span class="gs-pl-bar" style="width:8.1%"></span>{span .gs-pl-bv}`$0.19\,\mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
+:::
+
+<span class="gs-pl-bl">L3 · gap-filled analysis</span>
+
+:::{div}
+:class: gs-pl-tk
+
+<span class="gs-pl-bar" style="width:20.0%"></span>{span .gs-pl-bv}`$0.47\,\mathrm{K}$`<span class="gs-pl-bn">every cell</span>
+:::
+
+<span class="gs-pl-bl">L4 · model + assimilation</span>
+
+:::{div}
+:class: gs-pl-tk
+
+<span class="gs-pl-bar" style="width:11.5%"></span>{span .gs-pl-bv}`$0.27\,\mathrm{K}$`<span class="gs-pl-bn">every cell</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 Error against the known truth. L2 is the most accurate and the least complete (58% of the swath, 31% of the grid on a given day). L3 and L4 cover every cell, so their error includes the cells nothing observed.
 :::
+:::::
 
 | Level | Shape | Stored as | Size | Covers | Error vs truth |
 |---|---|---|---|---|---|
@@ -532,12 +696,176 @@ This is why one pipeline framework has to offer more than “map a function over
 
 Whatever the level, the same eight jobs sit under the computation. The [overview](https://jejjohnson.github.io/geostack/overview/)'s engineering figure names the stack's package for each; this section says what each job is, with examples from outside the stack.
 
-:::{figure} ../images/background/processing_levels/fig09.svg
-:label: fig-bg-processing-levels-9
-:alt: Eight engineering jobs as rows, from compute down to store; five of them split into an observation half and a field half, three span all levels.
+(fig-bg-processing-levels-9)=
+::::::{div}
+:class: gs-figure gs-pl-fig
+
+:::::{div}
+:class: gs-scroll
+
+::::{div}
+:class: gs-pl-eng
+
+<span class="gs-pl-head gs-pl-head-l">observations · L0 to L2</span><span class="gs-pl-head gs-pl-head-r">fields and products · L3 to L5</span>
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">compute</span><span class="gs-pl-s">one transition's science</span>
+:::
+
+:::{div}
+:class: gs-pl-op gs-pl-op1
+
+calibrate
+:::
+
+:::{div}
+:class: gs-pl-op gs-pl-op2
+
+retrieve
+:::
+
+:::{div}
+:class: gs-pl-op gs-pl-op3
+
+grid + fill
+:::
+
+:::{div}
+:class: gs-pl-op gs-pl-op4
+
+model + DA
+:::
+
+:::{div}
+:class: gs-pl-op gs-pl-op5
+
+derive
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">compose</span><span class="gs-pl-s">wire operators together</span>
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-plain gs-pl-cf
+
+one layer for every level
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">transform</span>{span .gs-pl-s}`carrier $\to$ carrier, no model`
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-ex gs-pl-cl
+
+reproject, mask, resample
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-sea gs-pl-cr
+
+regrid, aggregate, verify
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">patch</span><span class="gs-pl-s">cut into pieces, process, stitch</span>
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-plain gs-pl-cf
+
+one layer for every level
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">carry</span><span class="gs-pl-s">what operators exchange</span>
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-ex gs-pl-cl
+
+array + georeference
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-sea gs-pl-cr
+
+labelled cube
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">read</span>{span .gs-pl-s}`bytes $\to$ a labelled array`
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-ex gs-pl-cl
+
+a reader per sensor product
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-sea gs-pl-cr
+
+a backend per file format
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">index</span><span class="gs-pl-s">what covers here and then</span>
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-ex gs-pl-cl
+
+scenes: footprint $\times$ time
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-sea gs-pl-cr
+
+runs: time $\times$ member $\times$ lead
+:::
+
+:::{div}
+:class: gs-pl-job
+
+<span class="gs-pl-b">store</span><span class="gs-pl-s">where the bytes live</span>
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-ex gs-pl-cl
+
+granules and scenes
+:::
+
+:::{div}
+:class: gs-pl-cell gs-pl-sea gs-pl-cr
+
+chunked cubes
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 
 The engineering axis, read from the bottom up: bytes are stored, found, read into a carrier, cut into pieces, transformed, and composed into the computation of a level. Rows that split do so because the data change shape at the dashed line.
 :::
+::::::
 
 | Job | The idea | Observations side | Fields side | In the stack |
 |---|---|---|---|---|
@@ -555,12 +883,96 @@ One naming note: the overview figure labels the observation carrier GeoTensor, w
 (bg-processing-levels-carrier)=
 ### Why the data change shape between L2 and L3
 
-:::{figure} ../images/background/processing_levels/fig10.svg
-:label: fig-bg-processing-levels-10
-:alt: A swath carries values with a position for every pixel, flags and line times; a cube carries values and variance on shared time, y and x coordinates.
+(fig-bg-processing-levels-10)=
+:::::::{div}
+:class: gs-figure gs-pl-fig
+
+::::::{div}
+:class: gs-pl-two
+
+:::::{div}
+:class: gs-pl-side
+
+<span class="gs-pl-side-t">Before: a swath</span>
+
+::::{div}
+:class: gs-pl-frame
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">values</span><span class="gs-pl-sh gs-pl-mono">(line, pixel)</span>
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+{span .gs-pl-fn}`$x$, $y$ of every pixel`{span .gs-pl-sh}`$2 \times$`<span class="gs-pl-sh gs-pl-mono">(line, pixel)</span>
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">quality flag</span><span class="gs-pl-sh gs-pl-mono">(line, pixel)</span>
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">time of every line</span><span class="gs-pl-sh gs-pl-mono">(line,)</span>
+:::
+::::
+
+<span class="gs-pl-note">Positions are data: every pixel has its own.</span>
+
+<span class="gs-pl-note">Stacking two passes makes no sense.</span>
+:::::
+
+:::::{div}
+:class: gs-pl-side
+
+<span class="gs-pl-side-t">After: a cube</span>
+
+::::{div}
+:class: gs-pl-frame gs-pl-sea
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">values</span><span class="gs-pl-sh gs-pl-mono">(time, y, x)</span>
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">variance</span><span class="gs-pl-sh gs-pl-mono">(time, y, x)</span>
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">coordinates</span>{span .gs-pl-sh}`time, $y$, $x$: one vector each`
+:::
+
+:::{div}
+:class: gs-pl-fld
+
+<span class="gs-pl-fn">grid definition</span><span class="gs-pl-sh">CRS + origin + spacing</span>
+:::
+::::
+
+<span class="gs-pl-note">Positions are implied by the index.</span>
+
+<span class="gs-pl-note">Stacking days is one more axis.</span>
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 Why the carrier changes between L2 and L3. Up to L2 the data keep the sensor's geometry, and each pixel needs its own coordinates. From L3 on, every array shares one grid, so coordinates shrink to three vectors and arrays can be stacked, sliced by label and compared.
 :::
+:::::::
 
 Three jobs stay whole across the dashed line because they do not depend on the shape: storage (bytes are bytes), patching (cut and stitch works on any field) and composition (an operator is an operator). The other four split, and a stack that pretends otherwise ends up resampling too early or carrying per-pixel coordinates it no longer needs.
 

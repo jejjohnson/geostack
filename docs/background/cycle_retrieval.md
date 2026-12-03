@@ -319,11 +319,88 @@ score_std = mf.score_std(covariance, target)                     # () [α]
 
 Run both on the same pixels and regress the filter's enhancement on the referee's. Agreement is a slope of 1 everywhere and an intercept of 0. Noise scatters the points about that line. A misfit with a *pattern*, a slope that depends on where you look, is **systematic**, and the modeling cycle says what to do with it: do not tune the filter, find the assumption that broke and change the model.
 
-:::{figure} ../images/background/cycle_retrieval/fig01.svg
-:label: fig-cr-ladder
+(fig-cr-ladder)=
+:::::{div}
+:class: gs-figure gs-mc-fig
+
+::::{div}
+:class: gs-mc-lad
+
+<span class="gs-mc-title">The outer loop on retrieval: each misfit names an assumption</span>
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 3 · Matched filter</span><span class="gs-mc-s">A1 linear · A2 one background · A3 Gaussian</span>
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`offset $-f \bar{\alpha}_p$ off the plume`{span .gs-mc-e2}`gain $\rho_n / \bar{\rho}$ on it`
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: an offset where there is no plume</span><span class="gs-mc-why">the plume is inside its own background (A2)</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 3a · Plume masked out</span><span class="gs-mc-s">background from plume-free pixels</span>
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`offset $0$`{span .gs-mc-e2}`gain $\rho_n / \bar{\rho}$`
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: the slope follows the surface brightness</span><span class="gs-mc-why">one target cannot fit every surface (A2)</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 3b · Divided by the sensitivity</span>{span .gs-mc-s}`each pixel's own response $A_n$`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`gain $1$ on every surface`<span class="gs-mc-e2">strong pixels read low</span>
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: strong pixels read low</span><span class="gs-mc-why">absorption is not linear in the gas (A1)</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or
+
+<span class="gs-mc-b">Model 3c · With saturation</span>{span .gs-mc-s}`solve $\hat{\alpha}_n = \alpha_n A_n(\alpha_n)$ by fixed point`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`slope $1$ against the referee`<span class="gs-mc-e2">noise unchanged</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 The outer loop on retrieval. Each rung is a model; each arrow is the systematic misfit that comparison with the referee exposed, and the assumption it traces to.
 :::
+:::::
 
 Three patterns appear, and each can be derived before it is seen.
 

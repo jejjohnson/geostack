@@ -256,11 +256,27 @@ $$ (eq-cp-check)
 
 With a handful of groups, values up to about the number of groups are what chance gives. Model 1 fails this test between instruments, as eq. {eq}`eq-cp-fraction-derived` says it must. Model 2 passes between instruments, because $\bar{p}_w$ is in the prediction. If it still fails between morning and afternoon, the misfit has a pattern in time of day, which a constant rate cannot produce: the rate itself varies.
 
-:::{figure} ../images/background/cycle_persistency/fig01.svg
-:label: fig-cp-timeline
+(fig-cp-timeline)=
+::::{div}
+:class: gs-figure gs-mc-fig
+
+:::{div}
+:class: gs-scroll
+
+<div class="gs-mc-wk">
+<span class="gs-mc-title">A week at the facility: events, windows, detections</span>
+<div class="gs-mc-wk-p"><span class="gs-mc-wk-ln" style="left:0.00%"></span><span class="gs-mc-wk-ln" style="left:14.29%"></span><span class="gs-mc-wk-ln" style="left:28.57%"></span><span class="gs-mc-wk-ln" style="left:42.86%"></span><span class="gs-mc-wk-ln" style="left:57.14%"></span><span class="gs-mc-wk-ln" style="left:71.43%"></span><span class="gs-mc-wk-ln" style="left:85.71%"></span><span class="gs-mc-wk-ln" style="left:100.00%"></span><span class="gs-mc-wk-w gs-mc-wk-wh" style="left:18.75%"></span><span class="gs-mc-wk-w gs-mc-wk-wh" style="left:61.55%"></span><span class="gs-mc-wk-w gs-mc-wk-wm" style="left:33.10%"></span><span class="gs-mc-wk-w gs-mc-wk-wm" style="left:90.07%"></span><span class="gs-mc-wk-ev" style="left:8.63%;height:48.6px"></span><span class="gs-mc-wk-ev" style="left:27.05%;height:21.3px"></span><span class="gs-mc-wk-ev" style="left:30.83%;height:51.7px"></span><span class="gs-mc-wk-ev" style="left:40.63%;height:45.5px"></span><span class="gs-mc-wk-ev" style="left:43.32%;height:44.5px"></span><span class="gs-mc-wk-ev" style="left:53.53%;height:50.4px"></span><span class="gs-mc-wk-ev" style="left:53.60%;height:58.4px"></span><span class="gs-mc-wk-ev" style="left:71.03%;height:48.7px"></span><span class="gs-mc-wk-ev" style="left:71.48%;height:41.0px"></span><span class="gs-mc-wk-ev" style="left:77.38%;height:37.7px"></span><span class="gs-mc-wk-ev" style="left:91.30%;height:49.8px"></span><span class="gs-mc-wk-ev gs-mc-wk-ev-d" style="left:91.45%;height:57.4px"></span></div>
+<div class="gs-mc-wk-d"><span>day 1</span><span>day 2</span><span>day 3</span><span>day 4</span><span>day 5</span><span>day 6</span><span>day 7</span></div>
+<div class="gs-mc-wk-k"><span><span class="gs-mc-sw gs-mc-sw-h"></span>hyperspectral window</span><span><span class="gs-mc-sw gs-mc-sw-m"></span>multispectral window</span><span><span class="gs-mc-sw gs-mc-sw-d"></span>detected</span><span><span class="gs-mc-sw gs-mc-sw-n"></span>not detected</span></div>
+</div>
+:::
+
+:::{div}
+:class: gs-figcap
 
 A week of the facility. Events (bars, height = size) arrive at a rate that peaks in the evening; overpass windows (shaded) fall in daylight; detections (filled) are the events inside a window and above the instrument's curve. Most events are never looked at, and the evening, where the facility is busiest, is never looked at at all.
 :::
+::::
 
 (bg-cycle-persistency-cycle)=
 ## Model 3 · The rate has a daily cycle
@@ -277,11 +293,70 @@ with $t$ in days. Equation {eq}`eq-cp-likelihood` is unchanged; only $\Lambda_w$
 Every overpass of a sun-synchronous sensor falls in daylight. The windows sample one part of the cycle, so the data constrain the rate's level and slope in those hours, and the amplitude and the evening peak only through the shape assumed in eq. {eq}`eq-cp-diurnal`. The evening numbers are an extrapolation by a sinusoid. More overpasses at the same hours would not help; an instrument that looks at another time of day would, and so would knowing how the facility operates.
 :::
 
-:::{figure} ../images/background/cycle_persistency/fig02.svg
-:label: fig-cp-ladder
+(fig-cp-ladder)=
+:::::{div}
+:class: gs-figure gs-mc-fig
+
+::::{div}
+:class: gs-mc-lad
+
+<span class="gs-mc-title">The outer loop on persistency</span>
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 1 · Detection fraction</span><span class="gs-mc-s">one coin per overpass</span>
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`$18\,\%$ or $5\,\%$`<span class="gs-mc-e2">depending on the instrument</span>
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: the fraction depends on who looked</span><span class="gs-mc-why">a property of the sensor, not the source</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 2 · Thinned process, constant rate</span>{span .gs-mc-s}`$\lambda$, $f$ and a detection curve per instrument`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`$\lambda = 2.04 \pm 0.41$ per day`<span class="gs-mc-e2">fits between instruments</span>
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: afternoon windows see more than predicted</span><span class="gs-mc-why">the rate changes through the day</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or
+
+<span class="gs-mc-b">Model 3 · With a daily cycle</span>{span .gs-mc-s}`$\lambda(t) = \max\left(0, \lambda_0 + A \cos\left(2 \pi (t - t_\text{peak})\right)\right)$`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+<span class="gs-mc-e1">fits by hour of day</span><span class="gs-mc-e2">evening only by extrapolation</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 The outer loop on persistency. The first change replaces a property of the sensor by a model of the source; the second gives the source's rate the time dependence the residual counts asked for.
 :::
+:::::
 
 (bg-cycle-persistency-metrics)=
 ## What operations ask for

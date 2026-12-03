@@ -43,12 +43,26 @@ The ten-stage pipeline of [the geo pipeline](#bg-geo-pipeline) page (NDVI over a
 (bg-backends-apis-rest)=
 ## HTTP and REST
 
-:::{figure} ../images/background/backends_apis/fig01.svg
-:label: fig-bg-backends-apis-1
-:alt: An HTTP request with a method, path, header and JSON body, and the response with a status code, header and JSON body.
+(fig-bg-backends-apis-1)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-ba-http">
+<span class="gs-ba-title">One request, one response</span>
+<div class="gs-ba-hgrid">
+<div class="gs-ba-hbox"><span class="gs-ba-hd">request</span><span class="gs-ba-code"><span class="gs-ba-ln">POST /jobs</span><span class="gs-ba-ln">Content-Type: application/json</span><span class="gs-ba-ln gs-ba-gap"></span><span class="gs-ba-ln">{"bounds": [723000, 4375000,</span><span class="gs-ba-ln">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;728000, 4379000],</span><span class="gs-ba-ln">&nbsp;"start": "2026-06-01",</span><span class="gs-ba-ln">&nbsp;"end": "2026-06-30", "recipe": "ndvi"}</span></span></div>
+<span class="gs-ba-harrow"></span>
+<div class="gs-ba-hbox gs-ba-hsea"><span class="gs-ba-hd">response</span><span class="gs-ba-code"><span class="gs-ba-ln">202 Accepted</span><span class="gs-ba-ln">Content-Type: application/json</span><span class="gs-ba-ln gs-ba-gap"></span><span class="gs-ba-ln">{"id": "35d3ee9cf866",</span><span class="gs-ba-ln">&nbsp;"status": "queued",</span><span class="gs-ba-ln">&nbsp;"product_id": null}</span></span></div>
+</div>
+<span class="gs-ba-note">method and path: what to do, to what · headers: how the body is written · body: the details</span>
+<span class="gs-ba-note">status: how it went · the server keeps no memory of the conversation</span>
+</div>
+
+:::{div}
+:class: gs-figcap
 The actual first exchange with the page's service. Everything a web API does is this, repeated: text in, text out, one status number.
 :::
+::::
 
 **HTTP** is the request-and-response exchange above. **REST** is a set of habits for using it: every thing the service knows about (a product, a job) is a **resource** with an address, and the HTTP verbs say what to do with it. You met the same verbs on the [object storage](#bg-object-storage) page; a bucket is a REST service.
 
@@ -73,12 +87,85 @@ Two properties matter more than the rest. A service is **stateless** when each r
 (bg-backends-apis-two)=
 ## Two STACs: the one we query and the one we serve
 
-:::{figure} ../images/background/backends_apis/fig02.svg
-:label: fig-bg-backends-apis-2
-:alt: On the left, a provider's STAC API and data, which our pipeline queries as a client. On the right, our product database written by the pipeline, mirrored into a product catalog, and served through our own STAC API to other clients.
+(fig-bg-backends-apis-2)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-ba-two
+
+<span class="gs-ba-hd gs-ba-c1 gs-ba-r1">Upstream: catalogs we query</span> <span class="gs-ba-hd gs-ba-c3 gs-ba-r1">Downstream: what we serve</span>
+
+::::{div}
+:class: gs-ba-bx gs-ba-ex gs-ba-c1 gs-ba-r2s2
+
+<span class="gs-ba-nm">Their STAC API</span> <span class="gs-ba-sub">Earth Search, Planetary Computer, CMR</span>
+::::
+
+::::{div}
+:class: gs-ba-bx gs-ba-plain gs-ba-c1 gs-ba-r4
+
+<span class="gs-ba-nm gs-ba-reg">their scenes, in their buckets</span>
+::::
+
+::::{div}
+:class: gs-ba-vl gs-ba-down gs-ba-c1 gs-ba-r5
+
+<span class="gs-ba-lab">we are the client</span>
+::::
+
+::::{div}
+:class: gs-ba-bx gs-ba-sea gs-ba-c1 gs-ba-r6
+
+<span class="gs-ba-nm">Our pipeline</span> {span .gs-ba-sub}`<span class="gs-libs">search</span> $\to$ $\ldots$ $\to$ <span class="gs-libs">write</span> $\to$ <span class="gs-libs">commit</span> $\to$ <span class="gs-libs">publish</span>`
+::::
+
+::::{div}
+:class: gs-ba-bx gs-ba-ex gs-ba-wide gs-ba-c3 gs-ba-r2
+
+<span class="gs-ba-nm">Our STAC API</span> <span class="gs-ba-aside">others are the clients</span>
+::::
+
+<span class="gs-ba-up gs-ba-c3 gs-ba-r3"></span>
+
+::::{div}
+:class: gs-ba-bx gs-ba-or gs-ba-c3 gs-ba-r4
+
+<span class="gs-ba-nm">Product catalog</span> <span class="gs-ba-sub">the same products, as STAC items, read-only</span>
+::::
+
+::::{div}
+:class: gs-ba-vl gs-ba-up gs-ba-orc gs-ba-c3 gs-ba-r5
+
+<span class="gs-ba-lab">mirror</span>
+::::
+
+::::{div}
+:class: gs-ba-bx gs-ba-or gs-ba-c3 gs-ba-r6
+
+<span class="gs-ba-nm">Product database</span> <span class="gs-ba-sub">our table; only the pipeline writes it</span>
+::::
+
+<span class="gs-ba-dash gs-ba-c3 gs-ba-r7"></span>
+
+::::{div}
+:class: gs-ba-bx gs-ba-sea gs-ba-c3 gs-ba-r8
+
+<span class="gs-ba-nm gs-ba-reg">products in Icechunk, named by snapshot</span>
+::::
+
+::::{div}
+:class: gs-ba-hl gs-ba-c2 gs-ba-r6
+
+<span class="gs-ba-lab">publish</span>
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 Two different STACs. Blue boxes speak the STAC protocol: on the left someone else's server and we call it; on the right our server and others call it. Orange is what we own and write. The pipeline in the middle is a client on one side and the only writer on the other.
 :::
+::::::
 
 STAC is a vocabulary and a REST API for catalogs of geospatial data (see [databases and catalogs](#bg-databases-catalogs)). The word appears on both sides of the stack, and they are different things with different owners.
 
@@ -120,12 +207,55 @@ Why two stores downstream and not one? The product database is ours to shape: it
 (bg-backends-apis-fastapi)=
 ## FastAPI: a typed function becomes an endpoint
 
-:::{figure} ../images/background/backends_apis/fig03.svg
-:label: fig-bg-backends-apis-3
-:alt: FastAPI routes a request, parses its JSON, validates it against the declared type, calls your function, serialises the result and documents the endpoint.
+(fig-bg-backends-apis-3)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-ba-rows
+
+::::{div}
+:class: gs-ba-row
+
+<span class="gs-ba-rn">route</span> {span .gs-ba-rd}`<span class="gs-libs">POST /jobs</span> $\to$ <span class="gs-libs">start_job</span>` <span class="gs-ba-rt">FastAPI, from the type hints</span>
+::::
+
+::::{div}
+:class: gs-ba-row
+
+<span class="gs-ba-rn">parse</span> {span .gs-ba-rd}`JSON text $\to$ Python values` <span class="gs-ba-rt">FastAPI, from the type hints</span>
+::::
+
+::::{div}
+:class: gs-ba-row
+
+<span class="gs-ba-rn">validate</span> {span .gs-ba-rd}`values $\to$ <span class="gs-libs">RunRequest</span>, or 422` <span class="gs-ba-rt">FastAPI, from the type hints</span>
+::::
+
+::::{div}
+:class: gs-ba-row gs-ba-mine
+
+<span class="gs-ba-rn">your function</span> {span .gs-ba-rd}`<span class="gs-libs">start_job(request)</span> $\to$ <span class="gs-libs">Job</span>` <span class="gs-ba-rt">you write this</span>
+::::
+
+::::{div}
+:class: gs-ba-row
+
+<span class="gs-ba-rn">serialise</span> {span .gs-ba-rd}`<span class="gs-libs">Job</span> $\to$ JSON text` <span class="gs-ba-rt">FastAPI, from the type hints</span>
+::::
+
+::::{div}
+:class: gs-ba-row
+
+<span class="gs-ba-rn">document</span> {span .gs-ba-rd}`all of it $\to$ <span class="gs-libs">/openapi.json</span>, <span class="gs-libs">/docs</span>` <span class="gs-ba-rt">FastAPI, from the type hints</span>
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 You write one typed function. The five steps around it come from its signature, which is why a wrong request is refused before your code runs. The demo service has 8 paths and 3 data models, all documented without a line of documentation code.
 :::
+::::::
 
 The types are **pydantic** models: classes whose fields are declared with types and checked when an instance is built. They are the service's seams, in the sense of the pipeline page: a `RunRequest` is a `GeoSlice` that arrived as JSON; a `Product` is a product record on its way out.
 
@@ -222,12 +352,107 @@ They differ in how long they take and what they wait on, so they should not shar
 (bg-backends-apis-jobs)=
 ## Long work is a job
 
-:::{figure} ../images/background/backends_apis/fig04.svg
-:label: fig-bg-backends-apis-4
-:alt: A client posts a job and gets a job id at once; a worker runs the pipeline; the client polls the job until it is done, then fetches the product record.
+(fig-bg-backends-apis-4)=
+::::::::{div}
+:class: gs-figure
 
+:::::::{div}
+:class: gs-scroll
+
+::::::{div}
+:class: gs-ba-seq
+
+::::{div}
+:class: gs-ba-life gs-ba-c1
+
+<span class="gs-ba-hd">client</span>
+::::
+
+::::{div}
+:class: gs-ba-life gs-ba-sea gs-ba-c3
+
+<span class="gs-ba-hd">API</span>
+::::
+
+:::::{div}
+:class: gs-ba-life gs-ba-sea gs-ba-c5
+
+<span class="gs-ba-hd">worker</span>
+
+::::{div}
+:class: gs-ba-bx gs-ba-or gs-ba-inner
+
+<span class="gs-ba-nm gs-ba-reg">ten stages</span> <span class="gs-ba-sub">commit</span> <span class="gs-ba-sub">publish</span>
+::::
+:::::
+
+::::{div}
+:class: gs-ba-req gs-ba-r2 gs-ba-c2
+
+<span class="gs-libs">POST /jobs</span>
+::::
+
+::::{div}
+:class: gs-ba-resp gs-ba-r3 gs-ba-c2
+
+{span .gs-ba-l}`202 · job 35d3ee… · $7\,\mathrm{ms}$`
+::::
+
+::::{div}
+:class: gs-ba-req gs-ba-r4 gs-ba-c2
+
+<span class="gs-libs">GET /jobs/{id}</span>
+::::
+
+::::{div}
+:class: gs-ba-resp gs-ba-r5 gs-ba-c2
+
+<span class="gs-ba-l">200 · running</span>
+::::
+
+::::{div}
+:class: gs-ba-req gs-ba-r6 gs-ba-c2
+
+<span class="gs-libs">GET /jobs/{id}</span>
+::::
+
+::::{div}
+:class: gs-ba-resp gs-ba-r7 gs-ba-c2
+
+<span class="gs-ba-l">200 · done · product id</span>
+::::
+
+::::{div}
+:class: gs-ba-req gs-ba-r8 gs-ba-c2
+
+<span class="gs-libs">GET /products/{id}</span>
+::::
+
+::::{div}
+:class: gs-ba-resp gs-ba-r9 gs-ba-c2
+
+<span class="gs-ba-l">200 · the record</span>
+::::
+
+::::{div}
+:class: gs-ba-req gs-ba-r2 gs-ba-c4
+
+<span class="gs-ba-l">queue the run</span>
+::::
+
+::::{div}
+:class: gs-ba-back gs-ba-r6 gs-ba-c4
+
+<span class="gs-ba-l">job row: done</span>
+::::
+::::::
+:::::::
+
+:::{div}
+:class: gs-figcap
 Measured: the POST answered in 7 ms; the job finished 247 ms after it was sent, 5 polls later. Sending the same POST again returned the same job with status 200, and started nothing.
 :::
+::::::::
 
 ```python
 @app.post("/jobs", status_code=202)
@@ -277,12 +502,95 @@ Three things make this safe. The response returns before the work starts, so no 
 (bg-backends-apis-trap)=
 ## The blocking trap, measured
 
-:::{figure} ../images/background/backends_apis/fig05.svg
-:label: fig-bg-backends-apis-5
-:alt: Twenty concurrent requests take 4.03 s when an async endpoint makes a blocking call, 0.81 s when it hands the call to a thread, and 0.22 s as a plain function; a health check waits 3.98 s in the first case and about 2 ms in the others.
+(fig-bg-backends-apis-5)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-ba-bars
+
+{span .gs-ba-title}`20 requests at once, each a $200\,\mathrm{ms}$ blocking read`
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">async def</span> + blocking call</span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$4.03\,\mathrm{s}$`
+::::
+:::::
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">async def</span> + <span class="gs-libs">to_thread</span></span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar" style="width:16.3%"></span> {span .gs-ba-val}`$0.82\,\mathrm{s}$`
+::::
+:::::
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">plain def</span></span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar" style="width:4.6%"></span> {span .gs-ba-val}`$0.23\,\mathrm{s}$`
+::::
+:::::
+
+{span .gs-ba-title .gs-ba-title2}`…and how long a <span class="gs-libs">/health</span> check sent during the burst had to wait`
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">async def</span> + blocking call</span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$3981\,\mathrm{ms}$`
+::::
+:::::
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">async def</span> + <span class="gs-libs">to_thread</span></span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$3.0\,\mathrm{ms}$`
+::::
+:::::
+
+:::::{div}
+:class: gs-ba-brow
+
+<span class="gs-ba-bl"><span class="gs-libs">plain def</span></span>
+
+::::{div}
+:class: gs-ba-track
+
+<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$2.8\,\mathrm{ms}$`
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 Measured on the demo service. The first endpoint is not slow, it is serial: one blocking call holds the event loop, so 20 requests queue and an unrelated health check waits behind them all.
 :::
+:::::::
 
 ```python
 def read_window() -> dict[str, float]:
@@ -319,12 +627,24 @@ FastAPI runs on an event loop (see [parallelism](#bg-parallelism)). An `async de
 (bg-backends-apis-state)=
 ## Stateless services
 
-:::{figure} ../images/background/backends_apis/fig06.svg
-:label: fig-bg-backends-apis-6
-:alt: Clients reach any of three identical copies of the API; all three read and write the same product database, Icechunk repository and job queue.
+(fig-bg-backends-apis-6)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-ba-st">
+<span class="gs-ba-title">The service holds nothing, so there can be many of it</span>
+<span class="gs-ba-clients">clients</span>
+<span class="gs-ba-fan"><span class="gs-ba-dr gs-ba-d1"></span><span class="gs-ba-dr gs-ba-d2"></span><span class="gs-ba-dr gs-ba-d3"></span></span>
+<div class="gs-ba-three"><span class="gs-ba-bx gs-ba-ex"><span class="gs-ba-nm">API copy 1</span></span><span class="gs-ba-bx gs-ba-ex"><span class="gs-ba-nm">API copy 2</span></span><span class="gs-ba-bx gs-ba-ex"><span class="gs-ba-nm">API copy 3</span></span></div>
+<span class="gs-ba-bus"><span class="gs-ba-bd gs-ba-d1"></span><span class="gs-ba-bd gs-ba-d2"></span><span class="gs-ba-bd gs-ba-d3"></span></span>
+<div class="gs-ba-three"><span class="gs-ba-bx gs-ba-or"><span class="gs-ba-nm">product database</span><span class="gs-ba-sub">records, jobs</span></span><span class="gs-ba-bx gs-ba-or"><span class="gs-ba-nm">Icechunk</span><span class="gs-ba-sub">the products</span></span><span class="gs-ba-bx gs-ba-or"><span class="gs-ba-nm">a queue</span><span class="gs-ba-sub">runs waiting</span></span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Any copy can answer any request, because everything that must be remembered lives below the line. The demo cuts one corner: its worker is a thread inside the web process, so a restart loses queued runs. A real service puts the queue outside.
 :::
+::::
 
 (bg-backends-apis-litserve)=
 ## LitServe: FastAPI for models

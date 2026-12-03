@@ -315,11 +315,40 @@ result = cpl.solve_coupled(problem)
 (bg-cycle-quantification-compare)=
 ## Compare: read the residual
 
-:::{figure} ../images/background/cycle_quantification/fig01.svg
-:label: fig-cq-plume
+(fig-cq-plume)=
+:::::{div}
+:class: gs-figure gs-mc-fig
+
+<span class="gs-mc-title">Read the residual: a plume pointed the wrong way</span>
+
+::::{div}
+:class: gs-mc-pans
+
+:::{div}
+:class: gs-mc-pn
+
+<span class="gs-mc-ptt">Truth and the reported wind</span><span class="gs-mc-fill gs-mc-fill-o" style="clip-path:polygon(30.9px 108.9px,190.2px 81.3px,174.1px 31.8px,29.1px 103.1px)"></span><span class="gs-mc-e gs-mc-e-o" style="left:30.9px;top:108.9px;width:161.7px;transform:rotate(-9.83deg)"></span><span class="gs-mc-e gs-mc-e-o" style="left:190.2px;top:81.3px;width:52.1px;transform:rotate(-108.02deg)"></span><span class="gs-mc-e gs-mc-e-o" style="left:174.1px;top:31.8px;width:161.6px;transform:rotate(153.82deg)"></span><span class="gs-mc-e gs-mc-e-o" style="left:29.1px;top:103.1px;width:6.1px;transform:rotate(72.76deg)"></span><span class="gs-mc-src" style="left:26px;top:102px"></span><span class="gs-mc-wind"></span><span class="gs-mc-pcap">wind product</span>{span .gs-mc-ang}`$18^\circ$`
+:::
+
+:::{div}
+:class: gs-mc-pn
+
+<span class="gs-mc-ptt">Fit along the reported wind</span><span class="gs-mc-e gs-mc-e-m" style="left:30.9px;top:108.9px;width:161.7px;transform:rotate(-9.83deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:190.2px;top:81.3px;width:52.1px;transform:rotate(-108.02deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:174.1px;top:31.8px;width:161.6px;transform:rotate(153.82deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:29.1px;top:103.1px;width:6.1px;transform:rotate(72.76deg)"></span><span class="gs-mc-fill gs-mc-fill-s" style="clip-path:polygon(30.0px 109.0px,190.0px 146.0px,190.0px 66.0px,30.0px 103.0px)"></span><span class="gs-mc-e gs-mc-e-s" style="left:30.0px;top:109.0px;width:164.2px;transform:rotate(13.02deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:190.0px;top:146.0px;width:80.0px;transform:rotate(-90.00deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:190.0px;top:66.0px;width:164.2px;transform:rotate(166.98deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:30.0px;top:103.0px;width:6.0px;transform:rotate(90.00deg)"></span><span class="gs-mc-src" style="left:26px;top:102px"></span>{span .gs-mc-pos}`$+$`{span .gs-mc-neg}`$-$`{span .gs-mc-pcap}`residual: $+$ above, $-$ below`
+:::
+
+:::{div}
+:class: gs-mc-pn
+
+<span class="gs-mc-ptt">Fit with the direction free</span><span class="gs-mc-e gs-mc-e-m" style="left:30.9px;top:108.9px;width:161.7px;transform:rotate(-9.83deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:190.2px;top:81.3px;width:52.1px;transform:rotate(-108.02deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:174.1px;top:31.8px;width:161.6px;transform:rotate(153.82deg)"></span><span class="gs-mc-e gs-mc-e-m" style="left:29.1px;top:103.1px;width:6.1px;transform:rotate(72.76deg)"></span><span class="gs-mc-fill gs-mc-fill-s" style="clip-path:polygon(30.9px 108.9px,190.2px 81.3px,174.1px 31.8px,29.1px 103.1px)"></span><span class="gs-mc-e gs-mc-e-s" style="left:30.9px;top:108.9px;width:161.7px;transform:rotate(-9.83deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:190.2px;top:81.3px;width:52.1px;transform:rotate(-108.02deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:174.1px;top:31.8px;width:161.6px;transform:rotate(153.82deg)"></span><span class="gs-mc-e gs-mc-e-s" style="left:29.1px;top:103.1px;width:6.1px;transform:rotate(72.76deg)"></span><span class="gs-mc-src" style="left:26px;top:102px"></span><span class="gs-mc-pcap">residual: noise</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 What the plume model predicts and what goes wrong when its direction is fixed. The truth (left) heads off the reported wind; a plume forced along the reported wind (middle) compensates by widening, and its residual has one positive and one negative flank; with the direction fitted (right) the residual is noise.
 :::
+:::::
 
 The first fit takes the plume's direction from the wind product and fits the rest. Two diagnostics come out of the residual $\vect{r} = \vect{y} - h(\gvect{\theta}^\star)$:
 
@@ -328,11 +357,70 @@ The first fit takes the plume's direction from the wind product and fits the res
 
 **Repair.** Add the direction $\varphi$ and the source position $\vect{s}_0$ to the controls, with the wind product and the catalogue as their priors. The prior keeps them sensible when the plume is faint; when it is bright, the data share of both is close to 100 %.
 
-:::{figure} ../images/background/cycle_quantification/fig02.svg
-:label: fig-cq-ladder
+(fig-cq-ladder)=
+:::::{div}
+:class: gs-figure gs-mc-fig
+
+::::{div}
+:class: gs-mc-lad
+
+<span class="gs-mc-title">The outer loop on quantification</span>
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 1 · Mass enhancement</span><span class="gs-mc-s">a mask, a wind speed, a length</span>
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`$Q = U_\text{eff}\, \mathrm{IME} / L$`<span class="gs-mc-e2">predicts no image</span>
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: nothing to compare the image with</span><span class="gs-mc-why">the model returns a number, not a prediction</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Model 2 · Plume along the reported wind</span>{span .gs-mc-s}`$q$, width and background fitted`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`reduced $\chi^2$ well above $1$`{span .gs-mc-e2}`$q$ and the width too large`
+:::
+
+:::{div}
+:class: gs-mc-tr2
+
+<span class="gs-mc-dn gs-mc-co"></span><span class="gs-mc-cmp">compare: the residual is one-sided along the plume</span><span class="gs-mc-why">the plume does not point where the wind says</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or
+
+<span class="gs-mc-b">Model 3 · Direction and source fitted</span>{span .gs-mc-s}`$\varphi$ and $\vect{s}_0$ become controls`
+:::
+
+:::{div}
+:class: gs-mc-eg
+
+{span .gs-mc-e1}`reduced $\chi^2 \approx 1$`{span .gs-mc-e2}`$q$ to about $5\,\%$`
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 The outer loop on quantification. The first change is to a model that predicts the observation at all; the second adds the control the residual asked for.
 :::
+:::::
 
 (bg-cycle-quantification-referee)=
 ## The referee: is the quick posterior right?
