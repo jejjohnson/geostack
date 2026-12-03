@@ -86,13 +86,29 @@ Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the ri
 
 After Hoshin Gupta's 2017 Horton Lecture. A model is not one hypothesis but a stack of them, each adding information by restricting the trajectories the model can make: the conservation laws, the system architecture, the process forms, and the uncertainty. They are built from the top down, and a misfit is revised from the bottom up: change the lowest rung that can explain it, and climb only when it cannot. The rungs are where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again.
 
-:::{figure} ../images/lenses/mathematical_modelling/fig04.png
+::::{figure}
 :label: fig-lens-mathematical-modelling-4
-:alt: Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The [four steps](#lens-mathematical-modelling-revise) below write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels gs-mm-ladder">
+<div class="gs-flow-title">Built top down · revised bottom up</div>
+<div class="gs-mm-rungs">
+<div class="gs-step gs-step-physics"><span class="gs-name">Conservation laws</span><span class="gs-tags"><span class="gs-lvl">H<sub>CL</sub></span></span><span class="gs-q">control volume, what is conserved</span><span class="gs-libs">geophysix · gridax terms</span><span class="gs-libs">sesmax · radtrax · plumax models</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">restricts trajectories</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">System architecture</span><span class="gs-tags"><span class="gs-lvl">H<sub>SA</sub></span><span class="gs-badge gs-mm-flag">4</span></span><span class="gs-q">scale, dimension, structure, classes</span><span class="gs-libs">gridax grids · layers, modes</span><span class="gs-libs">source and stability classes</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">Process forms</span><span class="gs-tags"><span class="gs-lvl">H<sub>PP</sub></span><span class="gs-badge gs-mm-flag">3</span></span><span class="gs-q">closures at the architecture's scale</span><span class="gs-libs">drag, diffusivity, plume rise</span><span class="gs-libs">geonnax · pyrox-gp functions</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Uncertainty</span><span class="gs-tags"><span class="gs-lvl">H<sub>UN</sub></span></span><span class="gs-q">inputs, structure, the data's errors</span><span class="gs-libs">radtrax NoiseModel · priors</span><span class="gs-libs">filterax model error</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Solution procedure</span><span class="gs-tags"><span class="gs-lvl">solve</span></span><span class="gs-q">verify it; it is not a hypothesis</span><span class="gs-libs">integrix · NM ch. 20–24</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Parameters and state</span><span class="gs-tags"><span class="gs-lvl">θ, x</span></span><span class="gs-q">the inner loop</span><span class="gs-libs">filterax · vardax · argminax</span></div>
+<span class="gs-mm-loop"><span class="gs-mm-loop-lab">revise upward, one rung at a time</span></span>
+</div>
+</div>
 
 Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The [four steps](#lens-mathematical-modelling-revise) below write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
-:::
+::::
 
 (lens-mathematical-modelling-each-rung-in-three-of-the-applications)=
 ### Each rung in three of the applications
