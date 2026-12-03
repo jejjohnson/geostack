@@ -305,3 +305,9 @@ html.dark {
 .gs-arrow-l::before { left: calc(25% - 3px); }
 .gs-arrow-l::after { left: calc(25% - 3px - 4.3px); }
 .gs-arrow-l .gs-arrow-label { left: calc(25% - 3px + 10px); }
+
+/* A join with a label: the bar sits at the top and the label beside the stem below it, so the two don't cross. */
+.gs-join-lab { height: 48px; }
+.gs-join-lab::before { height: 12px; }
+.gs-join-lab::after { top: 12px; }
+.gs-join-lab .gs-arrow-label { top: calc(12px + (100% - 19px) / 2); }
