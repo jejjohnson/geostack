@@ -1,0 +1,441 @@
+---
+title: "From a column map to an emission rate: models, identifiability and the wind"
+subtitle: "GeoStack · background · the modeling cycle · example 2 of 3 · L2 → L4"
+short_title: "2 · Quantification"
+description: "The second worked example of the modeling cycle. Plume quantification as a ladder of models: the integrated mass enhancement and the cross-sectional flux, a column plume derived from advection–diffusion, and a Bayesian image fit, with the error budget that shows why the wind dominates."
+label: bg-cycle-quantification
+date: "2026-12-03"
+keywords:
+  - integrated mass enhancement
+  - Gaussian plume
+  - emission rate
+  - Laplace approximation
+  - modeling cycle
+  - plumax
+---
+
++++ {"part": "abstract"}
+
+The second worked example of [the modeling cycle](#bg-modeling-cycle). It starts from the column map that [example 1](#bg-cycle-retrieval) retrieved and asks how much the facility emits. The usual first answer, the integrated mass enhancement, follows from a mass balance in three lines and returns a number with no prediction of the image, so the compare step has nothing to hold. A column plume derived from advection–diffusion does predict the image. Fitting it makes the misfit visible, one structural change removes it, and the derivation shows what no image can supply: the image determines $Q / U$, never $Q$.
+
++++
+
+:::{important} TL;DR: you can only improve a model that predicts what you observe
+- **The mass enhancement is a mass balance.** In steady state the plume holds $M = Q \tau$, and the residence time is $\tau = L / U_\text{eff}$, so $Q = U_\text{eff} \mathrm{IME} / L$. It is fast and robust, and it says nothing about what the image should look like.
+- **A column plume predicts the image.** Integrating steady advection–diffusion over height gives a Gaussian ridge whose area across the plume is $q = Q / U$ at every distance. Fitted to the map, it leaves a residual that can be read.
+- **A patterned residual names the missing control.** A plume pointed along the reported wind leaves one flank positive and the other negative; letting the image set the direction removes the pattern.
+- **The image fixes $q$, not $Q$.** $\operatorname{Var}[\log Q] = \operatorname{Var}[\log q] + \operatorname{Var}[\log U]$. With a 5 % fit and a ±1 m s⁻¹ wind on 3 m s⁻¹, 98 % of the rate's variance is the wind's.
+- **The fast posterior has a referee.** NUTS on the same posterior checks the Laplace approximation; when they agree, the fast one is used.
+:::
+
+(bg-cycle-quantification-operators)=
+## The operators
+
+::::{card} 1 · Mass enhancement
+*add up the gas, divide by the time it takes to leave*
+
+$$
+\mathrm{IME} = \sum_{n \in \mathcal{M}} \kappa \hat{\alpha}_n a
+$$
+
+$$
+Q = U_\text{eff} \mathrm{IME} / L
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\hat{\alpha}$ | `(row, col)` | ppm·m | example 1's map |
+| u | $U_{10}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
+| θ | $\theta_a, \theta_b$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
+| const | $\kappa, a$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
+| est | $\mathcal{M}, L$ | `(row, col)`, `()` | bool, m | mask and its length scale |
+| out | $Q$ | `()` | kg s⁻¹ | eq. 2 |
+::::
+
+↓ *a model that predicts the image, so that there is something to compare*
+
+::::{card} 2 · Column plume
+*plumax: what a steady plume looks like from above*
+
+$$
+w(d)^2 = w_0^2 + w_\text{ref}^2 (d / d_\text{ref})^{2b}
+$$
+
+$$
+r(\vect{s}) = \frac{1}{\sqrt{2\pi} w(d)} \exp\left(-\frac{c^2}{2 w(d)^2}\right)
+$$
+
+$$
+\Delta\Omega(\vect{s}) = q r(\vect{s}) + \Omega_\text{bg}
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\vect{s}$ | `(pixel, 2)` | m | pixel centres |
+| θ | $q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}$ | `(7,)` | | the controls |
+| const | $w_0, d_\text{ref}$ | `()`, `()` | m, m | pixel blur, reference distance |
+| est | $d, c$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
+| out | $\Delta\Omega$ | `(row, col)` | kg m⁻² | eq. 3 |
+::::
+
+↓ *fit the controls to the map*
+
+::::{card} 3 · Image fit
+*MAP estimate and its Laplace posterior*
+
+$$
+\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \vect{y} - h(\gvect{\theta}) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \gvect{\mu}_\theta \Vert^2_{\gmat{\Sigma}_\theta^{-1}}
+$$
+
+$$
+\gmat{\Sigma}_{\theta \mid y} = \left(\gmat{\Sigma}_\theta^{-1} + \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J}_h\right)^{-1}
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\vect{y}, \gmat{\Sigma}_\varepsilon$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
+| θ | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
+| out | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | the line density |
+::::
+
+↓ *the one input the image cannot supply*
+
+::::{card} 4 · Wind
+*applied after the fit, independent of it*
+
+$$
+Q = q U
+$$
+
+$$
+\operatorname{Var}[\log Q] = \operatorname{Var}[\log q] + \operatorname{Var}[\log U]
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | from the fit |
+| u | $U, s_U$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
+| out | $Q, \sigma_Q$ | `()`, `()` | kg s⁻¹ | the emission rate |
+::::
+
+(bg-cycle-quantification-example)=
+## The running example
+
+:::{admonition} Running example: the same overpass, one level up
+:class: seealso
+Example 1 left a map of the plume's column enhancement, 120 pixels above the 750 ppm·m threshold with a mean of 1 500 ppm·m. A reanalysis gives the wind at 10 m, and a catalogue gives the facility's position.
+
+| Quantity | Symbol | Value | Unit |
+|---|---|---|---|
+| Plume pixels, mean enhancement | $N_p$, $\bar{\alpha}$ | 120, 1 500 | —, ppm·m |
+| Column per ppm·m | $\kappa$ | 6.77 × 10⁻⁷ | kg m⁻² (ppm·m)⁻¹ |
+| Pixel area | $a$ | 3 600 | m² |
+| 10 m wind speed | $U_{10}$ | 7.5 | m s⁻¹ |
+| Effective-wind calibration | $(\theta_a, \theta_b)$ | (0.34, 0.44) | (—, m s⁻¹) |
+| Transport wind for the plume model (illustrative) | $U \pm s_U$ | 3.0 ± 1.0 | m s⁻¹ |
+| Relative error of the fitted line density (illustrative) | $\sigma_{\log q}$ | 0.05 | — |
+:::
+
+(bg-cycle-quantification-notation)=
+## Notation
+
+$n$ indexes the pixels at positions $\vect{s}_n$; $d$ and $c$ are a pixel's distance along and across the plume from the source $\vect{s}_0$, for a plume heading $\varphi$; $a$ is the pixel area.
+
+| Symbol | Role | Shape | Unit |
+|---|---|---|---|
+| $\vect{y}$ | observation · column enhancement map, $\kappa \hat{\alpha}$ | $\mathbb{R}^{N}$ `(row, col)` | kg m⁻² |
+| $\gmat{\Sigma}_\varepsilon$ | const · error of the map, diagonal | $\mathbb{R}^{N \times N}$ | kg² m⁻⁴ |
+| $Q$ | out · emission rate | $\mathbb{R}$ | kg s⁻¹ |
+| $q$ | state · line density, $Q / U$ | $\mathbb{R}$ | kg m⁻¹ |
+| $\varphi, \vect{s}_0$ | state · plume direction and source position | $\mathbb{R}$, $\mathbb{R}^2$ | rad, m |
+| $w_\text{ref}, b$ | state · width at $d_\text{ref}$, growth exponent | $\mathbb{R}$, $\mathbb{R}$ | m, — |
+| $\Omega_\text{bg}$ | state · residual background column | $\mathbb{R}$ | kg m⁻² |
+| $h$ | observation operator, controls to map | $\mathbb{R}^{7} \to \mathbb{R}^{N}$ | kg m⁻² |
+| $U, s_U$ | exogenous · transport wind and its standard deviation | $\mathbb{R}$, $\mathbb{R}$ | m s⁻¹ |
+
+(bg-cycle-quantification-ime)=
+## Model 1 · Add up the gas
+
+The integrated mass enhancement (IME) is the workhorse of plume quantification. It is a mass balance on the plume as one box.
+
+:::{prf:definition} The mass balance of a plume
+:label: def-cq-mass-balance
+
+Let $M(t)$ be the methane in the plume above background. The source adds it at rate $Q$, and the wind carries it out of the region with a residence time $\tau$:
+
+$$
+\frac{\mathrm{d}M}{\mathrm{d}t} = Q - \frac{M}{\tau}
+$$
+
+In steady state, $M = Q \tau$.
+:::
+
+:::{prf:assumption} B1 · Residence time from a length and a wind
+:label: asm-cq-residence
+
+The plume leaves the masked region in the time the wind takes to cross it, $\tau = L / U_\text{eff}$, where $L$ is a length scale of the mask (here $\sqrt{N_p a}$, as in Varon et al. (2018); plumax's `IMEEstimate` offers the mask's longest axis, its convex hull or its skeleton instead) and $U_\text{eff}$ an effective wind, calibrated against large-eddy simulations as a function of the 10 m wind: $U_\text{eff} = \theta_a U_{10} + \theta_b$. It breaks when the mask misses the faint edges, when the plume is not in steady state, or when the calibration's simulations do not resemble the scene.
+:::
+
+Measuring $M$ from the map as the IME and inserting B1:
+
+$$
+Q = \frac{U_\text{eff}}{L} \mathrm{IME} \text{ and } \mathrm{IME} = \sum_{n \in \mathcal{M}} \kappa \hat{\alpha}_n a
+$$ (eq-cq-ime)
+
+A second view of the same balance is the **cross-sectional flux**: in steady state the mass crossing any line across the plume per second is the emission rate, $Q = U \int \Delta\Omega(d, c) \mathrm{d}c$ at any distance $d$ downwind. It needs a centreline, and it gives one estimate per transect, whose scatter is a useful check.
+
+```python
+import plumax.geo
+
+# Shapes: R × C pixels
+# Units: [Ω] = kg m⁻²; [Q] = kg s⁻¹
+
+# today (plumax)
+# 𝓜 = [α̂_n > α_thr], small components dropped
+mask = plumax.geo.PlumeMask(threshold=750.0, min_area_px=20)(enhancement)   # (R, C) bool
+# today* (plumax)
+# IME = Σ_𝓜 κ α̂ a,  Q = U_eff · IME / L
+estimate = plumax.geo.IMEEstimate(
+    wind_speed=effective_wind, length_method="max_axis", return_uncertainty=True
+)(enhancement, mask)                                                        # → dict
+```
+
+:::{admonition} Running example: the mass enhancement
+:class: seealso
+$\mathrm{IME} = 120 \times 1\ 500 \times 6.77 \times 10^{-7} \times 3\ 600 = 439$ kg; $L = \sqrt{120 \times 3\ 600} = 657$ m; $U_\text{eff} = 0.34 \times 7.5 + 0.44 = 2.99$ m s⁻¹; so $Q = 2.99 \times 439 / 657 = 2.0$ kg s⁻¹, or 7.2 t h⁻¹.
+:::
+
+:::{warning} Watch out
+The trouble is not that the IME is biased; it is that it gives you nothing to find a bias with. It never says what the image should look like, so the compare step of the modeling cycle has nothing to compare, and its uncertainty (often quoted as ±50 %) is a statement about the method across many scenes, not about this one.
+:::
+
+(bg-cycle-quantification-plume)=
+## Model 2 · A plume that predicts the image
+
+To have something to compare, write down what a steady plume looks like from above. Start from the transport equation and simplify it in numbered steps.
+
+:::{prf:definition} Steady advection–diffusion
+:label: def-cq-advection-diffusion
+
+With the wind along $x$ at speed $U$, eddy diffusivities $K_y, K_z$ and a point source $Q$ at height $z_s$, the steady concentration $c(x, y, z)$ satisfies
+
+$$
+U \frac{\partial c}{\partial x} = \frac{\partial}{\partial x}\left(K_x \frac{\partial c}{\partial x}\right) + K_y \frac{\partial^2 c}{\partial y^2} + \frac{\partial}{\partial z}\left(K_z \frac{\partial c}{\partial z}\right) + Q \delta(x) \delta(y) \delta(z - z_s)
+$$
+:::
+
+:::{prf:assumption} B2 · Slender plume
+:label: asm-cq-slender
+
+Transport along the wind dominates diffusion along it, $U L \gg K_x$, so the $K_x$ term is dropped. It breaks in light winds, near the source.
+:::
+
+:::{prf:assumption} B3 · No flux through the ground or the top
+:label: asm-cq-noflux
+
+$K_z \partial c / \partial z = 0$ at the ground and at the top of the boundary layer, so integrating over height removes the vertical term exactly. It breaks if methane is lost or entrained, which over a few kilometres it is not.
+:::
+
+Integrating over height under B2 and B3, the column $\Delta\Omega(x, y) = \int c \mathrm{d}z$ obeys a one-dimensional diffusion equation in which $x / U$ plays the role of time:
+
+$$
+U \frac{\partial \Delta\Omega}{\partial x} = K_y \frac{\partial^2 \Delta\Omega}{\partial y^2} \text{ and } \Delta\Omega(0, y) = \frac{Q}{U} \delta(y)
+$$
+
+whose solution is a Gaussian across the plume whose width grows downwind:
+
+$$
+\Delta\Omega(x, y) = \frac{Q}{U} \frac{1}{\sqrt{2\pi} w(x)} \exp\left(-\frac{y^2}{2 w(x)^2}\right) \text{ and } w(x)^2 = \frac{2 K_y x}{U}
+$$ (eq-cq-column-plume)
+
+Card 2 generalises $w$ to a power law with a pixel-sized floor $w_0$, and rotates the coordinates to a heading $\varphi$ from a source $\vect{s}_0$, so that $d$ and $c$ are distances along and across the plume. Two consequences follow from eq. {eq}`eq-cq-column-plume` before any data are seen:
+
+- **The cross-sectional flux is constant downwind.** $\int \Delta\Omega \mathrm{d}y = Q / U$ at every $x$: the line density $q$.
+- **Only $q = Q / U$ is identifiable.** A plume twice as strong in a wind twice as fast looks exactly the same from above. plumax's column plume therefore has a line-density control and no wind control.
+
+(bg-cycle-quantification-fit)=
+## Model 3 · Fit the plume to the image
+
+:::{prf:definition} The image fit
+:label: def-cq-image-fit
+
+**1 · Joint.** Controls $\gvect{\theta} = (\log q, \varphi, \vect{s}_0, \log w_\text{ref}, b, \Omega_\text{bg})$ and the map $\vect{y}$:
+$p(\vect{y}, \gvect{\theta}) = p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})$.
+
+**2 · Factorisation.** Given the controls, pixel errors are independent: $p(\vect{y} \mid \gvect{\theta}) = \prod_n p(y_n \mid \gvect{\theta})$.
+
+**3 · Objective.** $\mathcal{J}(\gvect{\theta}) = -\log p(\vect{y} \mid \gvect{\theta}) - \log p(\gvect{\theta})$, minimised at $\gvect{\theta}^\star$.
+:::
+
+:::{prf:assumption} B4 · Gaussian pixel errors and prior
+:label: asm-cq-gauss
+
+$y_n = h_n(\gvect{\theta}) + \varepsilon_n$ with $\varepsilon_n \sim \mathcal{N}(0, \sigma_n^2)$ from example 1's map, and a Gaussian prior centred on the wind product's direction and the catalogue's position. It breaks where neighbouring pixels share an error (a residual surface feature), which a spatially correlated $\gmat{\Sigma}_\varepsilon$ or a learned background fixes.
+:::
+
+Under B4 the objective is card 3's weighted least squares. The controls enter through logarithms where they must stay positive, so the posterior is closer to Gaussian in those coordinates. At the minimum, the Laplace approximation takes the curvature as the posterior covariance; the share of each control set by the data is $1 - \sigma^2_\text{post} / \sigma^2_\text{prior}$.
+
+```python
+import jax.numpy as jnp
+import plumax.coupled as cpl
+import plumax.gauss_plume as gp
+
+# Shapes: N pixels; D = 7 controls
+# Units: [Ω] = kg m⁻²; [q] = kg m⁻¹
+
+# today* (plumax)
+# r(s; θ) = exp(−c² / 2w²) / (√(2π) w),  w² = w₀² + w_ref² (d / d_ref)^(2b)
+plume = gp.ColumnPlume(reference_distance=1_000.0, initial_width=17.3, pixel_size=60.0)
+# today (plumax)
+source = gp.ColumnPlumeSource(plume=plume, geometry=reported_geometry)
+# today (plumax)
+# Σ_ε = diag(σ_n²)
+instrument = cpl.Instrument("EMIT", receptors, retrieval_variance=column_std**2)  # (N, 2)
+# today (plumax)
+# θ ~ 𝒩(μ_θ, diag(σ_θ²)): direction from the wind product, s₀ from the catalogue
+prior = cpl.CoupledPrior.from_std(prior_mean, prior_std)
+# today (plumax)
+# h(θ) = q r(s; θ) + Ω_bg
+problem = cpl.CoupledProblem(
+    forward=cpl.build_coupled_forward(source, [instrument]),
+    prior=prior,
+    observations={"EMIT": column_map},                                         # (N,)
+)
+# today (plumax)
+# θ* = argmin 𝒥(θ),  Σ_θ|y = (Σ_θ⁻¹ + J_hᵀ Σ_ε⁻¹ J_h)⁻¹
+result = cpl.solve_coupled(problem)
+```
+
+:::{tip} Numerics
+- **Whiten the controls.** The solver works in $\gvect{\chi} = \gmat{\Sigma}_\theta^{-1/2} (\gvect{\theta} - \gvect{\mu}_\theta)$, so a metre of position and a degree of direction are on the same footing.
+- **Quasi-Newton, then curvature.** L-BFGS finds the minimum; one Hessian at the end gives the Laplace covariance.
+- **Cost.** One evaluation of $h$ is a Gaussian per pixel: milliseconds for a 256 × 256 tile. The whole fit takes seconds, which is why this example needs no emulator.
+:::
+
+(bg-cycle-quantification-compare)=
+## Compare: read the residual
+
+:::{figure} ../images/background/cycle_quantification/fig01.svg
+:label: fig-cq-plume
+
+What the plume model predicts and what goes wrong when its direction is fixed. The truth (left) heads off the reported wind; a plume forced along the reported wind (middle) compensates by widening, and its residual has one positive and one negative flank; with the direction fitted (right) the residual is noise.
+:::
+
+The first fit takes the plume's direction from the wind product and fits the rest. Two diagnostics come out of the residual $\vect{r} = \vect{y} - h(\gvect{\theta}^\star)$:
+
+- **Its size:** the reduced $\chi^2 = \frac{1}{N} \sum_n r_n^2 / \sigma_n^2$ should be near 1.
+- **Its shape:** a residual that is negative along one flank and positive along the other is a plume pointing the wrong way. No value of $q$ or $w_\text{ref}$ can rotate the prediction, so the fit widens the plume and raises $q$ to cover gas it cannot reach: a systematic misfit.
+
+**Repair.** Add the direction $\varphi$ and the source position $\vect{s}_0$ to the controls, with the wind product and the catalogue as their priors. The prior keeps them sensible when the plume is faint; when it is bright, the data share of both is close to 100 %.
+
+:::{figure} ../images/background/cycle_quantification/fig02.svg
+:label: fig-cq-ladder
+
+The outer loop on quantification. The first change is to a model that predicts the observation at all; the second adds the control the residual asked for.
+:::
+
+(bg-cycle-quantification-referee)=
+## The referee: is the quick posterior right?
+
+The Laplace posterior is a Gaussian fitted to the curvature at the optimum. It is cheap, and it is wrong when the posterior is skewed or curved: near a faint plume, or when the direction is poorly constrained. The referee samples the same posterior without that assumption.
+
+```python
+import numpyro
+import numpyro.distributions as dist
+from numpyro.infer import MCMC, NUTS
+
+# Shapes: D controls; S draws
+
+# user
+# the same posterior, sampled in coordinates scaled by the Laplace covariance:
+# θ = θ* + L χ with L Lᵀ = Σ_θ|y, so the sampler sees unit scale in every direction
+def model():
+    whitened = numpyro.sample("chi", dist.ImproperUniform(dist.constraints.real_vector, (), (D,)))
+    theta = unflatten(result.mean + cholesky @ whitened)                       # (D,)
+    # log p(θ)
+    numpyro.factor("prior", prior_log_density(theta))
+    # y ~ 𝒩(h(θ), Σ_ε)
+    numpyro.sample("y", dist.Normal(problem.predict_stacked(theta), noise_std).to_event(1),
+                   obs=column_map)
+
+# today (numpyro)
+draws = MCMC(NUTS(model), num_warmup=400, num_samples=800).run(key)            # (S, D)
+```
+
+The density is exact; only the coordinates come from the approximation. Compare the two posteriors control by control: the shift of the means in units of the sampler's standard deviation, and the ratio of the widths. When both are close to 0 and 1, the Laplace posterior is used for every scene, and NUTS is rerun when the model changes.
+
+(bg-cycle-quantification-wind)=
+## What the image cannot see
+
+Card 4 applies the wind after the fit. Because $Q = q U$ and the two are independent, the variances of their logarithms add:
+
+$$
+\sigma^2_{\log Q} = \sigma^2_{\log q} + \sigma^2_{\log U} \text{ and } \sigma^2_{\log U} = \log\left(1 + \frac{s_U^2}{U^2}\right)
+$$ (eq-cq-error-budget)
+
+:::{admonition} Units check: from a map to a rate
+:class: tip
+| Equation | Units and value |
+|---|---|
+| $q = \int \Delta\Omega \mathrm{d}c$ | $\mathrm{kg\ m^{-2}} \cdot \mathrm{m} = \mathrm{kg\ m^{-1}}$ → 2.0 / 3.0 = 0.67 kg m⁻¹ |
+| $\sigma_{\log q}$ | — → 0.05 (illustrative) |
+| $\sigma^2_{\log U} = \log(1 + 1.0^2 / 3.0^2)$ | — → $\sigma_{\log U}$ = 0.325 |
+| $\sigma_{\log Q} = \sqrt{0.05^2 + 0.325^2}$ | — → 0.328; the wind's share of the variance is 97.7 % |
+| $Q = q U$ | $\mathrm{kg\ m^{-1}} \cdot \mathrm{m\ s^{-1}} = \mathrm{kg\ s^{-1}}$ → ✓ 2.0 kg s⁻¹, 68 % interval 1.44 to 2.78 |
+:::
+
+The image fixes the plume to about 5 %; the rate inherits the wind's 33 %. A better plume model would not change that. A better wind would, and so would a catalogue that stores $q$ and applies winds later, which plumax#111 proposes.
+
+:::{warning} Watch out
+A misfitting model can land closer to the true rate than a correct one, when its error in $q$ cancels an error in the wind. Judge a model on what the data constrain (the image and $q$), not on a final number that also contains an input the model never saw.
+:::
+
+(bg-cycle-quantification-chain)=
+## What example 1's errors do here
+
+The plume fit inherits whatever example 1 got wrong. An uncorrected matched-filter map under-reads dark ground near the source and over-reads bright ground downwind; the fit faithfully reproduces that as a wrong width exponent and a biased $q$. A level cannot repair the one below it; it can only report, through its residual, that something does not fit.
+
+(bg-cycle-quantification-numbers)=
+## Worked numbers
+
+| Model | Predicts the image? | What it needs | Uncertainty |
+|---|---|---|---|
+| 1 · Mass enhancement | no | mask, $U_{10}$, calibration | a fixed fraction, about ±50 % |
+| 1′ · Cross-sectional flux | no | centreline, transport wind | scatter across transects |
+| 2 · Column plume along the reported wind | yes | wind direction as given | Laplace; residual patterned |
+| 3 · Column plume, direction fitted | yes | priors on $\varphi$, $\vect{s}_0$ | Laplace, checked by NUTS |
+| with the wind | — | $U \pm s_U$ | eq. {eq}`eq-cq-error-budget` |
+
+(bg-cycle-quantification-six-steps)=
+## The six steps, for this problem
+
+| Step | In this example | Status |
+|---|---|---|
+| **1 · Simple model** | `plumax.gauss_plume.ColumnPlume`: a Gaussian ridge with a power-law width, per unit line density | `today` |
+| **2 · Model-based inference** | `plumax.coupled.solve_coupled` (L-BFGS, Laplace); NUTS on the same posterior as the referee | `today` |
+| **3 · Emulator** | Skipped: one evaluation of the model takes milliseconds | — |
+| **4 · Emulator-based inference** | Skipped with it | — |
+| **5 · Amortized inference** | A network from the image and its context straight to the posterior of $q$, for screening thousands of scenes | plumax#87 |
+| **6 · Improve** | A meandering centreline (plumax#270), cross-plume transects (#269), per-pixel noise from the retrieval (#272), the gate against metered releases (#273) | plumax#265 |
+
+:::{tip} What the two cycles did here
+- **Modeling cycle:** the first change was not a better parameter but a different kind of model, one that predicts the observation. After that, one residual named one missing control.
+- **Six steps:** the model is cheap, so steps 3 and 4 are skipped and the referee of step 2 is simply a sampler.
+- **What stays open:** the wind. No turn of either cycle on this image reduces it.
+
+*Real plumes bend. A straight plume on a bent one leaves a residual of the same kind as the misdirected one, and the next control is a centreline (plumax#270).*
+:::
+
+(bg-cycle-quantification-next)=
+## What example 3 receives
+
+| Handed on | Value | Used in example 3 as |
+|---|---|---|
+| One catalogue event | $Q$ = 2.0 kg s⁻¹ = 7 200 kg h⁻¹, $\sigma_{\log Q}$ = 0.33 | what a detection looks like |
+| Draws of $Q$ | from the posterior of $\log q$ and the wind | the measurement error of each detection's rate |
+| How it is built | `plumax.population.catalog.event_from_posterior` | the per-event payload of the population tier |
+
+:::{admonition} Sources and status
+:class: dropdown
+The mass enhancement is Varon et al. (2018), as implemented by `plumax.geo.IMEEstimate`. The column plume, the line density and the treatment of the wind follow plumax's `docs/design/01_tier1_image_fit.md`. Lines marked `today` call names that exist in plumax at `290f31f`, newer than the submodule pin; `user` marks what the sketch defines. The running example's IME numbers are the explainer kit's; the transport wind and the fit's relative error are illustrative, and the error budget is computed from them.
+:::

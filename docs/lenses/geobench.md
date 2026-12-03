@@ -1,0 +1,570 @@
+---
+title: "GeoBench"
+subtitle: "GeoStack · GeoBench · design map · 1 December 2026"
+short_title: "GeoBench"
+description: "A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis. This page builds GeoBench from that theory, with how to keep a reference honest and what a score ca"
+label: "lens-geobench"
+date: "2026-12-01"
+---
+
++++ {"part": "abstract"}
+
+A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis. This page builds GeoBench from that theory, with how to keep a reference honest and what a score can see, then designs its cells and cards, then plans the build. On the [hub](#lens-five-lenses)'s map it is the stack's rhetoric, where the lenses' logic becomes evidence anyone can rerun. It is the basis for the repository, then its docs and a paper; the detail lives in the October design doc and catalogue.
+
++++
+
+:::{figure} ../images/lenses/geobench/fig01.png
+:label: fig-lens-geobench-1
+:alt: Shelves
+:width: 100%
+
+Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
+:::
+
+:::{figure} ../images/lenses/geobench/fig02.png
+:label: fig-lens-geobench-2
+:alt: Figure
+:width: 100%
+
+:::
+
+(lens-geobench-experiment)=
+## A benchmark is an experiment on methods
+
+A benchmark makes a claim of one shape: method A answers question Q better than method B, under conditions C, and we can say why. That is an experiment whose subjects are methods. It has the parts of any experiment: a world that generates data, a question, the answers being compared, a reference that stands in for the truth, and a measurement. Two more parts make it repeatable: the cell, a comparison that changes one thing at a time, and the card, the protocol frozen before anything runs. The first five are theory and come first on this page; the last two are design.
+
+:::{figure} ../images/lenses/geobench/fig03.png
+:label: fig-lens-geobench-3
+:alt: Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+:width: 100%
+
+Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+:::
+
+Symbols: $\mathbf{x} \in \mathbb{R}^{D_x}$ the state of the world, $\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\mathbf{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\mathbf{y} \in \mathbb{R}^{D_y}$ the data; $\psi \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over ψ; $\psi^\star$ the truth, $p_\tau(\psi \mid \mathbf{y})$ the exact posterior of the model at tier $\tau$, $\mathbf{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
+
+$$
+\mathbf{y} \sim p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\theta}; \mathbf{u}), \ \ \ \  \psi = g_\psi(\mathbf{x}, \boldsymbol{\theta}), \ \ \ \  m: \mathbf{y} \mapsto q_m(\psi \mid \mathbf{y}), \ \ \ \  S(q_m, \text{ref}) \in \mathbb{R}
+$$
+
+The reference is one of three things, in falling order of strength: the truth ψ⋆, which exists only in a simulation or a controlled experiment; the exact answer of a model, p_τ(ψ | y), which says what the method should have computed; or independent data y_ref that the method never saw.
+
+| Part | What it is | In the running example |
+|---|---|---|
+| World | how the data arise | a source emits at rate Q; wind and turbulence carry the plume; a SWIR sensor sees the column |
+| Question | what is asked, from what, for what | how much methane is this source emitting, from an L3 enhancement map, to decide whether to flag it |
+| Answer | a method's belief about the estimand | IME gives a number; the conjugate model a Gaussian; NUTS a posterior |
+| Reference | what the answer is held against | the simulated Q, the NUTS posterior, the metered rate of a controlled release |
+| Score | one number per comparison | SBC rank, interval coverage, W₁ to the oracle, gap to IME |
+
+(lens-geobench-primitives)=
+## Four things a benchmark can test
+
+Every geoscience question asks for one of four things, and what separates them is where the unknown sits relative to the data. Interpolation asks for an observable where it was not observed. State estimation asks for something hidden behind the data: a state, a parameter, a source. Forecasting asks for what comes after the data ends. The fourth asks for a map rather than a value, and it splits by what the map is learned from: a simulator (emulation), observations (identification, such as a closure learned from data), or no target at all (representation). Detection, classification, retrieval, attribution and derived products are not further kinds: each is one of these four. Neither is a counterfactual: it is one of the four, asked of a world that did not happen.
+
+:::{figure} ../images/lenses/geobench/fig04.png
+:label: fig-lens-geobench-4
+:alt: Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
+:width: 100%
+
+Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
+:::
+
+Here $\mathbf{s} \in \Omega$ is a location, $t$ a time, $\mathbf{y}_{1:N}$ the $N$ observations and $(\mathbf{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu})$ its learned stand-in with weights $\boldsymbol{\theta}_\text{emu}$, $g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\boldsymbol{\theta}_\text{clo}$, and $g_\text{enc}$ an encoder with parameters $\boldsymbol{\nu}$, whose code is $\mathbf{z} \in \mathbb{R}^{D_z}$.
+
+$$
+\text{interpolation:}\ \  p(y(\mathbf{s}_*, t_*) \mid \mathbf{y}_{1:N}), \ \  (\mathbf{s}_*, t_*) \notin \text{the observed set}
+$$
+
+$$
+\text{state estimation:}\ \  p(\mathbf{x}_{0:T}, \boldsymbol{\theta} \mid \mathbf{y}_{1:T})
+$$
+
+$$
+\text{forecasting:}\ \  p(\mathbf{x}_{T+\ell} \mid \mathbf{y}_{1:T}), \ \  \ell > 0
+$$
+
+$$
+\text{emulation:}\ \  \hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu}) \approx f \ \text{from pairs} \ (\mathbf{x}, f(\mathbf{x}))
+$$
+
+$$
+\text{identification:}\ \  f(\cdot ; g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})) \ \text{fitted to} \ \mathbf{y}_{1:T}
+$$
+
+$$
+\text{representation:}\ \  \mathbf{z} = g_\text{enc}(\mathbf{x}; \boldsymbol{\nu}), \ \text{judged by a downstream task}
+$$
+
+| Primitive | The unknown | Its natural reference | How it fails | Levels | Examples |
+|---|---|---|---|---|---|
+| **Interpolation** | an observable, where it was not observed | withheld observations: real data works | smooth where it should be sharp: low RMSE, wrong spectrum | L2 → L3, L3 → L4 | methane: `atm.ch4.grid`, XCH₄ between swaths · ocean: `ocn.ssh.map`, SSH between tracks |
+| **State estimation** | a hidden state or parameter behind the data | a simulated truth, an oracle, or rare ground truth | right fit, wrong cause: a confident answer from a wrong model | L1 → L2, L3 → L4, L4 → L5 | methane: `atm.ch4.retrieve`, `atm.ch4.emission`, the column and Q · ocean: currents and the subsurface behind SSH |
+| **Forecasting** | the state after the data ends | the future, when it arrives | skill that collapses after a predictability time | L4 → L4, L4 → L5 | methane: `atm.ch4.persistency`, the wait to the next event · ocean: `ocn.ssh.forecast` |
+| **Map, from a simulator** emulation | a cheap stand-in for a map we can already run | the simulator, on outputs and Jacobians | good outputs, wrong Jacobians; drift when rolled out | parameters → state, state → L1 | methane: `atm.rtm.emulate`, `atm.disp.emulate` · ocean: `ocn.qg.emulate` |
+| **Map, from observations** identification | a missing piece of the model: a closure, a parameterisation, a term of the dynamics | none of its own: the model it completes, run online and scored on the other three, and the laws it must keep | fits offline, drifts or blows up online | L4 → the model | ocean: an eddy closure learned from altimetry · methane: a learned plume-rise or background model |
+| **Map, with no target** representation | a code for the data | none of its own: the other three, as probes | a code that helps no task | L1 → a code | methane: a learned background · land: a pretrained code for floods |
+
+(lens-geobench-where-the-lines-fall)=
+### Where the lines fall
+
+- **The line between interpolation and state estimation is observable against hidden, not the method.** Mapping SSH with 4D-Var is still interpolation when it is scored on SSH at withheld tracks; inferring currents or the subsurface from the same run is state estimation. The question fixes the primitive; the method's model is its tier.
+- **Parameters are states that do not change.** Calibration and an emission rate are state estimation with the parameters added to the state.
+- **Detection, attribution and derived products are state estimation of a discrete or derived state.** A plume mask, a source-to-facility link and an emission total ψ = g_ψ(x) are all hidden quantities behind the data.
+- **Inside the fourth, the line is the source, not the object.** An eddy closure fitted to the coarse-grained forcing of a high-resolution run is emulation: the forcing is its reference. The same closure fitted to altimetry is identification: nothing observes the forcing, so it can only be judged by what the model does with it.
+- **Identification and representation have no reference of their own.** A closure is scored online: plug it into the model, run it, and score the model on the other three primitives and on the laws it must keep. Offline skill on the forcing does not predict online stability. A code is scored by probes, as GEO-Bench does. Emulation does have a reference: the simulator, on outputs and Jacobians.
+- **Each primitive decides which truth exists.** Interpolation can be scored on real data by withholding; forecasting by waiting; emulation against the simulator; state estimation needs a simulated truth or a rare ground truth such as a controlled release.
+
+(lens-geobench-which-world-the-one-that-happened-or-an-interven)=
+### Which world: the one that happened, or an intervened one
+
+Some questions ask about a world that did not happen: how much more likely warming made a heatwave, what a facility would emit without a repair, where sea level goes under a scenario. These are not a fifth kind. Each is one of the four, asked of a world where an input $\mathbf{u}$ has been set by intervention to $\mathbf{u}_1$. A projection is a forecast under a scenario. Attributing an event is a contrast between two worlds: with $E$ the event, the probability ratio compares its chance in the factual world with its chance in a world without the cause, $\mathbf{u}_0$:
+
+$$
+p(\psi \mid \mathbf{y}, \mathrm{do}(\mathbf{u} = \mathbf{u}_1)), \ \ \ \  \mathrm{PR} = \frac{\mathbb{P}(E \mid \text{factual})}{\mathbb{P}(E \mid \mathrm{do}(\mathbf{u} = \mathbf{u}_0))}
+$$
+
+The intervened world is never observed, so its only reference is a model, and a card states its world: factual, or `do(u = u₁)`. Three things make a counterfactual answer testable anyway:
+
+- **Interventions that were observed.** A controlled release is an intervention, do(Q = Q₀), whose answer is metered. A facility repair, the 2020 lockdowns and the cooling after Pinatubo are natural experiments. A method's counterfactual claims are scored where one exists.
+- **Spread across the ladder.** The same counterfactual is asked of every tier, and their spread is the structural uncertainty, reported next to the answer, as multi-model ensembles do in climate attribution.
+- **Laws hold in every world.** Process scores need no reference (see below), so they apply to an intervened world as they do to a forecast.
+
+(lens-geobench-activities)=
+## Four activities: what people do with them
+
+The extreme-events framework names what anyone working with a geophysical event does: discover it, monitor it, attribute it and analyse it, then feed confirmed results back as labels and rerun the archive as methods improve. The primitives are what is computed; the activities are why. An activity composes primitives, and it decides what a good answer is for, so it decides what the scores have to see.
+
+:::{figure} ../images/lenses/geobench/fig05.png
+:label: fig-lens-geobench-5
+:alt: The activities, each with the primitives it composes. Labeling and reanalysis are dashed: a benchmark does not score them, it is built from them.
+:width: 100%
+
+The activities, each with the primitives it composes. Labeling and reanalysis are dashed: a benchmark does not score them, it is built from them.
+:::
+
+| Activity | It asks | Composes | It produces | Its scores see | Its reference comes from |
+|---|---|---|---|---|---|
+| **Discovery** | where is something happening that we were not watching? | state estimation (detection); representation (search) | detections, candidate entities | detection: probability of detection, false alarms per area | labels on scenes |
+| **Monitoring** | what is happening at the places we already watch? | state estimation per look; interpolation across revisits; forecasting (persistence) | time series, persistence, alerts | event and temporal: persistence, wait-time coverage | records with their non-detections |
+| **Attribution** | what caused it, and who is responsible? | state estimation of a link | links from sources to facilities, assets, operators, with a confidence | classification of links, calibration of the confidence | reviewed links |
+| **Analysis** | how much, how often, and how is it changing? | state estimation (quantification); interpolation and forecasting (trends, totals) | rates, totals, trends, reanalyses | probabilistic and budget: coverage, SBC, totals | controlled releases, inventories |
+
+- **Labeling and reanalysis are where a benchmark comes from.** A person's verdict on a detection is a real-data reference; rerunning the archive under a fixed version is a contract. GeoBench's reference tracks and contract hashes are these two, formalised.
+- **The activities are a cascade.** Discovery, monitoring, attribution and analysis chain: each stage's output is the next stage's data, so a cascade of cards scores each stage and the chain, and attributes the chain's error to its stages.
+- **The activity chooses the lens.** Discovery fails by missing or inventing events, so its scores are detection scores; analysis fails by bias and overconfidence, so its scores are probabilistic. A benchmark that scores discovery with RMSE measures the wrong thing.
+- **Every problem class fits.** Trace gases, field anomalies, surface water and land change, fire, water-surface anomalies and ground deformation, the framework's six classes, all run the same four activities.
+
+(lens-geobench-questions)=
+## A question: a primitive, for an activity, in a domain
+
+A question pins four things: the estimand ψ, the evidence y (its level and its sensors), the conditions c under which it is asked, and the decision d the answer serves. Its primitive follows from where ψ sits relative to y, and its activity from d. The same estimand can make several questions: an emission rate asked for an inventory and asked for an alert are scored differently.
+
+(lens-geobench-when-a-question-can-be-benchmarked)=
+### When a question can be benchmarked
+
+- **ψ is defined without a method.** "The ocean state" is not; "daily-mean SSH on a 1/20° grid" is.
+- **ψ is resolvable at the data's scale.** A question asked below the pixel, the revisit or the channel width has no answer in the data (the multiscale page).
+- **A reference exists.** For at least one of the four kinds of truth below; otherwise the question waits as a card without a score.
+- **The decision is named.** Without it there is nothing for the scores to aim at, and any metric looks as good as any other.
+
+(lens-geobench-questions-across-the-domains)=
+### Questions across the domains
+
+| Question | Primitive | Activity | Level | Card |
+|---|---|---|---|---|
+| How much methane is this source emitting? | state estimation | analysis | L3 → L4 | `atm.ch4.emission` |
+| Is there a plume in this scene? | state estimation (detection) | discovery | L2 → L3 | `atm.ch4.grid` |
+| When will this source emit again? | forecasting | monitoring | L4 → L5 | `atm.ch4.persistency` |
+| Which facility does this plume come from? | state estimation (a link) | attribution | L4 → L5 | no card yet |
+| Can a network replace the radiative transfer? | emulation | all four, as a cheaper forward model | state → L1 | `atm.rtm.emulate` |
+| What is SSH between the altimeter tracks? | interpolation | analysis | L3 → L4 | `ocn.ssh.map` |
+| What will SSH be in ten days? | forecasting | monitoring | L4 → L4 | `ocn.ssh.forecast` |
+| What is the 50-year return level of the hottest day here? | state estimation, then interpolation | analysis | L2 → L4 | `lnd.tx.extremes` |
+| Is a fused SST as sharp as its sharpest input? | interpolation | monitoring | L2 → L3 | `obs.fusion.temporal` |
+| Does a pretrained code help find floods? | representation | discovery | L1 → L3 | no card yet |
+| Can a closure learned from altimetry keep a coarse QG model on track? | identification | analysis, forecasting | L4 → the model | no card yet |
+| How much did the repair cut this facility's emissions? | state estimation, in two worlds | analysis | L4 → L5 | no card yet |
+| Did warming make this heatwave more likely? | state estimation, in two worlds | attribution | L4 → L5 | no card yet |
+
+Five rows have no card: attribution, representation, identification and the two counterfactuals. All are gaps in the catalogue, not in the theory.
+
+(lens-geobench-truths)=
+## What a score can know
+
+There are four kinds of truth, so a score answers one of four questions. Every score on a card says which. A low RMSE that does not say whether it measured computation, model or world is the usual way a leaderboard misleads.
+
+| Kind | It asks | Its reference | Available for | Error terms it sees |
+|---|---|---|---|---|
+| **Computation** | is the answer what the model implies? | the exact posterior p_τ(ψ \| y) | every primitive, on synthetic or real data | inference, emulation, amortization |
+| **Model** | is the model right? | the next tier p_τ₊₁, or the truth ψ⋆ | synthetic data, where tier τ + 1 is valid | model |
+| **World** | is the answer right? | ψ⋆, or independent data y_ref | interpolation and forecasting on real data; state estimation only with ground truth | all of them, unsplit |
+| **Decision** | does the answer change the action? | the value of the information | no card yet (scientific-ML note 5) | none: a separate axis |
+
+(lens-geobench-the-error-budget)=
+### The error budget
+
+The first three kinds add up. With $q_\text{amort} = q(\psi \mid \mathbf{y}; \boldsymbol{\nu})$ an amortized answer with network parameters $\boldsymbol{\nu}$, $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
+
+$$
+W_1(q_\text{amort}, \delta_{\psi^\star}) \le \underbrace{W_1(q_\text{amort}, p_{\text{emu},\tau})}_{\text{amortization}} + \underbrace{W_1(p_{\text{emu},\tau}, p_\tau)}_{\text{emulation}} + \underbrace{W_1(p_\tau, p_{\tau+1})}_{\text{model}} + \underbrace{W_1(p_{\tau+1}, \delta_{\psi^\star})}_{\text{inference}}
+$$
+
+The first two terms are computation, the third is the model, the last is the inference left at the best tier. The model term is Gupta's [hypothesis ladder](#lens-mathematical-modelling) made quantitative: what one rung of hypotheses costs.
+
+(lens-geobench-twins)=
+## Keeping the reference honest
+
+A reference can mislead in two ways. It can be made by the method's own assumptions, so the score sees only part of the error: the inverse crime. Or it can carry its own error, which the score then charges to the method. Each has a fix that turns the problem into a measurement.
+
+:::{figure} ../images/lenses/geobench/fig06.png
+:label: fig-lens-geobench-6
+:alt: The twin ladder for the running example. Each rung keeps the method fixed and makes the truth more like the world; the change in score between two rungs is the error the lower rung could not see.
+:width: 100%
+
+The twin ladder for the running example. Each rung keeps the method fixed and makes the truth more like the world; the change in score between two rungs is the error the lower rung could not see.
+:::
+
+(lens-geobench-the-inverse-crime-and-the-twin-ladder)=
+### The inverse crime, and the twin ladder
+
+A synthetic truth made by the same model, grid, prior and noise model that the method assumes is the inverse crime, Colton and Kress's name for it. The method is graded on a world built to its assumptions, so the score sees only the inference term and calls it the whole error. It is not banned: it is the bottom rung of a ladder of truths, each adding one source of error.
+
+| Rung | Truth made by | Adds | In the running example |
+|---|---|---|---|
+| **Identical twin** | the method's own model, grid, prior and noise | inference; amortization and emulation | Tier I scenes, inverted with Tier I |
+| **Fraternal twin** | another model: a higher tier, a finer grid, other numerics; θ from a wider distribution than the prior; noise from a bank of real residuals | model error | Tier III plumes and real noise, inverted with Tier I |
+| **Hybrid** | a simulated signal inserted into real data | the real background and its clutter | Tier III plumes added to real scenes that have none |
+| **Observed intervention** | the world, under a known intervention | the world, with a known answer | controlled releases, metered Q |
+| **Independent data** | the world | everything, unsplit | an inventory, a second sensor |
+
+$$
+\Delta_\text{model} = S_\text{fraternal} - S_\text{identical}, \ \ \ \  \Delta_\text{background} = S_\text{hybrid} - S_\text{fraternal}
+$$
+
+With $S$ a score where lower is better, measured on one rung, each difference is the error that the rung below could not see. The first is the budget's model term, measured on the truth rather than against the next tier's oracle.
+
+- **A card names both models.** Its truth generator and the method's model, which must differ in at least one of tier, grid, numerics, prior or noise. The identical twin runs too, but only as the computation check.
+- **A learned method's training simulator is part of its model.** Train on one simulator and test on another: the perfect-model, leave-one-model-out test of climate science.
+- **A reference must not be made by a method under test.** A reanalysis built with the model being benchmarked scores that model twice. The card records each reference's provenance, and a method that shares a model or data with it is flagged.
+
+(lens-geobench-references-have-errors)=
+### References have errors
+
+Write $\psi_\text{ref}$ for the value a reference reports, and model it by its error model $p(\psi_\text{ref} \mid \psi^\star)$: the distribution of what the reference reports when the truth is $\psi^\star$. It can take any form: additive or multiplicative, skewed, bounded, heavy-tailed, or a confusion matrix for labels.
+
+| Reference | Error model | Form |
+|---|---|---|
+| In situ data, an altimeter track | additive, an instrument's specification | often near-Gaussian |
+| A metered release rate | multiplicative: a percentage of the rate | log-normal; never negative |
+| A reanalysis | its ensemble spread, plus a bias the spread does not show | an ensemble, not a formula |
+| Counts: detections, pixels flagged | counting noise | Poisson or negative binomial |
+| A label from an annotator | a confusion matrix: P(label \| true class) | categorical |
+
+Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\psi)$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\psi^\star$.
+
+$$
+q_{\text{ref},m}(\psi_\text{ref}) = \int p(\psi_\text{ref} \mid \psi) q_m(\psi) \mathrm{d}\psi, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \psi_\text{ref})
+$$
+
+The second is the noise floor: the expected score of a perfect method, one that knows $\psi^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
+
+$$
+S_\text{floor} = \mathbb{E}_{p(\psi^\star)} \mathbb{E}_{p(\psi_\text{ref} \mid \psi^\star)}[S(p(\cdot \mid \psi^\star), \psi_\text{ref})]
+$$
+
+For the log score the floor is the conditional entropy $\mathbb{H}[\psi_\text{ref} \mid \psi^\star]$. The familiar cases are special cases. If the error is additive, zero mean, variance $\sigma_\text{ref}^2$ and independent of the method's error, whatever its distribution, the squared error of a point answer $\hat{\psi}_m$ splits as $\mathbb{E}[(\hat{\psi}_m - \psi_\text{ref})^2] = \mathbb{E}[(\hat{\psi}_m - \psi^\star)^2] + \sigma_\text{ref}^2$, so its floor is $\sigma_\text{ref}^2$. If the error is also Gaussian and the answer is $\mathcal{N}(\mu_m, \sigma_m^2)$, the push-forward is $\mathcal{N}(\mu_m, \sigma_m^2 + \sigma_\text{ref}^2)$, in closed form.
+
+- **Every reference carries an error model, with its source.** Its family and parameters, and where they came from: a metering campaign, repeated annotation, a reanalysis ensemble, an instrument's specification. A card with no error model scores against a perfect reference and says so.
+- **Draw the floor under every score.** Computed from the error model, by Monte Carlo when there is no closed form.
+- **Without truth, estimate the error model.** Triple collocation gives each of three independent estimates its error variance with no truth (Stoffelen 1998), but it assumes linear, additive errors; multiplicative errors become additive in log space. Beyond that, treat the truth as a latent variable and fit the error models of all the references jointly.
+- **Labels are references too.** Each annotator gets a confusion matrix, estimated from repeated labels with no truth (Dawid and Skene 1979); Cohen's κ summarises it. A detector is scored against the label distribution, and none is ranked above another by less than the annotators disagree.
+
+(lens-geobench-scores)=
+## What a score can see
+
+A score can only see the failures it is built to see, and one point-wise number misses most of the ways a geophysical answer fails. The validation-and-metrics draft sorts the rest into five families. Four of them are already axes of the engine's taxonomy (`Unit` × `Lens` × `Stage`). The fifth, scale, is not, and it is the one that stops a global mean from hiding a regional failure.
+
+| Family | It catches | Tag in the taxonomy (scorers may not exist yet) | Methane | Ocean |
+|---|---|---|---|---|
+| **Scale**: space, time, frequency | errors a global mean dilutes; skill that collapses at some lead time or scale | no axis: proposed `scale` proposed | by wind speed, by plume size, by distance from the source | by region (boundary currents, coasts), lead time, wavenumber band |
+| **Representation**: point-wise, probabilistic, spectral, structural | the double penalty, overconfidence, blurring | `Lens`: pointwise, probabilistic, spectral, structural today | error in Q; CRPS and coverage; plume IoU | RMSE; CRPS; the spectral slope; eddy matching |
+| **Frame**: Eulerian, Lagrangian | right fields, wrong transport | `Unit`: field, trajectory today | the enhancement map against particle paths (plumax Tier II) | drifter dispersion, residence times, coherent structures |
+| **Process**: gradients, density, budgets, invariants | skill from correlation, not physics; drift in long rollouts | `Lens`: physical; `Unit`: budget today | mass: the plume's mass consistent with Q and the wind | geostrophic balance, static stability, heat, salt and energy budgets, PV |
+| **Phenomena**: events, contingency, properties | events smoothed, displaced or weakened | `Unit`: event; `Lens`: detection today | plume detection: POD, FAR, CSI; per matched plume, the rate error | eddies and marine heatwaves: CSI, IoU, lifetime and intensity errors |
+
+- **Process scores need no reference.** The laws are the reference, so they score where data is missing: an intervened world, a closure run online, a data-sparse region. They belong on every card that cannot have world truth.
+- **The double penalty is why the structural and spectral lenses exist.** A plume displaced by one pixel is penalised twice by RMSE, once where it is missing and once where it appears, so the RMSE-optimal answer is a blur. Spatial verification scores the displacement once: the fractions skill score (Roberts and Lean 2008) and object-based scores (Davis et al. 2006).
+- **An event needs a definition before it gets a score.** The card fixes the threshold, duration and extent that make an event, such as SST above its 90th percentile for five days for a marine heatwave (Hobday et al. 2016), and applies the same definition to answers and references.
+- **Tails get their own scores.** Threshold-weighted CRPS (Gneiting and Ranjan 2011) weights the score above a level. For methane, the largest emitters dominate the total, so a card scores the largest decile of Q on its own.
+- **Cost is a score.** Training cost (paid once), cost per query, and memory, reported for every cell. The draft asks for it, and the six-step cycle exists to lower it, so a result is an accuracy–cost frontier, not a single winner.
+
+(lens-geobench-validity)=
+## Why anyone should believe a score
+
+Cook and Campbell name four ways a comparison can be wrong: statistical conclusion, construct, internal and external validity. A benchmark adds a fifth, the reference's. Each part of GeoBench's design exists to defend one of them, which is the test for whether a part belongs.
+
+| Validity | It holds when | It breaks when | Defended by |
+|---|---|---|---|
+| **Statistical conclusion** | a difference is larger than chance | a win inside the noise; pixels counted as independent cases; the best of fifty comparisons reported | paired block-bootstrap intervals on every contrast; control of false discoveries |
+| **Construct** | the score measures what the question asks | RMSE on a detection task; a mean scored where the spread matters; a global mean over a regional question | the activity's lens; the scale partition; the kind of truth on every score |
+| **Internal** | differences come from the method | leakage between splits; tuning on the test set; one lucky seed; a forecast whose inputs saw the future | space-time block splits, an as-of time for every input, seeds, replications, the contract hash |
+| **External** | results carry beyond the benchmark | a synthetic world that is too kind; one region, one season; the bulk scored, the tails asked about | the twin ladder; temporal and regime holdouts; tail scores; scenario strata |
+| **Reference** | the reference is better than what it judges | the inverse crime; a reference made by a method under test; the reference's error charged to the method | the twin ladder; provenance on the card; the reference's error model and its noise floor |
+
+:::{figure} ../images/lenses/geobench/fig07.png
+:label: fig-lens-geobench-7
+:alt: Figure
+:width: 100%
+
+:::
+
+(lens-geobench-cube)=
+## The cell: a controlled contrast
+
+A cell fixes every factor of the experiment but the ones it names, so a comparison between two cells that differ in one coordinate attributes the score difference to that coordinate. That is why the cell has these four axes: three of them isolate one term each of the error budget, and the fourth, the level, is the question being asked. Scenario and regime are not factors you choose between: they are strata you condition on, because they decide which truths exist.
+
+:::{figure} ../images/lenses/geobench/fig08.png
+:label: fig-lens-geobench-8
+:alt: Two faces of the methane cube: tiers against rungs, as plumax's README reports them today, and the level face, a cascade of four cards from retrieval to persistency.
+:width: 100%
+
+Two faces of the methane cube: tiers against rungs, as plumax's README reports them today, and the level face, a cascade of four cards from retrieval to persistency.
+:::
+
+| Axis | Isolates | Values | Engine today | Proposed |
+|---|---|---|---|---|
+| **Level** | the question's transition: a stratum | L0 to L5, as the data-levels skill names them | L0 to L4, with L2 called gap-filled part | B3: the data-levels names, and L5 |
+| **Tier** | model error | the application's model ladder | shares `complexity` with variants proposed | G1: `Cell.tier` |
+| **Rung** | emulation, amortization | the six steps | `RUNG_NAMES` today | unchanged |
+| **Variant** | inference error | methods within a step, simplest first | `complexity` part | G1: `Cell.variant` |
+
+- **A result is a set of contrasts, not a leaderboard.** A leaderboard averages over the cube and throws away the attribution; a contrast keeps it.
+- **Move one axis at a time.** Two variants at one rung; one rung against the one below; one tier against the next. A comparison that moves two is refused.
+- **The cube is sparse.** A cheap model skips the emulator rungs; a tier is a reference only on the cases where it is the better physics.
+
+(lens-geobench-what-each-cell-is-scored-against)=
+### What each cell is scored against
+
+| Rung | Reference | In ReferenceRule |
+|---|---|---|
+| 1 model | nothing: it is the generator | `NONE` today |
+| 2 inference | known θ in the synthetic regime; the tracks in the real one | `KNOWN_THETA` today; tracks proposed |
+| 3 emulator | the tier's simulator, on outputs and Jacobians | `SIMULATOR_OUTPUT` today; Jacobians proposed |
+| 4 emulator inference | the same tier's rung-2 oracle | `ORACLE_POSTERIOR` today; per tier proposed |
+| 5 amortized | the same tier's rung-2 oracle, and known θ | `ORACLE_POSTERIOR` today |
+| 6 improve | what it replaces: one component swapped | `BEST_VALIDATED_BELOW` today |
+| tier τ + 1 | tier τ, only where τ + 1 is the better physics | proposed |
+
+(lens-geobench-a-contrast-with-its-interval)=
+### A contrast with its interval
+
+Score methods A and B on the same $N_\text{case}$ cases. With $S_n(\cdot)$ the score on case $n$, the contrast is the mean of the paired differences $d_n$:
+
+$$
+d_n = S_n(A) - S_n(B), \ \ \ \  \hat{\Delta} = \frac{1}{N_\text{case}} \sum_{n=1}^{N_\text{case}} d_n
+$$
+
+Its interval comes from a block bootstrap: resample whole space-time blocks of cases with replacement, recompute $\hat{\Delta}$, and take the 2.5 and 97.5 percentiles. Errors are correlated in space and time, so pixels and days are not independent cases, and an interval that treats them as independent is far too narrow.
+
+- **Paired.** Both methods on the same cases, so the variation between cases cancels.
+- **Blocked.** Blocks at least as long as the errors' decorrelation length and time. For a series of forecast errors, the Diebold–Mariano test does the same job.
+- **Counted.** A cube makes hundreds of contrasts, so the false discovery rate is controlled (Benjamini–Hochberg) and the number of contrasts made is reported.
+- **A win is an interval that excludes zero and clears the noise floor.** Anything less is a tie.
+
+(lens-geobench-baselines-a-floor-and-a-bar)=
+### Baselines: a floor and a bar
+
+A score means something only next to what the question gets for free and what it gets today. Each card names two baselines: a floor, the cheapest method with no skill, and a bar, the best method in use. For a score where lower is better, skill against a baseline is
+
+$$
+\mathrm{skill}_m = 1 - \frac{S_m}{S_\text{base}}
+$$
+
+which is 1 for a perfect answer and 0 for no better than the baseline. Beating the floor shows the method learned something; only beating the bar is a result, which is the draft's point that a model should improve on the best existing approach, not on a weak baseline.
+
+| Primitive | Floor | Bar |
+|---|---|---|
+| **Interpolation** | nearest neighbour; climatology | optimal interpolation, the operational map (DUACS for SSH) |
+| **State estimation** | the prior alone | the method in use (IME for Q); the closed form where one exists |
+| **Forecasting** | persistence; climatology | damped persistence; the operational forecast |
+| **Emulation** | a linear response; a lookup table | the simulator itself, run at the same cost |
+| **Identification** | no closure; a constant coefficient | the standard closure (GM, Leith) |
+| **Representation** | the raw inputs; PCA | a supervised model of the same size trained on the probe's labels |
+
+(lens-geobench-card)=
+## The card: a pre-registered protocol
+
+A card is the experiment written down before it runs: the question, the cases and how they are drawn, the split, the references and the scores, and what counts as success. Fixing these first is what stops a benchmark from drifting toward whatever the newest method is good at. Each field defends one kind of validity, and the card's coordinates place it in the cube.
+
+:::{figure} ../images/lenses/geobench/fig09.png
+:label: fig-lens-geobench-9
+:alt: The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
+:width: 100%
+
+The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
+:::
+
+| Field | What it pins | Defends | atm.ch4.emission | Engine today |
+|---|---|---|---|---|
+| **Primitive, activity** | what is asked, and why | construct | state estimation, for analysis | proposed |
+| World | the factual world, or an intervention | construct | factual; a controlled release is do(Q = Q₀) | proposed |
+| **Level** | the transition it scores | construct | L3 → L4 | `Cell.level` part |
+| **Tier** | which physics | reference | plumax Tier I, then II to IV | proposed |
+| **Rung** | which step of the six | reference | 2 the oracle, 5 amortized | `Cell.rung` today |
+| **Variant** | which method within a step | internal | IME, conjugate, NUTS; a regressor, a flow | `complexity` part |
+| Regime | synthetic truth or real data | external | simulated scenes; controlled releases | proposed |
+| Scenario | the scales, the sensor, the conditions | external | EMIT-like SWIR, 60 m, 64 × 64; wind speed U, stability class | proposed |
+| Data recipe | how cases are found, matched and split; when inputs were available | internal, external | a catalogue query; releases held out by campaign; the latest year held out; inputs as of the scene time | proposed |
+| Truth generator | which model makes the synthetic truth, and how it differs from the method's | reference | Tier III plumes and real noise; the method assumes Tier I and white noise | proposed |
+| Reference | what each cell is held against, with its error model and provenance | reference | known θ, the tier's oracle, the metered rate and its uncertainty | `ReferenceRule` today; error models proposed |
+| Baselines | a floor and a bar | construct | floor: the prior; bar: IME | proposed |
+| Scores | what failure can be seen, at which scale, and which truth | construct | SBC, coverage, W₁ to the oracle, skill against both baselines; the largest decile of Q; cost per scene; KL from prior to posterior | tags today; scale, cost and posterior scorers proposed |
+| Contract | the hash that freezes it all | internal | card, recipes, split, scorers, lockfile | proposed |
+
+(lens-geobench-a-cards-life)=
+### A card's life
+
+**Draft**, a card with no code, which still pins the data, split and scores · **coded**, a Task and its estimators · **validated**, its gates pass · **frozen**, its contract hashed · **versioned**, a change is a new hash, never an edit.
+
+(lens-geobench-the-running-example)=
+### The running example
+
+The running example's model, with $Q \in \mathbb{R}_{\ge 0}$ the emission rate (kg/s); $\mathbf{u} = (U, c_\text{stab})$ the inputs, $U$ the wind speed (m/s) and $c_\text{stab}$ the Pasquill stability class; $\mathbf{J}_h(\mathbf{u}) \in \mathbb{R}^{N_\Omega \times 1}$ the footprint, the column enhancement per unit rate in each of $N_\Omega = 4096$ pixels; $\mathbf{y} \in \mathbb{R}^{N_\Omega}$ the retrieved enhancement and $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{N_\Omega \times N_\Omega}$ its error covariance:
+
+$$
+\mathbf{y} = \mathbf{J}_h(\mathbf{u}) Q + \boldsymbol{\varepsilon}, \ \ \ \  \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon)
+$$
+
+Linear in Q once u is fixed, so its posterior is exact: the engine can be tested on it before any science is, and a learned estimator has to beat both the physics (the IME mass balance) and the exact answer.
+
+:::{figure} ../images/lenses/geobench/fig10.png
+:label: fig-lens-geobench-10
+:alt: Figure
+:width: 100%
+
+:::
+
+(lens-geobench-suites)=
+## Suites: what is benchmarked
+
+Forty-one cards in five suites, from the catalogue doc. A suite is a family of cards that share a model ladder, and each now lives on its application's page, with its cards, tiers, twin ladder, first card and gaps; what the five share is the [Application stack](#app-application-stack). A card gets code only when a library in the stack already owns its forward model or its oracle; the rest stay drafts.
+
+| Suite | Cards | Primitives | First to build |
+|---|---|---|---|
+| [**Sources**](#app-sources) | 11 | all four | `atm.ch4.emission` |
+| [**Ocean surface**](#app-ocean-surface) | 19 | interpolation, state estimation, forecasting, emulation | `ocn.ssh.map` |
+| [**Sensor fusion**](#app-sensor-fusion) | 5 | interpolation | `obs.fusion.temporal` |
+| [**Land extremes**](#app-land-extremes) | 3 | state estimation, interpolation | `lnd.tx.extremes` |
+| [**Calibration**](#app-calibration) | 3 | state estimation, forecasting | `cal.lgss` |
+
+- **Calibration goes first.** Its oracles are exact, so any failure is the engine's, not the science's.
+- **Four gaps the theory exposes.** No card tests attribution, a representation, an identification or a counterfactual. All four are in the theory; the catalogue has not caught up.
+- **Fusion is the multiscale page made into benchmarks.** Its five cards are the spatial, temporal and spectral axes, their combination, and the geometry of support, which waits on a footprint-aware observation operator (Sensor fusion, note 1).
+- **Names have moved since October.** somax is now sesmax, the extremes are pyrox-xtreme, xrtoolz's metrics are geotoolz's `xrops`, and rtmx is radtrax. plumax has moved too: Tier II's footprint emulator and emulator-based inversion, and Tier IV's nonlinear inversion, have landed.
+
+(lens-geobench-packages)=
+## The workspace: four packages
+
+GeoBench is its own repository beside GeoApps: a uv workspace of four packages on pipekit-evaluate. The engine stays domain-free, the science stays in its libraries, and GeoBench holds only what is specific to comparing them: the cards, the wiring, the data recipes and the record of every run.
+
+:::{figure} ../images/lenses/geobench/fig11.png
+:label: fig-lens-geobench-11
+:alt: Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
+:width: 100%
+
+Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
+:::
+
+| Package | Owns | Imports | Never imports |
+|---|---|---|---|
+| **geobench-core** | the card schema and loader, the contract hash, the adapter from an `xrops` metric to a `Scorer`, the CLI | pipekit-evaluate, pipekit hashing | any domain library |
+| **geobench-data** | data recipes (catalogue queries, matchups), reference tracks, split specifications, licences | core, geocatalog, geocloud, pipekit-train splitters | the suites |
+| **geobench-experiment** | one run per scored cell, reports, the error budget, leaderboards | core, pipekit-experiment | the suites |
+| **geobench-suites** | the cards and their Tasks, one module per suite, each behind an extra | all three, and the domain libraries through extras | nothing in the stack imports it |
+
+(lens-geobench-the-name)=
+### The name
+
+`geobench` on PyPI is GEO-Bench, a foundation-model benchmark with that import name. A workspace avoids the clash: the distributions are `geobench-core`, `-data`, `-experiment` and `-suites`, imported as `geobench_core` and so on, as pipekit's are. The one thing it rules out is an umbrella distribution called `geobench`.
+
+(lens-geobench-running-one-card)=
+### Running one card
+
+```python
+# Shapes: N_Ω = 4,096 pixels (64 × 64, 60 m); N_ℰ = 2,000 draws; L = 1,000 replications
+import pipekit_evaluate as pe
+import geobench_core as gbc
+import geobench_suites as gbs
+
+# proposed (geobench-core)
+card = gbc.load_card("atm.ch4.emission")
+
+# proposed (geobench-suites)
+# y = J_h(u) Q + ε
+task = gbs.sources.EmissionTask(card, tier="I")          # → scenes (L, N_Ω)
+
+# today* (pipekit-evaluate): the cell gains tier and variant (G1)
+bench = pe.Benchmark(task=task, estimators=card.ladder(), scorers=card.scorers())
+
+# today (pipekit-evaluate)
+report = bench.run()                                       # one CellResult per estimator
+
+# proposed (G5)
+# W₁(q_amort, δ_ψ⋆) ≤ amortization + emulation + model + inference
+budget = report.budget()                                   # → four terms per tier
+```
+
+Every call but two is proposed: the engine's `Benchmark` and its `run` exist today, with a three-coordinate cell.
+
+(lens-geobench-reports)=
+## Reports: the rhetoric
+
+On the hub's map the stack's rhetoric is its weakest third: evaluation is split, decisions have no home, publishing is a proposal. GeoBench is where that third gets built, so a report says more than a score per method.
+
+- **A score per cell, tagged.** Its unit, lens, stage and scale, and the kind of truth it answers.
+- **Skill against the floor and the bar.** Never a raw score alone.
+- **Contrasts with intervals.** Each with its block-bootstrap interval, the noise floor drawn under it, and the number of contrasts made.
+- **The accuracy–cost frontier.** Each method a point at its cost per query and its skill, labelled with its training cost. The frontier is the result: an amortized method 5% worse and ten thousand times faster is on it.
+- **The twin ladder.** The same method scored on every rung of truth; the steps between rungs are the model term, the background term and the gap between synthetic and real.
+- **The error budget per tier.** Amortization, emulation, model and inference, each from cells already scored.
+- **The performance–uncertainty plane per suite.** Each tier or architecture a point with its bootstrap box, ranked by a proper score ([Gupta’s plane](#lens-mathematical-modelling)).
+- **What was learned.** The KL divergence from prior to posterior, and whether the posterior moved outside the prior ([kinds of learning](#lens-mathematical-modelling)).
+- **Attribution along a cascade.** Swap one stage for its oracle, rerun, and report the change: that stage's share of the end-to-end error.
+- **Public, hidden, versioned.** Each card has a public split to develop on and a hidden one scored only on submission, renewed with each version; a leaderboard belongs to one contract hash, so versions never mix. A submission comes with a method card: what it was trained on, what it assumes, what it cost.
+
+(lens-geobench-roadmap)=
+## Build order
+
+The engine first, proved on exact problems; then the workspace; then one card end to end; then real data, more tiers and a second domain. The gates are the design doc's, most of them closed-form.
+
+| Phase | Where | What | Gates |
+|---|---|---|---|
+| **0 · Engine** | pipekit-evaluate | tier and variant; levels named as the data-levels skill, plus L5; a static Simulator; regimes and tracks; the posterior scorers; emulators scored as simulators; rung 4 by substitution; one oracle per tier; the budget; cascades; then paired block-bootstrap contrasts, a scale axis on the taxonomy, cost captured per call, and skill against baselines | B1, B4, D1, D2, G1 to G5; the last four are new |
+| **1 · Workspace** | geobench | the four packages; the card schema with primitive, activity, world, truth generator, reference error model and baselines; the contract; the calibration suite | A1, A2, A3, C1, E2 |
+| **2 · First science** | geobench-suites | `atm.ch4.emission` at Tier I on the identical and fraternal twins (Tier III truth): IME, conjugate, NUTS, then an amortized predictor | B2, D3, E1 |
+| **3 · Real data, more tiers** | geobench-data, -suites | hybrid scenes; the controlled-release track with its metering error; campaign and temporal holdouts; detection scores; Tiers II to IV with the footprint emulator; the cascade to persistency | C2, C3, F1, F2 |
+| **4 · Second domain** | geobench-suites | `ocn.ssh.map` on the sesmax ladder with scale-partitioned and Lagrangian scores, `lnd.tx.extremes`, the fusion cards; information scores and the plane; a first attribution card, a first identification card and a first counterfactual card | new gates per card |
+| **Then** | docs, paper | a docs site with one page per card; a paper on the theory, the protocol, the suites and phases 2 to 4 | — |
+
+(lens-geobench-what-geobench-needs-from-the-other-lenses)=
+### What GeoBench needs from the other lenses
+
+| Note | Where | GeoBench needs it for | Phase |
+|---|---|---|---|
+| L2 has two names | [Data levels](#lens-data-levels) | the level axis | 0 |
+| Evaluation is split between pipekit-evaluate and diagnostix | [Scientific ML](#lens-scientific-ml) note 3 | where scorers live | 0 |
+| Information measures are not scorers | [Modelling cycle](#lens-mathematical-modelling) note 2 | kinds of learning in reports | 0 to 4 |
+| Commit and publish are proposals | [Data engineering](#lens-data-engineering), steps 9 and 10 | frozen data under a contract; published results | 1, 3 |
+| Detection scores (POD, FAR, CSI) are not in the indexes | the October audit | discovery's lens | 3 |
+| Structured noise is not modelled | [Sources](#app-sources) note 5 | realistic synthetic retrievals | 3 |
+| Nothing compares structures | [Modelling cycle](#lens-mathematical-modelling) note 4 | tier comparisons and the plane | 3, 4 |
+| No footprint-aware observation operator | [Sensor fusion](#app-sensor-fusion) note 1 | `obs.fusion.support` | 4 |
+| No sub-grid eddy closures | [Ocean surface](#app-ocean-surface) note 1 | the ocean ladder's process rung; the identification card | 4 |
+| The taxonomy has no scale axis | this page, what a score can see | scale-partitioned scores | 0 |
+| Decisions have no home | [Scientific ML](#lens-scientific-ml) note 5 | the fourth kind of truth | after 4 |
+
+:::{admonition} Sources and status
+:class: dropdown
+Shelves as on the [Layer Map](../design/stack_layer_map.md) (geostack PR #331). "Inherited" marks libraries the stack uses but does not contribute to. Engine names are checked at geostack's pipekit pin (94c766d, 25 Nov 2026); plumax's tier status is from its README. The methane controlled releases are Sherwin et al. (2024), *Single-blind test of nine methane-sensing satellite systems from three continents*, AMT 17, 765. Related benchmarks: OceanBench (NeurIPS 2023) and GEO-Bench. The five families of scores follow a draft section on validation and metrics for ocean deep-learning models (in preparation). Also cited: Colton and Kress, *Inverse Acoustic and Electromagnetic Scattering Theory* (the inverse crime); Cook and Campbell (1979), *Quasi-Experimentation*; Ferro (2017), QJRMS 143, 2665; Stoffelen (1998), JGR 103, 7755; Roberts and Lean (2008), MWR 136, 78; Davis et al. (2006), MWR 134, 1772; Hobday et al. (2016), Prog. Oceanogr. 141, 227; Gneiting and Ranjan (2011), JBES 29, 411; Diebold and Mariano (1995), JBES 13, 253; Benjamini and Hochberg (1995), JRSS B 57, 289; Dawid and Skene (1979), JRSS C 28, 20.
+:::
