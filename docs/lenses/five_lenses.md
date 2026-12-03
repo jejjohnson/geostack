@@ -97,21 +97,27 @@ A benchmark as an experiment on methods: four primitives (interpolation, state e
 
 The lenses are not independent: each one leans on the ones before it. Read in this order, every page uses ideas an earlier page has already set up, with three exceptions marked below.
 
-```text
-0  Why                the problems the stack exists for
-      ↓
-1  Data levels        what the data is
-      ↓
-2  Numerical methods  how to compute on it
-      ↓
-3  Modelling          how a model is built and improved
-      ↓
-4  Scientific ML      how to learn parts of a model
-      ↓
-5  Data engineering   how all of it runs at scale
-      ↓
-   Applications and GeoBench   where the lenses meet
-```
+::::{figure}
+:label: fig-lens-five-lenses-reading-path
+
+<div class="gs-flow gs-flow-path" aria-label="Reading path">
+<div class="gs-step gs-step-none"><span class="gs-num">0</span><a class="gs-name" href="#why">Why</a><span class="gs-q">the problems the stack exists for</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-num">1</span><a class="gs-name" href="#lens-data-levels">Data levels</a><span class="gs-q">what the data is</span><span class="gs-ahead">looks ahead to 5</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-num">2</span><a class="gs-name" href="#lens-numerical-methods">Numerical methods</a><span class="gs-q">how to compute on it</span><span class="gs-ahead">looks ahead to 5</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-physics"><span class="gs-num">3</span><a class="gs-name" href="#lens-mathematical-modelling">Mathematical modelling</a><span class="gs-q">how a model is built and improved</span><span class="gs-ahead">looks ahead to 4</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-num">4</span><a class="gs-name" href="#lens-scientific-ml">Scientific ML</a><span class="gs-q">how to learn parts of a model</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-orch"><span class="gs-num">5</span><a class="gs-name" href="#lens-data-engineering">Data engineering</a><span class="gs-q">how all of it runs at scale</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-num"></span><span class="gs-name"><a href="#app-application-stack">Applications</a> and <a href="#lens-geobench">GeoBench</a></span><span class="gs-q">where the lenses meet</span></div>
+</div>
+
+Read top to bottom. Each stop is coloured by the shelf its lens lands on, as on the cards above; the tags mark the three places a page looks ahead, listed below the table.
+::::
 
 | Stop | Question it answers | Start with | Then | You can now |
 |---|---|---|---|---|
@@ -144,13 +150,20 @@ Shortcuts: an engineer can read stop 0, then 1, then 5. A scientist can stop aft
 
 The medieval arts of language as a map of the lenses, not a set of new names: grammar names things, logic reasons from them, rhetoric convinces someone else. The cards above carry the art each lens serves. Its other half, the quadrivium, maps the numerical-methods chapters and lives [on that page](#lens-numerical-methods).
 
-:::{figure} ../images/lenses/five_lenses/fig03.png
+::::{figure}
 :label: fig-lens-five-lenses-3
-:alt: Read top to bottom, as the curriculum was taught. Rhetoric is dashed because it is mostly gaps.
-:width: 100%
+
+<div class="gs-flow gs-flow-trivium" aria-label="The trivium as a map of the lenses">
+<div class="gs-flow-title">Trivium · the arts of language</div>
+<div class="gs-step gs-step-none"><span class="gs-name">Grammar</span><span class="gs-q">naming, so nothing is misread</span><span class="gs-libs">data levels · data engineering · carriers · notation</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-none"><span class="gs-name">Logic</span><span class="gs-q">what follows from what</span><span class="gs-libs">numerical methods · scientific ML · modelling cycle</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Rhetoric</span><span class="gs-q">convincing someone else</span><span class="gs-libs">evaluation · decisions · publishing · mostly gaps</span></div>
+</div>
 
 Read top to bottom, as the curriculum was taught. Rhetoric is dashed because it is mostly gaps.
-:::
+::::
 
 | Art | Asks | Here | State |
 |---|---|---|---|

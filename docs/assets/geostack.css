@@ -55,3 +55,43 @@ html.dark {
 .gs-shelf-orch > * { border-left-color: var(--gs-orch) !important; }
 .gs-wide { grid-column: 1 / -1; }
 .gs-art { display: block; margin-bottom: 2px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+
+/* Flow diagrams: a column of steps joined by arrows (the reading path, the trivium).
+   A step is a box with a coloured left edge; .gs-num, .gs-name, .gs-q and .gs-libs are its parts. */
+.gs-flow { display: flex; flex-direction: column; align-items: stretch; width: 100%; max-width: 560px; margin: 0.5rem auto; text-align: left; }
+.gs-flow-trivium { max-width: 420px; }
+.gs-flow-title { margin-bottom: 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-step { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; column-gap: 10px; row-gap: 2px; padding: 9px 12px; border: 1.4px solid var(--gs-line); border-left-width: 4px; border-radius: 8px; }
+.gs-flow-trivium .gs-step { grid-template-columns: 1fr; }
+.gs-step-dashed { border-style: dashed; }
+.gs-num { grid-row: 1 / span 2; align-self: center; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gs-line); color: inherit; font-size: 0.75rem; font-weight: 700; }
+.gs-num:empty { visibility: hidden; }
+.gs-name { font-weight: 600; }
+.gs-step a, .gs-name a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.gs-q { grid-column: 2; font-size: 0.875rem; color: var(--gs-muted); }
+.gs-flow-trivium .gs-q { grid-column: 1; }
+.gs-libs { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.gs-ahead { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 1px 7px; border: 1px dashed var(--gs-muted); border-radius: 999px; font-size: 0.7rem; color: var(--gs-muted); white-space: nowrap; }
+.gs-arrow { position: relative; height: 20px; }
+.gs-arrow::before { content: ""; position: absolute; left: 50%; top: 2px; bottom: 7px; border-left: 1.4px solid var(--gs-muted); }
+.gs-arrow::after { content: ""; position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+.gs-step-none { border-left-color: var(--gs-muted); }
+.gs-flow-trivium .gs-step-none { border-left-width: 1.4px; }
+.gs-step-describe { border-left-color: var(--gs-describe); background: var(--gs-describe-band); }
+.gs-step-fit { border-left-color: var(--gs-fit); background: var(--gs-fit-band); }
+.gs-step-physics { border-left-color: var(--gs-physics); background: var(--gs-physics-band); }
+.gs-step-data { border-left-color: var(--gs-data); background: var(--gs-data-band); }
+.gs-step-assemble { border-left-color: var(--gs-assemble); background: var(--gs-assemble-band); }
+.gs-step-orch { border-left-color: var(--gs-orch); background: var(--gs-orch-band); }
+.gs-step-describe .gs-name, .gs-step-describe .gs-name a { color: var(--gs-describe); }
+.gs-step-fit .gs-name, .gs-step-fit .gs-name a { color: var(--gs-fit); }
+.gs-step-physics .gs-name, .gs-step-physics .gs-name a { color: var(--gs-physics); }
+.gs-step-data .gs-name, .gs-step-data .gs-name a { color: var(--gs-data); }
+.gs-step-assemble .gs-name, .gs-step-assemble .gs-name a { color: var(--gs-assemble); }
+.gs-step-orch .gs-name, .gs-step-orch .gs-name a { color: var(--gs-orch); }
+
+@media (max-width: 520px) {
+  .gs-step { grid-template-columns: auto 1fr; }
+  .gs-ahead { grid-column: 2; grid-row: auto; justify-self: start; }
+}
