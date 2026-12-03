@@ -229,8 +229,8 @@ The **modeling track** turns an idea of how the system works into equations, the
 def plume(rate, spread, direction):
     """f(θ): column mass of a time-averaged Gaussian plume, in g m⁻².
 
-    Ω(x, y) = Q / (U √(2π) σ_y(x)) · exp(−y² / 2σ_y(x)²),  σ_y(x) = a x^0.9
-    with (x, y) the downwind and crosswind distance from the source.
+    Ω(s) = Q / (U √(2π) σ_cw(s₁)) · exp(−s₂² / 2σ_cw(s₁)²),  σ_cw(s₁) = a s₁^0.9
+    with s = (s₁, s₂) the downwind and crosswind distance from the source.
     """
     col, row = np.meshgrid(np.arange(SIDE), np.arange(SIDE))
     east = (col[..., None, None] + SUB[:, None] - SOURCE[0]) * PIXEL_M      # (H, W, 3, 1) m
@@ -238,7 +238,7 @@ def plume(rate, spread, direction):
     angle = direction + MEANDER[:, None, None, None, None]                  # (K, 1, 1, 1, 1)
     downwind = east * np.cos(angle) + north * np.sin(angle)                 # (K, H, W, 3, 3) m
     crosswind = -east * np.sin(angle) + north * np.cos(angle)
-    sigma = spread * np.maximum(downwind, 1.0) ** 0.9                       # σ_y, m
+    sigma = spread * np.maximum(downwind, 1.0) ** 0.9                       # σ_cw, m
     column = rate / (WIND_M_S * np.sqrt(2 * np.pi) * sigma) * np.exp(-(crosswind**2) / (2 * sigma**2))
     column = np.where(downwind > 0, column, 0.0)
     return 1e3 * column.mean(axis=(0, 3, 4))                                # (H, W) g m⁻²
@@ -565,10 +565,13 @@ $$
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{Q}$ | emission rate | `()` | kg s⁻¹ | with $a$ and $\varphi$, the entries of $\rIn{\gvect{\theta}}$: what we want to infer |
 | | $\rIn{a}$ | spread coefficient | `()` | — | |
-| | $\rIn{\varphi}$ | wind direction | `()` | rad | |
+| | $\rIn{\varphi}$ | wind direction | `()` | degrees | |
+| | $\rIn{\gvect{\theta}}$ | the entries $(Q, a, \varphi)$ together | `(3,)` | kg s⁻¹, —, degrees | |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | from a forecast |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | of the retrieval |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call |
+| | $\gvect{\varepsilon}$ | noise draw | `(row, col)` | g m⁻² | |
+| | $\rCon{f}$, $\rCon{h}$ | simulator and observation operator | $\mathbb{R}^3 \to \mathbb{R}^{D_y}$, $\mathbb{R}^{D_y} \to \mathbb{R}^{D_y}$ | | |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call; $\vect{y}$ is the flattened `(row, col)` map, $D_y = N_{\Omega_y} = 32 \times 32$ |
 
 **2 · Model-based inference**
 
@@ -581,44 +584,44 @@ $$
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f}$ | simulator | `—` | |  |
-| | $\rCon{h}$ | observation operator | `—` | |  |
-| | $\rCon{p(\gvect{\theta})}$ | prior | `—` | |  |
-| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f}$ | simulator | $\mathbb{R}^3 \to \mathbb{R}^{D_y}$ | |  |
+| | $\rCon{h}$ | observation operator | $\mathbb{R}^{D_y} \to \mathbb{R}^{D_y}$ | |  |
+| | $\rCon{p(\gvect{\theta})}$ | prior density | `()` | |  |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` | kg s⁻¹, —, degrees | 6 001 simulator calls, 67 s |
 
 **3 · Emulator**
 
 Learn the simulator from its own output: fit a fast stand-in $\hat{f}$ to pairs made with step 1. Afterwards one call takes 0.35 ms.
 
 $$
-\rOut{\gvect{\theta}_\text{emu}^\star} = \mathrm{argmin}_{\rOut{\gvect{\theta}_\text{emu}}} \mathbb{E}_{\rIn{\gvect{\theta}}} \Vert \rIn{f(\gvect{\theta})} - \hat{f}(\rIn{\gvect{\theta}}; \rOut{\gvect{\theta}_\text{emu}}) \Vert_2^2
+\rOut{\gvect{\theta}_\text{emu}^\star} = \mathrm{argmin}_{\rOut{\gvect{\theta}_\text{emu}}} \mathbb{E}_{p(\gvect{\theta})} \left[ \Vert \rIn{f(\gvect{\theta})} - \hat{f}(\rIn{\gvect{\theta}}; \rOut{\gvect{\theta}_\text{emu}}) \Vert_2^2 \right]
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | training pairs: parameters and simulated maps | `(pair, …)` |  | from step 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | `—` |  | 0.35 ms per call afterwards |
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | training pairs: parameters and simulated maps | `(pair, 3), (pair, row, col)` | kg s⁻¹, —, degrees; g m⁻² | from step 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | $\mathbb{R}^{D_\text{emu}}$ |  | 0.35 ms per call afterwards |
 
 **4 · Emulator-based inference**
 
 Rerun step 2 with the stand-in in place of the simulator. The same posterior now takes 3.2 s instead of 67 s.
 
 $$
-p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}; \rPar{\hat{f}}) p(\rOut{\gvect{\theta}})
+p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}; \rPar{\gvect{\theta}_\text{emu}^\star}) p(\rOut{\gvect{\theta}})
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | `—` |  | frozen |
-| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | $\mathbb{R}^{D_\text{emu}}$ |  | frozen |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` | kg s⁻¹, —, degrees | 6 001 emulator calls, 3.2 s |
 
 **5 · Amortized inference**
 
 Skip the inversion altogether: train a network once on simulated pairs, so that it maps observations straight to a posterior. Each new scene then takes 0.46 ms.
 
 $$
-\rPar{\gvect{\nu}^\star} = \mathrm{argmin}_{\rPar{\gvect{\nu}}} \mathbb{E}_{(\rIn{\gvect{\theta}}, \rIn{\vect{y}})} [-\log q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}})]
+\rPar{\gvect{\nu}^\star} = \mathrm{argmin}_{\rPar{\gvect{\nu}}} \mathbb{E}_{p(\gvect{\theta}, \vect{y})} [-\log q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}})]
 $$
 
 $$
@@ -627,9 +630,9 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | training pairs: parameters and noisy maps | `(pair, …)` |  | from step 1, with noise added |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | network weights | `—` |  | trained once |
-| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | posterior mean and spread | `(3,), (3,)` |  | 0.46 ms per scene |
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | training pairs: parameters and noisy maps | `(pair, 3), (pair, row, col)` | kg s⁻¹, —, degrees; g m⁻² | from step 1, with noise added |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | network weights | $\mathbb{R}^{D_\nu}$ |  | trained once |
+| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | posterior mean and spread | `(3,), (3,)` | kg s⁻¹, —, degrees | 0.46 ms per scene |
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model

@@ -20,7 +20,7 @@ The first of three worked examples of [the modeling cycle](#bg-modeling-cycle). 
 +++
 
 :::{important} TL;DR: every fast method is a slow one with assumptions; the misfit tells you which assumption broke
-- **The forward model** maps a column enhancement $\Delta X$ and a surface albedo to band radiances through Beer–Lambert absorption. Its derivative, the unit absorption spectrum $\vect{k}$, is one call of automatic differentiation.
+- **The forward model** maps a column enhancement $\alpha$ and a surface albedo to band radiances through Beer–Lambert absorption. Its derivative, the unit absorption spectrum $\vect{k}$, is one call of automatic differentiation.
 - **Optimal estimation is the referee.** It inverts the full model for each pixel and reports a posterior. It makes no approximation the forward model does not make, and it is too slow for every scene.
 - **The matched filter is step 4 of the six steps.** It is the closed-form answer when the forward model is replaced by its tangent (A1), every pixel shares one background (A2) and the clutter is Gaussian (A3).
 - **Three misfits, three derivations.** A plume inside its own background shifts the mean (A2). One target for every surface makes the score scale with brightness (A2 again). The second-order term of $\exp(\alpha k)$ makes strong plumes read low (A1).
@@ -35,27 +35,31 @@ The first of three worked examples of [the modeling cycle](#bg-modeling-cycle). 
 radtrax computes what the sensor would see: the optical depth of each layer, the radiance that reaches the sensor through all of them, and the value in each band. Nothing is fitted.
 
 $$
-\tau_l(\nu) = \rCon{\sigma}(\nu; \rExt{p_l}, \rExt{T_l}) \rExt{x_l} n_l \Delta z_l
+\tau_l(\lambda) = \rCon{\sigma_\text{abs}}(\lambda; \rExt{p_l}, \rExt{T_l}) \rExt{\mathrm{VMR}_l} \rExt{\mathrm{AC}_l}
 $$
 
 $$
-L(\nu) = \frac{\mu_0}{\pi} \rIn{\rho} \exp\left(-\rCon{m} \sum_l \tau_l(\nu)\right)
+L(\lambda) = \frac{\cos \mathrm{SZA}}{\pi} \rIn{\rho} \exp\left(-\rCon{m} \sum_l \tau_l(\lambda)\right)
 $$
 
 $$
-\rOut{y_b} = \sum_g \rCon{f_{bg}} L(\nu_g)
+\rOut{y_b} = \sum_g \rCon{\mathrm{SRF}_{bg}} L(\lambda_g)
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\Delta X}$ | methane enhancement | `()` | ppm·m | added below the plume height |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\alpha}$ | methane enhancement | `()` | ppm·m | added below the plume height |
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\rho}$ | surface albedo | `()` | — | |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{p_l}$ | layer pressure | `(layer,)` | Pa | the background atmosphere |
 | | $\rExt{T_l}$ | layer temperature | `(layer,)` | K | |
-| | $\rExt{x_l}$ | mixing ratio | `(layer,)` | mol mol⁻¹ | |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma}$ | absorption cross-section | — | |  |
-| | $\rCon{f_{bg}}$ | band response | — | |  |
-| | $\rCon{m}$ | air mass | — | |  |
+| | $\rExt{\mathrm{VMR}_l}$ | mixing ratio | `(layer,)` | mol mol⁻¹ | |
+| | $\rExt{\mathrm{AC}_l}$ | air column of layer $l$ | `(layer,)` | mol m⁻² | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\text{abs}}$ | absorption cross-section | `(wavelength,)` | cm² molecule⁻¹ | |
+| | $\rCon{\mathrm{SRF}_{bg}}$ | band response | `(band, wavelength)` | — | |
+| | $\rCon{m}$ | air mass | `()` | — | |
+| | $\rCon{\cos \mathrm{SZA}}$, $\rCon{\cos \mathrm{VZA}}$ | cosines of the solar and viewing zenith angles | `()` | — | |
+| | $\rCon{E_0}$ | solar irradiance | `(wavelength,)` | µW cm⁻² nm⁻¹ | |
+| | $L$ | radiance at the top of the atmosphere, an intermediate | `(wavelength,)` | [L] | eq. 2 |
 | <span class="gs-role gs-role-par">Parameter</span> | none | | — | | nothing is fitted |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | band radiances | `(band,)` | [L] | eq. 3 |
 
@@ -64,22 +68,23 @@ $$
 Invert the forward model pixel by pixel, with Gauss–Newton on the full model. It is slow, and it is the referee that the fast method is checked against; the second equation is its posterior covariance.
 
 $$
-\rOut{\hat{\gvect{\theta}}_n} = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \rIn{\vect{y}_n} - \rCon{F}(\gvect{\theta}) \Vert^2_{\rCon{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \rPar{\gvect{\mu}_\theta} \Vert^2_{\rPar{\gmat{\Sigma}_\theta}^{-1}}
+\rOut{\hat{\vect{x}}_n} = \mathrm{argmin}_{\vect{x}} \frac{1}{2} \Vert \rIn{\vect{y}_n} - \rCon{h}(\vect{x}) \Vert^2_{\rCon{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \vect{x} - \rPar{\gvect{\mu}_x} \Vert^2_{\rPar{\gmat{\Sigma}_x}^{-1}}
 $$
 
 $$
-\rOut{\gmat{\Sigma}_{\theta \mid y}} = \left(\mat{J}_F^\top \rCon{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_F + \rPar{\gmat{\Sigma}_\theta}^{-1}\right)^{-1}
+\rOut{\gmat{\Sigma}_{x \mid y}} = \left(\mat{J}_h^\top \rCon{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_h + \rPar{\gmat{\Sigma}_x}^{-1}\right)^{-1}
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | pixel spectrum | `(band,)` | [L] | one pixel |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{F}$ | forward model | — | |  |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{h}$ | forward model | — | |  |
+| | $\mat{J}_h$ | Jacobian of $h$ | `(band, 2)` | [L] per state unit | |
 | | $\rCon{\gmat{\Sigma}_\varepsilon}$ | noise covariance | — | |  |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta}$ | prior mean | `(2,)` | | prior on $(\Delta X, \rho)$ |
-| | $\rPar{\gmat{\Sigma}_\theta}$ | prior covariance | `(2, 2)` | | |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\gvect{\theta}}_n}$ | estimate | `(2,)` | ppm·m, — | eq. 1 |
-| | $\rOut{\gmat{\Sigma}_{\theta \mid y}}$ | posterior covariance | `(2, 2)` | | eq. 2 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_x}$ | prior mean | `(2,)` | | prior on $(\alpha, \rho)$ |
+| | $\rPar{\gmat{\Sigma}_x}$ | prior covariance | `(2, 2)` | | |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}_n}$ | estimate | `(2,)` | ppm·m, — | eq. 1 |
+| | $\rOut{\gmat{\Sigma}_{x \mid y}}$ | posterior covariance | `(2, 2)` | | eq. 2 |
 
 **3 · Matched filter**
 
@@ -95,11 +100,11 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | pixel spectra | `(row, col, band)` | [L] | the whole scene |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\mat{Y}}$ | pixel spectra | `(row, col, band)` | [L] | the whole scene, rows are the $\vect{y}_n$ |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{k}}$ | unit absorption spectrum | `(band,)` | (ppm·m)⁻¹ | from the forward model |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\gvect{\mu}_y}$ | background mean spectrum | `(band,)` | [L] | from the scene itself |
 | | $\rEst{\gmat{\Sigma}_y}$ | background covariance | `(band, band)` | [L]² | from the scene itself |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | eq. 2 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\gvect{\alpha}}}$ | enhancement map | `(row, col)` | ppm·m | eq. 2 |
 
 (bg-cycle-retrieval-example)=
 ## The running example
@@ -113,8 +118,8 @@ A facility leaks methane. An imaging spectrometer with 60 m pixels passes over, 
 | Channels in the 2.1–2.5 µm window | $B$ | 285 | — |
 | Pixel size, area | $\Delta s$, $a$ | 60, 3 600 | m, m² |
 | Radiance unit | [L] | µW cm⁻² sr⁻¹ nm⁻¹ | — |
-| Plume pixels above threshold | $N_p$ | 120 | — |
-| Mean enhancement in the plume | $\bar{\alpha}$ | 1 500 | ppm·m |
+| Plume pixels above threshold | $N_\text{plume}$ | 120 | — |
+| Mean enhancement in the plume | $\bar{\alpha}_\text{plume}$ | 1 500 | ppm·m |
 | Detection threshold | $\alpha_\text{thr}$ | 750 | ppm·m |
 | Noise of the score (illustrative) | $\sigma_{\hat\alpha}$ | 150 | ppm·m |
 | Band-weighted unit absorption (illustrative) | $\bar{k}$ | −2 × 10⁻⁵ | (ppm·m)⁻¹ |
@@ -124,31 +129,34 @@ A facility leaks methane. An imaging spectrometer with 60 m pixels passes over, 
 (bg-cycle-retrieval-notation)=
 ## Notation
 
-$n$ indexes the $N$ pixels of a scene, $b$ the $B$ bands, $l$ the atmospheric layers and $g$ the wavenumbers of the fine spectral grid. [L] is the radiance unit.
+$n$ indexes the $N$ pixels of a scene, $b$ the $B$ bands, $l$ the atmospheric layers and $g$ the wavelengths of the fine spectral grid. [L] is the radiance unit. The counts are the sizes of the index sets, $N \equiv N_{\Omega_y}$ and $B \equiv N_{\mathcal{S}_y}$.
 
 | Symbol | Role | Shape | Unit |
 |---|---|---|---|
 | $\vect{y}_n$ | observation · radiance of pixel $n$ | $\mathbb{R}^{B}$ `(band,)` | [L] |
-| $\alpha_n$ | state · column enhancement of pixel $n$ (written $\Delta X$ in the forward model) | $\mathbb{R}$ `()` | ppm·m |
+| $\alpha_n$ | state · column enhancement of pixel $n$ | $\mathbb{R}$ `()` | ppm·m |
 | $\rho_n$ | state · surface albedo, a nuisance | $\mathbb{R}$ `()` | — |
-| $F$ | forward model, state to bands | $\mathbb{R}^2 \to \mathbb{R}^B$ | [L] |
+| $\vect{x}_n$ | state · $(\alpha_n, \rho_n)$ | $\mathbb{R}^{2}$ `(2,)` | ppm·m, — |
+| $h$ | forward model, state to bands | $\mathbb{R}^2 \to \mathbb{R}^B$ | [L] |
 | $\vect{k}$ | const · unit absorption, $\partial \ln \vect{y} / \partial \alpha$ at $\alpha = 0$ | $\mathbb{R}^{B}$ `(band,)` | (ppm·m)⁻¹ |
 | $\gvect{\mu}_y, \gmat{\Sigma}_y$ | est · background mean and covariance | $\mathbb{R}^B$, $\mathbb{R}^{B \times B}$ | [L], [L]² |
 | $\vect{t}$ | est · target signature, $\gvect{\mu}_y \odot \vect{k}$ | $\mathbb{R}^{B}$ `(band,)` | [L] (ppm·m)⁻¹ |
 | $\hat{\alpha}_n$ | out · the filter's score | $\mathbb{R}$ `()` | ppm·m |
 | $A_n(\alpha)$ | est · sensitivity, score per unit of true enhancement | $\mathbb{R}$ `()` | — |
 | $\gmat{\Sigma}_\varepsilon$ | const · noise covariance of one spectrum | $\mathbb{R}^{B \times B}$, diagonal | [L]² |
+| $\mathcal{J}$ | out · the objective of optimal estimation | $\mathbb{R}$ `()` | — |
+| $\vect{y}_{n,\text{free}}$ | const · radiance of pixel $n$ without the plume | $\mathbb{R}^{B}$ `(band,)` | [L] |
 
 (bg-cycle-retrieval-forward)=
 ## Model 1 · A model you can run forwards
 
-Sunlight goes down through the atmosphere, reflects off the ground and comes back up to the sensor. On the way, each layer absorbs a little at the wavenumbers where methane has lines; more methane means deeper lines. With no scattering, the radiance at the top of the atmosphere is Beer–Lambert along the two-way path:
+Sunlight goes down through the atmosphere, reflects off the ground and comes back up to the sensor. On the way, each layer absorbs a little at the wavelengths where methane has lines; more methane means deeper lines. With no scattering, the radiance at the top of the atmosphere is Beer–Lambert along the two-way path:
 
 $$
-L(\nu) = \frac{\mu_0 E_0(\nu)}{\pi} \rho \exp\left(-m \sum_l \sigma(\nu; p_l, T_l) x_l n_l \Delta z_l\right)
+L(\lambda) = \frac{\cos \mathrm{SZA} E_0(\lambda)}{\pi} \rho \exp\left(-m \sum_l \sigma_\text{abs}(\lambda; p_l, T_l) \mathrm{VMR}_l \mathrm{AC}_l\right)
 $$ (eq-cr-beer-lambert)
 
-where $\mu_0$ and $\mu$ are the cosines of the solar and viewing zenith angles, $m = 1 / \mu_0 + 1 / \mu$ the two-way air mass, $E_0$ the solar irradiance, $\sigma$ the absorption cross-section, $x_l$ the mixing ratio and $n_l \Delta z_l$ the air column of layer $l$. The instrument averages the fine spectrum into bands, $y_b = \sum_g f_{bg} L(\nu_g)$.
+where $\mathrm{SZA}$ and $\mathrm{VZA}$ are the solar and viewing zenith angles, $m = 1 / \cos \mathrm{SZA} + 1 / \cos \mathrm{VZA}$ the two-way air mass, $E_0$ the solar irradiance, $\sigma_\text{abs}$ the absorption cross-section, $\mathrm{VMR}_l$ the mixing ratio and $\mathrm{AC}_l$ the air column of layer $l$. The instrument averages the fine spectrum into bands, $y_b = \sum_g \mathrm{SRF}_{bg} L(\lambda_g)$, with the band response $\mathrm{SRF}$.
 
 A plume adds a column $\alpha$ near the surface. Because the exponent is linear in the column, the radiance responds multiplicatively:
 
@@ -162,7 +170,7 @@ The second equality is exact for monochromatic bands and a good approximation fo
 import radtrax
 import radtrax.retrieval.matched_filter as mf
 
-# Shapes: B = 285 bands; G fine wavenumbers; L layers
+# Shapes: B = 285 bands; G fine wavelengths; N_layer layers
 # Units: [L] = µW cm⁻² sr⁻¹ nm⁻¹; [α] = ppm·m
 
 # today (radtrax)
@@ -189,10 +197,10 @@ The slow method inverts eq. {eq}`eq-cr-beer-lambert` for each pixel. It is writt
 :::{prf:definition} Optimal estimation of one pixel
 :label: def-cr-oe
 
-**1 · Joint.** The state of pixel $n$ is $\gvect{\theta}_n = (\alpha_n, \rho_n)$; the observation is $\vect{y}_n$:
+**1 · Joint.** The state of pixel $n$ is $\vect{x}_n = (\alpha_n, \rho_n)$; the observation is $\vect{y}_n$:
 
 $$
-p(\vect{y}_n, \gvect{\theta}_n) = p(\vect{y}_n \mid \gvect{\theta}_n) p(\gvect{\theta}_n)
+p_\text{joint}(\vect{y}_n, \vect{x}_n) = p_\text{lik}(\vect{y}_n \mid \vect{x}_n) p_\text{prior}(\vect{x}_n)
 $$
 
 **2 · Factorisation.** Pixels are independent given their states, so the scene's posterior is a product over $n$ and each pixel is solved on its own.
@@ -200,23 +208,23 @@ $$
 **3 · Objective.** The negative log posterior, up to a constant:
 
 $$
-\mathcal{J}(\gvect{\theta}_n) = -\log p(\vect{y}_n \mid \gvect{\theta}_n) - \log p(\gvect{\theta}_n) \text{ and } \hat{\gvect{\theta}}_n = \mathrm{argmin}_{\gvect{\theta}} \mathcal{J}(\gvect{\theta})
+\mathcal{J}(\vect{x}_n) = -\log p_\text{lik}(\vect{y}_n \mid \vect{x}_n) - \log p_\text{prior}(\vect{x}_n) \text{ and } \hat{\vect{x}}_n = \mathrm{argmin}_{\vect{x}} \mathcal{J}(\vect{x})
 $$
 :::
 
 :::{prf:assumption} Gaussian noise and prior
 :label: asm-cr-gauss
 
-$\vect{y}_n = F(\gvect{\theta}_n) + \gvect{\varepsilon}_n$ with $\gvect{\varepsilon}_n \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$, and $\gvect{\theta}_n \sim \mathcal{N}(\gvect{\mu}_\theta, \gmat{\Sigma}_\theta)$. It breaks for a dark or saturated pixel, whose noise is not Gaussian; a Poisson or Student-t likelihood fixes that.
+$\vect{y}_n = h(\vect{x}_n) + \gvect{\varepsilon}_n$ with $\gvect{\varepsilon}_n \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$, and $\vect{x}_n \sim \mathcal{N}(\gvect{\mu}_x, \gmat{\Sigma}_x)$. It breaks for a dark or saturated pixel, whose noise is not Gaussian; a Poisson or Student-t likelihood fixes that.
 :::
 
-Under {prf:ref}`asm-cr-gauss` the objective is a weighted least-squares problem. Gauss–Newton linearises $F$ at the current iterate $\gvect{\theta}^{(i)}$, with Jacobian $\mat{J}^{(i)} = \partial F / \partial \gvect{\theta}$, and solves the quadratic exactly:
+Under {prf:ref}`asm-cr-gauss` the objective is a weighted least-squares problem. Gauss–Newton linearises $h$ at the current iterate $\vect{x}^{(j)}$, where $j$ counts the inner solver iterations, with Jacobian $\mat{J}_h^{(j)} = \partial h / \partial \vect{x}$, and solves the quadratic exactly:
 
 $$
-\gvect{\theta}^{(i+1)} = \gvect{\theta}^{(i)} + \left(\mat{J}^{(i)\top} \gmat{\Sigma}_\varepsilon^{-1} \mat{J}^{(i)} + \gmat{\Sigma}_\theta^{-1}\right)^{-1} \left[\mat{J}^{(i)\top} \gmat{\Sigma}_\varepsilon^{-1} (\vect{y}_n - F(\gvect{\theta}^{(i)})) - \gmat{\Sigma}_\theta^{-1} (\gvect{\theta}^{(i)} - \gvect{\mu}_\theta)\right]
+\vect{x}^{(j+1)} = \vect{x}^{(j)} + \left(\mat{J}_h^{(j)\top} \gmat{\Sigma}_\varepsilon^{-1} \mat{J}_h^{(j)} + \gmat{\Sigma}_x^{-1}\right)^{-1} \left[\mat{J}_h^{(j)\top} \gmat{\Sigma}_\varepsilon^{-1} (\vect{y}_n - h(\vect{x}^{(j)})) - \gmat{\Sigma}_x^{-1} (\vect{x}^{(j)} - \gvect{\mu}_x)\right]
 $$ (eq-cr-gauss-newton)
 
-At convergence the curvature gives the Laplace posterior covariance $\gmat{\Sigma}_{\theta \mid y}$ of card 2, and the averaging kernel $\mat{A} = \gmat{\Sigma}_{\theta \mid y} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J}$ says how much of each retrieved number came from the data rather than the prior: its trace is the degrees of freedom for signal.
+At convergence the curvature gives the Laplace posterior covariance $\gmat{\Sigma}_{x \mid y}$ of card 2, and the averaging kernel $\mat{J}_{\hat{x}} = \gmat{\Sigma}_{x \mid y} \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J}_h \in \mathbb{R}^{2 \times 2}$ says how much of each retrieved number came from the data rather than the prior: its trace is the degrees of freedom for signal.
 
 ```python
 import einx
@@ -228,19 +236,19 @@ import optimistix as optx
 # Shapes: B bands; D = 2 states (α, ρ)
 
 # user
-# r(θ) = Σ_ε^(-1/2) (y − F(θ))
+# r(x) = Σ_ε^(-1/2) (y − h(x))
 def whitened_residual(theta, spectrum):
     predicted = band_radiance(model, atmosphere, geometry, theta[0], theta[1])   # (B,)
     return (spectrum - predicted) / noise_std                                    # (B,)
 
 # today (optimistix)
-# θ̂ = argmin ½ ‖r(θ)‖²
+# x̂ = argmin ½ ‖r(x)‖²
 solution = optx.least_squares(
     whitened_residual, optx.GaussNewton(rtol=1e-8, atol=1e-10), first_guess, args=spectrum
 )
-# J_r = ∂r/∂θ at θ̂
+# J_r = ∂r/∂x at x̂
 jacobian = jax.jacfwd(whitened_residual)(solution.value, spectrum)               # (B, D)
-# Σ_θ|y = (J_rᵀ J_r)⁻¹
+# Σ_x|y = (J_rᵀ J_r)⁻¹
 precision = einx.dot("b i, b j -> i j", jacobian, jacobian)                      # (D, D)
 posterior_cov = lx.linear_solve(lx.MatrixLinearOperator(precision), jnp.eye(2)).value
 ```
@@ -261,13 +269,13 @@ The matched filter makes three assumptions and gets a formula.
 :::{prf:assumption} A1 · Linear
 :label: asm-cr-linear
 
-A little methane changes the spectrum in proportion: $\vect{y}_n \approx \vect{y}_n^0 + \alpha_n (\vect{y}_n^0 \odot \vect{k})$, the first-order term of eq. {eq}`eq-cr-multiplicative`. This is the forward model replaced by its tangent: an emulator that costs nothing to evaluate. It breaks when $\vert \alpha \bar{k} \vert$ is no longer small.
+A little methane changes the spectrum in proportion: $\vect{y}_n \approx \vect{y}_{n,\text{free}} + \alpha_n (\vect{y}_{n,\text{free}} \odot \vect{k})$, the first-order term of eq. {eq}`eq-cr-multiplicative`. This is the forward model replaced by its tangent: an emulator that costs nothing to evaluate. It breaks when $\vert \alpha \bar{k} \vert$ is no longer small.
 :::
 
 :::{prf:assumption} A2 · One background
 :label: asm-cr-background
 
-Without the plume, every pixel is a draw from one distribution with mean $\gvect{\mu}_y$ and covariance $\gmat{\Sigma}_y$, both estimated from the scene, and the target is the same for every pixel: $\vect{y}_n^0 \odot \vect{k} \approx \gvect{\mu}_y \odot \vect{k} = \vect{t}$. It breaks when the surface varies (bright and dark ground) or when the plume is part of the sample the background is estimated from.
+Without the plume, every pixel is a draw from one distribution with mean $\gvect{\mu}_y$ and covariance $\gmat{\Sigma}_y$, both estimated from the scene, and the target is the same for every pixel: $\vect{y}_{n,\text{free}} \odot \vect{k} \approx \gvect{\mu}_y \odot \vect{k} = \vect{t}$. It breaks when the surface varies (bright and dark ground) or when the plume is part of the sample the background is estimated from.
 :::
 
 :::{prf:assumption} A3 · Gaussian clutter
@@ -282,22 +290,22 @@ $$
 \hat{\alpha}_n = \mathrm{argmin}_{\alpha} (\vect{y}_n - \gvect{\mu}_y - \alpha \vect{t})^\top \gmat{\Sigma}_y^{-1} (\vect{y}_n - \gvect{\mu}_y - \alpha \vect{t}) = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y}_n - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
 $$ (eq-cr-mf)
 
-with variance $\sigma^2_{\hat\alpha} = 1 / (\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t})$. The direction $\vect{g} = \gmat{\Sigma}_y^{-1} \vect{t}$ is computed once per scene and applied to every pixel, which is why the filter is fast: it is already amortized. It is also the flat-prior limit of the dual form of 3D-Var with the linear observation operator $\vect{t}$, which is how the radtrax theory notes connect it to model 2.
+with variance $\sigma^2_{\hat\alpha} = 1 / (\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t})$. The direction $\vect{w} \in \mathbb{R}^{B}$, $\vect{w} = \gmat{\Sigma}_y^{-1} \vect{t}$ is computed once per scene and applied to every pixel, which is why the filter is fast: it is already amortized. It is also the flat-prior limit of the dual form of 3D-Var with the linear observation operator $\vect{t}$, which is how the radtrax theory notes connect it to model 2.
 
 :::{admonition} Running example: what the threshold means
 :class: seealso
-With $\sigma_{\hat\alpha}$ = 150 ppm·m, the threshold of 750 ppm·m sits at $5 \sigma$. Under A3 that passes $2.9 \times 10^{-7}$ of plume-free pixels, about 0.3 per million: under one false pixel per 1.6-million-pixel scene. Heavy tails make the real rate higher, which is A3 breaking.
+With $\sigma_{\hat\alpha}$ = 150 ppm·m, the threshold of 750 ppm·m sits at $5 \sigma_{\hat\alpha}$. Under A3 that passes $2.9 \times 10^{-7}$ of plume-free pixels, about 0.3 per million: under one false pixel per 1.6-million-pixel scene. Heavy tails make the real rate higher, which is A3 breaking.
 :::
 
 ```python
 import radtrax.retrieval.matched_filter as mf
 
-# Shapes: R × C pixels; B bands
+# Shapes: row × col pixels; B bands
 # Units: [L] = µW cm⁻² sr⁻¹ nm⁻¹; [α] = ppm·m
 
 # today (radtrax)
 # μ_y = mean_n y_n
-mean = mf.estimate_mean(cube)                                    # (R, C, B) → (B,)
+mean = mf.estimate_mean(cube)                                    # (row, col, band) → (band,)
 # today (radtrax)
 # Σ_y: Ledoit–Wolf shrinkage of the sample covariance
 covariance = mf.estimate_cov_shrunk(cube, mean)                  # (B, B) PSD operator
@@ -305,7 +313,7 @@ covariance = mf.estimate_cov_shrunk(cube, mean)                  # (B, B) PSD op
 target = mean * unit_absorption                                  # (B,) [L][α]⁻¹
 # today (radtrax)
 # α̂_n = tᵀ Σ_y⁻¹ (y_n − μ_y) / (tᵀ Σ_y⁻¹ t)
-score = mf.apply_image(cube, mean, covariance, target)           # (R, C) [α]
+score = mf.apply_image(cube, mean, covariance, target)           # (row, col) [α]
 # today (radtrax)
 # σ_α̂ = (tᵀ Σ_y⁻¹ t)^(−1/2)
 score_std = mf.score_std(covariance, target)                     # () [α]
@@ -313,9 +321,9 @@ score_std = mf.score_std(covariance, target)                     # () [α]
 
 :::{tip} Numerics
 - **Shrink the covariance.** With $B$ = 285 bands and a few thousand background pixels per column, the sample covariance is poorly conditioned. Ledoit–Wolf shrinkage towards a scaled identity keeps the solve stable and the score's noise honest.
-- **Solve, never invert.** $\vect{g} = \gmat{\Sigma}_y^{-1} \vect{t}$ is one Cholesky solve; the per-pixel cost is then one dot product of length $B$.
+- **Solve, never invert.** $\vect{w} = \gmat{\Sigma}_y^{-1} \vect{t}$ is one Cholesky solve; the per-pixel cost is then one dot product of length $B$.
 - **Per column for pushbroom sensors.** Each detector column has its own response, so the background is estimated column by column.
-- **Cost.** About $O(B^3)$ once per background plus $O(NB)$ for the scene, against $O(N \cdot \text{iterations} \cdot \text{cost}(F))$ for model 2.
+- **Cost.** About $O(B^3)$ once per background plus $O(NB)$ for the scene, against $O(N \cdot \text{iterations} \cdot \text{cost}(h))$ for model 2.
 :::
 
 (bg-cycle-retrieval-compare)=
@@ -341,7 +349,7 @@ Run both on the same pixels and regress the filter's enhancement on the referee'
 :::{div}
 :class: gs-mc-eg
 
-{span .gs-mc-e1}`offset $-f \bar{\alpha}_p$ off the plume`{span .gs-mc-e2}`gain $\rho_n / \bar{\rho}$ on it`
+{span .gs-mc-e1}`offset $-f \bar{\alpha}_\text{plume}$ off the plume`{span .gs-mc-e2}`gain $\rho_n / \bar{\rho}$ on it`
 :::
 
 :::{div}
@@ -411,33 +419,33 @@ Three patterns appear, and each can be derived before it is seen.
 (bg-cycle-retrieval-mask)=
 ### Misfit 1 · The plume is inside its own background (A2)
 
-The background is estimated from every pixel, plume included. If a fraction $f = N_p / N$ of the pixels hold the plume with mean enhancement $\bar{\alpha}_p$, the estimated mean is pulled towards the plume:
+The background is estimated from every pixel, plume included. If a fraction $f = N_\text{plume} / N \in (0, 1)$ of the pixels hold the plume with mean enhancement $\bar{\alpha}_\text{plume}$, the estimated mean is pulled towards the plume:
 
 $$
-\hat{\gvect{\mu}}_y \approx \gvect{\mu}_y + f \bar{\alpha}_p \vect{t}
+\hat{\gvect{\mu}}_y \approx \gvect{\mu}_y + f \bar{\alpha}_\text{plume} \vect{t}
 $$
 
 Inserting this into eq. {eq}`eq-cr-mf` subtracts the same amount from every score:
 
 $$
-\mathbb{E}[\hat{\alpha}_n] \approx \alpha_n - f \bar{\alpha}_p
+\mathbb{E}[\hat{\alpha}_n] \approx \alpha_n - f \bar{\alpha}_\text{plume}
 $$ (eq-cr-offset)
 
-The covariance is contaminated too, by a rank-one term along the target: $\hat{\gmat{\Sigma}}_y \approx \gmat{\Sigma}_y + c \vect{t} \vect{t}^\top$ with $c = f (1 - f) \mathrm{Var}_p[\alpha]$. By the Sherman–Morrison identity, $\vect{t}^\top \hat{\gmat{\Sigma}}_y^{-1} = \vect{t}^\top \gmat{\Sigma}_y^{-1} / (1 + c s)$ with $s = \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}$, so the factor cancels between numerator and denominator of eq. {eq}`eq-cr-mf`. The score keeps its mean; its *reported* noise $s^{-1/2}$ grows by $\sqrt{1 + c s}$, and every detection looks less significant than it is.
+The covariance is contaminated too, by a rank-one term along the target: $\hat{\gmat{\Sigma}}_y \approx \gmat{\Sigma}_y + c \vect{t} \vect{t}^\top$ with $c = f (1 - f) \mathbb{V}_\text{plume}[\alpha] \in \mathbb{R}_{\ge 0}$. By the Sherman–Morrison identity, $\vect{t}^\top \hat{\gmat{\Sigma}}_y^{-1} = \vect{t}^\top \gmat{\Sigma}_y^{-1} / (1 + c \sigma_{\hat\alpha}^{-2})$ since $\sigma_{\hat\alpha}^{-2} = \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}$, so the factor cancels between numerator and denominator of eq. {eq}`eq-cr-mf`. The score keeps its mean; its *reported* noise $\sigma_{\hat\alpha}$ grows by $\sqrt{1 + c \sigma_{\hat\alpha}^{-2}}$, and every detection looks less significant than it is.
 
 **Repair.** Estimate the background from plume-free pixels. That needs the plume's location, which needs the filter, so iterate: filter, mask what stands out (smoothed, at a robust threshold, dilated), re-estimate, repeat.
 
 ```python
 # user
-# mask⁽ⁱ⁺¹⁾ = dilate(smooth(α̂⁽ⁱ⁾) > median + k · 1.4826 MAD)
-plume_mask = jnp.zeros((rows, cols), bool)                       # (R, C)
+# mask⁽ⁱ⁺¹⁾ = dilate(smooth(α̂⁽ⁱ⁾) > median + thr · 1.4826 MAD)
+plume_mask = jnp.zeros((rows, cols), bool)                       # (row, col)
 for _ in range(iterations):
     # today (radtrax)
     mean = mf.estimate_mean(cube[~plume_mask][:, None, :])       # (B,)
     # today (radtrax)
     covariance = mf.estimate_cov_shrunk(cube[~plume_mask][:, None, :], mean)
     # today (radtrax)
-    score = mf.apply_image(cube, mean, covariance, mean * unit_absorption)   # (R, C)
+    score = mf.apply_image(cube, mean, covariance, mean * unit_absorption)   # (row, col)
     plume_mask = robust_mask(score)                              # user
 ```
 
@@ -449,22 +457,22 @@ In a 256 × 256 tile holding the whole plume, $f = 120 / 65\ 536 = 0.0018$ and t
 (bg-cycle-retrieval-sensitivity)=
 ### Misfit 2 · One target cannot fit every surface (A2 again)
 
-Methane removes a fixed *fraction* of the light, so it removes more radiance from a bright pixel than from a dark one. Write the plume-free radiance of pixel $n$ as $\vect{y}_n^0$ and keep A1. Then $\vect{y}_n - \gvect{\mu}_y = (\vect{y}_n^0 - \gvect{\mu}_y) + \alpha_n (\vect{y}_n^0 \odot \vect{k})$, and eq. {eq}`eq-cr-mf` gives
+Methane removes a fixed *fraction* of the light, so it removes more radiance from a bright pixel than from a dark one. Write the plume-free radiance of pixel $n$ as $\vect{y}_{n,\text{free}}$ and keep A1. Then $\vect{y}_n - \gvect{\mu}_y = (\vect{y}_{n,\text{free}} - \gvect{\mu}_y) + \alpha_n (\vect{y}_{n,\text{free}} \odot \vect{k})$, and eq. {eq}`eq-cr-mf` gives
 
 $$
-\mathbb{E}[\hat{\alpha}_n] = A_n \alpha_n \text{ and } A_n = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y}_n^0 \odot \vect{k})}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
+\mathbb{E}[\hat{\alpha}_n] = A_n \alpha_n \text{ and } A_n = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y}_{n,\text{free}} \odot \vect{k})}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
 $$ (eq-cr-sensitivity)
 
-For a grey surface, $\vect{y}_n^0 = (\rho_n / \bar{\rho}) \gvect{\mu}_y$ and the sensitivity is simply $A_n = \rho_n / \bar{\rho}$: the filter over-reads bright ground and under-reads dark ground in proportion to the albedo. The comparison shows this as a slope that changes with the surface.
+For a grey surface, $\vect{y}_{n,\text{free}} = (\rho_n / \bar{\rho}) \gvect{\mu}_y$ and the sensitivity is simply $A_n = \rho_n / \bar{\rho}$: the filter over-reads bright ground and under-reads dark ground in proportion to the albedo. The comparison shows this as a slope that changes with the surface.
 
 **Repair.** Divide by the sensitivity. radtrax computes $A_n$ from the observed spectrum, which needs no albedo map.
 
 ```python
 # today (radtrax)
 # A_n = tᵀ Σ_y⁻¹ (y_n ⊙ k) / (tᵀ Σ_y⁻¹ t)
-gain = mf.score_sensitivity(cube, covariance, target, unit_absorption)      # (R, C)
-# α̃_n = α̂_n / A_n
-enhancement = score / gain                                                  # (R, C) [α]
+gain = mf.score_sensitivity(cube, covariance, target, unit_absorption)      # (row, col)
+# α̂_{n,corr} = α̂_n / A_n
+enhancement = score / gain                                                  # (row, col) [α]
 ```
 
 Dividing by $A_n$ does not cost precision when the noise is proportional to the signal: a dark pixel's score is smaller *and* quieter by the same factor, so its signal-to-noise ratio is unchanged.
@@ -475,7 +483,7 @@ Dividing by $A_n$ does not cost precision when the noise is proportional to the 
 The second unit of methane absorbs slightly less than the first, because the first already removed some of the light at the line centres. Keep the exact response of eq. {eq}`eq-cr-multiplicative` instead of its tangent. The sensitivity then depends on the enhancement itself:
 
 $$
-A_n(\alpha) = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} \left(\vect{y}_n^0 \odot (\exp(\alpha \vect{k}) - \vect{1})\right)}{\alpha \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}} \approx A_n(0) \left(1 + \frac{1}{2} \alpha \bar{k}\right)
+A_n(\alpha) = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} \left(\vect{y}_{n,\text{free}} \odot (\exp(\alpha \vect{k}) - \vect{1})\right)}{\alpha \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}} \approx A_n(0) \left(1 + \frac{1}{2} \alpha \bar{k}\right)
 $$ (eq-cr-saturation)
 
 where the second form keeps the second-order term of $\exp(\alpha k) - 1 = \alpha k + \frac{1}{2} \alpha^2 k^2 + \dots$ with $\bar{k}$ a band-weighted mean. Since $\bar{k} < 0$, the gain falls as the plume strengthens: strong pixels read low, and the plume's core and its mass are underestimated.
@@ -493,7 +501,7 @@ where the second form keeps the second-order term of $\exp(\alpha k) - 1 = \alph
 :label: alg-cr-saturation
 
 1. Start from $\alpha_n^{(0)} = \hat{\alpha}_n / A_n(0)$.
-2. Repeat: $\alpha_n^{(i+1)} = \hat{\alpha}_n / A_n\left(\max(\alpha_n^{(i)}, 0)\right)$, eq. {eq}`eq-cr-saturation`.
+2. Repeat: $\alpha_n^{(j+1)} = \hat{\alpha}_n / A_n\left(\max(\alpha_n^{(j)}, 0)\right)$, eq. {eq}`eq-cr-saturation`.
 3. Stop when the change is below a fraction of $\sigma_{\hat\alpha}$; three or four iterations suffice.
 :::
 
@@ -503,11 +511,11 @@ where the second form keeps the second-order term of $\exp(\alpha k) - 1 = \alph
 enhancement = score / mf.score_sensitivity(cube, covariance, target, unit_absorption)
 for _ in range(4):
     # today (radtrax)
-    # α^{i+1} = α̂ / A(α^i)
+    # α^{j+1} = α̂ / A(α^j)
     gain = mf.score_sensitivity(
         cube, covariance, target, unit_absorption, enhancement=jnp.clip(enhancement, 0)
-    )                                                                         # (R, C)
-    enhancement = score / gain                                                # (R, C) [α]
+    )                                                                         # (row, col)
+    enhancement = score / gain                                                # (row, col) [α]
 ```
 
 (bg-cycle-retrieval-numbers)=
@@ -517,7 +525,7 @@ for _ in range(4):
 |---|---|---|---|
 | 1 · Forward model | Beer–Lambert, no scattering | — | one evaluation per state |
 | 2 · Optimal estimation | Gaussian noise and prior | none beyond the model's | a few full-model iterations per pixel |
-| 3 · Matched filter | A1, A2, A3 | offset $-f \bar{\alpha}_p$; gain $\rho_n / \bar{\rho}$; saturation $\frac{1}{2} \alpha \bar{k}$ | one solve, one dot product per pixel |
+| 3 · Matched filter | A1, A2, A3 | offset $-f \bar{\alpha}_\text{plume}$; gain $\rho_n / \bar{\rho}$; saturation $\frac{1}{2} \alpha \bar{k}$ | one solve, one dot product per pixel |
 | 3a · plume masked | A1, A3, plume-free background | gain and saturation | a few filter passes |
 | 3b · with sensitivity | A1, A3 | saturation | one more dot product per pixel |
 | 3c · with saturation | A3 | none of the three | three or four more passes |
@@ -526,10 +534,10 @@ for _ in range(4):
 :class: tip
 | Equation | Units and value |
 |---|---|
-| $1 \ \text{ppm m} = 10^{-6} p_s / (R T_s)$ | $\mathrm{Pa} / (\mathrm{J\ mol^{-1}\ K^{-1}} \cdot \mathrm{K}) \cdot \mathrm{m} = \mathrm{mol\ m^{-2}}$ → 4.23 × 10⁻⁵ mol m⁻² |
-| $\kappa = M_{\mathrm{CH_4}} \cdot 4.23 \times 10^{-5}$ | $\mathrm{kg\ mol^{-1}} \cdot \mathrm{mol\ m^{-2}}$ → 6.77 × 10⁻⁷ kg m⁻² per ppm·m |
-| $\Delta\Omega = \kappa \bar{\alpha}$ | 6.77 × 10⁻⁷ × 1 500 → 1.02 × 10⁻³ kg m⁻² |
-| $\sum_n \Delta\Omega_n a = N_p \kappa \bar{\alpha} a$ | 120 × 1.02 × 10⁻³ × 3 600 → ✓ 439 kg of methane in the plume |
+| $1\ \mathrm{ppm\ m} = 10^{-6} p_s / (R T_s)$ | $\mathrm{Pa} / (\mathrm{J\ mol^{-1}\ K^{-1}}\ \mathrm{K})\ \mathrm{m} = \mathrm{mol\ m^{-2}}$ → 4.23 × 10⁻⁵ mol m⁻² |
+| $\kappa = M_{\mathrm{CH_4}} \cdot 4.23 \times 10^{-5}$, the column-to-mass factor | $\mathrm{kg\ mol^{-1}}\ \mathrm{mol\ m^{-2}}$ → 6.77 × 10⁻⁷ kg m⁻² per ppm·m |
+| $\Delta\Omega = \kappa \bar{\alpha}_\text{plume}$ | 6.77 × 10⁻⁷ × 1 500 → 1.02 × 10⁻³ kg m⁻² |
+| $\sum_n \Delta\Omega_n a = N_\text{plume} \kappa \bar{\alpha}_\text{plume} a$ | 120 × 1.02 × 10⁻³ × 3 600 → ✓ 439 kg of methane in the plume |
 :::
 
 The 439 kg is what [example 2](#bg-cycle-quantification) starts from. If the saturation correction were skipped, the core pixels would read 1 to 6 % low and the mass about 1.5 % low; if the gain were skipped, the mass would be off by the plume-weighted mean of $\rho_n / \bar{\rho}$, which can be tens of percent over mixed ground.
