@@ -150,6 +150,8 @@ Six levels and five transitions. Blue levels are observations in the sensor's ow
 
 The names and numbers are those of the stack's [overview](https://jejjohnson.github.io/geostack/overview/). They follow the agencies' convention up to L2 and differ above it, so check which scheme a product uses before comparing labels.
 
+:::{table} The levels on this page against two agency conventions.
+:label: tbl-pl-conventions
 |  | This page (GeoStack overview) | NASA / CEOS convention | GHRSST, for sea surface temperature |
 |---|---|---|---|
 | L0 | raw instrument output | raw data at full resolution | — |
@@ -158,27 +160,33 @@ The names and numbers are those of the stack's [overview](https://jejjohnson.git
 | L3 | regular grid, **gap-filled** | variables on a uniform space-time grid; gaps may remain | L3U, L3C, L3S: gridded, gaps remain |
 | L4 | **dynamical model** constrained by data: reanalysis, forecast | model output, or analyses of lower-level data | L4: gap-free analysis |
 | L5 | indicators, extremes, impacts | not defined | — |
+:::
 
 So a product called “L4” by GHRSST, a gap-free SST analysis, is L3 on this page; L4 here means a dynamical model is involved. The middle and right columns are from the agencies' definitions as I know them.
 
 (bg-processing-levels-the-running-example)=
 ## The running example
 
-:::{admonition} Running example: **Sea surface temperature, 60 days, from counts to heatwaves**
+::::{admonition} Running example: **Sea surface temperature, 60 days, from counts to heatwaves**
 :class: seealso
 A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drifts east one cell a day, decays, and is stirred by new variability; a warm blob is added from day 20 to day 46. A simulated infrared sensor with two channels (11 and 12 µm) passes once a day on a tilted, shifting swath, sees through a wet atmosphere, and is blocked by cloud. Everything downstream is computed from its counts. Because the ocean is synthetic, every level can be scored against the truth.
 
+:::{table} The running example's quantities.
+:label: tbl-pl-running-example
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
 | Days, grid | — | 60; 64 × 64 cells of 25 km | — |
 | Swath | — | 70 lines × 50 pixels of 20 km, tilted 12° | — |
 | Cloud cover | — | 42% of pixels | — |
 | Radiance unit | [L] | W m⁻² sr⁻¹ µm⁻¹ | — |
-| Day-to-day persistence, anomaly spread | $\rho, \sigma$ | 0.95; 0.8 | day⁻¹; K |
+| Persistence per one-day step, anomaly spread | $\rho, \sigma$ | 0.95; 0.8 | —; K |
 | Retrieval coefficients, fitted on 500 matchups | $\theta_0, \theta_1, \theta_2$ | 3.90; 0.987; 1.629 | K; —; — |
-| Retrieval error (residual of the fit) | — | 0.25 | K |
+| Residual of the fit against the buoys, which carry 0.2 K of simulated noise | — | 0.25 | K |
 | Heatwave definition | $\vect{q}, D_\text{min}$ | above the 90th percentile for ≥ 5 days | K; days |
 :::
+
+The fit's residual is larger than the retrieval's own error (0.19 K against the truth, [](#tbl-pl-levels-numbers)) because it also contains the buoys' noise. That 0.25 K is what the gap-fill uses for $\mat{R}$, so L3 slightly underweights the observations.
+::::
 
 (fig-bg-processing-levels-2)=
 ::::::{div}
@@ -258,23 +266,25 @@ Day 32 at every level, as the difference from climatology: blue is $2.5\ \mathrm
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
 
-Each transition below is written as an operator. The rows of its table sort what it needs: the <span class="gs-role gs-role-in">input</span> is the data from the level below; an <span class="gs-role gs-role-ext">external input</span> is information from outside, given per scene; a <span class="gs-role gs-role-par">parameter</span> was fitted or tuned and then held fixed; a <span class="gs-role gs-role-con">constant</span> is known physics and geometry; the <span class="gs-role gs-role-sta">state</span> is the operator's own output from the last call; an <span class="gs-role gs-role-est">estimated</span> quantity is computed inside the call; the <span class="gs-role gs-role-out">output</span> is the next level. Each symbol in the equations takes the colour of its role. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
+Each transition below is written as an operator. The rows of its table sort what it needs: the <span class="gs-role gs-role-in">input</span> is the data from the level below; an <span class="gs-role gs-role-ext">external input</span> is information from outside, given per scene; a <span class="gs-role gs-role-par">parameter</span> was fitted or tuned and then held fixed; a <span class="gs-role gs-role-con">constant</span> is known physics and geometry; the <span class="gs-role gs-role-sta">state</span> is the operator's own output from the last call; an <span class="gs-role gs-role-est">estimated</span> quantity is computed inside the call; the <span class="gs-role gs-role-out">output</span> is the next level. Each symbol in the equations takes the colour of its role. Indices: $n$ a swath pixel, $j$ a channel, $i$ a grid cell, $t$ a day. Shapes name the grid axes `row` and `col`, so that $x$ and $y$ keep their roles as the state and the observation.
 
 **L1 · Read and calibrate**
 
 Turn the detector's counts into physical units and put each pixel on the ground. A linear calibration gives radiance, the inverse Planck function gives brightness temperature, and the orbit and attitude locate the pixel.
 
 $$
-\rEst{L_{n,c}} = \rPar{\theta_{\text{gain},c}} \rIn{\mathrm{DN}_{n,c}} + \rPar{\theta_{\text{off},c}}
-$$
+\rEst{L_{n,j}} = \rPar{\theta_{\text{gain},j}} \rIn{\mathrm{DN}_{n,j}} + \rPar{\theta_{\text{off},j}}
+$$ (eq-pl-calibrate)
 
 $$
-\rOut{T_{n,c}} = \frac{\rCon{c_2}}{\rCon{\lambda_c} \ln(1 + \rCon{c_1} / (\rCon{\lambda_c}^5 \rEst{L_{n,c}}))}
-$$
+\rOut{T_{n,j}} = \frac{\rCon{c_2}}{\rCon{\lambda_j} \ln(1 + \rCon{c_1} / (\rCon{\lambda_j}^5 \rEst{L_{n,j}}))}
+$$ (eq-pl-planck)
 
 $$
-\rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{k}_n
-$$
+\rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{g}_n
+$$ (eq-pl-geolocate)
+
+where $\mat{R}(\varphi)$, of shape `(2, 2)`, rotates by the attitude angle and $\vect{g}_n$, of shape `(2,)`, is the (line, pixel) position of pixel $n$ in the swath. The other symbols are in the table.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
@@ -283,13 +293,13 @@ $$
 | | $\rExt{\varphi}$ | attitude angle | `()` | rad | |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}}$ | calibration gain | `(channel,)` | [L] count⁻¹ | |
 | | $\rPar{\gvect{\theta}_\text{off}}$ | calibration offset | `(channel,)` | [L] | |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1}$ | first radiation constant | `()` | Planck | |
-| | $\rCon{c_2}$ | second radiation constant | `()` | Planck | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1}$ | first radiation constant | `()` | W m⁻² sr⁻¹ µm⁴ | |
+| | $\rCon{c_2}$ | second radiation constant | `()` | µm K | |
 | | $\rCon{\lambda_c}$ | channel wavelength | `(channel,)` | µm | |
 | | $\rCon{\Delta s}$ | pixel spacing | `()` | km | |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{L}$ | radiance | `(day, channel, line, pixel)` | [L] | eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{T}$ | brightness temperature | `(day, channel, line, pixel)` | K | eq. 2 |
-|  | $\rOut{\vect{s}}$ | pixel location | `(day, line, pixel, 2)` | km | eq. 3 |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{L}$ | radiance | `(day, channel, line, pixel)` | [L] | [](#eq-pl-calibrate) |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{T}$ | brightness temperature | `(day, channel, line, pixel)` | K | [](#eq-pl-planck) |
+|  | $\rOut{\vect{s}}$ | pixel location | `(day, line, pixel, 2)` | km | [](#eq-pl-geolocate) |
 
 **L2 · Retrieve**
 
@@ -297,11 +307,13 @@ Mask the clouds, then remove the atmosphere. A pixel warmer than $T_\text{cloud}
 
 $$
 \rOut{m_n} = \mathbf{1}[\rIn{T_{n,1}} > \rPar{T_\text{cloud}}]
-$$
+$$ (eq-pl-cloud)
 
 $$
-\rOut{\hat{x}_n} = \rPar{\theta_0} + \rPar{\theta_1} \rIn{T_{n,1}} + \rPar{\theta_2} (\rIn{T_{n,1}} - \rIn{T_{n,2}})
-$$
+\rOut{y_n} = \rPar{\theta_0} + \rPar{\theta_1} \rIn{T_{n,1}} + \rPar{\theta_2} (\rIn{T_{n,1}} - \rIn{T_{n,2}})
+$$ (eq-pl-split-window)
+
+where $\mathbf{1}[\cdot]$ is 1 when its argument holds and 0 otherwise. The retrieved SST is written $y_n$ because every level above treats it as an observation.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
@@ -311,37 +323,39 @@ $$
 | | $\rPar{\theta_1}$ | retrieval slope | `()` | — | fitted on matchups |
 | | $\rPar{\theta_2}$ | split-window coefficient | `()` | — | fitted on matchups |
 |  | $\rPar{T_\text{cloud}}$ | cloud threshold | `()` | K | tuned |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{m}$ | clear-sky mask | `(day, line, pixel)` | bool | eq. 1 |
-|  | $\rOut{\hat{x}}$ | sea surface temperature | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{m}$ | clear-sky mask | `(day, line, pixel)` | bool | [](#eq-pl-cloud) |
+|  | $\rOut{y}$ | sea surface temperature | `(day, line, pixel)` | K | [](#eq-pl-split-window), where $m_n = 1$ |
 
 **L3 · Grid and gap-fill**
 
 Average the clear pixels into grid cells, then fill the cells nothing saw. Optimal interpolation blends the cell averages with climatology through the background covariance $\mat{B}$ and returns a variance for every cell.
 
 $$
-y_i = \frac{1}{\vert \rCon{\mathcal{N}_i} \vert} \sum_{n \in \rCon{\mathcal{N}_i}} \rIn{\hat{x}_n}
-$$
+\rEst{\bar{y}_i} = \frac{1}{\vert \rCon{\mathcal{N}_i} \vert} \sum_{n \in \rCon{\mathcal{N}_i}} \rIn{y_n}
+$$ (eq-pl-bin)
 
 $$
-\rOut{\hat{\vect{x}}} = \rCon{\vect{x}_b} + \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} (\rEst{\vect{y}} - \rEst{\mat{H}} \rCon{\vect{x}_b})
-$$
+\rOut{\hat{\vect{x}}} = \rCon{\vect{x}_b} + \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} (\rEst{\bar{\vect{y}}} - \rEst{\mat{H}} \rCon{\vect{x}_b})
+$$ (eq-pl-oi-mean)
 
 $$
 \rOut{\hat{\vect{v}}} = \mathrm{diag}(\rPar{\mat{B}} - \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} \rEst{\mat{H}} \rPar{\mat{B}})
-$$
+$$ (eq-pl-oi-variance)
+
+where $\bar{\vect{y}}$ stacks the $M$ observed cell averages $\bar{y}_i$, so $\mat{H}$ picks those $M$ cells out of all $N$, and $\mathrm{diag}$ keeps the diagonal.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{x}}$ | pixel SST | `(line, pixel)` | K | one day |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{y}$ | pixel SST | `(line, pixel)` | K | one day |
 | | $\rIn{\vect{s}}$ | pixel location | `(line, pixel, 2)` | km | one day |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | background error covariance | `(cell, cell)` | K² | length 150 km, std 0.8 K |
 |  | $\rPar{\mat{R}}$ | observation error covariance | `(obs, obs)` | K² | diagonal, from the L2 error |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | background | `(cell,)` | K | |
 |  | $\rCon{\mathcal{N}_i}$ | pixels in cell $i$ | `—` | — | the grid definition |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{y}}$ | cell averages | `(obs,)` | K | eq. 1 |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\bar{\vect{y}}}$ | cell averages | `(obs,)` | K | [](#eq-pl-bin) |
 | | $\rEst{\mat{H}}$ | observation operator | `(obs, cell)` | — | which cells were seen |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | analysis | `(day, y, x)` | K | eq. 2 |
-|  | $\rOut{\hat{\vect{v}}}$ | analysis variance | `(day, y, x)` | K² | eq. 3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | analysis | `(day, row, col)` | K | [](#eq-pl-oi-mean) |
+|  | $\rOut{\hat{\vect{v}}}$ | analysis variance | `(day, row, col)` | K² | [](#eq-pl-oi-variance) |
 
 **L4 · Model and assimilate**
 
@@ -349,39 +363,41 @@ Carry yesterday's analysis forward and correct it with today's map. A damped adv
 
 $$
 \rEst{\vect{x}_{f,t}} = \rCon{\vect{x}_b} + \rPar{\rho} \rCon{\mat{S}} (\rSta{\vect{x}_{a,t-1}} - \rCon{\vect{x}_b})
-$$
+$$ (eq-pl-forecast)
 
 $$
 \rEst{\vect{p}_{f,t}} = \rPar{\rho}^2 \rCon{\mat{S}} \rSta{\vect{p}_{a,t-1}} + (1 - \rPar{\rho}^2) \rPar{\sigma}^2
-$$
+$$ (eq-pl-forecast-variance)
 
 $$
 \rEst{\vect{k}_t} = \rEst{\vect{p}_{f,t}} \oslash (\rEst{\vect{p}_{f,t}} + \rIn{\hat{\vect{v}}_t})
-$$
+$$ (eq-pl-gain)
 
 $$
 \rOut{\vect{x}_{a,t}} = \rEst{\vect{x}_{f,t}} + \rEst{\vect{k}_t} \odot (\rIn{\hat{\vect{x}}_t} - \rEst{\vect{x}_{f,t}})
-$$
+$$ (eq-pl-analysis)
 
 $$
 \rOut{\vect{p}_{a,t}} = (1 - \rEst{\vect{k}_t}) \odot \rEst{\vect{p}_{f,t}}
-$$
+$$ (eq-pl-analysis-variance)
+
+where $\odot$ and $\oslash$ multiply and divide cell by cell. Applying $\mat{S}$ to the variance $\vect{p}_{a,t-1}$ is exact here only because $\mat{S}$ is a permutation (it moves each cell one step east); a general model would need $\mathrm{diag}(\mat{S} \mat{P} \mat{S}^\top)$ with the full covariance $\mat{P}$.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t}$ | today's L3 map | `(y, x)` | K | |
-| | $\rIn{\hat{\vect{v}}_t}$ | today's L3 variance | `(y, x)` | K² | |
-| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}}$ | yesterday's analysis | `(y, x)` | K | |
-| | $\rSta{\vect{p}_{a,t-1}}$ | its variance | `(y, x)` | K² | |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho}$ | day-to-day persistence | `()` | day⁻¹ | |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t}$ | today's L3 map | `(row, col)` | K | |
+| | $\rIn{\hat{\vect{v}}_t}$ | today's L3 variance | `(row, col)` | K² | |
+| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}}$ | yesterday's analysis | `(row, col)` | K | |
+| | $\rSta{\vect{p}_{a,t-1}}$ | its variance | `(row, col)` | K² | |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho}$ | day-to-day persistence | `()` | — | |
 | | $\rPar{\sigma}$ | anomaly spread | `()` | K | |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}}$ | advection operator | `(cell, cell)` | — | moves the field by one cell |
 | | $\rCon{\vect{x}_b}$ | climatology | `(cell,)` | K | used as the background |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}}$ | forecast | `(y, x)` | K | eq. 1 |
-| | $\rEst{\vect{p}_{f,t}}$ | forecast variance | `(y, x)` | K² | eq. 2 |
-| | $\rEst{\vect{k}_t}$ | gain | `(y, x)` | — | eq. 3 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | analysis | `(day, y, x)` | K | eq. 4 |
-|  | $\rOut{\vect{p}_{a,t}}$ | analysis variance | `(day, y, x)` | K² | eq. 5 |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}}$ | forecast | `(row, col)` | K | [](#eq-pl-forecast) |
+| | $\rEst{\vect{p}_{f,t}}$ | forecast variance | `(row, col)` | K² | [](#eq-pl-forecast-variance) |
+| | $\rEst{\vect{k}_t}$ | gain | `(row, col)` | — | [](#eq-pl-gain) |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | analysis | `(day, row, col)` | K | [](#eq-pl-analysis) |
+|  | $\rOut{\vect{p}_{a,t}}$ | analysis variance | `(day, row, col)` | K² | [](#eq-pl-analysis-variance) |
 
 **L5 · Derive**
 
@@ -389,31 +405,35 @@ Compare each day with a long baseline and keep what lasts. A cell is hot when it
 
 $$
 \rEst{h_{t,i}} = \mathbf{1}[\rIn{x_{a,t,i}} > \rCon{q_i}]
-$$
+$$ (eq-pl-hot)
 
 $$
 \rOut{w_{t,i}} = \rEst{h_{t,i}} \cdot \mathbf{1}[\text{run of } \rEst{h} \text{ through } t \text{ lasts} \ge \rPar{D_\text{min}}]
-$$
+$$ (eq-pl-heatwave)
 
 $$
-\rOut{\mathcal{E}} = \text{connected regions of } \rOut{w} \text{ in } (t, y, x)
-$$
+\rOut{\mathcal{E}} = \text{connected regions of } \rOut{w} \text{ in } (t, \text{row}, \text{col})
+$$ (eq-pl-events)
+
+where a run is a stretch of consecutive days on which $h_{t,i} = 1$ in the same cell, and two cell-days are connected when they share a face in (day, row, col).
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{x}_a}$ | L4 analysis | `(day, y, x)` | K |  |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{x}_a}$ | L4 analysis | `(day, row, col)` | K |  |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{D_\text{min}}$ | minimum duration | `()` | days | 5, by convention |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{q}}$ | heatwave threshold | `(y, x)` | K | 90th percentile of a long baseline |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | hot-cell indicator | `(day, y, x)` | bool | eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{w}$ | heatwave indicator | `(day, y, x)` | bool | eq. 2 |
-|  | $\rOut{\mathcal{E}}$ | heatwave events | `(event, 5)` | days, K, km² | eq. 3: a table |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{q}}$ | heatwave threshold | `(row, col)` | K | 90th percentile of a long baseline |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | hot-cell indicator | `(day, row, col)` | bool | [](#eq-pl-hot) |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{w}$ | heatwave indicator | `(day, row, col)` | bool | [](#eq-pl-heatwave) |
+|  | $\rOut{\mathcal{E}}$ | heatwave events | `(event, 5)` | days, K, km² | [](#eq-pl-events): a table |
 
 (bg-processing-levels-t01)=
 ### L0 → L1 · read and calibrate: undo the instrument
 
 The detector reports integers. Calibration turns them into a physical radiance with a gain and an offset per channel, and geolocation works out where each pixel was looking from where the satellite was and how it was pointed. No science choice is made here; the operator is fixed by the instrument.
 
-```python
+```{code-block} python
+:caption: Calibration and the inverse Planck function, from the example's notebook.
+:label: code-pl-calibrate
 def calibrate(counts, calibration):
     """L0 → L1: counts to brightness temperature, per channel."""
     # L = g · DN + o
@@ -442,7 +462,9 @@ def calibrate(counts, calibration):
 
 The sensor saw the sea through an atmosphere that absorbed part of the signal: the 11 µm brightness temperature is 1.46 K away from the true SST. Water vapour absorbs more at 12 µm than at 11 µm, so the difference between the two channels measures the atmosphere, and a three-coefficient formula removes it. The coefficients are **fitted**, on pixels matched to buoys; the fit gives 1.63 for the channel-difference weight where the simulated physics says 1.67.
 
-```python
+```{code-block} python
+:caption: Fitting the split-window coefficients on matchups, then retrieving SST with a cloud flag.
+:label: code-pl-retrieve
 def fit_split_window(brightness, reference):
     """Fit θ on matchups: SST ≈ θ₀ + θ₁ T₁₁ + θ₂ (T₁₁ − T₁₂)."""
     t11, t12 = brightness
@@ -478,7 +500,9 @@ def retrieve(brightness, theta, cloud_limit=270.0):
 
 Two different jobs share this arrow. **Binning** moves swath pixels onto the grid by averaging those that fall in each cell: local and cheap. **Gap-filling** estimates the cells nothing saw from the ones something did, using how strongly nearby cells vary together: one linear solve over the whole map. The result is complete, and comes with a variance that is small where there were observations and large where there were not.
 
-```python
+```{code-block} python
+:caption: Binning the swath onto the grid, then optimal interpolation of the anomalies.
+:label: code-pl-grid-fill
 def bin_to_grid(sst, x, y):
     """L2 → L3, step 1: average the clear pixels that fall in each grid cell."""
     row = np.floor(y / CELL_KM).astype(int)
@@ -493,11 +517,11 @@ def bin_to_grid(sst, x, y):
 def gap_fill(binned, count, climatology, covariance, obs_std):
     """L2 → L3, step 2: optimal interpolation of the anomalies onto every cell."""
     observed = np.flatnonzero(count.ravel() > 0)                # (M,)
-    innovation = (binned - climatology).ravel()[observed]       # y − H x_b      (M,)
+    innovation = (binned - climatology).ravel()[observed]       # ȳ − H x_b      (M,)
     obs_variance = obs_std**2 / count.ravel()[observed]         # R diagonal     (M,)
     cross = covariance[:, observed]                             # B Hᵀ           (N, M)
     system = covariance[np.ix_(observed, observed)] + np.diag(obs_variance)   # H B Hᵀ + R
-    # x̂ = x_b + B Hᵀ (H B Hᵀ + R)⁻¹ (y − H x_b)
+    # x̂ = x_b + B Hᵀ (H B Hᵀ + R)⁻¹ (ȳ − H x_b)
     weights = np.linalg.solve(system, innovation)               # (M,)
     mean = climatology.ravel() + cross @ weights                # (N,) K
     # v̂ = diag(B − B Hᵀ (H B Hᵀ + R)⁻¹ H B)
@@ -507,7 +531,7 @@ def gap_fill(binned, count, climatology, covariance, obs_std):
     return einx.rearrange("(y x) -> y x", mean, y=GRID), einx.rearrange("(y x) -> y x", variance, y=GRID)
 ```
 
-Measured: on cells that were observed, L3 is right to 0.07 K (averaging several pixels beats one); on cells that were not, 0.57 K, against 0.85 K for climatology alone.
+Measured over days 6 to 60, after the first five days that the L4 filter needs to spin up (every L3 and L4 error on this page uses the same days): on cells that were observed, L3 is right to 0.07 K (averaging several pixels beats one); on cells that were not, 0.57 K, against 0.85 K for climatology alone.
 
 :::{tip} What the software has to solve
 - **The grid is an object.** Projection, origin, spacing and extent are an explicit input, shared by every product that should line up.
@@ -524,7 +548,9 @@ Measured: on cells that were observed, L3 is right to 0.07 K (averaging several 
 
 Each L3 map uses one day's data. But the ocean has memory: yesterday's warm water is still there today, a little further east. A **model** carries yesterday's estimate forward; **assimilation** corrects that forecast with today's L3, trusting each in proportion to its variance. Cells under cloud today keep what was learned when they were clear.
 
-```python
+```{code-block} python
+:caption: A forecast-analysis cycle with one Kalman gain per cell.
+:label: code-pl-assimilate
 def assimilate(analysis_l3, variance_l3, climatology):
     """L3 → L4: a forecast-analysis cycle with a per-cell Kalman filter."""
     state = np.zeros((GRID, GRID))                              # anomaly, K
@@ -543,7 +569,7 @@ def assimilate(analysis_l3, variance_l3, climatology):
     return np.stack(states), np.stack(spreads)                  # (D, Y, X) K, K²
 ```
 
-Measured: error over all cells drops from 0.47 K to 0.27 K, and on unobserved cells from 0.57 K to 0.32 K. Running the model on without data gives a forecast: 0.39 K after one day and 0.52 K after five, against 0.90 K for climatology.
+Measured: error over all cells drops from 0.47 K to 0.27 K, and on unobserved cells from 0.57 K to 0.32 K. Running the model on without data gives a forecast: 0.39 K after one day and 0.52 K after five, against 0.90 K and 0.78 K for climatology on the same two days.
 
 :::{warning} Watch out
 This example assimilates the L3 analysis, with its variance as the observation error. The errors of an analysis are correlated from cell to cell, and treating them as independent counts some information twice. Operational systems assimilate L2 or L1 directly for that reason, through an observation operator.
@@ -564,7 +590,9 @@ This example assimilates the L3 analysis, with its variance as the observation e
 
 Nobody asks for a temperature field; they ask whether there is a heatwave. A derived product applies a definition: here, warmer than the local 90th percentile for at least five days in a row. The output is first a mask, then a list of events with a start, a duration, a peak and an area.
 
-```python
+```{code-block} python
+:caption: The heatwave mask, then connected regions turned into a table of events.
+:label: code-pl-derive
 def heatwave_mask(sst, threshold, min_days=5):
     """L4 → L5, step 1: above the 90th percentile for at least five days running."""
     hot = sst > threshold                                       # (D, Y, X) bool
@@ -595,10 +623,15 @@ def heatwave_events(mask, sst, climatology):
     return sorted(events, key=lambda e: -e["max_area_km2"])
 ```
 
+:::{table} The largest event found in the truth and in L4.
+:label: tbl-pl-largest-event
 | Largest event | Start day | Duration | Peak above climatology | Largest area |
 |---|---|---|---|---|
 | From the truth | 0 | 60 days | 3.52 K | 273 750 km² |
 | From L4 | 4 | 56 days | 3.31 K | 251 875 km² |
+:::
+
+The largest "event" runs for the whole record although the warm blob exists only from day 20 to day 46. The threshold is the 90th percentile of the undisturbed ocean, so about one cell in ten is hot on an ordinary day, and those cells touch the blob in (day, row, col): connected-region labelling merges them into one region. A real heatwave product guards against this with a minimum area or a gap rule, and the table measures merged regions, not the blob alone.
 
 Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of which 15 313 are true: it misses the edges and the first days, and raises few false alarms. From L3 alone, only 7 989 are flagged, since a gap-filled cell relaxes to climatology and breaks the five-day run.
 
@@ -608,7 +641,7 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 - **The output stops being a field.** Events are rows in a table or polygons on a map. The carrier changes a second time, from arrays to tables.
 - **Small errors flip decisions.** A threshold turns 0.3 K of error into a missed day, and a missed day ends a heatwave. Uncertainty has to reach this step too.
 
-*In the wider world: xclim and the ETCCDI climate indices; the marine heatwave definition of Hobday and colleagues (2016), used here; extreme-value statistics for return levels; impact and risk models downstream. In the stack: xtremax, with xrtoolz for the reductions.*
+*In the wider world: xclim and the ETCCDI climate indices; the marine heatwave definition of {cite:t}`hobday2016`, used here; extreme-value statistics for return levels; impact and risk models downstream. In the stack: xtremax, with xrtoolz for the reductions.*
 :::
 
 (bg-processing-levels-numbers)=
@@ -669,6 +702,8 @@ Error against the known truth. L2 is the most accurate and the least complete (5
 :::
 :::::
 
+:::{table} Each level's shape, size, coverage and error against the truth.
+:label: tbl-pl-levels-numbers
 | Level | Shape | Stored as | Size | Covers | Error vs truth |
 |---|---|---|---|---|---|
 | L0 | (60, 2, 70, 50) | uint16 counts | 0.84 MB | the swath | — |
@@ -677,16 +712,17 @@ Error against the known truth. L2 is the most accurate and the least complete (5
 | L3 | (60, 64, 64) | mean and variance, float32 | 1.97 MB | every cell | 0.47 K |
 | L4 | (60, 64, 64) | mean and variance, float32 | 1.97 MB | every cell | 0.27 K |
 | L5 | 20 events × 5 | a table | 2.0 kB | — | 68% of true cell-days found |
+:::
 
 :::{admonition} Units check: **One pixel on day 30, then one cell, then one event**
 :class: tip
 | Equation | Units and value |
 |---|---|
-| $L = \theta_\text{gain} \mathrm{DN} + \theta_\text{off}$ | [L] count⁻¹ × counts + [L] → 0.00296 × 1178 + 0.5169 = 3.999 [L] |
+| $L = \theta_\text{gain} \mathrm{DN} + \theta_\text{off}$ | [L] count⁻¹ × counts + [L] → 0.0029563 × 1178 + 0.51694 = 3.999 [L] |
 | $T = c_2 / (\lambda \ln(1 + c_1 / \lambda^5 L))$ | µm K / µm → 250.32 K at 11 µm, 250.11 K at 12 µm |
 | $m = \mathbf{1}[T_1 > 270\ \mathrm{K}]$ | K against K → 250 K is cloud: no SST for this pixel (the sea below is at 293.1 K) |
-| $\hat{x} = \theta_0 + \theta_1 T_1 + \theta_2 (T_1 - T_2)$ | K + (—)(K) + (—)(K) → K, error 0.19 K over clear pixels |
-| $\hat{\vect{x}} = \vect{x}_b + \mat{B}\mat{H}^\top(\cdot)^{-1}(\vect{y} - \mat{H}\vect{x}_b)$ | K + K² × K⁻² × K → K, error 0.47 K over all cells |
+| $y = \theta_0 + \theta_1 T_1 + \theta_2 (T_1 - T_2)$ | K + (—)(K) + (—)(K) → K, error 0.19 K over clear pixels |
+| $\hat{\vect{x}} = \vect{x}_b + \mat{B}\mat{H}^\top(\cdot)^{-1}(\bar{\vect{y}} - \mat{H}\vect{x}_b)$ | K + K² × K⁻² × K → K, error 0.47 K over all cells |
 | $\vect{x}_a = \vect{x}_f + \vect{k} \odot (\hat{\vect{x}} - \vect{x}_f)$ | K + (K² / K²)(K) → K, error 0.27 K over all cells |
 | $\mathcal{E}$: duration, peak, area | ✓ largest event: 56 days, 3.31 K, 251 875 km² |
 :::
@@ -696,15 +732,18 @@ Error against the known truth. L2 is the most accurate and the least complete (5
 
 Put side by side, the transitions differ in the properties that decide how software is built around them.
 
+:::{table} The five transitions side by side.
+:label: tbl-pl-five-kinds
 |  | L0→L1 calibrate | L1→L2 retrieve | L2→L3 grid + fill | L3→L4 assimilate | L4→L5 derive |
 |---|---|---|---|---|---|
-| Looks at | one detector sample | one pixel, all channels | the whole map | the whole map, and yesterday | all of time at one place |
+| Looks at | one detector sample | one pixel, all channels | the whole map | the whole map, and yesterday | all of time at one place (the mask); neighbouring cells too (the events) |
 | Geometry | unchanged (adds positions) | unchanged | swath → grid | unchanged | field → table |
 | Outside inputs | orbit, attitude | weather, angles, priors | other sensors, in-situ | forcing, boundary conditions | a long baseline |
 | Fitted parameters | from the laboratory and in flight | from matchups, or none | covariance model | model and error parameters | none: conventions |
 | Keeps state between calls | no | no | no | **yes** | no (but needs the whole record) |
-| Splits freely over | granules | pixels and granules | tiles with overlap | ensemble members, not time | grid cells |
+| Splits freely over | granules | pixels and granules | tiles with overlap | ensemble members, not time | grid cells for the mask; the events need the whole cube |
 | Typical failure | wrong table version | cloud leaking through | smearing, false confidence in gaps | drift, double counting | a threshold crossed by noise |
+:::
 
 This is why one pipeline framework has to offer more than “map a function over files”: a per-pixel map, a tiled solve, a stateful cycle and a reduction over time are four different shapes of computation.
 
@@ -1016,5 +1055,5 @@ Three jobs stay whole across the dashed line because they do not depend on the s
 
 :::{admonition} Sources and status
 :class: dropdown
-Sources: the level names and the engineering rows are those of the GeoStack overview's lifecycle figures (science and engineering axes). Agency level definitions, the named operational systems and libraries, and the heatwave definition (Hobday et al., 2016, *Progress in Oceanography*) are given as I know them and were not re-checked online for this page. The example is one file of 445 lines of NumPy and SciPy, run as shown; its ocean, atmosphere, sensor and model are deliberately simple, the model knows the true dynamics, and its numbers illustrate the transitions and say nothing about any real product. No GeoStack package is used in the example. Every number and listing on the page comes from `notebooks/background/processing_levels.py`; its recorded output is `docs/images/background_processing_levels/` (results.json and the six panels).
+Sources: the level names and the engineering rows are those of the GeoStack overview's lifecycle figures (science and engineering axes). Agency level definitions, the named operational systems and libraries, and the heatwave definition {cite:p}`hobday2016` are given as I know them and were not re-checked online for this page. The example is one file of 445 lines of NumPy and SciPy, run as shown; its ocean, atmosphere, sensor and model are deliberately simple, the model knows the true dynamics, and its numbers illustrate the transitions and say nothing about any real product. No GeoStack package is used in the example. Every number and listing on the page comes from `notebooks/background/processing_levels.py`; its recorded output is `docs/images/background_processing_levels/` (results.json and the six panels).
 :::
