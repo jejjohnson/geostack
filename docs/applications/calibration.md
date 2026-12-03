@@ -150,8 +150,8 @@ ranks = simulation_based_calibration(draws, truth)                # (S, T, D) �
 (app-calibration-where-it-doesnt-fit)=
 ### Where it doesn't fit
 
-- **[1]** **The oracle's name moved.** The catalogue names `StrongFourDVar` as the Lorenz oracle; today's vardax has `IncrementalFourDVar`, `ReducedBasisFourDVar` instead.Proposed · name `IncrementalFourDVar` in the cards, with enough outer loops to count as strong-constraint
-- **[2]** **Every oracle is near Gaussian.** All three posteriors are Gaussian or close to it, so a method that only ever returns a Gaussian passes them; the flow and amortized posteriors are not stressed.Proposed · a fourth card with a known non-Gaussian posterior, such as a one-dimensional nonlinear state space with a long particle smoother as its oracle
+- **[1]** **The oracle's name moved.** The catalogue names `StrongFourDVar` as the Lorenz oracle; today's vardax has `IncrementalFourDVar`, `ReducedBasisFourDVar` instead. **Proposed:** Name `IncrementalFourDVar` in the cards, with enough outer loops to count as strong-constraint
+- **[2]** **Every oracle is near Gaussian.** All three posteriors are Gaussian or close to it, so a method that only ever returns a Gaussian passes them; the flow and amortized posteriors are not stressed. **Proposed:** A fourth card with a known non-Gaussian posterior, such as a one-dimensional nonlinear state space with a long particle smoother as its oracle
 
 :::{admonition} Sources and status
 :class: dropdown

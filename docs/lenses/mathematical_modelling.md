@@ -312,11 +312,13 @@ Classes are architecture, not parameters. Choosing six stability classes, or one
 
 Gupta's loop is: make a hypothesis, collect data, assess the likelihood, fix the hypothesis. Fixing it is four inferences, each harder than the last, and each moves one more hypothesis from "assumed correct" to "inferred". Read each equation by where its semicolon sits: what is left of it is searched, what is right of it is held fixed.
 
-Symbols: $\mathcal{D}$ = {$\mathbf{u}_\text{obs}$, $\mathbf{y}_\text{obs}$} the data, inputs and observations; $\mathbf{x}$ the state and $\boldsymbol{\mu}_x$ its prior (background) mean; $\boldsymbol{\theta}$ the parameters; $h$ the observation operator and $\mathbf{J}_h$ its Jacobian; $\boldsymbol{\Sigma}_x$ and $\boldsymbol{\Sigma}_\varepsilon$ the prior and data-error covariances, and $\boldsymbol{\Sigma}_y$ the covariance of the observations; $\mathbf{r}$ the residual (innovation); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ the four hypotheses; $\mathcal{C}_\text{PP}$ a set of candidate process forms; $g$ a random process function. Gupta writes L(model | data) for the likelihood; here it is the density p(𝒟 | model), and the semicolon carries his brace: everything after it is assumed correct.
+Symbols: $\mathcal{D}$ = {$\mathbf{u}_\text{obs}$, $\mathbf{y}_\text{obs}$} the data, inputs and observations; $\mathbf{x}$ the state and $\boldsymbol{\mu}_x$ its prior (background) mean; $\boldsymbol{\theta}$ the parameters; $h$ the observation operator and $\mathbf{J}_h$ its Jacobian; $\boldsymbol{\Sigma}_x$ and $\boldsymbol{\Sigma}_\varepsilon$ the prior and data-error covariances, and $\boldsymbol{\Sigma}_y$ the covariance of the observations; $\mathbf{r}$ the residual (innovation); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ the four hypotheses; $\mathcal{C}_\text{PP}$ a set of candidate process forms; $g$ a random process function. Gupta writes $L(\text{model} \mid \text{data})$ for the likelihood; here it is the density $p(\mathcal{D} \mid \text{model})$, and the semicolon carries his brace: everything after it is assumed correct.
 
-1. 1Basic
-Check the assumptions about the data
-Does the likelihood reflect the stochastic nature of the information the data provides?
+(lens-mathematical-modelling-revise-data)=
+### 1 · Check the assumptions about the data
+
+**Basic.** Does the likelihood reflect the stochastic nature of the information the data provides?
+
 
 $$
 p(\mathbf{y}_\text{obs} \mid \mathbf{x}, \boldsymbol{\theta};\ H_\text{UN}) = \mathcal{N}(\mathbf{y}_\text{obs};\ h(\mathbf{x}; \boldsymbol{\theta}),\ \boldsymbol{\Sigma}_\varepsilon)
@@ -326,21 +328,33 @@ $$
 \mathbb{E}_{p(\mathbf{y}_\text{obs})}[\mathbf{r}\mathbf{r}^\top] = \boldsymbol{\Sigma}_y = \mathbf{J}_h \boldsymbol{\Sigma}_x \mathbf{J}_h^\top + \boldsymbol{\Sigma}_\varepsilon, \ \ \ \ \mathbf{r} = \mathbf{y}_\text{obs} - h(\boldsymbol{\mu}_x)
 $$
 
-The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations r should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
-Search overthe data's error model, nothing elseGuptamaximise L(model | data), but only once L is honestIn the stack`radtrax` `NoiseModel` (`DiagonalNoise`, `SNRNoise`); innovation statistics on the inner loop's outputs; structured noise is a gap (Sources, note 5)
-2. 2Easiest
-Estimate the parameters and the state
-Is there a state and a set of parameter values for which this model explains the data?
+The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations $\mathbf{r}$ should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
+
+- **Search over:** the data's error model, nothing else.
+- **Gupta's step:** maximise $L(\text{model} \mid \text{data})$, but only once $L$ is honest.
+- **In the stack:** `radtrax` `NoiseModel` (`DiagonalNoise`, `SNRNoise`); innovation statistics on the inner loop's outputs; structured noise is a gap (Sources, note 5).
+
+(lens-mathematical-modelling-revise-values)=
+### 2 · Estimate the parameters and the state
+
+**Easiest.** Is there a state and a set of parameter values for which this model explains the data?
+
 
 $$
 \hat{\mathbf{x}}, \hat{\boldsymbol{\theta}} = \mathrm{argmax}_{\mathbf{x}, \boldsymbol{\theta}}\ p(\mathcal{D} \mid \mathbf{x}, \boldsymbol{\theta};\ \underbrace{H_\text{UN}, H_\text{PP}, H_\text{SA}, H_\text{CL}}_{\text{assumed correct}}) p(\mathbf{x}, \boldsymbol{\theta})
 $$
 
 Hold every hypothesis fixed, behind the semicolon, and search over all feasible values of the state and the parameters. This is the inner loop: a posterior over values, cheap because the space is a vector space and the gradient exists.
-Search overvalues: x and θGuptasearch over all feasible valuesIn the stack`filterax`, `vardax`, `pyrox-ssm` for the state; `argminax`, `pyrox` for the parameters; run by `pipekit-cycle`
-3. 3Harder
-Estimate the process forms
-Which equation form, at this architecture's scale, explains the data once its parameters are integrated out?
+
+- **Search over:** the values of $\mathbf{x}$ and $\boldsymbol{\theta}$.
+- **Gupta's step:** search over all feasible values.
+- **In the stack:** `filterax`, `vardax`, `pyrox-ssm` for the state; `argminax`, `pyrox` for the parameters; run by `pipekit-cycle`.
+
+(lens-mathematical-modelling-revise-process)=
+### 3 · Estimate the process forms
+
+**Harder.** Which equation form, at this architecture's scale, explains the data once its parameters are integrated out?
+
 
 $$
 \hat{H}_\text{PP} = \mathrm{argmax}_{H_\text{PP} \in \mathcal{C}_\text{PP}}\ p(\mathcal{D} \mid H_\text{PP};\ H_\text{UN}, H_\text{SA}, H_\text{CL})
@@ -351,10 +365,16 @@ p(\mathcal{D} \mid H_\text{PP};\ \cdot) = \int p(\mathcal{D} \mid \mathbf{x}, \b
 $$
 
 The process form moves to the left of the semicolon. Its parameters are integrated out rather than fitted, because parameters are artifacts of the equation chosen: comparing forms at their best-fit parameters rewards the one with the most knobs. The evidence of each candidate form is its score.
-Search overequations: a candidate set 𝒞_PPGuptare-read the literature, do more field work, try other guessesIn the stackcandidate forms from the ladder's table; the evidence from `argminax.diagnose` `evidence` (Laplace) or `pyrox-gp` `log_marginal_likelihood`; a learned closure in `geonnax` as one more candidate
-4. 4Harder still
-Estimate the system architecture
-How do we tell the effects of the architecture from the effects of the parameterisation?
+
+- **Search over:** equations, from a candidate set $\mathcal{C}_\text{PP}$.
+- **Gupta's step:** re-read the literature, do more field work, try other guesses.
+- **In the stack:** candidate forms from the ladder's table; the evidence from `argminax.diagnose` `evidence` (Laplace) or `pyrox-gp` `log_marginal_likelihood`; a learned closure in `geonnax` as one more candidate.
+
+(lens-mathematical-modelling-revise-architecture)=
+### 4 · Estimate the system architecture
+
+**Harder still.** How do we tell the effects of the architecture from the effects of the parameterisation?
+
 
 $$
 \hat{H}_\text{SA}, \hat{H}_\text{PP} = \mathrm{argmax}\ p(\mathcal{D} \mid H_\text{SA}, H_\text{PP};\ H_\text{UN}, H_\text{CL})
@@ -364,8 +384,11 @@ $$
 p(\mathcal{D} \mid H_\text{SA};\ \cdot) = \mathbb{E}_{g \sim p_\text{ME}(g \mid H_\text{SA}, H_\text{CL})}[ p(\mathcal{D} \mid g, H_\text{SA};\ \cdot)]
 $$
 
-Architecture and process forms move left together, because a wrong closure can make a right architecture look wrong. Gupta's answer is the maximum-entropy route: average over random process functions g, drawn from the least informative distribution that still obeys the physics, so the closure no longer confounds the architecture. Each candidate then becomes a point on the performance–uncertainty plane.
-Search overstructures: candidate architectures, with the closures averaged outGuptaMonte Carlo over functions, 10,000 cases or moreIn the stackno prior over constrained functions yet ③ and no tool that compares structures ④; emulators and amortized inference (the [six-step cycle](#lens-mathematical-modelling-six), steps 3 and 5) make the runs affordable
+Architecture and process forms move left together, because a wrong closure can make a right architecture look wrong. Gupta's answer is the maximum-entropy route: average over random process functions $g$, drawn from the least informative distribution that still obeys the physics, so the closure no longer confounds the architecture. Each candidate then becomes a point on the performance–uncertainty plane.
+
+- **Search over:** structures, that is candidate architectures with the closures averaged out.
+- **Gupta's step:** Monte Carlo over functions, 10,000 cases or more.
+- **In the stack:** no prior over constrained functions yet ③ and no tool that compares structures ④; emulators and amortized inference (the [six-step cycle](#lens-mathematical-modelling-six), steps 3 and 5) make the runs affordable.
 
 (lens-mathematical-modelling-the-pattern)=
 ### The pattern
@@ -507,9 +530,9 @@ Each candidate architecture is run with random process forms, then placed by its
 (lens-mathematical-modelling-where-it-doesnt-fit)=
 ### Where it doesn't fit
 
-- **[2]** **Information measures are not scorers.** gauss_flows and gaussx compute entropy, KL divergence and mutual information, and pipekit-evaluate has a `Lens` for what kind of failure a score can see, but no scorer measures learning as a change in uncertainty.Proposed · scorers for the KL divergence from prior to posterior, ensemble entropy and expected information gain; the last is also the value of information that [scientific-ML note 5](#lens-scientific-ml) finds missing.
-- **[3]** **No priors over physics-constrained functions.** Random functions exist (GPs in pyrox-gp, kernels in kernellib), and so do monotone interpolants (functax `Pchip`, `Steffen`) and monotone couplings (gauss_flows), but nothing draws functions that are bounded, monotone and stochastic together.Proposed · a shape-constrained random-function prior in pyrox-gp, on kernellib's kernels.
-- **[4]** **Nothing compares structures.** Evidence exists model by model (`argminax.diagnose` `evidence`, pyrox's marginal likelihoods), but no tool runs candidates side by side and places them on the plane.Proposed · candidate structures as an axis of pipekit-evaluate's Benchmark, with lineage in pipekit-experiment.
+- **[2]** **Information measures are not scorers.** gauss_flows and gaussx compute entropy, KL divergence and mutual information, and pipekit-evaluate has a `Lens` for what kind of failure a score can see, but no scorer measures learning as a change in uncertainty. **Proposed:** Scorers for the KL divergence from prior to posterior, ensemble entropy and expected information gain; the last is also the value of information that [scientific-ML note 5](#lens-scientific-ml) finds missing.
+- **[3]** **No priors over physics-constrained functions.** Random functions exist (GPs in pyrox-gp, kernels in kernellib), and so do monotone interpolants (functax `Pchip`, `Steffen`) and monotone couplings (gauss_flows), but nothing draws functions that are bounded, monotone and stochastic together. **Proposed:** A shape-constrained random-function prior in pyrox-gp, on kernellib's kernels.
+- **[4]** **Nothing compares structures.** Evidence exists model by model (`argminax.diagnose` `evidence`, pyrox's marginal likelihoods), but no tool runs candidates side by side and places them on the plane. **Proposed:** Candidate structures as an axis of pipekit-evaluate's Benchmark, with lineage in pipekit-experiment.
 
 :::{admonition} Sources and status
 :class: dropdown

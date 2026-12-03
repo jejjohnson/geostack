@@ -177,9 +177,9 @@ scores = fusion_scores(smoothed, truth, inputs)
 (app-sensor-fusion-where-it-doesnt-fit)=
 ### Where it doesn't fit
 
-- **[1]** **No footprint-aware observation operator.** Regridding and point reads exist (Reproject, Resample, interp_at), but nothing in the indexes integrates a field over a sensor's footprint and PSF, which is what fusing a 20 m band with a 7 km column needs.Proposed · an issue on where it lives: geoarray beside interp_at for the geometry, radtrax for the PSF.
-- **[2]** **No sensor-operator library.** PSF, sampling and response objects exist (`radtrax.instrument`), but nothing composes them into the operator 𝐇_k of a named sensor, with its adjoint, on a carrier. Every fusion card needs one.Proposed · an operator per sensor class in geoops or radtrax, built from radtrax.instrument and radiomax, with its adjoint for the closed form
-- **[3]** **No closed-form spatio-spectral fusion.** The Sylvester-equation posterior is the oracle of the spatio-spectral card and is in no library.Proposed · write it for the card first; move it to gaussx if a second user appears
+- **[1]** **No footprint-aware observation operator.** Regridding and point reads exist (Reproject, Resample, interp_at), but nothing in the indexes integrates a field over a sensor's footprint and PSF, which is what fusing a 20 m band with a 7 km column needs. **Proposed:** An issue on where it lives: geoarray beside interp_at for the geometry, radtrax for the PSF.
+- **[2]** **No sensor-operator library.** PSF, sampling and response objects exist (`radtrax.instrument`), but nothing composes them into the operator 𝐇_k of a named sensor, with its adjoint, on a carrier. Every fusion card needs one. **Proposed:** An operator per sensor class in geoops or radtrax, built from radtrax.instrument and radiomax, with its adjoint for the closed form
+- **[3]** **No closed-form spatio-spectral fusion.** The Sylvester-equation posterior is the oracle of the spatio-spectral card and is in no library. **Proposed:** Write it for the card first; move it to gaussx if a second user appears
 
 :::{admonition} Sources and status
 :class: dropdown
