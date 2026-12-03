@@ -32,29 +32,88 @@ A benchmark is an experiment on methods, and geoscience can test four things: in
 
 A benchmark makes a claim of one shape: method A answers question Q better than method B, under conditions C, and we can say why. That is an experiment whose subjects are methods. It has the parts of any experiment: a world that generates data, a question, the answers being compared, a reference that stands in for the truth, and a measurement. Two more parts make it repeatable: the cell, a comparison that changes one thing at a time, and the card, the protocol frozen before anything runs. The first five are theory and come first on this page; the last two are design.
 
-::::{figure}
-:label: fig-lens-geobench-3
+(fig-lens-geobench-3)=
+:::::{div}
+:class: gs-figure
 
-<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="A benchmark as an experiment on methods">
-<div class="gs-flow-title">Theory</div>
-<div class="gs-step gs-step-physics"><span class="gs-name">World</span><span class="gs-q">state x, parameters θ, inputs u</span><span class="gs-libs">y ∼ p(y | x, θ; u)</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-data"><span class="gs-name">Question</span><span class="gs-q">an estimand ψ = g_ψ(x, θ), from y</span><span class="gs-libs">under conditions c, for a decision d</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Answer</span><span class="gs-q">a method m maps the data to a belief</span><span class="gs-libs">y ↦ q_m(ψ | y)</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-orch"><span class="gs-name">Reference</span><span class="gs-q">what the answer is held against</span><span class="gs-libs">ψ⋆ · p_τ(ψ | y) · y_ref</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-orch"><span class="gs-name">Score</span><span class="gs-q">one number per comparison, tagged</span><span class="gs-libs">S(q_m, ref) · unit · lens · stage</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-flow-title">Design</div>
-<div class="gs-step gs-step-none"><span class="gs-name">Cell</span><span class="gs-q">a controlled contrast: two answers, one factor apart</span><span class="gs-libs">(level, tier, rung, variant)</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-none"><span class="gs-name">Card</span><span class="gs-q">the frozen protocol, written before it runs</span><span class="gs-libs">question · cases · split · scores · hash</span></div>
-</div>
+::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
 
-Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+:::{div}
+:class: gs-flow-title
+Theory
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">World</span>{span .gs-q}`state $\vect{x}$, parameters $\gvect{\theta}$, inputs $\vect{u}$`{span .gs-libs}`$\vect{y} \sim p(\vect{y} \mid \vect{x}, \gvect{\theta}; \vect{u})$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Question</span>{span .gs-q}`an estimand $\gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta})$, from $\vect{y}$`<span class="gs-libs">under conditions c, for a decision d</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Answer</span><span class="gs-q">a method m maps the data to a belief</span>{span .gs-libs}`$\vect{y} \mapsto q_m(\gvect{\psi} \mid \vect{y})$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Reference</span><span class="gs-q">what the answer is held against</span>{span .gs-libs}`$\gvect{\psi}^\star$ · $p_\tau(\gvect{\psi} \mid \vect{y})$ · $\vect{y}_\text{ref}$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Score</span><span class="gs-q">one number per comparison, tagged</span>{span .gs-libs}`$S(q_m, \text{ref})$ · unit · lens · stage`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+Design
+:::
+
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">Cell</span><span class="gs-q">a controlled contrast: two answers, one factor apart</span><span class="gs-libs">(level, tier, rung, variant)</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">Card</span><span class="gs-q">the frozen protocol, written before it runs</span><span class="gs-libs">question · cases · split · scores · hash</span>
+:::
 ::::
+
+:::{div}
+:class: gs-figcap
+Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+:::
+:::::
 
 Symbols: $\mathbf{x} \in \mathbb{R}^{D_x}$ the state of the world, $\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\mathbf{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\mathbf{y} \in \mathbb{R}^{D_y}$ the data; $\psi \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over ψ; $\psi^\star$ the truth, $p_\tau(\psi \mid \mathbf{y})$ the exact posterior of the model at tier $\tau$, $\mathbf{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
 
@@ -150,8 +209,9 @@ The intervened world is never observed, so its only reference is a model, and a 
 
 The extreme-events framework names what anyone working with a geophysical event does: discover it, monitor it, attribute it and analyse it, then feed confirmed results back as labels and rerun the archive as methods improve. The primitives are what is computed; the activities are why. An activity composes primitives, and it decides what a good answer is for, so it decides what the scores have to see.
 
-::::{figure}
-:label: fig-lens-geobench-5
+(fig-lens-geobench-5)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The four activities and the loop that feeds back">
 <div class="gs-flow-title">Activities · from the extreme-events framework</div>
@@ -172,7 +232,10 @@ The extreme-events framework names what anyone working with a geophysical event 
 </div>
 </div>
 
+:::{div}
+:class: gs-figcap
 The activities, each with the primitives it composes. Labeling and reanalysis are dashed: a benchmark does not score them, it is built from them.
+:::
 ::::
 
 | Activity | It asks | Composes | It produces | Its scores see | Its reference comes from |
@@ -249,8 +312,9 @@ The first two terms are computation, the third is the model, the last is the inf
 
 A reference can mislead in two ways. It can be made by the method's own assumptions, so the score sees only part of the error: the inverse crime. Or it can carry its own error, which the score then charges to the method. Each has a fix that turns the problem into a measurement.
 
-::::{figure}
-:label: fig-lens-geobench-6
+(fig-lens-geobench-6)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The twin ladder">
 <div class="gs-flow-title">Synthetic · the truth is known</div>
@@ -265,7 +329,10 @@ A reference can mislead in two ways. It can be made by the method's own assumpti
 <div class="gs-step gs-step-data"><span class="gs-name">Independent data</span><span class="gs-q">the world, judged by other data</span><span class="gs-libs">inventories · a second sensor</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 The twin ladder for the running example. Each rung keeps the method fixed and makes the truth more like the world; the change in score between two rungs is the error the lower rung could not see.
+:::
 ::::
 
 (lens-geobench-the-inverse-crime-and-the-twin-ladder)=
@@ -362,8 +429,9 @@ Cook and Campbell name four ways a comparison can be wrong: statistical conclusi
 
 A cell fixes every factor of the experiment but the ones it names, so a comparison between two cells that differ in one coordinate attributes the score difference to that coordinate. That is why the cell has these four axes: three of them isolate one term each of the error budget, and the fourth, the level, is the question being asked. Scenario and regime are not factors you choose between: they are strata you condition on, because they decide which truths exist.
 
-::::{figure}
-:label: fig-lens-geobench-8
+(fig-lens-geobench-8)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="Two faces of the methane cube">
 <div class="gs-gb-cube" aria-label="Tiers against rungs">
@@ -392,7 +460,10 @@ A cell fixes every factor of the experiment but the ones it names, so a comparis
 <div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.persistency</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Two faces of the methane cube: tiers against rungs, as plumax's README reports them today, and the level face, a cascade of four cards from retrieval to persistency.
+:::
 ::::
 
 | Axis | Isolates | Values | Engine today | Proposed |
@@ -460,35 +531,110 @@ which is 1 for a perfect answer and 0 for no better than the baseline. Beating t
 
 A card is the experiment written down before it runs: the question, the cases and how they are drawn, the split, the references and the scores, and what counts as success. Fixing these first is what stops a benchmark from drifting toward whatever the newest method is good at. Each field defends one kind of validity, and the card's coordinates place it in the cube.
 
-::::{figure}
-:label: fig-lens-geobench-9
+(fig-lens-geobench-9)=
+::::::{div}
+:class: gs-figure
 
-<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="Anatomy of a GeoBench card">
-<div class="gs-step gs-step-none"><span class="gs-name">atm.ch4.emission</span><span class="gs-q">state estimation, for analysis: how much methane?</span><span class="gs-libs">one question · one reference · scores</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-flow-title">The cell · four coordinates</div>
-<div class="gs-gb-grid">
-<div class="gs-step gs-step-data"><span class="gs-name">Level</span><span class="gs-q">L3 → L4: plume → Q</span><span class="gs-libs">data levels</span></div>
-<div class="gs-step gs-step-assemble"><span class="gs-name">Tier</span><span class="gs-q">plumax I → IV</span><span class="gs-libs">model ladder</span></div>
-<div class="gs-step gs-step-orch"><span class="gs-name">Rung</span><span class="gs-q">the six steps</span><span class="gs-libs">modelling cycle</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Variant</span><span class="gs-q">IME · conjugate · NUTS</span><span class="gs-libs">SciML · numerics</span></div>
-</div>
-<div class="gs-arrow"></div>
-<div class="gs-flow-title">The card · metadata</div>
-<div class="gs-gb-grid">
-<div class="gs-step gs-step-describe"><span class="gs-name">Regime</span><span class="gs-q">OSSE and OSE</span><span class="gs-libs">synthetic · real</span></div>
-<div class="gs-step gs-step-physics"><span class="gs-name">Scenario</span><span class="gs-q">60 m SWIR, 64 × 64</span><span class="gs-libs">multiscale RS</span></div>
-<div class="gs-step gs-step-data"><span class="gs-name">Data recipe</span><span class="gs-q">catalog, match, split</span><span class="gs-libs">data engineering</span></div>
-<div class="gs-step gs-step-orch"><span class="gs-name">Reference</span><span class="gs-q">θ, oracle, release, errors</span><span class="gs-libs">six-step rule</span></div>
-<div class="gs-step gs-step-assemble"><span class="gs-name">Truth</span><span class="gs-q">Tier III ≠ Tier I</span><span class="gs-libs">twin ladder</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Baselines</span><span class="gs-q">floor · bar</span><span class="gs-libs">prior · IME</span></div>
-<div class="gs-step gs-step-orch gs-gb-full"><span class="gs-name">Scores</span><span class="gs-q">SBC · coverage · W₁ to oracle · skill</span><span class="gs-libs">Unit × Lens × Stage + scale</span><span class="gs-libs">+ tails · cost · KL prior → posterior</span></div>
-<div class="gs-step gs-step-none gs-gb-full"><span class="gs-name">Contract</span><span class="gs-q">card, recipes, split, scorers, lockfile</span><span class="gs-libs">pipekit hashing · pipekit-experiment</span></div>
-</div>
-</div>
+:::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
 
-The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">atm.ch4.emission</span><span class="gs-q">state estimation, for analysis: how much methane?</span><span class="gs-libs">one question · one reference · scores</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+The cell · four coordinates
+:::
+
+::::{div}
+:class: gs-gb-grid
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Level</span><span class="gs-q">L3 → L4: plume → Q</span><span class="gs-libs">data levels</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-assemble
+<span class="gs-name">Tier</span><span class="gs-q">plumax I → IV</span><span class="gs-libs">model ladder</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Rung</span><span class="gs-q">the six steps</span><span class="gs-libs">modelling cycle</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Variant</span><span class="gs-q">IME · conjugate · NUTS</span><span class="gs-libs">SciML · numerics</span>
+:::
 ::::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+The card · metadata
+:::
+
+::::{div}
+:class: gs-gb-grid
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Regime</span><span class="gs-q">OSSE and OSE</span><span class="gs-libs">synthetic · real</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Scenario</span><span class="gs-q">60 m SWIR, 64 × 64</span><span class="gs-libs">multiscale RS</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Data recipe</span><span class="gs-q">catalog, match, split</span><span class="gs-libs">data engineering</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Reference</span>{span .gs-q}`$\gvect{\theta}$, oracle, release, errors`<span class="gs-libs">six-step rule</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-assemble
+<span class="gs-name">Truth</span><span class="gs-q">Tier III ≠ Tier I</span><span class="gs-libs">twin ladder</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Baselines</span><span class="gs-q">floor · bar</span><span class="gs-libs">prior · IME</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch gs-gb-full
+<span class="gs-name">Scores</span><span class="gs-q">SBC · coverage · W₁ to oracle · skill</span><span class="gs-libs">Unit × Lens × Stage + scale</span><span class="gs-libs">+ tails · cost · KL prior → posterior</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-none gs-gb-full
+<span class="gs-name">Contract</span><span class="gs-q">card, recipes, split, scorers, lockfile</span><span class="gs-libs">pipekit hashing · pipekit-experiment</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
+The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
+:::
+::::::
 
 | Field | What it pins | Defends | atm.ch4.emission | Engine today |
 |---|---|---|---|---|
@@ -548,8 +694,9 @@ Forty-one cards in five suites, from the catalogue doc. A suite is a family of c
 
 GeoBench is its own repository beside GeoApps: a uv workspace of four packages on pipekit-evaluate. The engine stays domain-free, the science stays in its libraries, and GeoBench holds only what is specific to comparing them: the cards, the wiring, the data recipes and the record of every run.
 
-::::{figure}
-:label: fig-lens-geobench-11
+(fig-lens-geobench-11)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The GeoBench workspace">
 <div class="gs-gb-loop">
@@ -569,7 +716,10 @@ GeoBench is its own repository beside GeoApps: a uv workspace of four packages o
 </div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
+:::
 ::::
 
 | Package | Owns | Imports | Never imports |

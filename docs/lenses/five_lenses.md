@@ -97,8 +97,9 @@ A benchmark as an experiment on methods: four primitives (interpolation, state e
 
 The lenses are not independent: each one leans on the ones before it. Read in this order, every page uses ideas an earlier page has already set up, with three exceptions marked below.
 
-::::{figure}
-:label: fig-lens-five-lenses-reading-path
+(fig-lens-five-lenses-reading-path)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-path" aria-label="Reading path">
 <div class="gs-step gs-step-none"><span class="gs-num">0</span><a class="gs-name" href="#why">Why</a><span class="gs-q">the problems the stack exists for</span></div>
@@ -116,7 +117,10 @@ The lenses are not independent: each one leans on the ones before it. Read in th
 <div class="gs-step gs-step-assemble"><span class="gs-num"></span><span class="gs-name"><a href="#app-application-stack">Applications</a> and <a href="#lens-geobench">GeoBench</a></span><span class="gs-q">where the lenses meet</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Read top to bottom. Each stop is coloured by the shelf its lens lands on, as on the cards above; the tags mark the three places a page looks ahead, listed below the table.
+:::
 ::::
 
 | Stop | Question it answers | Start with | Then | You can now |
@@ -150,8 +154,9 @@ Shortcuts: an engineer can read stop 0, then 1, then 5. A scientist can stop aft
 
 The medieval arts of language as a map of the lenses, not a set of new names: grammar names things, logic reasons from them, rhetoric convinces someone else. The cards above carry the art each lens serves. Its other half, the quadrivium, maps the numerical-methods chapters and lives [on that page](#lens-numerical-methods).
 
-::::{figure}
-:label: fig-lens-five-lenses-3
+(fig-lens-five-lenses-3)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-trivium" aria-label="The trivium as a map of the lenses">
 <div class="gs-flow-title">Trivium · the arts of language</div>
@@ -162,7 +167,10 @@ The medieval arts of language as a map of the lenses, not a set of new names: gr
 <div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Rhetoric</span><span class="gs-q">convincing someone else</span><span class="gs-libs">evaluation · decisions · publishing · mostly gaps</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Read top to bottom, as the curriculum was taught. Rhetoric is dashed because it is mostly gaps.
+:::
 ::::
 
 | Art | Asks | Here | State |

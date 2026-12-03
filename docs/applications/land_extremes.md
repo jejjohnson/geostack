@@ -166,26 +166,79 @@ Land extremes owns no assemble library: the model is short enough to live in the
 
 Each axis climbs on its own, and the rung below is the reference for the one above. The space axis is already climbed on real data.
 
-::::{figure}
-:label: fig-app-land-extremes-4
+(fig-app-land-extremes-4)=
+:::::{div}
+:class: gs-figure
 
-<div class="gs-flow gs-flow-levels gs-le-ladder" aria-label="The space axis: six rungs on 107 Spanish stations">
-<div class="gs-flow-title">The space axis · 107 Spanish stations</div>
-<div class="gs-step gs-step-data"><span class="gs-name">One station</span><span class="gs-tags"><span class="gs-lvl">nb 02</span></span><span class="gs-q">120 maxima near Zaragoza</span><span class="gs-le-res">z₁₀₀ 43.4 °C [42.1, 46.0]</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">pool nothing</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Every station, alone</span><span class="gs-tags"><span class="gs-lvl">nb 04</span></span><span class="gs-q">107 stations, NUTS or Laplace</span><span class="gs-le-res">z₁₀₀ interval 3.9 °C wide on average</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">pool partly</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Hierarchical pooling</span><span class="gs-tags"><span class="gs-lvl">nb 05</span></span><span class="gs-q">stations share hyperpriors</span><span class="gs-le-res">interval 2.3 °C wide: 40% narrower</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">pool by distance</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">A GP field for μ(𝐬)</span><span class="gs-tags"><span class="gs-lvl">nb 07</span></span><span class="gs-q">neighbours share a location</span><span class="gs-le-res">a smooth map of the typical maximum</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">add a covariate</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">GP fields for μ, σ</span><span class="gs-tags"><span class="gs-lvl">nb 08</span></span><span class="gs-q">log σ on elevation and coast</span><span class="gs-le-res">σ smaller high up and inland</span></div>
-<div class="gs-arrow"><span class="gs-arrow-label">free the tail</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">GP fields for μ, σ, ξ</span><span class="gs-tags"><span class="gs-lvl">nb 09</span></span><span class="gs-q">the shape set free too</span><span class="gs-le-res">ξ(𝐬) signal to noise 0.14: no map</span></div>
-</div>
+::::{div}
+:class: gs-flow gs-flow-levels gs-le-ladder
 
-Each rung adds one idea and is checked against the one below. Pooling buys the most; the last rung shows where the data stops.
+:::{div}
+:class: gs-flow-title
+The space axis · 107 Spanish stations
+:::
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">One station</span><span class="gs-tags"><span class="gs-lvl">nb 02</span></span><span class="gs-q">120 maxima near Zaragoza</span><span class="gs-le-res">z₁₀₀ 43.4 °C [42.1, 46.0]</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">pool nothing</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Every station, alone</span><span class="gs-tags"><span class="gs-lvl">nb 04</span></span><span class="gs-q">107 stations, NUTS or Laplace</span><span class="gs-le-res">z₁₀₀ interval 3.9 °C wide on average</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">pool partly</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Hierarchical pooling</span><span class="gs-tags"><span class="gs-lvl">nb 05</span></span><span class="gs-q">stations share hyperpriors</span><span class="gs-le-res">interval 2.3 °C wide: 40% narrower</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">pool by distance</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+{span .gs-name}`A GP field for $\mu(\vect{s})$`<span class="gs-tags"><span class="gs-lvl">nb 07</span></span><span class="gs-q">neighbours share a location</span><span class="gs-le-res">a smooth map of the typical maximum</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">add a covariate</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+{span .gs-name}`GP fields for $\mu$, $\sigma$`<span class="gs-tags"><span class="gs-lvl">nb 08</span></span>{span .gs-q}`$\log \sigma$ on elevation and coast`{span .gs-le-res}`$\sigma$ smaller high up and inland`
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">free the tail</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+{span .gs-name}`GP fields for $\mu$, $\sigma$, $\xi$`<span class="gs-tags"><span class="gs-lvl">nb 09</span></span><span class="gs-q">the shape set free too</span>{span .gs-le-res}`$\xi(\vect{s})$ signal to noise 0.14: no map`
+:::
 ::::
+
+:::{div}
+:class: gs-figcap
+Each rung adds one idea and is checked against the one below. Pooling buys the most; the last rung shows where the data stops.
+:::
+:::::
 
 (app-land-extremes-the-space-axis-on-real-data)=
 ### The space axis, on real data

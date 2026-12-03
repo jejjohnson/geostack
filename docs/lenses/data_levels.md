@@ -25,8 +25,9 @@ The scientific axis of the data: how far a dataset has come from the instrument,
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-::::{figure}
-:label: fig-lens-data-levels-2
+(fig-lens-data-levels-2)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels" aria-label="The data levels L0 to L5">
 <div class="gs-step gs-step-data"><span class="gs-name">Unstructured observations</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L0</span></span><span class="gs-q">counts, packets, telemetry</span><span class="gs-libs">raw files</span><span class="gs-io"><span class="gs-io-k">index</span><span class="gs-mono">geocatalog</span> · <span class="gs-io-k">stage</span><span class="gs-mono">geocloud</span></span></div>
@@ -46,7 +47,10 @@ The scientific axis of the data: how far a dataset has come from the instrument,
 <div class="gs-step gs-step-fit gs-step-dashed"><span class="gs-name">Derived products</span><span class="gs-tags"><span class="gs-lvl">L5</span></span><span class="gs-q">extremes, indicators, impacts; still open</span><span class="gs-libs">xarray</span><span class="gs-io"><span class="gs-io-k">read</span><span class="gs-mono">xrproducts</span> · <span class="gs-io-k">index</span><span class="gs-mono">geocatalog.states</span> · <span class="gs-io-k">store</span>Zarr, NetCDF</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Each level is coloured by the shelf that computes the step into it. The dashed line is the carrier switch between L2 and L3: gappy per-pixel data belongs with the observation tools, a regular grid in time with the state tools. In-situ networks have no L0 or L1: their observations enter at L2 on `GeoPoints`, beside the retrievals, and join them by matchup.
+:::
 ::::
 
 | Level | Name | Holds | Carrier | Step into it | Computed by |  |
@@ -58,8 +62,9 @@ Each level is coloured by the shelf that computes the step into it. The dashed l
 | L4 | Reanalysis and forecast | dynamical model output: data-constrained, fused or projected | xarray | model and assimilate | `sesmax`, `plumax` with `filterax`, `vardax`, `pipekit-cycle` | today |
 | L5 | Derived products | extremes, indicators and impacts computed from L4 | xarray | derive | `pyrox-xtreme` (the skill's `xtremax`), `diagnostix` | open |
 
-::::{figure}
-:label: fig-lens-data-levels-3
+(fig-lens-data-levels-3)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-flow-ops" aria-label="The operations between the data levels, with the levels on the arrows">
 <div class="gs-arrow"><span class="gs-arrow-label"><span class="gs-lvl-code">L0</span>unstructured observations</span></div>
@@ -75,7 +80,10 @@ Each level is coloured by the shelf that computes the step into it. The dashed l
 <div class="gs-arrow"><span class="gs-arrow-label"><span class="gs-lvl-code">L5</span>derived products</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 The same chain read the other way: each box is an operation and each arrow is the data level it hands on, so a step is named by the levels on its two arrows. Each operation is coloured by the shelf that computes it. In-situ networks have no L0 or L1; they join at two operations, by matchup when gridding and by assimilation when modelling.
+:::
 ::::
 
 (lens-data-levels-levels)=

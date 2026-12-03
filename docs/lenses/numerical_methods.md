@@ -25,81 +25,286 @@ A curriculum in three parts and thirty chapters, read as primitives, then the fo
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-::::{figure}
-:label: fig-lens-numerical-methods-2
+(fig-lens-numerical-methods-2)=
+::::::{div}
+:class: gs-figure
 
-<div class="gs-flow gs-nm-flow" aria-label="Numerical-methods lens in thirty chapters">
-<div class="gs-flow-title">I · Foundations</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-describe"><span class="gs-name">Calculus, autodiff</span><span class="gs-tags"><span class="gs-lvl">1</span></span><span class="gs-q">changes of variables</span><span class="gs-libs">jax · functax</span><span class="gs-libs">diffops · geometry</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Linear algebra</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">2</span></span><span class="gs-libs">gaussx</span><span class="gs-libs">lineax (inh.)</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Approximation</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">3</span></span><span class="gs-libs">functax</span><span class="gs-libs">kernellib</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Quadrature</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">4</span></span><span class="gs-libs">functax</span><span class="gs-libs">integrix</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Transforms</span><span class="gs-tags"><span class="gs-lvl">5</span></span><span class="gs-libs">functax</span><span class="gs-libs">Chebyshev, SHT</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Probability</span><span class="gs-tags"><span class="gs-lvl">6</span></span><span class="gs-libs">pyrox-gauss</span><span class="gs-libs">gaussx</span></div>
-<div class="gs-step gs-step-fit gs-wide"><span class="gs-name">Random fields</span><span class="gs-tags"><span class="gs-lvl">7</span></span><span class="gs-q">over space, time, parameters, features</span><span class="gs-libs">kernellib · pyrox-gp · pyrox-lgm</span></div>
-</div>
-<div class="gs-arrow"></div>
-<div class="gs-flow-title">II · Discretisation</div>
-<div class="gs-flow-title gs-nm-sub">A · The equation</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-physics gs-wide"><span class="gs-name">Equations and terms</span><span class="gs-tags"><span class="gs-lvl">8</span></span><span class="gs-q">advection, diffusion, waves, sources</span><span class="gs-libs">gridax operators · geophysix</span></div>
-<div class="gs-step gs-step-physics gs-wide"><span class="gs-name">Variables, scales, constraints</span><span class="gs-tags"><span class="gs-lvl">9</span></span><span class="gs-q">units, positivity, balance, change of variables</span><span class="gs-libs">geophysix EOS · gauss_flows warping</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">B · Geometry</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-physics"><span class="gs-name">Points, structure</span><span class="gs-tags"><span class="gs-lvl">10</span></span><span class="gs-q">levels and groups</span><span class="gs-libs">GeoPoints · GeoSwath</span><span class="gs-libs">graphs · gridax</span></div>
-<div class="gs-step gs-step-physics"><span class="gs-name">Fields</span><span class="gs-tags"><span class="gs-lvl">11</span></span><span class="gs-q">where values live</span><span class="gs-libs">gridax C, A grids</span><span class="gs-libs">tangent bases</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">C · Space</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-physics"><span class="gs-name">Finite diff.</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">12</span></span><span class="gs-q">point values</span><span class="gs-libs">gridax Difference</span></div>
-<div class="gs-step gs-step-physics"><span class="gs-name">Finite volumes</span><span class="gs-tags"><span class="gs-lvl">13</span></span><span class="gs-q">cell averages, fluxes</span><span class="gs-libs">gridax.schemes</span></div>
-<div class="gs-step gs-step-physics"><span class="gs-name">Spectral</span><span class="gs-tags"><span class="gs-lvl">14</span></span><span class="gs-q">modes</span><span class="gs-libs">spectraldiffx</span></div>
-<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">FE</span><span class="gs-tags"><span class="gs-lvl">15</span><span class="gs-badge gs-nm-flag">1</span></span><span class="gs-q">weak form</span><span class="gs-libs">no home</span></div>
-<div class="gs-step gs-step-physics gs-wide"><span class="gs-name">Particles</span><span class="gs-tags"><span class="gs-lvl">16</span></span><span class="gs-q">moving points, Lagrangian</span><span class="gs-libs">tracerax</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">D · Other coordinates</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-physics gs-wide"><span class="gs-name">Spectral, angular, size</span><span class="gs-tags"><span class="gs-lvl">17</span></span><span class="gs-q">wavenumber ν, direction Ω, particle size</span><span class="gs-libs">radtrax tables · radiomax response</span><span class="gs-libs">angle and size: no home</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">E · Time</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-describe"><span class="gs-name">Sampling</span><span class="gs-tags"><span class="gs-lvl">18</span></span><span class="gs-q">events, calendars</span><span class="gs-libs">pyrox_xtreme</span><span class="gs-libs">TemporalPatcher</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Frequency</span><span class="gs-tags"><span class="gs-lvl">19</span></span><span class="gs-q">cycles, spectra, aliasing</span><span class="gs-libs">CyclicEncoder</span><span class="gs-libs">spectra: no home</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">F · Stepping</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-describe"><span class="gs-name">Steppers</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">20</span></span><span class="gs-q">stability, CFL</span><span class="gs-libs">integrix.march</span><span class="gs-libs">diffrax (inh.)</span></div>
-<div class="gs-step gs-step-describe"><span class="gs-name">Splitting</span><span class="gs-tags"><span class="gs-lvl">21</span></span><span class="gs-q">IMEX, split-explicit</span><span class="gs-libs">integrix.march</span></div>
-<div class="gs-step gs-step-describe gs-wide"><span class="gs-name">Stochastic stepping</span><span class="gs-tags"><span class="gs-lvl">22</span></span><span class="gs-libs">diffrax SDEs (inh.) · gaussx linear SDEs</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">G · Solve and verify</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-physics"><span class="gs-name">Elliptic solves</span><span class="gs-tags"><span class="gs-lvl">23</span></span><span class="gs-libs">gaussx: algorithm</span><span class="gs-libs">gridax: operator</span><span class="gs-libs">spectraldiffx: FFT</span></div>
-<div class="gs-step gs-step-plain"><span class="gs-name">Verification</span><span class="gs-tags"><span class="gs-lvl">24</span></span><span class="gs-libs">sympy</span><span class="gs-libs">sympy2jax · test</span></div>
-</div>
-<div class="gs-arrow"></div>
-<div class="gs-flow-title">III · Inverse problems</div>
-<div class="gs-flow-title gs-nm-sub">A · Tools</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-fit"><span class="gs-name">Optimisation</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">25</span></span><span class="gs-libs">argminax</span><span class="gs-libs">optimistix (inh.)</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Adjoints</span><span class="gs-tags"><span class="gs-lvl">26</span></span><span class="gs-libs">integrix.adjoint</span><span class="gs-libs">diffrax · vardax</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">B · The state</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-fit"><span class="gs-name">Variational DA</span><span class="gs-tags"><span class="gs-lvl">27</span></span><span class="gs-libs">vardax</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Sequential DA</span><span class="gs-tags"><span class="gs-lvl">28</span></span><span class="gs-libs">filterax</span><span class="gs-libs">pyrox-ssm</span></div>
-</div>
-<div class="gs-flow-title gs-nm-sub">C · The parameters</div>
-<div class="gs-nm-grid">
-<div class="gs-step gs-step-fit"><span class="gs-name">Forward UQ</span><span class="gs-tags"><span class="gs-lvl">29</span></span><span class="gs-q">propagate, sensitivity</span><span class="gs-libs">integrix.expect</span><span class="gs-libs">kernellib hsic</span></div>
-<div class="gs-step gs-step-fit"><span class="gs-name">Calibration</span><span class="gs-tags"><span class="gs-lvl">30</span></span><span class="gs-q">invert for θ</span><span class="gs-libs">argminax · pyrox</span><span class="gs-libs">gauss_flows</span></div>
-</div>
-</div>
+:::::{div}
+:class: gs-flow gs-nm-flow
 
-P marks a chapter with a probabilistic-numerics counterpart, after Hennig, Osborne and Kersting. Read top to bottom, the parts are the layers: foundations in mathax and the fit shelf, discretisation in GeoNumerics with integrix for time, inverse problems in inferax and pyrox. Letters mark the sub-parts.
+:::{div}
+:class: gs-flow-title
+I · Foundations
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Calculus, autodiff</span><span class="gs-tags"><span class="gs-lvl">1</span></span><span class="gs-q">changes of variables</span><span class="gs-libs">jax · functax</span><span class="gs-libs">diffops · geometry</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Linear algebra</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">2</span></span><span class="gs-libs">gaussx</span><span class="gs-libs">lineax (inh.)</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Approximation</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">3</span></span><span class="gs-libs">functax</span><span class="gs-libs">kernellib</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Quadrature</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">4</span></span><span class="gs-libs">functax</span><span class="gs-libs">integrix</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Transforms</span><span class="gs-tags"><span class="gs-lvl">5</span></span><span class="gs-libs">functax</span><span class="gs-libs">Chebyshev, SHT</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Probability</span><span class="gs-tags"><span class="gs-lvl">6</span></span><span class="gs-libs">pyrox-gauss</span><span class="gs-libs">gaussx</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit gs-wide
+<span class="gs-name">Random fields</span><span class="gs-tags"><span class="gs-lvl">7</span></span><span class="gs-q">over space, time, parameters, features</span><span class="gs-libs">kernellib · pyrox-gp · pyrox-lgm</span>
+:::
 ::::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+II · Discretisation
+:::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+A · The equation
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-physics gs-wide
+<span class="gs-name">Equations and terms</span><span class="gs-tags"><span class="gs-lvl">8</span></span><span class="gs-q">advection, diffusion, waves, sources</span><span class="gs-libs">gridax operators · geophysix</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics gs-wide
+<span class="gs-name">Variables, scales, constraints</span><span class="gs-tags"><span class="gs-lvl">9</span></span><span class="gs-q">units, positivity, balance, change of variables</span><span class="gs-libs">geophysix EOS · gauss_flows warping</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+B · Geometry
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Points, structure</span><span class="gs-tags"><span class="gs-lvl">10</span></span><span class="gs-q">levels and groups</span><span class="gs-libs">GeoPoints · GeoSwath</span><span class="gs-libs">graphs · gridax</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Fields</span><span class="gs-tags"><span class="gs-lvl">11</span></span><span class="gs-q">where values live</span><span class="gs-libs">gridax C, A grids</span><span class="gs-libs">tangent bases</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+C · Space
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Finite diff.</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">12</span></span><span class="gs-q">point values</span><span class="gs-libs">gridax Difference</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Finite volumes</span><span class="gs-tags"><span class="gs-lvl">13</span></span><span class="gs-q">cell averages, fluxes</span><span class="gs-libs">gridax.schemes</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Spectral</span><span class="gs-tags"><span class="gs-lvl">14</span></span><span class="gs-q">modes</span><span class="gs-libs">spectraldiffx</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-plain gs-step-dashed
+<span class="gs-name">FE</span><span class="gs-tags"><span class="gs-lvl">15</span><span class="gs-badge gs-nm-flag">1</span></span><span class="gs-q">weak form</span><span class="gs-libs">no home</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics gs-wide
+<span class="gs-name">Particles</span><span class="gs-tags"><span class="gs-lvl">16</span></span><span class="gs-q">moving points, Lagrangian</span><span class="gs-libs">tracerax</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+D · Other coordinates
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-physics gs-wide
+<span class="gs-name">Spectral, angular, size</span><span class="gs-tags"><span class="gs-lvl">17</span></span>{span .gs-q}`wavenumber $\nu$, direction $\gvect{\Omega}$, particle size`<span class="gs-libs">radtrax tables · radiomax response</span><span class="gs-libs">angle and size: no home</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+E · Time
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Sampling</span><span class="gs-tags"><span class="gs-lvl">18</span></span><span class="gs-q">events, calendars</span><span class="gs-libs">pyrox_xtreme</span><span class="gs-libs">TemporalPatcher</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Frequency</span><span class="gs-tags"><span class="gs-lvl">19</span></span><span class="gs-q">cycles, spectra, aliasing</span><span class="gs-libs">CyclicEncoder</span><span class="gs-libs">spectra: no home</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+F · Stepping
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Steppers</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">20</span></span><span class="gs-q">stability, CFL</span><span class="gs-libs">integrix.march</span><span class="gs-libs">diffrax (inh.)</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Splitting</span><span class="gs-tags"><span class="gs-lvl">21</span></span><span class="gs-q">IMEX, split-explicit</span><span class="gs-libs">integrix.march</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-describe gs-wide
+<span class="gs-name">Stochastic stepping</span><span class="gs-tags"><span class="gs-lvl">22</span></span><span class="gs-libs">diffrax SDEs (inh.) · gaussx linear SDEs</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+G · Solve and verify
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Elliptic solves</span><span class="gs-tags"><span class="gs-lvl">23</span></span><span class="gs-libs">gaussx: algorithm</span><span class="gs-libs">gridax: operator</span><span class="gs-libs">spectraldiffx: FFT</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-plain
+<span class="gs-name">Verification</span><span class="gs-tags"><span class="gs-lvl">24</span></span><span class="gs-libs">sympy</span><span class="gs-libs">sympy2jax · test</span>
+:::
+::::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+III · Inverse problems
+:::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+A · Tools
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Optimisation</span><span class="gs-tags"><span class="gs-badge gs-badge-p">P</span><span class="gs-lvl">25</span></span><span class="gs-libs">argminax</span><span class="gs-libs">optimistix (inh.)</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Adjoints</span><span class="gs-tags"><span class="gs-lvl">26</span></span><span class="gs-libs">integrix.adjoint</span><span class="gs-libs">diffrax · vardax</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+B · The state
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Variational DA</span><span class="gs-tags"><span class="gs-lvl">27</span></span><span class="gs-libs">vardax</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Sequential DA</span><span class="gs-tags"><span class="gs-lvl">28</span></span><span class="gs-libs">filterax</span><span class="gs-libs">pyrox-ssm</span>
+:::
+::::
+
+:::{div}
+:class: gs-flow-title gs-nm-sub
+C · The parameters
+:::
+
+::::{div}
+:class: gs-nm-grid
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Forward UQ</span><span class="gs-tags"><span class="gs-lvl">29</span></span><span class="gs-q">propagate, sensitivity</span><span class="gs-libs">integrix.expect</span><span class="gs-libs">kernellib hsic</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Calibration</span><span class="gs-tags"><span class="gs-lvl">30</span></span>{span .gs-q}`invert for $\gvect{\theta}$`<span class="gs-libs">argminax · pyrox</span><span class="gs-libs">gauss_flows</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
+P marks a chapter with a probabilistic-numerics counterpart, after Hennig, Osborne and Kersting. Read top to bottom, the parts are the layers: foundations in mathax and the fit shelf, discretisation in GeoNumerics with integrix for time, inverse problems in inferax and pyrox. Letters mark the sub-parts.
+:::
+::::::
 
 Each chapter in one line. The equations, the code and where each piece lives in the stack are in the doc *GeoStack numerical methods*, which also lists every gap with its proposal.
 
@@ -177,8 +382,9 @@ Each chapter in one line. The equations, the code and where each piece lives in 
 
 The quadrivium, the medieval arts of number, as a mental model for the chapters rather than new names: a quantity alone, then with space, with time, and with both. The trivium half of the same picture, which groups the lenses, is on the [hub](#lens-five-lenses).
 
-::::{figure}
-:label: fig-lens-numerical-methods-3
+(fig-lens-numerical-methods-3)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-nm-flow" aria-label="The quadrivium as a map of the chapters">
 <div class="gs-flow-title">Quadrivium · the arts of number</div>
@@ -192,7 +398,10 @@ The quadrivium, the medieval arts of number, as a mental model for the chapters 
 <div class="gs-step gs-step-fit"><span class="gs-name">Astronomy</span><span class="gs-q">× space × time</span><span class="gs-libs">Part II joined · Part III, 25–30</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 The fork and merge are the dimensional reading: geometry and music each add one axis to arithmetic, and astronomy needs both. Boethius cut it another way, discrete or continuous by at rest or in motion; the two readings agree on geometry and astronomy, and he placed music as number in ratio rather than in time. Frequency (chapter 19) is both readings at once: the tidal constituents are ratios of astronomical periods, which is where music hands over to astronomy.
+:::
 ::::
 
 | Index | Classical | Carrier | Chapters | Example |

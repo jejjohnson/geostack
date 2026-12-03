@@ -25,8 +25,9 @@ The geoscience software and data engineering view: the pipeline geotoolz solves,
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-::::{figure}
-:label: fig-lens-data-engineering-2
+(fig-lens-data-engineering-2)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels" aria-label="The ten data-engineering steps from search to publish">
 <div class="gs-flow-title">I · Find</div>
@@ -53,7 +54,10 @@ The geoscience software and data engineering view: the pipeline geotoolz solves,
 <div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Publish</span><span class="gs-tags"><span class="gs-lvl">10</span></span><span class="gs-q">a record others can find</span><span class="gs-libs">product catalog · proposed</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 One carrier, `geoarray.GeoArray`, flows through every step; `pipekit` composes them. From L3 on, the same steps run on xarray through `xrtoolz` and `load_xarray`.
+:::
 ::::
 
 | Step | # | Libraries | State |
@@ -93,8 +97,9 @@ One carrier, `geoarray.GeoArray`, flows through every step; `pipekit` composes t
 
 A carrier is an array plus the names that stop it being misread. The stack has three of its own and meets xarray's at its edges; each answers one question about where a value is, and refuses the others. All three stack carriers keep one contract: hold the array (don't subclass it), keep the array as the traced leaf, add no arithmetic operators, and do element-wise maths through `combine`, which checks the one rule (same dims, same grid, same stagger). A carrier refuses a mismatch and never repairs one; regridding and staggering are explicit, named conversions. The data levels split the carriers too: the raster carriers hold L0 to L2, xarray holds L3 to L5.
 
-::::{figure}
-:label: fig-lens-data-engineering-3
+(fig-lens-data-engineering-3)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-de-carriers" aria-label="The carrier ladder from a plain array to xarray">
 <div class="gs-step gs-step-plain"><span class="gs-name">Plain array</span><span class="gs-q">shape only</span><span class="gs-libs">numpy · jax</span></div>
@@ -109,7 +114,10 @@ A carrier is an array plus the names that stop it being misread. The stack has t
 <div class="gs-step gs-step-plain"><span class="gs-name">xr.DataArray, Dataset, DataTree</span><span class="gs-q">which value at which coordinate; lazy, on disk</span><span class="gs-libs">xarray · xrtoolz</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After your carrier pages, Carrier arrays and Carrier trees.
+:::
 ::::
 
 | Carrier | Answers | Library | Held in |

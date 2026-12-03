@@ -100,8 +100,9 @@ L0 → L1, calibration of the instrument, stays out of scope: it is instrument e
 (app-application-stack-one-product-line-for-every-sensor)=
 ### One product line for every sensor
 
-::::{figure}
-:label: fig-app-application-stack-4
+(fig-app-application-stack-4)=
+::::{div}
+:class: gs-figure
 
 <div class="gs-flow gs-flow-levels gs-as-line" aria-label="One product line for every sensor, from finding the data to running at scale">
 <div class="gs-step gs-step-data"><span class="gs-name">Find, stage</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">index</span></span><span class="gs-libs">geocatalog · geocloud</span></div>
@@ -127,7 +128,10 @@ L0 → L1, calibration of the instrument, stays out of scope: it is instrument e
 <div class="gs-step gs-step-orch"><span class="gs-name">Run at scale, store</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-libs">geopatcher · pipekit</span><span class="gs-libs">geocloud: COG, Zarr</span></div>
 </div>
 
+:::{div}
+:class: gs-figcap
 Each box carries its level transition. The carrier switches from GeoArray to xarray between L2 and L3, and the tools split with it. ML can enter at every step.
+:::
 ::::
 
 | Step | Libraries | Shelf |
