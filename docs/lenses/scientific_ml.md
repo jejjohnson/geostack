@@ -47,7 +47,7 @@ I · Representation
 
 :::{div}
 :class: gs-step gs-step-describe
-<span class="gs-name">Kernels</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">1</span></span>{span .gs-q}`$f = \sum_n \alpha_n k(\cdot, \vect{x}_n)$`<span class="gs-libs">kernellib</span>
+<span class="gs-name">Kernels</span><span class="gs-tags"><span class="gs-badge gs-sml-flag">1</span></span>{span .gs-q}`$f = \sum_n \theta_n k(\cdot, \vect{x}_n)$`<span class="gs-libs">kernellib</span>
 :::
 
 :::{div}
@@ -230,10 +230,10 @@ The $D_z$ basis functions $\phi_d$ are fixed, and only the coefficients $z_d$ ar
 A basis anchored at the data: one function per observation, centred on it by a kernel.
 
 $$
-f(\vect{x}) = \sum_{n=1}^{N} \alpha_n k(\vect{x}, \vect{x}_n)
+f(\vect{x}) = \sum_{n=1}^{N} \theta_n k(\vect{x}, \vect{x}_n)
 $$
 
-The kernel $k$ places one function at each of the $N$ data points $\vect{x}_n$, and the weights $\alpha_n$ are fitted. `kernellib` holds the kernels and the random Fourier and Nyström features, and its `KernelPCA` learns a basis from the data. Shelf: <span class="gs-k gs-describe">describe</span> <span class="gs-badge gs-sml-flag">1</span>.
+The kernel $k$ places one function at each of the $N$ data points $\vect{x}_n$, and the weights $\theta_n$ are fitted. `kernellib` holds the kernels and the random Fourier and Nyström features, and its `KernelPCA` learns a basis from the data. Shelf: <span class="gs-k gs-describe">describe</span> <span class="gs-badge gs-sml-flag">1</span>.
 
 (lens-scientific-ml-step-networks)=
 #### Networks
@@ -251,6 +251,8 @@ The network $g_\text{net}$ has weights $\gvect{\theta}$, and both the features a
 
 The model is what you believe before any data arrive: a distribution you could sample from. It has two halves. A is how the uncertainty is held, which decides what Part III can compute cheaply; B is which family of models holds it. Expect the same belief to take several forms: a Matérn field is one model, held four ways.
 
+Throughout, $\vect{x} \in \mathbb{R}^{D_x}$ is the state or the input, $\vect{y} \in \mathbb{R}^{D_y}$ the observations, $\vect{z} \in \mathbb{R}^{D_z}$ a latent or the coefficients of a basis, $\gvect{\theta} \in \mathbb{R}^{D_\theta}$ the parameters, $\gvect{\nu} \in \mathbb{R}^{D_\nu}$ the variational parameters, $N$ the number of data points, $T$ the number of time steps and $N_{\mathcal{E}}$ the number of ensemble members.
+
 (lens-scientific-ml-group-gaussian-forms)=
 #### A · How uncertainty is held: one Gaussian, four forms
 
@@ -265,7 +267,7 @@ $$
 \gmat{\Sigma}_x = \mat{K}_{XX} \in \mathbb{R}^{N \times N}
 $$
 
-The covariance is the kernel matrix $\mat{K}_{XX}$ over the $N$ points, and conditioning on data costs $\mathcal{O}(N^3)$. In the stack: `gaussx` operators and `conditional`, and `kernellib` kernels. Shelf: <span class="gs-k gs-describe">describe</span>.
+The covariance is the kernel matrix $\mat{K}_{XX}$ over the $N$ stacked points $\mat{X} \in \mathbb{R}^{N \times D_x}$, and conditioning on data costs $\mathcal{O}(N^3)$. In the stack: `gaussx` operators and `conditional`, and `kernellib` kernels. Shelf: <span class="gs-k gs-describe">describe</span>.
 
 (lens-scientific-ml-step-precision)=
 ##### Precision
@@ -273,7 +275,7 @@ The covariance is the kernel matrix $\mat{K}_{XX}$ over the $N$ points, and cond
 The Gaussian held by a sparse inverse covariance, built from a local differential operator.
 
 $$
-(\ell^{-2} - \nabla^2)^{\alpha/2} x(\vect{s}) = w(\vect{s})
+(\ell^{-2} - \nabla^2_{\vect{s}})^{\alpha/2} x(\vect{s}) = w(\vect{s})
 $$
 
 The field $x$ at location $\vect{s}$ is driven by white noise $w$, with length scale $\ell$ and smoothness $\alpha$; the operator is local, so the precision $\gmat{\Lambda}_x$ is sparse. In the stack: `gaussx` `spde_precision` and `matern_spde_params`, `pyrox-gauss` `GMRFDistribution`, and `pyrox-lgm`. Shelf: <span class="gs-k gs-describe">describe</span>.
@@ -298,7 +300,7 @@ $$
 \mathrm{d}\vect{x}(t) = \mat{F}_\text{c} \vect{x}(t) \mathrm{d}t + \mat{L}_\text{c} \mathrm{d}\vect{b}(t)
 $$
 
-The drift $\mat{F}_\text{c}$ and the noise gain $\mat{L}_\text{c}$ act on a Brownian motion $\vect{b}$, and a filter steps through $T$ times at $\mathcal{O}(T)$. In the stack: `gaussx` `MaternSDE`, `sde_autocovariance`, `kalman_filter` and `parallel_kalman_filter`, and `pyrox-ssm` `MarkovGPPrior`. Shelf: <span class="gs-k gs-describe">describe</span>.
+The drift $\mat{F}_\text{c} \in \mathbb{R}^{D_x \times D_x}$ and the noise gain $\mat{L}_\text{c} \in \mathbb{R}^{D_x \times D_b}$ act on a Brownian motion $\vect{b} \in \mathbb{R}^{D_b}$, and a filter steps through $T$ times at $\mathcal{O}(T)$. In the stack: `gaussx` `MaternSDE`, `sde_autocovariance`, `kalman_filter` and `parallel_kalman_filter`, and `pyrox-ssm` `MarkovGPPrior`. Shelf: <span class="gs-k gs-describe">describe</span>.
 
 (lens-scientific-ml-group-beyond-gaussian)=
 #### A · Beyond the Gaussian
@@ -311,10 +313,14 @@ When the belief is not Gaussian it is held by draws, by a map from a simple dist
 The distribution held by an ensemble of draws, which allows any nonlinearity but has limited rank.
 
 $$
-\{\vect{x}^{(e)}\}_{e \in \mathcal{E}}, \qquad \mathrm{rank}(\hat{\gmat{\Sigma}}_x) \le N_\mathcal{E} - 1
+\{\vect{x}^{(e)}\}_{e \in \mathcal{E}}
 $$
 
-The $N_\mathcal{E}$ members carry any nonlinearity, but their covariance $\hat{\gmat{\Sigma}}_x$ spans at most $N_\mathcal{E} - 1$ directions. In the stack: `gaussx` `ensemble_covariance` and `ensemble_kalman_gain`, and `pipekit-cycle` `EnKF`; `kernellib` `KernelDensity` smooths samples into a density. Shelf: <span class="gs-k gs-describe">describe</span>.
+$$
+\mathrm{rank}(\hat{\gmat{\Sigma}}_x) \le N_{\mathcal{E}} - 1
+$$
+
+The $N_{\mathcal{E}}$ members carry any nonlinearity, but their covariance $\hat{\gmat{\Sigma}}_x$ spans at most $N_{\mathcal{E}} - 1$ directions. In the stack: `gaussx` `ensemble_covariance` and `ensemble_kalman_gain`, and `pipekit-cycle` `EnKF`; `kernellib` `KernelDensity` smooths samples into a density. Shelf: <span class="gs-k gs-describe">describe</span>.
 
 (lens-scientific-ml-step-transport)=
 ##### Transport
@@ -322,10 +328,14 @@ The $N_\mathcal{E}$ members carry any nonlinearity, but their covariance $\hat{\
 The distribution held by a map that pushes a simple distribution onto the one wanted.
 
 $$
-\vect{x} = T(\vect{z}; \gvect{\theta}), \qquad \vect{z} \sim \mathcal{N}(\vect{0}, \mat{I})
+\vect{x} = g_\text{flow}(\vect{z}; \gvect{\theta})
 $$
 
-The map $T$, with parameters $\gvect{\theta}$, turns standard normal draws $\vect{z}$ into draws of $\vect{x}$. In the stack: `gauss_flows` `fit_gaussianization_flow` and `FlowGuide`. Shelf: <span class="gs-k gs-fit">fit</span>.
+$$
+\vect{z} \sim \mathcal{N}(\vect{0}, \mat{I})
+$$
+
+The map $g_\text{flow}$, with parameters $\gvect{\theta}$, turns standard normal draws $\vect{z}$ into draws of $\vect{x}$. In the stack: `gauss_flows` `fit_gaussianization_flow` and `FlowGuide`. Shelf: <span class="gs-k gs-fit">fit</span>.
 
 (lens-scientific-ml-step-implicit)=
 ##### Implicit
@@ -364,7 +374,11 @@ The target is a state per instance, parameters shared across a dataset, paramete
 The state of one instance, with the model fixed.
 
 $$
-p(\vect{x} \mid \vect{y}; \gvect{\theta}), \qquad \hat{\vect{x}} = \mathrm{argmin}_{\vect{x}} \mathcal{J}(\vect{x}; \gvect{\theta})
+p(\vect{x} \mid \vect{y}; \gvect{\theta})
+$$
+
+$$
+\vect{x}^\star = \mathrm{argmin}_{\vect{x}} \ \mathcal{J}(\vect{x}; \gvect{\theta})
 $$
 
 The posterior over $\vect{x}$ given the data $\vect{y}$, or its mode, the minimiser of the cost $\mathcal{J}$; the parameters $\gvect{\theta}$ sit behind the semicolon, fixed. In the stack: `vardax`, `filterax`, `argminax`, and `plumax` per-plume inversions. In the ocean example it is the state, by 4D-Var; in the sources example it is $Q$ for one plume. Shelf: <span class="gs-k gs-fit">fit</span>.
@@ -375,7 +389,11 @@ The posterior over $\vect{x}$ given the data $\vect{y}$, or its mode, the minimi
 The parameters, learned once over a dataset.
 
 $$
-p(\gvect{\theta} \mid \mathcal{D}), \qquad \hat{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \mathcal{D})
+p(\gvect{\theta} \mid \mathcal{D})
+$$
+
+$$
+\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \ \mathcal{L}(\gvect{\theta}; \mathcal{D})
 $$
 
 The posterior over $\gvect{\theta}$ given the dataset $\mathcal{D}$, or the minimiser of the loss $\mathcal{L}$. In the stack: `pipekit-train` with `geonnax`, `pyrox` models and `gauss_flows`. In the ocean example it is an emulator; in the sources example, a detector. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-badge-d">D</span>.
@@ -386,7 +404,7 @@ The posterior over $\gvect{\theta}$ given the dataset $\mathcal{D}$, or the mini
 The parameters, learned through the estimates they produce.
 
 $$
-\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))
+\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \ \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))
 $$
 
 The inner problem gives the estimate $\vect{x}^\star(\gvect{\theta})$, and the outer loss $\mathcal{L}$ scores it, so the gradient runs through the inner solve. In the stack: `argminax.adjoint`, `pipekit-cycle` `ImplicitAdjoint`, `diffrax` adjoints and `vardax` `FourDVarNet`. In the ocean example it is the background covariance or the model error, learned through the DA cycle; in the sources example, the dispersion parameters shared across plumes. Shelf: <span class="gs-k gs-fit">fit</span>.
@@ -407,7 +425,11 @@ The method computes the posterior over the target: in closed form, by a cheaper 
 The posterior in closed form: Gaussian conditioning, the Kalman filter, one linear solve.
 
 $$
-\gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \gmat{\Sigma}_{xy} \gmat{\Sigma}_{yy}^{-1} (\vect{y} - \gvect{\mu}_y), \qquad \gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_{xx} - \gmat{\Sigma}_{xy} \gmat{\Sigma}_{yy}^{-1} \gmat{\Sigma}_{yx}
+\gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \gmat{\Sigma}_{xy} \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)
+$$
+
+$$
+\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \gmat{\Sigma}_{xy} \gmat{\Sigma}_y^{-1} \gmat{\Sigma}_{xy}^\top
 $$
 
 Conditioning a joint Gaussian on $\vect{y}$ needs one solve against $\gmat{\Sigma}_{yy}$; the Kalman filter does the same one time step at a time. Shelf: <span class="gs-k gs-fit">fit</span>.
@@ -460,7 +482,7 @@ The last part asks whether the result is good enough and what to do with it: sco
 Scores that compare a result with a reference, from point errors to distances between whole distributions.
 
 $$
-\mathrm{MMD}^2(p, q) = \mathbb{E}_{\vect{x}, \vect{x}' \sim p}[k(\vect{x}, \vect{x}')] - 2 \mathbb{E}_{\vect{x} \sim p, \vect{y} \sim q}[k(\vect{x}, \vect{y})] + \mathbb{E}_{\vect{y}, \vect{y}' \sim q}[k(\vect{y}, \vect{y}')]
+\mathrm{MMD}^2(p, q) = \mathbb{E}_{\vect{x}_p, \vect{x}_p' \sim p}[k(\vect{x}_p, \vect{x}_p')] - 2 \mathbb{E}_{\vect{x}_p \sim p, \vect{x}_q \sim q}[k(\vect{x}_p, \vect{x}_q)] + \mathbb{E}_{\vect{x}_q, \vect{x}_q' \sim q}[k(\vect{x}_q, \vect{x}_q')]
 $$
 
 The maximum mean discrepancy is zero only when $p$ and $q$ agree, for a characteristic kernel $k$; it compares an emulator's outputs with the simulator's, or a synthetic world with the real one. `pipekit-evaluate` is the framework and `diagnostix` holds the scores; `kernellib` `mmd_squared`, `hsic` and `cka` compare distributions. Shelf: <span class="gs-k gs-orch">orchestrate</span> <span class="gs-badge gs-sml-flag">3</span>.
@@ -522,7 +544,7 @@ Part II fixes the form, Part III picks the method, and some pairings are much ch
 
 :::{div}
 :class: gs-step gs-step-describe
-<span class="gs-name">Precision</span>{span .gs-q}`$(\ell^{-2} - \nabla^2)^{\alpha/2} x = w$`{span .gs-libs}`sparse $\gmat{\Lambda}_x$`<span class="gs-libs">spde_precision</span>
+<span class="gs-name">Precision</span>{span .gs-q}`$(\ell^{-2} - \nabla^2_{\vect{s}})^{\alpha/2} x = w$`{span .gs-libs}`sparse $\gmat{\Lambda}_x$`<span class="gs-libs">spde_precision</span>
 :::
 
 :::{div}
@@ -532,7 +554,7 @@ Part II fixes the form, Part III picks the method, and some pairings are much ch
 
 :::{div}
 :class: gs-step gs-step-describe
-<span class="gs-name">State space</span>{span .gs-q}`$\mathrm{d}\vect{x} = \mat{F}_c \vect{x} \mathrm{d}t + \mat{L}_c \mathrm{d}\vect{b}$`{span .gs-libs}`$\mathcal{O}(T)$, in time`<span class="gs-libs">MaternSDE · kalman</span>
+<span class="gs-name">State space</span>{span .gs-q}`$\mathrm{d}\vect{x} = \mat{F}_\text{c} \vect{x} \mathrm{d}t + \mat{L}_\text{c} \mathrm{d}\vect{b}$`{span .gs-libs}`$\mathcal{O}(T)$, in time`<span class="gs-libs">MaternSDE · kalman</span>
 :::
 ::::
 
@@ -549,7 +571,7 @@ Part II fixes the form, Part III picks the method, and some pairings are much ch
 
 :::{div}
 :class: gs-figcap
-One Matérn field, with length scale ℓ and smoothness α, in the four Gaussian forms. Each makes a different computation cheap.
+One Matérn field, with length scale $\ell$ and smoothness $\alpha$, in the four Gaussian forms. Each makes a different computation cheap.
 :::
 ::::::
 
@@ -570,17 +592,17 @@ One Matérn field, with length scale ℓ and smoothness α, in the four Gaussian
 (lens-scientific-ml-decisions-after-goulet)=
 ### Decisions, after Goulet
 
-With $a$ an action from the set $\mathcal{A}$, $U(a, \mathbf{x})$ its utility, $\mathbf{y}$ the data so far and $\mathbf{y}_\text{new}$ a candidate observation, the best action and the value of making the observation are
+With $a$ an action from the set $\mathcal{A}$, $U(a, \vect{x})$ its utility, $\vect{y}$ the data so far and $\vect{y}_\text{new}$ a candidate observation, the best action and the value of making the observation are
 
 $$
-a^\star = \mathrm{argmax}_{a \in \mathcal{A}} \ \mathbb{E}_{p(\mathbf{x} \mid \mathbf{y})}\left[U(a, \mathbf{x})\right]
+a^\star = \mathrm{argmax}_{a \in \mathcal{A}} \ \mathbb{E}_{p(\vect{x} \mid \vect{y})}\left[U(a, \vect{x})\right]
 $$
 
 $$
-\mathrm{VoI}(\mathbf{y}_\text{new}) = \mathbb{E}_{p(\mathbf{y}_\text{new} \mid \mathbf{y})}\left[\max_{a} \mathbb{E}_{p(\mathbf{x} \mid \mathbf{y}, \mathbf{y}_\text{new})}\left[U(a, \mathbf{x})\right]\right] - \max_{a} \mathbb{E}_{p(\mathbf{x} \mid \mathbf{y})}\left[U(a, \mathbf{x})\right]
+\mathrm{VoI}(\vect{y}_\text{new}) = \mathbb{E}_{p(\vect{y}_\text{new} \mid \vect{y})}\left[\max_{a} \mathbb{E}_{p(\vect{x} \mid \vect{y}, \vect{y}_\text{new})}\left[U(a, \vect{x})\right]\right] - \max_{a} \mathbb{E}_{p(\vect{x} \mid \vect{y})}\left[U(a, \vect{x})\right]
 $$
 
-VoI is never negative, so an observation is worth making when its value exceeds its cost. For methane: the action is to flag a site or not, the state includes the emission rate Q, and the candidate observation is a revisit; task the revisit when its value exceeds the cost of tasking. Over several steps the same question is a Markov decision process, which is where Goulet ends. Nothing in the stack computes either (note ⑤).
+VoI is never negative, so an observation is worth making when its value exceeds its cost. For methane: the action is to flag a site or not, the state includes the emission rate $Q$ (kg h⁻¹), and the candidate observation is a revisit; task the revisit when its value exceeds the cost of tasking. Over several steps the same question is a Markov decision process, which is where Goulet ends. Nothing in the stack computes either (note ⑤).
 
 (lens-scientific-ml-where-it-doesnt-fit)=
 ### Where it doesn't fit
