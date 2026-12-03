@@ -291,3 +291,7 @@ html.dark {
 .gs-src-stem::after { content: ""; box-sizing: border-box; position: absolute; top: -3.1px; left: -4.2px; width: 6.2px; height: 6.2px; border-radius: 50%; background: var(--gs-fit); }
 .gs-src-stem.gs-src-lost { margin-left: -0.7px; border-left: 1.4px dashed var(--gs-muted); opacity: 0.6; }
 .gs-src-stem.gs-src-lost::after { top: -3.8px; left: -4.5px; width: 7.6px; height: 7.6px; background: transparent; border: 1.2px solid var(--gs-muted); }
+
+/* Operation view of the data levels: the operations are boxes and each arrow carries the level it hands on. */
+.gs-flow-ops .gs-arrow { height: 34px; }
+.gs-lvl-code { margin-right: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-style: normal; font-weight: 700; }
