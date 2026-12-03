@@ -27,7 +27,7 @@ project:
         - file: docs/background/versions_identity.md
         - file: docs/background/role_ladder.md
           children:
-            - file: docs/background/role_ladder_methane.md
+            - file: docs/background/role_ladder_trace_gas.md
             - file: docs/background/role_ladder_ocean.md
         - file: docs/background/geo_pipeline.md
         - file: docs/background/backends_apis.md

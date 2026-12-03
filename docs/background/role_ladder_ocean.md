@@ -10,7 +10,7 @@ keywords: [role ladder, data assimilation, local ETKF, localisation, observation
 
 +++ {"part": "abstract"}
 
-The [role ladder](#bg-role-ladder) climbed on one job: a 10-day local ETKF analysis of sea-surface height and currents over the North Atlantic. Each rung gets one diagram and the window's pieces on it, from the ensemble at the bottom to the assimilation cycle at the top, with the observation plan built once beside the ladder and a nightly run over every window above it. The [methane example](#bg-role-ladder-methane) climbs the same ladder on a different science, with the same sections in the same order.
+The [role ladder](#bg-role-ladder) climbed on one job: a 10-day local ETKF analysis of sea-surface height and currents over the North Atlantic. Each rung gets one diagram and the window's pieces on it, from the ensemble at the bottom to the assimilation cycle at the top, with the observation plan built once beside the ladder and a nightly run over every window above it. The [trace-gas example](#bg-role-ladder-trace-gas) climbs the same ladder on a different science, with the same sections in the same order.
 
 +++
 

@@ -1,33 +1,34 @@
 ---
-title: "One methane scene, rung by rung"
-subtitle: "GeoStack · background · the role ladder · worked example: methane"
-short_title: "Methane: radiance to rate"
-description: "The role ladder climbed on one methane job: a hyperspectral scene in, an emission rate out, through retrieval, segmentation and quantification. Every rung is filled from one runnable notebook: the radiance cube and its covariance, the target signature, the covariance estimator as an adverb, the background fitted once and used twice, the matched filter as a sentence, three steps, and a recipe saved as JSON and loaded back."
-label: bg-role-ladder-methane
+title: "One trace-gas source, from a scene to how often it leaks, rung by rung"
+subtitle: "GeoStack · background · the role ladder · worked example: trace gas"
+short_title: "Trace gas: scene to persistency"
+description: "The role ladder climbed on one trace-gas source in four stages: retrieval, segmentation and quantification of one scene, then persistency over many scenes as a thinned marked point process. Methane is the instance; for another gas only the absorption, the conversion and the detection curves change. Every rung holds a piece of each stage, and persistency brings a second recipe whose unit of work is a facility, not a scene."
+label: bg-role-ladder-trace-gas
 date: "2026-12-03"
-keywords: [role ladder, methane, matched filter, plume segmentation, emission rate, recipe]
+keywords: [role ladder, trace gas, methane, matched filter, plume segmentation, emission rate, persistency, point process, recipe]
 ---
 
 +++ {"part": "abstract"}
 
-The [role ladder](#bg-role-ladder) climbed on one job: a hyperspectral scene in, an emission rate out. The job has all three stages of a methane source (retrieval, segmentation, quantification), so every rung is filled, and every piece comes from one notebook that runs in a second on a synthetic scene whose answer is known. The [ocean example](#bg-role-ladder-ocean) climbs the same ladder on a different science, with the same sections in the same order.
+The [role ladder](#bg-role-ladder) climbed on one trace-gas source, in the four stages of the [sources application](#app-sources): retrieve the gas in one scene, segment the plume, quantify the emission rate, and then, from many scenes, estimate how often the facility emits. Methane is the instance; for NO₂ or CO₂ only the absorption spectrum, the conversion to mass and the detection curves change, and every rung keeps its piece. The first three stages come from one notebook that runs in a second on a synthetic scene whose answer is known; persistency comes from `plumax.population`. The [ocean example](#bg-role-ladder-ocean) climbs the same ladder on a different science, with the same sections in the same order.
 
 +++
 
-:::{important} TL;DR: one scene, every rung
+:::{important} TL;DR: four stages, every rung
 - **The nouns are the radiance cube, the covariance and the carrier.** The cube is (band, y, x) in µW cm⁻² sr⁻¹ nm⁻¹; Σ is (band, band); the `Scene` remembers its pixel size and attributes.
 - **The covariance estimator is an adverb.** `LedoitWolf` and `SampleCovariance` plug into the same slot; swapping them moves the rate from 5.683 to 5.678 kg s⁻¹ and changes no other line.
 - **The background is the noun phrase, fitted once and used twice.** The matched filter uses its solve, and the segmentation uses its noise level $\sigma_y$ as the threshold. That reuse is what the single notebook cell could not do.
-- **Three sentences, three steps, one recipe.** `matched_filter`, `segment` and `emission_rate` are ④ algorithms; `MethaneRetrieval`, `PlumeSegmentation` and `EmissionRate` wrap them as ⑤ steps; `plume_recipe` wires them into a graph.
+- **Four sentences, four steps, two recipes.** `matched_filter`, `segment`, `emission_rate` and `fit_poisson_rate` are ④ algorithms; `MethaneRetrieval`, `PlumeSegmentation`, `EmissionRate` and `Persistency` wrap them as ⑤ steps; `plume_recipe` wires the first three into a graph per scene, and `persistency_recipe` runs the fourth per facility.
+- **Persistency changes the unit of work.** It reads the catalogue that every scene adds to, including the overpasses that saw nothing, and fits how often the facility emits as a thinned marked Poisson process. Its pieces sit on the same rungs: the catalogue is a noun, the size distribution an adverb, each instrument's detection curve a noun phrase, the rate fit a sentence.
 - **The recipe is data.** Saved as JSON and loaded back, it returns the same 5.68 kg s⁻¹, against a true 5.80.
 :::
 
-(bg-role-ladder-methane-example)=
+(bg-role-ladder-trace-gas-example)=
 ## The running example
 
-:::{admonition} Running example: **A methane plume: radiance in, emission rate out**
+:::{admonition} Running example: **A trace-gas source: radiance in, persistency out**
 :class: seealso
-The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at a size that runs in a second. A hyperspectral scene holds a methane plume. A matched filter turns radiance into a methane enhancement, a threshold masks the plume, and the plume's mass and the wind give an emission rate. The scene is synthetic, so the true answer is known. Its numbers differ from the plume in the [modeling-cycle examples](#bg-cycle-retrieval), which is a different scene.
+The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at a size that runs in a second. A hyperspectral scene holds a methane plume. A matched filter turns radiance into a methane enhancement, a threshold masks the plume, and the plume's mass and the wind give an emission rate. The scene is synthetic, so the true answer is known. Methane is the gas; for another, $\vect{k}$, $\kappa$ and the detection curves change and nothing else does. The scene's numbers differ from the plume in the [modeling-cycle examples](#bg-cycle-retrieval), which is a different scene. The persistency rows are the facility of the [third modeling-cycle example](#bg-cycle-persistency): illustrative, computed from the stated settings, and not from the notebook.
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
@@ -38,13 +39,20 @@ The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at
 | Wind speed | $U$ | 3.5 | m s⁻¹ |
 | True emission rate | $Q$ | 5.80 | kg s⁻¹ |
 | Recovered emission rate | $\hat{Q}$ | 5.68 | kg s⁻¹ |
+| Events per day (true); event duration | $\lambda$; $D_e$ | 2; 3 | day⁻¹; h |
+| Event sizes: lognormal median; spread | — ; $\sigma$ | 1 500; 1.1 | kg h⁻¹; — |
+| Overpasses in a year; window each | $W$; $\vert w \vert$ | 120; 0.125 | —; day |
+| Detection curve: midpoint; slope | $Q_{50}$; $k$ | 500; 3 | kg h⁻¹; — |
+| Mean detection probability | $\bar{p}$ | 0.811 | — |
+| Detections in the year | $n$ | 24 | — |
+| Rate posterior | $\lambda$ | 2.04 ± 0.41 | day⁻¹ |
 :::
 
-(bg-role-ladder-methane-problem)=
+(bg-role-ladder-trace-gas-problem)=
 ## The problem: a cell with no address
 
-:::{figure} ../images/background/role_ladder_methane/fig01.svg
-:label: fig-bg-role-ladder-methane-problem
+:::{figure} ../images/background/role_ladder_trace_gas/fig01.svg
+:label: fig-bg-role-ladder-trace-gas-problem
 :alt: A single notebook cell does the whole job; reusing a piece, swapping a method and saving the settings all require copying or editing the cell
 :width: 90%
 
@@ -66,16 +74,18 @@ labels, count = scipy.ndimage.label(enhancement > 3 * noise)
 emission = 3.5 * 6.56e-7 * 3600 * enhancement[plume].sum() / length
 ```
 
-Every line is fine. The trouble is structural: the covariance estimator, the filter, the threshold rule and the settings are fused, so none can be used, replaced or recorded alone. The rest of the page gives every piece a rung.
+Every line is fine. The trouble is structural: the covariance estimator, the filter, the threshold rule and the settings are fused, so none can be used, replaced or recorded alone.
 
-(bg-role-ladder-methane-ladder)=
+And the cell stops at one scene. The next question, how often does this facility emit and how much does the satellite miss, needs every scene, including the overpasses where nothing was seen. It cannot live in the cell at all. The rest of the page gives every piece of all four stages a rung.
+
+(bg-role-ladder-trace-gas-ladder)=
 ## The ladder at a glance
 
 Each rung with its grammar, one piece from the scene, and how it scales. The dashed line is the `jit` boundary.
 
-:::{figure} ../images/background/role_ladder_methane/fig02.svg
-:label: fig-bg-role-ladder-methane-ladder
-:alt: The role ladder for the methane job from the radiance cube to plume_recipe, with the jit boundary between algorithm and step, setup beside the model and orchestration above
+:::{figure} ../images/background/role_ladder_trace_gas/fig02.svg
+:label: fig-bg-role-ladder-trace-gas-ladder
+:alt: The role ladder for the trace-gas job from the radiance cube and the event catalogue to the two recipes, with the jit boundary between algorithm and step, setup beside the model and orchestration above
 :width: 90%
 
 Colour is the execution context: blue outside the trace, teal inside, amber built once. The dashed arrow is setup building the model's state.
@@ -83,13 +93,15 @@ Colour is the execution context: blue outside the trace, teal inside, amber buil
 
 The code below is NumPy, SciPy and scikit-learn, so that the notebook runs without JAX; its strategies and model are plain dataclasses where the stack uses equinox Modules, and `Scene` stands in for `GeoArray`. The `jit` boundary is where it would fall: everything below it takes arrays and numbers only.
 
-(bg-role-ladder-methane-r0)=
+The persistency pieces are from `plumax.population` at `290f31f`, the commit the [persistency explainer](#bg-cycle-persistency) uses, which is newer than the submodule pin. They are sketched with the same markers: `today` for a name that ships, `today*` where its arguments are sketched, `proposed` for a name that does not exist yet.
+
+(bg-role-ladder-trace-gas-r0)=
 ## ⓪ Structure: the noun
 
 What the verbs act on. It does nothing on its own; it records *what* something is. Here the nouns are the radiance cube, the covariance, and the scene that carries the cube with its pixel size and attributes.
 
-:::{figure} ../images/background/role_ladder_methane/fig03.svg
-:label: fig-bg-role-ladder-methane-r0
+:::{figure} ../images/background/role_ladder_trace_gas/fig03.svg
+:label: fig-bg-role-ladder-trace-gas-r0
 :alt: Three nouns of the methane job: the radiance cube, the background covariance and the Scene carrier
 :width: 90%
 
@@ -100,7 +112,7 @@ Three nouns of the scene, each with the one fact it remembers.
 |---|---|
 | Kind | a Module, or a third-party array |
 | How to tell | it is passed to things and does nothing on its own |
-| In the scene | the radiance cube (band, y, x); Σ (band, band); the `Scene` with its pixel size and attributes |
+| In the job | the radiance cube (band, y, x); Σ (band, band); the `Scene` with its pixel size and attributes; for persistency, the event catalogue and the overpass windows |
 | Goes wrong when | the scene computes its own enhancement on construction (a model in disguise) |
 
 ```python
@@ -116,13 +128,28 @@ class Scene:
     attrs: dict
 ```
 
-(bg-role-ladder-methane-r1)=
+**Persistency.** Its nouns are the catalogue of detected events, each with a time, a place and a posterior on its rate, and the list of overpass windows, which records the times the instrument looked and saw nothing.
+
+```python
+import plumax.population as pop
+
+# Shapes: I detections; W overpass windows
+
+# today (plumax)
+# one event per detection: time, place, rate and its spread
+catalog = pop.EmissionCatalog.from_events(events)              # → I events
+# user
+# the start of every overpass window, detection or not
+window_starts = np.asarray(overpass_times)                      # (W,)
+```
+
+(bg-role-ladder-trace-gas-r1)=
 ## ① Primitive: the verb
 
 One call on a noun, a plain function of arrays and numbers. It knows nothing of methane plumes or satellites: the radiance change per unit of methane, the area of a pixel, the connected pieces of a mask.
 
-:::{figure} ../images/background/role_ladder_methane/fig04.svg
-:label: fig-bg-role-ladder-methane-r1
+:::{figure} ../images/background/role_ladder_trace_gas/fig04.svg
+:label: fig-bg-role-ladder-trace-gas-r1
 :alt: A noun goes through one verb to a noun: the mean spectrum and the absorption give the target signature
 :width: 90%
 
@@ -133,7 +160,7 @@ One call on a noun, a plain function of arrays and numbers. It knows nothing of 
 |---|---|
 | Kind | a function: pure, arrays in and out, parameters on every call |
 | How to tell | it acts on a noun and takes no model |
-| In the scene | `target_signature`, `pixel_area`, `large_components` (with `scipy.ndimage.label` inside) |
+| In the job | `target_signature`, `pixel_area`, `large_components` (with `scipy.ndimage.label` inside); for persistency, `compute_E_Pd` |
 | Goes wrong when | a flag switches between two ways of computing it: that flag is an adverb waiting to be named |
 
 ```python
@@ -171,13 +198,29 @@ def large_components(
     return plume
 ```
 
-(bg-role-ladder-methane-r2)=
+**Persistency.** Its verb is the mean probability of detection: how likely the instrument is to see an event, averaged over the event sizes,
+
+$$
+\bar{p} = \int_0^\infty P_d(Q) f(Q) \mathrm{d}Q
+$$ (eq-bg-role-ladder-trace-gas-pbar)
+
+```python
+# today* (plumax)
+# p̄ = ∫₀^∞ P_d(Q) f(Q) dQ, by quadrature in log Q
+mean_detection = pop.compute_E_Pd(                               # → ()
+    mu=np.log(1500.0), sigma=1.1, Q_50=500.0, k=3.0
+)
+```
+
+`compute_E_Pd` uses a logistic curve in $Q$; with the log-logistic curve of the running example, $P_d(Q) = 1 / (1 + (Q_{50} / Q)^k)$, the same integral gives $\bar{p}$ = 0.811.
+
+(bg-role-ladder-trace-gas-r2)=
 ## ② Strategy: the adverb
 
 How something is done: settings only, never data. Two strategies that answer the same question are interchangeable, which is the point. Here the families are the covariance estimator and the threshold rule.
 
-:::{figure} ../images/background/role_ladder_methane/fig05.svg
-:label: fig-bg-role-ladder-methane-r2
+:::{figure} ../images/background/role_ladder_trace_gas/fig05.svg
+:label: fig-bg-role-ladder-trace-gas-r2
 :alt: Two covariance estimators, LedoitWolf and SampleCovariance, plug into the same slot of the background fit, with the emission rate each gives
 :width: 90%
 
@@ -188,7 +231,7 @@ Same algorithm, same statement of the filter; the estimator changes how Σ is es
 |---|---|
 | Kind | a Module whose fields are settings |
 | How to tell | it holds no data from the scene, and a sibling can replace it |
-| In the scene | `LedoitWolf` and `SampleCovariance` for Σ; `SigmaThreshold(k=3)` for candidate pixels |
+| In the job | `LedoitWolf` and `SampleCovariance` for Σ; `SigmaThreshold(k=3)` for candidate pixels; for persistency, the size distribution (`LognormalMark` or a sibling) and the intensity family (`"constant"`, diurnal, …) |
 | Goes wrong when | it keeps the fitted Σ (now it is a model), or the estimator is a string switch inside the filter, so nobody knows it is swappable |
 
 ```python
@@ -228,18 +271,29 @@ class SigmaThreshold:
         return values > self.k * noise                        # (R, C) → (R, C)
 ```
 
+**Persistency.** Its adverbs say which family the event sizes follow and how the event rate varies in time. A mark holds only the scales of its priors; its parameters θ are passed at each call, so `LognormalMark` and `LognormalParetoMark` are siblings in the same slot.
+
+```python
+# today (plumax)
+# f(Q | θ): lognormal event sizes; θ = {μ, σ} is passed at the call
+mark = pop.LognormalMark()
+# today (plumax)
+# a sibling with a Pareto tail, for a few very large events
+heavy_tail = pop.LognormalParetoMark()
+```
+
 :::{admonition} Running example
 :class: seealso
 With 40 bands and 9 216 pixels the sample covariance is well conditioned, so shrinkage changes little: 5.683 against 5.678 kg s⁻¹. With hundreds of bands and a small window the two part ways, and the choice becomes a real trade.
 :::
 
-(bg-role-ladder-methane-r3)=
+(bg-role-ladder-trace-gas-r3)=
 ## ③ Model: the noun phrase
 
 A noun with meaning and fitted state: not "a matrix" but "this scene's background", with its mean and covariance and the things only it can answer (solve with Σ, the noise of a filter built on it). It exists so that two algorithms can share the state.
 
-:::{figure} ../images/background/role_ladder_methane/fig06.svg
-:label: fig-bg-role-ladder-methane-r3
+:::{figure} ../images/background/role_ladder_trace_gas/fig06.svg
+:label: fig-bg-role-ladder-trace-gas-r3
 :alt: Setup fits the background once; the matched filter reads its solve and the segmentation reads its noise level
 :width: 90%
 
@@ -250,7 +304,7 @@ Fitted once per scene, read by the filter and by the threshold.
 |---|---|
 | Kind | a Module: the fit may do untraceable work; the calls afterwards are pure |
 | How to tell | it means something ("this scene's background") and remembers something between calls |
-| In the scene | `Background` with μ (band,) and Σ (band, band) |
+| In the job | `Background` with μ (band,) and Σ (band, band); for persistency, one `InstrumentPOD` per instrument |
 | Goes wrong when | the filter refits its own background on every call: then the segmentation cannot read the same $\sigma_y$, and the two stages drift apart |
 
 ```python
@@ -285,22 +339,32 @@ class Background:
         return float(precision) ** -0.5
 ```
 
-(bg-role-ladder-methane-r4)=
+**Persistency.** Its noun phrase is each instrument's detection curve: not "a sigmoid" but "this instrument's probability of seeing an event of size $Q$", with the midpoint and slope from its published calibration and how far to trust them. Setup reads it from a table once; the rate fit and the missed-mass estimate both use it.
+
+```python
+# today (plumax)
+# P_d(Q) = 1 / (1 + (Q₅₀ / Q)^k), with a prior on Q₅₀ of 0.2 on the log scale
+pod = pop.InstrumentPOD(
+    name="hyperspectral", model="log_logistic", q50=500.0, q50_std=0.2, slope=3.0
+)
+```
+
+(bg-role-ladder-trace-gas-r4)=
 ## ④ Algorithm: the sentence
 
 A method over models, written as a function: do this, to that, in this way. It takes the model as an argument, so it never refits anything. The matched filter, with background mean $\gvect{\mu}$, covariance $\gmat{\Sigma}$, target signature $\vect{t}$ and the radiance $\vect{x}_n$ of pixel $n$:
 
 $$
 \vect{s} = \gmat{\Sigma}^{-1} \vect{t}
-$$ (eq-bg-role-ladder-methane-s)
+$$ (eq-bg-role-ladder-trace-gas-s)
 
 $$
 y_n = \frac{\vect{s}^\top (\vect{x}_n - \gvect{\mu})}{\vect{t}^\top \vect{s}}
-$$ (eq-bg-role-ladder-methane-y)
+$$ (eq-bg-role-ladder-trace-gas-y)
 
 $$
 \sigma_y = (\vect{t}^\top \vect{s})^{-1/2}
-$$ (eq-bg-role-ladder-methane-sigma)
+$$ (eq-bg-role-ladder-trace-gas-sigma)
 
 **Where**
 
@@ -311,8 +375,8 @@ $$ (eq-bg-role-ladder-methane-sigma)
 | $\vect{t}, \vect{s}$ | target signature; filter direction | (band,) | radiance per ppm m; its inverse-weighted form |
 | $y_n, \sigma_y$ | methane enhancement of pixel $n$; its noise level | () | ppm m |
 
-:::{figure} ../images/background/role_ladder_methane/fig07.svg
-:label: fig-bg-role-ladder-methane-r4
+:::{figure} ../images/background/role_ladder_trace_gas/fig07.svg
+:label: fig-bg-role-ladder-trace-gas-r4
 :alt: The matched filter is made of the pieces on the rungs below it: the radiance, the target signature and the background feed matched_filter, which returns the enhancement
 :width: 90%
 
@@ -323,7 +387,7 @@ Every input of `matched_filter` sits on a lower rung; the algorithm itself holds
 |---|---|
 | Kind | a function |
 | How to tell | it takes a model and holds nothing; a primitive acts on a noun, an algorithm takes a model (`pixel_area` is ①, `matched_filter` is ④) |
-| In the scene | `matched_filter`, `segment`, `emission_rate` |
+| In the job | `matched_filter`, `segment`, `emission_rate`; for persistency, `fit_poisson_rate`, or the full thinned marked Poisson process (`tmtpp_iw_model`) |
 | Goes wrong when | it fits its own background inside, or grows a keyword flag for the estimator |
 
 ```python
@@ -380,13 +444,34 @@ def emission_rate(
     return rate
 ```
 
-(bg-role-ladder-methane-r5)=
+**Persistency.** Its sentence counts the detections against the time the instrument looked, discounted by how likely it was to see an event. With a constant rate, sizes from the mark and a $\mathrm{Gamma}(\alpha_0, \beta_0)$ prior, the posterior on the rate is conjugate ([persistency explainer](#bg-cycle-persistency)):
+
+$$
+\lambda \mid n \sim \mathrm{Gamma}(\alpha_0 + n, \beta_0 + W \vert w \vert \bar{p})
+$$ (eq-bg-role-ladder-trace-gas-rate)
+
+```python
+# today* (plumax)
+# λ | n ~ Gamma(α₀ + n, β₀ + W |w| p̄): the effective exposure is the time looked × p̄
+rate = pop.fit_poisson_rate(                                     # Gamma(25, 12.26)
+    catalog,
+    area=1.0,
+    # W |w| p̄, with the log-logistic p̄ = 0.811 of the running example
+    duration=120 * 0.125 * 0.811,
+    prior_shape=1.0,
+    prior_rate=0.1,
+)
+```
+
+With 24 detections this gives λ = 2.04 ± 0.41 events per day, around a true 2. When the rate varies through the day, or the sizes have to be learned with it, the same sentence is the full thinned marked Poisson process, sampled with NUTS (`tmtpp_iw_model`); the [persistency explainer](#bg-cycle-persistency) derives both.
+
+(bg-role-ladder-trace-gas-r5)=
 ## ⑤ Step: a sentence with its own settings
 
 One transformation of real data, ready to chain. It has three parts: unwrap the carrier into arrays, call down the ladder, wrap the result as a carrier again. Its constructor arguments are its settings, and they are plain values, so they can be written to JSON.
 
-:::{figure} ../images/background/role_ladder_methane/fig08.svg
-:label: fig-bg-role-ladder-methane-r5
+:::{figure} ../images/background/role_ladder_trace_gas/fig08.svg
+:label: fig-bg-role-ladder-trace-gas-r5
 :alt: The MethaneRetrieval step unwraps the scene, fits the background and runs the matched filter on arrays, and rewraps the enhancement with its noise level
 :width: 90%
 
@@ -397,7 +482,7 @@ The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in t
 |---|---|
 | Kind | an Operator; its config round-trips through JSON |
 | How to tell | it carries its own settings and runs alone in a notebook or inside a recipe |
-| In the scene | `MethaneRetrieval`, `PlumeSegmentation`, `EmissionRate` |
+| In the job | `MethaneRetrieval`, `PlumeSegmentation`, `EmissionRate`; for persistency, `Persistency` (proposed) |
 | Goes wrong when | the second input of `EmissionRate` (the mask) is a constructor field: then a graph cannot wire it |
 
 ```python
@@ -453,24 +538,42 @@ class EmissionRate(pipekit_ops.Operator):
         )
 ```
 
-(bg-role-ladder-methane-r6)=
+**Persistency.** No step exists for it yet. Sketched, it unwraps the catalogue and the windows, calls the rate fit, and returns a record of the rate and the metrics built on it. The windows are a call argument, not a field, so a graph can wire them.
+
+```python
+# proposed (plumax population step)
+class Persistency(pipekit_ops.Operator):
+    """Step: event catalogue and overpass windows → rate posterior and metrics."""
+
+    def __init__(self, *, mark: str = "lognormal", window_days: float = 0.125) -> None:
+        self.mark = mark
+        self.window_days = window_days
+
+    def _apply(self, catalog, window_starts, pods) -> dict:
+        # --- unwrap: counts and exposure out of the carriers ---
+        # --- compute: ① p̄ from ③ the pods and ② the mark, then ④ the rate fit ---
+        # --- rewrap: λ, its interval, the wait time and the missed mass ---
+        ...
+```
+
+(bg-role-ladder-trace-gas-r6)=
 ## ⑥ Recipe: the paragraph
 
 Steps in order, making one job from source to product. It contains no computation of its own. Because it holds only steps and their settings, it exists in two forms: code, and data.
 
-:::{figure} ../images/background/role_ladder_methane/fig09.svg
-:label: fig-bg-role-ladder-methane-r6
-:alt: plume_recipe as a graph: the scene goes to MethaneRetrieval, whose enhancement feeds both PlumeSegmentation and EmissionRate, which also takes the mask and returns the emission rate
+:::{figure} ../images/background/role_ladder_trace_gas/fig09.svg
+:label: fig-bg-role-ladder-trace-gas-r6
+:alt: Two recipes: plume_recipe per scene retrieves, segments and quantifies and writes an event to the facility's catalogue; persistency_recipe per facility reads the catalogue, the overpass windows and the detection curves and fits how often the facility emits
 :width: 90%
 
-A `Graph`, not a chain: the enhancement feeds two steps.
+Two graphs. `plume_recipe` is a graph, not a chain, because the enhancement feeds two steps; `persistency_recipe` runs once per facility on what many scenes wrote.
 :::
 
 | | |
 |---|---|
 | Kind | an Operator; as data, `pipekit_ops.dumps` / `loads` |
 | How to tell | it holds steps and settings only, and can be saved without any data |
-| In the scene | `plume_recipe`: retrieval, segmentation and quantification in one graph |
+| In the job | `plume_recipe`: retrieval, segmentation and quantification in one graph, per scene; `persistency_recipe`, per facility |
 | Goes wrong when | a threshold is computed between two steps in the notebook instead of inside a step, so the saved recipe cannot reproduce it |
 
 ```python
@@ -490,45 +593,79 @@ def plume_recipe(
     )
 ```
 
-(bg-role-ladder-methane-setup)=
+**Persistency.** It is a second recipe, not a fourth step in the first, because its input is not a scene: it is the catalogue that many runs of `plume_recipe` have filled, and the list of every overpass.
+
+```python
+# proposed (plumax population step)
+def persistency_recipe(*, mark: str = "lognormal") -> pipekit_ops.Graph:
+    """Recipe: how often one facility emits, from its catalogue and overpasses."""
+    # today (pipekit)
+    catalog_in = pipekit_ops.Input("catalog")
+    windows_in = pipekit_ops.Input("windows")
+    pods_in = pipekit_ops.Input("pods")
+    summary = Persistency(mark=mark)(catalog_in, windows_in, pods_in)
+    # today (pipekit)
+    return pipekit_ops.Graph(
+        inputs={"catalog": catalog_in, "windows": windows_in, "pods": pods_in},
+        outputs={"persistency": summary},
+    )
+```
+
+(bg-role-ladder-trace-gas-setup)=
 ## Setup: beside the ladder
 
-Setup builds state before the filter runs, outside `jit`. For one scene that is the background fit, plus the two attributes the target signature needs.
+Setup builds state before anything is computed, outside `jit`. For one scene that is the background fit, plus the two attributes the target signature needs. For persistency it is each instrument's detection curve, read once from the campaign's calibration table.
 
-:::{figure} ../images/background/role_ladder_methane/fig10.svg
-:label: fig-bg-role-ladder-methane-setup
-:alt: Setup fits the background and gathers the absorption per band and the air mass from the viewing geometry before anything is filtered
+:::{figure} ../images/background/role_ladder_trace_gas/fig10.svg
+:label: fig-bg-role-ladder-trace-gas-setup
+:alt: Setup fits the background per scene and gathers the absorption and air mass, and per campaign loads each instrument's detection curve from a calibration table
 :width: 90%
 
-Built before the filter runs, shared by two stages, never refit under a trace.
+Built before anything runs, shared by two stages, never refit under a trace.
 :::
 
 In the notebook the fit runs inside `MethaneRetrieval._apply`, to keep the file short, and the step hands $\sigma_y$ to the next step through the scene's attributes. In the stack the fit is setup: `Background.fit` runs once per scene, outside the trace, and the fitted `Background` is passed in, as the ocean example does with its observation plan. The roles do not change; only where the call sits does.
 
-(bg-role-ladder-methane-orch)=
+```python
+# today (plumax)
+# each instrument's published (Q₅₀, k), read once; the table is the campaign's record
+pods = pop.load_pod_calibrations("pod_calibrations.yaml")       # → K instruments
+```
+
+(bg-role-ladder-trace-gas-orch)=
 ## Orchestration: above the ladder
 
-The unit of work is one scene. The same recipe with the same config runs on every new EMIT scene; a failed scene is retried, and each rate goes to the plume catalogue with the config that produced it.
+Orchestration runs two units of work. Per scene, `plume_recipe` runs on every new EMIT scene; a failed scene is retried; each detection is written to the facility's catalogue as an event, and every overpass, empty or not, to its list of windows. Per facility, `persistency_recipe` reruns whenever its catalogue changes.
 
-:::{figure} ../images/background/role_ladder_methane/fig11.svg
-:label: fig-bg-role-ladder-methane-orch
-:alt: Five scenes in a row run by the same recipe; the third is a retry
+:::{figure} ../images/background/role_ladder_trace_gas/fig11.svg
+:label: fig-bg-role-ladder-trace-gas-orch
+:alt: Two units of work: plume_recipe runs on scene after scene, one a retry, each adding to the facility's catalogue; persistency_recipe runs on the facility when its catalogue changes
 :width: 90%
 
-One recipe, one config, one scene per unit of work.
+Two recipes, two units of work: a scene, then a facility.
 :::
 
-Persistency, the [third modeling-cycle example](#bg-cycle-persistency), starts here: it reads the catalogue of detections and non-detections that orchestration writes, scene after scene, and is itself a recipe one level up.
+The catalogue is the hand-off between the two. Each quantified plume becomes one event:
 
-(bg-role-ladder-methane-pieces)=
+```python
+# today* (plumax)
+# one event per detection, from the quantification posterior
+event = pop.event_from_posterior(
+    posterior, x=source_x, y=source_y, time=overpass_time, tier="II", instrument="EMIT"
+)
+```
+
+In the notebook `EmissionRate` returns a number, not a posterior; the [quantification explainer](#bg-cycle-quantification) builds the posterior this call takes.
+
+(bg-role-ladder-trace-gas-pieces)=
 ## Every piece of the scene on its rung
 
-:::{figure} ../images/background/role_ladder_methane/fig12.svg
-:label: fig-bg-role-ladder-methane-grid
-:alt: The pieces of the methane job placed on their rungs in three columns, retrieval, segmentation and quantification; the background feeds both the matched filter and the segmentation
+:::{figure} ../images/background/role_ladder_trace_gas/fig12.svg
+:label: fig-bg-role-ladder-trace-gas-grid
+:alt: The pieces of the trace-gas job placed on their rungs in four columns, retrieval, segmentation, quantification and persistency; the background feeds both the matched filter and the segmentation, and the detection curves feed the rate fit
 :width: 100%
 
-The same notebook, with each piece on its rung. Columns are the three stages; rows are the rungs. The amber arrow is what the cell could not do: the background is fitted once and its noise level sets the segmentation threshold.
+Every piece of the four stages on its rung. Columns are the stages; rows are the rungs. The amber arrows are what the cell could not do: the background is fitted once and its noise level sets the segmentation threshold, and each instrument's detection curve is loaded once and read by the rate fit.
 :::
 
 ```python
@@ -545,7 +682,7 @@ loaded = pipekit_ops.loads(recipe_json)
 again = loaded(scene=scene)                     # the same Q
 ```
 
-What the ladder bought, against the three requests of [the problem](#bg-role-ladder-methane-problem):
+What the ladder bought, against the three requests of [the problem](#bg-role-ladder-trace-gas-problem) and the question the cell could not hold:
 
 | Request | How | Measured |
 |---|---|---|
@@ -553,6 +690,7 @@ What the ladder bought, against the three requests of [the problem](#bg-role-lad
 | Swap | `estimator="sample"` picks another ② strategy; no other line changes | $\hat{Q}$ 5.683 → 5.678 kg s⁻¹ |
 | Save | `dumps` writes the recipe as JSON; `loads` rebuilds it | $\hat{Q}$ 5.683 kg s⁻¹, identical |
 | Check | the truth is known for the synthetic scene | $\hat{Q}$ 5.68 against 5.80 kg s⁻¹ |
+| Ask how often | `persistency_recipe` reads the catalogue every scene adds to | λ 2.04 ± 0.41 day⁻¹ against a true 2 (illustrative) |
 
 The recipe as data is short, because everything below ⑤ is code and only settings are saved. These are the three operators of the saved graph; the graph also records which output feeds which input:
 
@@ -564,7 +702,7 @@ The recipe as data is short, because everything below ⑤ is code and only setti
 ]
 ```
 
-(bg-role-ladder-methane-explain)=
+(bg-role-ladder-trace-gas-explain)=
 ## The matched filter in seven moves
 
 The [explaining recipe](#bg-role-ladder-explain) applied to the scene.
@@ -574,10 +712,12 @@ The [explaining recipe](#bg-role-ladder-explain) applied to the scene.
 3. **Name the verbs.** `target_signature` gives $\vect{t} = -M (\vect{k} \odot \gvect{\mu})$; `np.linalg.solve` gives $\gmat{\Sigma}^{-1}\vect{t}$.
 4. **Name the adverbs.** The covariance estimator (Ledoit–Wolf or the sample covariance); swapping it changes how Σ is estimated, not the statement of the filter.
 5. **Name the noun phrases.** The `Background`, whose state μ and Σ is fitted once per scene and read by the filter and the threshold.
-6. **Return to the sentence.** Write the three equations of [the algorithm](#bg-role-ladder-methane-r4) using only the pieces above. Nothing new appears, so nothing is missing.
+6. **Return to the sentence.** Write the three equations of [the algorithm](#bg-role-ladder-trace-gas-r4) using only the pieces above. Nothing new appears, so nothing is missing.
 7. **Go up only if the reader works there.** For a geoscientist: `MethaneRetrieval` is the step that unwraps the scene, and `plume_recipe` the graph that retrieves, segments and quantifies. For an ML reader, stop at move 6.
+
+The same seven moves explain the persistency fit. The sentence: count the detections against the time the instrument looked, discounted by how likely it was to see an event. The nouns: the catalogue and the overpass windows. The verb: $\bar{p}$. The adverbs: the size distribution and the intensity family. The noun phrase: each instrument's detection curve. Back to the sentence: eq. {eq}`eq-bg-role-ladder-trace-gas-rate`. Up: the `Persistency` step and its recipe.
 
 :::{admonition} Sources and status
 :class: dropdown
-From "Where does a piece of code belong?" (13 November 2026); its general sections (the ladder, the rules, placing a new name, who works where, the same ladder in libraries you know) are now on the [role ladder](#bg-role-ladder). The code on this page is one file of 360 lines, run as shown on a synthetic scene with NumPy, SciPy, scikit-learn, einx and pipekit-ops at `9e86a56`. Every number and listing comes from `notebooks/background/role_ladder.py`; its recorded output is `docs/images/background_role_ladder/` (results.json). Lines marked `today (pipekit)` call pipekit-ops names that exist at that commit; lines marked `user` are defined in the notebook.
+The first three stages are from "Where does a piece of code belong?" (13 November 2026); its general sections (the ladder, the rules, placing a new name, who works where, the same ladder in libraries you know) are now on the [role ladder](#bg-role-ladder). The code on this page is one file of 360 lines, run as shown on a synthetic scene with NumPy, SciPy, scikit-learn, einx and pipekit-ops at `9e86a56`. Every number and listing comes from `notebooks/background/role_ladder.py`; its recorded output is `docs/images/background_role_ladder/` (results.json). Lines marked `today (pipekit)` call pipekit-ops names that exist at that commit; lines marked `user` are defined in the notebook. The persistency stage is not in the notebook: its names are `plumax.population` at `290f31f`, checked in the source; `Persistency` and `persistency_recipe` are proposed. Its numbers are the illustrative facility of the [persistency explainer](#bg-cycle-persistency), which follows plumax's `docs/theory/population/03_persistency.md`.
 :::

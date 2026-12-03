@@ -2,7 +2,7 @@
 title: "Where does a piece of code belong?"
 subtitle: "GeoStack · background · the role ladder, read as grammar"
 short_title: "The role ladder"
-description: "A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a structure to a recipe, with setup beside it and orchestration above it. This page gives the ladder and its rules; two worked examples climb it rung by rung, one for a methane retrieval and one for an ocean data-assimilation window."
+description: "A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a structure to a recipe, with setup beside it and orchestration above it. This page gives the ladder and its rules; two worked examples climb it rung by rung, one for a trace-gas source, from one scene to how often it leaks, and one for an ocean data-assimilation window."
 label: bg-role-ladder
 date: "2026-12-03"
 keywords: [role ladder, structure, primitive, strategy, model, algorithm, step, recipe, setup, orchestration]
@@ -10,7 +10,7 @@ keywords: [role ladder, structure, primitive, strategy, model, algorithm, step, 
 
 +++ {"part": "abstract"}
 
-A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a ⓪ structure to a ⑥ recipe, with setup beside it and orchestration above it, and says what each rung may use. This page gives the ladder and its rules. Two worked examples climb it one rung at a time, on two different sciences: a [methane retrieval](#bg-role-ladder-methane) and an [ocean data-assimilation window](#bg-role-ladder-ocean).
+A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a ⓪ structure to a ⑥ recipe, with setup beside it and orchestration above it, and says what each rung may use. This page gives the ladder and its rules. Two worked examples climb it one rung at a time, on two different sciences: a [trace-gas source](#bg-role-ladder-trace-gas), from one scene to how often it leaks, and an [ocean data-assimilation window](#bg-role-ladder-ocean).
 
 +++
 
@@ -31,7 +31,7 @@ Most scientific code starts as one block that does the whole job: a notebook cel
 2. **Swap.** Someone wants to try another covariance estimator or another taper. They have to edit the middle of the block.
 3. **Save.** Someone wants to rerun last month's settings exactly. Nothing records which version of the block, with which numbers, produced the result.
 
-The ladder is the fix: give every piece a level, and a rule for what each level may touch. Each worked example opens with its own version of the block: the [methane cell](#bg-role-ladder-methane-problem) and the [assimilation script](#bg-role-ladder-ocean-problem).
+The ladder is the fix: give every piece a level, and a rule for what each level may touch. Each worked example opens with its own version of the block: the [trace-gas cell](#bg-role-ladder-trace-gas-problem) and the [assimilation script](#bg-role-ladder-ocean-problem).
 
 (bg-role-ladder-colours)=
 ## Reading the figures
@@ -58,27 +58,27 @@ The line marks used in the figures on this page and in both worked examples.
 (bg-role-ladder-ladder)=
 ## The ladder at a glance
 
-Read it from the bottom: nouns, the verbs that act on them, the adverbs that say how, the noun phrases that carry fitted state, the sentence that does a method, and above the dashed line the sentence with its own settings and the paragraph that makes a job. The two columns are the two worked examples. Each rung holds a different science's names and the same kind of thing.
+Read it from the bottom: nouns, the verbs that act on them, the adverbs that say how, the noun phrases that carry fitted state, the sentence that does a method, and above the dashed line the sentence with its own settings and the paragraph that makes a job. The two columns are the two worked examples; the trace-gas column shows the retrieval names, and its page adds segmentation, quantification and persistency. Each rung holds a different science's names and the same kind of thing.
 
 :::{figure} ../images/background/role_ladder/fig02.svg
 :label: fig-bg-role-ladder-two-col
-:alt: The role ladder with two columns of names: the methane retrieval and the ocean DA window side by side on every rung, the jit boundary between step and algorithm, setup beside the ladder and orchestration above it
+:alt: The role ladder with two columns of names: the trace-gas retrieval and the ocean DA window side by side on every rung, the jit boundary between step and algorithm, setup beside the ladder and orchestration above it
 :width: 100%
 
 Same rungs, same rules, two sciences. `matched_filter` and `local_etkf` are both ④ sentences; `Background` and the observation plan are both ③ noun phrases built once by setup.
 :::
 
-| Rung | Grammar | What it is | Methane | Ocean |
+| Rung | Grammar | What it is | Trace gas: retrieval; persistency | Ocean |
 |---|---|---|---|---|
-| ⓪ structure | noun | a thing the others act on | the radiance cube, Σ | the ensemble, a PSD operator |
-| ① primitive | verb | one call on a noun, no state | `target_signature` | `gather`, `eigh` |
-| ② strategy | adverb | how to do it: settings, no data | `LedoitWolf` | `GaspariCohn(c)` |
-| ③ model | noun phrase | a noun with meaning and fitted state | `Background` (μ, Σ) | obs plan $\mat{W}_H, \mat{J}_H$ |
-| ④ algorithm | sentence | a method over models, as a function | `matched_filter` | `local_etkf` |
-| ⑤ step | sentence + settings | one transformation of a carrier, ready to chain | `MethaneRetrieval` | `LocalETKF` |
-| ⑥ recipe | paragraph | steps in order, making one job | `plume_recipe` | `DACycle` |
-| setup | beside | builds a model's state once, outside `jit` | `Background.fit` | `interp_plan` |
-| orchestration | above | runs recipes on a schedule or behind an API | every new scene | every window, nightly |
+| ⓪ structure | noun | a thing the others act on | the radiance cube, Σ; the event catalogue | the ensemble, a PSD operator |
+| ① primitive | verb | one call on a noun, no state | `target_signature`; `compute_E_Pd` | `gather`, `eigh` |
+| ② strategy | adverb | how to do it: settings, no data | `LedoitWolf`; `LognormalMark` | `GaspariCohn(c)` |
+| ③ model | noun phrase | a noun with meaning and fitted state | `Background` (μ, Σ); `InstrumentPOD` | obs plan $\mat{W}_H, \mat{J}_H$ |
+| ④ algorithm | sentence | a method over models, as a function | `matched_filter`; `fit_poisson_rate` | `local_etkf` |
+| ⑤ step | sentence + settings | one transformation of a carrier, ready to chain | `MethaneRetrieval`; `Persistency` | `LocalETKF` |
+| ⑥ recipe | paragraph | steps in order, making one job | `plume_recipe`; `persistency_recipe` | `DACycle` |
+| setup | beside | builds a model's state once, outside `jit` | `Background.fit`; `load_pod_calibrations` | `interp_plan` |
+| orchestration | above | runs recipes on a schedule or behind an API | every new scene; every facility | every window, nightly |
 
 (bg-role-ladder-which)=
 ## Which rung is it?
@@ -128,9 +128,9 @@ So the apply context is exactly rungs ⓪ to ④, and the step is the seam where
 (bg-role-ladder-beside)=
 ## Beside and above the ladder
 
-**Setup** builds state from data or geometry, once, outside `jit`: a model's state, or a structure such as a low-rank factor. It is not a rung because it is not called in the pipeline's flow; it runs before, and its output is shipped. It is the same thing as the setup execution context, under the same name. In the methane example it fits the scene's background; in the ocean example it builds the observation plan and the regridding plans.
+**Setup** builds state from data or geometry, once, outside `jit`: a model's state, or a structure such as a low-rank factor. It is not a rung because it is not called in the pipeline's flow; it runs before, and its output is shipped. It is the same thing as the setup execution context, under the same name. In the trace-gas example it fits each scene's background and loads the instruments' detection curves; in the ocean example it builds the observation plan and the regridding plans.
 
-**Orchestration** runs recipes over many items, on a schedule or behind an API, with retries and storage. It decides when, where and how often, never what is computed: the maths was finished at the recipe. Its unit of work is one scene in the methane example and one 10-day window in the ocean example.
+**Orchestration** runs recipes over many items, on a schedule or behind an API, with retries and storage. It decides when, where and how often, never what is computed: the maths was finished at the recipe. Its unit of work is one scene, and then one facility, in the trace-gas example, and one 10-day window in the ocean example.
 
 :::{warning}
 **Watch out: a setting in the scheduler.** If a threshold, a cutoff or an ensemble size is set in an Airflow variable and not in the recipe's config, two runs of "the same" recipe give different results and nothing saved says why. Every setting that changes the result belongs in the recipe.
@@ -214,7 +214,7 @@ The ladder is also an order for explaining a method. Nouns before verbs, verbs b
 6. **Return to the sentence.** Write the method using only the pieces above. If a line needs a piece not yet named, the explanation is missing one.
 7. **Go up only if the reader works there.** The step and the recipe for a geoscientist; stop at move 6 for an ML reader.
 
-Both worked examples end with this recipe applied: [the matched filter in seven moves](#bg-role-ladder-methane-explain) and [the local ETKF in seven moves](#bg-role-ladder-ocean-explain).
+Both worked examples end with this recipe applied: [the matched filter in seven moves](#bg-role-ladder-trace-gas-explain) and [the local ETKF in seven moves](#bg-role-ladder-ocean-explain).
 
 (bg-role-ladder-examples)=
 ## Worked examples
@@ -223,7 +223,7 @@ Each example climbs the ladder on one application, with the same sections in the
 
 | Example | Application | The job | What it shows best |
 |---|---|---|---|
-| [Methane: radiance in, emission rate out](#bg-role-ladder-methane) | [sources](#app-sources) | one EMIT scene to an emission rate: retrieve, segment, quantify | every rung filled from one notebook; a model fitted once and used twice; the recipe saved as JSON and loaded back |
+| [Trace gas: from one scene to persistency](#bg-role-ladder-trace-gas) | [sources](#app-sources) | retrieve, segment and quantify one scene; then estimate how often the facility emits, from many | every rung filled in four stages; a model fitted once and used twice; a second recipe whose unit of work is a facility, not a scene |
 | [Ocean: one data-assimilation window](#bg-role-ladder-ocean) | [ocean surface](#app-ocean-surface) | one 10-day local ETKF analysis over the North Atlantic | strategies as a family; setup building plans; a recipe that is a graph; parallelism at ④, ⑤ and above |
 
 Sensor fusion, land extremes and calibration are the next candidates, one per application.
@@ -240,5 +240,5 @@ Sensor fusion, land extremes and calibration are the next candidates, one per ap
 
 :::{admonition} Sources and status
 :class: dropdown
-Source: the role ladder on the [kinds and roles](../design/kinds_and_roles.md) design page (6 November 2026) and the `role-ladder` skill, which this page introduces and does not replace. It merges two earlier pages: "Where does a piece of code belong?" (13 November 2026), whose methane example is now [its own page](#bg-role-ladder-methane), and "Seven rungs, read as grammar" (24 November 2026), whose ocean example is now [its own page](#bg-role-ladder-ocean). The library names in the "in the stack" column are from the design page and were not re-checked for this page.
+Source: the role ladder on the [kinds and roles](../design/kinds_and_roles.md) design page (6 November 2026) and the `role-ladder` skill, which this page introduces and does not replace. It merges two earlier pages: "Where does a piece of code belong?" (13 November 2026), whose methane example is now [the trace-gas page](#bg-role-ladder-trace-gas), and "Seven rungs, read as grammar" (24 November 2026), whose ocean example is now [its own page](#bg-role-ladder-ocean). The library names in the "in the stack" column are from the design page and were not re-checked for this page.
 :::
