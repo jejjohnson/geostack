@@ -47,13 +47,13 @@ $$
 \rOut{\delta_i} \sim \mathrm{Bernoulli}\left(\rCon{P_d}(\rOut{Q_i})\right) \text{ if } \rOut{t_i} \in \rExt{w} \text{ for some window } \rExt{w}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\lambda_0, A, t_\text{peak}}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mu, \sigma}$ | `(2,)` | log kg h⁻¹, — | the size distribution |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | `(window,)` | days | who was looking when |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P_d^{(k)}(Q)}$ | — | — | published detection curve of instrument $k$ |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\{(t_i, Q_i) : \delta_i = 1\}}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\lambda_0, A, t_\text{peak}}$ | mean rate, cycle amplitude, peak hour | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mu, \sigma}$ | log-size mean, log-size spread | `(2,)` | log kg h⁻¹, — | the size distribution |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | overpass windows | `(window,)` | days | who was looking when |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P_d^{(k)}(Q)}$ | detection probability | — | — | published detection curve of instrument $k$ |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\{(t_i, Q_i) : \delta_i = 1\}}$ | detected events | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
 
 **2 · Thinned point-process fit**
 
@@ -67,12 +67,12 @@ $$
 \log L(\rOut{\gvect{\theta}}) = \sum_i \left[\log \lambda(\rIn{t_i}) + \log f(\rIn{Q_i}) + \log P_{d,w_i}(\rIn{Q_i})\right] - \sum_w \rEst{\Lambda_w} \bar{p}_w(\rOut{\gvect{\theta}})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{t_i}$, draws of $\rIn{Q_i}$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | `(window,)` | days | also the windows that saw nothing |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\Lambda_w = \int_w \lambda(t) \mathrm{d}t}$ | `(window,)` | events | expected events per window |
-| <span class="gs-role gs-role-out">Output</span> | draws of $\rOut{\gvect{\theta}}$ | `(draw, …)` | | the posterior |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{t_i}$, draws of $\rIn{Q_i}$ | detection times, emission rates | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | overpass windows | `(window,)` | days | also the windows that saw nothing |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\Lambda_w = \int_w \lambda(t) \mathrm{d}t}$ | expected events per window | `(window,)` | events | expected events per window |
+| <span class="gs-role gs-role-out">Output</span> | draws of $\rOut{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | the posterior |
 
 **3 · Persistency metrics**
 
@@ -90,11 +90,11 @@ $$
 \rOut{M} = \Lambda(0, T) \mathbb{E}_f[Q] \rCon{D_e}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | draws of $\rIn{\gvect{\theta}}$ | `(draw, …)` | | the posterior |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{D_e}$ | `()` | h | how long an event lasts |
-| <span class="gs-role gs-role-out">Output</span> | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | draws of $\rIn{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | the posterior |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{D_e}$ | event duration | `()` | h | how long an event lasts |
+| <span class="gs-role gs-role-out">Output</span> | occurrence, wait, count, mass | chance of an event, wait, event count, emitted mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
 
 (bg-cycle-persistency-example)=
 ## The running example

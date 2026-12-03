@@ -276,15 +276,15 @@ $$
 \rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{k}_n
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\mathrm{DN}}$ | `(day, channel, line, pixel)` | counts |  |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\vect{s}_0(t), \varphi}$ | `(day, 2), ()` | km, rad | orbit and attitude |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1, c_2, \lambda_c, \Delta s}$ | `—` | Planck, µm, km |  |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{L}$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{T}$ | `(day, channel, line, pixel)` | K | eq. 2 |
-|  | $\rOut{\vect{s}}$ | `(day, line, pixel, 2)` | km | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\mathrm{DN}}$ | digital numbers | `(day, channel, line, pixel)` | counts |  |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\vect{s}_0(t), \varphi}$ | satellite position, attitude angle | `(day, 2), ()` | km, rad | orbit and attitude |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}}$ | calibration gain, calibration offset | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1, c_2, \lambda_c, \Delta s}$ | radiation constants, channel wavelength, pixel spacing | `—` | Planck, µm, km |  |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{L}$ | radiance | `(day, channel, line, pixel)` | [L] | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{T}$ | brightness temperature | `(day, channel, line, pixel)` | K | eq. 2 |
+|  | $\rOut{\vect{s}}$ | pixel location | `(day, line, pixel, 2)` | km | eq. 3 |
 
 **L2 · Retrieve**
 
@@ -298,14 +298,14 @@ $$
 \rOut{\hat{x}_n} = \rPar{\theta_0} + \rPar{\theta_1} \rIn{T_{n,1}} + \rPar{\theta_2} (\rIn{T_{n,1}} - \rIn{T_{n,2}})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{T}$ | `(day, channel, line, pixel)` | K |  |
-| <span class="gs-role gs-role-ext">External input</span> | none | `—` |  | full-physics retrievals take weather fields here |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_0, \theta_1, \theta_2}$ | `(3,)` | K, —, — | fitted on matchups |
-|  | $\rPar{T_\text{cloud}}$ | `()` | K | tuned |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{m}$ | `(day, line, pixel)` | bool | eq. 1 |
-|  | $\rOut{\hat{x}}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{T}$ | brightness temperature | `(day, channel, line, pixel)` | K |  |
+| <span class="gs-role gs-role-ext">External input</span> | none | | `—` |  | full-physics retrievals take weather fields here |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_0, \theta_1, \theta_2}$ | retrieval coefficients | `(3,)` | K, —, — | fitted on matchups |
+|  | $\rPar{T_\text{cloud}}$ | cloud threshold | `()` | K | tuned |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{m}$ | clear-sky mask | `(day, line, pixel)` | bool | eq. 1 |
+|  | $\rOut{\hat{x}}$ | sea surface temperature | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
 
 **L3 · Grid and gap-fill**
 
@@ -323,16 +323,16 @@ $$
 \rOut{\hat{\vect{v}}} = \mathrm{diag}(\rPar{\mat{B}} - \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} \rEst{\mat{H}} \rPar{\mat{B}})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{x}, \vect{s}}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
-|  | $\rPar{\mat{R}}$ | `(obs, obs)` | K² | diagonal, from the L2 error |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | `(cell,)` | K | climatology |
-|  | $\rCon{\mathcal{N}_i}$ | `—` | — | pixels inside cell $i$: the grid definition |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{y}, \mat{H}}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | `(day, y, x)` | K | eq. 2 |
-|  | $\rOut{\hat{\vect{v}}}$ | `(day, y, x)` | K² | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{x}, \vect{s}}$ | pixel SST, pixel location | `(line, pixel), (line, pixel, 2)` | K, km | one day |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | background error covariance | `(cell, cell)` | K² | length 150 km, std 0.8 K |
+|  | $\rPar{\mat{R}}$ | observation error covariance | `(obs, obs)` | K² | diagonal, from the L2 error |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | background (climatology) | `(cell,)` | K | climatology |
+|  | $\rCon{\mathcal{N}_i}$ | pixels in cell $i$ | `—` | — | pixels inside cell $i$: the grid definition |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{y}, \mat{H}}$ | cell averages, observation operator | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | analysis | `(day, y, x)` | K | eq. 2 |
+|  | $\rOut{\hat{\vect{v}}}$ | analysis variance | `(day, y, x)` | K² | eq. 3 |
 
 **L4 · Model and assimilate**
 
@@ -358,15 +358,15 @@ $$
 \rOut{\vect{p}_{a,t}} = (1 - \rEst{\vect{k}_t}) \odot \rEst{\vect{p}_{f,t}}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t, \hat{\vect{v}}_t}$ | `(y, x) each` | K, K² | today's L3 |
-| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}, \vect{p}_{a,t-1}}$ | `(y, x) each` | K, K² | yesterday's output |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho, \sigma}$ | `(), ()` | day⁻¹, K | model parameters |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}, \vect{x}_b}$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t}$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | `(day, y, x)` | K | eq. 4 |
-|  | $\rOut{\vect{p}_{a,t}}$ | `(day, y, x)` | K² | eq. 5 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t, \hat{\vect{v}}_t}$ | L3 map, L3 variance | `(y, x) each` | K, K² | today's L3 |
+| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}, \vect{p}_{a,t-1}}$ | yesterday's analysis, its variance | `(y, x) each` | K, K² | yesterday's output |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho, \sigma}$ | day-to-day persistence, anomaly spread | `(), ()` | day⁻¹, K | model parameters |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}, \vect{x}_b}$ | advection operator, climatology | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t}$ | forecast, forecast variance, gain | `(y, x) each` | K, K², — | eq. 1 to 3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | analysis | `(day, y, x)` | K | eq. 4 |
+|  | $\rOut{\vect{p}_{a,t}}$ | analysis variance | `(day, y, x)` | K² | eq. 5 |
 
 **L5 · Derive**
 
@@ -384,14 +384,14 @@ $$
 \rOut{\mathcal{E}} = \text{connected regions of } \rOut{w} \text{ in } (t, y, x)
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{x}_a}$ | `(day, y, x)` | K |  |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{D_\text{min}}$ | `()` | days | 5, by convention |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{q}}$ | `(y, x)` | K | 90th percentile of a long baseline |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | `(day, y, x)` | bool | eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{w}$ | `(day, y, x)` | bool | eq. 2 |
-|  | $\rOut{\mathcal{E}}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{x}_a}$ | L4 analysis | `(day, y, x)` | K |  |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{D_\text{min}}$ | minimum duration | `()` | days | 5, by convention |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{q}}$ | heatwave threshold | `(y, x)` | K | 90th percentile of a long baseline |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | hot-cell indicator | `(day, y, x)` | bool | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{w}$ | heatwave indicator | `(day, y, x)` | bool | eq. 2 |
+|  | $\rOut{\mathcal{E}}$ | heatwave events | `(event, 5)` | days, K, km² | eq. 3: a table |
 
 (bg-processing-levels-t01)=
 ### L0 → L1 · read and calibrate: undo the instrument

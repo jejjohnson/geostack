@@ -65,14 +65,14 @@ $$
 \rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | url, $\rIn{W}$ | `(), (4,)` | —, px |  |
-| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P, n_t}$ | `(), ()` | px, — | TIFF header |
-|  | $\rCon{o_k, \ell_k}$ | `(tile,)` | B | TileOffsets, TileByteCounts |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ | `(tile,)` | — | eq. 1–3 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 4 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | url, $\rIn{W}$ | file address, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P, n_t}$ | tile size, tiles per row | `(), ()` | px, — | TIFF header |
+|  | $\rCon{o_k, \ell_k}$ | tile byte offset, tile byte length | `(tile,)` | B | TileOffsets, TileByteCounts |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ | tile rows, tile columns, tile index | `(tile,)` | — | eq. 1–3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 4 |
 
 **2 · GeoParquet query**
 
@@ -86,14 +86,14 @@ $$
 \rOut{\mathrm{keep}_n} \iff \rEst{\mathrm{keep}_{g(n)}} \wedge \rCon{\vect{b}_n} \cap \rIn{B} \neq \varnothing \wedge \rCon{\tau_n} \cap \rIn{\mathcal{T}} \neq \varnothing
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{B, \mathcal{T}}$ | `(4,), (2,)` | m, time |  |
-| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g, \tau_g}$ | `(group, 4), (group, 2)` | m, time | row-group statistics |
-|  | $\rCon{\vect{b}_n, \tau_n}$ | `(row, 4), (row, 2)` | m, time | bbox and time columns |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | `(group,)` | bool | eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | `(row,)` | bool | eq. 2 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{B, \mathcal{T}}$ | bounding box, time range | `(4,), (2,)` | m, time |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g, \tau_g}$ | row-group bounding box, row-group time range | `(group, 4), (group, 2)` | m, time | row-group statistics |
+|  | $\rCon{\vect{b}_n, \tau_n}$ | row bounding box, row time range | `(row, 4), (row, 2)` | m, time | bbox and time columns |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | row-group filter | `(group,)` | bool | eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | row filter | `(row,)` | bool | eq. 2 |
 
 **3 · Zarr chunk read**
 
@@ -107,13 +107,13 @@ $$
 \rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\kappa_{ij}})))
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | store, $\rIn{W}$ | `(), (4,)` | —, px |  |
-| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$, codecs | `(), —` | px | zarr.json |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | `(chunk,)` | key | eq. 2 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | store, $\rIn{W}$ | Zarr store, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$, codecs | chunk size, compression codecs | `(), —` | px | zarr.json |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 2 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
 **4 · Icechunk virtual read**
 
@@ -127,13 +127,13 @@ $$
 \rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$, $\rIn{W}$ | `(), (4,)` | —, px |  |
-| <span class="gs-role gs-role-par">Parameter</span> | none |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | `(chunk,)` | refs | the snapshot's manifest |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$, $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | `(chunk,)` | key, B | eq. 1–2 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | `(row, col)` | DN | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$, $\rIn{W}$ | repository snapshot, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | snapshot manifest | `(chunk,)` | refs | the snapshot's manifest |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$, $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | chunk keys, chunk references | `(chunk,)` | key, B | eq. 1–2 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
 (bg-storage-formats-the-kinds-of-object-on-this-page)=
 ### The kinds of object on this page

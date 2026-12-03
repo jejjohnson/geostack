@@ -46,14 +46,14 @@ $$
 \rOut{y_b} = \sum_g \rCon{f_{bg}} L(\nu_g)
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\Delta X}$ | `()` | ppm·m | methane added below the plume height |
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\rho}$ | `()` | — | surface albedo |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{p_l, T_l, x_l}$ | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma, f_{bg}, m}$ | — | | cross-sections, band responses, air mass |
-| <span class="gs-role gs-role-par">Parameter</span> | none | — | | nothing is fitted |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | `(band,)` | [L] | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\Delta X}$ | methane enhancement | `()` | ppm·m | methane added below the plume height |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\rho}$ | surface albedo | `()` | — | surface albedo |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{p_l, T_l, x_l}$ | layer pressure, temperature, mixing ratio | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma, f_{bg}, m}$ | absorption cross-section, band response, air mass | — | | cross-sections, band responses, air mass |
+| <span class="gs-role gs-role-par">Parameter</span> | none | | — | | nothing is fitted |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | band radiances | `(band,)` | [L] | eq. 3 |
 
 **2 · Optimal estimation**
 
@@ -67,12 +67,12 @@ $$
 \rOut{\gmat{\Sigma}_{\theta \mid y}} = \left(\mat{J}_F^\top \rCon{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_F + \rPar{\gmat{\Sigma}_\theta}^{-1}\right)^{-1}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | `(band,)` | [L] | one pixel |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{F, \gmat{\Sigma}_\varepsilon}$ | — | | the forward model and the noise |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | pixel spectrum | `(band,)` | [L] | one pixel |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{F, \gmat{\Sigma}_\varepsilon}$ | forward model, noise covariance | — | | the forward model and the noise |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | prior mean, prior covariance | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}}$ | estimate, posterior covariance | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
 
 **3 · Matched filter**
 
@@ -86,12 +86,12 @@ $$
 \rOut{\hat{\alpha}_n} = \frac{\rEst{\vect{t}}^\top \rEst{\gmat{\Sigma}_y}^{-1} (\rIn{\vect{y}_n} - \rEst{\gvect{\mu}_y})}{\rEst{\vect{t}}^\top \rEst{\gmat{\Sigma}_y}^{-1} \rEst{\vect{t}}}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | `(row, col, band)` | [L] | the whole scene |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{k}}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\gvect{\mu}_y, \gmat{\Sigma}_y}$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\alpha}}$ | `(row, col)` | ppm·m | eq. 2 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}_n}$ | pixel spectra | `(row, col, band)` | [L] | the whole scene |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{k}}$ | unit absorption spectrum | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\gvect{\mu}_y, \gmat{\Sigma}_y}$ | background mean spectrum, background covariance | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | eq. 2 |
 
 (bg-cycle-retrieval-example)=
 ## The running example

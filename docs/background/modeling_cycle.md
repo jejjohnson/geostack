@@ -561,12 +561,12 @@ $$
 \gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \rCon{\sigma_\varepsilon}^2 \mat{I})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\gvect{\theta} = (Q, a, \varphi)}$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | `()` | m s⁻¹ | wind speed, from a forecast |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | `()` | g m⁻² | noise level of the retrieval |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | `(row, col)` | g m⁻² | 11 ms per call |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\gvect{\theta} = (Q, a, \varphi)}$ | emission rate, spread coefficient, wind direction | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | wind speed, from a forecast |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | noise level of the retrieval |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call |
 
 **2 · Model-based inference**
 
@@ -576,11 +576,11 @@ $$
 p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}) \rCon{p(\gvect{\theta})}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | `(row, col)` | g m⁻² | one scene |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f, h, p(\gvect{\theta})}$ | `—` |  | the simulator and the prior |
-| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f, h, p(\gvect{\theta})}$ | simulator, observation operator, prior | `—` |  | the simulator and the prior |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
 
 **3 · Emulator**
 
@@ -590,10 +590,10 @@ $$
 \rOut{\gvect{\theta}_\text{emu}^\star} = \mathrm{argmin}_{\rOut{\gvect{\theta}_\text{emu}}} \mathbb{E}_{\rIn{\gvect{\theta}}} \Vert \rIn{f(\gvect{\theta})} - \hat{f}(\rIn{\gvect{\theta}}; \rOut{\gvect{\theta}_\text{emu}}) \Vert_2^2
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | `(pair, …)` |  | from step 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | `—` |  | 0.35 ms per call afterwards |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | training pairs: parameters and simulated maps | `(pair, …)` |  | from step 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | `—` |  | 0.35 ms per call afterwards |
 
 **4 · Emulator-based inference**
 
@@ -603,11 +603,11 @@ $$
 p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}; \rPar{\hat{f}}) p(\rOut{\gvect{\theta}})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | `(row, col)` | g m⁻² | one scene |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | `—` |  | frozen |
-| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | `—` |  | frozen |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
 
 **5 · Amortized inference**
 
@@ -621,11 +621,11 @@ $$
 q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}^\star}) \approx p(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | `(pair, …)` |  | from step 1, with noise added |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | `—` |  | trained once |
-| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | `(3,), (3,)` |  | 0.46 ms per scene |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | training pairs: parameters and noisy maps | `(pair, …)` |  | from step 1, with noise added |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | network weights | `—` |  | trained once |
+| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | posterior mean and spread | `(3,), (3,)` |  | 0.46 ms per scene |
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model

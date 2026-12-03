@@ -43,14 +43,14 @@ $$
 \rOut{Q} = \rEst{U_\text{eff}} \rEst{\mathrm{IME}} / \rEst{L}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | `(row, col)` | ppm·m | example 1's map |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a, \theta_b}$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa, a}$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}, L}$ | `(row, col)`, `()` | bool, m | mask and its length scale |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | `()` | kg s⁻¹ | eq. 2 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | example 1's map |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | 10 m wind speed | `()` | m s⁻¹ | 10 m wind from a reanalysis |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a, \theta_b}$ | effective-wind coefficients | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa, a}$ | column per enhancement, pixel area | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}, L}$ | plume mask, plume length | `(row, col)`, `()` | bool, m | mask and its length scale |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | emission rate | `()` | kg s⁻¹ | eq. 2 |
 
 **2 · Column plume**
 
@@ -68,13 +68,13 @@ $$
 \rOut{\Delta\Omega}(\rIn{\vect{s}}) = \rPar{q} r(\rIn{\vect{s}}) + \rPar{\Omega_\text{bg}}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | `(pixel, 2)` | m | pixel centres |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}}$ | `(7,)` | | the controls |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{w_0, d_\text{ref}}$ | `()`, `()` | m, m | pixel blur, reference distance |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d, c}$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\Delta\Omega}$ | `(row, col)` | kg m⁻² | eq. 3 |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | pixel centres | `(pixel, 2)` | m | pixel centres |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}}$ | line density, plume direction, source position, reference width, widening exponent, background | `(7,)` | | the controls |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{w_0, d_\text{ref}}$ | pixel blur width, reference distance | `()`, `()` | m, m | pixel blur, reference distance |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d, c}$ | along-plume distance, cross-plume distance | `(pixel,)` | m | distance along and across the plume, eq. 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\Delta\Omega}$ | column enhancement | `(row, col)` | kg m⁻² | eq. 3 |
 
 **3 · Image fit**
 
@@ -88,11 +88,11 @@ $$
 \rOut{\gmat{\Sigma}_{\theta \mid y}} = \left(\rPar{\gmat{\Sigma}_\theta}^{-1} + \mat{J}_h^\top \rIn{\gmat{\Sigma}_\varepsilon}^{-1} \mat{J}_h\right)^{-1}
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}, \gmat{\Sigma}_\varepsilon}$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{q, \sigma_q}$ | `()`, `()` | kg m⁻¹ | the line density |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}, \gmat{\Sigma}_\varepsilon}$ | enhancement map, its error covariance | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | prior mean, prior covariance | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{q, \sigma_q}$ | line density, its uncertainty | `()`, `()` | kg m⁻¹ | the line density |
 
 **4 · Wind**
 
@@ -106,11 +106,11 @@ $$
 \operatorname{Var}[\log \rOut{Q}] = \operatorname{Var}[\log \rIn{q}] + \operatorname{Var}[\log \rExt{U}]
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{q, \sigma_q}$ | `()`, `()` | kg m⁻¹ | from the fit |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U, s_U}$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q, \sigma_Q}$ | `()`, `()` | kg s⁻¹ | the emission rate |
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{q, \sigma_q}$ | line density, its uncertainty | `()`, `()` | kg m⁻¹ | from the fit |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U, s_U}$ | transport wind speed, its uncertainty | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q, \sigma_Q}$ | emission rate, its uncertainty | `()`, `()` | kg s⁻¹ | the emission rate |
 
 (bg-cycle-quantification-example)=
 ## The running example
