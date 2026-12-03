@@ -34,7 +34,7 @@ Key to the colours and markers in this page's figures: the shelf each library si
 The lenses are not independent: each one leans on the ones before it. Read in this order, every page uses ideas an earlier page has already set up, with three exceptions marked below.
 
 ```text
-0  Why        the problems the stack exists for     (to write)
+0  Why                the problems the stack exists for
       ↓
 1  Data levels        what the data is
       ↓
@@ -51,7 +51,7 @@ The lenses are not independent: each one leans on the ones before it. Read in th
 
 | Stop | Question it answers | Start with | Then | You can now |
 |---|---|---|---|---|
-| **0 · Why** | What problems is this for, and why are they hard? | not yet written; for now the [application stack](#app-application-stack) | | say what a methane plume, an ocean state or a heat extreme asks of the data, without any method |
+| **0 · Why** | What problems is this for, and why are they hard? | [What the stack is for](#why) | the [application stack](#app-application-stack) | say what a methane plume, an ocean state or a heat extreme asks of the data, without any method |
 | **1 · Data levels** | How far has a dataset come from the instrument? | [Data levels](#lens-data-levels) | [Processing levels](#bg-processing-levels) | place any dataset on L0–L5 and name the operator on each arrow |
 | **2 · Numerical methods** | How do we compute on a field? | [Numerical methods](#lens-numerical-methods) | | read a forward model as primitives, then run it backwards |
 | **3 · Mathematical modelling** | How does a model improve? | [Mathematical modelling](#lens-mathematical-modelling) | [The modeling cycle](#bg-modeling-cycle), then its three examples: [retrieval](#bg-cycle-retrieval), [quantification](#bg-cycle-quantification), [persistency](#bg-cycle-persistency) | tell a random misfit from a systematic one, and say which loop it sends you round |

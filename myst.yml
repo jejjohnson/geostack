@@ -13,6 +13,7 @@ project:
     '\op': '\mathrm{#1}'
   toc:
     - file: docs/index.md
+    - file: docs/why.md
     - file: docs/overview.md
     - title: Examples
       children:
@@ -191,7 +192,6 @@ project:
             - file: docs/reports/18_neural_fields.md
     - title: Notes
       children:
-        - file: docs/notes/background.md
         - file: docs/notes/methods.md
     - title: Tutorials
       children:
