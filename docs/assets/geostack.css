@@ -295,3 +295,8 @@ html.dark {
 /* Operation view of the data levels: the operations are boxes and each arrow carries the level it hands on. */
 .gs-flow-ops .gs-arrow { height: 34px; }
 .gs-lvl-code { margin-right: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-style: normal; font-weight: 700; }
+
+/* Tools line of a level box: what reads, indexes and stores data at that level. */
+.gs-io { grid-column: 1 / -1; font-size: 0.78rem; color: var(--gs-muted); }
+.gs-io-k { margin-right: 4px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.gs-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
