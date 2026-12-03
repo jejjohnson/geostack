@@ -13,7 +13,6 @@ project:
     '\op': '\mathrm{#1}'
   toc:
     - file: docs/index.md
-    - file: docs/why.md
     - file: docs/overview.md
     - title: Examples
       children:
@@ -22,6 +21,7 @@ project:
     - title: Lenses
       children:
         - file: docs/lenses/five_lenses.md
+        - file: docs/why.md
         - file: docs/lenses/data_levels.md
           children:
             - file: docs/background/processing_levels.md
