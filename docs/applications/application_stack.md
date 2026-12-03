@@ -37,13 +37,13 @@ Every geoscience question asks for one of four things. Interpolation asks for an
 
 | Application | Interpolation | State estimation | Forecasting | Emulation | Identification | Representation | Activities |
 |---|---|---|---|---|---|---|---|
-| [Sources](#app-sources) |  |  |  |  |  |  | discovery, monitoring, attribution, analysis |
-| [Ocean surface](#app-ocean-surface) |  |  |  |  |  |  | analysis, monitoring |
-| [Sensor fusion](#app-sensor-fusion) |  |  |  |  |  |  | monitoring, analysis |
-| [Land extremes](#app-land-extremes) |  |  |  |  |  |  | analysis, attribution |
-| [Calibration](#app-calibration) |  |  |  |  |  |  | none: it tests the engine |
+| [Sources](#app-sources) | ● | ● | ● | ● |  |  | discovery, monitoring, attribution, analysis |
+| [Ocean surface](#app-ocean-surface) | ● | ● | ● | ● | ○ |  | analysis, monitoring |
+| [Sensor fusion](#app-sensor-fusion) | ● |  |  |  |  | ○ | monitoring, analysis |
+| [Land extremes](#app-land-extremes) | ● | ● |  |  |  |  | analysis, attribution |
+| [Calibration](#app-calibration) |  | ● | ● |  |  |  | none: it tests the engine |
 
-a card tests it · a question the theory asks that no card tests yet (see [the last section](#app-application-stack-untested)).
+● a card tests it · ○ a question the theory asks that no card tests yet (see [the last section](#app-application-stack-untested)).
 
 Calibration is the odd one out. Its questions belong to no domain: a linear-Gaussian state space and two Lorenz systems whose answers are known exactly, so any failure is the engine's. It is the proving ground the other four stand on, and it is built first.
 
@@ -179,30 +179,30 @@ Every application is mostly composition: it draws on every shelf and owns little
 
 | Library | Shelf | Sources | Ocean | Fusion | Land | Calibration |
 |---|---|---|---|---|---|---|
-| `geocatalog, geoproducts` | data |  |  |  |  |  |
-| `geoarray, geoops` | data |  |  |  |  |  |
-| `geopatcher, geocloud` | data |  |  |  |  |  |
-| `radtrax` | physics |  |  |  |  |  |
-| `radiomax` | physics |  |  |  |  |  |
-| `gridax, geophysix` | physics |  |  |  |  |  |
-| `tracerax` | physics |  |  |  |  |  |
-| `gaussx` | fit |  |  |  |  |  |
-| `vardax` | fit |  |  |  |  |  |
-| `filterax` | fit |  |  |  |  |  |
-| `kernellib, pyrox-gp` | fit |  |  |  |  |  |
-| `pyrox-xtreme` | fit |  |  |  |  |  |
-| `geonnax` | fit |  |  |  |  |  |
-| `gauss_flows` | fit |  |  |  |  |  |
-| `plumax` | assemble |  |  |  |  |  |
-| `sesmax` | assemble |  |  |  |  |  |
-| `pipekit-cycle` | orch |  |  |  |  |  |
-| `pipekit-evaluate` | orch |  |  |  |  |  |
+| `geocatalog, geoproducts` | data | ● | ● | ● |  |  |
+| `geoarray, geoops` | data | ● | ● | ● |  |  |
+| `geopatcher, geocloud` | data | ● | ● | ● |  |  |
+| `radtrax` | physics | ● |  | ○ |  |  |
+| `radiomax` | physics | ● | ● | ● |  |  |
+| `gridax, geophysix` | physics | ● | ● |  |  |  |
+| `tracerax` | physics | ● | ○ |  |  |  |
+| `gaussx` | fit | ● | ● | ● | ● | ● |
+| `vardax` | fit | ○ | ● | ○ |  | ● |
+| `filterax` | fit |  | ● |  |  | ● |
+| `kernellib, pyrox-gp` | fit |  | ● | ● | ● |  |
+| `pyrox-xtreme` | fit | ● | ○ |  | ● |  |
+| `geonnax` | fit | ○ | ● | ○ | ○ | ● |
+| `gauss_flows` | fit | ○ |  | ○ |  |  |
+| `plumax` | assemble | ● |  |  |  |  |
+| `sesmax` | assemble | ○ | ● |  |  |  |
+| `pipekit-cycle` | orch |  | ● |  |  | ● |
+| `pipekit-evaluate` | orch | ● | ● | ● | ● | ● |
 
 - **gaussx and pipekit-evaluate are in every column.** The linear algebra and the benchmark engine are the only two libraries all five need, which is why calibration, which needs little else, can test both before any science runs.
 - **Each application owns one assemble library at most.** plumax for sources, sesmax for the ocean. Fusion, extremes and calibration have none: their models are short enough to live in the fit shelf.
 - **Fusion's column is the thinnest.** It needs sensor operators that no library has, which is its first note.
 
-used today · planned or proposed. Shelves as on the [Layer Map](../design/stack_layer_map.md).
+● used today · ○ planned or proposed. Shelves as on the [Layer Map](../design/stack_layer_map.md).
 
 (app-application-stack-untested)=
 ## What no card tests yet
