@@ -300,3 +300,8 @@ html.dark {
 .gs-io { grid-column: 1 / -1; font-size: 0.78rem; color: var(--gs-muted); }
 .gs-io-k { margin-right: 4px; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
 .gs-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* An arrow that points into the left box of a .gs-pair (L2: retrievals beside in-situ). */
+.gs-arrow-l::before { left: calc(25% - 3px); }
+.gs-arrow-l::after { left: calc(25% - 3px - 4.3px); }
+.gs-arrow-l .gs-arrow-label { left: calc(25% - 3px + 10px); }
