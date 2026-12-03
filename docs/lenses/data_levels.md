@@ -1,7 +1,7 @@
 ---
 title: "Data levels"
-subtitle: "GeoStack · lens 4 of 5 · 1 December 2026"
-short_title: "4 · Data levels"
+subtitle: "GeoStack · lens 1 of 5 · 1 December 2026"
+short_title: "1 · Data levels"
 description: "The scientific axis of the data: how far a dataset has come from the instrument, from L0 telemetry to L5 derived products. Each arrow between two levels is a named step, ML can enter at every one, and a benchmark's task is named by its transition. The data-engineering lens is the same data read on the engineering axis: which tool moves and stores it."
 label: "lens-data-levels"
 date: "2026-12-01"

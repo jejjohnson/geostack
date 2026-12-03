@@ -1,7 +1,7 @@
 ---
 title: "Scientific machine learning"
-subtitle: "GeoStack · lens 2 of 5 · 1 December 2026"
-short_title: "2 · Scientific ML"
+subtitle: "GeoStack · lens 4 of 5 · 1 December 2026"
+short_title: "4 · Scientific ML"
 description: "A curriculum in five parts on the arc of James-A. Goulet's Probabilistic Machine Learning for Civil Engineers: representation, the model, the problem, physics in the loop, and evaluation and decisions. Part II is what you believe before any data: how the uncertainty is held and which family holds it. Part III is what you compute once data arrive: the target (after Osvaldo Simeone's split between e"
 label: "lens-scientific-ml"
 date: "2026-12-01"

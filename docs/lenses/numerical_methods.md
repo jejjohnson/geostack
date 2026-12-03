@@ -1,7 +1,7 @@
 ---
 title: "Numerical methods"
-subtitle: "GeoStack · lens 1 of 5 · 1 December 2026"
-short_title: "1 · Numerical methods"
+subtitle: "GeoStack · lens 2 of 5 · 1 December 2026"
+short_title: "2 · Numerical methods"
 description: "A curriculum in three parts and thirty chapters, read as primitives, then the forward model, then the forward model run backwards. Its starting point is Xin-She Yang's Mathematical Modelling for Earth Sciences, resplit for this stack: inverse problems become a part of their own, random fields join the foundations, and discretisation splits into the equation, geometry, space, other coordinates, tim"
 label: "lens-numerical-methods"
 date: "2026-12-01"

@@ -19,35 +19,42 @@ project:
       children:
         - file: docs/overview_examples.md
         - file: docs/benchmarks_gallery.md
-    - title: Background
-      children:
-        - file: docs/background/parallelism.md
-        - file: docs/background/object_storage.md
-        - file: docs/background/storage_formats.md
-        - file: docs/background/databases_catalogs.md
-        - file: docs/background/versions_identity.md
-        - file: docs/background/role_ladder.md
-          children:
-            - file: docs/background/role_ladder_trace_gas.md
-            - file: docs/background/role_ladder_ocean.md
-        - file: docs/background/geo_pipeline.md
-        - file: docs/background/backends_apis.md
-        - file: docs/background/processing_levels.md
-        - file: docs/background/modeling_cycle.md
-          children:
-            - file: docs/background/cycle_retrieval.md
-            - file: docs/background/cycle_quantification.md
-            - file: docs/background/cycle_persistency.md
-    - title: Lenses and applications
+    - title: Lenses
       children:
         - file: docs/lenses/five_lenses.md
+        - file: docs/lenses/data_levels.md
           children:
-            - file: docs/lenses/numerical_methods.md
-            - file: docs/lenses/scientific_ml.md
-            - file: docs/lenses/mathematical_modelling.md
-            - file: docs/lenses/data_levels.md
-            - file: docs/lenses/data_engineering.md
-        - file: docs/lenses/geobench.md
+            - file: docs/background/processing_levels.md
+        - file: docs/lenses/numerical_methods.md
+        - file: docs/lenses/mathematical_modelling.md
+          children:
+            - file: docs/background/modeling_cycle.md
+              children:
+                - file: docs/background/cycle_retrieval.md
+                - file: docs/background/cycle_quantification.md
+                - file: docs/background/cycle_persistency.md
+        - file: docs/lenses/scientific_ml.md
+        - file: docs/lenses/data_engineering.md
+          children:
+            - title: Code organisation
+              children:
+                - file: docs/background/role_ladder.md
+                  children:
+                    - file: docs/background/role_ladder_trace_gas.md
+                    - file: docs/background/role_ladder_ocean.md
+            - title: Storage
+              children:
+                - file: docs/background/object_storage.md
+                - file: docs/background/storage_formats.md
+                - file: docs/background/databases_catalogs.md
+                - file: docs/background/versions_identity.md
+            - title: Compute
+              children:
+                - file: docs/background/geo_pipeline.md
+                - file: docs/background/parallelism.md
+                - file: docs/background/backends_apis.md
+    - title: Applications
+      children:
         - file: docs/applications/application_stack.md
           children:
             - file: docs/applications/sources.md
@@ -55,6 +62,7 @@ project:
             - file: docs/applications/sensor_fusion.md
             - file: docs/applications/land_extremes.md
             - file: docs/applications/calibration.md
+        - file: docs/lenses/geobench.md
     - title: GeoModels
       children:
         - file: docs/geomodels/package_boundaries.md
