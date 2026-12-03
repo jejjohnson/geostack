@@ -167,7 +167,7 @@ D · Other coordinates
 
 :::{div}
 :class: gs-step gs-step-physics gs-wide
-<span class="gs-name">Spectral, angular, size</span><span class="gs-tags"><span class="gs-lvl">17</span></span>{span .gs-q}`wavenumber $\nu$, direction $\gvect{\Omega}$, particle size`<span class="gs-libs">radtrax tables · radiomax response</span><span class="gs-libs">angle and size: no home</span>
+<span class="gs-name">Spectral, angular, size</span><span class="gs-tags"><span class="gs-lvl">17</span></span>{span .gs-q}`wavelength $\lambda$, direction $\gvect{\Omega}$, particle size`<span class="gs-libs">radtrax tables · radiomax response</span><span class="gs-libs">angle and size: no home</span>
 :::
 ::::
 
@@ -354,8 +354,8 @@ Each chapter in one line. The equations, the code and where each piece lives in 
 | Variational DA | 27 | The state as the minimiser of a cost: OI, 3D-Var, 4D-Var. `vardax` | fit |
 | Sequential DA | 28 | The state step by step: Kalman and ensemble filters. `filterax`, `pyrox-ssm` | fit |
 | C · The parameters |  |  |  |
-| Forward UQ, sensitivity | 29 | Propagate θ's uncertainty through the model and rank which parameters matter. `integrix.expect`, `kernellib`gap Sobol indices, polynomial chaos | fit |
-| Calibration | 30 | Invert for θ: point estimates and posteriors. `argminax`, `pyrox`, `gauss_flows` | fit |
+| Forward UQ, sensitivity | 29 | Propagate the uncertainty of $\gvect{\theta}$ through the model and rank which parameters matter. `integrix.expect`, `kernellib`gap Sobol indices, polynomial chaos | fit |
+| Calibration | 30 | Invert for $\gvect{\theta}$: point estimates and posteriors. `argminax`, `pyrox`, `gauss_flows` | fit |
 
 (lens-numerical-methods-numerical)=
 ### What the structure settles
@@ -406,7 +406,7 @@ The fork and merge are the dimensional reading: geometry and music each add one 
 
 | Index | Classical | Carrier | Chapters | Example |
 |---|---|---|---|---|
-| **Quantity alone** | **Arithmetic**: number in itself | a plain array, or a `DimArray` with no georeference | 1 Calculus · 2 Linear algebra · 4 Quadrature · 6 Probability · 9 Variables, scales, constraints | a constant (`geophysix`), a parameter θ, an emission rate, a column total |
+| **Quantity alone** | **Arithmetic**: number in itself | a plain array, or a `DimArray` with no georeference | 1 Calculus · 2 Linear algebra · 4 Quadrature · 6 Probability · 9 Variables, scales, constraints | a constant (`geophysix`), a parameter $\gvect{\theta}$, an emission rate, a column total |
 | **× space** | **Geometry**: number at rest in space | `GeoArray`, `GeoSwath`; a `CField` at one time | 7 Random fields over space · 10 Grids · 11–15 space discretisation · 20 Elliptic solves | bathymetry, a methane enhancement map, a steady streamfunction |
 | **× time** | **Music**: number in time | a time series: `GeoPoints`, a `DimArray` with a time dim | 5 Transforms · 7 Random fields over time · 16 the spectral axis, frequency in the literal sense · 17–19 time stepping | tidal constituents (harmonic analysis, music in the literal sense), a flux-tower record, an ENSO index |
 | **× space × time** | **Astronomy**: number in motion | a `CField` state that evolves; an xarray cube at L3 and L4 | Part II joined by the method of lines · Part III, 22–27 | an ocean state through an assimilation window; Gauss recovering the orbit of Ceres in 1801, the problem least squares was invented for |

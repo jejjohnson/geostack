@@ -55,7 +55,7 @@ Theory
 
 :::{div}
 :class: gs-step gs-step-data
-<span class="gs-name">Question</span>{span .gs-q}`an estimand $\gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta})$, from $\vect{y}$`<span class="gs-libs">under conditions c, for a decision d</span>
+<span class="gs-name">Question</span>{span .gs-q}`an estimand $\gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta})$, from $\vect{y}$`<span class="gs-libs">under stated conditions, for a decision</span>
 :::
 
 :::{div}
@@ -115,10 +115,10 @@ Each layer is defined only once the one above it is. A score without a reference
 :::
 :::::
 
-Symbols: $\mathbf{x} \in \mathbb{R}^{D_x}$ the state of the world, $\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\mathbf{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\mathbf{y} \in \mathbb{R}^{D_y}$ the data; $\psi \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over ψ; $\psi^\star$ the truth, $p_\tau(\psi \mid \mathbf{y})$ the exact posterior of the model at tier $\tau$, $\mathbf{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
+Symbols: $\vect{x} \in \mathbb{R}^{D_x}$ the state of the world, $\gvect{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\vect{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\vect{y} \in \mathbb{R}^{D_y}$ the data; $\gvect{\psi} \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over ψ; $\gvect{\psi}^\star$ the truth, $p_\tau(\gvect{\psi} \mid \vect{y})$ the exact posterior of the model at tier $\tau$, $\vect{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
 
 $$
-\mathbf{y} \sim p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\theta}; \mathbf{u}), \ \ \ \  \psi = g_\psi(\mathbf{x}, \boldsymbol{\theta}), \ \ \ \  m: \mathbf{y} \mapsto q_m(\psi \mid \mathbf{y}), \ \ \ \  S(q_m, \text{ref}) \in \mathbb{R}
+\vect{y} \sim p(\vect{y} \mid \vect{x}, \gvect{\theta}; \vect{u}), \ \ \ \  \gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta}), \ \ \ \  m: \vect{y} \mapsto q_m(\gvect{\psi} \mid \vect{y}), \ \ \ \  S(q_m, \text{ref}) \in \mathbb{R}
 $$
 
 The reference is one of three things, in falling order of strength: the truth ψ⋆, which exists only in a simulation or a controlled experiment; the exact answer of a model, p_τ(ψ | y), which says what the method should have computed; or independent data y_ref that the method never saw.
@@ -144,30 +144,30 @@ Every geoscience question asks for one of four things, and what separates them i
 Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
 :::
 
-Here $\mathbf{s} \in \Omega$ is a location, $t$ a time, $\mathbf{y}_{1:N}$ the $N$ observations and $(\mathbf{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu})$ its learned stand-in with weights $\boldsymbol{\theta}_\text{emu}$, $g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\boldsymbol{\theta}_\text{clo}$, and $g_\text{enc}$ an encoder with parameters $\boldsymbol{\nu}$, whose code is $\mathbf{z} \in \mathbb{R}^{D_z}$.
+Here $\vect{s} \in \Omega$ is a location, $t$ a time, $\vect{y}_{1:N}$ the $N$ observations and $(\vect{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \gvect{\theta}_\text{emu})$ its learned stand-in with weights $\gvect{\theta}_\text{emu}$ ($\gvect{\theta}_\text{emu} \in \mathbb{R}^{D_{\theta_\text{emu}}}$), $g_\text{clo}(\cdot ; \gvect{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\gvect{\theta}_\text{clo}$ ($\gvect{\theta}_\text{clo} \in \mathbb{R}^{D_{\theta_\text{clo}}}$), and $g_\text{enc}$ an encoder with parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), whose code is $\vect{z} \in \mathbb{R}^{D_z}$.
 
 $$
-\text{interpolation:}\ \  p(y(\mathbf{s}_*, t_*) \mid \mathbf{y}_{1:N}), \ \  (\mathbf{s}_*, t_*) \notin \text{the observed set}
-$$
-
-$$
-\text{state estimation:}\ \  p(\mathbf{x}_{0:T}, \boldsymbol{\theta} \mid \mathbf{y}_{1:T})
+\text{interpolation:}\ \  p(y(\vect{s}_*, t_*) \mid \vect{y}_{1:N}), \ \  (\vect{s}_*, t_*) \notin \text{the observed set}
 $$
 
 $$
-\text{forecasting:}\ \  p(\mathbf{x}_{T+\ell} \mid \mathbf{y}_{1:T}), \ \  \ell > 0
+\text{state estimation:}\ \  p(\vect{x}_{0:T}, \gvect{\theta} \mid \vect{y}_{1:T})
 $$
 
 $$
-\text{emulation:}\ \  \hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu}) \approx f \ \text{from pairs} \ (\mathbf{x}, f(\mathbf{x}))
+\text{forecasting:}\ \  p(\vect{x}_{T+\ell} \mid \vect{y}_{1:T}), \ \  \ell > 0
 $$
 
 $$
-\text{identification:}\ \  f(\cdot ; g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})) \ \text{fitted to} \ \mathbf{y}_{1:T}
+\text{emulation:}\ \  \hat{f}(\cdot ; \gvect{\theta}_\text{emu}) \approx f \ \text{from pairs} \ (\vect{x}, f(\vect{x}))
 $$
 
 $$
-\text{representation:}\ \  \mathbf{z} = g_\text{enc}(\mathbf{x}; \boldsymbol{\nu}), \ \text{judged by a downstream task}
+\text{identification:}\ \  f(\cdot ; g_\text{clo}(\cdot ; \gvect{\theta}_\text{clo})) \ \text{fitted to} \ \vect{y}_{1:T}
+$$
+
+$$
+\text{representation:}\ \  \vect{z} = g_\text{enc}(\vect{x}; \gvect{\nu}), \ \text{judged by a downstream task}
 $$
 
 | Primitive | The unknown | Its natural reference | How it fails | Levels | Examples |
@@ -192,10 +192,10 @@ $$
 (lens-geobench-which-world-the-one-that-happened-or-an-interven)=
 ### Which world: the one that happened, or an intervened one
 
-Some questions ask about a world that did not happen: how much more likely warming made a heatwave, what a facility would emit without a repair, where sea level goes under a scenario. These are not a fifth kind. Each is one of the four, asked of a world where an input $\mathbf{u}$ has been set by intervention to $\mathbf{u}_1$. A projection is a forecast under a scenario. Attributing an event is a contrast between two worlds: with $E$ the event, the probability ratio compares its chance in the factual world with its chance in a world without the cause, $\mathbf{u}_0$:
+Some questions ask about a world that did not happen: how much more likely warming made a heatwave, what a facility would emit without a repair, where sea level goes under a scenario. These are not a fifth kind. Each is one of the four, asked of a world where an input $\vect{u}$ has been set by intervention to $\vect{u}_1$. A projection is a forecast under a scenario. Attributing an event is a contrast between two worlds: with $E$ the event, the probability ratio compares its chance in the factual world with its chance in a world without the cause, $\vect{u}_0$:
 
 $$
-p(\psi \mid \mathbf{y}, \mathrm{do}(\mathbf{u} = \mathbf{u}_1)), \ \ \ \  \mathrm{PR} = \frac{\mathbb{P}(E \mid \text{factual})}{\mathbb{P}(E \mid \mathrm{do}(\mathbf{u} = \mathbf{u}_0))}
+p(\gvect{\psi} \mid \vect{y}, \mathrm{do}(\vect{u} = \vect{u}_1)), \ \ \ \  \mathrm{PR} = \frac{\mathbb{P}(E \mid \text{factual})}{\mathbb{P}(E \mid \mathrm{do}(\vect{u} = \vect{u}_0))}
 $$
 
 The intervened world is never observed, so its only reference is a model, and a card states its world: factual, or `do(u = u₁)`. Three things make a counterfactual answer testable anyway:
@@ -299,7 +299,7 @@ There are four kinds of truth, so a score answers one of four questions. Every s
 (lens-geobench-the-error-budget)=
 ### The error budget
 
-The first three kinds add up. With $q_\text{amort} = q(\psi \mid \mathbf{y}; \boldsymbol{\nu})$ an amortized answer with network parameters $\boldsymbol{\nu}$, $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
+The first three kinds add up. With $q_\text{amort} = q(\gvect{\psi} \mid \vect{y}; \gvect{\nu})$ an amortized answer with network parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
 
 $$
 W_1(q_\text{amort}, \delta_{\psi^\star}) \le \underbrace{W_1(q_\text{amort}, p_{\text{emu},\tau})}_{\text{amortization}} + \underbrace{W_1(p_{\text{emu},\tau}, p_\tau)}_{\text{emulation}} + \underbrace{W_1(p_\tau, p_{\tau+1})}_{\text{model}} + \underbrace{W_1(p_{\tau+1}, \delta_{\psi^\star})}_{\text{inference}}
@@ -361,7 +361,7 @@ With $S$ a score where lower is better, measured on one rung, each difference is
 (lens-geobench-references-have-errors)=
 ### References have errors
 
-Write $\psi_\text{ref}$ for the value a reference reports, and model it by its error model $p(\psi_\text{ref} \mid \psi^\star)$: the distribution of what the reference reports when the truth is $\psi^\star$. It can take any form: additive or multiplicative, skewed, bounded, heavy-tailed, or a confusion matrix for labels.
+Write $\gvect{\psi}_\text{ref}$ for the value a reference reports, and model it by its error model $p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star)$: the distribution of what the reference reports when the truth is $\gvect{\psi}^\star$. It can take any form: additive or multiplicative, skewed, bounded, heavy-tailed, or a confusion matrix for labels.
 
 | Reference | Error model | Form |
 |---|---|---|
@@ -371,19 +371,19 @@ Write $\psi_\text{ref}$ for the value a reference reports, and model it by its e
 | Counts: detections, pixels flagged | counting noise | Poisson or negative binomial |
 | A label from an annotator | a confusion matrix: P(label \| true class) | categorical |
 
-Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\psi)$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\psi^\star$.
+Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\gvect{\psi})$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\gvect{\psi}^\star$.
 
 $$
-q_{\text{ref},m}(\psi_\text{ref}) = \int p(\psi_\text{ref} \mid \psi) q_m(\psi) \mathrm{d}\psi, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \psi_\text{ref})
+q_{\text{ref},m}(\gvect{\psi}_\text{ref}) = \int p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}) q_m(\gvect{\psi}) \mathrm{d}\gvect{\psi}, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \gvect{\psi}_\text{ref})
 $$
 
-The second is the noise floor: the expected score of a perfect method, one that knows $\psi^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
+The second is the noise floor: the expected score of a perfect method, one that knows $\gvect{\psi}^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
 
 $$
-S_\text{floor} = \mathbb{E}_{p(\psi^\star)} \mathbb{E}_{p(\psi_\text{ref} \mid \psi^\star)}[S(p(\cdot \mid \psi^\star), \psi_\text{ref})]
+S_\text{floor} = \mathbb{E}_{p(\gvect{\psi}^\star)} \mathbb{E}_{p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star)}[S(p(\cdot \mid \gvect{\psi}^\star), \gvect{\psi}_\text{ref})]
 $$
 
-For the log score the floor is the conditional entropy $\mathbb{H}[\psi_\text{ref} \mid \psi^\star]$. The familiar cases are special cases. If the error is additive, zero mean, variance $\sigma_\text{ref}^2$ and independent of the method's error, whatever its distribution, the squared error of a point answer $\hat{\psi}_m$ splits as $\mathbb{E}[(\hat{\psi}_m - \psi_\text{ref})^2] = \mathbb{E}[(\hat{\psi}_m - \psi^\star)^2] + \sigma_\text{ref}^2$, so its floor is $\sigma_\text{ref}^2$. If the error is also Gaussian and the answer is $\mathcal{N}(\mu_m, \sigma_m^2)$, the push-forward is $\mathcal{N}(\mu_m, \sigma_m^2 + \sigma_\text{ref}^2)$, in closed form.
+For the log score the floor is the conditional entropy $\mathbb{H}[\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star]$. The familiar cases are special cases. If the error is additive, zero mean, variance $\sigma_\text{ref}^2$ and independent of the method's error, whatever its distribution, the squared error of a point answer $\hat{\gvect{\psi}}_m$ splits as $\mathbb{E}[(\hat{\gvect{\psi}}_m - \gvect{\psi}_\text{ref})^2] = \mathbb{E}[(\hat{\gvect{\psi}}_m - \gvect{\psi}^\star)^2] + \sigma_\text{ref}^2$, so its floor is $\sigma_\text{ref}^2$. If the error is also Gaussian and the answer is $\mathcal{N}(\mu_m, \sigma_m^2)$ for a scalar $\gvect{\psi}$, the push-forward is $\mathcal{N}(\mu_m, \sigma_m^2 + \sigma_\text{ref}^2)$, in closed form.
 
 - **Every reference carries an error model, with its source.** Its family and parameters, and where they came from: a metering campaign, repeated annotation, a reanalysis ensemble, an instrument's specification. A card with no error model scores against a perfect reference and says so.
 - **Draw the floor under every score.** Computed from the error model, by Monte Carlo when there is no closed form.
@@ -661,10 +661,10 @@ The four coordinates are the cell; the metadata says how the cell is run and sco
 (lens-geobench-the-running-example)=
 ### The running example
 
-The running example's model, with $Q \in \mathbb{R}_{\ge 0}$ the emission rate (kg/s); $\mathbf{u} = (U, c_\text{stab})$ the inputs, $U$ the wind speed (m/s) and $c_\text{stab}$ the Pasquill stability class; $\mathbf{J}_h(\mathbf{u}) \in \mathbb{R}^{N_\Omega \times 1}$ the footprint, the column enhancement per unit rate in each of $N_\Omega = 4096$ pixels; $\mathbf{y} \in \mathbb{R}^{N_\Omega}$ the retrieved enhancement and $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{N_\Omega \times N_\Omega}$ its error covariance:
+The running example's model, with $Q \in \mathbb{R}_{\ge 0}$ the emission rate (kg s⁻¹); $\vect{u} = (U, c_\text{stab})$ the inputs, $U$ the wind speed (m s⁻¹) and $c_\text{stab}$ the Pasquill stability class; $\mat{J}_h(\vect{u}) \in \mathbb{R}^{N_\Omega \times 1}$ the footprint, the column enhancement per unit rate in each of $N_\Omega = 4096$ pixels; $\vect{y} \in \mathbb{R}^{N_\Omega}$ the retrieved enhancement and $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{N_\Omega \times N_\Omega}$ its error covariance:
 
 $$
-\mathbf{y} = \mathbf{J}_h(\mathbf{u}) Q + \boldsymbol{\varepsilon}, \ \ \ \  \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon)
+\vect{y} = \mat{J}_h(\vect{u}) Q + \gvect{\varepsilon}, \ \ \ \  \gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)
 $$
 
 Linear in Q once u is fixed, so its posterior is exact: the engine can be tested on it before any science is, and a learned estimator has to beat both the physics (the IME mass balance) and the exact answer.

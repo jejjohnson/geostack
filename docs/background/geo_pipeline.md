@@ -322,10 +322,10 @@ xarray's split → apply → combine, on space. Measured on the running example:
 
 Why the merge has no seams (overlap-add)
 
-Let patch $p$ give a result $y_p(n)$ at pixel $n$, with a window weight $w_p(n) \ge 0$ that is largest at the patch's centre and falls towards its edge (zero where the patch does not cover $n$). The merged value is the weighted mean over the patches that cover the pixel:
+Let patch $p$ give a result $y^{(p)}(n)$ at pixel $n$, with a window weight $w^{(p)}(n) \ge 0$ that is largest at the patch's centre and falls towards its edge (zero where the patch does not cover $n$). The merged value is the weighted mean over the patches that cover the pixel:
 
 $$
-\hat{y}(n) = \frac{\sum_p w_p(n) y_p(n)}{\sum_p w_p(n)}
+\hat{y}(n) = \frac{\sum_{p=1}^{N_\text{patch}} w^{(p)}(n) y^{(p)}(n)}{\sum_{p=1}^{N_\text{patch}} w^{(p)}(n)}
 $$
 
 For an operator that acts pixel by pixel, such as NDVI, every patch gives the same value at a shared pixel, so $\hat{y}(n) = y(n)$ exactly; the measured difference is 2.2e-16. For an operator that looks at a neighbourhood (a convolution, a neural network), values near a patch edge are less reliable, and the weights are what keep them from showing.

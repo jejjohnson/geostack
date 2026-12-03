@@ -35,8 +35,8 @@ The same band as the [storage formats](#bg-storage-formats) page: B12 of one Sen
 | Fetch one tile (waiting) | $t_f$ | 50 | ms | simulated latency |
 | Decode one tile (computing) | $t_d$ | 2.17 | ms | measured: deflate + predictor |
 | Compressed tile | — | 262 | kB | measured |
-| Cores on the test machine | $n$ | 2 | — | CPython 3.13, GIL on |
-| Scenes in the large case | $S$ | 500 | — | 60 500 tiles |
+| Cores on the test machine | $N_\text{core}$ | 2 | — | CPython 3.13, GIL on |
+| Scenes in the large case | $N_\text{scene}$ | 500 | — | 60 500 tiles |
 
 The 50 ms wait is injected (`time.sleep` / `asyncio.sleep`) so the runs are repeatable; the decode is real. Your numbers will differ with your network and tile size; the ordering will not.
 :::
@@ -138,13 +138,13 @@ A program is **I/O-bound** when its time goes on waiting for something outside i
 
 How much can overlapping the waits buy? (Amdahl's law)
 
-Let $p$ be the fraction of the serial time that can be overlapped, and $k$ how many of those pieces run at once. The speed-up is
+Let $p$ be the fraction of the serial time that can be overlapped, and $W$ how many of those pieces run at once. The speed-up is
 
 $$
-S(k) = \frac{1}{(1 - p) + p / k}
+S(W) = \frac{1}{(1 - p) + p / W}
 $$
 
-Here the waits are the part we overlap, so $p = t_f / (t_f + t_d) = 50 / 52.17 = 0.958$. With every wait overlapped, $k \to \infty$ and
+Here the waits are the part we overlap, so $p = t_f / (t_f + t_d) = 50 / 52.17 = 0.958$. With every wait overlapped, $W \to \infty$ and
 
 $$
 S_{\max} = \frac{1}{1 - p} = 24.0
@@ -692,13 +692,13 @@ Measured: 121 tiles, 50 ms simulated latency per fetch, real deflate decode, CPy
 
 The wall-clock model behind each bar
 
-With $N$ tiles, fetch time $t_f$, decode time $t_d$, $W$ workers and $n$ cores:
+With $N$ tiles, fetch time $t_f$, decode time $t_d$, $W$ workers and $N_\text{core}$ cores:
 
 | Mechanism | Model | Predicted | Measured |
 |---|---|---|---|
 | Serial | $N (t_f + t_d)$ | 6.31 s | 6.38 s |
 | 16 threads | $\lceil N / W \rceil (t_f + t_d)$ | 0.42 s | 0.44 s |
-| 64 threads | $\max(\lceil N / W \rceil (t_f + t_d),\ N t_d / n)$ | 0.13 s | 0.21 s |
+| 64 threads | $\max(\lceil N / W \rceil (t_f + t_d),\ N t_d / N_\text{core})$ | 0.13 s | 0.21 s |
 | Async, 64 in flight | $\lceil N / W \rceil t_f + N t_d$ | 0.36 s | 0.38 s |
 | 2 processes | $N (t_f + t_d) / W$ + start-up | 3.18 s | 3.24 s |
 
