@@ -563,7 +563,9 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\gvect{\theta} = (Q, a, \varphi)}$ | emission rate, spread coefficient, wind direction | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{Q}$ | emission rate | `()` | kg s⁻¹ | with $a$ and $\varphi$, the entries of $\rIn{\gvect{\theta}}$: what we want to infer |
+| | $\rIn{a}$ | spread coefficient | `()` | — | |
+| | $\rIn{\varphi}$ | wind direction | `()` | rad | |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | wind speed, from a forecast |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | noise level of the retrieval |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call |
@@ -579,7 +581,9 @@ $$
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f, h, p(\gvect{\theta})}$ | simulator, observation operator, prior | `—` |  | the simulator and the prior |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f}$ | simulator | `—` | |  |
+| | $\rCon{h}$ | observation operator | `—` | |  |
+| | $\rCon{p(\gvect{\theta})}$ | prior | `—` | |  |
 | <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
 
 **3 · Emulator**

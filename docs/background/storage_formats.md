@@ -67,11 +67,16 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | url, $\rIn{W}$ | file address, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-in">Input</span> | url | file address | `()` | — |  |
+| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P, n_t}$ | tile size, tiles per row | `(), ()` | px, — | TIFF header |
-|  | $\rCon{o_k, \ell_k}$ | tile byte offset, tile byte length | `(tile,)` | B | TileOffsets, TileByteCounts |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ | tile rows, tile columns, tile index | `(tile,)` | — | eq. 1–3 |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | tile size | `()` | px | TIFF header |
+| | $\rCon{n_t}$ | tiles per row | `()` | — | TIFF header |
+|  | $\rCon{o_k}$ | tile byte offset | `(tile,)` | B | TileOffsets |
+| | $\rCon{\ell_k}$ | tile byte length | `(tile,)` | B | TileByteCounts |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}}$ | tile rows | `(tile,)` | — | eq. 1 |
+| | $\rEst{\mathcal{J}}$ | tile columns | `(tile,)` | — | eq. 2 |
+| | $\rEst{k}$ | tile index | `(tile,)` | — | eq. 3 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 4 |
 
 **2 · GeoParquet query**
@@ -88,10 +93,13 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{B, \mathcal{T}}$ | bounding box, time range | `(4,), (2,)` | m, time |  |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{B}$ | bounding box | `(4,)` | m |  |
+| | $\rIn{\mathcal{T}}$ | time range | `(2,)` | time |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g, \tau_g}$ | row-group bounding box, row-group time range | `(group, 4), (group, 2)` | m, time | row-group statistics |
-|  | $\rCon{\vect{b}_n, \tau_n}$ | row bounding box, row time range | `(row, 4), (row, 2)` | m, time | bbox and time columns |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g}$ | row-group bounding box | `(group, 4)` | m | row-group statistics |
+| | $\rCon{\tau_g}$ | row-group time range | `(group, 2)` | time | row-group statistics |
+|  | $\rCon{\vect{b}_n}$ | row bounding box | `(row, 4)` | m | bbox column |
+| | $\rCon{\tau_n}$ | row time range | `(row, 2)` | time | time column |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | row-group filter | `(group,)` | bool | eq. 1 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | row filter | `(row,)` | bool | eq. 2 |
 
@@ -109,9 +117,11 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | store, $\rIn{W}$ | Zarr store, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-in">Input</span> | store | Zarr store | `()` | — |  |
+| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$, codecs | chunk size, compression codecs | `(), —` | px | zarr.json |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | chunk size | `()` | px | zarr.json |
+| | codecs | compression codecs | `—` |  | zarr.json |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 2 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
@@ -129,10 +139,12 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$, $\rIn{W}$ | repository snapshot, pixel window | `(), (4,)` | —, px |  |
+| <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$ | repository snapshot | `()` | — |  |
+| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | snapshot manifest | `(chunk,)` | refs | the snapshot's manifest |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$, $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | chunk keys, chunk references | `(chunk,)` | key, B | eq. 1–2 |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 1 |
+| | $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | chunk references | `(chunk,)` | B | eq. 2 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
 (bg-storage-formats-the-kinds-of-object-on-this-page)=

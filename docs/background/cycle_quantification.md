@@ -47,9 +47,12 @@ $$
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | example 1's map |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | 10 m wind speed | `()` | m s⁻¹ | 10 m wind from a reanalysis |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a, \theta_b}$ | effective-wind coefficients | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa, a}$ | column per enhancement, pixel area | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}, L}$ | plume mask, plume length | `(row, col)`, `()` | bool, m | mask and its length scale |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a}$ | effective-wind slope | `()` | — | fitted to simulations |
+| | $\rPar{\theta_b}$ | effective-wind offset | `()` | m s⁻¹ | fitted to simulations |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa}$ | column per enhancement | `()` | kg m⁻² (ppm·m)⁻¹ | |
+| | $\rCon{a}$ | pixel area | `()` | m² | |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}}$ | plume mask | `(row, col)` | bool | |
+| | $\rEst{L}$ | plume length | `()` | m | |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | emission rate | `()` | kg s⁻¹ | eq. 2 |
 
 **2 · Column plume**
@@ -71,9 +74,16 @@ $$
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | pixel centres | `(pixel, 2)` | m | pixel centres |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}}$ | line density, plume direction, source position, reference width, widening exponent, background | `(7,)` | | the controls |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{w_0, d_\text{ref}}$ | pixel blur width, reference distance | `()`, `()` | m, m | pixel blur, reference distance |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d, c}$ | along-plume distance, cross-plume distance | `(pixel,)` | m | distance along and across the plume, eq. 1 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q}$ | line density | `()` | kg m⁻¹ | the controls, 7 numbers in all |
+| | $\rPar{\varphi}$ | plume direction | `()` | |  |
+| | $\rPar{\vect{s}_0}$ | source position | `(2,)` | m | |
+| | $\rPar{w_\text{ref}}$ | reference width | `()` | m | |
+| | $\rPar{b}$ | widening exponent | `()` | — | |
+| | $\rPar{\Omega_\text{bg}}$ | background | `()` | kg m⁻² | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{w_0}$ | pixel blur width | `()` | m | |
+| | $\rCon{d_\text{ref}}$ | reference distance | `()` | m | |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d}$ | along-plume distance | `(pixel,)` | m | eq. 1 |
+| | $\rEst{c}$ | cross-plume distance | `(pixel,)` | m | eq. 1 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\Delta\Omega}$ | column enhancement | `(row, col)` | kg m⁻² | eq. 3 |
 
 **3 · Image fit**
@@ -90,9 +100,12 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}, \gmat{\Sigma}_\varepsilon}$ | enhancement map, its error covariance | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta, \gmat{\Sigma}_\theta}$ | prior mean, prior covariance | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{q, \sigma_q}$ | line density, its uncertainty | `()`, `()` | kg m⁻¹ | the line density |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | enhancement map | `(pixel,)` | kg m⁻² | from example 1 |
+| | $\rIn{\gmat{\Sigma}_\varepsilon}$ | its error covariance | diagonal | (kg m⁻²)² | from example 1 |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta}$ | prior mean | `(7,)` | | wind product, catalogue position |
+| | $\rPar{\gmat{\Sigma}_\theta}$ | prior covariance | `(7, 7)` | |  |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{q}$ | line density | `()` | kg m⁻¹ | |
+| | $\rOut{\sigma_q}$ | its uncertainty | `()` | kg m⁻¹ | |
 
 **4 · Wind**
 
@@ -108,9 +121,12 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{q, \sigma_q}$ | line density, its uncertainty | `()`, `()` | kg m⁻¹ | from the fit |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U, s_U}$ | transport wind speed, its uncertainty | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q, \sigma_Q}$ | emission rate, its uncertainty | `()`, `()` | kg s⁻¹ | the emission rate |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{q}$ | line density | `()` | kg m⁻¹ | from the fit |
+| | $\rIn{\sigma_q}$ | its uncertainty | `()` | kg m⁻¹ | from the fit |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | transport wind speed | `()` | m s⁻¹ | |
+| | $\rExt{s_U}$ | its uncertainty | `()` | m s⁻¹ | |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | emission rate | `()` | kg s⁻¹ | |
+| | $\rOut{\sigma_Q}$ | its uncertainty | `()` | kg s⁻¹ | |
 
 (bg-cycle-quantification-example)=
 ## The running example
