@@ -21,10 +21,10 @@ The second worked example of [the modeling cycle](#bg-modeling-cycle). It starts
 +++
 
 :::{important} TL;DR: you can only improve a model that predicts what you observe
-- **The mass enhancement is a mass balance.** In steady state the plume holds $M = Q \tau$, and the residence time is $\tau = L / U_\text{eff}$, so $Q = U_\text{eff} \mathrm{IME} / L$. It is fast and robust, and it says nothing about what the image should look like.
+- **The mass enhancement is a mass balance.** In steady state the plume holds $M = Q t_\text{res}$, and the residence time is $t_\text{res} = L / U_\text{eff}$, so $Q = U_\text{eff} \mathrm{IME} / L$. It is fast and robust, and it says nothing about what the image should look like.
 - **A column plume predicts the image.** Integrating steady advection–diffusion over height gives a Gaussian ridge whose area across the plume is $q = Q / U$ at every distance. Fitted to the map, it leaves a residual that can be read.
 - **A patterned residual names the missing control.** A plume pointed along the reported wind leaves one flank positive and the other negative; letting the image set the direction removes the pattern.
-- **The image fixes $q$, not $Q$.** $\mathrm{Var}[\log Q] = \mathrm{Var}[\log q] + \mathrm{Var}[\log U]$. With a 5 % fit and a ±1 m s⁻¹ wind on 3 m s⁻¹, 98 % of the rate's variance is the wind's.
+- **The image fixes $q$, not $Q$.** $\mathbb{V}[\log Q] = \mathbb{V}[\log q] + \mathbb{V}[\log U]$. With a 5 % fit and a ±1 m s⁻¹ wind on 3 m s⁻¹, 98 % of the rate's variance is the wind's.
 - **The fast posterior has a referee.** NUTS on the same posterior checks the Laplace approximation; when they agree, the fast one is used.
 :::
 
@@ -47,12 +47,14 @@ $$
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | from example 1 |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | 10 m wind speed | `()` | m s⁻¹ | from a reanalysis |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a}$ | effective-wind slope | `()` | — | fitted to simulations |
-| | $\rPar{\theta_b}$ | effective-wind offset | `()` | m s⁻¹ | fitted to simulations |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_{U,1}}$ | effective-wind slope | `()` | — | fitted to simulations |
+| | $\rPar{\theta_{U,0}}$ | effective-wind offset | `()` | m s⁻¹ | fitted to simulations |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa}$ | column per enhancement | `()` | kg m⁻² (ppm·m)⁻¹ | |
 | | $\rCon{a}$ | pixel area | `()` | m² | |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{M}}$ | plume mask | `(row, col)` | bool | |
 | | $\rEst{L}$ | plume length | `()` | m | |
+| | $\rEst{\mathrm{IME}}$ | integrated mass enhancement | `()` | kg | eq. 1 |
+| | $\rEst{U_\text{eff}}$ | effective wind | `()` | m s⁻¹ | |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | emission rate | `()` | kg s⁻¹ | eq. 2 |
 
 **2 · Column plume**
@@ -64,18 +66,18 @@ w(\rEst{d})^2 = \rCon{w_0}^2 + \rPar{w_\text{ref}}^2 (\rEst{d} / \rCon{d_\text{r
 $$
 
 $$
-r(\rIn{\vect{s}}) = \frac{1}{\sqrt{2\pi} w(\rEst{d})} \exp\left(-\frac{\rEst{c}^2}{2 w(\rEst{d})^2}\right)
+\phi_\text{plume}(\rIn{\vect{s}}) = \frac{1}{\sqrt{2\pi} w(\rEst{d})} \exp\left(-\frac{\rEst{c}^2}{2 w(\rEst{d})^2}\right)
 $$
 
 $$
-\rOut{\Delta\Omega}(\rIn{\vect{s}}) = \rPar{q} r(\rIn{\vect{s}}) + \rPar{\Omega_\text{bg}}
+\rOut{\Delta\Omega}(\rIn{\vect{s}}) = \rPar{q} \phi_\text{plume}(\rIn{\vect{s}}) + \rPar{\Omega_\text{bg}}
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | pixel centres | `(pixel, 2)` | m | |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q}$ | line density | `()` | kg m⁻¹ | the controls, 7 numbers in all |
-| | $\rPar{\varphi}$ | plume direction | `()` | |  |
+| | $\rPar{\varphi}$ | plume direction | `()` | rad |  |
 | | $\rPar{\vect{s}_0}$ | source position | `(2,)` | m | |
 | | $\rPar{w_\text{ref}}$ | reference width | `()` | m | |
 | | $\rPar{b}$ | widening exponent | `()` | — | |
@@ -84,6 +86,8 @@ $$
 | | $\rCon{d_\text{ref}}$ | reference distance | `()` | m | |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{d}$ | along-plume distance | `(pixel,)` | m | eq. 1 |
 | | $\rEst{c}$ | cross-plume distance | `(pixel,)` | m | eq. 1 |
+| | $\rEst{w(d)}$ | cross-plume width | `(pixel,)` | m | eq. 1 |
+| | $\rEst{\phi_\text{plume}}$ | unit cross-section shape | `(pixel,)` | m⁻¹ | eq. 2 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\Delta\Omega}$ | column enhancement | `(row, col)` | kg m⁻² | eq. 3 |
 
 **3 · Image fit**
@@ -91,7 +95,7 @@ $$
 Fit the plume's controls to the map. The minimiser is the MAP estimate, and the Laplace approximation at it gives the posterior covariance, from which the line density and its uncertainty follow.
 
 $$
-\rOut{\gvect{\theta}^\star} = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \rIn{\vect{y}} - h(\gvect{\theta}) \Vert^2_{\rIn{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \rPar{\gvect{\mu}_\theta} \Vert^2_{\rPar{\gmat{\Sigma}_\theta}^{-1}}
+\rOut{\gvect{\theta}^\star} = \mathrm{argmin}_{\gvect{\theta}} \ \frac{1}{2} \Vert \rIn{\vect{y}} - h(\gvect{\theta}) \Vert^2_{\rIn{\gmat{\Sigma}_\varepsilon}^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \rPar{\gvect{\mu}_\theta} \Vert^2_{\rPar{\gmat{\Sigma}_\theta}^{-1}}
 $$
 
 $$
@@ -104,6 +108,8 @@ $$
 | | $\rIn{\gmat{\Sigma}_\varepsilon}$ | its error covariance | diagonal | (kg m⁻²)² | from example 1 |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\mu}_\theta}$ | prior mean | `(7,)` | | wind product, catalogue position |
 | | $\rPar{\gmat{\Sigma}_\theta}$ | prior covariance | `(7, 7)` | |  |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{h}$ | observation operator | `(pixel,)` | kg m⁻² | |
+| | $\rEst{\mat{J}_h}$ | Jacobian of $h$ | `(pixel, 7)` | kg m⁻² per control | |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{q}$ | line density | `()` | kg m⁻¹ | |
 | | $\rOut{\sigma_q}$ | its uncertainty | `()` | kg m⁻¹ | |
 
@@ -116,7 +122,7 @@ $$
 $$
 
 $$
-\mathrm{Var}[\log \rOut{Q}] = \mathrm{Var}[\log \rIn{q}] + \mathrm{Var}[\log \rExt{U}]
+\mathbb{V}[\log \rOut{Q}] = \mathbb{V}[\log \rIn{q}] + \mathbb{V}[\log \rExt{U}]
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
@@ -124,7 +130,7 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{q}$ | line density | `()` | kg m⁻¹ | from the fit |
 | | $\rIn{\sigma_q}$ | its uncertainty | `()` | kg m⁻¹ | from the fit |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | transport wind speed | `()` | m s⁻¹ | |
-| | $\rExt{s_U}$ | its uncertainty | `()` | m s⁻¹ | |
+| | $\rExt{\sigma_U}$ | its uncertainty | `()` | m s⁻¹ | |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{Q}$ | emission rate | `()` | kg s⁻¹ | |
 | | $\rOut{\sigma_Q}$ | its uncertainty | `()` | kg s⁻¹ | |
 
@@ -137,19 +143,19 @@ Example 1 left a map of the plume's column enhancement, 120 pixels above the 750
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
-| Plume pixels, mean enhancement | $N_p$, $\bar{\alpha}$ | 120, 1 500 | —, ppm·m |
+| Plume pixels, mean enhancement | $N_\text{plume}$, $\bar{\alpha}_\text{plume}$ | 120, 1 500 | —, ppm·m |
 | Column per ppm·m | $\kappa$ | 6.77 × 10⁻⁷ | kg m⁻² (ppm·m)⁻¹ |
 | Pixel area | $a$ | 3 600 | m² |
 | 10 m wind speed | $U_{10}$ | 7.5 | m s⁻¹ |
-| Effective-wind calibration | $(\theta_a, \theta_b)$ | (0.34, 0.44) | (—, m s⁻¹) |
-| Transport wind for the plume model (illustrative) | $U \pm s_U$ | 3.0 ± 1.0 | m s⁻¹ |
+| Effective-wind calibration | $(\theta_{U,1}, \theta_{U,0})$ | (0.34, 0.44) | (—, m s⁻¹) |
+| Transport wind for the plume model (illustrative) | $U \pm \sigma_U$ | 3.0 ± 1.0 | m s⁻¹ |
 | Relative error of the fitted line density (illustrative) | $\sigma_{\log q}$ | 0.05 | — |
 :::
 
 (bg-cycle-quantification-notation)=
 ## Notation
 
-$n$ indexes the pixels at positions $\vect{s}_n$; $d$ and $c$ are a pixel's distance along and across the plume from the source $\vect{s}_0$, for a plume heading $\varphi$; $a$ is the pixel area.
+$n$ indexes the pixels at positions $\vect{s}_n$; $d$ and $c$ are a pixel's distance along and across the plume from the source $\vect{s}_0$, for a plume heading $\varphi$; $a$ is the pixel area; $N = N_{\Omega_y}$ is the number of pixels and $D_\theta = 7$ the number of controls.
 
 | Symbol | Role | Shape | Unit |
 |---|---|---|---|
@@ -160,8 +166,8 @@ $n$ indexes the pixels at positions $\vect{s}_n$; $d$ and $c$ are a pixel's dist
 | $\varphi, \vect{s}_0$ | state · plume direction and source position | $\mathbb{R}$, $\mathbb{R}^2$ | rad, m |
 | $w_\text{ref}, b$ | state · width at $d_\text{ref}$, growth exponent | $\mathbb{R}$, $\mathbb{R}$ | m, — |
 | $\Omega_\text{bg}$ | state · residual background column | $\mathbb{R}$ | kg m⁻² |
-| $h$ | observation operator, controls to map | $\mathbb{R}^{7} \to \mathbb{R}^{N}$ | kg m⁻² |
-| $U, s_U$ | exogenous · transport wind and its standard deviation | $\mathbb{R}$, $\mathbb{R}$ | m s⁻¹ |
+| $h$ | observation operator, controls to map | $\mathbb{R}^{D_\theta} \to \mathbb{R}^{N}$ | kg m⁻² |
+| $U, \sigma_U$ | exogenous · transport wind and its standard deviation | $\mathbb{R}$, $\mathbb{R}$ | m s⁻¹ |
 
 (bg-cycle-quantification-ime)=
 ## Model 1 · Add up the gas
@@ -171,19 +177,19 @@ The integrated mass enhancement (IME) is the workhorse of plume quantification. 
 :::{prf:definition} The mass balance of a plume
 :label: def-cq-mass-balance
 
-Let $M(t)$ be the methane in the plume above background. The source adds it at rate $Q$, and the wind carries it out of the region with a residence time $\tau$:
+Let $M(t)$ (kg) be the methane in the plume above background. The source adds it at rate $Q$, and the wind carries it out of the region with a residence time $t_\text{res}$ (s):
 
 $$
-\frac{\mathrm{d}M}{\mathrm{d}t} = Q - \frac{M}{\tau}
+\frac{\mathrm{d}M}{\mathrm{d}t} = Q - \frac{M}{t_\text{res}}
 $$
 
-In steady state, $M = Q \tau$.
+In steady state, $M = Q t_\text{res}$.
 :::
 
 :::{prf:assumption} B1 · Residence time from a length and a wind
 :label: asm-cq-residence
 
-The plume leaves the masked region in the time the wind takes to cross it, $\tau = L / U_\text{eff}$, where $L$ is a length scale of the mask (here $\sqrt{N_p a}$, as in Varon et al. (2018); plumax's `IMEEstimate` offers the mask's longest axis, its convex hull or its skeleton instead) and $U_\text{eff}$ an effective wind, calibrated against large-eddy simulations as a function of the 10 m wind: $U_\text{eff} = \theta_a U_{10} + \theta_b$. It breaks when the mask misses the faint edges, when the plume is not in steady state, or when the calibration's simulations do not resemble the scene.
+The plume leaves the masked region in the time the wind takes to cross it, $t_\text{res} = L / U_\text{eff}$, where $L$ is a length scale of the mask (here $\sqrt{N_\text{plume} a}$, as in Varon et al. (2018); plumax's `IMEEstimate` offers the mask's longest axis, its convex hull or its skeleton instead) and $U_\text{eff}$ an effective wind, calibrated against large-eddy simulations as a function of the 10 m wind: $U_\text{eff} = \theta_{U,1} U_{10} + \theta_{U,0}$. It breaks when the mask misses the faint edges, when the plume is not in steady state, or when the calibration's simulations do not resemble the scene.
 :::
 
 Measuring $M$ from the map as the IME and inserting B1:
@@ -227,40 +233,40 @@ To have something to compare, write down what a steady plume looks like from abo
 :::{prf:definition} Steady advection–diffusion
 :label: def-cq-advection-diffusion
 
-With the wind along $x$ at speed $U$, eddy diffusivities $K_y, K_z$ and a point source $Q$ at height $z_s$, the steady concentration $c(x, y, z)$ satisfies
+With the wind along $s_1$ at speed $U$, eddy diffusivities $K_1, K_2, K_3$ (m² s⁻¹) and a point source $Q$ at height $s_{3,\text{src}}$, the steady concentration $\rho_\text{CH_4}(s_1, s_2, s_3)$ (kg m⁻³) satisfies
 
 $$
-U \frac{\partial c}{\partial x} = \frac{\partial}{\partial x}\left(K_x \frac{\partial c}{\partial x}\right) + K_y \frac{\partial^2 c}{\partial y^2} + \frac{\partial}{\partial z}\left(K_z \frac{\partial c}{\partial z}\right) + Q \delta(x) \delta(y) \delta(z - z_s)
+U \frac{\partial \rho_\text{CH_4}}{\partial s_1} = \frac{\partial}{\partial s_1}\left(K_1 \frac{\partial \rho_\text{CH_4}}{\partial s_1}\right) + K_2 \frac{\partial^2 \rho_\text{CH_4}}{\partial s_2^2} + \frac{\partial}{\partial s_3}\left(K_3 \frac{\partial \rho_\text{CH_4}}{\partial s_3}\right) + Q \delta(s_1) \delta(s_2) \delta(s_3 - s_{3,\text{src}})
 $$
 :::
 
 :::{prf:assumption} B2 · Slender plume
 :label: asm-cq-slender
 
-Transport along the wind dominates diffusion along it, $U L \gg K_x$, so the $K_x$ term is dropped. It breaks in light winds, near the source.
+Transport along the wind dominates diffusion along it, $U L \gg K_1$, so the $K_1$ term is dropped. It breaks in light winds, near the source.
 :::
 
 :::{prf:assumption} B3 · No flux through the ground or the top
 :label: asm-cq-noflux
 
-$K_z \partial c / \partial z = 0$ at the ground and at the top of the boundary layer, so integrating over height removes the vertical term exactly. It breaks if methane is lost or entrained, which over a few kilometres it is not.
+$K_3 \partial \rho_\text{CH_4} / \partial s_3 = 0$ at the ground and at the top of the boundary layer, so integrating over height removes the vertical term exactly. It breaks if methane is lost or entrained, which over a few kilometres it is not.
 :::
 
-Integrating over height under B2 and B3, the column $\Delta\Omega(x, y) = \int c \mathrm{d}z$ obeys a one-dimensional diffusion equation in which $x / U$ plays the role of time:
+Integrating over height under B2 and B3, the column $\Delta\Omega(s_1, s_2) = \int \rho_\text{CH_4} \mathrm{d}s_3$ obeys a one-dimensional diffusion equation in which $s_1 / U$ plays the role of time:
 
 $$
-U \frac{\partial \Delta\Omega}{\partial x} = K_y \frac{\partial^2 \Delta\Omega}{\partial y^2} \text{ and } \Delta\Omega(0, y) = \frac{Q}{U} \delta(y)
+U \frac{\partial \Delta\Omega}{\partial s_1} = K_2 \frac{\partial^2 \Delta\Omega}{\partial s_2^2} \text{ and } \Delta\Omega(0, s_2) = \frac{Q}{U} \delta(s_2)
 $$
 
 whose solution is a Gaussian across the plume whose width grows downwind:
 
 $$
-\Delta\Omega(x, y) = \frac{Q}{U} \frac{1}{\sqrt{2\pi} w(x)} \exp\left(-\frac{y^2}{2 w(x)^2}\right) \text{ and } w(x)^2 = \frac{2 K_y x}{U}
+\Delta\Omega(s_1, s_2) = \frac{Q}{U} \frac{1}{\sqrt{2\pi} w(s_1)} \exp\left(-\frac{s_2^2}{2 w(s_1)^2}\right) \text{ and } w(s_1)^2 = \frac{2 K_2 s_1}{U}
 $$ (eq-cq-column-plume)
 
 Card 2 generalises $w$ to a power law with a pixel-sized floor $w_0$, and rotates the coordinates to a heading $\varphi$ from a source $\vect{s}_0$, so that $d$ and $c$ are distances along and across the plume. Two consequences follow from eq. {eq}`eq-cq-column-plume` before any data are seen:
 
-- **The cross-sectional flux is constant downwind.** $\int \Delta\Omega \mathrm{d}y = Q / U$ at every $x$: the line density $q$.
+- **The cross-sectional flux is constant downwind.** $\int \Delta\Omega \mathrm{d}s_2 = Q / U$ at every $s_1$: the line density $q$.
 - **Only $q = Q / U$ is identifiable.** A plume twice as strong in a wind twice as fast looks exactly the same from above. plumax's column plume therefore has a line-density control and no wind control.
 
 (bg-cycle-quantification-fit)=
@@ -274,7 +280,7 @@ $p(\vect{y}, \gvect{\theta}) = p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})
 
 **2 · Factorisation.** Given the controls, pixel errors are independent: $p(\vect{y} \mid \gvect{\theta}) = \prod_n p(y_n \mid \gvect{\theta})$.
 
-**3 · Objective.** $\mathcal{J}(\gvect{\theta}) = -\log p(\vect{y} \mid \gvect{\theta}) - \log p(\gvect{\theta})$, minimised at $\gvect{\theta}^\star$.
+**3 · Objective.** $\mathcal{L}_\text{MAP}(\gvect{\theta}) = -\log p(\vect{y} \mid \gvect{\theta}) - \log p(\gvect{\theta})$, minimised at $\gvect{\theta}^\star$.
 :::
 
 :::{prf:assumption} B4 · Gaussian pixel errors and prior
@@ -294,7 +300,7 @@ import plumax.gauss_plume as gp
 # Units: [Ω] = kg m⁻²; [q] = kg m⁻¹
 
 # today* (plumax)
-# r(s; θ) = exp(−c² / 2w²) / (√(2π) w),  w² = w₀² + w_ref² (d / d_ref)^(2b)
+# φ_plume(s; θ) = exp(−c² / 2w²) / (√(2π) w),  w² = w₀² + w_ref² (d / d_ref)^(2b)
 plume = gp.ColumnPlume(reference_distance=1_000.0, initial_width=17.3, pixel_size=60.0)
 # today (plumax)
 source = gp.ColumnPlumeSource(plume=plume, geometry=reported_geometry)
@@ -305,19 +311,19 @@ instrument = cpl.Instrument("EMIT", receptors, retrieval_variance=column_std**2)
 # θ ~ 𝒩(μ_θ, diag(σ_θ²)): direction from the wind product, s₀ from the catalogue
 prior = cpl.CoupledPrior.from_std(prior_mean, prior_std)
 # today (plumax)
-# h(θ) = q r(s; θ) + Ω_bg
+# h(θ) = q φ_plume(s; θ) + Ω_bg
 problem = cpl.CoupledProblem(
     forward=cpl.build_coupled_forward(source, [instrument]),
     prior=prior,
     observations={"EMIT": column_map},                                         # (N,)
 )
 # today (plumax)
-# θ* = argmin 𝒥(θ),  Σ_θ|y = (Σ_θ⁻¹ + J_hᵀ Σ_ε⁻¹ J_h)⁻¹
+# θ⋆ = argmin ℒ_MAP(θ),  Σ_θ∣y = (Σ_θ⁻¹ + J_hᵀ Σ_ε⁻¹ J_h)⁻¹
 result = cpl.solve_coupled(problem)
 ```
 
 :::{tip} Numerics
-- **Whiten the controls.** The solver works in $\gvect{\chi} = \gmat{\Sigma}_\theta^{-1/2} (\gvect{\theta} - \gvect{\mu}_\theta)$, so a metre of position and a degree of direction are on the same footing.
+- **Whiten the controls.** The solver works in $\vect{z} = \gmat{\Sigma}_\theta^{-1/2} (\gvect{\theta} - \gvect{\mu}_\theta)$, so a metre of position and a degree of direction are on the same footing.
 - **Quasi-Newton, then curvature.** L-BFGS finds the minimum; one Hessian at the end gives the Laplace covariance.
 - **Cost.** One evaluation of $h$ is a Gaussian per pixel: milliseconds for a 256 × 256 tile. The whole fit takes seconds, which is why this example needs no emulator.
 :::
@@ -446,7 +452,7 @@ from numpyro.infer import MCMC, NUTS
 
 # user
 # the same posterior, sampled in coordinates scaled by the Laplace covariance:
-# θ = θ* + L χ with L Lᵀ = Σ_θ|y, so the sampler sees unit scale in every direction
+# θ = θ⋆ + C z with C Cᵀ = Σ_θ∣y, so the sampler sees unit scale in every direction
 def model():
     whitened = numpyro.sample("chi", dist.ImproperUniform(dist.constraints.real_vector, (), (D,)))
     theta = unflatten(result.mean + cholesky @ whitened)                       # (D,)
@@ -468,7 +474,7 @@ The density is exact; only the coordinates come from the approximation. Compare 
 Card 4 applies the wind after the fit. Because $Q = q U$ and the two are independent, the variances of their logarithms add:
 
 $$
-\sigma^2_{\log Q} = \sigma^2_{\log q} + \sigma^2_{\log U} \text{ and } \sigma^2_{\log U} = \log\left(1 + \frac{s_U^2}{U^2}\right)
+\sigma^2_{\log Q} = \sigma^2_{\log q} + \sigma^2_{\log U} \text{ and } \sigma^2_{\log U} = \log\left(1 + \frac{\sigma_U^2}{U^2}\right)
 $$ (eq-cq-error-budget)
 
 :::{admonition} Units check: from a map to a rate
@@ -502,7 +508,7 @@ The plume fit inherits whatever example 1 got wrong. An uncorrected matched-filt
 | 1′ · Cross-sectional flux | no | centreline, transport wind | scatter across transects |
 | 2 · Column plume along the reported wind | yes | wind direction as given | Laplace; residual patterned |
 | 3 · Column plume, direction fitted | yes | priors on $\varphi$, $\vect{s}_0$ | Laplace, checked by NUTS |
-| with the wind | — | $U \pm s_U$ | eq. {eq}`eq-cq-error-budget` |
+| with the wind | — | $U \pm \sigma_U$ | eq. {eq}`eq-cq-error-budget` |
 
 (bg-cycle-quantification-six-steps)=
 ## The six steps, for this problem

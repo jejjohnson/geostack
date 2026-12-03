@@ -33,12 +33,12 @@ Band B12 (2 190 nm, the band methane matched filters lean on) of one Sentinel-2 
 | MGRS tile side | — | size | 109.8 | km |
 | Ground sampling of B12 | $\Delta s$ | size | 20 | m |
 | Band size | $N_r = N_c$ | size | 5 490 | px |
-| Bytes per pixel (uint16) | $\beta$ | size | 2 | B |
-| Band, uncompressed | $N_r N_c \beta$ | size | 60 280 200 | B |
+| Bytes per pixel (uint16) | $\ell_\text{px}$ | size | 2 | B |
+| Band, uncompressed | $N_r N_c \ell_\text{px}$ | size | 60 280 200 | B |
 | Tile (chunk) side | $P$ | const | 512 | px |
-| Tiles per side, total | $n_t$, $n_t^2$ | const | 11, 121 | — |
-| Site window | $W = (r_0, r_1, c_0, c_1)$ | in | 2 000–2 099, 3 050–3 149 | px |
-| Scenes over the site in June 2026 | $S$ | size | 6 | — |
+| Tiles per side, total | $N_\text{side}$, $N_\text{side}^2$ | const | 11, 121 | — |
+| Site window | $\vect{w} = (r_0, r_1, c_0, c_1)$ | in | 2 000–2 099, 3 050–3 149 | px |
+| Scenes over the site in June 2026 | $N_\text{scene}$ | size | 6 | — |
 :::
 
 The four read paths as operators, the kinds of object and the symbols
@@ -58,48 +58,48 @@ $$
 $$
 
 $$
-\rEst{k} = i \rCon{n_t} + j, \ (i, j) \in \rEst{\mathcal{I}} \times \rEst{\mathcal{J}}
+\rEst{k} = i \rCon{N_\text{side}} + j, \ (i, j) \in \rEst{\mathcal{I}} \times \rEst{\mathcal{J}}
 $$
 
 $$
-\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
+\rOut{\vect{x}_{\vect{w}}} = \mathrm{crop}_{\vect{w}}(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | url | file address | `()` | — |  |
-| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
+| | $\rIn{\vect{w}}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | tile size | `()` | px | from the TIFF header |
-| | $\rCon{n_t}$ | tiles per row | `()` | — | from the TIFF header |
-|  | $\rCon{o_k}$ | tile byte offset | `(tile,)` | B | the TileOffsets tag |
-| | $\rCon{\ell_k}$ | tile byte length | `(tile,)` | B | the TileByteCounts tag |
+| | $\rCon{N_\text{side}}$ | tiles per row | `()` | — | from the TIFF header |
+|  | $\rCon{\vect{o}}$ | tile byte offsets | `(tile,)` | B | the TileOffsets tag; entry $k$ is $o_k$ |
+| | $\rCon{\vect{\ell}}$ | tile byte lengths | `(tile,)` | B | the TileByteCounts tag; entry $k$ is $\ell_k$ |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}}$ | tile rows | `(tile,)` | — | eq. 1 |
 | | $\rEst{\mathcal{J}}$ | tile columns | `(tile,)` | — | eq. 2 |
 | | $\rEst{k}$ | tile index | `(tile,)` | — | eq. 3 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 4 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{\vect{w}}}$ | window pixels | `(row, col)` | DN | eq. 4 |
 
 **2 · GeoParquet query**
 
 The same scenes, found by a table query instead of a file name. Row-group statistics rule out whole groups first, and the bbox and time columns then filter the rows that remain.
 
 $$
-\rEst{\mathrm{keep}_g} \iff \rCon{\vect{b}_g} \cap \rIn{B} \neq \varnothing \wedge \rCon{\tau_g} \cap \rIn{\mathcal{T}} \neq \varnothing
+\rEst{\mathrm{keep}_g} \iff \rCon{\vect{b}_g} \cap \rIn{\vect{b}_\text{query}} \neq \varnothing \wedge \rCon{\mathcal{T}_g} \cap \rIn{\mathcal{T}_\text{query}} \neq \varnothing
 $$
 
 $$
-\rOut{\mathrm{keep}_n} \iff \rEst{\mathrm{keep}_{g(n)}} \wedge \rCon{\vect{b}_n} \cap \rIn{B} \neq \varnothing \wedge \rCon{\tau_n} \cap \rIn{\mathcal{T}} \neq \varnothing
+\rOut{\mathrm{keep}_n} \iff \rEst{\mathrm{keep}_{g(n)}} \wedge \rCon{\vect{b}_n} \cap \rIn{\vect{b}_\text{query}} \neq \varnothing \wedge \rCon{\mathcal{T}_n} \cap \rIn{\mathcal{T}_\text{query}} \neq \varnothing
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{B}$ | bounding box | `(4,)` | m |  |
-| | $\rIn{\mathcal{T}}$ | time range | `(2,)` | time |  |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{b}_\text{query}}$ | bounding box | `(4,)` | m |  |
+| | $\rIn{\mathcal{T}_\text{query}}$ | time range | `(2,)` | time |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g}$ | row-group bounding box | `(group, 4)` | m | from the row-group statistics |
-| | $\rCon{\tau_g}$ | row-group time range | `(group, 2)` | time | from the row-group statistics |
+| | $\rCon{\mathcal{T}_g}$ | row-group time range | `(group, 2)` | time | from the row-group statistics |
 |  | $\rCon{\vect{b}_n}$ | row bounding box | `(row, 4)` | m | the bbox column |
-| | $\rCon{\tau_n}$ | row time range | `(row, 2)` | time | the time column |
+| | $\rCon{\mathcal{T}_n}$ | row time range | `(row, 2)` | time | the time column |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | row-group filter | `(group,)` | bool | eq. 1 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | row filter | `(row,)` | bool | eq. 2 |
 
@@ -112,48 +112,48 @@ $$
 $$
 
 $$
-\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\kappa_{ij}})))
+\rOut{\vect{x}_{\vect{w}}} = \mathrm{crop}_{\vect{w}}(\mathrm{decode}(\mathrm{GET}(\rEst{\kappa_{ij}})))
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | store | Zarr store | `()` | — |  |
-| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
+| | $\rIn{\vect{w}}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | chunk size | `()` | px | from `zarr.json` |
 | | codecs | compression codecs | `—` |  | from `zarr.json` |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 2 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{\vect{w}}}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
 **4 · Icechunk virtual read**
 
 The same keys, resolved to the original COG's bytes. The keys $\kappa_{ij}$ are those of step 3; the snapshot's manifest maps each one to a URL, an offset and a length, so the read fetches from the COG itself.
 
 $$
-(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{M_\sigma}(\rEst{\kappa_{ij}})
+(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{\mathrm{ref}_\sigma}(\rEst{\kappa_{ij}})
 $$
 
 $$
-\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
+\rOut{\vect{x}_{\vect{w}}} = \mathrm{crop}_{\vect{w}}(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$ | repository snapshot | `()` | — |  |
-| | $\rIn{W}$ | pixel window | `(4,)` | px |  |
+| | $\rIn{\vect{w}}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | snapshot manifest | `(chunk,)` | refs | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mathrm{ref}_\sigma}$ | snapshot manifest | `(chunk,)` | refs | |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 1 |
 | | $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | chunk references | `(chunk,)` | B | eq. 2 |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{\vect{w}}}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
 (bg-storage-formats-the-kinds-of-object-on-this-page)=
 ### The kinds of object on this page
 
 |  | Kind | Dimensions | Example here |
 |---|---|---|---|
-|  | field | `(row, col)` | the band B12, the window $\vect{x}_W$ |
-|  | vector | `(tile,)` | tile offsets $o_k$, lengths $\ell_k$ |
+|  | field | `(row, col)` | the band B12, the window $\vect{x}_{\vect{w}}$ |
+|  | vector | `(tile,)` | tile offsets $\vect{o}$, lengths $\vect{\ell}$ |
 |  | mask | `(tile,)`, `(row,)` | which tiles, row groups, rows to read |
 |  | dataset | `(row, column)`, `(chunk,)` | a catalog table, a chunk manifest |
 
@@ -161,16 +161,16 @@ $r$ indexes pixel rows and $c$ pixel columns, from 0; $i$ and $j$ index tile row
 
 | Symbol | Role | Shape | Unit |
 |---|---|---|---|
-| $W = (r_0, r_1, c_0, c_1)$ | in · the window, inclusive bounds | $\mathbb{Z}^4$ `(4,)` | px |
+| $\vect{w} = (r_0, r_1, c_0, c_1)$ | in · the window, inclusive bounds | $\mathbb{Z}^4$ `(4,)` | px |
 | $P$ | const · tile or chunk side | $\mathbb{Z}_{>0}$ | px |
-| $n_t = \lceil N_c / P \rceil$ | const · tiles per row of tiles | $\mathbb{Z}_{>0}$ | — |
-| $o_k, \ell_k$ | const · byte offset and byte length of tile $k$ | $\mathbb{Z}^{n_t^2}$ `(tile,)` | B |
+| $N_\text{side} = \lceil N_c / P \rceil$ | const · tiles per row of tiles | $\mathbb{Z}_{>0}$ | — |
+| $\vect{o}, \vect{\ell}$ | const · byte offsets and byte lengths of the tiles; entry $k$ is $o_k$, $\ell_k$ | $\mathbb{Z}^{N_\text{side}^2}$ `(tile,)` | B |
 | $\mathcal{I}, \mathcal{J}$ | est · tile rows and columns the window touches | index sets | — |
 | $\kappa_{ij}$ | est · the Zarr key of chunk $(i, j)$ | string | key |
-| $M_\sigma$ | const · manifest of snapshot $\sigma$: key to reference | map `(chunk,)` | refs |
-| $B$, $\mathcal{T}$ | in · query box and time interval | $\mathbb{R}^4$, interval | m time |
-| $\vect{b}_g, \tau_g$ | const · bounding box and time range of row group $g$ | `(group, 4)`, `(group, 2)` | m time |
-| $\vect{x}_W$ | out · the pixels of the window | $\mathbb{Z}^{100 \times 100}$ `(row, col)` | DN |
+| $\mathrm{ref}_\sigma$ | const · manifest of snapshot $\sigma$: key to reference | map `(chunk,)` | refs |
+| $\vect{b}_\text{query}$, $\mathcal{T}_\text{query}$ | in · query box and time interval | $\mathbb{R}^4$, interval | m time |
+| $\vect{b}_g, \mathcal{T}_g$ | const · bounding box and time range of row group $g$ | `(group, 4)`, `(group, 2)` | m time |
+| $\vect{x}_{\vect{w}}$ | out · the pixels of the window | $\mathbb{Z}^{100 \times 100}$ `(row, col)` | DN |
 
 (bg-storage-formats-part1)=
 ## Part 1 · Three formats, three indexes
@@ -242,7 +242,7 @@ source = geocloud.cog.CogSource.open(b12_url)                   # header only  �
 window = geoarray.PixelWindow(                                  # → (4,)  px
     col_off=3050, row_off=2000, width=100, height=100
 )
-# k = i n_t + j for (i, j) ∈ 𝓘 × 𝓙; x_W = crop(decode(GET(url, [o_k, o_k + ℓ_k))))
+# k = i N_side + j for (i, j) ∈ 𝓘 × 𝓙; x_w = crop(decode(GET(url, [o_k, o_k + ℓ_k))))
 # today (geocloud)
 site = source.read_window(window)                       # → (1, 100, 100)  [DN]
 ```
@@ -276,7 +276,7 @@ Concept
 The header (the TIFF IFD) records the tile side and, for every tile in file order, where it starts and how many bytes it takes. A window maps to tile indices by integer division, and each tile to one byte range:
 
 $$
-k(i, j) = i n_t + j
+k_{ij} = i N_\text{side} + j
 $$
 
   
@@ -292,7 +292,7 @@ Overviews repeat the same layout at half, quarter, … resolution, so a zoomed-o
 | Symbol | Meaning | Shape | Unit |
 |---|---|---|---|
 | $i, j$ | tile row and tile column | $\mathbb{Z}_{\ge 0}$ | — |
-| $n_t$ | tiles per row of tiles, $\lceil N_c / P \rceil$ | $\mathbb{Z}_{>0}$ | — |
+| $N_\text{side}$ | tiles per row of tiles, $\lceil N_c / P \rceil$ | $\mathbb{Z}_{>0}$ | — |
 | $o_k, \ell_k$ | TileOffsets and TileByteCounts of tile $k$ | $\mathbb{Z}_{\ge 0}$ | B |
 
 **Use · `CogSource.read_window`**
@@ -308,11 +308,11 @@ $$
 $$
 
 $$
-\rEst{k} = i \rCon{n_t} + j
+\rEst{k} = i \rCon{N_\text{side}} + j
 $$
 
 $$
-\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
+\rOut{\vect{x}_{\vect{w}}} = \mathrm{crop}_{\vect{w}}(\mathrm{decode}(\mathrm{GET}(\mathrm{url}, [\rCon{o_k}, \rCon{o_k} + \rCon{\ell_k}))))
 $$
 
 *Nothing is trained. The tile size is the file's choice, and it sets how many bytes a small window costs.*
@@ -320,29 +320,29 @@ $$
 | Group | Name | Note | Shape | Unit |
 |---|---|---|---|---|
 | <span class="gs-role gs-role-in">In</span> | url | the COG, on object storage or over HTTP | `()` | — |
-|  | $\rIn{W}$ window | a `PixelWindow`: row and column offset, height, width | `(4,)` | px |
+|  | $\rIn{\vect{w}}$ window | a `PixelWindow`: row and column offset, height, width | `(4,)` | px |
 | <span class="gs-role gs-role-par">Parameters $\gvect{\theta}$</span> | none | a read has nothing to fit | `—` |  |
-| <span class="gs-role gs-role-con">Constants · in the file header</span> | $\rCon{P}$, $\rCon{n_t}$ | TileWidth, and the tile grid it implies | `(), ()` | px |
-|  | $\rCon{o_k, \ell_k}$ | TileOffsets, TileByteCounts | `(tile,)` | B |
+| <span class="gs-role gs-role-con">Constants · in the file header</span> | $\rCon{P}$, $\rCon{N_\text{side}}$ | TileWidth, and the tile grid it implies | `(), ()` | px |
+|  | $\rCon{\vect{o}, \vect{\ell}}$ | TileOffsets, TileByteCounts | `(tile,)` | B |
 | <span class="gs-role gs-role-est">Estimated in each call</span> | $\rEst{\mathcal{I}, \mathcal{J}, k}$ tiles touched | eq. 1–3 | `(tile,)` | — |
-| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_W}$ window | eq. 4; a `GeoArray` with the window's transform | `(band, row, col)` | DN |
+| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_{\vect{w}}}$ window | eq. 4; a `GeoArray` with the window's transform | `(band, row, col)` | DN |
 
 :::{admonition} Units check: **How many bytes does the window cost?**
 :class: tip
 | Equation | Units and value |
 |---|---|
-| $n_t = \lceil 5490 / 512 \rceil$ | px / px → 11 tiles per side, 121 in all |
+| $N_\text{side} = \lceil 5490 / 512 \rceil$ | px / px → 11 tiles per side, 121 in all |
 | $\mathcal{I} = \{ \lfloor 2000 / 512 \rfloor, \lfloor 2099 / 512 \rfloor \}$ | px / px → {3, 4} |
 | $\mathcal{J} = \{ \lfloor 3050 / 512 \rfloor, \lfloor 3149 / 512 \rfloor \}$ | px / px → {5, 6} |
-| $k = i n_t + j$ | → tiles 38, 39, 49, 50 |
-| $4 P^2 \beta$ | $\mathrm{px^2} \cdot \mathrm{B\ px^{-2}} = \mathrm{B}$ → 2 097 152 B before compression |
-| $4 P^2 \beta / (N_r N_c \beta)$ | ✓ 3.5 % of the band, for 20 000 B of wanted pixels |
+| $k = i N_\text{side} + j$ | → tiles 38, 39, 49, 50 |
+| $4 P^2 \ell_\text{px}$ | $\mathrm{px^2} \cdot \mathrm{B\ px^{-2}} = \mathrm{B}$ → 2 097 152 B before compression |
+| $4 P^2 \ell_\text{px} / (N_r N_c \ell_\text{px})$ | ✓ 3.5 % of the band, for 20 000 B of wanted pixels |
 :::
 
 (bg-storage-formats-geoparquet)=
 ## GeoParquet: a table you can read by column and by place
 
-Before reading any pixel you need the six June scenes that cover the site. That is a table question: which rows have a footprint over $B$ and a time inside $\mathcal{T}$? GeoParquet is Parquet with a standard geometry column, and it answers that question without reading the whole table.
+Before reading any pixel you need the six June scenes that cover the site. That is a table question: which rows have a footprint over $\vect{b}_\text{query}$ and a time inside $\mathcal{T}_\text{query}$? GeoParquet is Parquet with a standard geometry column, and it answers that question without reading the whole table.
 
 (fig-bg-storage-formats-2)=
 ::::::::{div}
@@ -370,7 +370,7 @@ import geocatalog
 
 # today (geocatalog)
 catalog = geocatalog.open_catalog("s3://bkt/s2_l2a.parquet")    # footer only → R rows
-# keep_g ⇔ b_g ∩ B ≠ ∅ ∧ τ_g ∩ 𝒯 ≠ ∅, then the same test per row
+# keep_g ⇔ b_g ∩ b_query ≠ ∅ ∧ 𝒯_g ∩ 𝒯_query ≠ ∅, then the same test per row
 # today (geocatalog)
 june = catalog.query(site_june)                                 # R → S = 6 rows
 ```
@@ -404,7 +404,7 @@ Concept
 Rows are cut into row groups; inside a group each column is stored on its own, and the file footer keeps each column's minimum and maximum per group. A reader fetches only the columns it needs, and skips any group whose statistics cannot match. GeoParquet adds the geometry column (WKB) and, in version 1.1, a bounding-box column whose statistics make spatial skipping work:
 
 $$
-\mathrm{keep}_g \iff \vect{b}_g \cap B \neq \varnothing \wedge \tau_g \cap \mathcal{T} \neq \varnothing
+\mathrm{keep}_g \iff \vect{b}_g \cap \vect{b}_\text{query} \neq \varnothing \wedge \mathcal{T}_g \cap \mathcal{T}_\text{query} \neq \varnothing
 $$
 
 **Where**
@@ -413,7 +413,7 @@ $$
 |---|---|---|---|
 | $g$ | a row group, a few thousand to a million rows | $\mathbb{Z}_{\ge 0}$ | — |
 | $\vect{b}_g$ | smallest box holding every footprint in group $g$ | $\mathbb{R}^4$ | m |
-| $\tau_g$ | earliest start and latest end time in group $g$ | interval | time |
+| $\mathcal{T}_g$ | earliest start and latest end time in group $g$ | interval | time |
 
 (bg-storage-formats-zarr)=
 ## Zarr: an array split into keyed chunks
@@ -709,7 +709,7 @@ A reference file is just a file: nothing versions it, nothing updates it atomica
 VirtualiZarr opens an archival file with a parser for its format and returns an `xarray.Dataset` whose variables are `ManifestArray`s: arrays of chunk references, not of values. You can concatenate, merge and rename them with ordinary xarray calls, then write the result to kerchunk JSON or Parquet, or into an Icechunk repo. It has parsers for HDF5/NetCDF4, NetCDF3, TIFF, GRIB, FITS, DMR++ and existing kerchunk and Zarr stores.
 
 ```python
-# Shapes: S scenes; per scene one (y, x) band in n_t² chunks
+# Shapes: N_scene scenes; per scene one (y, x) band in N_side² chunks
 # Units:  references only; no pixel values are read
 import virtualizarr
 import xarray as xr
@@ -806,7 +806,7 @@ Concept
 For snapshot $\sigma$, the manifest maps every chunk key either to a chunk the repo stores itself or to a reference into another file. A commit writes new manifests and metadata and then moves the branch to the new snapshot in one step, so readers see all of a change or none of it.
 
 $$
-M_\sigma(\kappa) \in \{ \text{chunk in the repo}, (\mathrm{url}, o, \ell) \}
+\mathrm{ref}_\sigma(\kappa) \in \{ \text{chunk in the repo}, (\mathrm{url}, o, \ell) \}
 $$
 
 **Where**
@@ -814,7 +814,7 @@ $$
 | Symbol | Meaning | Shape | Unit |
 |---|---|---|---|
 | $\sigma$ | a snapshot id, immutable; branches and tags point at one | string | — |
-| $M_\sigma$ | the snapshot's chunk manifest | map `(chunk,)` | refs |
+| $\mathrm{ref}_\sigma$ | the snapshot's chunk manifest | map `(chunk,)` | refs |
 
 (bg-storage-formats-icechunk-read)=
 ## How a raster is read in chunks through Icechunk
@@ -862,7 +862,7 @@ Every step except the third is what any Zarr read does. Icechunk's only job on a
 ::::::::
 
 ```python
-# Shapes: S = 6 scenes; per scene (y, x) = (5490, 5490) in 121 chunks; window 100 × 100
+# Shapes: N_scene = 6 scenes; per scene (y, x) = (5490, 5490) in 121 chunks; window 100 × 100
 # Units:  [DN]; references in bytes
 import icechunk
 import xarray as xr
@@ -883,7 +883,7 @@ snapshot_id = session.commit("B12, June 2026, six scenes")     # → σ
 reader = repo.readonly_session(snapshot_id=snapshot_id)
 # not pinned (xarray)
 cube = xr.open_zarr(reader.store, consolidated=False)["B12"]   # (time, y, x) lazy
-# κ_ij → M_σ(κ_ij) = (url_k, o_k, ℓ_k) → GET → decode
+# κ_ij → ref_σ(κ_ij) = (url_k, o_k, ℓ_k) → GET → decode
 # not pinned (xarray)
 site = cube.isel(time=0, y=slice(2000, 2100), x=slice(3050, 3150))  # lazy
 # not pinned (xarray)
@@ -910,11 +910,11 @@ $$
 $$
 
 $$
-(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{M_\sigma}(\rEst{\kappa_{ij}})
+(\rEst{\mathrm{url}_k}, \rEst{o_k}, \rEst{\ell_k}) = \rCon{\mathrm{ref}_\sigma}(\rEst{\kappa_{ij}})
 $$
 
 $$
-\rOut{\vect{x}_W} = \mathrm{crop}_W(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
+\rOut{\vect{x}_{\vect{w}}} = \mathrm{crop}_{\vect{w}}(\mathrm{decode}(\mathrm{GET}(\rEst{\mathrm{url}_k}, [\rEst{o_k}, \rEst{o_k} + \rEst{\ell_k}))))
 $$
 
 *Zarr does eq. 1, Icechunk eq. 2, the object store and the codec eq. 3. Swappable: the snapshot $\sigma$, which pins exactly which files and bytes a read means.*
@@ -922,13 +922,13 @@ $$
 | Group | Name | Note | Shape | Unit |
 |---|---|---|---|---|
 | <span class="gs-role gs-role-in">In</span> | repo@$\rIn{\sigma}$ | a read-only session on a branch, tag or snapshot id | `()` | — |
-|  | $\rIn{W}$ window | an `isel` on the opened array | `(4,)` | px |
+|  | $\rIn{\vect{w}}$ window | an `isel` on the opened array | `(4,)` | px |
 | <span class="gs-role gs-role-par">Parameters $\gvect{\theta}$</span> | none | a read has nothing to fit | `—` |  |
-| <span class="gs-role gs-role-con">Constants · in the snapshot</span> | $\rCon{M_\sigma}$ manifest | key → reference for every chunk; read once per session | `(chunk,)` | refs |
+| <span class="gs-role gs-role-con">Constants · in the snapshot</span> | $\rCon{\mathrm{ref}_\sigma}$ manifest | key → reference for every chunk; read once per session | `(chunk,)` | refs |
 |  | array metadata | shape, chunk shape $P$, the COG's codecs, written by VirtualiZarr | `—` | — |
 | <span class="gs-role gs-role-est">Estimated in each call</span> | $\rEst{\kappa_{ij}}$ keys | eq. 1, by Zarr | `(chunk,)` | key |
 |  | $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ references | eq. 2, by Icechunk | `(chunk,)` | B |
-| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_W}$ window | eq. 3; the same pixels as the COG read | `(row, col)` | DN |
+| <span class="gs-role gs-role-out">Out</span> | $\rOut{\vect{x}_{\vect{w}}}$ window | eq. 3; the same pixels as the COG read | `(row, col)` | DN |
 
 :::{admonition} Units check: **Does the Icechunk read cost what the COG read costs?**
 :class: tip
@@ -936,7 +936,7 @@ $$
 |---|---|
 | chunks touched, $\vert \mathcal{I} \times \mathcal{J} \vert$ | → 4, the same tiles 38, 39, 49, 50 |
 | bytes per chunk, $\ell_k$ | the COG's own tile lengths, unchanged |
-| references in the repo, $S n_t^2$ | 6 · 121 → 726 |
+| references in the repo, $N_\text{scene} N_\text{side}^2$ | 6 · 121 → 726 |
 | $\sum_k \ell_k$ | ✓ identical to box 1, plus one manifest read per session |
 :::
 
