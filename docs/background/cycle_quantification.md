@@ -45,8 +45,8 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | example 1's map |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | 10 m wind speed | `()` | m s⁻¹ | 10 m wind from a reanalysis |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\alpha}}$ | enhancement map | `(row, col)` | ppm·m | from example 1 |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U_{10}}$ | 10 m wind speed | `()` | m s⁻¹ | from a reanalysis |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\theta_a}$ | effective-wind slope | `()` | — | fitted to simulations |
 | | $\rPar{\theta_b}$ | effective-wind offset | `()` | m s⁻¹ | fitted to simulations |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{\kappa}$ | column per enhancement | `()` | kg m⁻² (ppm·m)⁻¹ | |
@@ -73,7 +73,7 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | pixel centres | `(pixel, 2)` | m | pixel centres |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{s}}$ | pixel centres | `(pixel, 2)` | m | |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{q}$ | line density | `()` | kg m⁻¹ | the controls, 7 numbers in all |
 | | $\rPar{\varphi}$ | plume direction | `()` | |  |
 | | $\rPar{\vect{s}_0}$ | source position | `(2,)` | m | |

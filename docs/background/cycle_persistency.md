@@ -49,13 +49,13 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\lambda_0}$ | mean rate | `()` | day⁻¹ | the rate and its daily cycle |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\lambda_0}$ | mean rate | `()` | day⁻¹ | |
 | | $\rPar{A}$ | cycle amplitude | `()` | day⁻¹ | |
 | | $\rPar{t_\text{peak}}$ | peak hour | `()` | h | |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mu}$ | log-size mean | `()` | log kg h⁻¹ | the size distribution |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mu}$ | log-size mean | `()` | log kg h⁻¹ | of the event sizes |
 | | $\rPar{\sigma}$ | log-size spread | `()` | — | |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | overpass windows | `(window,)` | days | who was looking when |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P_d^{(k)}(Q)}$ | detection probability | — | — | published detection curve of instrument $k$ |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P_d^{(k)}(Q)}$ | detection probability | — | — | published curve of instrument $k$ |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\{(t_i, Q_i) : \delta_i = 1\}}$ | detected events | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
 
 **2 · Thinned point-process fit**
@@ -72,11 +72,11 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{t_i}$ | detection times | `(event,)` | days | the detections |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{t_i}$ | detection times | `(event,)` | days | |
 | | draws of $\rIn{Q_i}$ | emission rates | `(event, draw)` | kg h⁻¹ | each with example 2's uncertainty |
 | <span class="gs-role gs-role-ext">External input</span> | $\rExt{\{w\}}$ | overpass windows | `(window,)` | days | also the windows that saw nothing |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\Lambda_w = \int_w \lambda(t) \mathrm{d}t}$ | expected events per window | `(window,)` | events | expected events per window |
-| <span class="gs-role gs-role-out">Output</span> | draws of $\rOut{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | the posterior |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\Lambda_w = \int_w \lambda(t) \mathrm{d}t}$ | expected events per window | `(window,)` | events | |
+| <span class="gs-role gs-role-out">Output</span> | draws of $\rOut{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | |
 
 **3 · Persistency metrics**
 
@@ -96,8 +96,8 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | draws of $\rIn{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | the posterior |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{D_e}$ | event duration | `()` | h | how long an event lasts |
+| <span class="gs-role gs-role-in">Input</span> | draws of $\rIn{\gvect{\theta}}$ | posterior draws | `(draw, …)` | | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{D_e}$ | event duration | `()` | h | |
 | <span class="gs-role gs-role-out">Output</span> | occurrence | chance of an event | `(draw,)` | — | eq. 1 |
 | | wait | expected wait | `(draw,)` | h | eq. 2 |
 | | count | expected event count | `(draw,)` | events | eq. 3 |

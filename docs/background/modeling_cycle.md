@@ -566,8 +566,8 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{Q}$ | emission rate | `()` | kg s⁻¹ | with $a$ and $\varphi$, the entries of $\rIn{\gvect{\theta}}$: what we want to infer |
 | | $\rIn{a}$ | spread coefficient | `()` | — | |
 | | $\rIn{\varphi}$ | wind direction | `()` | rad | |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | wind speed, from a forecast |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | noise level of the retrieval |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | from a forecast |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | of the retrieval |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call |
 
 **2 · Model-based inference**

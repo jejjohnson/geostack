@@ -70,10 +70,10 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | url | file address | `()` | — |  |
 | | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | tile size | `()` | px | TIFF header |
-| | $\rCon{n_t}$ | tiles per row | `()` | — | TIFF header |
-|  | $\rCon{o_k}$ | tile byte offset | `(tile,)` | B | TileOffsets |
-| | $\rCon{\ell_k}$ | tile byte length | `(tile,)` | B | TileByteCounts |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | tile size | `()` | px | from the TIFF header |
+| | $\rCon{n_t}$ | tiles per row | `()` | — | from the TIFF header |
+|  | $\rCon{o_k}$ | tile byte offset | `(tile,)` | B | the TileOffsets tag |
+| | $\rCon{\ell_k}$ | tile byte length | `(tile,)` | B | the TileByteCounts tag |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathcal{I}}$ | tile rows | `(tile,)` | — | eq. 1 |
 | | $\rEst{\mathcal{J}}$ | tile columns | `(tile,)` | — | eq. 2 |
 | | $\rEst{k}$ | tile index | `(tile,)` | — | eq. 3 |
@@ -96,10 +96,10 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{B}$ | bounding box | `(4,)` | m |  |
 | | $\rIn{\mathcal{T}}$ | time range | `(2,)` | time |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g}$ | row-group bounding box | `(group, 4)` | m | row-group statistics |
-| | $\rCon{\tau_g}$ | row-group time range | `(group, 2)` | time | row-group statistics |
-|  | $\rCon{\vect{b}_n}$ | row bounding box | `(row, 4)` | m | bbox column |
-| | $\rCon{\tau_n}$ | row time range | `(row, 2)` | time | time column |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{b}_g}$ | row-group bounding box | `(group, 4)` | m | from the row-group statistics |
+| | $\rCon{\tau_g}$ | row-group time range | `(group, 2)` | time | from the row-group statistics |
+|  | $\rCon{\vect{b}_n}$ | row bounding box | `(row, 4)` | m | the bbox column |
+| | $\rCon{\tau_n}$ | row time range | `(row, 2)` | time | the time column |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\mathrm{keep}_g}$ | row-group filter | `(group,)` | bool | eq. 1 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\mathrm{keep}_n}$ | row filter | `(row,)` | bool | eq. 2 |
 
@@ -120,8 +120,8 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | store | Zarr store | `()` | — |  |
 | | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | chunk size | `()` | px | zarr.json |
-| | codecs | compression codecs | `—` |  | zarr.json |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{P}$ | chunk size | `()` | px | from `zarr.json` |
+| | codecs | compression codecs | `—` |  | from `zarr.json` |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 2 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |
 
@@ -142,7 +142,7 @@ $$
 | <span class="gs-role gs-role-in">Input</span> | repo@$\rIn{\sigma}$ | repository snapshot | `()` | — |  |
 | | $\rIn{W}$ | pixel window | `(4,)` | px |  |
 | <span class="gs-role gs-role-par">Parameter</span> | none | |  |  | nothing to fit |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | snapshot manifest | `(chunk,)` | refs | the snapshot's manifest |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{M_\sigma}$ | snapshot manifest | `(chunk,)` | refs | |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\kappa_{ij}}$ | chunk keys | `(chunk,)` | key | eq. 1 |
 | | $\rEst{(\mathrm{url}_k, o_k, \ell_k)}$ | chunk references | `(chunk,)` | B | eq. 2 |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_W}$ | window pixels | `(row, col)` | DN | eq. 3 |

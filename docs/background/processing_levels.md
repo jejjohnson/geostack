@@ -279,10 +279,10 @@ $$
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\mathrm{DN}}$ | digital numbers | `(day, channel, line, pixel)` | counts |  |
-| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\vect{s}_0(t)}$ | satellite position | `(day, 2)` | km | orbit |
-| | $\rExt{\varphi}$ | attitude angle | `()` | rad | attitude |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}}$ | calibration gain | `(channel,)` | [L] count⁻¹ | from calibration |
-| | $\rPar{\gvect{\theta}_\text{off}}$ | calibration offset | `(channel,)` | [L] | from calibration |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{\vect{s}_0(t)}$ | satellite position | `(day, 2)` | km | |
+| | $\rExt{\varphi}$ | attitude angle | `()` | rad | |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{gain}}$ | calibration gain | `(channel,)` | [L] count⁻¹ | |
+| | $\rPar{\gvect{\theta}_\text{off}}$ | calibration offset | `(channel,)` | [L] | |
 | <span class="gs-role gs-role-con">Constant</span> | $\rCon{c_1}$ | first radiation constant | `()` | Planck | |
 | | $\rCon{c_2}$ | second radiation constant | `()` | Planck | |
 | | $\rCon{\lambda_c}$ | channel wavelength | `(channel,)` | µm | |
@@ -336,8 +336,8 @@ $$
 | | $\rIn{\vect{s}}$ | pixel location | `(line, pixel, 2)` | km | one day |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | background error covariance | `(cell, cell)` | K² | length 150 km, std 0.8 K |
 |  | $\rPar{\mat{R}}$ | observation error covariance | `(obs, obs)` | K² | diagonal, from the L2 error |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | background (climatology) | `(cell,)` | K | climatology |
-|  | $\rCon{\mathcal{N}_i}$ | pixels in cell $i$ | `—` | — | pixels inside cell $i$: the grid definition |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | background | `(cell,)` | K | |
+|  | $\rCon{\mathcal{N}_i}$ | pixels in cell $i$ | `—` | — | the grid definition |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{y}}$ | cell averages | `(obs,)` | K | eq. 1 |
 | | $\rEst{\mat{H}}$ | observation operator | `(obs, cell)` | — | which cells were seen |
 | <span class="gs-role gs-role-out">Output</span> | $\rOut{\hat{\vect{x}}}$ | analysis | `(day, y, x)` | K | eq. 2 |
@@ -369,14 +369,14 @@ $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
-| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t}$ | L3 map | `(y, x)` | K | today's L3 |
-| | $\rIn{\hat{\vect{v}}_t}$ | L3 variance | `(y, x)` | K² | today's L3 |
-| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}}$ | yesterday's analysis | `(y, x)` | K | yesterday's output |
-| | $\rSta{\vect{p}_{a,t-1}}$ | its variance | `(y, x)` | K² | yesterday's output |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho}$ | day-to-day persistence | `()` | day⁻¹ | model parameter |
-| | $\rPar{\sigma}$ | anomaly spread | `()` | K | model parameter |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}}$ | advection operator | `(cell, cell)` | — | advection by one cell |
-| | $\rCon{\vect{x}_b}$ | climatology | `(cell,)` | K | the background |
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t}$ | today's L3 map | `(y, x)` | K | |
+| | $\rIn{\hat{\vect{v}}_t}$ | today's L3 variance | `(y, x)` | K² | |
+| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}}$ | yesterday's analysis | `(y, x)` | K | |
+| | $\rSta{\vect{p}_{a,t-1}}$ | its variance | `(y, x)` | K² | |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho}$ | day-to-day persistence | `()` | day⁻¹ | |
+| | $\rPar{\sigma}$ | anomaly spread | `()` | K | |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}}$ | advection operator | `(cell, cell)` | — | moves the field by one cell |
+| | $\rCon{\vect{x}_b}$ | climatology | `(cell,)` | K | used as the background |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}}$ | forecast | `(y, x)` | K | eq. 1 |
 | | $\rEst{\vect{p}_{f,t}}$ | forecast variance | `(y, x)` | K² | eq. 2 |
 | | $\rEst{\vect{k}_t}$ | gain | `(y, x)` | — | eq. 3 |
