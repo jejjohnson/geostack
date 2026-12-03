@@ -233,10 +233,10 @@ To have something to compare, write down what a steady plume looks like from abo
 :::{prf:definition} Steady advection–diffusion
 :label: def-cq-advection-diffusion
 
-With the wind along $s_1$ at speed $U$, eddy diffusivities $K_1, K_2, K_3$ (m² s⁻¹) and a point source $Q$ at height $s_{3,\text{src}}$, the steady concentration $\rho_\text{CH_4}(s_1, s_2, s_3)$ (kg m⁻³) satisfies
+With the wind along $s_1$ at speed $U$, eddy diffusivities $K_1, K_2, K_3$ (m² s⁻¹) and a point source $Q$ at height $s_{3,\text{src}}$, the steady concentration $\rho_{\mathrm{CH_4}}(s_1, s_2, s_3)$ (kg m⁻³) satisfies
 
 $$
-U \frac{\partial \rho_\text{CH_4}}{\partial s_1} = \frac{\partial}{\partial s_1}\left(K_1 \frac{\partial \rho_\text{CH_4}}{\partial s_1}\right) + K_2 \frac{\partial^2 \rho_\text{CH_4}}{\partial s_2^2} + \frac{\partial}{\partial s_3}\left(K_3 \frac{\partial \rho_\text{CH_4}}{\partial s_3}\right) + Q \delta(s_1) \delta(s_2) \delta(s_3 - s_{3,\text{src}})
+U \frac{\partial \rho_{\mathrm{CH_4}}}{\partial s_1} = \frac{\partial}{\partial s_1}\left(K_1 \frac{\partial \rho_{\mathrm{CH_4}}}{\partial s_1}\right) + K_2 \frac{\partial^2 \rho_{\mathrm{CH_4}}}{\partial s_2^2} + \frac{\partial}{\partial s_3}\left(K_3 \frac{\partial \rho_{\mathrm{CH_4}}}{\partial s_3}\right) + Q \delta(s_1) \delta(s_2) \delta(s_3 - s_{3,\text{src}})
 $$
 :::
 
@@ -249,10 +249,10 @@ Transport along the wind dominates diffusion along it, $U L \gg K_1$, so the $K_
 :::{prf:assumption} B3 · No flux through the ground or the top
 :label: asm-cq-noflux
 
-$K_3 \partial \rho_\text{CH_4} / \partial s_3 = 0$ at the ground and at the top of the boundary layer, so integrating over height removes the vertical term exactly. It breaks if methane is lost or entrained, which over a few kilometres it is not.
+$K_3 \partial \rho_{\mathrm{CH_4}} / \partial s_3 = 0$ at the ground and at the top of the boundary layer, so integrating over height removes the vertical term exactly. It breaks if methane is lost or entrained, which over a few kilometres it is not.
 :::
 
-Integrating over height under B2 and B3, the column $\Delta\Omega(s_1, s_2) = \int \rho_\text{CH_4} \mathrm{d}s_3$ obeys a one-dimensional diffusion equation in which $s_1 / U$ plays the role of time:
+Integrating over height under B2 and B3, the column $\Delta\Omega(s_1, s_2) = \int \rho_{\mathrm{CH_4}} \mathrm{d}s_3$ obeys a one-dimensional diffusion equation in which $s_1 / U$ plays the role of time:
 
 $$
 U \frac{\partial \Delta\Omega}{\partial s_1} = K_2 \frac{\partial^2 \Delta\Omega}{\partial s_2^2} \text{ and } \Delta\Omega(0, s_2) = \frac{Q}{U} \delta(s_2)
