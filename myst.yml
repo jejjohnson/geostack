@@ -26,6 +26,9 @@ project:
         - file: docs/background/databases_catalogs.md
         - file: docs/background/versions_identity.md
         - file: docs/background/role_ladder.md
+          children:
+            - file: docs/background/role_ladder_methane.md
+            - file: docs/background/role_ladder_ocean.md
         - file: docs/background/geo_pipeline.md
         - file: docs/background/backends_apis.md
         - file: docs/background/processing_levels.md
