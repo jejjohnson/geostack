@@ -1,8 +1,8 @@
 ---
 title: "gaussx layout: gaussx-sketch, gaussx-linalg and gaussx-infer"
-subtitle: "Design · gaussx, its fourteen consumers, functax and the dependency graph"
+subtitle: "Design · gaussx, its consumers, functax and the dependency graph"
 short_title: gaussx layout
-description: "gaussx becomes a uv workspace of three packages. gaussx-sketch holds the random sketches and the randomized factorisations; gaussx-linalg holds the operators, primitives, solver strategies, preconditioners and sparse factorisations; gaussx-infer holds Gaussian inference: densities, GMRFs, quadrature, GP and state-space recipes and the ensemble and approximate-inference updates. functax stays as it is and takes a truncated SVD as an argument; an import of gaussx-sketch is deferred. Surveyed on origin/main on 2 December 2026."
+description: "gaussx becomes a uv workspace of three packages. gaussx-sketch holds the random sketches and the randomized factorisations; gaussx-linalg holds the operators, primitives, solver strategies, preconditioners and sparse factorisations; gaussx-infer holds Gaussian inference: densities, GMRFs, quadrature, GP and state-space recipes and the ensemble and approximate-inference updates. functax stays as it is and takes a truncated SVD as an argument; an import of gaussx-sketch is deferred. Surveyed on origin/main on 2 December 2026 and again on 3 December."
 date: 2026-12-02
 keywords:
   - gaussx
@@ -19,11 +19,11 @@ numbering:
   code: true
 ---
 
-2 Dec 2026 · the split, the three names and the functax route decided by the owner on 2 Dec 2026; no issue is filed
+3 Dec 2026 · decided by the owner on 2 and 3 Dec 2026; the work is tracked by the epic [gaussx#922](https://github.com/jejjohnson/gaussx/issues/922)
 
-- **Status:** decided 2 Dec 2026 (GX-D1 to GX-D3); GX-D4 and GX-D5 proposed; GX-O1 and GX-O4 open; GX-O2 and GX-O3 deferred
-- **Repositories:** gaussx (split into three packages), functax (one argument), geostack (the dependency graph), and gaussx's fourteen consumers
-- **Surveyed:** `origin/main` of every repository named here, fetched on 2 Dec 2026; gaussx at v0.8.4
+- **Status:** decided (GX-D1 to GX-D3 on 2 Dec 2026, GX-D4 to GX-D8 on 3 Dec 2026); GX-O1 and GX-O4 open; GX-O2 and GX-O3 deferred
+- **Repositories:** gaussx (split into three packages), functax (one argument), geostack (the dependency graph), and gaussx's consumers
+- **Surveyed:** `origin/main` of every repository named here, fetched on 2 Dec 2026 with gaussx at v0.8.4, and again on 3 Dec 2026 with gaussx at v0.9.0. The tables of "The graph after the split" and the counts of names are those of 3 Dec; the file sizes, the release history and the timings are those of 2 Dec
 
 ## Decision
 
@@ -43,20 +43,21 @@ gaussx becomes a uv workspace of three packages, each importing only the ones ab
 
 functax does not import gaussx. Its EOF basis takes the truncated SVD as an argument, so a caller that has both libraries passes `gaussx_sketch.randomized_svd` (GX-D3). An import of `gaussx-sketch` by functax is deferred until functax has a second use for it (GX-O2).
 
-Two things are left open: whether the name `gaussx` stays as a fourth, thin package that re-exports the three, so that `import gaussx` keeps working (GX-O1, recommended), and what happens to the code that the audit found to be another library's subject (GX-O4).
+One thing is left open: whether the name `gaussx` stays as a fourth, thin package that re-exports the three, so that `import gaussx` keeps working (GX-O1, recommended).
+The audit also found code that is another library's subject. Three of the four cases are decided (GX-D6 to GX-D8): the quantile root finder is `gauss-flows-maps`'s, great-circle distance is geophysix's and the localisation tapers are kernellib's. The fourth, the finite-element builders, is open (GX-O4).
 One thing is deliberately not done: `gaussx-linalg` is not cut further, because it is one import cycle (GX-D4).
 
 What does not change: every public name and signature of gaussx 0.8.4, every number it computes, and the tiers of geostack's graph.
 
 ## Motivation
 
-**gaussx is two libraries of equal size under one name, with a small third inside the first.** On `origin/main` it is 213 source files (2.6 MB), 229 test files and 389 public names. Placed by the rule, module by module:
+**gaussx is two libraries of equal size under one name, with a small third inside the first.** On `origin/main` it is 213 source files (2.6 MB), 229 test files and 389 public names at v0.8.4 (390 names at v0.9.0, which the table counts). Placed by the rule, module by module:
 
 | Package | Source | Modules | Public names |
 | --- | --- | --- | --- |
 | `gaussx-sketch` | 75 KB | 11 | 16 |
 | `gaussx-linalg` | 1.2 MB | 96 | 173 |
-| `gaussx-infer` | 1.2 MB | 89 | 200 |
+| `gaussx-infer` | 1.2 MB | 90 | 201 |
 
 The sizes and module counts leave out the `__init__.py` files and are taken before the eight single names that change package are moved.
 
@@ -70,7 +71,8 @@ The sizes and module counts leave out the `__init__.py` files and are taken befo
 | `gauss_newton_operator`, `gauss_newton_precision` | `_inference` | Λ + Jᵀ Λ_ε J as an operator | `gaussx-linalg` |
 | `ggn_diagonal`, `hutchinson_hessian_diag` | `_inference` | diag(Jᵀ J); a stochastic Hessian diagonal | `gaussx-linalg` |
 | `UDLDecomposition`, `udl_decomposition` | `_ssm` | Λ = U D Uᵀ of a block-tridiagonal matrix | `gaussx-linalg` |
-| `mixture_quantile`, `mixture_quantile_gaussian_approx`, `Chandrupatla` | `_primitives` | quantiles of a mixture by CDF inversion, and their root finder | `gaussx-infer` (GX-O4) |
+| `mixture_quantile_gaussian_approx` | `_primitives` | quantiles of the Gaussian matched to an ensemble's moments | `gaussx-infer` |
+| `mixture_quantile`, `Chandrupatla` | `_primitives` | the inverse of a CDF by bracketed root finding | leave gaussx (GX-D6) |
 
 Every module moved down imports only linear algebra today, so no edge has to be cut for it. `_gmrf` is the large one: its docstring calls it "precision builders", every import in it goes to the operators, the primitives, the sparse Cholesky and `diag_inv`, and kernellib uses three of its names to build mesh and graph matrices with no density in sight.
 
@@ -80,8 +82,8 @@ Every module moved down imports only linear algebra today, so no edge has to be 
 
 **After the moves the cut is clean.** No module of `gaussx-sketch` or `gaussx-linalg` imports a module of `gaussx-infer`, at module scope or inside a function, and no module of `gaussx-infer` imports the sketch code directly. Under `gaussx-sketch`, three edges are left to cut ("Background: dependencies").
 
-**Nine of the nineteen packages that import gaussx need no `gaussx-infer`.** They are gridax, spectraldiffx, `sesmax-core`, `sesmax-ocean`, kernellib, manipy, `pyrox-nn`, somax and optax_bayes; the table of "The graph after the split" has every package. With the folder cut it was seven: kernellib was held on the Gaussian side by three matrix builders, and `pyrox-nn` by `ggn_diagonal`.
-integrix declares gaussx (at v0.6.12) and imports nothing from it.
+**Nine of the twenty-one packages that import gaussx need no `gaussx-infer`.** They are gridax, spectraldiffx, `sesmax-core`, `sesmax-ocean`, kernellib, manipy, `pyrox-nn`, somax and optax_bayes; the table of "The graph after the split" has every package. With the folder cut it was seven: kernellib was held on the Gaussian side by three matrix builders, and `pyrox-nn` by `ggn_diagonal`.
+integrix declared gaussx and imported nothing from it until 2 Dec 2026; since its Bayesian quadrature and ODE filter merged that day it imports ten names, all of `gaussx-infer`. `sesmax-param` is new the same day and imports `GaussianPrior`. somax is archived and optax_bayes is being retired.
 
 **A release of one part is a release of the others.** gaussx tagged twelve releases between 6 and 28 November 2026 (v0.6.11 to v0.8.4). Four of them (v0.6.12 to v0.6.15) changed only files of `gaussx-infer`, one (v0.6.16) only files of `gaussx-linalg`, and seven changed both. The consumers' pins run from v0.6.5 (manipy, somax) to v0.8.4 (pyrox, filterax, gauss_flows). A solver consumer such as gridax or sesmax reads every Kalman and GP changelog entry to decide whether to move its pin.
 
@@ -200,10 +202,10 @@ gaussx's own [architecture page](https://github.com/jejjohnson/gaussx/blob/main/
 | `gaussx-infer` | Core, 0 (in gaussx) | `gaussx-linalg` |
 | functax | Core, 0 | none |
 | argminax | Core, 1 | `gaussx-infer` |
-| integrix | Core, 1 | functax |
+| integrix | Core, 1 | functax, `gaussx-infer` |
 | `gauss-flows-maps` | Core, 1 | functax |
 
-**Every package that imports gaussx.** Nineteen packages in fourteen repositories import gaussx in their source today. Each edge of the figure is the highest gaussx package a consumer imports from; a consumer of `gaussx-infer` reaches the other two through it.
+**Every package that imports gaussx.** Twenty-one packages in fifteen repositories import gaussx in their source on 3 Dec 2026. Each edge of the figure is the highest gaussx package a consumer imports from; a consumer of `gaussx-infer` reaches the other two through it.
 
 ```mermaid
 flowchart BT
@@ -216,6 +218,7 @@ flowchart BT
   end
   subgraph core["Core"]
     argminax["argminax"]
+    integrix["integrix"]
   end
   subgraph numerics["GeoNumerics"]
     spectraldiffx["spectraldiffx"]
@@ -237,6 +240,7 @@ flowchart BT
     radtrax["radtrax"]
     sesmaxcore["sesmax-core"]
     sesmaxocean["sesmax-ocean"]
+    sesmaxparam["sesmax-param"]
     plumax["plumax"]
   end
   subgraph outside["Not in geostack's graph"]
@@ -251,6 +255,8 @@ flowchart BT
   somax --> linalg
   optaxbayes --> linalg
   argminax --> infer
+  integrix --> infer
+  sesmaxparam --> infer
   gfmodels --> infer
   kernellib --> linalg
   pyroxgauss --> infer
@@ -269,14 +275,15 @@ flowchart BT
 | Package | Layer, tier | Sketch | Linear algebra | Gaussian | Declares after the split |
 | --- | --- | --- | --- | --- | --- |
 | argminax | Core, 1 | 1 | 16 | 8 | all three |
+| integrix | Core, 1 | 0 | 0 | 10 | `gaussx-infer` |
 | spectraldiffx | GeoNumerics, 0 | 0 | 7 | 0 | `gaussx-linalg` |
 | gridax | GeoNumerics, 1 | 0 | 9 | 0 | `gaussx-linalg` |
 | `gauss-flows-models` | GeoML, 0 | 0 | 5 | 14 | `gaussx-linalg`, `gaussx-infer` |
-| kernellib | GeoML, 1 | 3 | 22 | 0 | `gaussx-sketch`, `gaussx-linalg` |
-| `pyrox-gauss` | GeoML, 1 | 0 | 12 | 14 | `gaussx-linalg`, `gaussx-infer` |
+| kernellib | GeoML, 1 | 3 | 24 | 0 | `gaussx-sketch`, `gaussx-linalg` |
+| `pyrox-gauss` | GeoML, 1 | 0 | 14 | 12 | `gaussx-linalg`, `gaussx-infer` |
 | filterax | GeoML, 2 | 0 | 8 | 29 | `gaussx-linalg`, `gaussx-infer` |
 | manipy | GeoML, 2 | 0 | 3 | 0 | `gaussx-linalg` |
-| `pyrox-gp` | GeoML, 3 | 0 | 24 | 33 | `gaussx-linalg`, `gaussx-infer` |
+| `pyrox-gp` | GeoML, 3 | 0 | 25 | 33 | `gaussx-linalg`, `gaussx-infer` |
 | `pyrox-lgm` | GeoML, 3 | 0 | 18 | 20 | `gaussx-linalg`, `gaussx-infer` |
 | `pyrox-nn` | GeoML, 3 | 0 | 7 | 0 | `gaussx-linalg` |
 | `pyrox-ssm` | GeoML, 3 | 0 | 5 | 33 | `gaussx-linalg`, `gaussx-infer` |
@@ -284,14 +291,15 @@ flowchart BT
 | radtrax | GeoModels, 0 | 1 | 7 | 2 | all three |
 | `sesmax-core` | GeoModels, 0 | 0 | 4 | 0 | `gaussx-linalg` |
 | `sesmax-ocean` | GeoModels, 0 | 0 | 3 | 0 | `gaussx-linalg` |
+| `sesmax-param` | GeoModels, 0 | 0 | 0 | 1 | `gaussx-infer` |
 | plumax | GeoModels, 1 | 0 | 4 | 3 | `gaussx-linalg`, `gaussx-infer` |
-| somax | not in the graph | 0 | 1 | 0 | `gaussx-linalg` |
-| optax_bayes | not in the graph | 0 | 4 | 0 | `gaussx-linalg` |
+| somax (archived) | not in the graph | 0 | 1 | 0 | none: no issue is filed |
+| optax_bayes (being retired) | not in the graph | 0 | 4 | 0 | none: no issue is filed |
 
 The sketch names imported directly are `randomized_eigh` (argminax), `randomized_eigh`, `rp_cholesky` and `hadamard_transform` (kernellib) and `randomized_svd` (radtrax).
 The consumers with few names in `gaussx-infer` use it for what it is: radtrax for `gaussian_log_prob` and `sample_mvn`, plumax for `ensemble_covariance`, `gauss_hermite_points` and `information_diagnostics`, vardax for `ensemble_covariance`, `information_diagnostics`, `linear_gaussian_update` and `sample_mvn`.
 
-**Declared and not imported.** Five `pyproject.toml` files list gaussx while no source file under them imports it: integrix, `gauss-flows-maps`, and the workspace roots of pyrox, sesmax and gridax. Each drops the line or, for a workspace root that only pins its members' version, renames it.
+**Declared and not imported.** Three `pyproject.toml` files list gaussx while no source file under them imports it: the workspace roots of pyrox, sesmax and gridax. Each drops the line or, for a workspace root that only pins its members' version, renames it.
 
 **The rest of the stack.** pipekit, functax, geotoolz, geophysix, radiomax, tracerax, diagnostix, geonnax and xtremax have no import of gaussx; the split changes nothing for them, and they gain three smaller packages they could import.
 
@@ -310,12 +318,12 @@ The consumers with few names in `gaussx-infer` use it for what it is: radtrax fo
 | `_ssm`, with `_gp/_interpolation.py` (it smooths a state-space model) and the two `udl_*_ssm_params` conversions | `gaussx_infer` |
 | the seven ensemble files of `_inference`, as `_ensemble` | `gaussx_infer` |
 | the rest of `_inference`, as `_approximate` | `gaussx_infer` |
-| `_primitives/_quantile.py`, `_primitives/_chandrupatla.py` | `gaussx_infer`, until GX-O4 |
+| `mixture_quantile_gaussian_approx` of `_primitives/_quantile.py` | `gaussx_infer`, in `_gaussians`; the rest of the file and `_primitives/_chandrupatla.py` leave gaussx (GX-D6) |
 | `_testing.py` | divided: the operator and tolerance helpers to `gaussx_linalg`, `empirical_moments` and `assert_sample_moments` to `gaussx_infer` |
 | `__init__.py` | divided in three |
 
 Tests follow the module they test, and the 22 repository-wide test files stay at the workspace root.
-No public name changes, and nothing leaves gaussx for another repository on this page.
+No public name changes in the split itself. The names that leave gaussx for another library (GX-D6 to GX-D8) do so in issues of their own, beside the split.
 
 **The folders are renamed where the old name misleads.** `_gmrf` holds no random field, so it becomes `_builders`. `_inference` inside a package named `gaussx_infer` says nothing and holds two unrelated families: its ensemble files (`_enkf.py`, `_etkf.py`, `_eki.py`, `_ensemble_smoother.py`, `_ensemble_stats.py`, `_inflation.py`, `_localization.py`) become `_ensemble`, and the rest (`_laplace.py`, `_sites.py`, `_natural_gradient.py`, `_blr.py`, `_vb_correction.py`, `_inference.py`) become `_approximate`. `_distributions` holds no `Distribution` and joins `_expfam` as `_gaussians`.
 
@@ -456,10 +464,9 @@ def eof_basis(
 
 | Consumer | With `gaussx` kept (GX-O1 A) | Without it (GX-O1 B) |
 | --- | --- | --- |
-| the seven repositories that need no `gaussx-infer` | nothing at the split; `gaussx-linalg` when each next moves its pin | `gaussx-linalg` and its import name, at the split |
-| the seven others | nothing | `gaussx-infer` and up to three import names, at the split |
+| the six repositories that need no `gaussx-infer` (gridax, spectraldiffx, kernellib, manipy, and the retired somax and optax_bayes) | nothing at the split; `gaussx-linalg` when each next moves its pin | `gaussx-linalg` and its import name, at the split |
+| the nine others | nothing | `gaussx-infer` and up to three import names, at the split |
 | pyrox | two private imports (`gaussx._deprecation.GaussxDeprecationWarning`, `gaussx._linalg._diag_inv._diag_inv_structured`) get public homes first | the same |
-| integrix | drops a dependency it does not import | the same |
 | functax | the `svd` argument; no dependency on gaussx | the same |
 | geostack | three or four packages for gaussx in the graph, guards regenerated | the same |
 
@@ -532,7 +539,7 @@ filtered = kalman_filter(...)
 | GX-G2 names | the public names of 0.8.4 are all still importable, as the same objects |
 | GX-G3 sketch | `gaussx-sketch` installs with JAX, Equinox, lineax, einx and jaxtyping alone |
 | GX-G4 light | importing a package loads no module of a package below it in the table |
-| GX-G5 consumers | the fourteen consumers' tests pass |
+| GX-G5 consumers | the thirteen live consumers' tests pass |
 | GX-G6 graph | geostack's dependency check passes, with no tier changed |
 | GX-G7 functax | EOFs through a passed routine match the exact ones, and jit |
 
@@ -554,8 +561,8 @@ filtered = kalman_filter(...)
 
 ### GX-O1: is the name `gaussx` kept
 
-- **(A) A fourth, thin package `gaussx` that depends on the three and re-exports them. Recommended.** `import gaussx` means what it means today, the fourteen consumers change nothing when the split lands, and each moves to the smaller package it needs when it next moves its pin. It costs a fourth release component and a namespace that does not say which package a name is in.
-- **(B) No `gaussx` package.** Three names and nothing else; every consumer changes its dependency line and its imports with the split release, in fourteen PRs. It is the stack's usual choice of no compatibility layer, and the right one if the name should stop meaning "all of it".
+- **(A) A fourth, thin package `gaussx` that depends on the three and re-exports them. Recommended.** `import gaussx` means what it means today, the consumers change nothing when the split lands, and each moves to the smaller package it needs when it next moves its pin. It costs a fourth release component and a namespace that does not say which package a name is in.
+- **(B) No `gaussx` package.** Three names and nothing else; every consumer changes its dependency line and its imports with the split release, in thirteen PRs. It is the stack's usual choice of no compatibility layer, and the right one if the name should stop meaning "all of it".
 
 ### GX-O2: functax imports `gaussx-sketch`
 
@@ -566,14 +573,15 @@ The trigger is a second place in functax that wants a truncated factorisation; i
 
 Deferred, with the facts for a later page. `_ssm` is the largest subpackage (442 KB, 55 names) and is used by pyrox, filterax and gauss_flows. `_inference` (272 KB) holds two unrelated families: the ensemble updates (`_enkf.py`, `_etkf.py`, `_eki.py`, `_ensemble_smoother.py`, `_ensemble_stats.py`, `_inflation.py`, `_localization.py`), of which filterax imports 21 names, and the Laplace, site, natural-gradient and variational updates, which argminax and pyrox import. `_ensemble` imports nothing else of `gaussx-infer` once `_inference` is divided ("What moves"), so it is the piece that could leave first, and filterax is its main user.
 
-### GX-O4: code that is another library's subject
+### GX-O4: the finite-element builders
 
-The audit found four things in gaussx that the stack already has a home for. None moves on this page; each is a question for the two libraries concerned.
+The audit found four things in gaussx that the stack already has a home for. The owner decided three on 3 Dec 2026, and each has its issues under the epic.
 
-- **Quantiles and their root finder.** `mixture_quantile`, `mixture_quantile_gaussian_approx` and `Chandrupatla` sit in `_primitives`. `gauss-flows-maps` has its own `Chandrupatla` and `monotone_inverse`, as the [gauss_flows layout](./gauss_flows_layout.md) planned. They are placed in `gaussx-infer` until gaussx's copies are removed.
-- **Great-circle distance.** `haversine_distance` in `_inference/_localization.py`, `great_circle_distance` in kernellib and `great_circle_distance` in geophysix are three implementations of one formula; geophysix owns the Earth's geometry.
-- **Tapers.** `gaspari_cohn`, `gaussian_taper` and `soar_taper` are compactly supported correlation functions, which is kernellib's subject (it has `wendland_kernel` and a `tapered_operator`). Only `localized_kalman_gain` needs them inside gaussx, and it could take the localisation matrix as an argument.
-- **Finite elements on a mesh.** `fem_matrices` builds the P1 mass and stiffness matrices, and functax's `cotangent_laplacian_eigpairs` builds the cotangent Laplacian and lumped areas, which are the same two matrices. functax cannot import gaussx, so one of the two would have to move for them to share.
+- **Quantiles and their root finder (GX-D6).** `mixture_quantile` and `Chandrupatla` have the same signature and the same solver as `monotone_inverse` and `Chandrupatla` of `gauss_flows_maps.monotone`. gaussx removes its two ([gaussx#929](https://github.com/jejjohnson/gaussx/issues/929)); `mixture_quantile_gaussian_approx`, which uses no root finder, stays in `gaussx-infer`.
+- **Great-circle distance (GX-D7).** geophysix owns it. kernellib's `great_circle_distance` becomes a call to geophysix's ([kernellib#326](https://github.com/jejjohnson/kernellib/issues/326)), a new edge from GeoML to GeoNumerics that changes no tier, and gaussx removes `haversine_distance` ([gaussx#930](https://github.com/jejjohnson/gaussx/issues/930)).
+- **Tapers (GX-D8).** `gaspari_cohn`, `gaussian_taper`, `soar_taper` and `localization_matrix` move to kernellib ([kernellib#325](https://github.com/jejjohnson/kernellib/issues/325)); filterax takes them from there ([filterax#223](https://github.com/jejjohnson/filterax/issues/223)), a new edge from GeoML tier 2 to tier 1, and gaussx removes them ([gaussx#930](https://github.com/jejjohnson/gaussx/issues/930)). `localized_kalman_gain` stays in `gaussx-infer`: it is a Kalman gain and already takes the taper matrices as arguments.
+
+**Still open: finite elements on a mesh.** `fem_matrices` builds the P1 lumped mass and stiffness matrices and `fem_projector` the P1 interpolation matrix; functax's `cotangent_laplacian_eigpairs` builds the cotangent Laplacian and lumped areas, which are the same two matrices. The owner leans towards functax taking the builders. Two things stand in the way: functax and gaussx cannot import each other, and gaussx's two functions return its own `SparseOperator`, which functax cannot build. So functax would return entries, and kernellib and `pyrox-lgm`, which import both, would wrap them. The options are set out in [functax#207](https://github.com/jejjohnson/functax/issues/207).
 
 One duplicate to check on the other side: `pyrox-gauss` defines `log_prob` on its multivariate normal base class and does not import `gaussx.gaussian_log_prob`.
 
@@ -585,18 +593,21 @@ One duplicate to check on the other side: `pyrox-gauss` defines `log_prob` on it
 
 ## Follow-up issues
 
-None is filed. Each would be written to be self-contained.
+Filed on 3 Dec 2026 under the epic [gaussx#922](https://github.com/jejjohnson/gaussx/issues/922), each written to be read on its own.
 
-| Step | Repository | Does | Gate |
+| Step | Issue | Does | Gate |
 | --- | --- | --- | --- |
-| X1 | gaussx | the four changes that cut the sketch part free, with a guard test | GX-G1 for the sketch modules |
-| X2 | pyrox, gaussx | public homes for the two private imports | GX-G5 |
-| X3 | gaussx | the workspace conversion, with no behaviour change | GX-G1 to GX-G4 |
-| X4 | geostack | the packages in the graph, guards regenerated, pins moved | GX-G6 |
-| X5 | functax | `eof_basis(..., svd=...)` | GX-G7 |
-| X6 | the consumers, integrix | the dependency line, one PR each | GX-G5 |
+| X1 | [gaussx#923](https://github.com/jejjohnson/gaussx/issues/923) | the four changes that cut the sketch part free, with a guard test | GX-G1 for the sketch modules |
+| X2 | [gaussx#924](https://github.com/jejjohnson/gaussx/issues/924), [pyrox#608](https://github.com/jejjohnson/pyrox/issues/608) | public homes for the two private imports, and pyrox on them | GX-G5 |
+| X3 | [gaussx#925](https://github.com/jejjohnson/gaussx/issues/925), [gaussx#926](https://github.com/jejjohnson/gaussx/issues/926) | the folders follow the rule: matrix code out of the Gaussian folders, then the renames | GX-G1 inside one package |
+| X4 | [gaussx#928](https://github.com/jejjohnson/gaussx/issues/928) | the decision GX-O1 | none |
+| X5 | [gaussx#927](https://github.com/jejjohnson/gaussx/issues/927) | the workspace conversion, with no behaviour change | GX-G1 to GX-G4 |
+| X6 | [geostack#361](https://github.com/jejjohnson/geostack/issues/361) | the packages in the graph, guards regenerated, pins moved | GX-G6 |
+| X7 | [functax#206](https://github.com/jejjohnson/functax/issues/206) | `eof_basis(..., svd=...)` | GX-G7 |
+| X8 | [integrix#131](https://github.com/jejjohnson/integrix/issues/131), [argminax#116](https://github.com/jejjohnson/argminax/issues/116), [filterax#222](https://github.com/jejjohnson/filterax/issues/222), [gauss_flows#234](https://github.com/jejjohnson/gauss_flows/issues/234), [kernellib#324](https://github.com/jejjohnson/kernellib/issues/324), [manipy#55](https://github.com/jejjohnson/manipy/issues/55), [pyrox#609](https://github.com/jejjohnson/pyrox/issues/609), [gridax#626](https://github.com/jejjohnson/gridax/issues/626), [plumax#473](https://github.com/jejjohnson/plumax/issues/473), [radtrax#342](https://github.com/jejjohnson/radtrax/issues/342), [sesmax#412](https://github.com/jejjohnson/sesmax/issues/412), [spectraldiffx#181](https://github.com/jejjohnson/spectraldiffx/issues/181), [vardax#336](https://github.com/jejjohnson/vardax/issues/336) | each consumer declares and imports the packages it uses | GX-G5 |
+| X9 | [gaussx#929](https://github.com/jejjohnson/gaussx/issues/929), [kernellib#325](https://github.com/jejjohnson/kernellib/issues/325), [kernellib#326](https://github.com/jejjohnson/kernellib/issues/326), [filterax#223](https://github.com/jejjohnson/filterax/issues/223), [gaussx#930](https://github.com/jejjohnson/gaussx/issues/930), [functax#207](https://github.com/jejjohnson/functax/issues/207) | the code that is another library's subject (GX-D6 to GX-D8, GX-O4) | each issue's own |
 
-X1, X2 and X5 are independent of each other and of the split; X3 needs X1 and X2; X4 and X6 need X3's release.
+X1, X2, X3, X4 and X7 are independent of each other; X5 needs X1 to X4; X6 and X8 need X5's release. X9 runs beside the split and does not block it.
 
 ## Decisions
 
@@ -605,14 +616,17 @@ X1, X2 and X5 are independent of each other and of the split; X3 needs X1 and X2
 | GX-D1 | gaussx becomes a uv workspace of three packages: sketch, linear algebra and Gaussian inference | decided 2 Dec 2026 |
 | GX-D2 | the names `gaussx-sketch`, `gaussx-linalg` and `gaussx-infer` | decided 2 Dec 2026 |
 | GX-D3 | functax does not import gaussx; `eof_basis` takes the truncated SVD as an argument | decided 2 Dec 2026 |
-| GX-D4 | `gaussx-linalg` is not cut further: it is one import cycle | open (proposed 2 Dec 2026) |
-| GX-D5 | a module is placed by what it computes (a probability law, or not), not by its folder; the moves of "What moves" follow | open (proposed 2 Dec 2026) |
-| GX-O1 | the name `gaussx` is kept as a thin package that re-exports the three (A), or dropped (B) | open; (A) recommended |
+| GX-D4 | `gaussx-linalg` is not cut further: it is one import cycle | decided 3 Dec 2026 |
+| GX-D5 | a module is placed by what it computes (a probability law, or not), not by its folder; the moves of "What moves" follow | decided 3 Dec 2026 |
+| GX-D6 | the bracketed inverse of a CDF and its root finder are `gauss-flows-maps`'s; gaussx removes `mixture_quantile` and `Chandrupatla` | decided 3 Dec 2026 |
+| GX-D7 | great-circle distance is geophysix's; kernellib calls it and gaussx removes `haversine_distance` | decided 3 Dec 2026 |
+| GX-D8 | the localisation tapers are kernellib's; `localized_kalman_gain` stays in gaussx | decided 3 Dec 2026 |
+| GX-O1 | the name `gaussx` is kept as a thin package that re-exports the three (A), or dropped (B) | open; (A) recommended; [gaussx#928](https://github.com/jejjohnson/gaussx/issues/928) |
 | GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred until a second use in functax |
 | GX-O3 | a finer cut of the Gaussian package | deferred |
-| GX-O4 | what happens to the code that is another library's subject (quantiles, great-circle distance, tapers, finite elements) | open |
+| GX-O4 | functax takes the finite-element builders `fem_matrices` and `fem_projector` | open; the owner leans yes; [functax#207](https://github.com/jejjohnson/functax/issues/207) |
 
-GX-D1 to GX-D3 were decided by the owner on 2 Dec 2026. The third package was first named `gaussx-dist`; it became `gaussx-infer` because the distributions already live in `pyrox-gauss` and what the package holds is inference under a Gaussian assumption. GX-D3 was first decided as an import behind an extra and changed the same day to the argument, because a routine passed in jits as well as one imported, and the import would have cost functax its rule and Core a tier for one call site.
+GX-D1 to GX-D3 were decided by the owner on 2 Dec 2026, and GX-D4 to GX-D8 on 3 Dec 2026. The third package was first named `gaussx-dist`; it became `gaussx-infer` because the distributions already live in `pyrox-gauss` and what the package holds is inference under a Gaussian assumption. GX-D3 was first decided as an import behind an extra and changed the same day to the argument, because a routine passed in jits as well as one imported, and the import would have cost functax its rule and Core a tier for one call site.
 
 ## References
 
