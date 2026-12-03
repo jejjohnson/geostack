@@ -474,13 +474,20 @@ Score the change, not only the misfit: the KL divergence from prior to posterior
 
 Gupta's recipe for climbing the ladder without confounding the rungs: at each rung, add only as much information as the evidence justifies at the model's scale.
 
-:::{figure} ../images/lenses/mathematical_modelling/fig06.png
-:label: fig-lens-mathematical-modelling-6
-:alt: Each candidate architecture is run with random process forms, then placed by its fit (−ln L) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
-:width: 100%
+(fig-lens-mathematical-modelling-6)=
+::::{div}
+:class: gs-figure
 
+:::{div}
+:class: gs-mm-plane
+<span class="gs-mm-pl-axis gs-mm-pl-yaxis" style="left:16.875%;top:13.571%;height:74.286%"></span><span class="gs-mm-pl-axis gs-mm-pl-xaxis" style="left:16.875%;top:87.857%;width:75.000%"></span><span class="gs-mm-pl-wh" style="left:62.125%;top:25.429%;width:15.750%"></span><span class="gs-mm-pl-wv" style="left:70.000%;top:19.000%;height:12.714%"></span><span class="gs-mm-pl-box" style="left:64.250%;top:21.429%;width:11.500%;height:7.857%"></span><span class="gs-mm-pl-name" style="left:79.250%;top:25.429%">A1</span><span class="gs-mm-pl-wh" style="left:44.375%;top:44.286%;width:13.375%"></span><span class="gs-mm-pl-wv" style="left:51.125%;top:37.143%;height:14.286%"></span><span class="gs-mm-pl-box" style="left:46.500%;top:39.714%;width:9.125%;height:9.286%"></span><span class="gs-mm-pl-name" style="left:59.250%;top:44.286%">A2</span><span class="gs-mm-pl-wh" style="left:26.625%;top:60.714%;width:12.500%"></span><span class="gs-mm-pl-wv" style="left:32.875%;top:48.286%;height:24.714%"></span><span class="gs-mm-pl-box" style="left:28.875%;top:50.857%;width:8.000%;height:19.571%"></span><span class="gs-mm-pl-name" style="left:40.375%;top:60.714%">A3</span><span class="gs-mm-pl-arrow" style="left:63.125%;top:30.714%;width:9.291%;transform:rotate(132.3deg)"></span><span class="gs-mm-pl-arrow" style="left:45.250%;top:50.000%;width:7.427%;transform:rotate(-173.2deg)"></span><span class="gs-mm-pl-target" style="left:16.875%;top:87.857%"></span><span class="gs-mm-pl-note" style="left:19.750%;top:14.571%">vague<br>under-constrained</span><span class="gs-mm-pl-note" style="right:10%;top:14.571%;text-align:right">vague and wrong</span><span class="gs-mm-pl-note" style="right:10%;bottom:12.571%;text-align:right">confident and wrong<br>over-constrained</span><span class="gs-mm-pl-note" style="left:20.625%;top:82.571%">target</span>{span .gs-mm-pl-lab .gs-mm-pl-xlab}`$-\log p(\mathcal{D})$, worse →`{span .gs-mm-pl-lab .gs-mm-pl-ylab}`ensemble entropy $\mathbb{H}$, vaguer →`
+:::
+
+:::{div}
+:class: gs-figcap
 Each candidate architecture is run with random process forms, then placed by its fit (−ln L) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
 :::
+::::
 
 1. **Fix the conservation laws.** They are the rung we are most sure of.
 2. **Replace every process form with random functions constrained by physics:** bounded by mass balance, monotone where a larger gradient must give a larger flux, stochastic because sub-element conditions differ ③.

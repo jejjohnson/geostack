@@ -842,3 +842,22 @@ html.dark {
   .gs-rlw-lt { font-size: 0.9rem; }
   .gs-rlw-ls { font-size: 0.78rem; }
 }
+
+/* Mathematical modelling: the architecture plane (fit against ensemble entropy). Everything is placed in % of an 800 × 700 frame, so it scales as one picture. */
+.gs-mm-plane { position: relative; aspect-ratio: 800 / 700; max-width: 560px; margin: 0 auto; font-size: clamp(0.6rem, 2.3vw, 0.85rem); }
+.gs-mm-plane > span, .gs-mm-plane p > span { position: absolute; }
+.gs-mm-pl-axis { border-color: var(--gs-muted); border-style: solid; border-width: 0; }
+.gs-mm-pl-yaxis { border-left-width: 1.6px; }
+.gs-mm-pl-xaxis { border-top-width: 1.6px; }
+.gs-mm-pl-wh { border-top: 1.6px solid var(--gs-fit); transform: translateY(-0.8px); }
+.gs-mm-pl-wv { border-left: 1.6px solid var(--gs-fit); transform: translateX(-0.8px); }
+.gs-mm-pl-box { box-sizing: border-box; border: 2px solid var(--gs-fit); border-radius: 4px; background: var(--gs-fit-band); }
+.gs-mm-pl-name { transform: translateY(-50%); font-weight: 700; font-size: 1.15em; color: var(--gs-fit); }
+.gs-mm-pl-arrow { height: 0; border-top: 2px solid var(--gs-muted); transform-origin: 0 0; }
+.gs-mm-pl-arrow::after { content: ""; position: absolute; right: -2px; top: -6px; border: 5px solid transparent; border-left: 10px solid var(--gs-muted); border-right: 0; }
+.gs-mm-pl-target { width: 4.5%; aspect-ratio: 1; box-sizing: border-box; border: 2px solid var(--gs-fit); border-radius: 50%; transform: translate(-50%, -50%); }
+.gs-mm-pl-target::after { content: ""; position: absolute; left: 50%; top: 50%; width: 36%; aspect-ratio: 1; border-radius: 50%; background: var(--gs-fit); transform: translate(-50%, -50%); }
+.gs-mm-pl-note { font-style: italic; color: var(--gs-muted); line-height: 1.3; white-space: nowrap; }
+.gs-mm-pl-lab { color: var(--gs-muted); white-space: nowrap; }
+.gs-mm-pl-xlab { right: 10%; top: 90.5%; }
+.gs-mm-pl-ylab { left: 12%; top: 38.6%; transform: translate(-50%, -50%) rotate(-90deg); }
