@@ -396,3 +396,449 @@ html.dark {
   --gs-sea: #52B9B1; --gs-sea-soft: #12302F; --gs-oracle: #E2A65C; --gs-oracle-soft: #33240F;
   --gs-unit: #B3A6EC; --gs-unit-soft: #221D3A; --gs-ex: #86B4E2; --gs-ex-soft: #132536;
 }
+
+/* Role ladder: trace-gas example (gs-rltg-). */
+/* Trace-gas role-ladder page (gs-rltg-): the twelve live figures. Colours from the role-ladder kit:
+   ex = outside the trace, in = inside it (sea), set = setup, built once (oracle). A "2" variant is a panel box with the coloured border only. */
+.gs-rltg-fig { font-size: 0.875rem; line-height: 1.35; color: var(--gs-ink); }
+.gs-rltg-fig > p, .gs-rltg-fig p { display: contents; }
+
+/* text parts: every line of a box is one span */
+.gs-rltg-l, .gs-rltg-b, .gs-rltg-s, .gs-rltg-c, .gs-rltg-cs, .gs-rltg-cb, .gs-rltg-bo, .gs-rltg-ct, .gs-rltg-fx, .gs-rltg-fs { display: block; }
+.gs-rltg-b { font-weight: 600; }
+.gs-rltg-s { color: var(--gs-muted); }
+.gs-rltg-c, .gs-rltg-cs, .gs-rltg-cb, .gs-rltg-ct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+.gs-rltg-cs { color: var(--gs-muted); }
+.gs-rltg-cb { font-weight: 700; }
+.gs-rltg-bo { font-weight: 700; color: var(--gs-oracle); }
+.gs-rltg-ct { font-weight: 700; color: var(--gs-ex); }
+.gs-rltg-fx { color: var(--gs-ex); }
+.gs-rltg-fs { color: var(--gs-sea); }
+.gs-rltg-title { display: block; margin-bottom: 8px; font-weight: 700; }
+.gs-rltg-note { display: block; margin-top: 10px; text-align: center; color: var(--gs-muted); }
+.gs-rltg-sp, .gs-rltg-empty, .gs-rltg-ghost { display: block; }
+
+/* boxes */
+.gs-rltg-box { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 8px 12px; border: 1.4px solid var(--gs-rule); border-radius: 10px; background: var(--gs-panel); text-align: center; overflow-wrap: anywhere; }
+.gs-rltg-left { align-items: flex-start; text-align: left; }
+.gs-rltg-ex { background: var(--gs-ex-soft); border-color: var(--gs-ex); }
+.gs-rltg-in { background: var(--gs-sea-soft); border-color: var(--gs-sea); }
+.gs-rltg-set { background: var(--gs-oracle-soft); border-color: var(--gs-oracle); }
+.gs-rltg-ex2 { border-color: var(--gs-ex); }
+.gs-rltg-in2 { border-color: var(--gs-sea); }
+.gs-rltg-pl { border-color: var(--gs-rule); }
+.gs-rltg-hl { border-width: 2.6px; }
+.gs-rltg-dash { border-style: dashed; border-color: var(--gs-muted); background: transparent; }
+.gs-rltg-dash2 { border: 2.6px dashed var(--gs-ink); }
+.gs-rltg-faint { border-color: var(--gs-rule); color: var(--gs-muted); }
+.gs-rltg-pill { border-radius: 999px; padding: 12px 26px; }
+
+/* arrows: horizontal in a row, vertical when the row stacks on a phone */
+.gs-rltg-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gs-rltg-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.gs-rltg-rowl { justify-content: flex-start; }
+.gs-rltg-ar, .gs-rltg-hr { position: relative; flex: 0 0 34px; width: 34px; height: 10px; align-self: center; }
+.gs-rltg-ar::before, .gs-rltg-hr::before { content: ""; position: absolute; left: 0; right: 5px; top: 50%; border-top: 1.4px solid var(--gs-muted); }
+.gs-rltg-ar::after, .gs-rltg-hr::after { content: ""; position: absolute; right: 0; top: 0; border: 5px solid transparent; border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-rltg-dn { position: relative; display: block; width: 10px; height: 18px; margin: 0 auto; }
+.gs-rltg-dn::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 5px; border-left: 1.4px solid var(--gs-muted); }
+.gs-rltg-dn::after { content: ""; position: absolute; left: 0; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-rltg-ctr { display: flex; flex-direction: column; align-items: center; }
+.gs-rltg-onlynarrow { display: none; }
+
+/* fig 01 */
+.gs-rltg-cols { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px; align-items: stretch; }
+.gs-rltg-cell { justify-content: space-around; gap: 10px; padding: 14px 16px; }
+.gs-rltg-side { display: flex; flex-direction: column; gap: 10px; }
+.gs-rltg-q3 { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 2px; align-items: baseline; text-align: left; padding: 10px 14px; }
+.gs-rltg-q3 > :nth-child(1) { grid-row: 1 / span 2; }
+.gs-rltg-q3 > :nth-child(2), .gs-rltg-q3 > :nth-child(3) { grid-column: 2; }
+
+/* fig 02: the ladder, each row a box and its note; the teal bar runs down the notes of the rungs inside the trace */
+.gs-rltg-ladder { min-width: 500px; }
+.gs-rltg-lrow { display: grid; grid-template-columns: 1fr 9rem; column-gap: 12px; }
+.gs-rltg-lrow > .gs-rltg-box { margin-bottom: 10px; }
+.gs-rltg-ln { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 10px; text-align: center; }
+.gs-rltg-ln > span { display: block; }
+.gs-rltg-lhead .gs-rltg-ln { padding-bottom: 6px; }
+.gs-rltg-bar { border-left: 3px solid var(--gs-sea); }
+.gs-rltg-lapply .gs-rltg-ln { padding: 4px 0 14px; }
+.gs-rltg-sw { display: flex; flex-direction: column; gap: 5px; margin: 0 0 10px; text-align: center; }
+.gs-rltg-sw > span { display: block; }
+.gs-rltg-swl { align-self: stretch; border-top: 2.5px dashed var(--gs-ink); }
+.gs-rltg-lw { position: relative; }
+.gs-rltg-lw::before { content: ""; position: absolute; z-index: 0; top: 0; bottom: 0; left: calc((100% - 9rem - 12px) * 0.9); border-left: 1.8px dashed var(--gs-muted); }
+.gs-rltg-tgt::after { content: ""; position: absolute; bottom: -9px; right: calc(10% - 5px); border: 5px solid transparent; border-bottom: 6px solid var(--gs-muted); border-top: 0; }
+
+/* fig 03 */
+.gs-rltg-items { display: flex; flex-wrap: wrap; justify-content: space-around; align-items: flex-start; gap: 20px 24px; }
+.gs-rltg-item { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; text-align: center; }
+.gs-rltg-cap { display: flex; flex-direction: column; align-items: center; }
+.gs-rltg-cap > span { display: block; }
+.gs-rltg-cube { position: relative; isolation: isolate; width: 120px; height: 88px; margin: 0 20px 20px 0; border: 1.4px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rltg-cube::before, .gs-rltg-cube::after { content: ""; position: absolute; z-index: -1; inset: 0; border: 1.4px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rltg-cube::before { transform: translate(10px, 10px); }
+.gs-rltg-cube::after { transform: translate(20px, 20px); }
+.gs-rltg-mat { width: 110px; height: 110px; border: 1.4px solid var(--gs-sea); background: linear-gradient(to top right, var(--gs-panel) calc(50% - 4px), var(--gs-sea) calc(50% - 4px), var(--gs-sea) calc(50% + 4px), var(--gs-panel) calc(50% + 4px)); }
+.gs-rltg-scene { width: 190px; height: 110px; flex-direction: row; justify-content: space-around; }
+.gs-rltg-ghost { width: 70px; height: 62px; border: 1.4px solid var(--gs-rule); background: var(--gs-panel); }
+
+/* fig 04 to 08 */
+.gs-rltg-top, .gs-rltg-top2 { margin-bottom: 8px; }
+.gs-rltg-top2 { align-items: flex-start; justify-content: flex-start; }
+.gs-rltg-top2 > .gs-rltg-box:first-child { align-self: center; flex: 0 0 11.5rem; }
+.gs-rltg-top2 > .gs-rltg-col { flex: 1 1 0; }
+.gs-rltg-rowl > .gs-rltg-box { flex: 1 1 auto; }
+.gs-rltg-tree { display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+.gs-rltg-top { display: flex; justify-content: center; margin: 0; }
+.gs-rltg-fork { position: relative; height: 26px; }
+.gs-rltg-fk { display: block; }
+.gs-rltg-fork::before { content: ""; position: absolute; left: 50%; top: 0; height: 50%; border-left: 1.4px dashed var(--gs-muted); }
+.gs-rltg-fork::after { content: ""; position: absolute; left: 25%; right: 25%; top: 50%; bottom: 0; border: 1.4px dashed var(--gs-muted); border-bottom: 0; }
+.gs-rltg-kids { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.gs-rltg-kids > .gs-rltg-box { margin: 0 6px; }
+.gs-rltg-bgbox { padding: 10px 16px; }
+.gs-rltg-join3 { align-items: center; }
+.gs-rltg-outer { padding: 12px; border: 1.4px solid var(--gs-ex); border-radius: 12px; background: var(--gs-ex-soft); }
+.gs-rltg-ohead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.gs-rltg-chip { padding: 4px 10px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); }
+.gs-rltg-chip > span { display: inline; }
+.gs-rltg-outer .gs-rltg-box { flex: 1 1 0; }
+.gs-rltg-arw { display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; gap: 2px; }
+.gs-rltg-arw > span:first-child { display: block; }
+
+/* fig 09: the two graphs */
+.gs-rltg-dagbox { padding: 10px 12px 12px; border: 1.4px dashed var(--gs-ex); border-radius: 12px; }
+.gs-rltg-dagbox > .gs-rltg-ct { margin-bottom: 8px; }
+.gs-rltg-dag { max-width: 560px; margin: 0 auto; }
+.gs-rltg-fork2 { height: 40px; }
+.gs-rltg-fork2::before { content: ""; position: absolute; left: 50%; top: 0; height: 40%; border-left: 1.4px solid var(--gs-muted); }
+.gs-rltg-fork2::after { left: calc((100% - 44px) / 4); right: calc((100% - 44px) / 4); top: 40%; bottom: 7px; border: 1.4px solid var(--gs-muted); border-bottom: 0; }
+.gs-rltg-fork2 > span:not(.gs-rltg-fk) { position: absolute; top: 38%; font-size: 0.8rem; color: var(--gs-muted); white-space: nowrap; }
+.gs-rltg-fl { left: calc((100% - 44px) / 4 + 6px); }
+.gs-rltg-fr { right: calc((100% - 44px) / 4 + 6px); }
+.gs-rltg-fork2 > .gs-rltg-fk { position: absolute; inset: 0; }
+.gs-rltg-fork2 > .gs-rltg-fk::before, .gs-rltg-fork2 > .gs-rltg-fk::after { content: ""; position: absolute; bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-rltg-fork2 > .gs-rltg-fk::before { left: calc((100% - 44px) / 4 - 5px); }
+.gs-rltg-fork2 > .gs-rltg-fk::after { right: calc((100% - 44px) / 4 - 5px); }
+.gs-rltg-trio { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: start; }
+.gs-rltg-trio > .gs-rltg-box { margin-top: 0; }
+.gs-rltg-maskar { position: relative; align-self: start; height: 40px; margin-top: 4px; }
+.gs-rltg-maskar > span:first-child { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -140%); font-size: 0.8rem; white-space: nowrap; }
+.gs-rltg-maskar > .gs-rltg-hr { position: absolute; left: -1px; right: -1px; top: 12px; width: auto; }
+.gs-rltg-erc { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.gs-rltg-erc > .gs-rltg-dn { margin: 0 auto; }
+.gs-rltg-tail { display: grid; grid-template-columns: 1fr 44px 1fr; align-items: start; max-width: 560px; margin: 0 auto; }
+.gs-rltg-tl { align-items: flex-start; padding: 16px 0 0; text-align: left; }
+.gs-rltg-tmid { min-width: 0; }
+.gs-rltg-dagbox2 { margin-top: 14px; }
+.gs-rltg-ins3 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 8px; max-width: 560px; margin: 0 auto; }
+.gs-rltg-join { position: relative; height: 30px; max-width: 560px; margin: 0 auto; }
+.gs-rltg-join::before { content: ""; position: absolute; left: calc((100% - 16px) / 6); right: calc((100% - 16px) / 6); top: 0; height: 50%; border: 1.4px solid var(--gs-muted); border-top: 0; }
+.gs-rltg-join::after { content: ""; position: absolute; left: 50%; top: 50%; bottom: 6px; border-left: 1.4px solid var(--gs-muted); }
+.gs-rltg-hd { position: absolute; left: calc(50% - 5px); bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-rltg-dagbox2 .gs-rltg-ctr { max-width: 560px; margin: 0 auto; }
+
+/* fig 11 */
+.gs-rltg-line { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.gs-rltg-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 3px solid var(--gs-rule); }
+.gs-rltg-dna { position: relative; height: 34px; }
+.gs-rltg-dna > .gs-rltg-dn { position: absolute; left: calc(50% - 5px); top: 4px; height: 26px; margin: 0; }
+.gs-rltg-dnl { position: absolute; left: calc(50% + 14px); top: 50%; transform: translateY(-50%); color: var(--gs-muted); }
+.gs-rltg-f11 .gs-rltg-ctr { margin: 0; }
+
+/* fig 12: columns are the stages, rows the rungs */
+.gs-rltg-grid { min-width: 560px; }
+.gs-rltg-gr { display: grid; grid-template-columns: 5.5rem repeat(3, minmax(0, 1fr)) minmax(0, 1.25fr); column-gap: 8px; align-items: center; margin-bottom: 8px; }
+.gs-rltg-ghead { margin-bottom: 4px; }
+.gs-rltg-hc { text-align: center; }
+.gs-rltg-ghead .gs-rltg-s { display: block; }
+.gs-rltg-rl { display: block; }
+.gs-rltg-rlo { color: var(--gs-oracle); }
+.gs-rltg-gr > .gs-rltg-box { padding: 6px 8px; }
+.gs-rltg-c2 { grid-column: 2; } .gs-rltg-c3 { grid-column: 3; } .gs-rltg-c4 { grid-column: 4; } .gs-rltg-c5 { grid-column: 5; }
+.gs-rltg-c2w3 { grid-column: 2 / span 3; }
+.gs-rltg-jit { margin: -2px 0 8px 5.5rem; padding-left: 8px; }
+.gs-rltg-jit > span { display: block; }
+.gs-rltg-elb { position: relative; align-self: stretch; }
+.gs-rltg-elb::before { content: ""; position: absolute; left: -8px; width: calc(50% + 8px); top: 50%; border-top: 2px solid var(--gs-oracle); }
+.gs-rltg-elb::after { content: ""; position: absolute; left: 50%; top: -8px; bottom: 50%; border-left: 2px solid var(--gs-oracle); }
+.gs-rltg-elbl { position: absolute; left: calc(50% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; color: var(--gs-oracle); }
+.gs-rltg-upar::after { content: ""; position: absolute; left: 70%; top: -12px; height: 12px; border-left: 2px solid var(--gs-oracle); }
+.gs-rltg-upar::before { content: ""; position: absolute; left: calc(70% - 4px); top: -14px; border: 5px solid transparent; border-bottom: 6px solid var(--gs-oracle); border-top: 0; }
+
+@media (max-width: 520px) {
+  .gs-rltg-cols { grid-template-columns: 1fr; }
+  .gs-rltg-row { flex-direction: column; }
+  .gs-rltg-rowl { flex-direction: column; align-items: stretch; }
+  .gs-rltg-top2 > .gs-rltg-box:first-child { flex-basis: auto; align-self: stretch; }
+  .gs-rltg-ar { flex: 0 0 22px; width: 10px; height: 22px; }
+  .gs-rltg-ar::before { left: 50%; right: auto; top: 0; bottom: 5px; border-top: 0; border-left: 1.4px solid var(--gs-muted); }
+  .gs-rltg-ar::after { left: 0; right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+  .gs-rltg-onlywide { display: none; }
+  .gs-rltg-onlynarrow { display: block; }
+  .gs-rltg-arw { flex-direction: row; gap: 6px; }
+  .gs-rltg-outer .gs-rltg-box { flex: 0 0 auto; align-self: stretch; }
+  .gs-rltg-pill { padding: 10px 16px; border-radius: 28px; }
+  .gs-rltg-kids > .gs-rltg-box { margin: 0 3px; }
+}
+.gs-rltg-elh { position: absolute; left: calc(50% - 4px); top: -11px; border: 5px solid transparent; border-bottom: 6px solid var(--gs-oracle); border-top: 0; }
+
+/* Role ladder: ocean example (gs-rlo-). */
+/* Role-ladder ocean page (gs-rlo-): the ladder, the nouns, the verb, the strategies, the model, the algorithm, the step, the recipe, setup and orchestration.
+   Boxes are .gs-rlo-box with a context class: -ex (outside the jit trace), -in (inside it), -setup (built once), -unit (split, combine), -dash (not a rung). */
+
+.gs-rlo-box { display: flex; flex-direction: column; justify-content: center; gap: 2px; box-sizing: border-box; min-width: 0; padding: 8px 12px; border: 1.4px solid var(--gs-rule); border-radius: 10px; background: var(--gs-panel); color: var(--gs-ink); text-align: left; }
+.gs-rlo-c { align-items: stretch; text-align: center; }
+.gs-rlo-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-rlo-in { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rlo-setup { border-color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-rlo-unit { border-color: var(--gs-unit); background: var(--gs-unit-soft); }
+.gs-rlo-dash { border-style: dashed; border-color: var(--gs-muted); background: transparent; }
+.gs-rlo-em { border-width: 2.8px; }
+.gs-rlo-ln { border-color: var(--gs-sea); background: var(--gs-panel); }
+.gs-rlo-setup .gs-name { color: var(--gs-oracle); }
+.gs-rlo-sub { font-size: 0.875rem; color: var(--gs-muted); }
+.gs-rlo-sub.gs-mono { font-size: 0.8rem; }
+.gs-rlo-note { margin: 8px 0 0; font-size: 0.875rem; color: var(--gs-muted); text-align: center; }
+
+/* A horizontal arrow between boxes of a row; vertical when the row stacks. */
+.gs-rlo-h { position: relative; flex: none; align-self: center; width: 30px; height: 12px; }
+.gs-rlo-h::before { content: ""; position: absolute; left: 0; right: 5px; top: 50%; border-top: 1.4px solid var(--gs-muted); }
+.gs-rlo-h::after { content: ""; position: absolute; right: 0; top: calc(50% - 5.7px); border: 5px solid transparent; border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-rlo-row { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 580px; margin: 0 auto; }
+.gs-rlo-row > .gs-rlo-box { flex: 1 1 0; }
+
+/* Fig 1: the ladder, a two-column grid (the rung boxes, the parallel tool). The dashed arrow is positioned in the grid area of the rungs it crosses (rows 8 to 11). */
+.gs-rlo-lad { position: relative; display: grid; grid-template-columns: 1fr 150px; column-gap: 14px; max-width: 640px; margin: 0 auto; }
+.gs-rlo-lad > .gs-rlo-box { margin-bottom: 10px; }
+.gs-rlo-hd { margin: 0 0 8px; }
+.gs-rlo-hr { text-align: center; }
+.gs-rlo-tool { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 0.875rem; line-height: 1.3; }
+.gs-rlo-t1 { color: var(--gs-ink); }
+.gs-rlo-t2 { color: var(--gs-muted); }
+.gs-rlo-tool-in { border-left: 3px solid var(--gs-sea); margin-left: -8px; padding-left: 8px; }
+.gs-rlo-apply { grid-column: 2; margin: 6px 0 14px; text-align: center; font-size: 0.875rem; color: var(--gs-sea); }
+.gs-rlo-lad > .gs-rlo-jit { grid-column: 1 / -1; margin: 0 0 8px; }
+.gs-rlo-up { position: absolute; z-index: 1; grid-column: 1; grid-row: 8 / 12; left: 40%; top: 0; bottom: 14px; border-left: 1.4px dashed var(--gs-muted); }
+.gs-rlo-up::before { content: ""; position: absolute; left: -5.7px; top: 0; border: 5px solid transparent; border-bottom: 6px solid var(--gs-muted); border-top: 0; }
+@media (max-width: 520px) {
+  .gs-rlo-lad { grid-template-columns: 1fr 112px; column-gap: 10px; }
+  .gs-rlo-lad > .gs-rlo-box { padding: 7px 9px; }
+  .gs-rlo-tool { font-size: 0.75rem; }
+  .gs-rlo-sub { font-size: 0.8rem; overflow-wrap: anywhere; }
+  .gs-rlo-sub.gs-mono { font-size: 0.72rem; }
+  .gs-rlo-tool-in { margin-left: -5px; padding-left: 5px; }
+}
+
+/* Fig 2: three nouns, each an icon and the fact it remembers. */
+.gs-rlo-nouns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 580px; margin: 0 auto; text-align: center; }
+.gs-rlo-noun { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.gs-rlo-ico { position: relative; display: block; width: 84px; height: 64px; margin-bottom: 8px; }
+.gs-rlo-stack > span { position: absolute; display: block; width: 62px; height: 46px; border: 1.4px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rlo-stack > span:nth-child(1) { left: 22px; top: 18px; }
+.gs-rlo-stack > span:nth-child(2) { left: 11px; top: 9px; }
+.gs-rlo-stack > span:nth-child(3) { left: 0; top: 0; }
+.gs-rlo-band { width: 64px; border: 1.4px solid var(--gs-sea); background: linear-gradient(to top right, transparent calc(50% - 3px), color-mix(in srgb, var(--gs-sea) 55%, transparent) calc(50% - 3px), color-mix(in srgb, var(--gs-sea) 55%, transparent) calc(50% + 3px), transparent calc(50% + 3px)), var(--gs-panel); box-sizing: border-box; }
+.gs-rlo-geo { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; width: 100%; max-width: 128px; padding: 0 6px; border: 1.4px solid var(--gs-ex); border-radius: 8px; background: var(--gs-ex-soft); }
+.gs-rlo-geo-in { flex: none; width: 36px; height: 30px; border: 1.4px solid var(--gs-rule); background: var(--gs-panel); }
+.gs-rlo-geo-lab { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; line-height: 1.25; color: var(--gs-muted); }
+@media (max-width: 520px) {
+  .gs-rlo-nouns { gap: 4px; }
+  .gs-rlo-noun .gs-rlo-sub { font-size: 0.75rem; }
+}
+
+/* Fig 3, 5, 6, 7, 9: rows of boxes joined by arrows. */
+.gs-rlo-side { flex: 1 1 0; }
+.gs-rlo-pill { flex: 2 1 0; border-width: 2.8px; border-color: var(--gs-sea); border-radius: 999px; padding: 12px 18px; }
+.gs-rlo-mid { background: var(--gs-panel); }
+.gs-rlo-outs { flex: 1 1 0; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; min-width: 0; }
+.gs-rlo-plan { flex: 1.3 1 0; gap: 3px; text-align: left; }
+.gs-rlo-plan .gs-name { margin-bottom: 2px; text-align: center; }
+.gs-rlo-pl { font-size: 0.9rem; }
+.gs-rlo-o { text-align: left; }
+.gs-rlo-hl { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.gs-rlo-alab { font-size: 0.9rem; color: var(--gs-muted); }
+.gs-rlo-frame { box-sizing: border-box; padding: 12px 14px 10px; border: 1.4px solid var(--gs-ex); border-radius: 12px; background: var(--gs-ex-soft); max-width: 640px; margin: 0 auto; }
+.gs-rlo-frame-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.gs-rlo-frame .gs-name { color: var(--gs-ex); }
+.gs-rlo-chip { padding: 3px 10px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); font-size: 0.875rem; }
+.gs-rlo-jitbox { flex: 1.5 1 0; }
+.gs-rlo-ga { flex: 1 1 0; }
+
+/* Fig 4: the fork to three tapers; each plot is a curve on a baseline. */
+.gs-rlo-taper { max-width: 540px; margin: 0 auto; }
+.gs-rlo-top { max-width: 220px; margin: 0 auto; }
+.gs-rlo-fork { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); height: 28px; }
+.gs-rlo-fork::before { content: ""; position: absolute; left: calc(100% / 6); right: calc(100% / 6); top: 50%; border-top: 1.4px dashed var(--gs-muted); }
+.gs-rlo-fork::after { content: ""; position: absolute; left: 50%; top: 0; height: 50%; border-left: 1.4px dashed var(--gs-muted); }
+.gs-rlo-fork > span { align-self: end; justify-self: start; margin-left: 50%; width: 0; height: 50%; border-left: 1.4px dashed var(--gs-muted); }
+.gs-rlo-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.gs-rlo-3 > .gs-rlo-box { margin: 0 5px; padding: 10px 6px 8px; gap: 6px; }
+.gs-rlo-tap { border-color: var(--gs-sea); }
+.gs-rlo-plot { display: flex; align-items: flex-end; justify-content: center; height: 42px; width: 80%; margin: 0 auto; border-bottom: 3px solid var(--gs-sea); box-sizing: border-box; }
+.gs-rlo-bell { width: 56%; height: 36px; border: 3px solid var(--gs-sea); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; box-sizing: border-box; }
+.gs-rlo-boxcar { width: 44%; height: 30px; border: 3px solid var(--gs-sea); border-bottom: 0; box-sizing: border-box; }
+.gs-rlo-tl { font-size: 0.9rem; }
+
+/* Fig 6: four inputs fan into the algorithm through a bracket. */
+.gs-rlo-fan > .gs-rlo-box { flex: 1.1 1 0; }
+.gs-rlo-fan > .gs-rlo-xa { flex: 0.5 1 0; }
+.gs-rlo-ins { position: relative; flex: 1 1 0; display: flex; flex-direction: column; gap: 8px; padding-right: 24px; min-width: 0; }
+.gs-rlo-ins::before { content: ""; position: absolute; right: 0; top: 19px; bottom: 19px; border-left: 1.4px solid var(--gs-muted); }
+.gs-rlo-ins > .gs-rlo-box { position: relative; height: 38px; padding: 0 8px; }
+.gs-rlo-ins > .gs-rlo-box::after { content: ""; position: absolute; left: 100%; top: 50%; width: 24px; border-top: 1.4px solid var(--gs-muted); }
+.gs-rlo-fan > .gs-rlo-ins + .gs-rlo-h { margin-left: -1px; }
+
+/* Fig 8: the graph. */
+.gs-rlo-graph { max-width: 560px; }
+.gs-rlo-col { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.gs-rlo-head { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+/* Fig 10: five windows on one line. */
+.gs-rlo-orch { max-width: 580px; margin: 0 auto; }
+.gs-rlo-wins { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0; padding: 0 4px; }
+.gs-rlo-wins::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 3px solid var(--gs-rule); }
+.gs-rlo-wins > .gs-rlo-box { position: relative; padding: 14px 4px; }
+.gs-rlo-retry { border: 2.8px dashed var(--gs-ink); }
+
+/* Narrow screens: rows stack and their arrows point down. */
+@media (max-width: 520px) {
+  .gs-rlo-row { flex-direction: column; align-items: stretch; }
+  .gs-rlo-row > .gs-rlo-box, .gs-rlo-row > .gs-rlo-outs { flex: none; }
+  .gs-rlo-pill { border-radius: 28px; }
+  .gs-rlo-h { width: 12px; height: 24px; align-self: center; }
+  .gs-rlo-h::before { left: 50%; right: auto; top: 0; bottom: 5px; border-top: 0; border-left: 1.4px solid var(--gs-muted); }
+  .gs-rlo-h::after { left: calc(50% - 5px); right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+  .gs-rlo-outs { grid-template-columns: 1fr; justify-items: stretch; gap: 0; }
+  .gs-rlo-outs > .gs-rlo-h { justify-self: center; }
+  .gs-rlo-outs > .gs-rlo-box { margin-bottom: 4px; }
+  .gs-rlo-hl { flex-direction: row; justify-content: center; gap: 8px; }
+  .gs-rlo-ins { padding-right: 0; }
+  .gs-rlo-ins::before, .gs-rlo-ins > .gs-rlo-box::after { display: none; }
+  .gs-rlo-3 > .gs-rlo-box { margin: 0 2px; padding: 8px 2px; }
+  .gs-rlo-wins { gap: 5px; padding: 0; }
+  .gs-rlo-wins > .gs-rlo-box { font-size: 0.72rem; padding: 12px 2px; border-radius: 8px; }
+}
+
+/* Role ladder and Why (gs-rlw-). */
+/* Role ladder and Why (gs-rlw-): the marks key, the two-column ladder, the which-rung questions, the user bands, the plume scene and the six lenses.
+   Colours are the role-ladder kit: ex = outside the jit trace, sea = inside it, oracle = setup, ink, panel and rule for the rest. */
+
+/* Shared: an arrow that runs right (.gs-rlw-go), a figure title, and a quiet note. */
+.gs-rlw-title { margin-bottom: 10px; font-weight: 700; }
+.gs-rlw-note { margin-top: 10px; font-size: 0.9rem; color: var(--gs-muted); }
+.gs-rlw-go { position: relative; align-self: center; height: 0; border-top: 2px solid var(--gs-muted); margin-right: 7px; }
+.gs-rlw-go::after { content: ""; position: absolute; right: -7px; top: -6px; border: 5px solid transparent; border-left: 7px solid var(--gs-muted); border-right: 0; }
+.gs-rlw-go-sea { border-top-color: var(--gs-sea); }
+.gs-rlw-go-sea::after { border-left-color: var(--gs-sea); }
+
+/* Marks key: a swatch of each line mark beside what it says. */
+.gs-rlw-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; padding: 14px 16px; border-radius: 10px; background: var(--gs-panel); }
+.gs-rlw-mk { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.gs-rlw-sw { position: relative; flex: none; width: 72px; height: 28px; }
+.gs-rlw-sw::before, .gs-rlw-sw::after { content: ""; position: absolute; }
+.gs-rlw-sw-jit::before { left: 0; right: 0; top: 50%; border-top: 3px dashed var(--gs-ink); }
+.gs-rlw-sw-exact::before { left: 0; right: 7px; top: 50%; border-top: 2px solid var(--gs-muted); }
+.gs-rlw-sw-exact::after, .gs-rlw-sw-lossy::after { right: 0; top: calc(50% - 6px); border: 6px solid transparent; border-left: 9px solid var(--gs-ink); border-right: 0; }
+.gs-rlw-sw-lossy::before { left: 0; right: 9px; top: 50%; border-top: 3px dotted var(--gs-ink); }
+.gs-rlw-sw-view::before { left: 6px; right: 6px; top: 1px; bottom: 1px; border: 1.4px dashed var(--gs-ink); border-radius: 7px; }
+.gs-rlw-sw-look::before { left: calc(50% - 11px); top: 3px; width: 22px; height: 22px; box-sizing: border-box; border: 2.5px solid var(--gs-ink); border-radius: 50%; }
+.gs-rlw-sw-obs::before { left: calc(50% - 7px); top: 7px; width: 14px; height: 14px; box-sizing: border-box; border: 1.2px solid var(--gs-ink); border-radius: 50%; background: var(--gs-ex); }
+
+/* Two-column ladder: one row per rung, the rung's label then a cell for each science. */
+.gs-rlw-two { display: flex; flex-direction: column; gap: 8px; min-width: 460px; }
+.gs-rlw-head, .gs-rlw-row { display: grid; grid-template-columns: minmax(6.5rem, 0.9fr) minmax(0, 1.4fr) minmax(0, 1.4fr); gap: 8px; align-items: center; }
+.gs-rlw-head { padding: 0 10px; }
+.gs-rlw-col { display: flex; flex-direction: column; text-align: center; }
+.gs-rlw-n { font-weight: 700; }
+.gs-rlw-g { font-size: 0.85rem; color: var(--gs-muted); }
+.gs-rlw-lab { display: flex; flex-direction: column; }
+.gs-rlw-row { padding: 8px 10px; border: 1.4px solid var(--gs-rule); border-radius: 10px; }
+.gs-rlw-cell { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.4em; min-width: 0; padding: 6px 10px; border: 1.2px solid var(--gs-rule); border-radius: 7px; background: var(--gs-panel); font-size: 0.85rem; overflow-wrap: anywhere; }
+.gs-rlw-orch { border-style: dashed; border-color: var(--gs-muted); }
+.gs-rlw-orch .gs-rlw-cell { border-color: transparent; background: none; color: var(--gs-muted); }
+.gs-rlw-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-rlw-ex .gs-rlw-cell { border-color: var(--gs-ex); }
+.gs-rlw-sea { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rlw-sea .gs-rlw-cell { border-color: var(--gs-sea); }
+.gs-rlw-key { border-width: 3px; }
+.gs-rlw-setup { margin-top: 6px; border-color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-rlw-setup .gs-rlw-n { color: var(--gs-oracle); }
+.gs-rlw-setup .gs-rlw-cell { border-color: var(--gs-rule); }
+.gs-rlw-two .gs-switch { margin: 2px 0 4px; }
+
+/* Which rung: eight questions, each with a down arrow to the next and a right arrow to its answer. */
+.gs-rlw-which { display: flex; flex-direction: column; max-width: 680px; margin: 0 auto; }
+.gs-rlw-qrow { display: grid; grid-template-columns: minmax(0, 1fr) 24px 8.5rem; align-items: center; gap: 6px; }
+.gs-rlw-qb { padding: 10px 14px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); }
+.gs-rlw-ans { font-weight: 700; }
+.gs-rlw-dn { position: relative; width: 0; height: 18px; margin-left: 12%; border-left: 2px solid var(--gs-muted); }
+.gs-rlw-dn::after { content: ""; position: absolute; left: -6px; bottom: -1px; border: 5px solid transparent; border-top: 7px solid var(--gs-muted); border-bottom: 0; }
+@media (max-width: 520px) {
+  .gs-rlw-qrow { grid-template-columns: minmax(0, 1fr) 16px 6.6rem; gap: 4px; }
+  .gs-rlw-qb { padding: 8px 10px; font-size: 0.9rem; }
+  .gs-rlw-ans { font-size: 0.9rem; }
+}
+
+/* Who works where: a grid of nine rung rows and four user columns; a filled bar spans the rungs a user works at, a dashed floor sits on the rung they treat as given. */
+.gs-rlw-bands { display: grid; grid-template-columns: 8rem repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(9, 2.5rem) auto; min-width: 460px; max-width: 760px; margin: 0 auto; }
+.gs-rlw-rl { grid-column: 1; align-self: center; font-size: 0.9rem; }
+.gs-rlw-hl { grid-column: 2 / -1; border-bottom: 1px solid var(--gs-rule); }
+.gs-rlw-bar { margin: 4px 10px; border: 1.4px solid; border-radius: 8px; z-index: 1; }
+.gs-rlw-bar-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-rlw-bar-sea { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rlw-floor { margin: 6px 14px; border: 1.4px dashed var(--gs-ink); border-radius: 8px; z-index: 2; }
+.gs-rlw-floor-key { border-width: 2.5px; }
+.gs-rlw-who { grid-row: 10; padding-top: 8px; text-align: center; font-size: 0.9rem; }
+
+/* Plume scene (Why): a small grid of pixels, tinted by --o of the oracle colour, and the four questions fanned out by elbow connectors. */
+.gs-rlw-scene { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px; align-items: center; }
+.gs-rlw-plume { display: flex; flex-direction: column; }
+.gs-rlw-wind { position: relative; align-self: flex-start; margin: 0 0 6px 4px; padding-left: 52px; font-size: 0.85rem; color: var(--gs-muted); }
+.gs-rlw-wind::before { content: ""; position: absolute; left: 0; width: 44px; top: 50%; border-top: 2px solid var(--gs-muted); }
+.gs-rlw-wind::after { content: ""; position: absolute; left: 38px; top: calc(50% - 5px); border: 5px solid transparent; border-left: 7px solid var(--gs-muted); border-right: 0; }
+.gs-rlw-px { display: grid; grid-template-columns: repeat(12, 1fr); border: 1px solid var(--gs-muted); }
+.gs-rlw-c { position: relative; aspect-ratio: 1; box-shadow: inset 0 0 0 0.2px var(--gs-rule); background: color-mix(in srgb, var(--gs-oracle) calc(var(--o) * 100%), transparent); }
+.gs-rlw-fac::after { content: ""; position: absolute; inset: 22%; border: 1.5px solid var(--gs-ink); border-radius: 50%; background: var(--gs-panel); }
+.gs-rlw-fl { margin: 6px 0 0 calc(100% / 12 * 3); font-size: 0.85rem; color: var(--gs-muted); }
+.gs-rlw-fl-sub { margin-left: 0; margin-top: 8px; }
+.gs-rlw-fan { position: relative; padding-left: 36px; }
+.gs-rlw-fan::before { content: ""; position: absolute; left: 0; width: 18px; top: 50%; border-top: 1.4px solid var(--gs-muted); }
+.gs-rlw-qr { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 10px; row-gap: 2px; margin: 4px 0; padding: 8px 12px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); }
+.gs-rlw-qr::before { content: ""; position: absolute; left: -18px; width: 12px; top: var(--gs-rlw-vt, -4px); bottom: var(--gs-rlw-vb, -4px); background: linear-gradient(var(--gs-muted), var(--gs-muted)) 0 0 / 1.4px 100% no-repeat, linear-gradient(var(--gs-muted), var(--gs-muted)) 0 var(--gs-rlw-hy, 50%) / 100% 1.4px no-repeat; }
+.gs-rlw-qr::after { content: ""; position: absolute; left: -7px; top: calc(50% - 5px); border: 5px solid transparent; border-left: 7px solid var(--gs-muted); border-right: 0; }
+.gs-rlw-qr-first { --gs-rlw-vt: 50%; --gs-rlw-hy: 0; }
+.gs-rlw-qr-last { --gs-rlw-vb: 50%; --gs-rlw-hy: 100%; }
+.gs-rlw-bn { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--gs-sea); color: var(--gs-panel); font-size: 0.85rem; font-weight: 700; }
+.gs-rlw-qt { font-weight: 700; }
+.gs-rlw-dec { font-size: 0.9rem; color: var(--gs-oracle); text-align: right; }
+.gs-rlw-sub { grid-column: 2 / -1; font-size: 0.85rem; color: var(--gs-muted); }
+@media (max-width: 520px) {
+  .gs-rlw-scene { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .gs-rlw-fan::before { display: none; }
+  .gs-rlw-qr { grid-template-columns: auto minmax(0, 1fr); }
+  .gs-rlw-dec { grid-column: 2; text-align: left; }
+}
+
+/* Six lenses (Why): a difficulty on the left, an arrow, the lens on the right; the last row is dashed. */
+.gs-rlw-lens { display: flex; flex-direction: column; gap: 10px; }
+.gs-rlw-lens .gs-rlw-title { margin-bottom: 0; }
+.gs-rlw-lrow { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: stretch; }
+.gs-rlw-lhead { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-rlw-lb { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; align-content: center; padding: 8px 12px; border: 1.4px solid; border-radius: 8px; }
+.gs-rlw-lq { grid-template-columns: minmax(0, 1fr); border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-rlw-la { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-rlw-lt { font-weight: 700; }
+.gs-rlw-ls { font-size: 0.85rem; color: var(--gs-muted); }
+.gs-rlw-la .gs-rlw-bn { grid-row: 1 / span 2; align-self: center; }
+.gs-rlw-la .gs-rlw-lt, .gs-rlw-la .gs-rlw-ls { grid-column: 2; }
+.gs-rlw-thin .gs-rlw-la { border-style: dashed; border-color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-rlw-thin .gs-rlw-go-sea { border-top-style: dashed; border-top-color: var(--gs-oracle); }
+.gs-rlw-thin .gs-rlw-go-sea::after { border-left-color: var(--gs-oracle); }
+@media (max-width: 520px) {
+  .gs-rlw-lrow { grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); }
+  .gs-rlw-lb { padding: 7px 8px; column-gap: 6px; }
+  .gs-rlw-lt { font-size: 0.9rem; }
+  .gs-rlw-ls { font-size: 0.78rem; }
+}

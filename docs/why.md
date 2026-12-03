@@ -19,13 +19,183 @@ One faint plume on one satellite image raises four questions that the image cann
 
 The imaging spectrometer EMIT passes over a gas facility. Its pixels are 60 m across, and in a patch of about a hundred of them the light at 2.3 µm is slightly dimmer than its neighbours, as if something were absorbing it. Methane absorbs there. So might a dark roof, the edge of a cloud, or noise.
 
-:::{figure} images/why/fig01.svg
-:label: fig-why-scene
-:alt: A small grid of pixels with a faint plume drifting from a facility. Arrows lead from it to four questions: is it a plume, how much is coming out, whose is it, and will it come back, each ending in the decision it feeds.
-:width: 100%
+(fig-why-scene)=
+::::::{div}
+:class: gs-figure
 
+<div class="gs-rlw-title">One overpass, a faint smudge, four questions</div>
+
+:::::{div}
+:class: gs-rlw-scene
+
+<div class="gs-rlw-plume">
+<span class="gs-rlw-wind">wind, roughly</span>
+<div class="gs-rlw-px">
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.09"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.09"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.02"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.00"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.02"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.16"></span>
+<span class="gs-rlw-c" style="--o:0.14"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.45"></span>
+<span class="gs-rlw-c" style="--o:0.36"></span>
+<span class="gs-rlw-c" style="--o:0.31"></span>
+<span class="gs-rlw-c" style="--o:0.19"></span>
+<span class="gs-rlw-c" style="--o:0.15"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.02"></span>
+<span class="gs-rlw-c" style="--o:0.45"></span>
+<span class="gs-rlw-c" style="--o:0.45"></span>
+<span class="gs-rlw-c" style="--o:0.43"></span>
+<span class="gs-rlw-c" style="--o:0.26"></span>
+<span class="gs-rlw-c" style="--o:0.23"></span>
+<span class="gs-rlw-c" style="--o:0.21"></span>
+<span class="gs-rlw-c" style="--o:0.16"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.02"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c gs-rlw-fac" style="--o:0.58"></span>
+<span class="gs-rlw-c" style="--o:0.58"></span>
+<span class="gs-rlw-c" style="--o:0.50"></span>
+<span class="gs-rlw-c" style="--o:0.44"></span>
+<span class="gs-rlw-c" style="--o:0.35"></span>
+<span class="gs-rlw-c" style="--o:0.28"></span>
+<span class="gs-rlw-c" style="--o:0.25"></span>
+<span class="gs-rlw-c" style="--o:0.16"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.43"></span>
+<span class="gs-rlw-c" style="--o:0.49"></span>
+<span class="gs-rlw-c" style="--o:0.36"></span>
+<span class="gs-rlw-c" style="--o:0.30"></span>
+<span class="gs-rlw-c" style="--o:0.24"></span>
+<span class="gs-rlw-c" style="--o:0.12"></span>
+<span class="gs-rlw-c" style="--o:0.20"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.41"></span>
+<span class="gs-rlw-c" style="--o:0.38"></span>
+<span class="gs-rlw-c" style="--o:0.32"></span>
+<span class="gs-rlw-c" style="--o:0.19"></span>
+<span class="gs-rlw-c" style="--o:0.18"></span>
+<span class="gs-rlw-c" style="--o:0.00"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.02"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.00"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.08"></span>
+<span class="gs-rlw-c" style="--o:0.18"></span>
+<span class="gs-rlw-c" style="--o:0.19"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.03"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.06"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.04"></span>
+<span class="gs-rlw-c" style="--o:0.01"></span>
+<span class="gs-rlw-c" style="--o:0.05"></span>
+<span class="gs-rlw-c" style="--o:0.07"></span>
+</div>
+<span class="gs-rlw-fl">facility</span>
+<span class="gs-rlw-fl gs-rlw-fl-sub">EMIT · 60 m pixels · one overpass</span>
+</div>
+
+::::{div}
+:class: gs-rlw-fan
+
+:::{div}
+:class: gs-rlw-qr gs-rlw-qr-first
+<span class="gs-rlw-bn">1</span><span class="gs-rlw-qt">Is it a plume?</span><span class="gs-rlw-dec">→ alert or ignore</span>
+
+<span class="gs-rlw-sub">or a bright roof, a cloud edge, noise</span>
+:::
+
+:::{div}
+:class: gs-rlw-qr gs-rlw-qr-mid
+<span class="gs-rlw-bn">2</span><span class="gs-rlw-qt">How much is coming out?</span><span class="gs-rlw-dec">→ how urgent</span>
+
+{span .gs-rlw-sub}`a rate, in $\mathrm{t\,h^{-1}}$, with an error bar`
+:::
+
+:::{div}
+:class: gs-rlw-qr gs-rlw-qr-mid
+<span class="gs-rlw-bn">3</span><span class="gs-rlw-qt">Whose is it?</span><span class="gs-rlw-dec">→ who gets notified</span>
+
+<span class="gs-rlw-sub">which facility, which operator</span>
+:::
+
+:::{div}
+:class: gs-rlw-qr gs-rlw-qr-last
+<span class="gs-rlw-bn">4</span><span class="gs-rlw-qt">Will it come back?</span><span class="gs-rlw-dec">→ revisit, report a total</span>
+
+<span class="gs-rlw-sub">one smudge says nothing about tomorrow</span>
+:::
+
+<div class="gs-rlw-note">Nothing in the image answers any of them directly.</div>
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 One overpass gives a faint smudge. Each of the four questions it raises feeds a decision, and none is answered by the image itself.
 :::
+::::::
 
 Someone responsible for methane emissions needs four answers, and each one feeds a decision:
 
@@ -109,13 +279,26 @@ Six difficulties recur across all five problems. None is specific to one domain.
 
 Each difficulty is answered by one part of the stack, and the docs are read in that order.
 
-:::{figure} images/why/fig02.svg
-:label: fig-why-lenses
-:alt: Six rows. Indirect data maps to data levels; sparse and mismatched data to numerical methods; wrong models to mathematical modelling; uncertainty through the chain to scientific ML; big archives to data engineering; and no way to check the answer to the applications and GeoBench, drawn dashed as the thinnest part.
-:width: 100%
+(fig-why-lenses)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-rlw-lens">
+<div class="gs-rlw-title">Six difficulties, and the lens that answers each</div>
+<div class="gs-rlw-lrow gs-rlw-lhead"><span>what makes it hard</span><span></span><span>where the stack answers it</span></div>
+<div class="gs-rlw-lrow"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">The data is indirect</span><span class="gs-rlw-ls">we measure radiance, not methane</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">1</span><span class="gs-rlw-lt">Data levels</span><span class="gs-rlw-ls">every arrow between levels is an operator</span></span></div>
+<div class="gs-rlw-lrow"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">The data is sparse and mismatched</span><span class="gs-rlw-ls">tracks, swaths, stations, footprints</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">2</span><span class="gs-rlw-lt">Numerical methods</span><span class="gs-rlw-ls">fields, grids and operators on them</span></span></div>
+<div class="gs-rlw-lrow"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">The models are wrong</span><span class="gs-rlw-ls">some misfit is systematic, not noise</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">3</span><span class="gs-rlw-lt">Mathematical modelling</span><span class="gs-rlw-ls">the outer loop changes the model</span></span></div>
+<div class="gs-rlw-lrow"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">Uncertainty must survive the chain</span><span class="gs-rlw-ls">and the slow parts must get fast</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">4</span><span class="gs-rlw-lt">Scientific ML</span><span class="gs-rlw-ls">probabilistic models and emulators</span></span></div>
+<div class="gs-rlw-lrow"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">The archives are big</span><span class="gs-rlw-ls">terabytes on object storage, growing</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">5</span><span class="gs-rlw-lt">Data engineering</span><span class="gs-rlw-ls">find, read, compute, keep</span></span></div>
+<div class="gs-rlw-lrow gs-rlw-thin"><span class="gs-rlw-lb gs-rlw-lq"><span class="gs-rlw-lt">Nobody can check the answer</span><span class="gs-rlw-ls">no ground truth for a real plume</span></span><span class="gs-rlw-go gs-rlw-go-sea"></span><span class="gs-rlw-lb gs-rlw-la"><span class="gs-rlw-bn">★</span><span class="gs-rlw-lt">Applications and GeoBench</span><span class="gs-rlw-ls">a reference, a frozen protocol</span></span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Six difficulties, and the lens that answers each. The numbers are the stops on the reading path; the last row is the stack's thinnest part today.
 :::
+::::
 
 | Difficulty | Answered by | How |
 |---|---|---|

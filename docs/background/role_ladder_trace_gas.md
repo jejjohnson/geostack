@@ -51,13 +51,54 @@ The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at
 (bg-role-ladder-trace-gas-problem)=
 ## The problem: a cell with no address
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig01.svg
-:label: fig-bg-role-ladder-trace-gas-problem
-:alt: A single notebook cell does the whole job; reusing a piece, swapping a method and saving the settings all require copying or editing the cell
-:width: 90%
+(fig-bg-role-ladder-trace-gas-problem)=
+:::::::{div}
+:class: gs-figure
+
+::::::{div}
+:class: gs-rltg-fig gs-rltg-f01
+
+<span class="gs-rltg-title">One notebook cell, radiance in, emission rate out</span>
+
+:::::{div}
+:class: gs-rltg-cols
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-cell
+
+<span class="gs-rltg-l">read the scene</span><span class="gs-rltg-l">fit mean and covariance</span><span class="gs-rltg-l">build the methane signature</span><span class="gs-rltg-l">filter every pixel</span>{span .gs-rltg-l}`threshold at $3\sigma$`<span class="gs-rltg-l">drop small blobs</span>{span .gs-rltg-l}`pixel area $\times$ mass $\times$ wind`
+:::
+
+::::{div}
+:class: gs-rltg-side
+
+:::{div}
+:class: gs-rltg-box gs-rltg-dash gs-rltg-q3
+
+<span class="gs-rltg-b">Reuse</span>{span .gs-rltg-l}`another script needs $\sigma$, the noise`<span class="gs-rltg-fx">Copy the cell.</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-dash gs-rltg-q3
+
+<span class="gs-rltg-b">Swap</span><span class="gs-rltg-l">try a different covariance estimator</span><span class="gs-rltg-fx">Edit the middle of the cell.</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-dash gs-rltg-q3
+
+<span class="gs-rltg-b">Save</span><span class="gs-rltg-l">rerun last month's settings exactly</span><span class="gs-rltg-fx">Which version of the cell?</span>
+:::
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 The job is right and the code works. What is missing is any answer to “where does each piece belong?”, so every piece belongs to this one cell.
 :::
+:::::::
 
 ```python
 # Shapes: B = 40 bands; R × C = 96 × 96 pixels; P = R C pixels
@@ -83,13 +124,210 @@ And the cell stops at one scene. The next question, how often does this facility
 
 Each rung with its grammar, one piece from the scene, and how it scales. The dashed line is the `jit` boundary.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig02.svg
-:label: fig-bg-role-ladder-trace-gas-ladder
-:alt: The role ladder for the trace-gas job from the radiance cube and the event catalogue to the two recipes, with the jit boundary between algorithm and step, setup beside the model and orchestration above
-:width: 90%
+(fig-bg-role-ladder-trace-gas-ladder)=
+::::::::{div}
+:class: gs-figure
+
+:::::::{div}
+:class: gs-scroll
+
+::::::{div}
+:class: gs-rltg-ladder
+
+::::{div}
+:class: gs-rltg-lrow gs-rltg-lhead
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-b">rung · grammar · running example</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-b">how it scales</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-dash
+
+<span class="gs-rltg-b">orchestration · not a rung</span><span class="gs-rltg-s">every new scene; every facility when its catalogue grows</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-l">Airflow, dask</span><span class="gs-rltg-l">scenes, facilities</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-ex
+
+<span class="gs-rltg-b">⑥ recipe · paragraph</span><span class="gs-rltg-cs">plume_recipe (per scene), persistency_recipe</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-l">two units of work</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-ex
+
+<span class="gs-rltg-b">⑤ step · sentence + settings</span><span class="gs-rltg-cs">MethaneRetrieval(…), …, Persistency(…)</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-l">one carrier per call</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-sw
+
+<span class="gs-rltg-l">carriers above · arrays below</span><span class="gs-rltg-swl"></span>{span .gs-rltg-b}`jit boundary: unwrap $\pi$, compute, rewrap $\iota$`
+:::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-in gs-rltg-hl
+
+<span class="gs-rltg-b">④ algorithm · sentence</span><span class="gs-rltg-cs">matched_filter, …, fit_poisson_rate</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-bar
+
+<span class="gs-rltg-l">vectorised over pixels</span>
+:::
+::::
+
+:::::{div}
+:class: gs-rltg-lw
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-in gs-rltg-tgt
+
+<span class="gs-rltg-b">③ model · noun phrase</span>{span .gs-rltg-s}`<span class="gs-rltg-c">Background</span> $(\gvect{\mu}, \gmat{\Sigma})$, <span class="gs-rltg-c">InstrumentPOD</span>`
+:::
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-bar
+
+<span class="gs-rltg-l">state built once</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-in
+
+<span class="gs-rltg-b">② strategy · adverb</span><span class="gs-rltg-cs">LedoitWolf, SigmaThreshold, LognormalMark</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-bar
+
+<span class="gs-rltg-l">settings only: swappable</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-in
+
+<span class="gs-rltg-b">① primitive · verb</span><span class="gs-rltg-cs">target_signature, pixel_area, compute_E_Pd</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-bar
+
+<span class="gs-rltg-l">NumPy, SciPy</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-in
+
+<span class="gs-rltg-b">⓪ structure · noun</span>{span .gs-rltg-s}`<span class="gs-rltg-c">radiance</span> <span class="gs-rltg-c">(band, y, x)</span>, $\gmat{\Sigma}$, <span class="gs-rltg-c">EmissionCatalog</span>`
+:::
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-bar
+
+<span class="gs-rltg-l">the band axis</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow gs-rltg-lapply
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-sp"></span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-fs">apply context</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-lrow
+
+:::{div}
+:class: gs-rltg-box gs-rltg-left gs-rltg-set
+
+<span class="gs-rltg-bo">setup · beside the ladder</span><span class="gs-rltg-cs">Background.fit(spectra), load_pod_calibrations(…)</span><span class="gs-rltg-s">builds ③’s state once: per scene, per campaign</span>
+:::
+
+:::{div}
+:class: gs-rltg-ln
+
+<span class="gs-rltg-l">outside the trace</span>
+:::
+::::
+:::::
+::::::
+:::::::
+
+:::{div}
+:class: gs-figcap
 
 Colour is the execution context: blue outside the trace, teal inside, amber built once. The dashed arrow is setup building the model's state.
 :::
+::::::::
 
 The code below is NumPy, SciPy and scikit-learn, so that the notebook runs without JAX; its strategies and model are plain dataclasses where the stack uses equinox Modules, and `Scene` stands in for `GeoArray`. The `jit` boundary is where it would fall: everything below it takes arrays and numbers only.
 
@@ -100,13 +338,72 @@ The persistency pieces are from `plumax.population` at `290f31f`, the commit the
 
 What the verbs act on. It does nothing on its own; it records *what* something is. Here the nouns are the radiance cube, the covariance, and the scene that carries the cube with its pixel size and attributes.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig03.svg
-:label: fig-bg-role-ladder-trace-gas-r0
-:alt: Three nouns of the methane job: the radiance cube, the background covariance and the Scene carrier
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r0)=
+:::::::{div}
+:class: gs-figure
+
+::::::{div}
+:class: gs-rltg-fig gs-rltg-f03
+
+:::::{div}
+:class: gs-rltg-items
+
+::::{div}
+:class: gs-rltg-item
+
+:::{div}
+:class: gs-rltg-cube
+
+<span class="gs-rltg-empty"></span>
+:::
+
+:::{div}
+:class: gs-rltg-cap
+
+<span class="gs-rltg-b">radiance</span><span class="gs-rltg-cs">(band, y, x)</span>{span .gs-rltg-s}`$\mu\mathrm{W\,cm^{-2}\,sr^{-1}\,nm^{-1}}$`
+:::
+::::
+
+::::{div}
+:class: gs-rltg-item
+
+:::{div}
+:class: gs-rltg-mat
+
+<span class="gs-rltg-empty"></span>
+:::
+
+:::{div}
+:class: gs-rltg-cap
+
+{span .gs-rltg-b}`$\gmat{\Sigma}$`<span class="gs-rltg-s">remembers: symmetric, positive definite</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-item
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex gs-rltg-scene
+
+<span class="gs-rltg-ghost"></span>{span .gs-rltg-s}`$60\ \mathrm{m}$`<span class="gs-rltg-s">attrs</span>
+:::
+
+:::{div}
+:class: gs-rltg-cap
+
+<span class="gs-rltg-b">Scene</span><span class="gs-rltg-s">remembers: pixel size and what was measured</span>
+:::
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 Three nouns of the scene, each with the one fact it remembers.
 :::
+:::::::
 
 | | |
 |---|---|
@@ -148,13 +445,48 @@ window_starts = np.asarray(overpass_times)                      # (W,)
 
 One call on a noun, a plain function of arrays and numbers. It knows nothing of methane plumes or satellites: the radiance change per unit of methane, the area of a pixel, the connected pieces of a mask.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig04.svg
-:label: fig-bg-role-ladder-trace-gas-r1
-:alt: A noun goes through one verb to a noun: the mean spectrum and the absorption give the target signature
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r1)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-rltg-fig gs-rltg-f04
+
+::::{div}
+:class: gs-rltg-row
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-b}`$\gvect{\mu}, \vect{k}$`<span class="gs-rltg-cs">(band,) each</span>
+:::
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2 gs-rltg-hl gs-rltg-pill
+
+{span .gs-rltg-l}`<span class="gs-rltg-c">target_signature</span>$(\gvect{\mu}, \vect{k}, M)$`{span .gs-rltg-s}`$\vect{t} = -M\,(\vect{k} \odot \gvect{\mu})$`
+:::
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-b}`$\vect{t}$`<span class="gs-rltg-cs">(band,)</span>
+:::
+::::
+
+{span .gs-rltg-note}`no state · $\mathcal{O}(\text{band})$ · knows radiance and absorption, nothing about plumes`
+:::::
+
+:::{div}
+:class: gs-figcap
 
 `target_signature` turns the mean spectrum and the absorption into the radiance change per ppm m of methane.
 :::
+::::::
 
 | | |
 |---|---|
@@ -219,13 +551,56 @@ mean_detection = pop.compute_E_Pd(                               # → ()
 
 How something is done: settings only, never data. Two strategies that answer the same question are interchangeable, which is the point. Here the families are the covariance estimator and the threshold rule.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig05.svg
-:label: fig-bg-role-ladder-trace-gas-r2
-:alt: Two covariance estimators, LedoitWolf and SampleCovariance, plug into the same slot of the background fit, with the emission rate each gives
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r2)=
+:::::::{div}
+:class: gs-figure
+
+::::::{div}
+:class: gs-rltg-fig gs-rltg-f05
+
+:::::{div}
+:class: gs-rltg-tree
+
+::::{div}
+:class: gs-rltg-top
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-hl
+
+<span class="gs-rltg-c">Background.fit(…, estimator=?)</span>{span .gs-rltg-s}`$\hat{\gmat{\Sigma}} =$ <span class="gs-rltg-c">estimator(spectra)</span>`
+:::
+::::
+
+:::{div}
+:class: gs-rltg-fork
+
+<span class="gs-rltg-fk"></span>
+:::
+
+::::{div}
+:class: gs-rltg-kids
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2
+
+<span class="gs-rltg-c">LedoitWolf</span>{span .gs-rltg-s}`shrink towards $\sigma^2 \mat{I}$`{span .gs-rltg-l}`$\hat{Q} = 5.683\ \mathrm{kg\,s^{-1}}$`
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2
+
+<span class="gs-rltg-c">SampleCovariance</span>{span .gs-rltg-s}`the plain sample $\gmat{\Sigma}$`{span .gs-rltg-l}`$\hat{Q} = 5.678\ \mathrm{kg\,s^{-1}}$`
+:::
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 Same algorithm, same statement of the filter; the estimator changes how Σ is estimated, and the rate moves in the third decimal.
 :::
+:::::::
 
 | | |
 |---|---|
@@ -292,13 +667,68 @@ With 40 bands and 9 216 pixels the sample covariance is well conditioned, so shr
 
 A noun with meaning and fitted state: not "a matrix" but "this scene's background", with its mean and covariance and the things only it can answer (solve with Σ, the noise of a filter built on it). It exists so that two algorithms can share the state.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig06.svg
-:label: fig-bg-role-ladder-trace-gas-r3
-:alt: Setup fits the background once; the matched filter reads its solve and the segmentation reads its noise level
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r3)=
+::::::::{div}
+:class: gs-figure
+
+:::::::{div}
+:class: gs-rltg-fig gs-rltg-f06
+
+::::::{div}
+:class: gs-rltg-row
+
+:::{div}
+:class: gs-rltg-box gs-rltg-set
+
+<span class="gs-rltg-bo">setup</span><span class="gs-rltg-cs">Background.fit</span>
+:::
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-hl gs-rltg-left gs-rltg-bgbox
+
+<span class="gs-rltg-cb">Background</span>{span .gs-rltg-l}`$\gvect{\theta}$: estimator = LW`{span .gs-rltg-l}`$\gvect{\psi}$: $\gvect{\mu}$ <span class="gs-rltg-c">(band,)</span>`{span .gs-rltg-l}`$\gvect{\psi}$: $\gmat{\Sigma}$ <span class="gs-rltg-c">(band, band)</span>`
+:::
+
+:::::{div}
+:class: gs-rltg-col
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2
+
+{span .gs-rltg-l}`solve: $\gmat{\Sigma}^{-1}\vect{t}$`<span class="gs-rltg-cs">matched_filter</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2
+
+{span .gs-rltg-l}`noise: $\sigma_y$`<span class="gs-rltg-cs">segment</span>
+:::
+::::
+:::::
+::::::
+
+<span class="gs-rltg-note">fitted once per scene, read by the filter and by the threshold</span>
+:::::::
+
+:::{div}
+:class: gs-figcap
 
 Fitted once per scene, read by the filter and by the threshold.
 :::
+::::::::
 
 | | |
 |---|---|
@@ -375,13 +805,82 @@ $$ (eq-bg-role-ladder-trace-gas-sigma)
 | $\vect{t}, \vect{s}$ | target signature; filter direction | (band,) | radiance per ppm m; its inverse-weighted form |
 | $y_n, \sigma_y$ | methane enhancement of pixel $n$; its noise level | () | ppm m |
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig07.svg
-:label: fig-bg-role-ladder-trace-gas-r4
-:alt: The matched filter is made of the pieces on the rungs below it: the radiance, the target signature and the background feed matched_filter, which returns the enhancement
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r4)=
+::::::::{div}
+:class: gs-figure
+
+:::::::{div}
+:class: gs-rltg-fig gs-rltg-f07
+
+::::::{div}
+:class: gs-rltg-row gs-rltg-join3
+
+:::::{div}
+:class: gs-rltg-col
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-l}`⓪ radiance $\vect{x}$`
+:::
+
+<span class="gs-rltg-ar gs-rltg-onlywide"></span>
+::::
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-l}`① target $\vect{t}$`
+:::
+
+<span class="gs-rltg-ar gs-rltg-onlywide"></span>
+::::
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}, \gmat{\Sigma}$`
+:::
+
+<span class="gs-rltg-ar gs-rltg-onlywide"></span>
+::::
+:::::
+
+<span class="gs-rltg-ar gs-rltg-onlynarrow"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-hl
+
+<span class="gs-rltg-c">matched_filter</span><span class="gs-rltg-s">④ holds nothing</span>
+:::
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in
+
+{span .gs-rltg-b}`$\vect{y}$`{span .gs-rltg-s}`<span class="gs-rltg-c">(y, x)</span> $\mathrm{ppm\,m}$`
+:::
+::::::
+
+{span .gs-rltg-note}`② enters through ③: the estimator chose $\gmat{\Sigma}$, the filter only uses it`
+:::::::
+
+:::{div}
+:class: gs-figcap
 
 Every input of `matched_filter` sits on a lower rung; the algorithm itself holds nothing.
 :::
+::::::::
 
 | | |
 |---|---|
@@ -470,13 +969,72 @@ With 24 detections this gives λ = 2.04 ± 0.41 events per day, around a true 2.
 
 One transformation of real data, ready to chain. It has three parts: unwrap the carrier into arrays, call down the ladder, wrap the result as a carrier again. Its constructor arguments are its settings, and they are plain values, so they can be written to JSON.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig08.svg
-:label: fig-bg-role-ladder-trace-gas-r5
-:alt: The MethaneRetrieval step unwraps the scene, fits the background and runs the matched filter on arrays, and rewraps the enhancement with its noise level
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r5)=
+:::::::{div}
+:class: gs-figure
+
+::::::{div}
+:class: gs-rltg-fig gs-rltg-f08
+
+:::::{div}
+:class: gs-rltg-outer
+
+::::{div}
+:class: gs-rltg-ohead
+
+<span class="gs-rltg-ct">⑤ MethaneRetrieval</span>
+
+:::{div}
+:class: gs-rltg-chip
+
+{span .gs-rltg-l}`$\alpha$ =`<span class="gs-rltg-c">{"estimator": "ledoit_wolf"}</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-row
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">Scene</span><span class="gs-rltg-cs">radiance</span>
+:::
+
+:::{div}
+:class: gs-rltg-arw
+
+{span .gs-rltg-s}`$\pi_\alpha$`<span class="gs-rltg-ar"></span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-hl
+
+<span class="gs-rltg-s">arrays only</span><span class="gs-rltg-l">fit · signature · filter</span><span class="gs-rltg-s">rungs ⓪ to ④</span>
+:::
+
+:::{div}
+:class: gs-rltg-arw
+
+{span .gs-rltg-s}`$\iota_\alpha$`<span class="gs-rltg-ar"></span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">Scene</span>{span .gs-rltg-s}`$\vect{y}$, with $\sigma_y$`
+:::
+::::
+
+{span .gs-rltg-note}`absorption and air mass come from the scene’s attrs, not from $\alpha$`
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
 :::
+:::::::
 
 | | |
 |---|---|
@@ -561,13 +1119,172 @@ class Persistency(pipekit_ops.Operator):
 
 Steps in order, making one job from source to product. It contains no computation of its own. Because it holds only steps and their settings, it exists in two forms: code, and data.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig09.svg
-:label: fig-bg-role-ladder-trace-gas-r6
-:alt: Two recipes: plume_recipe per scene retrieves, segments and quantifies and writes an event to the facility's catalogue; persistency_recipe per facility reads the catalogue, the overpass windows and the detection curves and fits how often the facility emits
-:width: 90%
+(fig-bg-role-ladder-trace-gas-r6)=
+:::::::::{div}
+:class: gs-figure
+
+::::::::{div}
+:class: gs-rltg-fig gs-rltg-f09
+
+:::::::{div}
+:class: gs-rltg-dagbox
+
+<span class="gs-rltg-ct">plume_recipe · per scene</span>
+
+::::::{div}
+:class: gs-rltg-dag
+
+::::{div}
+:class: gs-rltg-ctr
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">scene (input)</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-ctr
+
+<span class="gs-rltg-dn"></span>
+:::
+
+::::{div}
+:class: gs-rltg-ctr
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex gs-rltg-hl
+
+<span class="gs-rltg-c">MethaneRetrieval</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-fork gs-rltg-fork2
+
+<span class="gs-rltg-fk"></span>{span .gs-rltg-fl}`$\vect{y}$`{span .gs-rltg-fr}`$\vect{y}, \sigma_y$`
+:::
+
+:::::{div}
+:class: gs-rltg-trio
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex
+
+<span class="gs-rltg-c">PlumeSegmentation</span>
+:::
+
+:::{div}
+:class: gs-rltg-maskar
+
+<span class="gs-rltg-s">mask</span><span class="gs-rltg-hr"></span>
+:::
+
+::::{div}
+:class: gs-rltg-erc
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex
+
+<span class="gs-rltg-c">EmissionRate</span>
+:::
+
+<span class="gs-rltg-dn"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+{span .gs-rltg-l}`$Q$ and its posterior`
+:::
+::::
+:::::
+::::::
+:::::::
+
+:::::{div}
+:class: gs-rltg-tail
+
+:::{div}
+:class: gs-rltg-ln gs-rltg-tl
+
+<span class="gs-rltg-s">one event per detection; an empty overpass otherwise</span>
+:::
+
+:::{div}
+:class: gs-rltg-tmid
+
+<span class="gs-rltg-sp"></span>
+:::
+
+::::{div}
+:class: gs-rltg-erc
+
+<span class="gs-rltg-dn"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2 gs-rltg-hl
+
+<span class="gs-rltg-l">EmissionCatalog of the facility</span>
+:::
+::::
+:::::
+
+:::::{div}
+:class: gs-rltg-dagbox gs-rltg-dagbox2
+
+<span class="gs-rltg-ct">persistency_recipe · per facility</span>
+
+::::{div}
+:class: gs-rltg-ins3
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">catalogue</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">overpass windows</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2 gs-rltg-faint
+
+<span class="gs-rltg-l">pods (setup)</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-join
+
+<span class="gs-rltg-hd"></span>
+:::
+
+::::{div}
+:class: gs-rltg-ctr
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex gs-rltg-hl
+
+<span class="gs-rltg-c">Persistency</span>
+:::
+::::
+
+{span .gs-rltg-note}`$\lambda$, its interval, the wait time, the missed mass`
+:::::
+
+<span class="gs-rltg-note">two graphs: the first runs once per scene, the second once per facility</span>
+::::::::
+
+:::{div}
+:class: gs-figcap
 
 Two graphs. `plume_recipe` is a graph, not a chain, because the enhancement feeds two steps; `persistency_recipe` runs once per facility on what many scenes wrote.
 :::
+:::::::::
 
 | | |
 |---|---|
@@ -616,13 +1333,98 @@ def persistency_recipe(*, mark: str = "lognormal") -> pipekit_ops.Graph:
 
 Setup builds state before anything is computed, outside `jit`. For one scene that is the background fit, plus the two attributes the target signature needs. For persistency it is each instrument's detection curve, read once from the campaign's calibration table.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig10.svg
-:label: fig-bg-role-ladder-trace-gas-setup
-:alt: Setup fits the background per scene and gathers the absorption and air mass, and per campaign loads each instrument's detection curve from a calibration table
-:width: 90%
+(fig-bg-role-ladder-trace-gas-setup)=
+::::::::{div}
+:class: gs-figure
+
+:::::::{div}
+:class: gs-rltg-fig gs-rltg-f10
+
+::::::{div}
+:class: gs-rltg-row gs-rltg-top2
+
+:::{div}
+:class: gs-rltg-box gs-rltg-set
+
+<span class="gs-rltg-bo">setup · per scene</span><span class="gs-rltg-s">NumPy, scikit-learn</span><span class="gs-rltg-s">float64, concrete</span>
+:::
+
+:::::{div}
+:class: gs-rltg-col
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-left
+
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">Background</span> $\gvect{\mu}, \gmat{\Sigma}$ (LedoitWolf)`
+:::
+::::
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2 gs-rltg-left
+
+{span .gs-rltg-l}`attrs: absorption $\vect{k}$, per band`
+:::
+::::
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in2 gs-rltg-left
+
+{span .gs-rltg-l}`attrs: air mass $M$, from geometry`
+:::
+::::
+:::::
+::::::
+
+::::::{div}
+:class: gs-rltg-row gs-rltg-top2
+
+:::{div}
+:class: gs-rltg-box gs-rltg-set
+
+<span class="gs-rltg-bo">setup · per campaign</span><span class="gs-rltg-s">a calibration table</span>
+:::
+
+:::::{div}
+:class: gs-rltg-col
+
+::::{div}
+:class: gs-rltg-row gs-rltg-rowl
+
+<span class="gs-rltg-ar"></span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-in gs-rltg-left
+
+{span .gs-rltg-l}`③ <span class="gs-rltg-c">InstrumentPOD</span> per instrument $(Q_{50}, k)$`
+:::
+::::
+:::::
+::::::
+
+<span class="gs-rltg-note">built before anything runs · shared by two stages · never refit under a trace</span>
+:::::::
+
+:::{div}
+:class: gs-figcap
 
 Built before anything runs, shared by two stages, never refit under a trace.
 :::
+::::::::
 
 In the notebook the fit runs inside `MethaneRetrieval._apply`, to keep the file short, and the step hands $\sigma_y$ to the next step through the scene's attributes. In the stack the fit is setup: `Background.fit` runs once per scene, outside the trace, and the fitted `Background` is passed in, as the ocean example does with its observation plan. The roles do not change; only where the call sits does.
 
@@ -637,13 +1439,92 @@ pods = pop.load_pod_calibrations("pod_calibrations.yaml")       # → K instrume
 
 Orchestration runs two units of work. Per scene, `plume_recipe` runs on every new EMIT scene; a failed scene is retried; each detection is written to the facility's catalogue as an event, and every overpass, empty or not, to its list of windows. Per facility, `persistency_recipe` reruns whenever its catalogue changes.
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig11.svg
-:label: fig-bg-role-ladder-trace-gas-orch
-:alt: Two units of work: plume_recipe runs on scene after scene, one a retry, each adding to the facility's catalogue; persistency_recipe runs on the facility when its catalogue changes
-:width: 90%
+(fig-bg-role-ladder-trace-gas-orch)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-rltg-fig gs-rltg-f11
+
+<span class="gs-rltg-title">per scene · plume_recipe</span>
+
+::::{div}
+:class: gs-rltg-line
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">scene 1</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">scene 2</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2 gs-rltg-dash2
+
+<span class="gs-rltg-l">retry</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">scene 4</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex2
+
+<span class="gs-rltg-l">scene 5</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-dna
+
+<span class="gs-rltg-dn"></span><span class="gs-rltg-dnl">each adds an event, or an empty overpass</span>
+:::
+
+::::{div}
+:class: gs-rltg-ctr
+
+:::{div}
+:class: gs-rltg-box gs-rltg-pl gs-rltg-hl
+
+<span class="gs-rltg-l">the facility’s catalogue</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-dna
+
+<span class="gs-rltg-dn"></span><span class="gs-rltg-dnl">when it changes</span>
+:::
+
+<span class="gs-rltg-title">per facility · persistency_recipe</span>
+
+::::{div}
+:class: gs-rltg-ctr
+
+:::{div}
+:class: gs-rltg-box gs-rltg-ex gs-rltg-hl
+
+<span class="gs-rltg-l">fit how often it emits</span>
+:::
+::::
+
+<span class="gs-rltg-note">a failed scene is retried; every result is stored with the config that made it</span>
+:::::
+
+:::{div}
+:class: gs-figcap
 
 Two recipes, two units of work: a scene, then a facility.
 :::
+::::::
 
 The catalogue is the hand-off between the two. Each quantified plume becomes one event:
 
@@ -660,13 +1541,252 @@ In the notebook `EmissionRate` returns a number, not a posterior; the [quantific
 (bg-role-ladder-trace-gas-pieces)=
 ## Every piece of the scene on its rung
 
-:::{figure} ../images/background/role_ladder_trace_gas/fig12.svg
-:label: fig-bg-role-ladder-trace-gas-grid
-:alt: The pieces of the trace-gas job placed on their rungs in four columns, retrieval, segmentation, quantification and persistency; the background feeds both the matched filter and the segmentation, and the detection curves feed the rate fit
-:width: 100%
+(fig-bg-role-ladder-trace-gas-grid)=
+:::::::{div}
+:class: gs-figure
+
+::::::{div}
+:class: gs-scroll
+
+:::::{div}
+:class: gs-rltg-grid
+
+::::{div}
+:class: gs-rltg-gr gs-rltg-ghead
+
+:::{div}
+:class: gs-rltg-hc gs-rltg-c2
+
+<span class="gs-rltg-s">retrieval</span>
+:::
+
+:::{div}
+:class: gs-rltg-hc gs-rltg-c3
+
+<span class="gs-rltg-s">segmentation</span>
+:::
+
+:::{div}
+:class: gs-rltg-hc gs-rltg-c4
+
+<span class="gs-rltg-s">quantification</span>
+:::
+
+:::{div}
+:class: gs-rltg-hc gs-rltg-c5
+
+<span class="gs-rltg-s">persistency</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">⑥ recipe</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2w3 gs-rltg-ex
+
+<span class="gs-rltg-c">plume_recipe (per scene)</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-ex
+
+<span class="gs-rltg-c">persistency_recipe</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">⑤ step</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-ex
+
+<span class="gs-rltg-c">MethaneRetrieval</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c3 gs-rltg-ex
+
+<span class="gs-rltg-c">PlumeSegmentation</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c4 gs-rltg-ex
+
+<span class="gs-rltg-c">EmissionRate</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-ex
+
+<span class="gs-rltg-c">Persistency</span>
+:::
+::::
+
+:::{div}
+:class: gs-rltg-jit
+
+<span class="gs-rltg-swl"></span>
+:::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">④ algorithm</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-in
+
+<span class="gs-rltg-c">matched_filter</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c3 gs-rltg-in
+
+<span class="gs-rltg-c">segment</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c4 gs-rltg-in
+
+<span class="gs-rltg-c">emission_rate</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-in
+
+<span class="gs-rltg-c">fit_poisson_rate</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">③ model</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-in
+
+<span class="gs-rltg-c">Background</span>
+:::
+
+:::{div}
+:class: gs-rltg-elb gs-rltg-c3
+
+<span class="gs-rltg-elh"></span>{span .gs-rltg-elbl}`$\sigma_y$: fitted once, used twice`
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-in gs-rltg-upar
+
+<span class="gs-rltg-c">InstrumentPOD</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">② strategy</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-in
+
+<span class="gs-rltg-c">LedoitWolf</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c3 gs-rltg-in
+
+<span class="gs-rltg-c">SigmaThreshold</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-in
+
+<span class="gs-rltg-c">LognormalMark</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">① primitive</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-in
+
+<span class="gs-rltg-c">target_signature</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c3 gs-rltg-in
+
+<span class="gs-rltg-c">large_components</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c4 gs-rltg-in
+
+<span class="gs-rltg-c">pixel_area</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-in
+
+<span class="gs-rltg-c">compute_E_Pd</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl">⓪ structure</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2w3 gs-rltg-in
+
+<span class="gs-rltg-c">Scene</span><span class="gs-rltg-l"> (the carrier) · arrays</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-in
+
+<span class="gs-rltg-c">EmissionCatalog</span>
+:::
+::::
+
+::::{div}
+:class: gs-rltg-gr 
+
+<span class="gs-rltg-rl gs-rltg-rlo">setup</span>
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c2 gs-rltg-set
+
+<span class="gs-rltg-c">Background.fit</span>
+:::
+
+:::{div}
+:class: gs-rltg-box gs-rltg-c5 gs-rltg-set
+
+<span class="gs-rltg-c">load_pod_calibrations</span>
+:::
+::::
+
+<span class="gs-rltg-note">Blue outside the trace, teal inside, amber built once; the dashed line is the jit boundary.</span>
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 Every piece of the four stages on its rung. Columns are the stages; rows are the rungs. The amber arrows are what the cell could not do: the background is fitted once and its noise level sets the segmentation threshold, and each instrument's detection curve is loaded once and read by the rate fit.
 :::
+:::::::
 
 ```python
 # user

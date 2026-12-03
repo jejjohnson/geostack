@@ -47,26 +47,114 @@ The ladder is the fix: give every piece a level, and a rule for what each level 
 Colour marks where a thing is in that diagram, not its type: a carrier is blue while it moves between steps and teal inside a kernel.
 :::
 
-:::{figure} ../images/background/role_ladder/fig01.svg
-:label: fig-bg-role-ladder-marks
-:alt: Line marks: the jit boundary as a dashed line, exact and lossy arrows, a dashed outline for a view or a floor, a hollow ring for where to look, and a filled dot for an observation
-:width: 80%
+(fig-bg-role-ladder-marks)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-rlw-marks">
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-jit"></span><span>the <span class="gs-mono">jit</span> boundary</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-exact"></span><span>exact: drop, assert, move</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-lossy"></span><span>≈ lossy: interpolate, regrid</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-view"></span><span>a view, a floor, not built yet</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-look"></span><span>look here</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-obs"></span><span>an observation</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 The line marks used in the figures on this page and in both worked examples.
 :::
+::::
 
 (bg-role-ladder-ladder)=
 ## The ladder at a glance
 
 Read it from the bottom: nouns, the verbs that act on them, the adverbs that say how, the noun phrases that carry fitted state, the sentence that does a method, and above the dashed line the sentence with its own settings and the paragraph that makes a job. The two columns are the two worked examples; the trace-gas column shows the retrieval names, and its page adds segmentation, quantification and persistency. Each rung holds a different science's names and the same kind of thing.
 
-:::{figure} ../images/background/role_ladder/fig02.svg
-:label: fig-bg-role-ladder-two-col
-:alt: The role ladder with two columns of names: the trace-gas retrieval and the ocean DA window side by side on every rung, the jit boundary between step and algorithm, setup beside the ladder and orchestration above it
-:width: 100%
+(fig-bg-role-ladder-two-col)=
+::::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-scroll
+
+:::::{div}
+:class: gs-rlw-two
+
+:::{div}
+:class: gs-rlw-head
+<span class="gs-rlw-n">rung · grammar</span><span class="gs-rlw-col"><span class="gs-rlw-n">trace gas</span><span class="gs-rlw-g">one scene, retrieval names</span></span><span class="gs-rlw-col"><span class="gs-rlw-n">ocean</span><span class="gs-rlw-g">one DA window</span></span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-orch
+<span class="gs-rlw-lab"><span class="gs-rlw-n">orchestration</span><span class="gs-rlw-g">not a rung</span></span><span class="gs-rlw-cell">every new EMIT scene</span><span class="gs-rlw-cell">every window, nightly</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-ex
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⑥ recipe</span><span class="gs-rlw-g">paragraph</span></span><span class="gs-rlw-cell gs-mono">plume_recipe</span><span class="gs-rlw-cell gs-mono">DACycle</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-ex
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⑤ step</span><span class="gs-rlw-g">sentence + settings</span></span><span class="gs-rlw-cell gs-mono">MethaneRetrieval(…)</span><span class="gs-rlw-cell gs-mono">LocalETKF(cutoff_km=300)</span>
+:::
+
+:::{div}
+:class: gs-switch
+<span class="gs-switch-above">carriers above · arrays below</span><span class="gs-switch-line"></span><span class="gs-switch-below"><span class="gs-mono">jit</span> boundary: the step unwraps, calls down, rewraps</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-sea gs-rlw-key
+<span class="gs-rlw-lab"><span class="gs-rlw-n">④ algorithm</span><span class="gs-rlw-g">sentence</span></span><span class="gs-rlw-cell gs-mono">matched_filter, segment</span><span class="gs-rlw-cell gs-mono">local_etkf, average_apply</span>
+:::
+
+::::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">③ model</span><span class="gs-rlw-g">noun phrase</span></span>
+
+:::{div}
+:class: gs-rlw-cell
+<span class="gs-mono">Background</span> {span}`$(\gvect{\mu}, \gmat{\Sigma})$`
+:::
+
+:::{div}
+:class: gs-rlw-cell
+obs plan {span}`$(\mat{W}_H, \mat{J}_H)$`
+:::
+
+::::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">② strategy</span><span class="gs-rlw-g">adverb</span></span><span class="gs-rlw-cell gs-mono">LedoitWolf, SigmaThreshold</span><span class="gs-rlw-cell gs-mono">GaspariCohn(c), OverlapAdd</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">① primitive</span><span class="gs-rlw-g">verb</span></span><span class="gs-rlw-cell gs-mono">target_signature, pixel_area</span><span class="gs-rlw-cell gs-mono">gather, eigh, segment_sum</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⓪ structure</span><span class="gs-rlw-g">noun</span></span><span class="gs-rlw-cell gs-mono">radiance (band, y, x)</span><span class="gs-rlw-cell gs-mono">ensemble (member, field, y, x)</span>
+:::
+
+:::{div}
+:class: gs-rlw-row gs-rlw-setup
+<span class="gs-rlw-lab"><span class="gs-rlw-n">setup</span><span class="gs-rlw-g">beside the ladder</span></span><span class="gs-rlw-cell gs-mono">Background.fit(spectra)</span><span class="gs-rlw-cell gs-mono">interp_plan(grid, obs)</span>
+:::
+
+:::::
+::::
+
+:::{div}
+:class: gs-figcap
 Same rungs, same rules, two sciences. `matched_filter` and `local_etkf` are both ④ sentences; `Background` and the observation plan are both ③ noun phrases built once by setup.
 :::
+::::::
 
 | Rung | Grammar | What it is | Trace gas: retrieval; persistency | Ocean |
 |---|---|---|---|---|
@@ -85,13 +173,34 @@ Same rungs, same rules, two sciences. `matched_filter` and `local_etkf` are both
 
 Ask eight questions in order, top to bottom, and stop at the first yes. The order matters: a recipe also transforms data, and a step also holds settings, so the bigger question goes first.
 
-:::{figure} ../images/background/role_ladder/fig03.svg
-:label: fig-bg-role-ladder-which
-:alt: Eight questions asked from the top of the ladder down; the first yes gives the rung
-:width: 90%
+(fig-bg-role-ladder-which)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-rlw-which">
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Runs other things on a schedule, over many items, behind an API?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">orchestration</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Composes steps into one job, in code or as data?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⑥ recipe</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">One transformation with its own config, ready to chain?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⑤ step</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">A function that takes a model and says what to do with it?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">④ algorithm</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">An object that holds meaning and fitted state?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">③ model</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Only settings for how something is computed, and no data?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">② strategy</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">One call on an object, with no state of its own?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">① primitive</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">The thing the calls act on?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⓪ structure</span></div>
+<div class="gs-rlw-note">No yes anywhere: it builds state from data once, so it is setup.</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Ask from the top. The first yes is the rung. What a name is called, or how much happens inside it, does not count; how it is built and what it takes does.
 :::
+::::
 
 :::{warning}
 **A word in the name is not the role.** Answer from what a thing holds and does. An "observation operator" $\op{H}$ is a ① primitive over a ③ plan, not an Operator; a "forward model" with no fitted state is a function; `UnscentedIntegrator` is a ② strategy, not an algorithm; geoops' `RGBRecipe` is a ⑤ step, not a recipe. A name sits on exactly one rung; when it seems to sit on two, it is two things packaged together.
@@ -168,13 +277,49 @@ So the ladder is not an apply-only ladder. The lower rungs are grammar every con
 
 Each kind of user works in a band of the ladder and treats one rung as atomic: their floor. A page for one band says what the floor guarantees in one line and does not open it.
 
-:::{figure} ../images/background/role_ladder/fig04.svg
-:label: fig-bg-role-ladder-who
-:alt: Four bands of users on the ladder, each with its floor: data engineers at orchestration and recipes, geoscience researchers at steps and recipes, ML researchers from strategies to algorithms, numerics and computer science from structures to algorithms
-:width: 90%
+(fig-bg-role-ladder-who)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-scroll">
+<div class="gs-rlw-bands" role="img" aria-label="Four bands of users on the ladder, each with its floor">
+<span class="gs-rlw-rl" style="grid-row:1">orchestration</span>
+<span class="gs-rlw-hl" style="grid-row:1"></span>
+<span class="gs-rlw-rl" style="grid-row:2">⑥ recipe</span>
+<span class="gs-rlw-hl" style="grid-row:2"></span>
+<span class="gs-rlw-rl" style="grid-row:3">⑤ step</span>
+<span class="gs-rlw-hl" style="grid-row:3"></span>
+<span class="gs-rlw-rl" style="grid-row:4">④ algorithm</span>
+<span class="gs-rlw-hl" style="grid-row:4"></span>
+<span class="gs-rlw-rl" style="grid-row:5">③ model</span>
+<span class="gs-rlw-hl" style="grid-row:5"></span>
+<span class="gs-rlw-rl" style="grid-row:6">② strategy</span>
+<span class="gs-rlw-hl" style="grid-row:6"></span>
+<span class="gs-rlw-rl" style="grid-row:7">① primitive</span>
+<span class="gs-rlw-hl" style="grid-row:7"></span>
+<span class="gs-rlw-rl" style="grid-row:8">⓪ structure</span>
+<span class="gs-rlw-hl" style="grid-row:8"></span>
+<span class="gs-rlw-rl" style="grid-row:9">JAX, lineax</span>
+<span class="gs-rlw-bar gs-rlw-bar-ex" style="grid-column:2;grid-row:1/3"></span>
+<span class="gs-rlw-floor gs-rlw-floor-key" style="grid-column:2;grid-row:2"></span>
+<span class="gs-rlw-bar gs-rlw-bar-ex" style="grid-column:3;grid-row:2/4"></span>
+<span class="gs-rlw-floor gs-rlw-floor-key" style="grid-column:3;grid-row:3"></span>
+<span class="gs-rlw-bar gs-rlw-bar-sea" style="grid-column:4;grid-row:4/7"></span>
+<span class="gs-rlw-floor" style="grid-column:4;grid-row:7"></span>
+<span class="gs-rlw-bar gs-rlw-bar-sea" style="grid-column:5;grid-row:4/9"></span>
+<span class="gs-rlw-floor" style="grid-column:5;grid-row:9"></span>
+<span class="gs-rlw-who" style="grid-column:2;grid-row:10">data engineers</span>
+<span class="gs-rlw-who" style="grid-column:3;grid-row:10">geoscience researchers</span>
+<span class="gs-rlw-who" style="grid-column:4;grid-row:10">ML researchers</span>
+<span class="gs-rlw-who" style="grid-column:5;grid-row:10">numerics and CS</span>
+</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Filled: where each user works, coloured by the context of those rungs (blue outside the trace, teal inside). Dashed: their floor, the rung they treat as given (for data engineers and geoscientists, the bottom of their own band).
 :::
+::::
 
 | Who | Works at | Floor | Speaks in |
 |---|---|---|---|

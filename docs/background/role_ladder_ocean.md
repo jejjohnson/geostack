@@ -58,26 +58,163 @@ The rest of the page gives every piece of that script a rung.
 
 Each rung with its grammar, one piece from the window, and the parallel tool that attaches there. The dashed line is the `jit` boundary.
 
-:::{figure} ../images/background/role_ladder_ocean/fig01.svg
-:label: fig-bg-role-ladder-ocean-ladder
-:alt: The role ladder for the DA window from the ensemble to DACycle, with the jit boundary between algorithm and step, setup beside the model, orchestration above, and the parallel tool that attaches at each rung
-:width: 90%
+(fig-bg-role-ladder-ocean-ladder)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-rlo-lad
+
+:::{div}
+:class: gs-flow-title gs-rlo-hd
+rung · grammar · running example
+:::
+
+:::{div}
+:class: gs-flow-title gs-rlo-hd gs-rlo-hr
+parallel tool
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-dash
+<span class="gs-name">orchestration · not a rung</span><span class="gs-rlo-sub">run the DA cycle over every window, nightly</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool
+<span class="gs-rlo-t1">Airflow, dask</span><span class="gs-rlo-t2">over windows</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-ex
+<span class="gs-name">⑥ recipe · paragraph</span><span class="gs-rlo-sub gs-mono">DACycle: read | split | analyse | combine | write</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool
+<span class="gs-rlo-t2">the stage chain</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-ex
+<span class="gs-name">⑤ step · sentence + settings</span><span class="gs-rlo-sub gs-mono">LocalETKF(cutoff_km=300), Reproject(…)</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool
+<span class="gs-rlo-t1 gs-mono">map_blocks</span><span class="gs-rlo-t2">one step per chunk</span>
+:::
+
+:::{div}
+:class: gs-switch gs-rlo-jit
+<span class="gs-switch-above">carriers above · arrays below</span><span class="gs-switch-line"></span>{span .gs-switch-below}`jit boundary: unwrap $\pi$, compute, rewrap $\iota$`
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in gs-rlo-em
+<span class="gs-name">④ algorithm · sentence</span><span class="gs-rlo-sub gs-mono">local_etkf(patch, obs_plan, y)</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool gs-rlo-tool-in
+<span class="gs-rlo-t1"><span class="gs-mono">vmap</span>, sharding</span><span class="gs-rlo-t2">over patches</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in
+<span class="gs-name">③ model · noun phrase</span>{span .gs-rlo-sub}`obs plan $(\mat{W}_H, \mat{J}_H)$, <span class="gs-mono">Background</span>`
+:::
+
+:::{div}
+:class: gs-rlo-tool gs-rlo-tool-in
+<span class="gs-rlo-t2">state built once, shipped</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in
+<span class="gs-name">② strategy · adverb</span>{span .gs-rlo-sub}`<span class="gs-mono">GaspariCohn</span>$(c)$, <span class="gs-mono">CGSolver</span>, <span class="gs-mono">OverlapAdd</span>`
+:::
+
+:::{div}
+:class: gs-rlo-tool gs-rlo-tool-in
+<span class="gs-rlo-t2">settings only: swappable</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in
+<span class="gs-name">① primitive · verb</span><span class="gs-rlo-sub gs-mono">gather, eigh, solve, segment_sum</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool gs-rlo-tool-in
+<span class="gs-rlo-t2">fused by XLA</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in
+<span class="gs-name">⓪ structure · noun</span><span class="gs-rlo-sub">ensemble (member, field, y, x), a PSD operator</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool gs-rlo-tool-in
+<span class="gs-rlo-t2">the batched axis</span>
+:::
+
+:::{div}
+:class: gs-rlo-apply
+apply context
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-setup
+<span class="gs-name">setup · beside the ladder</span><span class="gs-rlo-sub gs-mono">interp_plan(grid, obs), Background.fit(…)</span><span class="gs-rlo-sub">builds ③’s state once, NumPy, float64</span>
+:::
+
+:::{div}
+:class: gs-rlo-tool
+<span class="gs-rlo-t1 gs-mono">ProcessMap</span><span class="gs-rlo-t2">(spawn)<span class="gs-rlo-up"></span></span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 Colour is the execution context: blue outside the trace, teal inside, amber built once. The dashed arrow is setup building the model's state.
 :::
+:::::
 
 (bg-role-ladder-ocean-r0)=
 ## ⓪ Structure: the noun
 
 What the verbs act on: the data (a plain array, a named array, a carrier) and the library's own objects. It does nothing on its own; it records *what* something is. Explain it by its shape, its unit, and the one fact it remembers that a plain array would lose.
 
-:::{figure} ../images/background/role_ladder_ocean/fig02.svg
-:label: fig-bg-role-ladder-ocean-r0
-:alt: Three nouns of the window: the ensemble array, the localised covariance operator and the GeoArray carrier
-:width: 90%
+(fig-bg-role-ladder-ocean-r0)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-rlo-nouns
+
+:::{div}
+:class: gs-rlo-noun
+<span class="gs-rlo-ico gs-rlo-stack"><span></span><span></span><span></span></span><span class="gs-name">ensemble</span><span class="gs-rlo-sub">(member, field, y, x)</span>{span .gs-rlo-sub}`$\mathrm{m},\ {}^{\circ}\mathrm{C},\ \mathrm{psu}$`
+:::
+
+:::{div}
+:class: gs-rlo-noun
+<span class="gs-rlo-ico gs-rlo-band"></span>{span .gs-name}`$\rho \odot \gmat{\Sigma}$`<span class="gs-rlo-sub">remembers: banded, PSD, never dense</span>
+:::
+
+:::{div}
+:class: gs-rlo-noun
+<span class="gs-rlo-ico gs-rlo-geo"><span class="gs-rlo-geo-in"></span><span class="gs-rlo-geo-lab"><span>crs</span><span>transform</span><span>fill</span></span></span><span class="gs-name gs-mono">GeoArray</span><span class="gs-rlo-sub">remembers: where on Earth, what is nodata</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 Three nouns of the window, each with the one fact it remembers.
 :::
+:::::
 
 | | |
 |---|---|
@@ -91,13 +228,43 @@ Three nouns of the window, each with the one fact it remembers.
 
 One call on a noun, dispatched on its structure, with no state and no knowledge of the method that calls it. Explain it with one equation and one line: what goes in, what comes out, what it costs, and which structures give it a fast path.
 
-:::{figure} ../images/background/role_ladder_ocean/fig03.svg
-:label: fig-bg-role-ladder-ocean-r1
-:alt: A noun goes through one verb to a noun: gather takes the state and the plan's weights and indices and returns the state at the observations
-:width: 90%
+(fig-bg-role-ladder-ocean-r1)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-rlo-row
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-side
+{span .gs-name}`$\vect{x}$`<span class="gs-rlo-sub">(field, y, x)</span>
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-pill gs-rlo-mid
+<span class="gs-mono">gather</span>{span .gs-rlo-sub}`$(\vect{x}, \mat{W}_H, \mat{J}_H)$`{span .gs-rlo-sub}`$\sum_k w_{ik}\, x_{J_{ik}}$`
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-side
+{span .gs-name}`$\op{H}\vect{x}$`<span class="gs-rlo-sub">(obs,)</span>
+:::
+::::
+
+:::{div}
+:class: gs-rlo-note
+no state · $\mathcal{O}(\text{obs} \cdot 8)$ · same call for every member under <span class="gs-mono">vmap</span>
+:::
+
+:::{div}
+:class: gs-figcap
 `gather` is the observation operator as a verb: $\op{H}\vect{x} = \sum_k w_{ik} x_{J_{ik}}$, eight taps per observation.
 :::
+:::::
 
 | | |
 |---|---|
@@ -111,13 +278,48 @@ One call on a noun, dispatched on its structure, with no state and no knowledge 
 
 How a verb is done: settings only, no data, chosen by the caller. Swap it for another of its family and the mathematical statement of the result is unchanged; only cost, accuracy or stability moves. Explain it as a family and a trade.
 
-:::{figure} ../images/background/role_ladder_ocean/fig04.svg
-:label: fig-bg-role-ladder-ocean-r2
-:alt: Three tapers, Gaspari–Cohn, Gaussian and box-car, plug into the same slot of the analysis
-:width: 90%
+(fig-bg-role-ladder-ocean-r2)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-rlo-taper
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em gs-rlo-top
+<span class="gs-mono">local_etkf(…, taper=?)</span>{span .gs-rlo-sub}`$\tilde{\mat{R}}^{-1} = \op{diag}(\gvect{\rho})\,\mat{R}^{-1}$`
+:::
+
+:::{div}
+:class: gs-rlo-fork
+<span></span><span></span><span></span>
+:::
+
+::::{div}
+:class: gs-rlo-3
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-tap
+<span class="gs-rlo-plot"><span class="gs-rlo-bell"></span></span><span class="gs-rlo-tl">Gaspari–Cohn</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-tap
+<span class="gs-rlo-plot"><span class="gs-rlo-bell"></span></span><span class="gs-rlo-tl">Gaussian</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-tap
+<span class="gs-rlo-plot"><span class="gs-rlo-boxcar"></span></span><span class="gs-rlo-tl">box-car</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 Same algorithm, same statement of the analysis; the taper changes how smoothly far observations fade, not what is computed.
 :::
+::::::
 
 | | |
 |---|---|
@@ -136,13 +338,53 @@ Box-car has compact support but a discontinuous edge, which puts noise into the 
 
 A noun with meaning and state: it holds fields $\gvect{\theta}$ and a state $\gvect{\psi}$ that a setup step built once. It exists so that two algorithms can share the state. Explain it by what it represents, what its state is, and what builds it.
 
-:::{figure} ../images/background/role_ladder_ocean/fig05.svg
-:label: fig-bg-role-ladder-ocean-r3
-:alt: Setup builds the observation plan's state once; the forward map and its adjoint both read it
-:width: 90%
+(fig-bg-role-ladder-ocean-r3)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-rlo-row
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-setup
+<span class="gs-name">setup</span><span class="gs-rlo-sub gs-mono">interp_plan(grid, obs)</span>
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in gs-rlo-em gs-rlo-plan
+<span class="gs-name">obs plan</span>{span .gs-rlo-pl}`$\gvect{\theta}$: method = <span class="gs-mono">bilinear</span>`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{W}_H$ (obs, 8)`{span .gs-rlo-pl}`$\gvect{\psi}$: $\mat{J}_H$ (obs, 8)`
+:::
+
+::::{div}
+:class: gs-rlo-outs
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ln
+$\op{H}\vect{x}$ (<span class="gs-mono">gather</span>)
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ln
+$\op{H}^\top \vect{r}$ (<span class="gs-mono">scatter</span>)
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-rlo-note
+built once in float64, read by the forward map and its adjoint
+:::
+
+:::{div}
+:class: gs-figcap
 The plan is built once in float64 and read by the forward map and its adjoint.
 :::
+::::::
 
 | | |
 |---|---|
@@ -186,13 +428,57 @@ $$ (eq-bg-role-ladder-ocean-xa)
 | $\tilde{\mat{P}}_a, \bar{\vect{w}}_a, \mat{W}_a$ | analysis covariance and weights in ensemble space | (member, member), (member,), (member, member) | — |
 | $\mat{X}_a, \vect{1}$ | analysis ensemble; a vector of ones | (state, member), (member,) | m, m s⁻¹; — |
 
-:::{figure} ../images/background/role_ladder_ocean/fig06.svg
-:label: fig-bg-role-ladder-ocean-r4
-:alt: The algorithm is made of the pieces on the rungs below it: the ensemble and observations, gather and eigh, the taper and the observation plan feed local_etkf, which returns the analysis ensemble
-:width: 90%
+(fig-bg-role-ladder-ocean-r4)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-rlo-row gs-rlo-fan
+
+::::{div}
+:class: gs-rlo-ins
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in
+⓪ $\mat{X}_b, \vect{y}, \mat{R}$
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in
+① <span class="gs-mono">gather</span>, <span class="gs-mono">eigh</span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in
+② taper $\rho$
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in
+③ obs plan
+:::
+::::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em gs-rlo-etkf
+<span class="gs-mono">local_etkf</span><span class="gs-rlo-sub">④ holds nothing</span>
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-xa
+$\mat{X}_a$
+:::
+:::::
+
+:::{div}
+:class: gs-figcap
 Every input of `local_etkf` sits on a lower rung; the algorithm itself holds nothing.
 :::
+::::::
 
 | | |
 |---|---|
@@ -211,13 +497,58 @@ Every patch solves one 32 × 32 eigenproblem for $\tilde{\mat{P}}_a$ and $\mat{W
 
 One transformation, ready to chain: an Operator that lifts an algorithm onto a carrier with a JSON config. Geo territory begins here; nothing below a step computes on a carrier. Explain it in three lines: what it unwraps, which algorithm it calls, what it rewraps.
 
-:::{figure} ../images/background/role_ladder_ocean/fig07.svg
-:label: fig-bg-role-ladder-ocean-r5
-:alt: The LocalETKF step unwraps the ensemble GeoArray, calls vmap of local_etkf on arrays, and rewraps the analysis on the same grid
-:width: 90%
+(fig-bg-role-ladder-ocean-r5)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-rlo-frame
+
+:::{div}
+:class: gs-rlo-frame-head
+<span class="gs-name">⑤ <span class="gs-mono">LocalETKF</span></span>{span .gs-rlo-chip}`$\alpha = \{\text{cutoff\_km}: 300, \dots\}$`
+:::
+
+::::{div}
+:class: gs-rlo-row
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ln gs-rlo-ga
+<span class="gs-mono">GeoArray</span><span class="gs-rlo-sub">ensemble</span>
+:::
+
+:::{div}
+:class: gs-rlo-hl
+{span .gs-rlo-alab}`$\pi_\alpha$`<span class="gs-rlo-h"></span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em gs-rlo-jitbox
+<span class="gs-rlo-sub">arrays only · jit</span><span class="gs-mono">vmap(local_etkf)</span><span class="gs-rlo-sub">rungs ⓪ to ④</span>
+:::
+
+:::{div}
+:class: gs-rlo-hl
+{span .gs-rlo-alab}`$\iota_\alpha$`<span class="gs-rlo-h"></span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ln gs-rlo-ga
+<span class="gs-mono">GeoArray</span><span class="gs-rlo-sub">same grid</span>
+:::
+::::
+
+:::{div}
+:class: gs-rlo-note
+obs enter as a call argument, not a field, so a graph can wire them
+:::
+:::::
+
+:::{div}
+:class: gs-figcap
 The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in the step, as in {eq}`eq-bg-role-ladder-step`.
 :::
+::::::
 
 | | |
 |---|---|
@@ -231,13 +562,87 @@ The config never reaches the algorithm: $\alpha \to \gvect{\theta}$ happens in t
 
 Steps in order, with their settings, making one job from source to product: a `Sequential` or a `Graph` in code, a YAML file as data. It holds configs only and computes nothing of its own. Explain it as boxes and what flows between them, and say why the shape is what it is.
 
-:::{figure} ../images/background/role_ladder_ocean/fig08.svg
-:label: fig-bg-role-ladder-ocean-r6
-:alt: The DA cycle as a graph: the background is read and split, the observations are read and the plan built, both meet at LocalETKF, then the patches are combined and written
-:width: 90%
+(fig-bg-role-ladder-ocean-r6)=
+:::::::{div}
+:class: gs-figure
 
+::::::{div}
+:class: gs-flow gs-rlo-graph
+
+:::::{div}
+:class: gs-pair
+
+::::{div}
+:class: gs-rlo-col
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ex
+read background
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-unit
+split (<span class="gs-mono">SphericalCap</span>)
+:::
+::::
+
+::::{div}
+:class: gs-rlo-col
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ex
+read obs (own geometry)
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-setup
+plan $\op{H}$ (setup)
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-join
+<span class="gs-rlo-head"></span>
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em
+<span class="gs-name gs-mono">LocalETKF</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-unit
+combine (<span class="gs-mono">OverlapAdd</span>)
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-ex
+write · commit
+:::
+::::::
+
+:::{div}
+:class: gs-figcap
 A `Graph`, not a chain: two inputs on two geometries meet at one step.
 :::
+:::::::
 
 | | |
 |---|---|
@@ -251,26 +656,74 @@ A `Graph`, not a chain: two inputs on two geometries meet at one step.
 
 Setup builds state from data or geometry, once, outside `jit`. In the window it builds three models' state before any analysis runs, caches it per grid pair and ships it to the workers.
 
-:::{figure} ../images/background/role_ladder_ocean/fig09.svg
-:label: fig-bg-role-ladder-ocean-setup
-:alt: Setup runs once with NumPy, SciPy and pyproj and fills the state of three models: the observation plan, the GLORYS to model plan and the land mask and depth
-:width: 90%
+(fig-bg-role-ladder-ocean-setup)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-rlo-row
+
+:::{div}
+:class: gs-rlo-box gs-rlo-c gs-rlo-setup
+<span class="gs-name">setup · once</span><span class="gs-rlo-sub">NumPy, SciPy, pyproj</span><span class="gs-rlo-sub">float64, concrete</span>
+:::
+
+::::{div}
+:class: gs-rlo-outs
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in gs-rlo-o
+③ obs plan $\mat{W}_H, \mat{J}_H$
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in gs-rlo-o
+③ GLORYS $\to$ model plan (9 taps)
+:::
+
+<span class="gs-rlo-h"></span>
+
+:::{div}
+:class: gs-rlo-box gs-rlo-in gs-rlo-o
+③ land mask, depth (GEBCO reshape-mean)
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-rlo-note
+cache per grid pair · ship to workers · never rebuild under a trace
+:::
+
+:::{div}
+:class: gs-figcap
 Cache per grid pair, ship to workers, never rebuild under a trace.
 :::
+::::::
 
 (bg-role-ladder-ocean-orch)=
 ## Orchestration: above the ladder
 
 The unit of work is one 10-day window. The same recipe with the same config runs once per window; a failed window resumes from its journal, and results go to the catalog.
 
-:::{figure} ../images/background/role_ladder_ocean/fig10.svg
-:label: fig-bg-role-ladder-ocean-orch
-:alt: Five windows in a row run by the same recipe; the third is a retry
-:width: 90%
+(fig-bg-role-ladder-ocean-orch)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-rlo-orch">
+<div class="gs-rlo-note">one recipe, one config · unit of work = one 10-day window</div>
+<div class="gs-rlo-wins"><div class="gs-rlo-box gs-rlo-c gs-rlo-ex">window 1</div><div class="gs-rlo-box gs-rlo-c gs-rlo-ex">window 2</div><div class="gs-rlo-box gs-rlo-c gs-rlo-ex gs-rlo-retry">retry</div><div class="gs-rlo-box gs-rlo-c gs-rlo-ex">window 4</div><div class="gs-rlo-box gs-rlo-c gs-rlo-ex">window 5</div></div>
+<div class="gs-rlo-note">a failed window resumes from <span class="gs-mono">PatchJournal</span>; results go to the catalog</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 One recipe, one config; a failed window is retried and resumes from `PatchJournal`.
 :::
+::::
 
 (bg-role-ladder-ocean-pieces)=
 ## Every piece of the window on its rung
