@@ -1,0 +1,57 @@
+/* Site styles for live figures: the shelf palette, the legend and the lens cards.
+   The theme puts class="dark" on <html> in dark mode, so every colour is a token redefined under html.dark. */
+
+:root {
+  --gs-muted: #5b6b74; --gs-line: #d5dde1; --gs-surface: #ffffff; --gs-flag: #b4442f;
+  --gs-describe: #2f4b5d; --gs-describe-band: #e2e9ee;
+  --gs-fit: #74569f;      --gs-fit-band: #ece6f4;
+  --gs-physics: #23796d;  --gs-physics-band: #ddeeea;
+  --gs-data: #9c6318;     --gs-data-band: #f3e8d6;
+  --gs-assemble: #557528; --gs-assemble-band: #e6eddb;
+  --gs-orch: #5d6a72;     --gs-orch-band: #e8ecee;
+}
+html.dark {
+  --gs-muted: #94a4ac; --gs-line: #2a363d; --gs-surface: #172026; --gs-flag: #e07a62;
+  --gs-describe: #7ea2b9; --gs-describe-band: #19252d;
+  --gs-fit: #ae92d9;      --gs-fit-band: #231d2e;
+  --gs-physics: #55b9aa;  --gs-physics-band: #142d29;
+  --gs-data: #d79f50;     --gs-data-band: #2f2618;
+  --gs-assemble: #96ba60; --gs-assemble-band: #1f2918;
+  --gs-orch: #a3b1b9;     --gs-orch-band: #191f23;
+}
+
+/* Legend of shelves: a chip, the shelf name in its colour, and who sits on it. */
+.gs-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px; margin: 1rem 0 1.5rem; border: 1px solid var(--gs-line); border-radius: 10px; font-size: 0.875rem; }
+.gs-legend > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gs-legend .gs-who { color: var(--gs-muted); }
+.gs-chip { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid; }
+.gs-badge { display: inline-grid; place-items: center; flex: none; width: 16px; height: 16px; border-radius: 50%; color: var(--gs-surface); font-size: 10px; font-weight: 700; }
+.gs-badge-d { background: var(--gs-data); }
+.gs-badge-p { background: var(--gs-fit); }
+.gs-chip-dash { border-style: dashed; border-color: var(--gs-muted); background: transparent; }
+
+.gs-chip.gs-describe { background: var(--gs-describe-band); border-color: var(--gs-describe); }
+.gs-chip.gs-fit { background: var(--gs-fit-band); border-color: var(--gs-fit); }
+.gs-chip.gs-physics { background: var(--gs-physics-band); border-color: var(--gs-physics); }
+.gs-chip.gs-data { background: var(--gs-data-band); border-color: var(--gs-data); }
+.gs-chip.gs-assemble { background: var(--gs-assemble-band); border-color: var(--gs-assemble); }
+.gs-chip.gs-orch { background: var(--gs-orch-band); border-color: var(--gs-orch); }
+.gs-k { font-weight: 600; }
+.gs-k.gs-describe { color: var(--gs-describe); }
+.gs-k.gs-fit { color: var(--gs-fit); }
+.gs-k.gs-physics { color: var(--gs-physics); }
+.gs-k.gs-data { color: var(--gs-data); }
+.gs-k.gs-assemble { color: var(--gs-assemble); }
+.gs-k.gs-orch { color: var(--gs-orch); }
+
+/* Lens cards: native MyST cards, each wrapped in a {div} that names its shelf, which colours the left edge. */
+.gs-shelf { display: flex; }
+.gs-shelf > * { flex: 1; margin: 0 !important; border-left-width: 4px !important; }
+.gs-shelf-describe > * { border-left-color: var(--gs-describe) !important; }
+.gs-shelf-fit > * { border-left-color: var(--gs-fit) !important; }
+.gs-shelf-physics > * { border-left-color: var(--gs-physics) !important; }
+.gs-shelf-data > * { border-left-color: var(--gs-data) !important; }
+.gs-shelf-assemble > * { border-left-color: var(--gs-assemble) !important; }
+.gs-shelf-orch > * { border-left-color: var(--gs-orch) !important; }
+.gs-wide { grid-column: 1 / -1; }
+.gs-art { display: block; margin-bottom: 2px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }

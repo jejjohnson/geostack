@@ -219,3 +219,4 @@ site:
     logo: docs/assets/logo-light.svg
     logo_dark: docs/assets/logo-dark.svg
     favicon: docs/assets/icon.svg
+    style: docs/assets/geostack.css

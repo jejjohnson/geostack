@@ -13,20 +13,84 @@ Five lenses read the same stack: the data levels say what a dataset is, numerica
 
 +++
 
-:::{figure} ../images/lenses/five_lenses/fig01.png
-:label: fig-lens-five-lenses-1
-:alt: Shelves
-:width: 100%
+<div class="gs-legend" aria-label="Shelves">
+<div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
+<div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">fit</span><span class="gs-who">inferax, pyrox</span></div>
+<div><span class="gs-chip gs-physics"></span><span class="gs-k gs-physics">physics</span><span class="gs-who">GeoNumerics</span></div>
+<div><span class="gs-chip gs-data"></span><span class="gs-k gs-data">data</span><span class="gs-who">GeoStack (geotoolz)</span></div>
+<div><span class="gs-chip gs-assemble"></span><span class="gs-k gs-assemble">assemble</span><span class="gs-who">GeoModels</span></div>
+<div><span class="gs-chip gs-orch"></span><span class="gs-k gs-orch">orchestrate</span><span class="gs-who">pipekit</span></div>
+<div><span class="gs-chip gs-chip-dash"></span><span class="gs-who">dashed, numbered: off the shelf the lens expects, or no library yet</span></div>
+<div><span class="gs-badge gs-badge-d">D</span><span class="gs-who">handed to the data-engineering lens</span></div>
+<div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
+</div>
 
-Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
-:::
+::::::{grid} 1 1 2 2
 
-:::{figure} ../images/lenses/five_lenses/fig02.png
-:label: fig-lens-five-lenses-2
-:alt: Figure
-:width: 100%
+:::::{div}
+:class: gs-shelf gs-shelf-describe
+::::{card} Numerical methods
+:link: numerical_methods.md
+<span class="gs-art">Logic</span>
+Thirty chapters: foundations, then the forward model (the equation, geometry, space, other coordinates, time, stepping), then inverse problems. With the quadrivium.
+::::
+:::::
 
-:::
+:::::{div}
+:class: gs-shelf gs-shelf-fit
+::::{card} Scientific ML
+:link: scientific_ml.md
+<span class="gs-art">Logic</span>
+Goulet's arc in five parts: representation; the model, how uncertainty is held; the problem, a target solved exactly, approximately or amortized; physics in the loop; evaluate and decide.
+::::
+:::::
+
+:::::{div}
+:class: gs-shelf gs-shelf-physics
+::::{card} Mathematical modelling
+:link: mathematical_modelling.md
+<span class="gs-art">Logic</span>
+The modelling loop from system to decision, and the six-step cycle from simple model to amortized inference.
+::::
+:::::
+
+:::::{div}
+:class: gs-shelf gs-shelf-data
+::::{card} Data levels
+:link: data_levels.md
+<span class="gs-art">Grammar</span>
+L0 telemetry to L5 derived products: each arrow a named step, and the carrier switch between L2 and L3.
+::::
+:::::
+
+:::::{div}
+:class: gs-shelf gs-shelf-orch
+::::{card} Data engineering
+:link: data_engineering.md
+<span class="gs-art">Grammar</span>
+Find, process, deliver: geotoolz from search to publish, and the carriers that flow between the steps.
+::::
+:::::
+
+:::::{div}
+:class: gs-shelf gs-shelf-assemble
+::::{card} Application stack
+:link: ../applications/application_stack.md
+<span class="gs-art">Rhetoric</span>
+Five applications, each with its own page and benchmark suite: sources from retrieval to persistence, the ocean surface, sensor fusion, land extremes and calibration.
+::::
+:::::
+
+:::::{div}
+:class: gs-shelf gs-shelf-orch gs-wide
+::::{card} GeoBench
+:link: geobench.md
+<span class="gs-art">Rhetoric · where the lenses become evidence</span>
+A benchmark as an experiment on methods: four primitives (interpolation, state estimation, forecasting, learning a map) for four activities, honest references and what a score can see, the cell and the card, then 41 cards, the workspace and the build order.
+::::
+:::::
+
+::::::
 
 (lens-five-lenses-reading-path)=
 ## Reading path
