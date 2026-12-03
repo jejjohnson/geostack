@@ -72,10 +72,10 @@ Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in f
 (lens-mathematical-modelling-six)=
 ### The six-step cycle: from a simple model to a fast one
 
-The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap, one step of model complexity at a time. Let $\boldsymbol{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\boldsymbol{\varepsilon}$ the observation error.
+The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap, one step of model complexity at a time. Let $\gvect{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\gvect{\varepsilon}$ the observation error.
 
 $$
-\mathbf{y} = h(f(\boldsymbol{\theta})) + \boldsymbol{\varepsilon}
+\vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
 $$
 
 Each learned step is scored against the earlier step that computes the same thing: the emulator against the simulator, both fast inversions against step 2, the oracle. Moving down, a query falls from hours to milliseconds, because training is paid once, up front.
@@ -182,11 +182,11 @@ Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the ri
 
 | Step | What it is | Trained on | Reference | Lives in | Mode in scientific ML |
 |---|---|---|---|---|---|
-| 1 · Simple model | $f$ and $h$, run forward to draw pairs $(\boldsymbol{\theta}, \mathbf{y})$ | nothing | — | `sesmax`, `plumax`, `radtrax` | — |
-| 2 · Model-based inference | the posterior $p(\boldsymbol{\theta} \mid \mathbf{y})$ by a classical method | nothing | none: it is the **oracle** | `DACycle` with `filterax`, `vardax`, `pyrox` | estimation |
-| 3 · Emulator | $\hat{f}(\cdot; \boldsymbol{\theta}_\text{emu})$ fitted to $f$ | step-1 simulations | step 1, on inputs and Jacobians | `SimulationDataset`, `geonnax`, `ModelRegistry` | learning |
+| 1 · Simple model | $f$ and $h$, run forward to draw pairs $(\gvect{\theta}, \vect{y})$ | nothing | — | `sesmax`, `plumax`, `radtrax` | — |
+| 2 · Model-based inference | the posterior $p(\gvect{\theta} \mid \vect{y})$ by a classical method | nothing | none: it is the **oracle** | `DACycle` with `filterax`, `vardax`, `pyrox` | estimation |
+| 3 · Emulator | $\hat{f}(\cdot; \gvect{\theta}_\text{emu})$ fitted to $f$ | step-1 simulations | step 1, on inputs and Jacobians | `SimulationDataset`, `geonnax`, `ModelRegistry` | learning |
 | 4 · Emulator-based inference | step 2 with $\hat{f}$ in place of $f$ | nothing new | step 2, case by case | `DACycle` with `NeuralForward` | estimation |
-| 5 · Amortized inference | $q(\boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu})$, observations straight to a posterior | step-1 simulations | step 2, and the truth | `pipekit-train` with `gauss_flows` or `pyrox`; `vardax` `AmortizedPosterior` | amortized |
+| 5 · Amortized inference | $q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})$, observations straight to a posterior | step-1 simulations | step 2, and the truth | `pipekit-train` with `gauss_flows` or `pyrox`; `vardax` `AmortizedPosterior` | amortized |
 | 6 · Improve | rerun, compare row by row, change one step | — | the step before | `pipekit-evaluate` `Benchmark`, `ReferenceRule`; lineage in `pipekit-experiment` | bilevel, when a step's parameters are learned through it |
 
 **The usual faults.** An emulator scored against observations instead of the simulator; an amortized map trained on step 4's outputs, which distils that inversion and its errors; a learned step compared only with the step that taught it; only the mean compared, never the spread; a classical method that no longer runs, so nothing can be scored again.
@@ -277,12 +277,12 @@ Each rung holds the ones above it fixed. Inference gets harder going up: paramet
 
 | Rung | Ocean and DA | Remote sensing | Sources |
 |---|---|---|---|
-| **Conservation laws** `H_CL` | which equations: barotropic or baroclinic QG, shallow water, plane or sphere (`BarotropicQG`, `BaroclinicQG`, `NonlinearShallowWater2D`, `SphericalSWM`) | absorption only (`BeerLambert`), or scattering, or emission; what the column conserves | a steady plume, transient puffs or Eulerian transport (`GaussianPlume`, `GaussianPuff`, `EulerianDispersion`); mass balance for the IME (`IMEEstimate`) |
-| **Architecture** `H_SA` | resolution, eddy-permitting or resolving; how many layers (`StratificationProfile`), layers or modes (`ModalTransform`); closed basin or open boundaries | the column's layers (`layers_from_levels`, `afgl_us_standard`); the band set and spectral sampling; the footprint; per pixel or per scene; surface classes | point or area source (`GaussianSource`, `SurfaceFluxSource`); one source or many; stack height; a prescribed wind (`to_prescribed_wind`) or a coupled one |
-| **Process forms** `H_PP` | bottom drag linear or quadratic (`LinearDrag2D`, `QuadraticDrag2D`); harmonic or biharmonic viscosity (`gridax` `diffuse`, `biharmonic`); forcing as a field or a reduced basis (`BasisForcing`); a learned closure (`geonnax`) | the surface, Lambertian or a Legendre series in wavenumber (`Lambertian`, `PolynomialAlbedo`); the band form (`BandInstrument`); the line shape in the cross-section tables | the dispersion widths σ by Pasquill–Gifford or Briggs (`calculate_pg_dispersion`, `get_dispersion_params`); plume rise (`BriggsPlumeRise`); eddy diffusivity (`EddyDiffusivity`) |
-| **Uncertainty** `H_UN` | background and model error (Σ_x, Σ_η), observation and representativeness error (Σ_ε); ensembles in `filterax` | instrument noise (`NoiseModel`: `DiagonalNoise`, `SNRNoise`); the matched filter's background covariance; structured noise is a gap ([applications](#app-application-stack) note 6) | the wind's error; turbulence as a stochastic process (`OUTurbulence`); emission and population priors (`LognormalMark`, `LognormalParetoMark`); detection probability (`LogLogisticPOD`) |
+| **Conservation laws** $H_\text{CL}$ | which equations: barotropic or baroclinic QG, shallow water, plane or sphere (`BarotropicQG`, `BaroclinicQG`, `NonlinearShallowWater2D`, `SphericalSWM`) | absorption only (`BeerLambert`), or scattering, or emission; what the column conserves | a steady plume, transient puffs or Eulerian transport (`GaussianPlume`, `GaussianPuff`, `EulerianDispersion`); mass balance for the IME (`IMEEstimate`) |
+| **Architecture** $H_\text{SA}$ | resolution, eddy-permitting or resolving; how many layers (`StratificationProfile`), layers or modes (`ModalTransform`); closed basin or open boundaries | the column's layers (`layers_from_levels`, `afgl_us_standard`); the band set and spectral sampling; the footprint; per pixel or per scene; surface classes | point or area source (`GaussianSource`, `SurfaceFluxSource`); one source or many; stack height; a prescribed wind (`to_prescribed_wind`) or a coupled one |
+| **Process forms** $H_\text{PP}$ | bottom drag linear or quadratic (`LinearDrag2D`, `QuadraticDrag2D`); harmonic or biharmonic viscosity (`gridax` `diffuse`, `biharmonic`); forcing as a field or a reduced basis (`BasisForcing`); a learned closure (`geonnax`) | the surface, Lambertian or a Legendre series in wavenumber (`Lambertian`, `PolynomialAlbedo`); the band form (`BandInstrument`); the line shape in the cross-section tables | the dispersion widths σ by Pasquill–Gifford or Briggs (`calculate_pg_dispersion`, `get_dispersion_params`); plume rise (`BriggsPlumeRise`); eddy diffusivity (`EddyDiffusivity`) |
+| **Uncertainty** $H_\text{UN}$ | background and model error ($\gmat{\Sigma}_x$, $\gmat{\Sigma}_\eta$), observation and representativeness error ($\gmat{\Sigma}_\varepsilon$); ensembles in `filterax` | instrument noise (`NoiseModel`: `DiagonalNoise`, `SNRNoise`); the matched filter's background covariance; structured noise is a gap ([applications](#app-application-stack) note 6) | the wind's error; turbulence as a stochastic process (`OUTurbulence`); emission and population priors (`LognormalMark`, `LognormalParetoMark`); detection probability (`LogLogisticPOD`) |
 | **Solution** `solve` | steppers and the elliptic solve (`integrix.march`, `gridax.solvers`) | spectral quadrature through the response matrix (`response_matrix`); Jacobians by autodiff | Eulerian resolution against the analytic plume; quadrature over a population (`integrix.expect`) |
-| **Parameters, state** `θ, x` | the initial state; drag, viscosity and wind amplitude (`SeasonalWindForcing`) | the column enhancement; albedo coefficients; the spectral shift δ (`BandInstrument`) | the emission rate Q (`infer_emission_rate`); the source location; a wind scaling |
+| **Parameters, state** $\gvect{\theta}, \vect{x}$ | the initial state; drag, viscosity and wind amplitude (`SeasonalWindForcing`) | the column enhancement; albedo coefficients; the spectral shift δ (`BandInstrument`) | the emission rate $Q$ in kg h⁻¹ (`infer_emission_rate`); the source location; a wind scaling |
 
 (lens-mathematical-modelling-architecture-is-more-than-resolution)=
 ### Architecture is more than resolution
@@ -303,7 +303,7 @@ Gupta names scale, dimension and spatial structure, lumped against distributed. 
 |---|---|---|---|
 | **Resolve** | heterogeneity is explicit down to the grid spacing; below it is a closure's job | an eddy-resolving ocean; 30 m pixels; an Eulerian plume (`EulerianDispersion`) | it costs too much, or the data cannot constrain each cell: under-constrained |
 | **Classify** | members of a class share parameters; classes are the units of the model | hydrologic response units; plant functional types; land-cover and surface classes; water masses; Pasquill–Gifford stability classes A to F (`get_pg_params`); source sectors (`LandfillIntensity`) | the class boundaries are wrong, or variance within a class matters: over-constrained |
-| **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity K ~ p(K \| X); stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
+| **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity, a distribution $p(K)$ over sub-grid values; stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
 
 Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
 
@@ -312,7 +312,7 @@ Classes are architecture, not parameters. Choosing six stability classes, or one
 
 Gupta's loop is: make a hypothesis, collect data, assess the likelihood, fix the hypothesis. Fixing it is four inferences, each harder than the last, and each moves one more hypothesis from "assumed correct" to "inferred". Read each equation by where its semicolon sits: what is left of it is searched, what is right of it is held fixed.
 
-Symbols: $\mathcal{D}$ = {$\mathbf{u}_\text{obs}$, $\mathbf{y}_\text{obs}$} the data, inputs and observations; $\mathbf{x}$ the state and $\boldsymbol{\mu}_x$ its prior (background) mean; $\boldsymbol{\theta}$ the parameters; $h$ the observation operator and $\mathbf{J}_h$ its Jacobian; $\boldsymbol{\Sigma}_x$ and $\boldsymbol{\Sigma}_\varepsilon$ the prior and data-error covariances, and $\boldsymbol{\Sigma}_y$ the covariance of the observations; $\mathbf{r}$ the residual (innovation); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ the four hypotheses; $\mathcal{C}_\text{PP}$ a set of candidate process forms; $g$ a random process function. Gupta writes $L(\text{model} \mid \text{data})$ for the likelihood; here it is the density $p(\mathcal{D} \mid \text{model})$, and the semicolon carries his brace: everything after it is assumed correct.
+Symbols: $\mathcal{D}$ = {$\vect{u}_\text{obs}$, $\vect{y}_\text{obs}$} the data, inputs and observations; $\vect{x}$ the state and $\gvect{\mu}_x$ its prior (background) mean; $\gvect{\theta}$ the parameters; $h$ the observation operator and $\mat{J}_h$ its Jacobian; $\gmat{\Sigma}_x$ and $\gmat{\Sigma}_\varepsilon$ the prior and data-error covariances, and $\gmat{\Sigma}_y$ the covariance of the observations; $\vect{r}$ the residual (innovation); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ the four hypotheses; $\mathcal{C}_\text{PP}$ a set of candidate process forms; $g$ a random process function. Gupta writes $L(\text{model} \mid \text{data})$ for the likelihood; here it is the density $p(\mathcal{D} \mid \text{model})$, and the semicolon carries his brace: everything after it is assumed correct. Shapes: $\vect{x}, \gvect{\mu}_x \in \mathbb{R}^{D_x}$, $\gvect{\theta} \in \mathbb{R}^{D_\theta}$, $\vect{y}_\text{obs}, \vect{r} \in \mathbb{R}^{D_y}$, $\mat{J}_h \in \mathbb{R}^{D_y \times D_x}$, $\gmat{\Sigma}_x \in \mathbb{R}^{D_x \times D_x}$ and $\gmat{\Sigma}_\varepsilon, \gmat{\Sigma}_y \in \mathbb{R}^{D_y \times D_y}$.
 
 (lens-mathematical-modelling-revise-data)=
 ### 1 · Check the assumptions about the data
@@ -321,17 +321,21 @@ Symbols: $\mathcal{D}$ = {$\mathbf{u}_\text{obs}$, $\mathbf{y}_\text{obs}$} the 
 
 
 $$
-p(\mathbf{y}_\text{obs} \mid \mathbf{x}, \boldsymbol{\theta};\ H_\text{UN}) = \mathcal{N}(\mathbf{y}_\text{obs};\ h(\mathbf{x}; \boldsymbol{\theta}),\ \boldsymbol{\Sigma}_\varepsilon)
+p(\vect{y}_\text{obs} \mid \vect{x}, \gvect{\theta};\ H_\text{UN}) = \mathcal{N}(\vect{y}_\text{obs};\ h(\vect{x}; \gvect{\theta}),\ \gmat{\Sigma}_\varepsilon)
 $$
 
 $$
-\mathbb{E}_{p(\mathbf{y}_\text{obs})}[\mathbf{r}\mathbf{r}^\top] = \boldsymbol{\Sigma}_y = \mathbf{J}_h \boldsymbol{\Sigma}_x \mathbf{J}_h^\top + \boldsymbol{\Sigma}_\varepsilon, \ \ \ \ \mathbf{r} = \mathbf{y}_\text{obs} - h(\boldsymbol{\mu}_x)
+\vect{r} = \vect{y}_\text{obs} - h(\gvect{\mu}_x)
 $$
 
-The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations $\mathbf{r}$ should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
+$$
+\mathbb{E}_{p(\vect{y}_\text{obs})}[\vect{r}\vect{r}^\top] = \gmat{\Sigma}_y = \mat{J}_h \gmat{\Sigma}_x \mat{J}_h^\top + \gmat{\Sigma}_\varepsilon
+$$
+
+The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations $\vect{r}$ should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
 
 - **Search over:** the data's error model, nothing else.
-- **Gupta's step:** maximise $L(\text{model} \mid \text{data})$, but only once $L$ is honest.
+- **Gupta's step:** maximise the likelihood $p(\mathcal{D} \mid \text{model})$, but only once it is honest.
 - **In the stack:** `radtrax` `NoiseModel` (`DiagonalNoise`, `SNRNoise`); innovation statistics on the inner loop's outputs; structured noise is a gap (Sources, note 5).
 
 (lens-mathematical-modelling-revise-values)=
@@ -341,12 +345,12 @@ The likelihood is itself a hypothesis, the data's half of the uncertainty rung: 
 
 
 $$
-\hat{\mathbf{x}}, \hat{\boldsymbol{\theta}} = \mathrm{argmax}_{\mathbf{x}, \boldsymbol{\theta}}\ p(\mathcal{D} \mid \mathbf{x}, \boldsymbol{\theta};\ \underbrace{H_\text{UN}, H_\text{PP}, H_\text{SA}, H_\text{CL}}_{\text{assumed correct}}) p(\mathbf{x}, \boldsymbol{\theta})
+\vect{x}^\star, \gvect{\theta}^\star = \mathrm{argmax}_{\vect{x}, \gvect{\theta}}\ p(\mathcal{D} \mid \vect{x}, \gvect{\theta};\ \underbrace{H_\text{UN}, H_\text{PP}, H_\text{SA}, H_\text{CL}}_{\text{assumed correct}}) p(\vect{x}, \gvect{\theta})
 $$
 
 Hold every hypothesis fixed, behind the semicolon, and search over all feasible values of the state and the parameters. This is the inner loop: a posterior over values, cheap because the space is a vector space and the gradient exists.
 
-- **Search over:** the values of $\mathbf{x}$ and $\boldsymbol{\theta}$.
+- **Search over:** the values of $\vect{x}$ and $\gvect{\theta}$.
 - **Gupta's step:** search over all feasible values.
 - **In the stack:** `filterax`, `vardax`, `pyrox-ssm` for the state; `argminax`, `pyrox` for the parameters; run by `pipekit-cycle`.
 
@@ -357,11 +361,11 @@ Hold every hypothesis fixed, behind the semicolon, and search over all feasible 
 
 
 $$
-\hat{H}_\text{PP} = \mathrm{argmax}_{H_\text{PP} \in \mathcal{C}_\text{PP}}\ p(\mathcal{D} \mid H_\text{PP};\ H_\text{UN}, H_\text{SA}, H_\text{CL})
+H_\text{PP}^\star = \mathrm{argmax}_{H_\text{PP} \in \mathcal{C}_\text{PP}}\ p(\mathcal{D} \mid H_\text{PP};\ H_\text{UN}, H_\text{SA}, H_\text{CL})
 $$
 
 $$
-p(\mathcal{D} \mid H_\text{PP};\ \cdot) = \int p(\mathcal{D} \mid \mathbf{x}, \boldsymbol{\theta}, H_\text{PP};\ \cdot) p(\mathbf{x}, \boldsymbol{\theta} \mid H_\text{PP})\ \mathrm{d}\mathbf{x} \mathrm{d}\boldsymbol{\theta}
+p(\mathcal{D} \mid H_\text{PP};\ \cdot) = \int p(\mathcal{D} \mid \vect{x}, \gvect{\theta}, H_\text{PP};\ \cdot) p(\vect{x}, \gvect{\theta} \mid H_\text{PP})\ \mathrm{d}\vect{x} \mathrm{d}\gvect{\theta}
 $$
 
 The process form moves to the left of the semicolon. Its parameters are integrated out rather than fitted, because parameters are artifacts of the equation chosen: comparing forms at their best-fit parameters rewards the one with the most knobs. The evidence of each candidate form is its score.
@@ -377,7 +381,7 @@ The process form moves to the left of the semicolon. Its parameters are integrat
 
 
 $$
-\hat{H}_\text{SA}, \hat{H}_\text{PP} = \mathrm{argmax}\ p(\mathcal{D} \mid H_\text{SA}, H_\text{PP};\ H_\text{UN}, H_\text{CL})
+H_\text{SA}^\star, H_\text{PP}^\star = \mathrm{argmax}\ p(\mathcal{D} \mid H_\text{SA}, H_\text{PP};\ H_\text{UN}, H_\text{CL})
 $$
 
 $$
@@ -396,10 +400,10 @@ Architecture and process forms move left together, because a wrong closure can m
 | Step | Inferred, left of the semicolon | Assumed correct, right of it | Searched over | Cost of one candidate |
 |---|---|---|---|---|
 | **1 · Basic** | the data's error model | the model | likelihood families and covariances | residual statistics |
-| **2 · Easiest** | x, θ | H{sub}`UN`, H{sub}`PP`, H{sub}`SA`, H{sub}`CL` | a vector space, with gradients | one inversion |
-| **3 · Harder** | H{sub}`PP` | H{sub}`UN`, H{sub}`SA`, H{sub}`CL` | a set of equations | one evidence: an inversion with its curvature, or an integral |
-| **4 · Harder still** | H{sub}`SA`, H{sub}`PP` | H{sub}`UN`, H{sub}`CL` | a set of structures | an ensemble over random closures |
-| **(5)** | H{sub}`CL` | H{sub}`UN` | conservation laws | Gupta notes that the same route could test them; it is rarely done |
+| **2 · Easiest** | $\vect{x}, \gvect{\theta}$ | $H_\text{UN}$, $H_\text{PP}$, $H_\text{SA}$, $H_\text{CL}$ | a vector space, with gradients | one inversion |
+| **3 · Harder** | $H_\text{PP}$ | $H_\text{UN}$, $H_\text{SA}$, $H_\text{CL}$ | a set of equations | one evidence: an inversion with its curvature, or an integral |
+| **4 · Harder still** | $H_\text{SA}$, $H_\text{PP}$ | $H_\text{UN}$, $H_\text{CL}$ | a set of structures | an ensemble over random closures |
+| **(5)** | $H_\text{CL}$ | $H_\text{UN}$ | conservation laws | Gupta notes that the same route could test them; it is rarely done |
 
 (lens-mathematical-modelling-diagnose)=
 ## Diagnose, then revise: what a misfit says
@@ -489,7 +493,7 @@ Score the change, not only the misfit: the KL divergence from prior to posterior
 | wide and right: the spread covers everything | under-constrained: knowledge is missing | more informative data, or a constraint the evidence justifies | expected information gain (`gauss_flows` `mutual_information`) |
 | wrong in time: lagged peaks, the wrong recession or decay | a process form | process forms | compare forms by evidence (`argminax.diagnose` `evidence`, `pyrox-gp` `log_marginal_likelihood`) |
 | wrong in some places or classes: one surface type, one stability class | heterogeneity unresolved or wrongly classified | architecture | residuals stratified by class |
-| changes with Δx or Δt | the solution, not a hypothesis | verify first | [numerical methods](#lens-numerical-methods) chapter 24 |
+| changes with the grid spacing $\Delta s$ or the time step $\Delta t$ | the solution, not a hypothesis | verify first | [numerical methods](#lens-numerical-methods) chapter 24 |
 | a budget that does not close | a conservation law, or a non-conservative scheme | conservation laws, or finite volumes instead of differences | numerical methods chapters 8 and 13 |
 
 (lens-mathematical-modelling-maxent)=
@@ -508,7 +512,7 @@ Gupta's recipe for climbing the ladder without confounding the rungs: at each ru
 
 :::{div}
 :class: gs-figcap
-Each candidate architecture is run with random process forms, then placed by its fit (−ln L) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
+Each candidate architecture is run with random process forms, then placed by its fit ($-\log p(\mathcal{D} \mid H_\text{SA})$) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
 :::
 ::::
 
