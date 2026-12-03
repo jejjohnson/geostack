@@ -41,6 +41,7 @@ When a status changes, change it on the page first, then here.
 | GM | [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) |
 | GR | [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) |
 | GL | [gauss_flows layout](./gauss_flows_layout.md) |
+| GX | [gaussx layout](./gaussx_layout.md) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -298,3 +299,20 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GL-D2 | Names `gauss-flows-maps` and `gauss-flows-models` | **decided 1 Dec 2026** |
 | GL-D3 | geostack's graph gains per-package layers | **decided 1 Dec 2026** |
 | GL-D4 | Continuous-time flows go to the models package, with a reuse audit (L9) | **decided 1 Dec 2026** |
+
+## gaussx layout (GX)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GX-D1 | gaussx becomes a uv workspace of three packages: sketch, linear algebra and Gaussian inference | **decided 2 Dec 2026** |
+| GX-D2 | Names `gaussx-sketch`, `gaussx-linalg` and `gaussx-infer` | **decided 2 Dec 2026** |
+| GX-D3 | functax does not import gaussx; `eof_basis` takes the truncated SVD as an argument | **decided 2 Dec 2026** |
+| GX-D4 | `gaussx-linalg` is not cut further | **decided 3 Dec 2026** |
+| GX-D5 | A module is placed by what it computes (a probability law, or not), not by its folder | **decided 3 Dec 2026** |
+| GX-D6 | The bracketed inverse of a CDF and its root finder are `gauss-flows-maps`'s; gaussx removes its copies | **decided 3 Dec 2026** |
+| GX-D7 | Great-circle distance is geophysix's; kernellib calls it and gaussx removes its own | **decided 3 Dec 2026** |
+| GX-D8 | The localisation tapers are kernellib's; `localized_kalman_gain` stays in gaussx | **decided 3 Dec 2026** |
+| GX-O1 | The name `gaussx` is kept as a thin package that re-exports the three, or dropped | open |
+| GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
+| GX-O3 | A finer cut of the Gaussian package | deferred |
+| GX-O4 | functax takes the finite-element builders `fem_matrices` and `fem_projector` | open |
