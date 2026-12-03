@@ -45,12 +45,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\hat{\alpha}$ | `(row, col)` | ppm·m | example 1's map |
-| u | $U_{10}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
-| θ | $\theta_a, \theta_b$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
-| const | $\kappa, a$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
-| est | $\mathcal{M}, L$ | `(row, col)`, `()` | bool, m | mask and its length scale |
-| out | $Q$ | `()` | kg s⁻¹ | eq. 2 |
+| Input | $\hat{\alpha}$ | `(row, col)` | ppm·m | example 1's map |
+| External input | $U_{10}$ | `()` | m s⁻¹ | 10 m wind from a reanalysis |
+| Parameter | $\theta_a, \theta_b$ | `()`, `()` | —, m s⁻¹ | effective-wind calibration, fitted to simulations |
+| Constant | $\kappa, a$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
+| Estimated | $\mathcal{M}, L$ | `(row, col)`, `()` | bool, m | mask and its length scale |
+| Output | $Q$ | `()` | kg s⁻¹ | eq. 2 |
 
 **2 · Column plume**
 
@@ -70,11 +70,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{s}$ | `(pixel, 2)` | m | pixel centres |
-| θ | $q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}$ | `(7,)` | | the controls |
-| const | $w_0, d_\text{ref}$ | `()`, `()` | m, m | pixel blur, reference distance |
-| est | $d, c$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
-| out | $\Delta\Omega$ | `(row, col)` | kg m⁻² | eq. 3 |
+| Input | $\vect{s}$ | `(pixel, 2)` | m | pixel centres |
+| Parameter | $q, \varphi, \vect{s}_0, w_\text{ref}, b, \Omega_\text{bg}$ | `(7,)` | | the controls |
+| Constant | $w_0, d_\text{ref}$ | `()`, `()` | m, m | pixel blur, reference distance |
+| Estimated | $d, c$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
+| Output | $\Delta\Omega$ | `(row, col)` | kg m⁻² | eq. 3 |
 
 **3 · Image fit**
 
@@ -90,9 +90,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{y}, \gmat{\Sigma}_\varepsilon$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
-| θ | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
-| out | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | the line density |
+| Input | $\vect{y}, \gmat{\Sigma}_\varepsilon$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
+| Parameter | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
+| Output | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | the line density |
 
 **4 · Wind**
 
@@ -108,9 +108,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | from the fit |
-| u | $U, s_U$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
-| out | $Q, \sigma_Q$ | `()`, `()` | kg s⁻¹ | the emission rate |
+| Input | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | from the fit |
+| External input | $U, s_U$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
+| Output | $Q, \sigma_Q$ | `()`, `()` | kg s⁻¹ | the emission rate |
 
 (bg-cycle-quantification-example)=
 ## The running example

@@ -43,7 +43,7 @@ Band B12 (2 190 nm, the band methane matched filters lean on) of one Sentinel-2 
 
 The four read paths as operators, the kinds of object and the symbols
 
-Each read path below is written as an operator: what you pass in, what the format already stores (const), what the reader works out on the way (est), and what comes back. None of them has parameters to fit.
+Each read path below is written as an operator: what you pass in, what the format already stores (the constants), what the reader works out on the way (the estimated quantities), and what comes back (the output). None of them has parameters to fit.
 
 **1 · COG window read**
 
@@ -67,12 +67,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | url, $W$ | `(), (4,)` | —, px |  |
-| θ | none |  |  | nothing to fit |
-| const | $P, n_t$ | `(), ()` | px, — | TIFF header |
+| Input | url, $W$ | `(), (4,)` | —, px |  |
+| Parameter | none |  |  | nothing to fit |
+| Constant | $P, n_t$ | `(), ()` | px, — | TIFF header |
 |  | $o_k, \ell_k$ | `(tile,)` | B | TileOffsets, TileByteCounts |
-| est | $\mathcal{I}, \mathcal{J}, k$ | `(tile,)` | — | eq. 1–3 |
-| out | $\vect{x}_W$ | `(row, col)` | DN | eq. 4 |
+| Estimated | $\mathcal{I}, \mathcal{J}, k$ | `(tile,)` | — | eq. 1–3 |
+| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 4 |
 
 **2 · GeoParquet query**
 
@@ -88,12 +88,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $B, \mathcal{T}$ | `(4,), (2,)` | m, time |  |
-| θ | none |  |  | nothing to fit |
-| const | $\vect{b}_g, \tau_g$ | `(group, 4), (group, 2)` | m, time | row-group statistics |
+| Input | $B, \mathcal{T}$ | `(4,), (2,)` | m, time |  |
+| Parameter | none |  |  | nothing to fit |
+| Constant | $\vect{b}_g, \tau_g$ | `(group, 4), (group, 2)` | m, time | row-group statistics |
 |  | $\vect{b}_n, \tau_n$ | `(row, 4), (row, 2)` | m, time | bbox and time columns |
-| est | $\mathrm{keep}_g$ | `(group,)` | bool | eq. 1 |
-| out | $\mathrm{keep}_n$ | `(row,)` | bool | eq. 2 |
+| Estimated | $\mathrm{keep}_g$ | `(group,)` | bool | eq. 1 |
+| Output | $\mathrm{keep}_n$ | `(row,)` | bool | eq. 2 |
 
 **3 · Zarr chunk read**
 
@@ -109,11 +109,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | store, $W$ | `(), (4,)` | —, px |  |
-| θ | none |  |  | nothing to fit |
-| const | $P$, codecs | `(), —` | px | zarr.json |
-| est | $\kappa_{ij}$ | `(chunk,)` | key | eq. 2 |
-| out | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
+| Input | store, $W$ | `(), (4,)` | —, px |  |
+| Parameter | none |  |  | nothing to fit |
+| Constant | $P$, codecs | `(), —` | px | zarr.json |
+| Estimated | $\kappa_{ij}$ | `(chunk,)` | key | eq. 2 |
+| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
 
 **4 · Icechunk virtual read**
 
@@ -129,11 +129,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | repo@$\sigma$, $W$ | `(), (4,)` | —, px |  |
-| θ | none |  |  | nothing to fit |
-| const | $M_\sigma$ | `(chunk,)` | refs | the snapshot's manifest |
-| est | $\kappa_{ij}$, $(\mathrm{url}_k, o_k, \ell_k)$ | `(chunk,)` | key, B | eq. 1–2 |
-| out | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
+| Input | repo@$\sigma$, $W$ | `(), (4,)` | —, px |  |
+| Parameter | none |  |  | nothing to fit |
+| Constant | $M_\sigma$ | `(chunk,)` | refs | the snapshot's manifest |
+| Estimated | $\kappa_{ij}$, $(\mathrm{url}_k, o_k, \ell_k)$ | `(chunk,)` | key, B | eq. 1–2 |
+| Output | $\vect{x}_W$ | `(row, col)` | DN | eq. 3 |
 
 (bg-storage-formats-the-kinds-of-object-on-this-page)=
 ### The kinds of object on this page

@@ -48,12 +48,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\Delta X$ | `()` | ppm·m | methane added below the plume height |
-| in | $\rho$ | `()` | — | surface albedo |
-| u | $p_l, T_l, x_l$ | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
-| const | $\sigma, f_{bg}, m$ | — | | cross-sections, band responses, air mass |
-| θ | none | — | | nothing is fitted |
-| out | $\vect{y}$ | `(band,)` | [L] | eq. 3 |
+| Input | $\Delta X$ | `()` | ppm·m | methane added below the plume height |
+| Input | $\rho$ | `()` | — | surface albedo |
+| External input | $p_l, T_l, x_l$ | `(layer,)` | Pa, K, mol mol⁻¹ | the background atmosphere |
+| Constant | $\sigma, f_{bg}, m$ | — | | cross-sections, band responses, air mass |
+| Parameter | none | — | | nothing is fitted |
+| Output | $\vect{y}$ | `(band,)` | [L] | eq. 3 |
 
 **2 · Optimal estimation**
 
@@ -69,10 +69,10 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{y}_n$ | `(band,)` | [L] | one pixel |
-| const | $F, \gmat{\Sigma}_\varepsilon$ | — | | the forward model and the noise |
-| θ | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
-| out | $\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
+| Input | $\vect{y}_n$ | `(band,)` | [L] | one pixel |
+| Constant | $F, \gmat{\Sigma}_\varepsilon$ | — | | the forward model and the noise |
+| Parameter | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
+| Output | $\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
 
 **3 · Matched filter**
 
@@ -88,10 +88,10 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{y}_n$ | `(row, col, band)` | [L] | the whole scene |
-| const | $\vect{k}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
-| est | $\gvect{\mu}_y, \gmat{\Sigma}_y$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
-| out | $\hat{\alpha}$ | `(row, col)` | ppm·m | eq. 2 |
+| Input | $\vect{y}_n$ | `(row, col, band)` | [L] | the whole scene |
+| Constant | $\vect{k}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
+| Estimated | $\gvect{\mu}_y, \gmat{\Sigma}_y$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
+| Output | $\hat{\alpha}$ | `(row, col)` | ppm·m | eq. 2 |
 
 (bg-cycle-retrieval-example)=
 ## The running example

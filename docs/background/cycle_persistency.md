@@ -49,11 +49,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| θ | $\lambda_0, A, t_\text{peak}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
-| θ | $\mu, \sigma$ | `(2,)` | log kg h⁻¹, — | the size distribution |
-| u | $\{w\}$ | `(window,)` | days | who was looking when |
-| const | $P_d^{(k)}(Q)$ | — | — | published detection curve of instrument $k$ |
-| out | $\{(t_i, Q_i) : \delta_i = 1\}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
+| Parameter | $\lambda_0, A, t_\text{peak}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
+| Parameter | $\mu, \sigma$ | `(2,)` | log kg h⁻¹, — | the size distribution |
+| External input | $\{w\}$ | `(window,)` | days | who was looking when |
+| Constant | $P_d^{(k)}(Q)$ | — | — | published detection curve of instrument $k$ |
+| Output | $\{(t_i, Q_i) : \delta_i = 1\}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
 
 **2 · Thinned point-process fit**
 
@@ -69,10 +69,10 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $t_i$, draws of $Q_i$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
-| u | $\{w\}$ | `(window,)` | days | also the windows that saw nothing |
-| est | $\Lambda_w = \int_w \lambda(t) \mathrm{d}t$ | `(window,)` | events | expected events per window |
-| out | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
+| Input | $t_i$, draws of $Q_i$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
+| External input | $\{w\}$ | `(window,)` | days | also the windows that saw nothing |
+| Estimated | $\Lambda_w = \int_w \lambda(t) \mathrm{d}t$ | `(window,)` | events | expected events per window |
+| Output | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
 
 **3 · Persistency metrics**
 
@@ -92,9 +92,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
-| const | $D_e$ | `()` | h | how long an event lasts |
-| out | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
+| Input | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
+| Constant | $D_e$ | `()` | h | how long an event lasts |
+| Output | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
 
 (bg-cycle-persistency-example)=
 ## The running example

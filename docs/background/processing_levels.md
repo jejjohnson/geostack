@@ -258,7 +258,7 @@ Day 32 at every level, as the difference from climatology: blue is $2.5\,\mathrm
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
 
-Each transition below is written as an operator. The rows of its table sort what it needs: **in** is the data from the level below; **u** is information from outside, given per scene; **θ** is what was fitted or tuned and then held fixed; **const** is known physics and geometry; **state** is the operator's own output from the last call; **est** is computed inside the call; **out** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
+Each transition below is written as an operator. The rows of its table sort what it needs: the **input** is the data from the level below; an **external input** is information from outside, given per scene; a **parameter** $\theta$ was fitted or tuned and then held fixed; a **constant** is known physics and geometry; the **state** is the operator's own output from the last call; an **estimated** quantity is computed inside the call; the **output** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
 
 **L1 · Read and calibrate**
 
@@ -278,12 +278,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\mathrm{DN}$ | `(day, channel, line, pixel)` | counts |  |
-| u | $\vect{s}_0(t), \varphi$ | `(day, 2), ()` | km, rad | orbit and attitude |
-| θ | $\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
-| const | $c_1, c_2, \lambda_c, \Delta s$ | `—` | Planck, µm, km |  |
-| est | $L$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
-| out | $T$ | `(day, channel, line, pixel)` | K | eq. 2 |
+| Input | $\mathrm{DN}$ | `(day, channel, line, pixel)` | counts |  |
+| External input | $\vect{s}_0(t), \varphi$ | `(day, 2), ()` | km, rad | orbit and attitude |
+| Parameter | $\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
+| Constant | $c_1, c_2, \lambda_c, \Delta s$ | `—` | Planck, µm, km |  |
+| Estimated | $L$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
+| Output | $T$ | `(day, channel, line, pixel)` | K | eq. 2 |
 |  | $\vect{s}$ | `(day, line, pixel, 2)` | km | eq. 3 |
 
 **L2 · Retrieve**
@@ -300,11 +300,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $T$ | `(day, channel, line, pixel)` | K |  |
-| u | none | `—` |  | full-physics retrievals take weather fields here |
-| θ | $\theta_0, \theta_1, \theta_2$ | `(3,)` | K, —, — | fitted on matchups |
+| Input | $T$ | `(day, channel, line, pixel)` | K |  |
+| External input | none | `—` |  | full-physics retrievals take weather fields here |
+| Parameter | $\theta_0, \theta_1, \theta_2$ | `(3,)` | K, —, — | fitted on matchups |
 |  | $T_\text{cloud}$ | `()` | K | tuned |
-| out | $m$ | `(day, line, pixel)` | bool | eq. 1 |
+| Output | $m$ | `(day, line, pixel)` | bool | eq. 1 |
 |  | $\hat{x}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
 
 **L3 · Grid and gap-fill**
@@ -325,13 +325,13 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\hat{x}, \vect{s}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
-| θ | $\mat{B}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
+| Input | $\hat{x}, \vect{s}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
+| Parameter | $\mat{B}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
 |  | $\mat{R}$ | `(obs, obs)` | K² | diagonal, from the L2 error |
-| const | $\vect{x}_b$ | `(cell,)` | K | climatology |
+| Constant | $\vect{x}_b$ | `(cell,)` | K | climatology |
 |  | $\mathcal{N}_i$ | `—` | — | pixels inside cell $i$: the grid definition |
-| est | $\vect{y}, \mat{H}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
-| out | $\hat{\vect{x}}$ | `(day, y, x)` | K | eq. 2 |
+| Estimated | $\vect{y}, \mat{H}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
+| Output | $\hat{\vect{x}}$ | `(day, y, x)` | K | eq. 2 |
 |  | $\hat{\vect{v}}$ | `(day, y, x)` | K² | eq. 3 |
 
 **L4 · Model and assimilate**
@@ -360,12 +360,12 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\hat{\vect{x}}_t, \hat{\vect{v}}_t$ | `(y, x) each` | K, K² | today's L3 |
-| state | $\vect{x}_{a,t-1}, \vect{p}_{a,t-1}$ | `(y, x) each` | K, K² | yesterday's output |
-| θ | $\rho, \sigma$ | `(), ()` | day⁻¹, K | model parameters |
-| const | $\mat{S}, \vect{x}_b$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
-| est | $\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
-| out | $\vect{x}_{a,t}$ | `(day, y, x)` | K | eq. 4 |
+| Input | $\hat{\vect{x}}_t, \hat{\vect{v}}_t$ | `(y, x) each` | K, K² | today's L3 |
+| State | $\vect{x}_{a,t-1}, \vect{p}_{a,t-1}$ | `(y, x) each` | K, K² | yesterday's output |
+| Parameter | $\rho, \sigma$ | `(), ()` | day⁻¹, K | model parameters |
+| Constant | $\mat{S}, \vect{x}_b$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
+| Estimated | $\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
+| Output | $\vect{x}_{a,t}$ | `(day, y, x)` | K | eq. 4 |
 |  | $\vect{p}_{a,t}$ | `(day, y, x)` | K² | eq. 5 |
 
 **L5 · Derive**
@@ -386,11 +386,11 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{x}_a$ | `(day, y, x)` | K |  |
-| θ | $D_\text{min}$ | `()` | days | 5, by convention |
-| const | $\vect{q}$ | `(y, x)` | K | 90th percentile of a long baseline |
-| est | $h$ | `(day, y, x)` | bool | eq. 1 |
-| out | $w$ | `(day, y, x)` | bool | eq. 2 |
+| Input | $\vect{x}_a$ | `(day, y, x)` | K |  |
+| Parameter | $D_\text{min}$ | `()` | days | 5, by convention |
+| Constant | $\vect{q}$ | `(y, x)` | K | 90th percentile of a long baseline |
+| Estimated | $h$ | `(day, y, x)` | bool | eq. 1 |
+| Output | $w$ | `(day, y, x)` | bool | eq. 2 |
 |  | $\mathcal{E}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
 
 (bg-processing-levels-t01)=

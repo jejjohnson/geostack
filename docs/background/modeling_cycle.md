@@ -563,10 +563,10 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\gvect{\theta} = (Q, a, \varphi)$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
-| u | $U$ | `()` | m s⁻¹ | wind speed, from a forecast |
-| const | $\sigma_\varepsilon$ | `()` | g m⁻² | noise level of the retrieval |
-| out | $\vect{y}$ | `(row, col)` | g m⁻² | 11 ms per call |
+| Input | $\gvect{\theta} = (Q, a, \varphi)$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
+| External input | $U$ | `()` | m s⁻¹ | wind speed, from a forecast |
+| Constant | $\sigma_\varepsilon$ | `()` | g m⁻² | noise level of the retrieval |
+| Output | $\vect{y}$ | `(row, col)` | g m⁻² | 11 ms per call |
 
 **2 · Model-based inference**
 
@@ -578,9 +578,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| const | $f, h, p(\gvect{\theta})$ | `—` |  | the simulator and the prior |
-| out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
+| Input | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
+| Constant | $f, h, p(\gvect{\theta})$ | `—` |  | the simulator and the prior |
+| Output | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
 
 **3 · Emulator**
 
@@ -592,8 +592,8 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | pairs $(\gvect{\theta}, f(\gvect{\theta}))$ | `(pair, …)` |  | from step 1 |
-| out | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | 0.35 ms per call afterwards |
+| Input | pairs $(\gvect{\theta}, f(\gvect{\theta}))$ | `(pair, …)` |  | from step 1 |
+| Output | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | 0.35 ms per call afterwards |
 
 **4 · Emulator-based inference**
 
@@ -605,9 +605,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| θ | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | frozen |
-| out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
+| Input | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
+| Parameter | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | frozen |
+| Output | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
 
 **5 · Amortized inference**
 
@@ -623,9 +623,9 @@ $$
 
 | Role | Symbol | Shape | Unit | Note |
 |---|---|---|---|---|
-| in | pairs $(\gvect{\theta}, \vect{y})$ | `(pair, …)` |  | from step 1, with noise added |
-| ν | $\gvect{\nu}^\star$ | `—` |  | trained once |
-| out | mean and spread of $\gvect{\theta}$ | `(3,), (3,)` |  | 0.46 ms per scene |
+| Input | pairs $(\gvect{\theta}, \vect{y})$ | `(pair, …)` |  | from step 1, with noise added |
+| Parameter | $\gvect{\nu}^\star$ | `—` |  | trained once |
+| Output | mean and spread of $\gvect{\theta}$ | `(3,), (3,)` |  | 0.46 ms per scene |
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model
