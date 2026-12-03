@@ -61,7 +61,7 @@ The same band as the other background pages, stored as a Zarr array of 121 chunk
 :::{div}
 :class: gs-vi-box gs-vi-pl
 
-<span class="gs-vi-b">band B12</span>{span .gs-vi-s}`$60\,280\,200\ \mathrm{B}$`
+<span class="gs-vi-b">band B12</span>{span .gs-vi-s}`$60\ 280\ 200\ \mathrm{B}$`
 :::
 
 <span class="gs-vi-ar gs-vi-ar-in"></span>
@@ -87,7 +87,7 @@ The same band as the other background pages, stored as a Zarr array of 121 chunk
 :::{div}
 :class: gs-vi-box gs-vi-pl
 
-{span .gs-vi-b}`one pixel $+1$`{span .gs-vi-s}`$60\,280\,200\ \mathrm{B}$`
+{span .gs-vi-b}`one pixel $+1$`{span .gs-vi-s}`$60\ 280\ 200\ \mathrm{B}$`
 :::
 
 <span class="gs-vi-ar gs-vi-ar-set"></span>
@@ -442,7 +442,7 @@ This is the same promise a database transaction makes ([databases and catalogs](
 <span class="gs-vi-b">code</span><span class="gs-vi-s">pipeline hash</span>
 :::
 
-{span .gs-vi-v}`$\mathrm{sha256}\bigl(\mathrm{operators} \parallel \mathrm{weights}\bigr)$`
+{span .gs-vi-v}`$\mathrm{sha256}(\mathrm{operators} \parallel \mathrm{weights})$`
 ::::
 
 ::::{div}
@@ -454,7 +454,7 @@ This is the same promise a database transaction makes ([databases and catalogs](
 <span class="gs-vi-b">environment</span><span class="gs-vi-s">lock-file hash</span>
 :::
 
-{span .gs-vi-v}`$\mathrm{sha256}\bigl(\texttt{pixi.lock}\bigr)$`
+{span .gs-vi-v}`$\mathrm{sha256}(\texttt{pixi.lock})$`
 ::::
 
 ::::{div}

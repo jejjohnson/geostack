@@ -244,7 +244,7 @@ One call on a noun, dispatched on its structure, with no state and no knowledge 
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-pill gs-rlo-mid
-<span class="gs-mono">gather</span>{span .gs-rlo-sub}`$(\vect{x}, \mat{W}_H, \mat{J}_H)$`{span .gs-rlo-sub}`$\sum_k w_{ik}\, x_{J_{ik}}$`
+<span class="gs-mono">gather</span>{span .gs-rlo-sub}`$(\vect{x}, \mat{W}_H, \mat{J}_H)$`{span .gs-rlo-sub}`$\sum_k w_{ik} x_{J_{ik}}$`
 :::
 
 <span class="gs-rlo-h"></span>
@@ -287,7 +287,7 @@ How a verb is done: settings only, no data, chosen by the caller. Swap it for an
 
 :::{div}
 :class: gs-rlo-box gs-rlo-c gs-rlo-in gs-rlo-em gs-rlo-top
-<span class="gs-mono">local_etkf(…, taper=?)</span>{span .gs-rlo-sub}`$\tilde{\mat{R}}^{-1} = \op{diag}(\gvect{\rho})\,\mat{R}^{-1}$`
+<span class="gs-mono">local_etkf(…, taper=?)</span>{span .gs-rlo-sub}`$\tilde{\mat{R}}^{-1} = \op{diag}(\gvect{\rho}) \mat{R}^{-1}$`
 :::
 
 :::{div}

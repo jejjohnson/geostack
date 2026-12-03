@@ -273,7 +273,7 @@ The covariance is the kernel matrix $\mat{K}_{XX}$ over the $N$ points, and cond
 The Gaussian held by a sparse inverse covariance, built from a local differential operator.
 
 $$
-(\ell^{-2} - \nabla^2)^{\alpha/2}\, x(\vect{s}) = w(\vect{s})
+(\ell^{-2} - \nabla^2)^{\alpha/2} x(\vect{s}) = w(\vect{s})
 $$
 
 The field $x$ at location $\vect{s}$ is driven by white noise $w$, with length scale $\ell$ and smoothness $\alpha$; the operator is local, so the precision $\gmat{\Lambda}_x$ is sparse. In the stack: `gaussx` `spde_precision` and `matern_spde_params`, `pyrox-gauss` `GMRFDistribution`, and `pyrox-lgm`. Shelf: <span class="gs-k gs-describe">describe</span>.
@@ -295,7 +295,7 @@ The $N \times D_z$ feature matrix $\gmat{\Phi}$ has one column per spectral feat
 The Gaussian held as a Markov recursion in time, from a linear SDE.
 
 $$
-\mathrm{d}\vect{x}(t) = \mat{F}_\text{c} \vect{x}(t)\, \mathrm{d}t + \mat{L}_\text{c}\, \mathrm{d}\vect{b}(t)
+\mathrm{d}\vect{x}(t) = \mat{F}_\text{c} \vect{x}(t) \mathrm{d}t + \mat{L}_\text{c} \mathrm{d}\vect{b}(t)
 $$
 
 The drift $\mat{F}_\text{c}$ and the noise gain $\mat{L}_\text{c}$ act on a Brownian motion $\vect{b}$, and a filter steps through $T$ times at $\mathcal{O}(T)$. In the stack: `gaussx` `MaternSDE`, `sde_autocovariance`, `kalman_filter` and `parallel_kalman_filter`, and `pyrox-ssm` `MarkovGPPrior`. Shelf: <span class="gs-k gs-describe">describe</span>.
@@ -311,7 +311,7 @@ When the belief is not Gaussian it is held by draws, by a map from a simple dist
 The distribution held by an ensemble of draws, which allows any nonlinearity but has limited rank.
 
 $$
-\{\vect{x}^{(e)}\}_{e \in \mathcal{E}}, \qquad \mathrm{rank}\big(\hat{\gmat{\Sigma}}_x\big) \le N_\mathcal{E} - 1
+\{\vect{x}^{(e)}\}_{e \in \mathcal{E}}, \qquad \mathrm{rank}(\hat{\gmat{\Sigma}}_x) \le N_\mathcal{E} - 1
 $$
 
 The $N_\mathcal{E}$ members carry any nonlinearity, but their covariance $\hat{\gmat{\Sigma}}_x$ spans at most $N_\mathcal{E} - 1$ directions. In the stack: `gaussx` `ensemble_covariance` and `ensemble_kalman_gain`, and `pipekit-cycle` `EnKF`; `kernellib` `KernelDensity` smooths samples into a density. Shelf: <span class="gs-k gs-describe">describe</span>.
@@ -364,7 +364,7 @@ The target is a state per instance, parameters shared across a dataset, paramete
 The state of one instance, with the model fixed.
 
 $$
-p(\vect{x} \mid \vect{y}; \gvect{\theta}), \qquad \hat{\vect{x}} = \mathrm{argmin}_{\vect{x}}\, \mathcal{J}(\vect{x}; \gvect{\theta})
+p(\vect{x} \mid \vect{y}; \gvect{\theta}), \qquad \hat{\vect{x}} = \mathrm{argmin}_{\vect{x}} \mathcal{J}(\vect{x}; \gvect{\theta})
 $$
 
 The posterior over $\vect{x}$ given the data $\vect{y}$, or its mode, the minimiser of the cost $\mathcal{J}$; the parameters $\gvect{\theta}$ sit behind the semicolon, fixed. In the stack: `vardax`, `filterax`, `argminax`, and `plumax` per-plume inversions. In the ocean example it is the state, by 4D-Var; in the sources example it is $Q$ for one plume. Shelf: <span class="gs-k gs-fit">fit</span>.
@@ -375,7 +375,7 @@ The posterior over $\vect{x}$ given the data $\vect{y}$, or its mode, the minimi
 The parameters, learned once over a dataset.
 
 $$
-p(\gvect{\theta} \mid \mathcal{D}), \qquad \hat{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}}\, \mathcal{L}(\gvect{\theta}; \mathcal{D})
+p(\gvect{\theta} \mid \mathcal{D}), \qquad \hat{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \mathcal{D})
 $$
 
 The posterior over $\gvect{\theta}$ given the dataset $\mathcal{D}$, or the minimiser of the loss $\mathcal{L}$. In the stack: `pipekit-train` with `geonnax`, `pyrox` models and `gauss_flows`. In the ocean example it is an emulator; in the sources example, a detector. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-badge-d">D</span>.
@@ -386,7 +386,7 @@ The posterior over $\gvect{\theta}$ given the dataset $\mathcal{D}$, or the mini
 The parameters, learned through the estimates they produce.
 
 $$
-\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}}\, \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))
+\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))
 $$
 
 The inner problem gives the estimate $\vect{x}^\star(\gvect{\theta})$, and the outer loss $\mathcal{L}$ scores it, so the gradient runs through the inner solve. In the stack: `argminax.adjoint`, `pipekit-cycle` `ImplicitAdjoint`, `diffrax` adjoints and `vardax` `FourDVarNet`. In the ocean example it is the background covariance or the model error, learned through the DA cycle; in the sources example, the dispersion parameters shared across plumes. Shelf: <span class="gs-k gs-fit">fit</span>.
@@ -460,7 +460,7 @@ The last part asks whether the result is good enough and what to do with it: sco
 Scores that compare a result with a reference, from point errors to distances between whole distributions.
 
 $$
-\mathrm{MMD}^2(p, q) = \mathbb{E}_{\vect{x}, \vect{x}' \sim p}[k(\vect{x}, \vect{x}')] - 2\, \mathbb{E}_{\vect{x} \sim p,\, \vect{y} \sim q}[k(\vect{x}, \vect{y})] + \mathbb{E}_{\vect{y}, \vect{y}' \sim q}[k(\vect{y}, \vect{y}')]
+\mathrm{MMD}^2(p, q) = \mathbb{E}_{\vect{x}, \vect{x}' \sim p}[k(\vect{x}, \vect{x}')] - 2 \mathbb{E}_{\vect{x} \sim p, \vect{y} \sim q}[k(\vect{x}, \vect{y})] + \mathbb{E}_{\vect{y}, \vect{y}' \sim q}[k(\vect{y}, \vect{y}')]
 $$
 
 The maximum mean discrepancy is zero only when $p$ and $q$ agree, for a characteristic kernel $k$; it compares an emulator's outputs with the simulator's, or a synthetic world with the real one. `pipekit-evaluate` is the framework and `diagnostix` holds the scores; `kernellib` `mmd_squared`, `hsic` and `cka` compare distributions. Shelf: <span class="gs-k gs-orch">orchestrate</span> <span class="gs-badge gs-sml-flag">3</span>.
@@ -522,7 +522,7 @@ Part II fixes the form, Part III picks the method, and some pairings are much ch
 
 :::{div}
 :class: gs-step gs-step-describe
-<span class="gs-name">Precision</span>{span .gs-q}`$(\ell^{-2} - \nabla^2)^{\alpha/2}\, x = w$`{span .gs-libs}`sparse $\gmat{\Lambda}_x$`<span class="gs-libs">spde_precision</span>
+<span class="gs-name">Precision</span>{span .gs-q}`$(\ell^{-2} - \nabla^2)^{\alpha/2} x = w$`{span .gs-libs}`sparse $\gmat{\Lambda}_x$`<span class="gs-libs">spde_precision</span>
 :::
 
 :::{div}
@@ -532,7 +532,7 @@ Part II fixes the form, Part III picks the method, and some pairings are much ch
 
 :::{div}
 :class: gs-step gs-step-describe
-<span class="gs-name">State space</span>{span .gs-q}`$\mathrm{d}\vect{x} = \mat{F}_c \vect{x}\, \mathrm{d}t + \mat{L}_c\, \mathrm{d}\vect{b}$`{span .gs-libs}`$\mathcal{O}(T)$, in time`<span class="gs-libs">MaternSDE · kalman</span>
+<span class="gs-name">State space</span>{span .gs-q}`$\mathrm{d}\vect{x} = \mat{F}_c \vect{x} \mathrm{d}t + \mat{L}_c \mathrm{d}\vect{b}$`{span .gs-libs}`$\mathcal{O}(T)$, in time`<span class="gs-libs">MaternSDE · kalman</span>
 :::
 ::::
 

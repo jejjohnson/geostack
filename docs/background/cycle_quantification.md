@@ -24,7 +24,7 @@ The second worked example of [the modeling cycle](#bg-modeling-cycle). It starts
 - **The mass enhancement is a mass balance.** In steady state the plume holds $M = Q \tau$, and the residence time is $\tau = L / U_\text{eff}$, so $Q = U_\text{eff} \mathrm{IME} / L$. It is fast and robust, and it says nothing about what the image should look like.
 - **A column plume predicts the image.** Integrating steady advection–diffusion over height gives a Gaussian ridge whose area across the plume is $q = Q / U$ at every distance. Fitted to the map, it leaves a residual that can be read.
 - **A patterned residual names the missing control.** A plume pointed along the reported wind leaves one flank positive and the other negative; letting the image set the direction removes the pattern.
-- **The image fixes $q$, not $Q$.** $\operatorname{Var}[\log Q] = \operatorname{Var}[\log q] + \operatorname{Var}[\log U]$. With a 5 % fit and a ±1 m s⁻¹ wind on 3 m s⁻¹, 98 % of the rate's variance is the wind's.
+- **The image fixes $q$, not $Q$.** $\mathrm{Var}[\log Q] = \mathrm{Var}[\log q] + \mathrm{Var}[\log U]$. With a 5 % fit and a ±1 m s⁻¹ wind on 3 m s⁻¹, 98 % of the rate's variance is the wind's.
 - **The fast posterior has a referee.** NUTS on the same posterior checks the Laplace approximation; when they agree, the fast one is used.
 :::
 
@@ -116,7 +116,7 @@ $$
 $$
 
 $$
-\operatorname{Var}[\log \rOut{Q}] = \operatorname{Var}[\log \rIn{q}] + \operatorname{Var}[\log \rExt{U}]
+\mathrm{Var}[\log \rOut{Q}] = \mathrm{Var}[\log \rIn{q}] + \mathrm{Var}[\log \rExt{U}]
 $$
 
 | Role | Symbol | Name | Shape | Unit | Note |
@@ -385,7 +385,7 @@ The first fit takes the plume's direction from the wind product and fits the res
 :::{div}
 :class: gs-mc-eg
 
-{span .gs-mc-e1}`$Q = U_\text{eff}\, \mathrm{IME} / L$`<span class="gs-mc-e2">predicts no image</span>
+{span .gs-mc-e1}`$Q = U_\text{eff} \mathrm{IME} / L$`<span class="gs-mc-e2">predicts no image</span>
 :::
 
 :::{div}
@@ -421,7 +421,7 @@ The first fit takes the plume's direction from the wind product and fits the res
 :::{div}
 :class: gs-mc-eg
 
-{span .gs-mc-e1}`reduced $\chi^2 \approx 1$`{span .gs-mc-e2}`$q$ to about $5\,\%$`
+{span .gs-mc-e1}`reduced $\chi^2 \approx 1$`{span .gs-mc-e2}`$q$ to about $5\ \%$`
 :::
 ::::
 

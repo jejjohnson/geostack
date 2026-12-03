@@ -190,7 +190,7 @@ Our band is one file of 60.3 MB. A plain GeoTIFF stored in strips, or with its h
 ::::{div}
 :class: gs-sf-col
 
-{span .gs-sf-title}`The band B12: $11 \times 11$ tiles of $512\,\mathrm{px}$`
+{span .gs-sf-title}`The band B12: $11 \times 11$ tiles of $512\ \mathrm{px}$`
 
 :::{div}
 :class: gs-sf-g11
@@ -208,7 +208,7 @@ Our band is one file of 60.3 MB. A plain GeoTIFF stored in strips, or with its h
 <span class="gs-sf-z">tile 38</span><span class="gs-sf-z">tile 39</span><span class="gs-sf-z">tile 49</span><span class="gs-sf-z">tile 50</span><span class="gs-sf-site"></span>
 :::
 
-{span .gs-sf-sitelab}`the site: $100 \times 100\,\mathrm{px}$`
+{span .gs-sf-sitelab}`the site: $100 \times 100\ \mathrm{px}$`
 ::::
 :::::
 
@@ -651,7 +651,7 @@ Look at boxes 1 and 3 again. A COG tile and a Zarr chunk are the same thing: a c
 <span class="gs-sf-cog-h"></span><span class="gs-sf-cog-m"></span>
 :::
 
-{span .gs-sf-cogcap}`the original COG, untouched: bytes $[o_{38},\, o_{38} + \ell_{38})$`
+{span .gs-sf-cogcap}`the original COG, untouched: bytes $[o_{38}, o_{38} + \ell_{38})$`
 ::::
 
 :::{div}

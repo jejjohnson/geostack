@@ -170,7 +170,7 @@ The imaging spectrometer EMIT passes over a gas facility. Its pixels are 60 m ac
 :class: gs-rlw-qr gs-rlw-qr-mid
 <span class="gs-rlw-bn">2</span><span class="gs-rlw-qt">How much is coming out?</span><span class="gs-rlw-dec">→ how urgent</span>
 
-{span .gs-rlw-sub}`a rate, in $\mathrm{t\,h^{-1}}$, with an error bar`
+{span .gs-rlw-sub}`a rate, in $\mathrm{t\ h^{-1}}$, with an error bar`
 :::
 
 :::{div}

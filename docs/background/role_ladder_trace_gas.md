@@ -360,7 +360,7 @@ What the verbs act on. It does nothing on its own; it records *what* something i
 :::{div}
 :class: gs-rltg-cap
 
-<span class="gs-rltg-b">radiance</span><span class="gs-rltg-cs">(band, y, x)</span>{span .gs-rltg-s}`$\mu\mathrm{W\,cm^{-2}\,sr^{-1}\,nm^{-1}}$`
+<span class="gs-rltg-b">radiance</span><span class="gs-rltg-cs">(band, y, x)</span>{span .gs-rltg-s}`$\mu\mathrm{W\ cm^{-2}\ sr^{-1}\ nm^{-1}}$`
 :::
 ::::
 
@@ -466,7 +466,7 @@ One call on a noun, a plain function of arrays and numbers. It knows nothing of 
 :::{div}
 :class: gs-rltg-box gs-rltg-in2 gs-rltg-hl gs-rltg-pill
 
-{span .gs-rltg-l}`<span class="gs-rltg-c">target_signature</span>$(\gvect{\mu}, \vect{k}, M)$`{span .gs-rltg-s}`$\vect{t} = -M\,(\vect{k} \odot \gvect{\mu})$`
+{span .gs-rltg-l}`<span class="gs-rltg-c">target_signature</span>$(\gvect{\mu}, \vect{k}, M)$`{span .gs-rltg-s}`$\vect{t} = -M (\vect{k} \odot \gvect{\mu})$`
 :::
 
 <span class="gs-rltg-ar"></span>
@@ -583,13 +583,13 @@ How something is done: settings only, never data. Two strategies that answer the
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-<span class="gs-rltg-c">LedoitWolf</span>{span .gs-rltg-s}`shrink towards $\sigma^2 \mat{I}$`{span .gs-rltg-l}`$\hat{Q} = 5.683\ \mathrm{kg\,s^{-1}}$`
+<span class="gs-rltg-c">LedoitWolf</span>{span .gs-rltg-s}`shrink towards $\sigma^2 \mat{I}$`{span .gs-rltg-l}`$\hat{Q} = 5.683\ \mathrm{kg\ s^{-1}}$`
 :::
 
 :::{div}
 :class: gs-rltg-box gs-rltg-in2
 
-<span class="gs-rltg-c">SampleCovariance</span>{span .gs-rltg-s}`the plain sample $\gmat{\Sigma}$`{span .gs-rltg-l}`$\hat{Q} = 5.678\ \mathrm{kg\,s^{-1}}$`
+<span class="gs-rltg-c">SampleCovariance</span>{span .gs-rltg-s}`the plain sample $\gmat{\Sigma}$`{span .gs-rltg-l}`$\hat{Q} = 5.678\ \mathrm{kg\ s^{-1}}$`
 :::
 ::::
 :::::
@@ -868,7 +868,7 @@ $$ (eq-bg-role-ladder-trace-gas-sigma)
 :::{div}
 :class: gs-rltg-box gs-rltg-in
 
-{span .gs-rltg-b}`$\vect{y}$`{span .gs-rltg-s}`<span class="gs-rltg-c">(y, x)</span> $\mathrm{ppm\,m}$`
+{span .gs-rltg-b}`$\vect{y}$`{span .gs-rltg-s}`<span class="gs-rltg-c">(y, x)</span> $\mathrm{ppm\ m}$`
 :::
 ::::::
 

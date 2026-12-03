@@ -107,7 +107,7 @@ One tile, {span .gs-par-m}`$52.2\ \mathrm{ms}$`
 :::{div}
 :class: gs-par-wait2
 
-waiting: request sent, bytes on their way · {span .gs-par-m}`$50\ \mathrm{ms}$` · {span .gs-par-m}`$96\,\%$`
+waiting: request sent, bytes on their way · {span .gs-par-m}`$50\ \mathrm{ms}$` · {span .gs-par-m}`$96\ \%$`
 :::
 
 <span class="gs-par-cpu2"></span>
@@ -116,7 +116,7 @@ waiting: request sent, bytes on their way · {span .gs-par-m}`$50\ \mathrm{ms}$`
 :::{div}
 :class: gs-par-cl
 
-computing: inflate + undo predictor · {span .gs-par-m}`$2.2\ \mathrm{ms}$` · {span .gs-par-m}`$4\,\%$` →
+computing: inflate + undo predictor · {span .gs-par-m}`$2.2\ \mathrm{ms}$` · {span .gs-par-m}`$4\ \%$` →
 :::
 
 :::{div}
@@ -441,7 +441,7 @@ Use processes when the slow part is computing in Python itself, or in a library 
 :::{div}
 :class: gs-par-title
 
-Scale one tile to reflectance: {span .gs-par-m}`$(\mathrm{DN} - 1000) / 10\,000$`
+Scale one tile to reflectance: {span .gs-par-m}`$(\mathrm{DN} - 1000) / 10\ 000$`
 :::
 
 ::::{div}
@@ -698,7 +698,7 @@ With $N$ tiles, fetch time $t_f$, decode time $t_d$, $W$ workers and $n$ cores:
 |---|---|---|---|
 | Serial | $N (t_f + t_d)$ | 6.31 s | 6.38 s |
 | 16 threads | $\lceil N / W \rceil (t_f + t_d)$ | 0.42 s | 0.44 s |
-| 64 threads | $\max\bigl(\lceil N / W \rceil (t_f + t_d),\ N t_d / n\bigr)$ | 0.13 s | 0.21 s |
+| 64 threads | $\max(\lceil N / W \rceil (t_f + t_d),\ N t_d / n)$ | 0.13 s | 0.21 s |
 | Async, 64 in flight | $\lceil N / W \rceil t_f + N t_d$ | 0.36 s | 0.38 s |
 | 2 processes | $N (t_f + t_d) / W$ + start-up | 3.18 s | 3.24 s |
 

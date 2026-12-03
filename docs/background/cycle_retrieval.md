@@ -423,7 +423,7 @@ $$
 \mathbb{E}[\hat{\alpha}_n] \approx \alpha_n - f \bar{\alpha}_p
 $$ (eq-cr-offset)
 
-The covariance is contaminated too, by a rank-one term along the target: $\hat{\gmat{\Sigma}}_y \approx \gmat{\Sigma}_y + c \vect{t} \vect{t}^\top$ with $c = f (1 - f) \operatorname{Var}_p[\alpha]$. By the Sherman–Morrison identity, $\vect{t}^\top \hat{\gmat{\Sigma}}_y^{-1} = \vect{t}^\top \gmat{\Sigma}_y^{-1} / (1 + c s)$ with $s = \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}$, so the factor cancels between numerator and denominator of eq. {eq}`eq-cr-mf`. The score keeps its mean; its *reported* noise $s^{-1/2}$ grows by $\sqrt{1 + c s}$, and every detection looks less significant than it is.
+The covariance is contaminated too, by a rank-one term along the target: $\hat{\gmat{\Sigma}}_y \approx \gmat{\Sigma}_y + c \vect{t} \vect{t}^\top$ with $c = f (1 - f) \mathrm{Var}_p[\alpha]$. By the Sherman–Morrison identity, $\vect{t}^\top \hat{\gmat{\Sigma}}_y^{-1} = \vect{t}^\top \gmat{\Sigma}_y^{-1} / (1 + c s)$ with $s = \vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}$, so the factor cancels between numerator and denominator of eq. {eq}`eq-cr-mf`. The score keeps its mean; its *reported* noise $s^{-1/2}$ grows by $\sqrt{1 + c s}$, and every detection looks less significant than it is.
 
 **Repair.** Estimate the background from plume-free pixels. That needs the plume's location, which needs the filter, so iterate: filter, mask what stands out (smoothed, at a robust threshold, dilated), re-estimate, repeat.
 

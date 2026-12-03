@@ -395,7 +395,7 @@ They differ in how long they take and what they wait on, so they should not shar
 ::::{div}
 :class: gs-ba-resp gs-ba-r3 gs-ba-c2
 
-{span .gs-ba-l}`202 · job 35d3ee… · $7\,\mathrm{ms}$`
+{span .gs-ba-l}`202 · job 35d3ee… · $7\ \mathrm{ms}$`
 ::::
 
 ::::{div}
@@ -509,7 +509,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::::{div}
 :class: gs-ba-bars
 
-{span .gs-ba-title}`20 requests at once, each a $200\,\mathrm{ms}$ blocking read`
+{span .gs-ba-title}`20 requests at once, each a $200\ \mathrm{ms}$ blocking read`
 
 :::::{div}
 :class: gs-ba-brow
@@ -519,7 +519,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$4.03\,\mathrm{s}$`
+<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$4.03\ \mathrm{s}$`
 ::::
 :::::
 
@@ -531,7 +531,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar" style="width:16.3%"></span> {span .gs-ba-val}`$0.82\,\mathrm{s}$`
+<span class="gs-ba-bar" style="width:16.3%"></span> {span .gs-ba-val}`$0.82\ \mathrm{s}$`
 ::::
 :::::
 
@@ -543,7 +543,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar" style="width:4.6%"></span> {span .gs-ba-val}`$0.23\,\mathrm{s}$`
+<span class="gs-ba-bar" style="width:4.6%"></span> {span .gs-ba-val}`$0.23\ \mathrm{s}$`
 ::::
 :::::
 
@@ -557,7 +557,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$3981\,\mathrm{ms}$`
+<span class="gs-ba-bar gs-ba-slow" style="width:80%"></span> {span .gs-ba-val}`$3981\ \mathrm{ms}$`
 ::::
 :::::
 
@@ -569,7 +569,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$3.0\,\mathrm{ms}$`
+<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$3.0\ \mathrm{ms}$`
 ::::
 :::::
 
@@ -581,7 +581,7 @@ Three things make this safe. The response returns before the work starts, so no 
 ::::{div}
 :class: gs-ba-track
 
-<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$2.8\,\mathrm{ms}$`
+<span class="gs-ba-bar" style="width:0.4%"></span> {span .gs-ba-val}`$2.8\ \mathrm{ms}$`
 ::::
 :::::
 ::::::

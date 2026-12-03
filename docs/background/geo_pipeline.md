@@ -72,7 +72,7 @@ An archive of synthetic two-band scenes (red and near-infrared) on a 10 m UTM gr
 ::::{div}
 :class: gs-gp-row gs-gp-ex
 
-<span class="gs-gp-n">3</span> <span class="gs-gp-nm">Save</span> {span .gs-gp-a}`hits $\to$ hits near the compute` <span class="gs-gp-b">bytes, undecoded</span> <span class="gs-gp-v1 gs-libs">geocatalog · geocloud</span> {span .gs-gp-v2}`6 files, $6.4\,\mathrm{MB}$`
+<span class="gs-gp-n">3</span> <span class="gs-gp-nm">Save</span> {span .gs-gp-a}`hits $\to$ hits near the compute` <span class="gs-gp-b">bytes, undecoded</span> <span class="gs-gp-v1 gs-libs">geocatalog · geocloud</span> {span .gs-gp-v2}`6 files, $6.4\ \mathrm{MB}$`
 ::::
 
 ::::{div}
@@ -114,7 +114,7 @@ An archive of synthetic two-band scenes (red and near-infrared) on a 10 m UTM gr
 ::::{div}
 :class: gs-gp-row gs-gp-set
 
-<span class="gs-gp-n">8</span> <span class="gs-gp-nm">Write</span> {span .gs-gp-a}`array $\to$ file or store` <span class="gs-gp-b">a product</span> <span class="gs-gp-v1 gs-libs">geoops.io · geocloud</span> {span .gs-gp-v2}`1 COG, $1.3\,\mathrm{MB}$`
+<span class="gs-gp-n">8</span> <span class="gs-gp-nm">Write</span> {span .gs-gp-a}`array $\to$ file or store` <span class="gs-gp-b">a product</span> <span class="gs-gp-v1 gs-libs">geoops.io · geocloud</span> {span .gs-gp-v2}`1 COG, $1.3\ \mathrm{MB}$`
 ::::
 
 ::::{div}

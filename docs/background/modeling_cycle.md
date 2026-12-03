@@ -324,7 +324,7 @@ def compare(scene, prediction):
 
 :::{div}
 :class: gs-figcap
-Column maps in $\mathrm{g\,m^{-2}}$ (dark is zero); misfits in units of the noise, blue $-4$ to red $+4$. The scene is $1.6\,\mathrm{km}$ across; the source is at the left.
+Column maps in $\mathrm{g\ m^{-2}}$ (dark is zero); misfits in units of the noise, blue $-4$ to red $+4$. The scene is $1.6\ \mathrm{km}$ across; the source is at the left.
 :::
 ::::::
 
@@ -694,7 +694,7 @@ Step 2 again, with the emulator in place of the simulator. Nothing else changes,
 ::::{div}
 :class: gs-mc-est
 
-{span .gs-mc-gh}`$Q$ · emission rate`{span .gs-mc-un}`$\mathrm{kg\,s^{-1}}$`
+{span .gs-mc-gh}`$Q$ · emission rate`{span .gs-mc-un}`$\mathrm{kg\ s^{-1}}$`
 
 <span class="gs-mc-lbl">step 2 · simulator</span>
 
@@ -887,7 +887,7 @@ Step 5's referee is step 4, on twenty fresh scenes. The first map is blunt: its 
 :::{div}
 :class: gs-mc-ctk
 
-<span class="gs-mc-bar gs-mc-bar-o" style="width:97.1%"></span>{span .gs-mc-bv}`$66.6\,\mathrm{s}$`
+<span class="gs-mc-bar gs-mc-bar-o" style="width:97.1%"></span>{span .gs-mc-bv}`$66.6\ \mathrm{s}$`
 :::
 
 <span class="gs-mc-lbl">step 4 · emulator in the loop</span>
@@ -895,7 +895,7 @@ Step 5's referee is step 4, on twenty fresh scenes. The first map is blunt: its 
 :::{div}
 :class: gs-mc-ctk
 
-<span class="gs-mc-bar" style="width:75.0%"></span>{span .gs-mc-bv}`$3.2\,\mathrm{s}$`
+<span class="gs-mc-bar" style="width:75.0%"></span>{span .gs-mc-bv}`$3.2\ \mathrm{s}$`
 :::
 
 <span class="gs-mc-lbl">step 5 · one forward pass</span>
@@ -903,16 +903,16 @@ Step 5's referee is step 4, on twenty fresh scenes. The first map is blunt: its 
 :::{div}
 :class: gs-mc-ctk
 
-<span class="gs-mc-bar" style="width:11.0%"></span>{span .gs-mc-bv}`$0.46\,\mathrm{ms}$`
+<span class="gs-mc-bar" style="width:11.0%"></span>{span .gs-mc-bv}`$0.46\ \mathrm{ms}$`
 :::
 
 :::{div}
 :class: gs-mc-axis
 
-{span .gs-mc-k0}`$0.1\,\mathrm{ms}$`{span .gs-mc-k1}`$10\,\mathrm{ms}$`{span .gs-mc-k2}`$1\,\mathrm{s}$`{span .gs-mc-k3}`$100\,\mathrm{s}$`
+{span .gs-mc-k0}`$0.1\ \mathrm{ms}$`{span .gs-mc-k1}`$10\ \mathrm{ms}$`{span .gs-mc-k2}`$1\ \mathrm{s}$`{span .gs-mc-k3}`$100\ \mathrm{s}$`
 :::
 
-{span .gs-mc-cfoot}`Paid once, up front: $45\,\mathrm{s}$ of simulations, $25\,\mathrm{s}$ to fit the emulator, $50\,\mathrm{s}$ to fit the amortized map.`
+{span .gs-mc-cfoot}`Paid once, up front: $45\ \mathrm{s}$ of simulations, $25\ \mathrm{s}$ to fit the emulator, $50\ \mathrm{s}$ to fit the amortized map.`
 ::::
 :::::
 

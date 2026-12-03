@@ -204,7 +204,7 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 :alt: L2 swath: clear pixels only; white: cloud. 0.19 K
 ```
 
-**L2 · swath** · clear pixels only; white: cloud. Right to $0.19\,\mathrm{K}$
+**L2 · swath** · clear pixels only; white: cloud. Right to $0.19\ \mathrm{K}$
 ::::
 
 ::::{div}
@@ -224,7 +224,7 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 :alt: L3 gap-filled: every cell, from this day alone. 0.47 K
 ```
 
-**L3 · gap-filled** · every cell, from this day alone. Right to $0.47\,\mathrm{K}$
+**L3 · gap-filled** · every cell, from this day alone. Right to $0.47\ \mathrm{K}$
 ::::
 
 ::::{div}
@@ -234,7 +234,7 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 :alt: L4 assimilated: every cell, with earlier days carried in. 0.27 K
 ```
 
-**L4 · assimilated** · every cell, with earlier days carried in. Right to $0.27\,\mathrm{K}$
+**L4 · assimilated** · every cell, with earlier days carried in. Right to $0.27\ \mathrm{K}$
 ::::
 
 ::::{div}
@@ -251,7 +251,7 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 
 :::{div}
 :class: gs-figcap
-Day 32 at every level, as the difference from climatology: blue is $2.5\,\mathrm{K}$ colder, red $2.5\,\mathrm{K}$ warmer. The domain is $1\,600\,\mathrm{km}$ across.
+Day 32 at every level, as the difference from climatology: blue is $2.5\ \mathrm{K}$ colder, red $2.5\ \mathrm{K}$ warmer. The domain is $1\ 600\ \mathrm{km}$ across.
 :::
 ::::::
 
@@ -626,15 +626,15 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 :::{div}
 :class: gs-pl-tk
 
-<span class="gs-pl-bar gs-pl-bar-or" style="width:36.1%"></span>{span .gs-pl-bv}`$0.85\,\mathrm{K}$`<span class="gs-pl-bn">reference</span>
+<span class="gs-pl-bar gs-pl-bar-or" style="width:36.1%"></span>{span .gs-pl-bv}`$0.85\ \mathrm{K}$`<span class="gs-pl-bn">reference</span>
 :::
 
-{span .gs-pl-bl}`L1 · $11\,\mathrm{\mu m}$ brightness temperature`
+{span .gs-pl-bl}`L1 · $11\ \mathrm{\mu m}$ brightness temperature`
 
 :::{div}
 :class: gs-pl-tk
 
-<span class="gs-pl-bar gs-pl-bar-or" style="width:62.0%"></span>{span .gs-pl-bv}`$1.46\,\mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
+<span class="gs-pl-bar gs-pl-bar-or" style="width:62.0%"></span>{span .gs-pl-bv}`$1.46\ \mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
 :::
 
 <span class="gs-pl-bl">L2 · retrieved SST</span>
@@ -642,7 +642,7 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 :::{div}
 :class: gs-pl-tk
 
-<span class="gs-pl-bar" style="width:8.1%"></span>{span .gs-pl-bv}`$0.19\,\mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
+<span class="gs-pl-bar" style="width:8.1%"></span>{span .gs-pl-bv}`$0.19\ \mathrm{K}$`<span class="gs-pl-bn">clear pixels</span>
 :::
 
 <span class="gs-pl-bl">L3 · gap-filled analysis</span>
@@ -650,7 +650,7 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 :::{div}
 :class: gs-pl-tk
 
-<span class="gs-pl-bar" style="width:20.0%"></span>{span .gs-pl-bv}`$0.47\,\mathrm{K}$`<span class="gs-pl-bn">every cell</span>
+<span class="gs-pl-bar" style="width:20.0%"></span>{span .gs-pl-bv}`$0.47\ \mathrm{K}$`<span class="gs-pl-bn">every cell</span>
 :::
 
 <span class="gs-pl-bl">L4 · model + assimilation</span>
@@ -658,7 +658,7 @@ Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of wh
 :::{div}
 :class: gs-pl-tk
 
-<span class="gs-pl-bar" style="width:11.5%"></span>{span .gs-pl-bv}`$0.27\,\mathrm{K}$`<span class="gs-pl-bn">every cell</span>
+<span class="gs-pl-bar" style="width:11.5%"></span>{span .gs-pl-bv}`$0.27\ \mathrm{K}$`<span class="gs-pl-bn">every cell</span>
 :::
 ::::
 

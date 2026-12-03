@@ -109,7 +109,7 @@ Each learned step is scored against the earlier step that computes the same thin
 
 :::{div}
 :class: gs-step gs-step-fit
-<span class="gs-name">2 · Model-based inference</span><span class="gs-tags"><span class="gs-lvl">hours</span></span>{span .gs-q}`the oracle: $p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta})\, p(\gvect{\theta})$`<span class="gs-libs">DACycle + filterax · vardax · pyrox</span>
+<span class="gs-name">2 · Model-based inference</span><span class="gs-tags"><span class="gs-lvl">hours</span></span>{span .gs-q}`the oracle: $p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})$`<span class="gs-libs">DACycle + filterax · vardax · pyrox</span>
 :::
 
 <span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:calc(50% - 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-22px;top:calc(50% - 6px)"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:calc(50% + 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-34px;top:calc(50% + 6px)"></span>

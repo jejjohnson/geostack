@@ -179,7 +179,7 @@ Describe the facility, not the looking. Card 1 is the generative story; its like
 
 **1 · Joint.** Events $\{(t_j, Q_j)\}$ form a Poisson process on time × size with intensity $\lambda(t) f(Q)$. Detections are the events with $t_j$ in some window $w$ that pass a Bernoulli trial with probability $P_{d,w}(Q_j)$.
 
-**2 · Factorisation.** Thinning a Poisson process gives a Poisson process. The detections are therefore a Poisson process on time × size with intensity $\lambda(t) f(Q) P_{d,w(t)}(Q) \mathbb{1}[t \in \cup w]$.
+**2 · Factorisation.** Thinning a Poisson process gives a Poisson process. The detections are therefore a Poisson process on time × size with intensity $\lambda(t) f(Q) P_{d,w(t)}(Q) \mathbf{1}[t \in \cup w]$.
 
 **3 · Objective.** The log likelihood of a Poisson process is the sum of the log intensity at the points minus the integral of the intensity:
 
@@ -314,7 +314,7 @@ Every overpass of a sun-synchronous sensor falls in daylight. The windows sample
 :::{div}
 :class: gs-mc-eg
 
-{span .gs-mc-e1}`$18\,\%$ or $5\,\%$`<span class="gs-mc-e2">depending on the instrument</span>
+{span .gs-mc-e1}`$18\ \%$ or $5\ \%$`<span class="gs-mc-e2">depending on the instrument</span>
 :::
 
 :::{div}
