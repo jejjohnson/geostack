@@ -2,7 +2,7 @@
 title: "What does every geoscience pipeline do, in order?"
 subtitle: "GeoStack · background · question → product → question"
 short_title: "The geo pipeline"
-description: "Pictures first. Whatever the science, the job has the same outline: find the scenes, read only what you need, cut it into pieces, compute, stitch, and keep the result so that someone can find it again. This page names ten stages for that outline, says what each hands to the next, and runs all ten on one small example. It starts from the eight-stage diagram in geotoolz and adds the two stages that "
+description: "Pictures first. Whatever the science, the job has the same outline: find the scenes, read only what you need, cut it into pieces, compute, stitch, and keep the result so that someone can find it again. This page names ten stages for that outline, says what each hands to the next, and runs all ten on one small example."
 label: "bg-geo-pipeline"
 date: "2026-11-13"
 ---

@@ -2,7 +2,7 @@
 title: "Data engineering"
 subtitle: "GeoStack · lens 5 of 5 · 1 December 2026"
 short_title: "5 · Data engineering"
-description: "The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps. Under the steps sit the c"
+description: "The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps."
 label: "lens-data-engineering"
 date: "2026-12-01"
 ---

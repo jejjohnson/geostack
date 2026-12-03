@@ -2,7 +2,7 @@
 title: "How does a request from outside become a product?"
 subtitle: "GeoStack · background · request → response"
 short_title: "Backends and APIs"
-description: "Pictures first. A backend is the part of a system other programs talk to. This page covers the conventions it speaks (HTTP and REST), the Python library most geo services are written in (FastAPI), the model-serving layer built on it (LitServe), and where each meets the stack. It builds one small service on the NDVI pipeline of the last page and measures it. One distinction runs through it: the cat"
+description: "Pictures first. A backend is the part of a system other programs talk to. This page covers the conventions it speaks (HTTP and REST), the Python library most geo services are written in (FastAPI), the model-serving layer built on it (LitServe), and where each meets the stack. It builds one small service on the NDVI pipeline of the last page and measures it."
 label: "bg-backends-apis"
 date: "2026-11-13"
 ---

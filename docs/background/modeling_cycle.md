@@ -2,7 +2,7 @@
 title: "How does a model get better, and how does it get fast without getting wrong?"
 subtitle: "GeoStack · background · predict → compare → improve"
 short_title: "The modeling cycle"
-description: "Two cycles organise the modelling in the stack. The modeling cycle says how a model improves: compare its predictions with observations, and let the kind of misfit decide whether to tune the model or to change it. The six-step cycle says how a trusted but slow method becomes a fast one, with each step checked against the one before. Three worked examples follow it, one per page: retrieval, quantif"
+description: "Two cycles organise the modelling in the stack. The modeling cycle says how a model improves: compare its predictions with observations, and let the kind of misfit decide whether to tune the model or to change it. The six-step cycle says how a trusted but slow method becomes a fast one, with each step checked against the one before."
 label: "bg-modeling-cycle"
 date: "2026-11-14"
 ---

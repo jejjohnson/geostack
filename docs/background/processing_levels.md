@@ -2,7 +2,7 @@
 title: "What has to happen between detector counts and a heatwave warning?"
 subtitle: "GeoStack · background · L0 → L5"
 short_title: "Processing levels"
-description: "Earth-observation data are sorted into levels, from raw instrument output to finished indicators. This page is about the arrows between the levels: what each transition does to the data, what kind of operator performs it, and what software that operator needs underneath. One variable, sea surface temperature, is simulated from counts to heatwave events and scored against a known truth at every lev"
+description: "Earth-observation data are sorted into levels, from raw instrument output to finished indicators. This page is about the arrows between the levels: what each transition does to the data, what kind of operator performs it, and what software that operator needs underneath."
 label: "bg-processing-levels"
 date: "2026-11-14"
 ---

@@ -2,7 +2,7 @@
 title: "GeoBench"
 subtitle: "GeoStack · GeoBench · design map · 1 December 2026"
 short_title: "GeoBench"
-description: "A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis. This page builds GeoBench from that theory, with how to keep a reference honest and what a score ca"
+description: "A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis."
 label: "lens-geobench"
 date: "2026-12-01"
 ---

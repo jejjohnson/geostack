@@ -2,7 +2,7 @@
 title: "Mathematical modelling"
 subtitle: "GeoStack · lens 3 of 5 · 1 December 2026"
 short_title: "3 · Mathematical modelling"
-description: "The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises a"
+description: "The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system."
 label: "lens-mathematical-modelling"
 date: "2026-12-01"
 ---
