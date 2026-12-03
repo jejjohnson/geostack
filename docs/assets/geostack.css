@@ -95,3 +95,37 @@ html.dark {
   .gs-step { grid-template-columns: auto 1fr; }
   .gs-ahead { grid-column: 2; grid-row: auto; justify-self: start; }
 }
+
+/* Level ladder (data levels): name and tags on the first row, then the question and the libraries.
+   .gs-arrow-label sits beside an arrow; .gs-split and .gs-join fork into a .gs-pair and back;
+   .gs-switch is the dashed carrier-switch line. The pair's gap is 12px, so its column centres sit at 25% − 3px and 75% + 3px. */
+.gs-flow-levels { max-width: 480px; }
+.gs-flow-levels .gs-step { grid-template-columns: 1fr auto; align-items: center; }
+.gs-flow-levels .gs-q, .gs-flow-levels .gs-libs { grid-column: 1 / -1; }
+.gs-tags { display: inline-flex; align-items: center; gap: 8px; justify-self: end; }
+.gs-lvl { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-step-plain { border-color: var(--gs-muted); border-left-width: 1.4px; }
+.gs-flow-levels .gs-arrow { height: 28px; }
+.gs-arrow-label { position: absolute; left: calc(50% + 10px); top: 50%; transform: translateY(-50%); font-size: 0.8rem; font-style: italic; color: var(--gs-muted); white-space: nowrap; }
+
+.gs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gs-pair .gs-step { grid-template-columns: 1fr auto; }
+.gs-split, .gs-join { position: relative; height: 28px; }
+.gs-split::before { content: ""; position: absolute; left: 50%; top: 0; height: 50%; border-left: 1.4px solid var(--gs-muted); }
+.gs-split::after { content: ""; position: absolute; left: calc(25% - 3px); right: calc(25% - 3px); top: 50%; bottom: 7px; border: 1.4px solid var(--gs-muted); border-bottom: 0; }
+.gs-split > span { position: absolute; bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-split-l { left: calc(25% - 3px - 4.3px); }
+.gs-split-r { right: calc(25% - 3px - 5.7px); }
+.gs-join::before { content: ""; position: absolute; left: calc(25% - 3px); right: calc(25% - 3px); top: 0; height: 50%; border: 1.4px solid var(--gs-muted); border-top: 0; }
+.gs-join::after { content: ""; position: absolute; left: 50%; top: 50%; bottom: 7px; border-left: 1.4px solid var(--gs-muted); }
+.gs-join + .gs-switch::before { content: ""; position: absolute; left: calc(50% - 4.3px); top: -7px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+.gs-switch { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px -16px 10px; text-align: center; }
+.gs-switch-above { font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+.gs-switch-line { align-self: stretch; border-top: 2.5px dashed currentColor; }
+.gs-switch-below { font-size: 0.8rem; font-weight: 600; }
+
+@media (max-width: 520px) {
+  .gs-switch { margin-left: 0; margin-right: 0; }
+  .gs-arrow-label { white-space: normal; width: calc(50% - 12px); }
+}

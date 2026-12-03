@@ -13,21 +13,43 @@ The scientific axis of the data: how far a dataset has come from the instrument,
 
 +++
 
-:::{figure} ../images/lenses/data_levels/fig01.png
-:label: fig-lens-data-levels-1
-:alt: Shelves
-:width: 100%
+<div class="gs-legend" aria-label="Shelves">
+<div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
+<div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">fit</span><span class="gs-who">inferax, pyrox</span></div>
+<div><span class="gs-chip gs-physics"></span><span class="gs-k gs-physics">physics</span><span class="gs-who">GeoNumerics</span></div>
+<div><span class="gs-chip gs-data"></span><span class="gs-k gs-data">data</span><span class="gs-who">GeoStack (geotoolz)</span></div>
+<div><span class="gs-chip gs-assemble"></span><span class="gs-k gs-assemble">assemble</span><span class="gs-who">GeoModels</span></div>
+<div><span class="gs-chip gs-orch"></span><span class="gs-k gs-orch">orchestrate</span><span class="gs-who">pipekit</span></div>
+<div><span class="gs-chip gs-chip-dash"></span><span class="gs-who">dashed, numbered: off the shelf the lens expects, or no library yet</span></div>
+<div><span class="gs-badge gs-badge-d">D</span><span class="gs-who">handed to the data-engineering lens</span></div>
+<div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
+</div>
 
-Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
-:::
-
-:::{figure} ../images/lenses/data_levels/fig02.png
+::::{figure}
 :label: fig-lens-data-levels-2
-:alt: Each level is coloured by the shelf that computes the step into it. The dashed line is the carrier switch between L2 and L3: gappy per-pixel data belongs with the observation tools, a regular grid in time with the state tools. In-situ networks have no L0 or L1; they join by matchup before L3 and by assimilation at L4.
-:width: 100%
+
+<div class="gs-flow gs-flow-levels" aria-label="The data levels L0 to L5">
+<div class="gs-step gs-step-data"><span class="gs-name">Unstructured observations</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L0</span></span><span class="gs-q">counts, packets, telemetry</span><span class="gs-libs">raw files</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">read, calibrate</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Structured observations</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-lvl">L1</span></span><span class="gs-q">calibrated, georeferenced radiances</span><span class="gs-libs">GeoArray · GeoSwath</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">retrieve</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Retrieved observations</span><span class="gs-tags"><span class="gs-lvl">L2</span></span><span class="gs-q">per-pixel variables, with gaps; fans out by domain</span><span class="gs-libs">ocean · atmosphere · land · ice</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-data"><span class="gs-name">Matchup</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-q">pairs in space, time</span><span class="gs-libs">geocatalog.matchup</span></div>
+<div class="gs-step gs-step-plain"><span class="gs-name">In-situ</span><span class="gs-q">no L0 or L1</span><span class="gs-libs">GeoPoints</span></div>
+</div>
+<div class="gs-join"></div>
+<div class="gs-switch"><span class="gs-switch-above">above: raster carriers, observation tools</span><span class="gs-switch-line"></span><span class="gs-switch-below">carrier switch · below: xarray, state tools</span></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">Analysis</span><span class="gs-tags"><span class="gs-lvl">L3</span></span><span class="gs-q">a regular, gap-free grid: the world right now</span><span class="gs-libs">pyrox-gp · kernellib · vardax OI</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">model, assimilate · + in-situ</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Reanalysis, forecast</span><span class="gs-tags"><span class="gs-lvl">L4</span></span><span class="gs-q">output of a dynamical model</span><span class="gs-libs">sesmax · plumax + filterax · vardax</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">derive</span></div>
+<div class="gs-step gs-step-fit gs-step-dashed"><span class="gs-name">Derived products</span><span class="gs-tags"><span class="gs-lvl">L5</span></span><span class="gs-q">extremes, indicators, impacts; still open</span><span class="gs-libs">pyrox-xtreme · diagnostix</span></div>
+</div>
 
 Each level is coloured by the shelf that computes the step into it. The dashed line is the carrier switch between L2 and L3: gappy per-pixel data belongs with the observation tools, a regular grid in time with the state tools. In-situ networks have no L0 or L1; they join by matchup before L3 and by assimilation at L4.
-:::
+::::
 
 | Level | Name | Holds | Carrier | Step into it | Computed by |  |
 |---|---|---|---|---|---|---|
