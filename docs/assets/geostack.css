@@ -384,3 +384,15 @@ html.dark {
 .gs-figcap p { display: block; margin: 0; }
 .gs-scroll { overflow-x: auto; }
 .gs-figure .katex { font-size: 1.05em; }
+
+/* The role-ladder kit: the palette of the Why and role-ladder figures (sea = inside the jit trace, ex = outside it, oracle = setup, unit = units). */
+:root {
+  --gs-ink: #0E1E28; --gs-panel: #E4ECEF; --gs-rule: #C6D3D9; --gs-code-bg: #E9EFF1;
+  --gs-sea: #0A6B68; --gs-sea-soft: #D3E7E5; --gs-oracle: #985710; --gs-oracle-soft: #F3E4CF;
+  --gs-unit: #5B4A9A; --gs-unit-soft: #E6E2F3; --gs-ex: #2F5E8C; --gs-ex-soft: #DCE7F2;
+}
+html.dark {
+  --gs-ink: #DAE5EA; --gs-panel: #12212A; --gs-rule: #23353F; --gs-code-bg: #0F1C23;
+  --gs-sea: #52B9B1; --gs-sea-soft: #12302F; --gs-oracle: #E2A65C; --gs-oracle-soft: #33240F;
+  --gs-unit: #B3A6EC; --gs-unit-soft: #221D3A; --gs-ex: #86B4E2; --gs-ex-soft: #132536;
+}
