@@ -2,14 +2,14 @@
 title: "Five lenses on the stack"
 subtitle: "GeoStack · design note · 1 December 2026"
 short_title: "Five lenses"
-description: "Read the stack three ways (as a numerical analyst, as a scientific-ML practitioner, and as a modeller running the modelling cycle), then by the data levels L0 to L5 and the data engineering they all stand on. Each lens has its own page; this one maps them. The five applications the stack exists for have pages of their own. In every lens each step is coloured by the shelf it lands on, the colours f"
+description: "Five lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, and data engineering how all of it runs at scale. Each lens has its own page; this one maps them and gives the order to read them in."
 label: "lens-five-lenses"
 date: "2026-12-01"
 ---
 
 +++ {"part": "abstract"}
 
-Read the stack three ways (as a numerical analyst, as a scientific-ML practitioner, and as a modeller running the modelling cycle), then by the data levels L0 to L5 and the data engineering they all stand on. Each lens has its own page; this one maps them. The five applications the stack exists for have [pages of their own](#app-application-stack). In every lens each step is coloured by the shelf it lands on, the colours fall in the same order, and that order is the seam the layers follow.
+Five lenses read the same stack: the data levels say what a dataset is, numerical methods how to compute on it, mathematical modelling how a model is built and improved, scientific ML how to learn parts of it, and data engineering how all of it runs at scale. Each lens has its own page; this one maps them and gives the order to read them in. The five applications the stack exists for have [pages of their own](#app-application-stack). In every lens each step is coloured by the shelf it lands on, the colours fall in the same order, and that order is the seam the layers follow.
 
 +++
 
@@ -27,6 +27,53 @@ Key to the colours and markers in this page's figures: the shelf each library si
 :width: 100%
 
 :::
+
+(lens-five-lenses-reading-path)=
+## Reading path
+
+The lenses are not independent: each one leans on the ones before it. Read in this order, every page uses ideas an earlier page has already set up, with three exceptions marked below.
+
+```text
+0  Why        the problems the stack exists for     (to write)
+      ↓
+1  Data levels        what the data is
+      ↓
+2  Numerical methods  how to compute on it
+      ↓
+3  Modelling          how a model is built and improved
+      ↓
+4  Scientific ML      how to learn parts of a model
+      ↓
+5  Data engineering   how all of it runs at scale
+      ↓
+   Applications and GeoBench   where the lenses meet
+```
+
+| Stop | Question it answers | Start with | Then | You can now |
+|---|---|---|---|---|
+| **0 · Why** | What problems is this for, and why are they hard? | not yet written; for now the [application stack](#app-application-stack) | | say what a methane plume, an ocean state or a heat extreme asks of the data, without any method |
+| **1 · Data levels** | How far has a dataset come from the instrument? | [Data levels](#lens-data-levels) | [Processing levels](#bg-processing-levels) | place any dataset on L0–L5 and name the operator on each arrow |
+| **2 · Numerical methods** | How do we compute on a field? | [Numerical methods](#lens-numerical-methods) | | read a forward model as primitives, then run it backwards |
+| **3 · Mathematical modelling** | How does a model improve? | [Mathematical modelling](#lens-mathematical-modelling) | [The modeling cycle](#bg-modeling-cycle), then its three examples: [retrieval](#bg-cycle-retrieval), [quantification](#bg-cycle-quantification), [persistency](#bg-cycle-persistency) | tell a random misfit from a systematic one, and say which loop it sends you round |
+| **4 · Scientific ML** | Which parts of a model can be learned, and how do we check them? | [Scientific ML](#lens-scientific-ml) | | place an emulator, an amortised estimator or a learned closure in the six-step cycle |
+| **5 · Data engineering** | How does any of this run on real archives? | [Data engineering](#lens-data-engineering) | data structures (carrier arrays, carrier trees, to come); code organisation ([role ladder](#bg-role-ladder), rung by rung and roles to come); storage ([object storage](#bg-object-storage), [formats](#bg-storage-formats), [databases and catalogs](#bg-databases-catalogs), [versions](#bg-versions-identity)); compute ([pipeline](#bg-geo-pipeline), [parallelism](#bg-parallelism), [backends](#bg-backends-apis)) | take a method from a notebook to a versioned product someone else can find |
+| **Then** | Where do the lenses meet? | [Application stack](#app-application-stack) and its five applications | [GeoBench](#lens-geobench) | read an application, or a benchmark card, as a path through all five lenses |
+
+Why this order:
+
+- **Why comes before anything.** The lenses are answers; stop 0 states the questions. It shows the applications and what a benchmark would have to test, without methods, so every later page has a reason to exist.
+- **Data levels come first among the lenses** because every other lens acts on a level: a method takes data at one level and returns it at the next.
+- **Numerical methods before modelling.** The modelling cycle runs forward models and solves inverse problems; numerical methods is where both are built.
+- **Modelling before scientific ML.** The cycle says *why* you need an emulator or an amortised estimator (steps 3 to 5); scientific ML says *how* to build one.
+- **Data engineering last.** It is the floor the others stand on, but most readers arrive for the science; by stop 5 they know what has to be stored, versioned and scaled.
+
+Three places look ahead, and that is deliberate:
+
+1. Part 2 of [Processing levels](#bg-processing-levels) shows the engineering under every level. Read it as a preview; stop 5 covers each piece.
+2. The [modeling cycle](#bg-modeling-cycle)'s emulator steps name tools that [scientific ML](#lens-scientific-ml) builds.
+3. [Numerical methods](#lens-numerical-methods) names the carriers (DimArray, CField, GeoArray) that stop 5 defines.
+
+Shortcuts: an engineer can read stop 0, then 1, then 5. A scientist can stop after 4 and come back to 5 when the method has to scale.
 
 (lens-five-lenses-trivium)=
 ## Trivium: what the lenses ask
