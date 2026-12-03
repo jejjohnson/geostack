@@ -25,13 +25,27 @@ The modelling cycle: two tracks meet at compare. A random misfit runs the inner 
 <div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
 </div>
 
-:::{figure} ../images/lenses/mathematical_modelling/fig02.png
+::::{figure}
 :label: fig-lens-mathematical-modelling-2
-:alt: Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
-:width: 100%
+
+<div style="overflow-x:auto">
+<div class="gs-flow gs-flow-levels gs-railed gs-mm-cycle">
+<div><div class="gs-step gs-step-plain"><span class="gs-name">Real-world system</span></div></div>
+<div class="gs-split gs-split-arms"><span class="gs-split-l"></span><span class="gs-split-r"></span><span class="gs-arm-lab gs-arm-lab-l">modelling</span><span class="gs-arm-lab gs-arm-lab-r">observing</span><span class="gs-rail gs-rail-dash" style="right:-22px;top:12px;bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-hl" style="left:calc(75% + 4px);right:-22px;top:12px"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-physics"><span class="gs-name">Equations</span><span class="gs-q">physical terms</span><span class="gs-libs">geophysix</span></div><div class="gs-step gs-step-data"><span class="gs-name">Measurements</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-q">read products</span><span class="gs-libs">geoproducts</span><span class="gs-libs">geocatalog</span></div><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div class="gs-pair"><div class="gs-arrow"></div><div class="gs-arrow"></div><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-physics"><span class="gs-name">Discretised</span><span class="gs-q">operators</span><span class="gs-libs">gridax</span><span class="gs-libs">spectraldiffx</span></div><div class="gs-step gs-step-physics"><span class="gs-name">Retrievals</span><span class="gs-q">radiometry</span><span class="gs-libs">radiomax</span></div><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div class="gs-pair"><div class="gs-arrow"></div><div class="gs-arrow"></div><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-assemble"><span class="gs-name">Model</span><span class="gs-q">predictions</span><span class="gs-libs">sesmax · radtrax</span><span class="gs-libs">plumax</span></div><div class="gs-step gs-step-data"><span class="gs-name">Regridded</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span></span><span class="gs-q">observations</span><span class="gs-libs">geoops</span></div><span class="gs-rail" style="left:-22px;top:50%;bottom:0"></span><span class="gs-stub gs-stub-hr" style="left:-22px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail-lab" style="left:calc(100% + 27px)">outer loop: the ladder</span></div>
+<div class="gs-join gs-join-arms"><span class="gs-join-head"></span><span class="gs-arm-lab gs-arm-lab-l">predictions</span><span class="gs-arm-lab gs-arm-lab-r">observations</span><span class="gs-rail" style="left:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div><div class="gs-step gs-step-orch"><span class="gs-name">Compare</span><span class="gs-tags"><span class="gs-badge gs-badge-d">D</span><span class="gs-badge gs-mm-flag">1</span></span><span class="gs-q">matchup, misfit, scores</span><span class="gs-libs">geocatalog.matchup</span><span class="gs-libs">pipekit-evaluate · diagnostix</span></div><span class="gs-rail" style="left:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail-lab gs-rail-lab-up" style="right:calc(100% + 27px)">pipekit-cycle</span></div>
+<div class="gs-split gs-split-arms"><span class="gs-split-l"></span><span class="gs-split-r"></span><span class="gs-arm-lab gs-arm-lab-l">random</span><span class="gs-arm-lab gs-arm-lab-r">systematic</span><span class="gs-rail" style="left:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;bottom:0"></span></div>
+<div class="gs-pair"><div class="gs-step gs-step-fit"><span class="gs-name">Inner loop</span><span class="gs-q">state, parameters</span><span class="gs-libs">filterax · vardax</span><span class="gs-libs">pyrox-ssm</span><span class="gs-libs">argminax · pyrox</span></div><div class="gs-step gs-step-plain"><span class="gs-name">Outer loop</span><span class="gs-q">climb the ladder</span><span class="gs-libs">noise, closures,</span><span class="gs-libs">architecture, laws</span></div><span class="gs-rail" style="left:-22px;top:0;height:50%"></span><span class="gs-stub" style="left:-22px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash" style="right:-22px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash" style="left:100%;right:-22px;top:50%"></span></div>
+</div>
+</div>
 
 Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
-:::
+::::
 
 | Step | Libraries | Shelf |
 |---|---|---|
@@ -62,13 +76,27 @@ $$
 
 Each learned step is scored against the earlier step that computes the same thing: the emulator against the simulator, both fast inversions against step 2, the oracle. Moving down, a query falls from hours to milliseconds, because training is paid once, up front.
 
-:::{figure} ../images/lenses/mathematical_modelling/fig03.png
+::::{figure}
 :label: fig-lens-mathematical-modelling-3
-:alt: Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the right: scored against. The tag on each box is the cost of one query. Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
-:width: 100%
+
+<div style="overflow-x:auto">
+<div class="gs-flow gs-flow-levels gs-railed gs-mm-six">
+<div><div class="gs-step gs-step-assemble"><span class="gs-name">1 · Simple model</span><span class="gs-tags"><span class="gs-lvl">–</span></span><span class="gs-q">f and h; simulate (θ, y) pairs</span><span class="gs-libs">sesmax · plumax · radtrax</span></div><span class="gs-rail" style="left:-12px;top:50%;bottom:0"></span><span class="gs-stub" style="left:-12px;right:100%;top:50%"></span><span class="gs-rail" style="left:-24px;top:50%;bottom:0"></span><span class="gs-stub" style="left:-24px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:50%;bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-10px;top:50%"></span></div>
+<div class="gs-arrow"><span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span></div>
+<div><div class="gs-step gs-step-fit"><span class="gs-name">2 · Model-based inference</span><span class="gs-tags"><span class="gs-lvl">hours</span></span><span class="gs-q">the oracle: p(θ | y) ∝ p(y | θ) p(θ)</span><span class="gs-libs">DACycle + filterax · vardax · pyrox</span></div><span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:calc(50% - 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-22px;top:calc(50% - 6px)"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:calc(50% + 6px);bottom:0"></span><span class="gs-stub gs-stub-dash gs-stub-fit gs-stub-hl" style="left:100%;right:-34px;top:calc(50% + 6px)"></span></div>
+<div class="gs-arrow"><span class="gs-rail" style="left:-12px;top:0;bottom:0"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span></div>
+<div><div class="gs-step gs-step-orch"><span class="gs-name">3 · Emulator</span><span class="gs-tags"><span class="gs-lvl">train once</span></span><span class="gs-q">f̂(·; θ<sub>emu</sub>) fitted to f</span><span class="gs-libs">SimulationDataset · geonnax</span><span class="gs-libs">ModelRegistry</span></div><span class="gs-rail" style="left:-12px;top:0;height:50%"></span><span class="gs-stub gs-stub-hr" style="left:-12px;right:100%;top:50%"></span><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-10px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-10px;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span></div>
+<div class="gs-arrow"><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span></div>
+<div><div class="gs-step gs-step-fit"><span class="gs-name">4 · Emulator-based inference</span><span class="gs-tags"><span class="gs-lvl">minutes</span></span><span class="gs-q">step 2 with f̂ in place of f</span><span class="gs-libs">DACycle + NeuralForward</span></div><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-22px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-22px;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span></div>
+<div class="gs-arrow"><span class="gs-rail" style="left:-24px;top:0;bottom:0"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;bottom:0"></span></div>
+<div><div class="gs-step gs-step-fit"><span class="gs-name">5 · Amortized inference</span><span class="gs-tags"><span class="gs-lvl">ms</span></span><span class="gs-q">q(θ | y; ν), one pass</span><span class="gs-libs">pipekit-train · gauss_flows · pyrox</span><span class="gs-libs">vardax AmortizedPosterior</span></div><span class="gs-rail" style="left:-24px;top:0;height:50%"></span><span class="gs-stub gs-stub-hr" style="left:-24px;right:100%;top:50%"></span><span class="gs-rail gs-rail-dash gs-rail-fit" style="right:-34px;top:0;height:50%"></span><span class="gs-stub gs-stub-dash gs-stub-fit" style="left:100%;right:-34px;top:50%"></span></div>
+<div class="gs-arrow"></div>
+<div><div class="gs-step gs-step-orch"><span class="gs-name">6 · Improve</span><span class="gs-tags"><span class="gs-lvl">–</span></span><span class="gs-q">rerun, compare row by row, change one step</span><span class="gs-libs">pipekit-evaluate Benchmark · ReferenceRule</span></div></div>
+</div>
+</div>
 
 Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the right: scored against. The tag on each box is the cost of one query. Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
-:::
+::::
 
 | Step | What it is | Trained on | Reference | Lives in | Mode in scientific ML |
 |---|---|---|---|---|---|
@@ -221,13 +249,18 @@ Search overstructures: candidate architectures, with the closures averaged outGu
 
 Compare decides which rung to revise. Gupta's two failures frame it: a model is over-constrained when a hypothesis is stronger than the evidence (a tight band that misses the data) and under-constrained when knowledge is missing (a band so wide it says little); usually it is some of both. Learning is a change in uncertainty, not only a reduction: a posterior can narrow, widen or move, and each says something different about the hypotheses.
 
-:::{figure} ../images/lenses/mathematical_modelling/fig05.png
+::::{figure}
 :label: fig-lens-mathematical-modelling-5
-:alt: Score the change, not only the misfit: the KL divergence from prior to posterior, the change in entropy, and whether the posterior lies inside the prior. A widening is learning too: the prior was overconfident. The measures exist in `gauss_flows` (`kl_divergence`, `entropy`, `mutual_information`, and their Gaussianization estimators) and `gaussx` (`gaussian_kl_divergence`, `gaussian_entropy`); none is a scorer yet ②.
-:width: 100%
+
+<div class="gs-pp">
+<div class="gs-pp-panel gs-pp-reduced"><div class="gs-pp-title">Reduced</div><div class="gs-pp-sub">the posterior is narrower</div><div class="gs-pp-plot"><span class="gs-pp-layer gs-pp-fill"></span><span class="gs-pp-layer gs-pp-prior"></span><span class="gs-pp-layer gs-pp-post"></span></div></div>
+<div class="gs-pp-panel gs-pp-increased"><div class="gs-pp-title">Increased</div><div class="gs-pp-sub">the prior was overconfident</div><div class="gs-pp-plot"><span class="gs-pp-layer gs-pp-fill"></span><span class="gs-pp-layer gs-pp-prior"></span><span class="gs-pp-layer gs-pp-post"></span></div></div>
+<div class="gs-pp-panel gs-pp-shifted"><div class="gs-pp-title">Shifted</div><div class="gs-pp-sub">same width, moved</div><div class="gs-pp-plot"><span class="gs-pp-layer gs-pp-fill"></span><span class="gs-pp-layer gs-pp-prior"></span><span class="gs-pp-layer gs-pp-post"></span></div></div>
+<div class="gs-pp-legend"><span><span class="gs-pp-sw-prior"></span>prior p(θ)</span><span><span class="gs-pp-sw-post"></span>posterior p(θ | 𝒟)</span></div>
+</div>
 
 Score the change, not only the misfit: the KL divergence from prior to posterior, the change in entropy, and whether the posterior lies inside the prior. A widening is learning too: the prior was overconfident. The measures exist in `gauss_flows` (`kl_divergence`, `entropy`, `mutual_information`, and their Gaussianization estimators) and `gaussx` (`gaussian_kl_divergence`, `gaussian_entropy`); none is a scorer yet ②.
-:::
+::::
 
 | The misfit looks like | It says | Revise first | With |
 |---|---|---|---|
