@@ -31,8 +31,9 @@ The third worked example of [the modeling cycle](#bg-modeling-cycle). Examples [
 (bg-cycle-persistency-operators)=
 ## The operators
 
-::::{card} 1 · The facility
-*a generative story: when, how big, who saw it*
+**1 · The facility**
+
+A generative story of when the facility emits, how big each event is, and who saw it. Events arrive as a Poisson process with a daily cycle, sizes are lognormal, and an event is detected with the instrument's detection probability if an overpass window covers it.
 
 $$
 \{t_i\} \sim \mathrm{PoissonProcess}(\lambda(t))
@@ -53,12 +54,10 @@ $$
 | u | $\{w\}$ | `(window,)` | days | who was looking when |
 | const | $P_d^{(k)}(Q)$ | — | — | published detection curve of instrument $k$ |
 | out | $\{(t_i, Q_i) : \delta_i = 1\}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
-::::
 
-↓ *fit it to the catalogue*
+**2 · Thinned point-process fit**
 
-::::{card} 2 · Thinned point-process fit
-*NUTS over the rate, the sizes and the detection curves*
+Fit the story to the catalogue with NUTS over the rate, the sizes and the detection curves. The likelihood counts the detections and also the windows that saw nothing, through the number of events each window should have caught.
 
 $$
 \bar{p}_w(\gvect{\theta}) = \int f(Q \mid \gvect{\theta}) P_{d,w}(Q) \mathrm{d}Q
@@ -74,12 +73,10 @@ $$
 | u | $\{w\}$ | `(window,)` | days | also the windows that saw nothing |
 | est | $\Lambda_w = \int_w \lambda(t) \mathrm{d}t$ | `(window,)` | events | expected events per window |
 | out | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
-::::
 
-↓ *read off what operations ask for*
+**3 · Persistency metrics**
 
-::::{card} 3 · Persistency metrics
-*functions of the fitted rate*
+Read off what operations ask for, as functions of the fitted rate: the chance of at least one event in the next $h$ hours, the expected wait for the next one, and the mass emitted over a period.
 
 $$
 P(N(t, t + h) \ge 1) = 1 - \exp(-\Lambda(t, t + h))
@@ -98,7 +95,6 @@ $$
 | in | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
 | const | $D_e$ | `()` | h | how long an event lasts |
 | out | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
-::::
 
 (bg-cycle-persistency-example)=
 ## The running example

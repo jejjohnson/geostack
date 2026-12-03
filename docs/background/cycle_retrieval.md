@@ -30,8 +30,9 @@ The first of three worked examples of [the modeling cycle](#bg-modeling-cycle). 
 (bg-cycle-retrieval-operators)=
 ## The operators
 
-::::{card} 1 · Forward model
-*radtrax: what the sensor would see*
+**1 · Forward model**
+
+radtrax computes what the sensor would see: the optical depth of each layer, the radiance that reaches the sensor through all of them, and the value in each band. Nothing is fitted.
 
 $$
 \tau_l(\nu) = \sigma(\nu; p_l, T_l) x_l n_l \Delta z_l
@@ -53,12 +54,10 @@ $$
 | const | $\sigma, f_{bg}, m$ | — | | cross-sections, band responses, air mass |
 | θ | none | — | | nothing is fitted |
 | out | $\vect{y}$ | `(band,)` | [L] | eq. 3 |
-::::
 
-↓ *invert it pixel by pixel: slow, and the reference*
+**2 · Optimal estimation**
 
-::::{card} 2 · Optimal estimation
-*the referee: Gauss–Newton on the full model*
+Invert the forward model pixel by pixel, with Gauss–Newton on the full model. It is slow, and it is the referee that the fast method is checked against; the second equation is its posterior covariance.
 
 $$
 \hat{\gvect{\theta}}_n = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \vect{y}_n - F(\gvect{\theta}) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \gvect{\mu}_\theta \Vert^2_{\gmat{\Sigma}_\theta^{-1}}
@@ -74,12 +73,10 @@ $$
 | const | $F, \gmat{\Sigma}_\varepsilon$ | — | | the forward model and the noise |
 | θ | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(2,)`, `(2, 2)` | | prior on $(\Delta X, \rho)$ |
 | out | $\hat{\gvect{\theta}}_n, \gmat{\Sigma}_{\theta \mid y}$ | `(2,)`, `(2, 2)` | ppm·m, — | eqs. 1 and 2 |
-::::
 
-↓ *replace the model by its tangent: fast*
+**3 · Matched filter**
 
-::::{card} 3 · Matched filter
-*the fast method under test*
+Replace the model by its tangent, which is fast; this is the method under test. The target signature is the background spectrum times the unit absorption, and each pixel's enhancement is its whitened projection onto that target.
 
 $$
 \vect{t} = \gvect{\mu}_y \odot \vect{k}
@@ -95,7 +92,6 @@ $$
 | const | $\vect{k}$ | `(band,)` | (ppm·m)⁻¹ | unit absorption, from the forward model |
 | est | $\gvect{\mu}_y, \gmat{\Sigma}_y$ | `(band,)`, `(band, band)` | [L], [L]² | background, from the scene itself |
 | out | $\hat{\alpha}$ | `(row, col)` | ppm·m | eq. 2 |
-::::
 
 (bg-cycle-retrieval-example)=
 ## The running example

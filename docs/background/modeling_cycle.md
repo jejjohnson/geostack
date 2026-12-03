@@ -106,7 +106,6 @@ The explanation needs something small enough to run every step on, including the
 :::{div}
 :class: gs-mc-dn gs-mc-cs gs-mc-c1 gs-mc-r5
 
-
 :::
 
 :::{div}
@@ -129,7 +128,6 @@ The explanation needs something small enough to run every step on, including the
 
 :::{div}
 :class: gs-mc-dn gs-mc-cs gs-mc-c1 gs-mc-r7
-
 
 :::
 
@@ -189,7 +187,6 @@ The explanation needs something small enough to run every step on, including the
 
 :::{div}
 :class: gs-mc-mis gs-mc-mis-m gs-mc-c2 gs-mc-r11
-
 
 :::
 
@@ -552,8 +549,9 @@ The six-step cycle of the overview. Arrows along the row are the order of work. 
 :::
 :::::::
 
-::::{card} 1 · Simple model
-*a generative story you can simulate*
+**1 · Simple model**
+
+A generative story you can simulate: the parameters $\gvect{\theta}$ go through the model and the observation operator to a column map, plus Gaussian noise. One call takes 11 ms.
 
 $$
 \vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
@@ -569,12 +567,10 @@ $$
 | u | $U$ | `()` | m s⁻¹ | wind speed, from a forecast |
 | const | $\sigma_\varepsilon$ | `()` | g m⁻² | noise level of the retrieval |
 | out | $\vect{y}$ | `(row, col)` | g m⁻² | 11 ms per call |
-::::
 
-↓ *invert it, slowly and carefully*
+**2 · Model-based inference**
 
-::::{card} 2 · Model-based inference
-*the trusted reference; the inner loop*
+Invert the simple model slowly and carefully, by sampling its posterior. This is the trusted reference and the inner loop of the cycle; it takes 6 001 simulator calls and 67 s.
 
 $$
 p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})
@@ -585,12 +581,10 @@ $$
 | in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
 | const | $f, h, p(\gvect{\theta})$ | `—` |  | the simulator and the prior |
 | out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
-::::
 
-↓ *learn the simulator from its own output*
+**3 · Emulator**
 
-::::{card} 3 · Emulator
-*a fast stand-in for the simulator*
+Learn the simulator from its own output: fit a fast stand-in $\hat{f}$ to pairs made with step 1. Afterwards one call takes 0.35 ms.
 
 $$
 \gvect{\theta}_\text{emu}^\star = \mathrm{argmin}_{\gvect{\theta}_\text{emu}} \mathbb{E}_{\gvect{\theta}} \Vert f(\gvect{\theta}) - \hat{f}(\gvect{\theta}; \gvect{\theta}_\text{emu}) \Vert_2^2
@@ -600,12 +594,10 @@ $$
 |---|---|---|---|---|
 | in | pairs $(\gvect{\theta}, f(\gvect{\theta}))$ | `(pair, …)` |  | from step 1 |
 | out | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | 0.35 ms per call afterwards |
-::::
 
-↓ *rerun step 2 with the stand-in*
+**4 · Emulator-based inference**
 
-::::{card} 4 · Emulator-based inference
-*step 2 in seconds*
+Rerun step 2 with the stand-in in place of the simulator. The same posterior now takes 3.2 s instead of 67 s.
 
 $$
 p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}; \hat{f}) p(\gvect{\theta})
@@ -616,12 +608,10 @@ $$
 | in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
 | θ | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | frozen |
 | out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
-::::
 
-↓ *skip the inversion altogether*
+**5 · Amortized inference**
 
-::::{card} 5 · Amortized inference
-*observations straight to a posterior*
+Skip the inversion altogether: train a network once on simulated pairs, so that it maps observations straight to a posterior. Each new scene then takes 0.46 ms.
 
 $$
 \gvect{\nu}^\star = \mathrm{argmin}_{\gvect{\nu}} \mathbb{E}_{(\gvect{\theta}, \vect{y})} [-\log q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})]
@@ -636,7 +626,6 @@ $$
 | in | pairs $(\gvect{\theta}, \vect{y})$ | `(pair, …)` |  | from step 1, with noise added |
 | ν | $\gvect{\nu}^\star$ | `—` |  | trained once |
 | out | mean and spread of $\gvect{\theta}$ | `(3,), (3,)` |  | 0.46 ms per scene |
-::::
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model

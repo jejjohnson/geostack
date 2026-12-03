@@ -258,9 +258,12 @@ Day 32 at every level, as the difference from climatology: blue is $2.5\,\mathrm
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
 
-Each box is one transition written as an operator. The rows sort what it needs: **in** is the data from the level below; **u** is information from outside, given per scene; **θ** is what was fitted or tuned and then held fixed; **const** is known physics and geometry; **state** is the operator's own output from the last call; **est** is computed inside the call; **out** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
+Each transition below is written as an operator. The rows of its table sort what it needs: **in** is the data from the level below; **u** is information from outside, given per scene; **θ** is what was fitted or tuned and then held fixed; **const** is known physics and geometry; **state** is the operator's own output from the last call; **est** is computed inside the call; **out** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
 
-::::{card} L1 · Read and calibrate
+**L1 · Read and calibrate**
+
+Turn the detector's counts into physical units and put each pixel on the ground. A linear calibration gives radiance, the inverse Planck function gives brightness temperature, and the orbit and attitude locate the pixel.
+
 $$
 L_{n,c} = \theta_{\text{gain},c} \mathrm{DN}_{n,c} + \theta_{\text{off},c}
 $$
@@ -282,11 +285,11 @@ $$
 | est | $L$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
 | out | $T$ | `(day, channel, line, pixel)` | K | eq. 2 |
 |  | $\vect{s}$ | `(day, line, pixel, 2)` | km | eq. 3 |
-::::
 
-↓ *mask the clouds, remove the atmosphere*
+**L2 · Retrieve**
 
-::::{card} L2 · Retrieve
+Mask the clouds, then remove the atmosphere. A pixel warmer than $T_\text{cloud}$ in channel 1 counts as clear, and a split-window regression on the two channels turns each clear pixel into SST.
+
 $$
 m_n = \mathbf{1}[T_{n,1} > T_\text{cloud}]
 $$
@@ -303,11 +306,11 @@ $$
 |  | $T_\text{cloud}$ | `()` | K | tuned |
 | out | $m$ | `(day, line, pixel)` | bool | eq. 1 |
 |  | $\hat{x}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
-::::
 
-↓ *average into grid cells, then fill the cells nothing saw*
+**L3 · Grid and gap-fill**
 
-::::{card} L3 · Grid and gap-fill
+Average the clear pixels into grid cells, then fill the cells nothing saw. Optimal interpolation blends the cell averages with climatology through the background covariance $\mat{B}$ and returns a variance for every cell.
+
 $$
 y_i = \frac{1}{\vert \mathcal{N}_i \vert} \sum_{n \in \mathcal{N}_i} \hat{x}_n
 $$
@@ -330,11 +333,11 @@ $$
 | est | $\vect{y}, \mat{H}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
 | out | $\hat{\vect{x}}$ | `(day, y, x)` | K | eq. 2 |
 |  | $\hat{\vect{v}}$ | `(day, y, x)` | K² | eq. 3 |
-::::
 
-↓ *carry yesterday's analysis forward, correct it with today's*
+**L4 · Model and assimilate**
 
-::::{card} L4 · Model and assimilate
+Carry yesterday's analysis forward and correct it with today's map. A damped advection model makes the forecast, and a gain in each cell weighs it against the L3 map by their variances.
+
 $$
 \vect{x}_{f,t} = \vect{x}_b + \rho \mat{S} (\vect{x}_{a,t-1} - \vect{x}_b)
 $$
@@ -364,11 +367,11 @@ $$
 | est | $\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
 | out | $\vect{x}_{a,t}$ | `(day, y, x)` | K | eq. 4 |
 |  | $\vect{p}_{a,t}$ | `(day, y, x)` | K² | eq. 5 |
-::::
 
-↓ *compare with a long baseline, keep what lasts*
+**L5 · Derive**
 
-::::{card} L5 · Derive
+Compare each day with a long baseline and keep what lasts. A cell is hot when it is above its 90th percentile, it is in a heatwave when that holds for at least $D_\text{min}$ days, and connected hot regions become events.
+
 $$
 h_{t,i} = \mathbf{1}[x_{a,t,i} > q_i]
 $$
@@ -389,7 +392,6 @@ $$
 | est | $h$ | `(day, y, x)` | bool | eq. 1 |
 | out | $w$ | `(day, y, x)` | bool | eq. 2 |
 |  | $\mathcal{E}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
-::::
 
 (bg-processing-levels-t01)=
 ### L0 → L1 · read and calibrate: undo the instrument

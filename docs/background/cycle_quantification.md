@@ -31,8 +31,9 @@ The second worked example of [the modeling cycle](#bg-modeling-cycle). It starts
 (bg-cycle-quantification-operators)=
 ## The operators
 
-::::{card} 1 · Mass enhancement
-*add up the gas, divide by the time it takes to leave*
+**1 · Mass enhancement**
+
+Add up the gas in the plume and divide by the time it takes to leave. The integrated mass enhancement over the plume mask, times an effective wind and divided by the plume's length scale, gives the rate.
 
 $$
 \mathrm{IME} = \sum_{n \in \mathcal{M}} \kappa \hat{\alpha}_n a
@@ -50,12 +51,10 @@ $$
 | const | $\kappa, a$ | `()`, `()` | kg m⁻² (ppm·m)⁻¹, m² | column per ppm·m, pixel area |
 | est | $\mathcal{M}, L$ | `(row, col)`, `()` | bool, m | mask and its length scale |
 | out | $Q$ | `()` | kg s⁻¹ | eq. 2 |
-::::
 
-↓ *a model that predicts the image, so that there is something to compare*
+**2 · Column plume**
 
-::::{card} 2 · Column plume
-*plumax: what a steady plume looks like from above*
+To have something to compare with the image, plumax predicts it: what a steady plume looks like from above. A Gaussian cross-section that widens with distance from the source carries the line density $q$ over a background.
 
 $$
 w(d)^2 = w_0^2 + w_\text{ref}^2 (d / d_\text{ref})^{2b}
@@ -76,12 +75,10 @@ $$
 | const | $w_0, d_\text{ref}$ | `()`, `()` | m, m | pixel blur, reference distance |
 | est | $d, c$ | `(pixel,)` | m | distance along and across the plume, eq. 1 |
 | out | $\Delta\Omega$ | `(row, col)` | kg m⁻² | eq. 3 |
-::::
 
-↓ *fit the controls to the map*
+**3 · Image fit**
 
-::::{card} 3 · Image fit
-*MAP estimate and its Laplace posterior*
+Fit the plume's controls to the map. The minimiser is the MAP estimate, and the Laplace approximation at it gives the posterior covariance, from which the line density and its uncertainty follow.
 
 $$
 \gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}} \frac{1}{2} \Vert \vect{y} - h(\gvect{\theta}) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}} + \frac{1}{2} \Vert \gvect{\theta} - \gvect{\mu}_\theta \Vert^2_{\gmat{\Sigma}_\theta^{-1}}
@@ -96,12 +93,10 @@ $$
 | in | $\vect{y}, \gmat{\Sigma}_\varepsilon$ | `(pixel,)`, diagonal | kg m⁻² | map and its error, from example 1 |
 | θ | $\gvect{\mu}_\theta, \gmat{\Sigma}_\theta$ | `(7,)`, `(7, 7)` | | prior: wind product, catalogue position |
 | out | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | the line density |
-::::
 
-↓ *the one input the image cannot supply*
+**4 · Wind**
 
-::::{card} 4 · Wind
-*applied after the fit, independent of it*
+The one input the image cannot supply is the wind, applied after the fit and independent of it. The rate is the line density times the transport wind, and their log-variances add.
 
 $$
 Q = q U
@@ -116,7 +111,6 @@ $$
 | in | $q, \sigma_q$ | `()`, `()` | kg m⁻¹ | from the fit |
 | u | $U, s_U$ | `()`, `()` | m s⁻¹ | transport wind and its uncertainty |
 | out | $Q, \sigma_Q$ | `()`, `()` | kg s⁻¹ | the emission rate |
-::::
 
 (bg-cycle-quantification-example)=
 ## The running example
