@@ -185,7 +185,7 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 | Heatwave definition | $\vect{q}, D_\text{min}$ | above the 90th percentile for ≥ 5 days | K; days |
 :::
 
-The fit's residual is larger than the retrieval's own error (0.19 K against the truth, [](#tbl-pl-levels-numbers)) because it also contains the buoys' noise. That 0.25 K is what the gap-fill uses for $\mat{R}$, so L3 slightly underweights the observations.
+The fit's residual is larger than the retrieval's own error (0.19 K against the truth, [](#tbl-pl-levels-numbers)) because it also contains the buoys' noise. That 0.25 K is what the gap-fill uses for $\gmat{\Sigma}_\varepsilon$, so L3 slightly underweights the observations.
 ::::
 
 (fig-bg-processing-levels-2)=
@@ -266,7 +266,7 @@ Day 32 at every level, as the difference from climatology: blue is $2.5\ \mathrm
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
 
-Each transition below is written as an operator. The rows of its table sort what it needs: the <span class="gs-role gs-role-in">input</span> is the data from the level below; an <span class="gs-role gs-role-ext">external input</span> is information from outside, given per scene; a <span class="gs-role gs-role-par">parameter</span> was fitted or tuned and then held fixed; a <span class="gs-role gs-role-con">constant</span> is known physics and geometry; the <span class="gs-role gs-role-sta">state</span> is the operator's own output from the last call; an <span class="gs-role gs-role-est">estimated</span> quantity is computed inside the call; the <span class="gs-role gs-role-out">output</span> is the next level. Each symbol in the equations takes the colour of its role. Indices: $n$ a swath pixel, $j$ a channel, $i$ a grid cell, $t$ a day. Shapes name the grid axes `row` and `col`, so that $x$ and $y$ keep their roles as the state and the observation.
+Each transition below is written as an operator. The rows of its table sort what it needs: the <span class="gs-role gs-role-in">input</span> is the data from the level below; an <span class="gs-role gs-role-ext">external input</span> is information from outside, given per scene; a <span class="gs-role gs-role-par">parameter</span> was fitted or tuned and then held fixed; a <span class="gs-role gs-role-con">constant</span> is known physics and geometry; the <span class="gs-role gs-role-sta">state</span> is the operator's own output from the last call; an <span class="gs-role gs-role-est">estimated</span> quantity is computed inside the call; the <span class="gs-role gs-role-out">output</span> is the next level. Each symbol in the equations takes the colour of its role. Indices: $n$ a swath pixel, $j$ a channel, $i$ a grid cell, $t$ a day. Shapes name the grid axes `row` and `col`, so that $x$ and $y$ keep their roles as the state and the observation. A map of the 64 × 64 grid is a vector over the cells $i$ in the equations, of shape `(cell,)`, and is stored as `(row, col)`. The data-assimilation symbols are the standard ones: $\gvect{\mu}_x$ and $\gmat{\Sigma}_x$ for the background mean and covariance, $\gmat{\Sigma}_\varepsilon$ for the observation error, $t \mid t-1$ for a forecast and $t \mid t$ for an analysis (papers write $\vect{x}_b$, $\mat{B}$, $\mat{R}$, $\vect{x}^f$ and $\vect{x}^a$).
 
 **L1 · Read and calibrate**
 
@@ -281,10 +281,10 @@ $$
 $$ (eq-pl-planck)
 
 $$
-\rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{g}_n
+\rOut{\vect{s}_n} = \rExt{\vect{s}_0(t)} + \rCon{\Delta s} \mat{R}(\rExt{\varphi}) \vect{a}_n
 $$ (eq-pl-geolocate)
 
-where $\mat{R}(\varphi)$, of shape `(2, 2)`, rotates by the attitude angle and $\vect{g}_n$, of shape `(2,)`, is the (line, pixel) position of pixel $n$ in the swath. The other symbols are in the table.
+where $\mat{R}(\varphi)$, of shape `(2, 2)`, rotates by the attitude angle and $\vect{a}_n$, of shape `(2,)`, is the (line, pixel) position of pixel $n$ in the swath. The other symbols are in the table.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
@@ -328,18 +328,18 @@ where $\mathbf{1}[\cdot]$ is 1 when its argument holds and 0 otherwise. The retr
 
 **L3 · Grid and gap-fill**
 
-Average the clear pixels into grid cells, then fill the cells nothing saw. Optimal interpolation blends the cell averages with climatology through the background covariance $\mat{B}$ and returns a variance for every cell.
+Average the clear pixels into grid cells, then fill the cells nothing saw. Optimal interpolation blends the cell averages with climatology through the background covariance $\gmat{\Sigma}_x$ and returns a variance for every cell.
 
 $$
 \rEst{\bar{y}_i} = \frac{1}{\vert \rCon{\mathcal{N}_i} \vert} \sum_{n \in \rCon{\mathcal{N}_i}} \rIn{y_n}
 $$ (eq-pl-bin)
 
 $$
-\rOut{\hat{\vect{x}}} = \rCon{\vect{x}_b} + \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} (\rEst{\bar{\vect{y}}} - \rEst{\mat{H}} \rCon{\vect{x}_b})
+\rOut{\hat{\vect{x}}} = \rCon{\gvect{\mu}_x} + \rPar{\gmat{\Sigma}_x} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\gmat{\Sigma}_x} \rEst{\mat{H}}^\top + \rPar{\gmat{\Sigma}_\varepsilon})^{-1} (\rEst{\bar{\vect{y}}} - \rEst{\mat{H}} \rCon{\gvect{\mu}_x})
 $$ (eq-pl-oi-mean)
 
 $$
-\rOut{\hat{\vect{v}}} = \mathrm{diag}(\rPar{\mat{B}} - \rPar{\mat{B}} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\mat{B}} \rEst{\mat{H}}^\top + \rPar{\mat{R}})^{-1} \rEst{\mat{H}} \rPar{\mat{B}})
+\rOut{\hat{\vect{v}}} = \mathrm{diag}(\rPar{\gmat{\Sigma}_x} - \rPar{\gmat{\Sigma}_x} \rEst{\mat{H}}^\top (\rEst{\mat{H}} \rPar{\gmat{\Sigma}_x} \rEst{\mat{H}}^\top + \rPar{\gmat{\Sigma}_\varepsilon})^{-1} \rEst{\mat{H}} \rPar{\gmat{\Sigma}_x})
 $$ (eq-pl-oi-variance)
 
 where $\bar{\vect{y}}$ stacks the $M$ observed cell averages $\bar{y}_i$, so $\mat{H}$ picks those $M$ cells out of all $N$, and $\mathrm{diag}$ keeps the diagonal.
@@ -348,9 +348,9 @@ where $\bar{\vect{y}}$ stacks the $M$ observed cell averages $\bar{y}_i$, so $\m
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{y}$ | pixel SST | `(line, pixel)` | K | one day |
 | | $\rIn{\vect{s}}$ | pixel location | `(line, pixel, 2)` | km | one day |
-| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\mat{B}}$ | background error covariance | `(cell, cell)` | K² | length 150 km, std 0.8 K |
-|  | $\rPar{\mat{R}}$ | observation error covariance | `(obs, obs)` | K² | diagonal, from the L2 error |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\vect{x}_b}$ | background | `(cell,)` | K | |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gmat{\Sigma}_x}$ | background error covariance | `(cell, cell)` | K² | length 150 km, std 0.8 K |
+|  | $\rPar{\gmat{\Sigma}_\varepsilon}$ | observation error covariance | `(obs, obs)` | K² | diagonal, from the L2 error |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\gvect{\mu}_x}$ | background | `(cell,)` | K | |
 |  | $\rCon{\mathcal{N}_i}$ | pixels in cell $i$ | `—` | — | the grid definition |
 | <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\bar{\vect{y}}}$ | cell averages | `(obs,)` | K | [](#eq-pl-bin) |
 | | $\rEst{\mat{H}}$ | observation operator | `(obs, cell)` | — | which cells were seen |
@@ -362,49 +362,49 @@ where $\bar{\vect{y}}$ stacks the $M$ observed cell averages $\bar{y}_i$, so $\m
 Carry yesterday's analysis forward and correct it with today's map. A damped advection model makes the forecast, and a gain in each cell weighs it against the L3 map by their variances.
 
 $$
-\rEst{\vect{x}_{f,t}} = \rCon{\vect{x}_b} + \rPar{\rho} \rCon{\mat{S}} (\rSta{\vect{x}_{a,t-1}} - \rCon{\vect{x}_b})
+\rEst{\vect{x}_{t \mid t-1}} = \rCon{\gvect{\mu}_x} + \rPar{\rho} \rCon{\mat{F}} (\rSta{\vect{x}_{t-1 \mid t-1}} - \rCon{\gvect{\mu}_x})
 $$ (eq-pl-forecast)
 
 $$
-\rEst{\vect{p}_{f,t}} = \rPar{\rho}^2 \rCon{\mat{S}} \rSta{\vect{p}_{a,t-1}} + (1 - \rPar{\rho}^2) \rPar{\sigma}^2
+\rEst{\vect{p}_{t \mid t-1}} = \rPar{\rho}^2 \rCon{\mat{F}} \rSta{\vect{p}_{t-1 \mid t-1}} + (1 - \rPar{\rho}^2) \rPar{\sigma}^2
 $$ (eq-pl-forecast-variance)
 
 $$
-\rEst{\vect{k}_t} = \rEst{\vect{p}_{f,t}} \oslash (\rEst{\vect{p}_{f,t}} + \rIn{\hat{\vect{v}}_t})
+\rEst{\vect{g}_t} = \rEst{\vect{p}_{t \mid t-1}} \oslash (\rEst{\vect{p}_{t \mid t-1}} + \rIn{\hat{\vect{v}}_t})
 $$ (eq-pl-gain)
 
 $$
-\rOut{\vect{x}_{a,t}} = \rEst{\vect{x}_{f,t}} + \rEst{\vect{k}_t} \odot (\rIn{\hat{\vect{x}}_t} - \rEst{\vect{x}_{f,t}})
+\rOut{\vect{x}_{t \mid t}} = \rEst{\vect{x}_{t \mid t-1}} + \rEst{\vect{g}_t} \odot (\rIn{\hat{\vect{x}}_t} - \rEst{\vect{x}_{t \mid t-1}})
 $$ (eq-pl-analysis)
 
 $$
-\rOut{\vect{p}_{a,t}} = (1 - \rEst{\vect{k}_t}) \odot \rEst{\vect{p}_{f,t}}
+\rOut{\vect{p}_{t \mid t}} = (1 - \rEst{\vect{g}_t}) \odot \rEst{\vect{p}_{t \mid t-1}}
 $$ (eq-pl-analysis-variance)
 
-where $\odot$ and $\oslash$ multiply and divide cell by cell. Applying $\mat{S}$ to the variance $\vect{p}_{a,t-1}$ is exact here only because $\mat{S}$ is a permutation (it moves each cell one step east); a general model would need $\mathrm{diag}(\mat{S} \mat{P} \mat{S}^\top)$ with the full covariance $\mat{P}$.
+where $\odot$ and $\oslash$ multiply and divide cell by cell. Applying $\mat{F}$ to the variance $\vect{p}_{t-1 \mid t-1}$ is exact here only because $\mat{F}$ is a permutation (it moves each cell one step east); a general model would need $\mathrm{diag}(\mat{F} \gmat{\Sigma}_{x,t-1 \mid t-1} \mat{F}^\top)$ with the full covariance.
 
 | Role | Symbol | Name | Shape | Unit | Note |
 |---|---|---|---|---|---|
 | <span class="gs-role gs-role-in">Input</span> | $\rIn{\hat{\vect{x}}_t}$ | today's L3 map | `(row, col)` | K | |
 | | $\rIn{\hat{\vect{v}}_t}$ | today's L3 variance | `(row, col)` | K² | |
-| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{a,t-1}}$ | yesterday's analysis | `(row, col)` | K | |
-| | $\rSta{\vect{p}_{a,t-1}}$ | its variance | `(row, col)` | K² | |
+| <span class="gs-role gs-role-sta">State</span> | $\rSta{\vect{x}_{t-1 \mid t-1}}$ | yesterday's analysis | `(row, col)` | K | |
+| | $\rSta{\vect{p}_{t-1 \mid t-1}}$ | its variance | `(row, col)` | K² | |
 | <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\rho}$ | day-to-day persistence | `()` | — | |
 | | $\rPar{\sigma}$ | anomaly spread | `()` | K | |
-| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{S}}$ | advection operator | `(cell, cell)` | — | moves the field by one cell |
-| | $\rCon{\vect{x}_b}$ | climatology | `(cell,)` | K | used as the background |
-| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{f,t}}$ | forecast | `(row, col)` | K | [](#eq-pl-forecast) |
-| | $\rEst{\vect{p}_{f,t}}$ | forecast variance | `(row, col)` | K² | [](#eq-pl-forecast-variance) |
-| | $\rEst{\vect{k}_t}$ | gain | `(row, col)` | — | [](#eq-pl-gain) |
-| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{a,t}}$ | analysis | `(day, row, col)` | K | [](#eq-pl-analysis) |
-|  | $\rOut{\vect{p}_{a,t}}$ | analysis variance | `(day, row, col)` | K² | [](#eq-pl-analysis-variance) |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\mat{F}}$ | advection operator | `(cell, cell)` | — | moves the field by one cell |
+| | $\rCon{\gvect{\mu}_x}$ | climatology | `(cell,)` | K | used as the background |
+| <span class="gs-role gs-role-est">Estimated</span> | $\rEst{\vect{x}_{t \mid t-1}}$ | forecast | `(row, col)` | K | [](#eq-pl-forecast) |
+| | $\rEst{\vect{p}_{t \mid t-1}}$ | forecast variance | `(row, col)` | K² | [](#eq-pl-forecast-variance) |
+| | $\rEst{\vect{g}_t}$ | gain | `(row, col)` | — | [](#eq-pl-gain) |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{x}_{t \mid t}}$ | analysis | `(day, row, col)` | K | [](#eq-pl-analysis) |
+|  | $\rOut{\vect{p}_{t \mid t}}$ | analysis variance | `(day, row, col)` | K² | [](#eq-pl-analysis-variance) |
 
 **L5 · Derive**
 
 Compare each day with a long baseline and keep what lasts. A cell is hot when it is above its 90th percentile, it is in a heatwave when that holds for at least $D_\text{min}$ days, and connected hot regions become events.
 
 $$
-\rEst{h_{t,i}} = \mathbf{1}[\rIn{x_{a,t,i}} > \rCon{q_i}]
+\rEst{h_{t,i}} = \mathbf{1}[\rIn{x_{t \mid t, i}} > \rCon{q_i}]
 $$ (eq-pl-hot)
 
 $$
@@ -517,14 +517,14 @@ def bin_to_grid(sst, x, y):
 def gap_fill(binned, count, climatology, covariance, obs_std):
     """L2 → L3, step 2: optimal interpolation of the anomalies onto every cell."""
     observed = np.flatnonzero(count.ravel() > 0)                # (M,)
-    innovation = (binned - climatology).ravel()[observed]       # ȳ − H x_b      (M,)
+    innovation = (binned - climatology).ravel()[observed]       # ȳ − H μ_x      (M,)
     obs_variance = obs_std**2 / count.ravel()[observed]         # R diagonal     (M,)
-    cross = covariance[:, observed]                             # B Hᵀ           (N, M)
-    system = covariance[np.ix_(observed, observed)] + np.diag(obs_variance)   # H B Hᵀ + R
-    # x̂ = x_b + B Hᵀ (H B Hᵀ + R)⁻¹ (ȳ − H x_b)
+    cross = covariance[:, observed]                             # Σ_x Hᵀ         (N, M)
+    system = covariance[np.ix_(observed, observed)] + np.diag(obs_variance)   # H Σ_x Hᵀ + Σ_ε
+    # x̂ = μ_x + Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹ (ȳ − H μ_x)
     weights = np.linalg.solve(system, innovation)               # (M,)
     mean = climatology.ravel() + cross @ weights                # (N,) K
-    # v̂ = diag(B − B Hᵀ (H B Hᵀ + R)⁻¹ H B)
+    # v̂ = diag(Σ_x − Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹ H Σ_x)
     solved = np.linalg.solve(system, einx.rearrange("n m -> m n", cross))   # (M, N)
     reduction = einx.dot("n m, m n -> n", cross, solved)                    # (N,)
     variance = np.diag(covariance) - reduction                  # (N,) K²
@@ -557,10 +557,10 @@ def assimilate(analysis_l3, variance_l3, climatology):
     spread = np.full((GRID, GRID), ANOMALY_STD**2)              # its variance, K²
     states, spreads = [], []
     for day in range(DAYS):
-        # forecast: x_f = ρ · shift(x_a);  P_f = ρ² · shift(P_a) + (1 − ρ²) σ²
+        # forecast: x_{t|t−1} = ρ F x_{t−1|t−1};  p_{t|t−1} = ρ² F p_{t−1|t−1} + (1 − ρ²) σ²
         state = PERSISTENCE * np.roll(state, 1, axis=-1)
         spread = PERSISTENCE**2 * np.roll(spread, 1, axis=-1) + (1 - PERSISTENCE**2) * ANOMALY_STD**2
-        # analysis: K = P_f / (P_f + R);  x_a = x_f + K (y − x_f);  P_a = (1 − K) P_f
+        # analysis: g = p_{t|t−1} ⊘ (p_{t|t−1} + v̂_t);  x_{t|t} = x_{t|t−1} + g ⊙ (x̂_t − x_{t|t−1});  p_{t|t} = (1 − g) ⊙ p_{t|t−1}
         gain = spread / (spread + variance_l3[day])
         state = state + gain * (analysis_l3[day] - climatology - state)
         spread = (1 - gain) * spread
@@ -722,8 +722,8 @@ Error against the known truth. L2 is the most accurate and the least complete (5
 | $T = c_2 / (\lambda \ln(1 + c_1 / \lambda^5 L))$ | µm K / µm → 250.32 K at 11 µm, 250.11 K at 12 µm |
 | $m = \mathbf{1}[T_1 > 270\ \mathrm{K}]$ | K against K → 250 K is cloud: no SST for this pixel (the sea below is at 293.1 K) |
 | $y = \theta_0 + \theta_1 T_1 + \theta_2 (T_1 - T_2)$ | K + (—)(K) + (—)(K) → K, error 0.19 K over clear pixels |
-| $\hat{\vect{x}} = \vect{x}_b + \mat{B}\mat{H}^\top(\cdot)^{-1}(\bar{\vect{y}} - \mat{H}\vect{x}_b)$ | K + K² × K⁻² × K → K, error 0.47 K over all cells |
-| $\vect{x}_a = \vect{x}_f + \vect{k} \odot (\hat{\vect{x}} - \vect{x}_f)$ | K + (K² / K²)(K) → K, error 0.27 K over all cells |
+| $\hat{\vect{x}} = \gvect{\mu}_x + \gmat{\Sigma}_x \mat{H}^\top(\cdot)^{-1}(\bar{\vect{y}} - \mat{H}\gvect{\mu}_x)$ | K + K² × K⁻² × K → K, error 0.47 K over all cells |
+| $\vect{x}_{t \mid t} = \vect{x}_{t \mid t-1} + \vect{g}_t \odot (\hat{\vect{x}}_t - \vect{x}_{t \mid t-1})$ | K + (K² / K²)(K) → K, error 0.27 K over all cells |
 | $\mathcal{E}$: duration, peak, area | ✓ largest event: 56 days, 3.31 K, 251 875 km² |
 :::
 
