@@ -208,40 +208,145 @@ Part II is the model, which could be sampled before any data; Part III is the pr
 :::
 ::::::
 
-| Step | Libraries | Shelf |
-|---|---|---|
-| I · REPRESENTATION |  |  |
-| Bases | `functax`: Chebyshev, B-spline and Fourier bases, spherical harmonics and wavelets; projection by least squares, Galerkin or a variational fita fixed basis, linear in its coefficients: $f(\mathbf{x}) = \sum_{d=1}^{D_z} z_d \phi_d(\mathbf{x})$ | describe |
-| Kernels | `kernellib` kernels, random Fourier and Nyström features; `KernelPCA` learns a basis from the dataa basis anchored at the data: $f(\mathbf{x}) = \sum_{n=1}^{N} \alpha_n k(\mathbf{x}, \mathbf{x}_n)$ | describe ① |
-| Networks | `geonnax` layers, positional encoders, neural operatorsa learned basis, nonlinear in its parameters: $f(\mathbf{x}) = g_\text{net}(\mathbf{x}; \boldsymbol{\theta})$ | describe |
-| II · THE MODEL: WHAT YOU BELIEVE |  |  |
-| A · How uncertainty is held: one Gaussian, four forms |  |  |
-| Moment | `gaussx` operators and `conditional`; `kernellib` kernelsa mean and a dense covariance: $\boldsymbol{\Sigma}_x = \mathbf{K}_{XX} \in \mathbb{R}^{N \times N}$, O(N³) to condition | describe |
-| Precision | `gaussx` `spde_precision`, `matern_spde_params`; `pyrox-gauss` `GMRFDistribution`; `pyrox-lgm`a sparse inverse covariance from a local operator: $(\ell^{-2} - \nabla^2)^{\alpha/2} x(\mathbf{s}) = w(\mathbf{s})$ | describe |
-| Spectral | `kernellib` `RandomFourierFeatures`, `LaplaceEigenfunctionFeatures` (HSGP), `SphericalHarmonicFeatures`, `NystromFeatures`; `pyrox-nn` `HSGPFeatures`weights in a basis drawn from the spectral density: $\boldsymbol{\Sigma}_x \approx \boldsymbol{\Phi} \boldsymbol{\Phi}^\top$, O(N D_z²) | describe |
-| State space | `gaussx` `MaternSDE`, `sde_autocovariance`, `kalman_filter`, `parallel_kalman_filter`; `pyrox-ssm` `MarkovGPPrior`a Markov recursion from a linear SDE: $\mathrm{d}\mathbf{x}(t) = \mathbf{F}_\text{c} \mathbf{x}(t) \mathrm{d}t + \mathbf{L}_\text{c} \mathrm{d}\mathbf{b}(t)$, O(T) in time | describe |
-| A · Beyond the Gaussian |  |  |
-| Samples | `gaussx` `ensemble_covariance`, `ensemble_kalman_gain`; `pipekit-cycle` `EnKF`; `kernellib` `KernelDensity` smooths samples into a densityan ensemble $\{\mathbf{x}^{(e)}\}_{e \in \mathcal{E}}$: any nonlinearity, rank at most $N_\mathcal{E} - 1$ | describe |
-| Transport | `gauss_flows` `fit_gaussianization_flow`, `FlowGuide`a map that pushes a simple distribution onto the one wanted: $\mathbf{x} = T(\mathbf{z}; \boldsymbol{\theta}), \ \mathbf{z} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})$ | fit |
-| Implicit | `plumax`, `sesmax`, `radtrax` as simulatorsonly a simulator: draws of y given θ, and no density to evaluate | assemble |
-| B · What is modelled |  |  |
-| Families | `pyrox-gp` GPs, `pyrox-lgm` latent Gaussian models, `pyrox-ssm` state-space models, `pyrox-nn` Bayesian networks, `pyrox-xtreme` extremes, on NumPyro; `pyrox-gauss` distributions on `gaussx`a family is a model and A is how it is held: a Matérn GP is one family in all four Gaussian forms | fit ② |
-| III · THE PROBLEM: WHAT YOU COMPUTE FROM DATA |  |  |
-| Target: what is unknown |  |  |
-| Estimation | x per instance, the model fixed: $p(\mathbf{x} \mid \mathbf{y}; \boldsymbol{\theta})$, or its mode $\hat{\mathbf{x}} = \mathrm{argmin}_{\mathbf{x}} \mathcal{J}(\mathbf{x}; \boldsymbol{\theta})$. `vardax`, `filterax`, `argminax`, `plumax` per-plume inversionsocean: the state, by 4D-Var · sources: Q for one plume | fit |
-| Learning | θ once, over a dataset: $p(\boldsymbol{\theta} \mid \mathcal{D})$, or $\hat{\boldsymbol{\theta}} = \mathrm{argmin}_{\boldsymbol{\theta}} \mathcal{L}(\boldsymbol{\theta}; \mathcal{D})$. `pipekit-train` with `geonnax`, `pyrox` models, `gauss_flows`ocean: an emulator · sources: a detector | fit |
-| Bilevel | θ through the estimates: $\boldsymbol{\theta}^\star = \mathrm{argmin}_{\boldsymbol{\theta}} \mathcal{L}(\boldsymbol{\theta}; \mathbf{x}^\star(\boldsymbol{\theta}))$. `argminax.adjoint`, `pipekit-cycle` `ImplicitAdjoint`, `diffrax` adjoints, `vardax` `FourDVarNet`ocean: the background covariance or model error, through the DA cycle · sources: dispersion parameters shared across plumes | fit |
-| The computation | the result of a numerical method, inferred from the evaluations it made: a solve from matrix–vector products, an integral from function values, a derivative from nearby values, an ODE trajectory from vector-field evaluations. No probabilistic solver yetthe probabilistic-numerics counterparts marked P on the numerical-methods page | gap ⑥ |
-| Method: how, under any target |  |  |
-| Exact | the posterior in closed form: Gaussian conditioning, the Kalman filter, one linear solve | fit |
-| Approximate | a cheaper stand-in for the posterior, per instance: a point and its curvature (MAP, Laplace, INLA), a projection (moment matching: EKF, UKF, EP, the EnKF), the best member of a family (variational), or draws (MCMC, SMC, ABC) | fit |
-| Amortized | one of those families, learned once over simulations and run in one pass per instance: $q(\mathbf{x} \mid \mathbf{y}; \boldsymbol{\nu}) \approx p(\mathbf{x} \mid \mathbf{y}; \boldsymbol{\theta})$. `vardax` `AmortizedPosterior`, `FourDVarNet`, `pipekit-train`the six-step cycle's step 5: ocean: learned DA · sources: a network from image to Q | fit ④ |
-| IV · PHYSICS IN THE LOOP |  |  |
-| Differentiable operators | `gridax`, `spectraldiffx`, `radiomax` | physics |
-| Hybrid models | `plumax`, `radtrax`, `sesmax` (`sesmax_core.train`) | assemble |
-| V · EVALUATE, DECIDE |  |  |
-| Scorers, skill scores | `pipekit-evaluate` (the framework), `diagnostix` (the scores); `kernellib` `mmd_squared`, `hsic`, `cka` between distributionsMMD compares an emulator's outputs with the simulator's, or a synthetic world with the real one | orchestrate ③ |
-| Decisions | no home: expected utility, value of information, where to observe next, sequential decisionsbelow, after Goulet | gap ⑤ |
+(lens-scientific-ml-part-representation)=
+### I · Representation
+
+(lens-scientific-ml-step-bases)=
+#### Bases
+
+A fixed basis, linear in its coefficients: $f(\vect{x}) = \sum_{d=1}^{D_z} z_d \phi_d(\vect{x})$. `functax` holds Chebyshev, B-spline and Fourier bases, spherical harmonics and wavelets, with projection by least squares, Galerkin or a variational fit. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-step-kernels)=
+#### Kernels
+
+A basis anchored at the data: $f(\vect{x}) = \sum_{n=1}^{N} \alpha_n k(\vect{x}, \vect{x}_n)$. `kernellib` holds the kernels and the random Fourier and Nyström features, and its `KernelPCA` learns a basis from the data. Shelf: <span class="gs-k gs-describe">describe</span> <span class="gs-badge gs-sml-flag">1</span>.
+
+(lens-scientific-ml-step-networks)=
+#### Networks
+
+A learned basis, nonlinear in its parameters: $f(\vect{x}) = g_\text{net}(\vect{x}; \gvect{\theta})$. `geonnax` holds the layers, positional encoders and neural operators. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-part-model)=
+### II · The model: what you believe
+
+(lens-scientific-ml-group-gaussian-forms)=
+#### A · How uncertainty is held: one Gaussian, four forms
+
+(lens-scientific-ml-step-moment)=
+##### Moment
+
+A mean and a dense covariance, $\gmat{\Sigma}_x = \mat{K}_{XX} \in \mathbb{R}^{N \times N}$, which costs $\mathcal{O}(N^3)$ to condition. In the stack: `gaussx` operators and `conditional`, and `kernellib` kernels. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-step-precision)=
+##### Precision
+
+A sparse inverse covariance from a local operator: $(\ell^{-2} - \nabla^2)^{\alpha/2} x(\vect{s}) = w(\vect{s})$. In the stack: `gaussx` `spde_precision` and `matern_spde_params`, `pyrox-gauss` `GMRFDistribution`, and `pyrox-lgm`. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-step-spectral)=
+##### Spectral
+
+Weights in a basis drawn from the spectral density, $\gmat{\Sigma}_x \approx \gmat{\Phi} \gmat{\Phi}^\top$, at $\mathcal{O}(N D_z^2)$. In the stack: `kernellib` `RandomFourierFeatures`, `LaplaceEigenfunctionFeatures` (HSGP), `SphericalHarmonicFeatures` and `NystromFeatures`, and `pyrox-nn` `HSGPFeatures`. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-step-state-space)=
+##### State space
+
+A Markov recursion from a linear SDE, $\mathrm{d}\vect{x}(t) = \mat{F}_\text{c} \vect{x}(t)\, \mathrm{d}t + \mat{L}_\text{c}\, \mathrm{d}\vect{b}(t)$, at $\mathcal{O}(T)$ in time. In the stack: `gaussx` `MaternSDE`, `sde_autocovariance`, `kalman_filter` and `parallel_kalman_filter`, and `pyrox-ssm` `MarkovGPPrior`. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-group-beyond-gaussian)=
+#### A · Beyond the Gaussian
+
+(lens-scientific-ml-step-samples)=
+##### Samples
+
+An ensemble $\{\vect{x}^{(e)}\}_{e \in \mathcal{E}}$: any nonlinearity, with rank at most $N_\mathcal{E} - 1$. In the stack: `gaussx` `ensemble_covariance` and `ensemble_kalman_gain`, and `pipekit-cycle` `EnKF`; `kernellib` `KernelDensity` smooths samples into a density. Shelf: <span class="gs-k gs-describe">describe</span>.
+
+(lens-scientific-ml-step-transport)=
+##### Transport
+
+A map that pushes a simple distribution onto the one wanted: $\vect{x} = T(\vect{z}; \gvect{\theta})$ with $\vect{z} \sim \mathcal{N}(\vect{0}, \mat{I})$. In the stack: `gauss_flows` `fit_gaussianization_flow` and `FlowGuide`. Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-implicit)=
+##### Implicit
+
+Only a simulator: draws of $\vect{y}$ given $\gvect{\theta}$, and no density to evaluate. In the stack: `plumax`, `sesmax` and `radtrax` as simulators. Shelf: <span class="gs-k gs-assemble">assemble</span>.
+
+(lens-scientific-ml-group-what-is-modelled)=
+#### B · What is modelled
+
+(lens-scientific-ml-step-families)=
+##### Families
+
+A family is a model, and A is how it is held: a Matérn GP is one family in all four Gaussian forms. In the stack, on NumPyro: `pyrox-gp` GPs, `pyrox-lgm` latent Gaussian models, `pyrox-ssm` state-space models, `pyrox-nn` Bayesian networks and `pyrox-xtreme` extremes; `pyrox-gauss` puts the distributions on `gaussx`. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-sml-flag">2</span>.
+
+(lens-scientific-ml-part-problem)=
+### III · The problem: what you compute from data
+
+(lens-scientific-ml-group-target)=
+#### Target: what is unknown
+
+(lens-scientific-ml-step-estimation)=
+##### Estimation
+
+$\vect{x}$ per instance, with the model fixed: $p(\vect{x} \mid \vect{y}; \gvect{\theta})$, or its mode $\hat{\vect{x}} = \mathrm{argmin}_{\vect{x}}\, \mathcal{J}(\vect{x}; \gvect{\theta})$. In the stack: `vardax`, `filterax`, `argminax`, and `plumax` per-plume inversions. In the ocean example it is the state, by 4D-Var; in the sources example it is $Q$ for one plume. Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-learning)=
+##### Learning
+
+$\gvect{\theta}$ once, over a dataset: $p(\gvect{\theta} \mid \mathcal{D})$, or $\hat{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}}\, \mathcal{L}(\gvect{\theta}; \mathcal{D})$. In the stack: `pipekit-train` with `geonnax`, `pyrox` models and `gauss_flows`. In the ocean example it is an emulator; in the sources example, a detector. Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-bilevel)=
+##### Bilevel
+
+$\gvect{\theta}$ through the estimates: $\gvect{\theta}^\star = \mathrm{argmin}_{\gvect{\theta}}\, \mathcal{L}(\gvect{\theta}; \vect{x}^\star(\gvect{\theta}))$. In the stack: `argminax.adjoint`, `pipekit-cycle` `ImplicitAdjoint`, `diffrax` adjoints and `vardax` `FourDVarNet`. In the ocean example it is the background covariance or the model error, learned through the DA cycle; in the sources example, the dispersion parameters shared across plumes. Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-computation)=
+##### The computation
+
+The result of a numerical method, inferred from the evaluations it made: a solve from matrix–vector products, an integral from function values, a derivative from nearby values, an ODE trajectory from vector-field evaluations. There is no probabilistic solver yet; the probabilistic-numerics counterparts are marked P on the numerical-methods page. Shelf: gap <span class="gs-badge gs-sml-flag">6</span>.
+
+(lens-scientific-ml-group-method)=
+#### Method: how, under any target
+
+(lens-scientific-ml-step-exact)=
+##### Exact
+
+The posterior in closed form: Gaussian conditioning, the Kalman filter, one linear solve. Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-approximate)=
+##### Approximate
+
+A cheaper stand-in for the posterior, per instance: a point and its curvature (MAP, Laplace, INLA), a projection (moment matching: EKF, UKF, EP, the EnKF), the best member of a family (variational), or draws (MCMC, SMC, ABC). Shelf: <span class="gs-k gs-fit">fit</span>.
+
+(lens-scientific-ml-step-amortized)=
+##### Amortized
+
+One of those families, learned once over simulations and run in one pass per instance: $q(\vect{x} \mid \vect{y}; \gvect{\nu}) \approx p(\vect{x} \mid \vect{y}; \gvect{\theta})$. It is the six-step cycle's step 5. In the stack: `vardax` `AmortizedPosterior` and `FourDVarNet`, and `pipekit-train`. In the ocean example it is learned DA; in the sources example, a network from image to $Q$. Shelf: <span class="gs-k gs-fit">fit</span> <span class="gs-badge gs-sml-flag">4</span>.
+
+(lens-scientific-ml-part-physics)=
+### IV · Physics in the loop
+
+(lens-scientific-ml-step-operators)=
+#### Differentiable operators
+
+`gridax`, `spectraldiffx` and `radiomax`. Shelf: <span class="gs-k gs-physics">physics</span>.
+
+(lens-scientific-ml-step-hybrid)=
+#### Hybrid models
+
+`plumax`, `radtrax` and `sesmax` (`sesmax_core.train`). Shelf: <span class="gs-k gs-assemble">assemble</span>.
+
+(lens-scientific-ml-part-evaluate)=
+### V · Evaluate, decide
+
+(lens-scientific-ml-step-scorers)=
+#### Scorers, skill scores
+
+`pipekit-evaluate` is the framework and `diagnostix` holds the scores; `kernellib` `mmd_squared`, `hsic` and `cka` compare distributions. MMD compares an emulator's outputs with the simulator's, or a synthetic world with the real one. Shelf: <span class="gs-k gs-orch">orchestrate</span> <span class="gs-badge gs-sml-flag">3</span>.
+
+(lens-scientific-ml-step-decisions)=
+#### Decisions
+
+No home yet: expected utility, value of information, where to observe next, sequential decisions. See [Decisions, after Goulet](#lens-scientific-ml-decisions-after-goulet) below. Shelf: gap <span class="gs-badge gs-sml-flag">5</span>.
 
 (lens-scientific-ml-sciml)=
 ### Targets against methods
