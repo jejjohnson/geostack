@@ -1,0 +1,381 @@
+---
+title: "Seen on one overpass in five: how often does a facility emit?"
+subtitle: "GeoStack · background · the modeling cycle · example 3 of 3 · L4 → L5"
+short_title: "3 · Persistency"
+description: "The third worked example of the modeling cycle. Persistency as a ladder of models: the detection fraction, a Poisson process thinned by detection and coverage, and a rate with a daily cycle, with the likelihood derived, the conjugate posterior for a constant rate, and the operational metrics as integrals of the fitted rate."
+label: bg-cycle-persistency
+date: "2026-12-03"
+keywords:
+  - persistency
+  - thinned point process
+  - probability of detection
+  - emission inventory
+  - modeling cycle
+  - plumax
+---
+
++++ {"part": "abstract"}
+
+The third worked example of [the modeling cycle](#bg-modeling-cycle). Examples [1](#bg-cycle-retrieval) and [2](#bg-cycle-quantification) turned one overpass into one emission rate. A year of overpasses gives a catalogue, and the question becomes how persistent the source is. The usual first answer is the share of overpasses with a detection. Deriving what that share actually measures shows it mixes the source with the sensor, so the next model describes the source in its own time: events at a rate, sizes from a distribution, thinned by what each instrument can see while it is looking. Its likelihood is derived here, it has a closed-form posterior when the rate is constant, and the questions operations ask become integrals of the fitted rate.
+
++++
+
+:::{important} TL;DR: a detection fraction describes the looking; a rate describes the source
+- **The fraction is a property of the sensor.** For a Poisson source, $P(\text{detection at an overpass}) = 1 - \exp(-\Lambda_w \bar{p})$, where $\bar{p}$ is the share of events the instrument can see. The same facility is "persistent" 18 % of the time to one sensor and 5 % to another.
+- **A thinned marked point process separates the two.** Events at rate $\lambda(t)$, sizes $Q \sim f$, kept with probability $P_d(Q)$ inside coverage windows. The likelihood has one term per detection and one per window, including the windows that saw nothing.
+- **A constant rate has a closed-form posterior.** Gamma prior, Gamma posterior: $\lambda \mid \text{data} \sim \mathrm{Gamma}(a + n, b + \sum_w \vert w \vert \bar{p}_w)$.
+- **The next misfit is the hour of the day.** If detections cluster by overpass time beyond what the windows explain, the rate needs a daily cycle.
+- **Detections overstate the typical event and understate the total.** The sensitive sensor's detections average 3 300 kg h⁻¹ against a true 2 750; the coarse one's 7 300. The fitted model corrects both, because it knows the coverage and the detection curves.
+:::
+
+(bg-cycle-persistency-operators)=
+## The operators
+
+::::{card} 1 · The facility
+*a generative story: when, how big, who saw it*
+
+$$
+\{t_i\} \sim \mathrm{PoissonProcess}(\lambda(t))
+$$
+
+$$
+Q_i \sim \mathrm{LogNormal}(\mu, \sigma^2)
+$$
+
+$$
+\delta_i \sim \mathrm{Bernoulli}\left(P_d(Q_i)\right) \text{ if } t_i \in w \text{ for some window } w
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| θ | $\lambda_0, A, t_\text{peak}$ | `(3,)` | day⁻¹, day⁻¹, h | the rate and its daily cycle |
+| θ | $\mu, \sigma$ | `(2,)` | log kg h⁻¹, — | the size distribution |
+| u | $\{w\}$ | `(window,)` | days | who was looking when |
+| const | $P_d^{(k)}(Q)$ | — | — | published detection curve of instrument $k$ |
+| out | $\{(t_i, Q_i) : \delta_i = 1\}$ | `(event,)` | days, kg h⁻¹ | the catalogue, eq. 3 |
+::::
+
+↓ *fit it to the catalogue*
+
+::::{card} 2 · Thinned point-process fit
+*NUTS over the rate, the sizes and the detection curves*
+
+$$
+\bar{p}_w(\gvect{\theta}) = \int f(Q \mid \gvect{\theta}) P_{d,w}(Q) \mathrm{d}Q
+$$
+
+$$
+\log L(\gvect{\theta}) = \sum_i \left[\log \lambda(t_i) + \log f(Q_i) + \log P_{d,w_i}(Q_i)\right] - \sum_w \Lambda_w \bar{p}_w(\gvect{\theta})
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $t_i$, draws of $Q_i$ | `(event,)`, `(event, draw)` | days, kg h⁻¹ | detections, each with example 2's uncertainty |
+| u | $\{w\}$ | `(window,)` | days | also the windows that saw nothing |
+| est | $\Lambda_w = \int_w \lambda(t) \mathrm{d}t$ | `(window,)` | events | expected events per window |
+| out | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
+::::
+
+↓ *read off what operations ask for*
+
+::::{card} 3 · Persistency metrics
+*functions of the fitted rate*
+
+$$
+P(N(t, t + h) \ge 1) = 1 - \exp(-\Lambda(t, t + h))
+$$
+
+$$
+\mathbb{E}[\Delta t \mid t_0] = \int_0^\infty \exp(-\Lambda(t_0, t_0 + s)) \mathrm{d}s
+$$
+
+$$
+M = \Lambda(0, T) \mathbb{E}_f[Q] D_e
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | draws of $\gvect{\theta}$ | `(draw, …)` | | the posterior |
+| const | $D_e$ | `()` | h | how long an event lasts |
+| out | occurrence, wait, count, mass | `(draw,)` | —, h, events, t | eqs. 1 to 3 |
+::::
+
+(bg-cycle-persistency-example)=
+## The running example
+
+:::{admonition} Running example: the same facility, for a year
+:class: seealso
+The facility does not leak steadily. It emits in events of about three hours, and the events vary in size: the 7 200 kg h⁻¹ of examples 1 and 2 was one of the larger ones. Two instruments pass over on clear days. An overpass sees the events that began in the three hours before it. Each detection arrives as example 2 delivered it: a rate with a spread of 0.33 in its logarithm. The facility and its instruments are illustrative; the numbers below are computed from them.
+
+| Quantity | Symbol | Value | Unit |
+|---|---|---|---|
+| Mean event rate | $\lambda_0$ | 2 | events day⁻¹ |
+| Event duration, visibility window | $D_e$, $\vert w \vert$ | 3 | h |
+| Size distribution | $f$ | lognormal, median 1 500, $\sigma$ = 1.1 | kg h⁻¹ |
+| Mean event size | $\mathbb{E}_f[Q] = e^{\mu + \sigma^2 / 2}$ | 2 747 | kg h⁻¹ |
+| Hyperspectral sensor: half-detection size, slope | $Q_{50}$, $k$ | 500, 3 | kg h⁻¹, — |
+| Multispectral sensor: half-detection size, slope | $Q_{50}$, $k$ | 4 000, 3 | kg h⁻¹, — |
+| Clear hyperspectral overpasses in the year | $W$ | 120 | — |
+| Events and methane in the year (truth) | $\Lambda(0, T)$, $M$ | 730, 6 016 | events, t |
+:::
+
+(bg-cycle-persistency-notation)=
+## Notation
+
+$i$ indexes detected events, $w$ coverage windows and $k$ instruments. Time $t$ is in days; the hour of the day is its fractional part.
+
+| Symbol | Role | Shape | Unit |
+|---|---|---|---|
+| $t_i, Q_i$ | observation · time and emission rate of detection $i$ | $\mathbb{R}$, $\mathbb{R}$ | days, kg h⁻¹ |
+| $\lambda(t)$ | state · event rate (intensity) | function of $t$ | events day⁻¹ |
+| $\Lambda(t_1, t_2)$ | est · expected events between two times, $\int_{t_1}^{t_2} \lambda$ | $\mathbb{R}$ | events |
+| $f(Q \mid \mu, \sigma)$ | state · size distribution of events | density | (kg h⁻¹)⁻¹ |
+| $P_d^{(k)}(Q)$ | const · probability that instrument $k$ detects an event of size $Q$ | $[0, 1]$ | — |
+| $\bar{p}_w$ | est · share of events detectable in window $w$ | $[0, 1]$ | — |
+| $D_e$ | const · event duration | $\mathbb{R}$ | h |
+| $M$ | out · methane emitted in the window $[0, T]$ | $\mathbb{R}$ | kg |
+
+(bg-cycle-persistency-fraction)=
+## Model 1 · Count the overpasses with a plume
+
+The simplest persistency is a fraction: overpasses with a detection over overpasses. As a model, it says every overpass is a coin flip with the same probability $\pi$:
+
+$$
+k \mid \pi \sim \mathrm{Binomial}(W, \pi) \text{ and } \pi \mid k \sim \mathrm{Beta}(1 + k, 1 + W - k)
+$$ (eq-cp-fraction)
+
+That is testable: split the overpasses by instrument or by hour and see whether one $\pi$ fits them all. It does not, and the reason can be derived. Suppose the facility is a Poisson source with rate $\lambda$ and an overpass sees the events of the window $w$ before it. The number of *detectable* events in the window is Poisson with mean $\Lambda_w \bar{p}_w$ (thinning a Poisson process keeps it Poisson), so
+
+$$
+\pi_w = P(\text{at least one detection at } w) = 1 - \exp\left(-\Lambda_w \bar{p}_w\right) \text{ and } \bar{p}_w = \int f(Q) P_d^{(k_w)}(Q) \mathrm{d}Q
+$$ (eq-cp-fraction-derived)
+
+The fraction depends on the instrument through $\bar{p}_w$ and on the hour through $\Lambda_w$. It is a property of the looking as much as of the source.
+
+:::{admonition} Running example: one facility, two fractions
+:class: seealso
+| Instrument | $\bar{p}$ | $\pi = 1 - \exp(-\Lambda_w \bar{p})$, $\Lambda_w = 2 \times 3 / 24 = 0.25$ |
+|---|---|---|
+| Hyperspectral, $Q_{50}$ = 500 kg h⁻¹ | 0.811 | 0.183: one overpass in five |
+| Multispectral, $Q_{50}$ = 4 000 kg h⁻¹ | 0.216 | 0.053: one overpass in nineteen |
+:::
+
+:::{warning} Why a fraction cannot be repaired
+- **It has no time in it.** An overpass is an instant; the source emits continuously. Asked "how many events this year?", a fraction can only answer by assuming how long an event lasts.
+- **It mixes the source with the sensor.** Fractions from different instruments cannot be compared or pooled.
+- **It counts only what was seen.** A missed small event and a quiet source look the same.
+:::
+
+(bg-cycle-persistency-process)=
+## Model 2 · Give the source its own clock
+
+Describe the facility, not the looking. Card 1 is the generative story; its likelihood follows in three steps.
+
+:::{prf:definition} A thinned marked Poisson process
+:label: def-cp-tmtpp
+
+**1 · Joint.** Events $\{(t_j, Q_j)\}$ form a Poisson process on time × size with intensity $\lambda(t) f(Q)$. Detections are the events with $t_j$ in some window $w$ that pass a Bernoulli trial with probability $P_{d,w}(Q_j)$.
+
+**2 · Factorisation.** Thinning a Poisson process gives a Poisson process. The detections are therefore a Poisson process on time × size with intensity $\lambda(t) f(Q) P_{d,w(t)}(Q) \mathbb{1}[t \in \cup w]$.
+
+**3 · Objective.** The log likelihood of a Poisson process is the sum of the log intensity at the points minus the integral of the intensity:
+
+$$
+\log L(\gvect{\theta}) = \sum_i \left[\log \lambda(t_i) + \log f(Q_i) + \log P_{d,w_i}(Q_i)\right] - \sum_w \Lambda_w \bar{p}_w(\gvect{\theta})
+$$ (eq-cp-likelihood)
+:::
+
+The second sum is what the fraction threw away. An overpass with no detection is evidence, and how much it is worth depends on who was looking: an empty pass by the sensitive instrument says the source was probably quiet; an empty pass by the coarse one says little.
+
+:::{prf:assumption} C1 · Independent events
+:label: asm-cp-independent
+
+Events do not trigger events. It breaks for super-emitters whose failures cluster; a self-exciting (Hawkes) rate fixes that.
+:::
+
+:::{prf:assumption} C2 · Known detection curves
+:label: asm-cp-pod
+
+Each instrument's $P_d(Q)$ is known up to a calibrated uncertainty, here a log-logistic curve $P_d(Q) = 1 / (1 + (Q_{50} / Q)^{k})$ with a prior on $Q_{50}$. It breaks if detection depends strongly on wind or surface, which a covariate-dependent curve fixes.
+:::
+
+:::{prf:assumption} C3 · Measured sizes with known error
+:label: asm-cp-sizes
+
+$Q_i$ is not known exactly; example 2 hands over draws $Q_i^{(s)}$ from its posterior. The term $\log f(Q_i) + \log P_d(Q_i)$ is replaced by its average over those draws, reweighted by the prior they were drawn under (an importance-weighted mark). It breaks if example 2's posterior is miscalibrated, which is what its referee checks.
+:::
+
+**The closed form.** With a constant rate, known $\bar{p}_w$ and a Gamma prior $\lambda \sim \mathrm{Gamma}(a, b)$, the time part of eq. {eq}`eq-cp-likelihood` is $n \log \lambda - \lambda \sum_w \vert w \vert \bar{p}_w$, so the posterior is again Gamma:
+
+$$
+\lambda \mid \text{data} \sim \mathrm{Gamma}\left(a + n, b + \sum_w \vert w \vert \bar{p}_w\right)
+$$ (eq-cp-conjugate)
+
+This is the referee for the sampler when the rate is constant: NUTS on eq. {eq}`eq-cp-likelihood` must reproduce it.
+
+:::{admonition} Running example: a year of the sensitive instrument
+:class: seealso
+Expected detections: $W \vert w \vert \bar{p} \lambda = 120 \times 0.125 \times 0.811 \times 2 = 24.3$. With 24 detections and a weak prior $\mathrm{Gamma}(1, 0.1)$, eq. {eq}`eq-cp-conjugate` gives $\mathrm{Gamma}(25, 12.26)$: $\lambda$ = 2.04 ± 0.41 events per day, 90 % interval 1.42 to 2.75, around a true 2.
+:::
+
+```python
+import plumax.population as pop
+from numpyro.infer import MCMC, NUTS
+
+# Shapes: I detections; S draws per detection; W windows; K instruments
+# Units: [t] = days; [λ] = events day⁻¹; [Q] = kg h⁻¹
+
+# today (plumax)
+# P_d^k(Q) = 1 / (1 + (Q₅₀ / Q)^k), with a prior on Q₅₀
+pods = [pop.InstrumentPOD(name="hyperspectral", model="log_logistic", q50=500.0, q50_std=0.2, slope=3.0),
+        pop.InstrumentPOD(name="multispectral", model="log_logistic", q50=4_000.0, q50_std=0.2, slope=3.0)]
+# today* (plumax)
+# Qᵢ⁽ˢ⁾ ~ p(Q | Δyᵢ) from example 2, with the log prior they were drawn under
+evidence = pop.EventEvidence(log_weights=log_prior_of_draws, q_samples=rate_draws)       # (I, S)
+# today* (plumax)
+# log L = Σᵢ [log λ(tᵢ) + mᵢ(θ)] − Σ_w Λ_w p̄_w(θ)
+sampler = MCMC(NUTS(pop.tmtpp_iw_model), num_warmup=400, num_samples=400)
+sampler.run(key, event_times, mask, evidence, mark=pop.LognormalMark(), intensity="constant",
+            window=(0.0, 365.0), pods=pods, coverage=coverage, coverage_intervals=windows)
+```
+
+:::{tip} Numerics
+- **Quadrature, not sampling, for $\bar{p}_w$.** The integral over sizes is one-dimensional and smooth; a fixed grid of a few hundred log-spaced nodes is exact enough and differentiable.
+- **Integrate $\lambda$ over windows, not over the year,** when the rate is constant within a window: $\Lambda_w = \lambda \vert w \vert$. A daily cycle needs a few nodes per window.
+- **Cost.** One facility-year fits in seconds to a minute with NUTS, which is why the fast steps of the six are not needed here.
+:::
+
+(bg-cycle-persistency-compare)=
+## Compare: counts by group
+
+A point-process model predicts counts. Split the overpasses into groups the fit did not single out (by instrument, and by morning and afternoon) and compare observed with expected detections:
+
+$$
+\chi^2 = \sum_g \frac{(N_g - \mathbb{E}[N_g])^2}{\mathbb{E}[N_g]} \text{ and } \mathbb{E}[N_g] = \sum_{w \in g} \Lambda_w \bar{p}_w
+$$ (eq-cp-check)
+
+With a handful of groups, values up to about the number of groups are what chance gives. Model 1 fails this test between instruments, as eq. {eq}`eq-cp-fraction-derived` says it must. Model 2 passes between instruments, because $\bar{p}_w$ is in the prediction. If it still fails between morning and afternoon, the misfit has a pattern in time of day, which a constant rate cannot produce: the rate itself varies.
+
+:::{figure} ../images/background/cycle_persistency/fig01.svg
+:label: fig-cp-timeline
+
+A week of the facility. Events (bars, height = size) arrive at a rate that peaks in the evening; overpass windows (shaded) fall in daylight; detections (filled) are the events inside a window and above the instrument's curve. Most events are never looked at, and the evening, where the facility is busiest, is never looked at at all.
+:::
+
+(bg-cycle-persistency-cycle)=
+## Model 3 · The rate has a daily cycle
+
+The structural change is a rate that depends on the hour:
+
+$$
+\lambda(t) = \max\left(0, \lambda_0 + A \cos\left(2 \pi (t - t_\text{peak})\right)\right)
+$$ (eq-cp-diurnal)
+
+with $t$ in days. Equation {eq}`eq-cp-likelihood` is unchanged; only $\Lambda_w$ now depends on when each window falls. The model is plumax's `DiurnalSinusoidalIntensity`, so the change to the fit is one word, `intensity="diurnal"`.
+
+:::{warning} Watch out: what the data can identify
+Every overpass of a sun-synchronous sensor falls in daylight. The windows sample one part of the cycle, so the data constrain the rate's level and slope in those hours, and the amplitude and the evening peak only through the shape assumed in eq. {eq}`eq-cp-diurnal`. The evening numbers are an extrapolation by a sinusoid. More overpasses at the same hours would not help; an instrument that looks at another time of day would, and so would knowing how the facility operates.
+:::
+
+:::{figure} ../images/background/cycle_persistency/fig02.svg
+:label: fig-cp-ladder
+
+The outer loop on persistency. The first change replaces a property of the sensor by a model of the source; the second gives the source's rate the time dependence the residual counts asked for.
+:::
+
+(bg-cycle-persistency-metrics)=
+## What operations ask for
+
+With a fitted rate, the questions that matter are integrals of it, evaluated for every posterior draw so that each answer carries its uncertainty.
+
+:::{prf:definition} Four persistency metrics
+:label: def-cp-metrics
+
+For a Poisson process with cumulative rate $\Lambda(t_1, t_2) = \int_{t_1}^{t_2} \lambda(t) \mathrm{d}t$:
+
+1. **Occurrence in a window** (a maintenance visit of $h$ hours from $t$): $P(N(t, t + h) \ge 1) = 1 - \exp(-\Lambda(t, t + h))$.
+2. **Expected wait** for the next event from $t_0$: $\mathbb{E}[\Delta t \mid t_0] = \int_0^\infty P(\Delta t > s) \mathrm{d}s = \int_0^\infty \exp(-\Lambda(t_0, t_0 + s)) \mathrm{d}s$, which is $1 / \lambda$ for a constant rate.
+3. **Expected count** in $[0, T]$: $\mathbb{E}[N(0, T)] = \Lambda(0, T)$.
+4. **Total mass**: $M = \Lambda(0, T) \mathbb{E}_f[Q] D_e$, of which $M_\text{missed} = \Lambda(0, T) \mathbb{E}_f[Q (1 - P_d(Q))] D_e$ is invisible to the instrument even when it looks.
+:::
+
+```python
+# today (plumax)
+# P(N(t, t + h) ≥ 1) = 1 − exp(−Λ(t, t + h)), member by member
+occurrence = pop.posterior_metric(pop.occurrence_probability, posterior, 20 / 24, 4 / 24)
+# today (plumax)
+# 𝔼[Δt | t₀] = ∫₀^∞ exp(−Λ(t₀, t₀ + s)) ds
+wait = pop.posterior_metric(pop.expected_wait_time, posterior, 18 / 24)
+# today* (plumax)
+# M = Λ 𝔼_f[Q] D_e,  M_missed = Λ 𝔼_f[Q (1 − P_d)] D_e
+total = pop.total_emission(posterior, horizon=(0.0, 365.0), event_duration=3.0, pods=pods)
+```
+
+:::{admonition} Running example: the metrics at the posterior mean of model 2
+:class: seealso
+With $\hat{\lambda}$ = 2.04 events per day: the chance of an event during a four-hour visit is $1 - \exp(-2.04 \times 4 / 24) = 0.29$ at any hour, and the expected wait is $24 / 2.04 = 11.8$ h. A constant rate gives the same answer in the morning and in the evening; model 3 separates them, in the direction and to the extent that eq. {eq}`eq-cp-diurnal` and the daylight windows allow.
+:::
+
+(bg-cycle-persistency-mass)=
+## The detections are not the emissions
+
+Because large events are detected more easily, the detected events are a size-biased sample:
+
+$$
+\mathbb{E}[Q \mid \text{detected}] = \frac{\mathbb{E}_f[Q P_d(Q)]}{\mathbb{E}_f[P_d(Q)]} \ge \mathbb{E}_f[Q]
+$$ (eq-cp-size-bias)
+
+with equality only when $P_d$ is flat. Summing the detected events misses both the events nobody looked at (all but a few percent of them) and the small events that were looked at and missed. A catalogue therefore overstates the typical event and understates the total, both at once.
+
+:::{admonition} Units check: from a rate to a year's methane
+:class: tip
+| Equation | Units and value |
+|---|---|
+| $\Lambda(0, T) = \lambda_0 T$ | $\mathrm{events\ day^{-1}} \cdot \mathrm{day}$ → 2 × 365 = 730 events |
+| $\mathbb{E}_f[Q] = \exp(\mu + \sigma^2 / 2)$ | $\mathrm{kg\ h^{-1}}$ → 1 500 × $e^{0.605}$ = 2 747 kg h⁻¹ |
+| $M = \Lambda \mathbb{E}_f[Q] D_e$ | $\mathrm{events} \cdot \mathrm{kg\ h^{-1}} \cdot \mathrm{h} = \mathrm{kg}$ → 730 × 2 747 × 3 = 6.02 × 10⁶ kg |
+| $M_\text{missed} / M$, hyperspectral | — → 3.3 % of the mass is in events this instrument cannot see |
+| $M_\text{missed} / M$, multispectral | — → 42.7 % |
+| $\mathbb{E}[Q \mid \text{detected}]$, eq. {eq}`eq-cp-size-bias` | kg h⁻¹ → ✓ 3 277 (hyperspectral) and 7 287 (multispectral), against 2 747 |
+:::
+
+(bg-cycle-persistency-numbers)=
+## Worked numbers
+
+| Model | What it estimates | Uses the empty overpasses? | Comparable across sensors? | Answers "how many events, how much mass?" |
+|---|---|---|---|---|
+| 1 · Detection fraction | $\pi$ per look | only as a denominator | no | only with an assumed duration |
+| 2 · Thinned process, constant rate | $\lambda$, $f$, the $Q_{50}$ | yes, via $\Lambda_w \bar{p}_w$ | yes | yes, with uncertainty |
+| 3 · With a daily cycle | $\lambda(t)$, $f$, the $Q_{50}$ | yes | yes | yes; the unobserved hours by extrapolation |
+
+(bg-cycle-persistency-six-steps)=
+## The six steps, for this problem
+
+| Step | In this example | Status |
+|---|---|---|
+| **1 · Simple model** | A generative story for events: an intensity, a mark and a detection curve per instrument, all in `plumax.population` | `today` |
+| **2 · Model-based inference** | `tmtpp_iw_model` under NUTS, with coverage windows and each detection's own uncertainty; the conjugate posterior of eq. {eq}`eq-cp-conjugate` as its referee for a constant rate | `today` |
+| **3 · Emulator** | Skipped: the fit of one facility-year is seconds to a minute | — |
+| **4 · Emulator-based inference** | A variational fit takes this place at the scale of a national catalogue | — |
+| **5 · Amortized inference** | From a region and a window of history straight to the posterior of rate, sizes and totals | — |
+| **6 · Improve** | Simulation-based calibration of the whole fit (`run_sbc`); self-exciting and covariate-driven rates (plumax#115); real catalogues with their coverage (plumax#111) | `today` · plumax#115 |
+
+:::{tip} What the two cycles did here
+- **Modeling cycle:** as in example 2, the first change was to a model that predicts the observations, here counts of detections per group of overpasses. Then one misfit, one new parameter.
+- **Six steps:** steps 1 and 2 only. The referee is calibration: on simulated catalogues, do the 90 % intervals contain the truth 90 % of the time?
+- **What stays open:** the hours nobody observes. That is a gap on the observing track of the cycle, and only a change on that side closes it.
+:::
+
+(bg-cycle-persistency-chain)=
+## Where the chain ends
+
+| Example | Question | First model | What the misfit asked for | What no model could supply |
+|---|---|---|---|---|
+| [1 · Retrieval](#bg-cycle-retrieval) | How much gas in each pixel? | Matched filter | Clean background, per-pixel sensitivity, saturation | Real spectroscopy and surfaces outside the background |
+| [2 · Quantification](#bg-cycle-quantification) | How much is coming out? | Mass enhancement | A model of the image, then its direction | The wind speed |
+| 3 · Persistency | How often, and how much in a year? | Detection fraction | The source's own clock, then its daily cycle | The hours nobody looks |
+
+:::{admonition} Sources and status
+:class: dropdown
+The framing of fraction against intensity follows plumax's `docs/theory/population/03_persistency.md`; the metrics `docs/design/06_tier5c_persistency.md`; the six-step mapping `docs/design/06_tier5_population.md`. Lines marked `today` call names that exist in plumax at `290f31f`, newer than the submodule pin; `today*` marks a name whose arguments are sketched. Eq. {eq}`eq-cp-diurnal` is written with the peak hour as its parameter; check the phase convention of `DiurnalSinusoidalIntensity` before reading its `phase_hours` as a peak. The facility, its instruments and every number in the running example are illustrative and computed from the stated settings.
+:::

@@ -1,0 +1,566 @@
+---
+title: "What has to happen between detector counts and a heatwave warning?"
+subtitle: "GeoStack · background · L0 → L5"
+short_title: "Processing levels"
+description: "Earth-observation data are sorted into levels, from raw instrument output to finished indicators. This page is about the arrows between the levels: what each transition does to the data, what kind of operator performs it, and what software that operator needs underneath. One variable, sea surface temperature, is simulated from counts to heatwave events and scored against a known truth at every lev"
+label: "bg-processing-levels"
+date: "2026-11-14"
+---
+
++++ {"part": "abstract"}
+
+Earth-observation data are sorted into **levels**, from raw instrument output to finished indicators. This page is about the arrows between the levels: what each transition does to the data, what kind of operator performs it, and what software that operator needs underneath. One variable, sea surface temperature, is simulated from counts to heatwave events and scored against a known truth at every level.
+
++++
+
+:::{important} TL;DR: Five transitions, five kinds of operator
+- **Each transition changes one thing:** units (L0→L1), meaning (L1→L2), geometry and completeness (L2→L3), time (L3→L4), and the question being answered (L4→L5).
+- **Each is a different kind of operator.** Calibration is a lookup per detector; retrieval is an inversion per pixel; gap-filling is one global solve per map; assimilation is a cycle that needs yesterday's result; derivation is a reduction over years that ends in a table.
+- **The data change shape once.** Up to L2 they keep the sensor's geometry (a swath: every pixel has its own position). From L3 they sit on a shared grid (a cube). Reading, indexing, carrying and transforming all differ on the two sides.
+- **Accuracy and completeness trade.** Here L2 is right to 0.19 K but covers 31% of the map on a given day; L3 covers everything at 0.47 K; L4, with dynamics, 0.27 K.
+- **Every level must carry its uncertainty forward**, since the next operator needs it: the L3 variance is the L4 observation error.
+- **The test:** the heatwave found from L4 matches 68% of the true heatwave cell-days (97% of what it flags is real); from L3 alone, 34%.
+:::
+
+(bg-processing-levels-levels)=
+## The levels
+
+:::{figure} ../images/background/processing_levels/fig01.svg
+:label: fig-bg-processing-levels-1
+:alt: Six levels from L0 raw counts to L5 derived products, with the five transitions between them and a note that the in-memory carrier changes between L2 and L3.
+
+Six levels and five transitions. Blue levels are observations in the sensor's own geometry; green are fields on a regular grid; orange is whatever answers the question. Each arrow changes one thing about the data, named beside it.
+:::
+
+The names and numbers are those of the stack's [overview](https://jejjohnson.github.io/geostack/overview/). They follow the agencies' convention up to L2 and differ above it, so check which scheme a product uses before comparing labels.
+
+|  | This page (GeoStack overview) | NASA / CEOS convention | GHRSST, for sea surface temperature |
+|---|---|---|---|
+| L0 | raw instrument output | raw data at full resolution | — |
+| L1 | calibrated and located | L1A: annotated with calibration; L1B: calibrated to sensor units | — |
+| L2 | geophysical variable per pixel, gaps where retrieval fails | geophysical variables at the L1 resolution and location | L2P: SST on the swath with per-pixel error statistics |
+| L3 | regular grid, **gap-filled** | variables on a uniform space-time grid; gaps may remain | L3U, L3C, L3S: gridded, gaps remain |
+| L4 | **dynamical model** constrained by data: reanalysis, forecast | model output, or analyses of lower-level data | L4: gap-free analysis |
+| L5 | indicators, extremes, impacts | not defined | — |
+
+So a product called “L4” by GHRSST, a gap-free SST analysis, is L3 on this page; L4 here means a dynamical model is involved. The middle and right columns are from the agencies' definitions as I know them.
+
+(bg-processing-levels-the-running-example)=
+## The running example
+
+:::{admonition} Running example: **Sea surface temperature, 60 days, from counts to heatwaves**
+:class: seealso
+A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drifts east one cell a day, decays, and is stirred by new variability; a warm blob is added from day 20 to day 46. A simulated infrared sensor with two channels (11 and 12 µm) passes once a day on a tilted, shifting swath, sees through a wet atmosphere, and is blocked by cloud. Everything downstream is computed from its counts. Because the ocean is synthetic, every level can be scored against the truth.
+
+| Quantity | Symbol | Value | Unit |
+|---|---|---|---|
+| Days, grid | — | 60; 64 × 64 cells of 25 km | — |
+| Swath | — | 70 lines × 50 pixels of 20 km, tilted 12° | — |
+| Cloud cover | — | 42% of pixels | — |
+| Radiance unit | [L] | W m⁻² sr⁻¹ µm⁻¹ | — |
+| Day-to-day persistence, anomaly spread | $\rho, \sigma$ | 0.95; 0.8 | day⁻¹; K |
+| Retrieval coefficients, fitted on 500 matchups | $\theta_0, \theta_1, \theta_2$ | 3.90; 0.987; 1.629 | K; —; — |
+| Retrieval error (residual of the fit) | — | 0.25 | K |
+| Heatwave definition | $\vect{q}, D_\text{min}$ | above the 90th percentile for ≥ 5 days | K; days |
+:::
+
+:::{figure} ../images/background/processing_levels/fig02.png
+:label: fig-bg-processing-levels-2
+:alt: Truth: what the ocean did; black line: true heatwave
+:width: 100%
+
+**Truth** what the ocean did; black line: true heatwave
+:::
+
+:::{figure} ../images/background/processing_levels/fig03.png
+:label: fig-bg-processing-levels-3
+:alt: L2 · swath: clear pixels only; white: cloud. 0.19 K
+:width: 100%
+
+**L2 · swath** clear pixels only; white: cloud. 0.19 K
+:::
+
+:::{figure} ../images/background/processing_levels/fig04.png
+:label: fig-bg-processing-levels-4
+:alt: L3 · binned: swath averaged into cells; 31% filled
+:width: 100%
+
+**L3 · binned** swath averaged into cells; 31% filled
+:::
+
+:::{figure} ../images/background/processing_levels/fig05.png
+:label: fig-bg-processing-levels-5
+:alt: L3 · gap-filled: every cell, from this day alone. 0.47 K
+:width: 100%
+
+**L3 · gap-filled** every cell, from this day alone. 0.47 K
+:::
+
+:::{figure} ../images/background/processing_levels/fig06.png
+:label: fig-bg-processing-levels-6
+:alt: L4 · assimilated: every cell, with earlier days carried in. 0.27 K
+:width: 100%
+
+**L4 · assimilated** every cell, with earlier days carried in. 0.27 K
+:::
+
+:::{figure} ../images/background/processing_levels/fig07.png
+:label: fig-bg-processing-levels-7
+:alt: L5 · heatwave: black line: heatwave found from L4
+:width: 100%
+
+**L5 · heatwave** black line: heatwave found from L4
+:::
+
+Day 32 at every level, as the difference from climatology: blue is 2.5 K colder, red 2.5 K warmer. The domain is 1 600 km across.
+
+(bg-processing-levels-operators)=
+## Part 1 · Every transition is an operator
+
+Each box is one transition written as an operator. The rows sort what it needs: **in** is the data from the level below; **u** is information from outside, given per scene; **θ** is what was fitted or tuned and then held fixed; **const** is known physics and geometry; **state** is the operator's own output from the last call; **est** is computed inside the call; **out** is the next level. Indices: $n$ a swath pixel, $c$ a channel, $i$ a grid cell, $t$ a day.
+
+::::{card} L1 · Read and calibrate
+$$
+L_{n,c} = \theta_{\text{gain},c} \mathrm{DN}_{n,c} + \theta_{\text{off},c}
+$$
+
+$$
+T_{n,c} = \frac{c_2}{\lambda_c \ln(1 + c_1 / (\lambda_c^5 L_{n,c}))}
+$$
+
+$$
+\vect{s}_n = \vect{s}_0(t) + \Delta s \mat{R}(\varphi) \vect{k}_n
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\mathrm{DN}$ | `(day, channel, line, pixel)` | counts |  |
+| u | $\vect{s}_0(t), \varphi$ | `(day, 2), ()` | km, rad | orbit and attitude |
+| θ | $\gvect{\theta}_\text{gain}, \gvect{\theta}_\text{off}$ | `(channel,) each` | [L] count⁻¹, [L] | from calibration |
+| const | $c_1, c_2, \lambda_c, \Delta s$ | `—` | Planck, µm, km |  |
+| est | $L$ | `(day, channel, line, pixel)` | [L] | eq. 1 |
+| out | $T$ | `(day, channel, line, pixel)` | K | eq. 2 |
+|  | $\vect{s}$ | `(day, line, pixel, 2)` | km | eq. 3 |
+::::
+
+↓ *mask the clouds, remove the atmosphere*
+
+::::{card} L2 · Retrieve
+$$
+m_n = \mathbf{1}[T_{n,1} > T_\text{cloud}]
+$$
+
+$$
+\hat{x}_n = \theta_0 + \theta_1 T_{n,1} + \theta_2 (T_{n,1} - T_{n,2})
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $T$ | `(day, channel, line, pixel)` | K |  |
+| u | none | `—` |  | full-physics retrievals take weather fields here |
+| θ | $\theta_0, \theta_1, \theta_2$ | `(3,)` | K, —, — | fitted on matchups |
+|  | $T_\text{cloud}$ | `()` | K | tuned |
+| out | $m$ | `(day, line, pixel)` | bool | eq. 1 |
+|  | $\hat{x}$ | `(day, line, pixel)` | K | eq. 2, where $m_n = 1$ |
+::::
+
+↓ *average into grid cells, then fill the cells nothing saw*
+
+::::{card} L3 · Grid and gap-fill
+$$
+y_i = \frac{1}{\vert \mathcal{N}_i \vert} \sum_{n \in \mathcal{N}_i} \hat{x}_n
+$$
+
+$$
+\hat{\vect{x}} = \vect{x}_b + \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1} (\vect{y} - \mat{H} \vect{x}_b)
+$$
+
+$$
+\hat{\vect{v}} = \mathrm{diag}(\mat{B} - \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1} \mat{H} \mat{B})
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\hat{x}, \vect{s}$ | `(line, pixel), (line, pixel, 2)` | K, km | one day |
+| θ | $\mat{B}$ | `(cell, cell)` | K² | length 150 km, std 0.8 K |
+|  | $\mat{R}$ | `(obs, obs)` | K² | diagonal, from the L2 error |
+| const | $\vect{x}_b$ | `(cell,)` | K | climatology |
+|  | $\mathcal{N}_i$ | `—` | — | pixels inside cell $i$: the grid definition |
+| est | $\vect{y}, \mat{H}$ | `(obs,), (obs, cell)` | K, — | eq. 1; which cells were seen |
+| out | $\hat{\vect{x}}$ | `(day, y, x)` | K | eq. 2 |
+|  | $\hat{\vect{v}}$ | `(day, y, x)` | K² | eq. 3 |
+::::
+
+↓ *carry yesterday's analysis forward, correct it with today's*
+
+::::{card} L4 · Model and assimilate
+$$
+\vect{x}_{f,t} = \vect{x}_b + \rho \mat{S} (\vect{x}_{a,t-1} - \vect{x}_b)
+$$
+
+$$
+\vect{p}_{f,t} = \rho^2 \mat{S} \vect{p}_{a,t-1} + (1 - \rho^2) \sigma^2
+$$
+
+$$
+\vect{k}_t = \vect{p}_{f,t} \oslash (\vect{p}_{f,t} + \hat{\vect{v}}_t)
+$$
+
+$$
+\vect{x}_{a,t} = \vect{x}_{f,t} + \vect{k}_t \odot (\hat{\vect{x}}_t - \vect{x}_{f,t})
+$$
+
+$$
+\vect{p}_{a,t} = (1 - \vect{k}_t) \odot \vect{p}_{f,t}
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\hat{\vect{x}}_t, \hat{\vect{v}}_t$ | `(y, x) each` | K, K² | today's L3 |
+| state | $\vect{x}_{a,t-1}, \vect{p}_{a,t-1}$ | `(y, x) each` | K, K² | yesterday's output |
+| θ | $\rho, \sigma$ | `(), ()` | day⁻¹, K | model parameters |
+| const | $\mat{S}, \vect{x}_b$ | `(cell, cell), (cell,)` | —, K | advection by one cell; climatology |
+| est | $\vect{x}_{f,t}, \vect{p}_{f,t}, \vect{k}_t$ | `(y, x) each` | K, K², — | eq. 1 to 3 |
+| out | $\vect{x}_{a,t}$ | `(day, y, x)` | K | eq. 4 |
+|  | $\vect{p}_{a,t}$ | `(day, y, x)` | K² | eq. 5 |
+::::
+
+↓ *compare with a long baseline, keep what lasts*
+
+::::{card} L5 · Derive
+$$
+h_{t,i} = \mathbf{1}[x_{a,t,i} > q_i]
+$$
+
+$$
+w_{t,i} = h_{t,i} \cdot \mathbf{1}[\text{run of } h \text{ through } t \text{ lasts} \ge D_\text{min}]
+$$
+
+$$
+\mathcal{E} = \text{connected regions of } w \text{ in } (t, y, x)
+$$
+
+| Role | Symbol | Shape | Unit | Note |
+|---|---|---|---|---|
+| in | $\vect{x}_a$ | `(day, y, x)` | K |  |
+| θ | $D_\text{min}$ | `()` | days | 5, by convention |
+| const | $\vect{q}$ | `(y, x)` | K | 90th percentile of a long baseline |
+| est | $h$ | `(day, y, x)` | bool | eq. 1 |
+| out | $w$ | `(day, y, x)` | bool | eq. 2 |
+|  | $\mathcal{E}$ | `(event, 5)` | days, K, km² | eq. 3: a table |
+::::
+
+(bg-processing-levels-t01)=
+### L0 → L1 · read and calibrate: undo the instrument
+
+The detector reports integers. Calibration turns them into a physical radiance with a gain and an offset per channel, and geolocation works out where each pixel was looking from where the satellite was and how it was pointed. No science choice is made here; the operator is fixed by the instrument.
+
+```python
+def calibrate(counts, calibration):
+    """L0 → L1: counts to brightness temperature, per channel."""
+    # L = g · DN + o
+    radiance = einx.add(                                        # (D, C, S, P) → (D, C, S, P)
+        "d c s p, c -> d c s p",
+        einx.multiply("d c s p, c -> d c s p", counts.astype(np.float64), calibration.gain),
+        calibration.offset,
+    )
+    # T_b = c₂ / (λ ln(1 + c₁ / (λ⁵ L)))
+    wavelength = einx.rearrange("c -> 1 c 1 1", WAVELENGTH_UM)
+    brightness = inverse_planck(radiance, wavelength)           # (D, C, S, P) K
+    return brightness
+```
+
+:::{tip} What the software has to solve
+- **Parameters that change with time.** Detectors drift, so gain and offset are a table indexed by date, not two numbers. When the table is revised, the whole archive is reprocessed and reissued under a new version (a “collection” or “baseline”). The operator must record which table it used.
+- **Joining by time.** Geolocation needs orbit, attitude and a terrain model, each a separate file found by timestamp. That join is most of the work.
+- **Granules.** Data arrive as a stream and are cut into files by time. The file is the unit of work, and neighbouring files overlap or abut.
+- **Native geometry is kept.** The output is a swath with per-pixel positions, never a map. Resampling this early would smear what later steps need.
+
+*In the wider world this is the space agencies' ground-segment software, one processor per instrument. Users rarely write it; they need readers that apply the stored coefficients correctly (GDAL and rasterio drivers, SatPy readers, h5py and netCDF4). In the stack: georeader and geoproducts readers, and operators such as `DNToReflectance`.*
+:::
+
+(bg-processing-levels-t12)=
+### L1 → L2 · retrieve: from what was seen to what is there
+
+The sensor saw the sea through an atmosphere that absorbed part of the signal: the 11 µm brightness temperature is 1.46 K away from the true SST. Water vapour absorbs more at 12 µm than at 11 µm, so the difference between the two channels measures the atmosphere, and a three-coefficient formula removes it. The coefficients are **fitted**, on pixels matched to buoys; the fit gives 1.63 for the channel-difference weight where the simulated physics says 1.67.
+
+```python
+def fit_split_window(brightness, reference):
+    """Fit θ on matchups: SST ≈ θ₀ + θ₁ T₁₁ + θ₂ (T₁₁ − T₁₂)."""
+    t11, t12 = brightness
+    design = np.column_stack([np.ones_like(t11), t11, t11 - t12])         # (M, 3)
+    # θ = argmin ‖Aθ − y‖²
+    theta, *_ = np.linalg.lstsq(design, reference, rcond=None)         # (3,)
+    residual = reference - design @ theta                              # (M,) K
+    return theta, float(residual.std())
+
+def retrieve(brightness, theta, cloud_limit=270.0):
+    """L1 → L2: brightness temperatures to SST, with a cloud flag."""
+    t11 = brightness[:, 0]                                      # (D, S, P) K
+    t12 = brightness[:, 1]
+    # cloud test: a sea surface is never this cold
+    clear = t11 > cloud_limit                                   # (D, S, P) bool
+    # SST = θ₀ + θ₁ T₁₁ + θ₂ (T₁₁ − T₁₂)
+    sst = theta[0] + theta[1] * t11 + theta[2] * (t11 - t12)    # (D, S, P) K
+    return np.where(clear, sst, np.nan), clear
+```
+
+:::{tip} What the software has to solve
+- **A forward model, or a regression that stands in for one.** A full retrieval simulates the radiance for a guessed state and adjusts the guess (optimal estimation). The formula here is the cheap end of the same idea.
+- **Per-pixel and independent.** Each pixel is its own small inverse problem, so the work splits freely over pixels and granules. The cost is in the forward model, which is why lookup tables and learned emulators exist.
+- **Outside information per scene.** Angles, pressure, water vapour, a prior: the **u** row. Empty here; in a real retrieval it is a weather analysis joined in space and time.
+- **Two phases.** Fitting θ needs matchups with independent measurements and is done rarely; applying θ is done on every granule. They are different operators with different inputs.
+- **Flags and error bars per pixel.** A retrieval that fails must say so; a retrieval that succeeds must say how well.
+
+*In the wider world: operational algorithms are specified in algorithm theoretical basis documents; examples are split-window SST, Sen2Cor for Sentinel-2 surface reflectance, and the full-physics methane retrievals for TROPOMI. Radiative-transfer codes such as libRadtran, VLIDORT and MODTRAN supply the forward model. In the stack: radtrax, with geoops for the per-pixel operators.*
+:::
+
+(bg-processing-levels-t23)=
+### L2 → L3 · grid and gap-fill: change the geometry, fill the holes
+
+Two different jobs share this arrow. **Binning** moves swath pixels onto the grid by averaging those that fall in each cell: local and cheap. **Gap-filling** estimates the cells nothing saw from the ones something did, using how strongly nearby cells vary together: one linear solve over the whole map. The result is complete, and comes with a variance that is small where there were observations and large where there were not.
+
+```python
+def bin_to_grid(sst, x, y):
+    """L2 → L3, step 1: average the clear pixels that fall in each grid cell."""
+    row = np.floor(y / CELL_KM).astype(int)
+    col = np.floor(x / CELL_KM).astype(int)
+    inside = np.isfinite(sst) & (row >= 0) & (row < GRID) & (col >= 0) & (col < GRID)
+    index = row[inside] * GRID + col[inside]
+    total = np.bincount(index, weights=sst[inside], minlength=GRID * GRID)
+    count = np.bincount(index, minlength=GRID * GRID)
+    mean = np.where(count > 0, total / np.maximum(count, 1), np.nan)
+    return einx.rearrange("(y x) -> y x", mean, y=GRID), einx.rearrange("(y x) -> y x", count, y=GRID)
+
+def gap_fill(binned, count, climatology, covariance, obs_std):
+    """L2 → L3, step 2: optimal interpolation of the anomalies onto every cell."""
+    observed = np.flatnonzero(count.ravel() > 0)                # (M,)
+    innovation = (binned - climatology).ravel()[observed]       # y − H x_b      (M,)
+    obs_variance = obs_std**2 / count.ravel()[observed]         # R diagonal     (M,)
+    cross = covariance[:, observed]                             # B Hᵀ           (N, M)
+    system = covariance[np.ix_(observed, observed)] + np.diag(obs_variance)   # H B Hᵀ + R
+    # x̂ = x_b + B Hᵀ (H B Hᵀ + R)⁻¹ (y − H x_b)
+    weights = np.linalg.solve(system, innovation)               # (M,)
+    mean = climatology.ravel() + cross @ weights                # (N,) K
+    # v̂ = diag(B − B Hᵀ (H B Hᵀ + R)⁻¹ H B)
+    solved = np.linalg.solve(system, einx.rearrange("n m -> m n", cross))   # (M, N)
+    reduction = einx.dot("n m, m n -> n", cross, solved)                    # (N,)
+    variance = np.diag(covariance) - reduction                  # (N,) K²
+    return einx.rearrange("(y x) -> y x", mean, y=GRID), einx.rearrange("(y x) -> y x", variance, y=GRID)
+```
+
+Measured: on cells that were observed, L3 is right to 0.07 K (averaging several pixels beats one); on cells that were not, 0.57 K, against 0.85 K for climatology alone.
+
+:::{tip} What the software has to solve
+- **The grid is an object.** Projection, origin, spacing and extent are an explicit input, shared by every product that should line up.
+- **The resampling rule depends on the variable.** Average a temperature, conserve a flux, take the nearest value of a flag. One kernel for everything is a bug.
+- **A global solve that does not fit.** Gap-filling couples every cell to every observation: here a 4 096 × 4 096 covariance. Real maps need tiles with overlap, a limited radius of influence, or an iterative solver.
+- **Variance out, not only a mean.** A filled cell is a guess, and the next level needs to know how good.
+- **Several sources meet here.** Other satellites and in-situ measurements enter at this step, matched in space and time.
+
+*In the wider world: pyresample, GDAL's warp and ESMF/xESMF do the geometry; optimal interpolation produces the operational SST and sea-level maps (OSTIA, DUACS); DINEOF and kriging are alternatives, and neural gap-fillers are judged against them. In the stack: geoops for reprojection and compositing, the GeoML layer (kernellib, pyrox, the optimal interpolation of vardax) for the fill, geopatcher for the tiling.*
+:::
+
+(bg-processing-levels-t34)=
+### L3 → L4 · model and assimilate: connect the days
+
+Each L3 map uses one day's data. But the ocean has memory: yesterday's warm water is still there today, a little further east. A **model** carries yesterday's estimate forward; **assimilation** corrects that forecast with today's L3, trusting each in proportion to its variance. Cells under cloud today keep what was learned when they were clear.
+
+```python
+def assimilate(analysis_l3, variance_l3, climatology):
+    """L3 → L4: a forecast-analysis cycle with a per-cell Kalman filter."""
+    state = np.zeros((GRID, GRID))                              # anomaly, K
+    spread = np.full((GRID, GRID), ANOMALY_STD**2)              # its variance, K²
+    states, spreads = [], []
+    for day in range(DAYS):
+        # forecast: x_f = ρ · shift(x_a);  P_f = ρ² · shift(P_a) + (1 − ρ²) σ²
+        state = PERSISTENCE * np.roll(state, 1, axis=-1)
+        spread = PERSISTENCE**2 * np.roll(spread, 1, axis=-1) + (1 - PERSISTENCE**2) * ANOMALY_STD**2
+        # analysis: K = P_f / (P_f + R);  x_a = x_f + K (y − x_f);  P_a = (1 − K) P_f
+        gain = spread / (spread + variance_l3[day])
+        state = state + gain * (analysis_l3[day] - climatology - state)
+        spread = (1 - gain) * spread
+        states.append(climatology + state)
+        spreads.append(spread)
+    return np.stack(states), np.stack(spreads)                  # (D, Y, X) K, K²
+```
+
+Measured: error over all cells drops from 0.47 K to 0.27 K, and on unobserved cells from 0.57 K to 0.32 K. Running the model on without data gives a forecast: 0.39 K after one day and 0.52 K after five, against 0.90 K for climatology.
+
+:::{warning} Watch out
+This example assimilates the L3 analysis, with its variance as the observation error. The errors of an analysis are correlated from cell to cell, and treating them as independent counts some information twice. Operational systems assimilate L2 or L1 directly for that reason, through an observation operator.
+:::
+
+:::{tip} What the software has to solve
+- **State.** The operator needs its own previous output. Days cannot be processed independently or out of order; a run is restarted from a saved state, and a failure on day 30 blocks day 31.
+- **A model that is a program of its own.** Often a large simulation code on a supercomputer, with its own grid, restart files and time step. The surrounding software feeds it and reads it.
+- **The observation operator.** A function from model state to what an instrument would have seen. It is the retrieval's forward model again, which is why the two should share code.
+- **Error covariances.** How wrong is the forecast, and where? Estimated from an ensemble of runs or fixed in advance; here one variance per cell.
+- **Reanalysis is this, frozen.** The same system run over decades without changing it, so that changes in the output are changes in the world.
+
+*In the wider world: variational methods (3D-Var, 4D-Var) and ensemble Kalman filters, in frameworks such as JEDI, DART and PDAF; products such as ERA5, GLORYS and the CAMS reanalysis; cycling workflow managers such as ecFlow and Cylc. In the stack: somax and plumax for models, filterax and vardax for assimilation, pipekit's cycles to run them.*
+:::
+
+(bg-processing-levels-t45)=
+### L4 → L5 · derive: answer a question
+
+Nobody asks for a temperature field; they ask whether there is a heatwave. A derived product applies a definition: here, warmer than the local 90th percentile for at least five days in a row. The output is first a mask, then a list of events with a start, a duration, a peak and an area.
+
+```python
+def heatwave_mask(sst, threshold, min_days=5):
+    """L4 → L5, step 1: above the 90th percentile for at least five days running."""
+    hot = sst > threshold                                       # (D, Y, X) bool
+    run = np.zeros(hot.shape, dtype=int)
+    for day in range(hot.shape[0]):
+        previous = run[day - 1] if day else 0
+        run[day] = np.where(hot[day], previous + 1, 0)
+    # a day belongs to a heatwave if its run reaches min_days at some point
+    longest = run.copy()
+    for day in range(hot.shape[0] - 2, -1, -1):
+        longest[day] = np.where(hot[day] & hot[day + 1], np.maximum(longest[day], longest[day + 1]), longest[day])
+    return hot & (longest >= min_days)
+
+def heatwave_events(mask, sst, climatology):
+    """L4 → L5, step 2: connected regions in (day, y, x) become rows of a table."""
+    labels, count = scipy.ndimage.label(mask)
+    events = []
+    for event in range(1, count + 1):
+        days, rows, cols = np.nonzero(labels == event)
+        intensity = (sst - climatology)[days, rows, cols]
+        area = np.bincount(days).max() * CELL_KM**2
+        events.append({
+            "start_day": int(days.min()), "end_day": int(days.max()),
+            "duration_days": int(days.max() - days.min() + 1),
+            "peak_intensity_K": round(float(intensity.max()), 2),
+            "max_area_km2": int(area),
+        })
+    return sorted(events, key=lambda e: -e["max_area_km2"])
+```
+
+| Largest event | Start day | Duration | Peak above climatology | Largest area |
+|---|---|---|---|---|
+| From the truth | 0 | 60 days | 3.52 K | 273 750 km² |
+| From L4 | 4 | 56 days | 3.31 K | 251 875 km² |
+
+Over all 60 days the truth has 22 626 heatwave cell-days. L4 flags 15 845, of which 15 313 are true: it misses the edges and the first days, and raises few false alarms. From L3 alone, only 7 989 are flagged, since a gap-filled cell relaxes to climatology and breaks the five-day run.
+
+:::{tip} What the software has to solve
+- **A long baseline.** The threshold is a statistic over decades. Computing it is a reduction along time over the whole archive, done once and stored as a product of its own.
+- **Definitions are parameters.** The percentile, the minimum duration and the allowed gap are conventions that differ between communities. They belong in the configuration, and on the product's record.
+- **The output stops being a field.** Events are rows in a table or polygons on a map. The carrier changes a second time, from arrays to tables.
+- **Small errors flip decisions.** A threshold turns 0.3 K of error into a missed day, and a missed day ends a heatwave. Uncertainty has to reach this step too.
+
+*In the wider world: xclim and the ETCCDI climate indices; the marine heatwave definition of Hobday and colleagues (2016), used here; extreme-value statistics for return levels; impact and risk models downstream. In the stack: xtremax, with xrtoolz for the reductions.*
+:::
+
+(bg-processing-levels-numbers)=
+## The numbers, level by level
+
+:::{figure} ../images/background/processing_levels/fig08.svg
+:label: fig-bg-processing-levels-8
+:alt: Root-mean-square error against the truth: 0.85 K for climatology, 1.46 K for raw brightness temperature, 0.19 K for L2, 0.47 K for L3 and 0.27 K for L4.
+
+Error against the known truth. L2 is the most accurate and the least complete (58% of the swath, 31% of the grid on a given day). L3 and L4 cover every cell, so their error includes the cells nothing observed.
+:::
+
+| Level | Shape | Stored as | Size | Covers | Error vs truth |
+|---|---|---|---|---|---|
+| L0 | (60, 2, 70, 50) | uint16 counts | 0.84 MB | the swath | — |
+| L1 | (60, 2, 70, 50) | float32, plus a position per pixel | 3.36 MB | the swath | 1.46 K (not yet SST) |
+| L2 | (60, 70, 50) | float32, flag, positions | 2.73 MB | 58% of the swath | 0.19 K |
+| L3 | (60, 64, 64) | mean and variance, float32 | 1.97 MB | every cell | 0.47 K |
+| L4 | (60, 64, 64) | mean and variance, float32 | 1.97 MB | every cell | 0.27 K |
+| L5 | 20 events × 5 | a table | 2.0 kB | — | 68% of true cell-days found |
+
+:::{admonition} Units check: **One pixel on day 30, then one cell, then one event**
+:class: tip
+| Equation | Units and value |
+|---|---|
+| $L = \theta_\text{gain} \mathrm{DN} + \theta_\text{off}$ | [L] count⁻¹ × counts + [L] → 0.00296 × 1178 + 0.5169 = 3.999 [L] |
+| $T = c_2 / (\lambda \ln(1 + c_1 / \lambda^5 L))$ | µm K / µm → 250.32 K at 11 µm, 250.11 K at 12 µm |
+| $m = \mathbf{1}[T_1 > 270\ \mathrm{K}]$ | K against K → 250 K is cloud: no SST for this pixel (the sea below is at 293.1 K) |
+| $\hat{x} = \theta_0 + \theta_1 T_1 + \theta_2 (T_1 - T_2)$ | K + (—)(K) + (—)(K) → K, error 0.19 K over clear pixels |
+| $\hat{\vect{x}} = \vect{x}_b + \mat{B}\mat{H}^\top(\cdot)^{-1}(\vect{y} - \mat{H}\vect{x}_b)$ | K + K² × K⁻² × K → K, error 0.47 K over all cells |
+| $\vect{x}_a = \vect{x}_f + \vect{k} \odot (\hat{\vect{x}} - \vect{x}_f)$ | K + (K² / K²)(K) → K, error 0.27 K over all cells |
+| $\mathcal{E}$: duration, peak, area | ✓ largest event: 56 days, 3.31 K, 251 875 km² |
+:::
+
+(bg-processing-levels-kinds)=
+## Five kinds of operator
+
+Put side by side, the transitions differ in the properties that decide how software is built around them.
+
+|  | L0→L1 calibrate | L1→L2 retrieve | L2→L3 grid + fill | L3→L4 assimilate | L4→L5 derive |
+|---|---|---|---|---|---|
+| Looks at | one detector sample | one pixel, all channels | the whole map | the whole map, and yesterday | all of time at one place |
+| Geometry | unchanged (adds positions) | unchanged | swath → grid | unchanged | field → table |
+| Outside inputs | orbit, attitude | weather, angles, priors | other sensors, in-situ | forcing, boundary conditions | a long baseline |
+| Fitted parameters | from the laboratory and in flight | from matchups, or none | covariance model | model and error parameters | none: conventions |
+| Keeps state between calls | no | no | no | **yes** | no (but needs the whole record) |
+| Splits freely over | granules | pixels and granules | tiles with overlap | ensemble members, not time | grid cells |
+| Typical failure | wrong table version | cloud leaking through | smearing, false confidence in gaps | drift, double counting | a threshold crossed by noise |
+
+This is why one pipeline framework has to offer more than “map a function over files”: a per-pixel map, a tiled solve, a stateful cycle and a reduction over time are four different shapes of computation.
+
+(bg-processing-levels-engineering)=
+## Part 2 · The engineering under every level
+
+Whatever the level, the same eight jobs sit under the computation. The [overview](https://jejjohnson.github.io/geostack/overview/)'s engineering figure names the stack's package for each; this section says what each job is, with examples from outside the stack.
+
+:::{figure} ../images/background/processing_levels/fig09.svg
+:label: fig-bg-processing-levels-9
+:alt: Eight engineering jobs as rows, from compute down to store; five of them split into an observation half and a field half, three span all levels.
+
+The engineering axis, read from the bottom up: bytes are stored, found, read into a carrier, cut into pieces, transformed, and composed into the computation of a level. Rows that split do so because the data change shape at the dashed line.
+:::
+
+| Job | The idea | Observations side | Fields side | In the stack |
+|---|---|---|---|---|
+| Store | bytes at rest, readable in part | one file per granule or scene: HDF5, NetCDF swaths, COG | chunked arrays: Zarr, NetCDF, GRIB; versioned with Icechunk | geocloud |
+| Index | answer “what covers here and then?” without opening files | scene catalogs: STAC, NASA's CMR | model-run catalogs: ESGF, the Copernicus data stores, intake; rows need run, member and lead time | geocatalog; its state profile |
+| Read | turn bytes into an array that knows its units, grid and nodata | per-product readers: GDAL and rasterio, SatPy, h5py | per-format backends: xarray with netCDF4, zarr, cfgrib | georeader, geoproducts; xrreader |
+| Carry | the one object every operator takes and returns | array + georeference + nodata: rioxarray, a SatPy scene, a swath definition | labelled cube: xarray, Iris | GeoArray (GeoTensor in the overview figure); xarray |
+| Patch | cut what does not fit, process pieces, stitch | windows and tiles: rasterio windows, torchgeo samplers | chunks and batches: Dask chunks, xbatcher | geopatcher, for both |
+| Transform | carrier to carrier, no science model inside | reproject, resample, mask: GDAL warp, pyresample | regrid, aggregate, verify: xESMF, xarray | geoops; xrtoolz |
+| Compose | wire operators into pipelines, graphs and cycles, and save the wiring | task graphs and workflow managers: Dask, Airflow, Prefect | the same, plus cycling managers: ecFlow, Cylc | pipekit, for both |
+| Compute | the transition itself | instrument processors, retrieval codes | interpolation, models, assimilation, indicator libraries | radtrax; GeoML; GeoModels with filterax and vardax; xtremax |
+
+One naming note: the overview figure labels the observation carrier GeoTensor, which is georeader's; geotoolz at `640670c` carries its own `GeoArray`.
+
+(bg-processing-levels-carrier)=
+### Why the data change shape between L2 and L3
+
+:::{figure} ../images/background/processing_levels/fig10.svg
+:label: fig-bg-processing-levels-10
+:alt: A swath carries values with a position for every pixel, flags and line times; a cube carries values and variance on shared time, y and x coordinates.
+
+Why the carrier changes between L2 and L3. Up to L2 the data keep the sensor's geometry, and each pixel needs its own coordinates. From L3 on, every array shares one grid, so coordinates shrink to three vectors and arrays can be stacked, sliced by label and compared.
+:::
+
+Three jobs stay whole across the dashed line because they do not depend on the shape: storage (bytes are bytes), patching (cut and stitch works on any field) and composition (an operator is an operator). The other four split, and a stack that pretends otherwise ends up resampling too early or carrying per-pixel coordinates it no longer needs.
+
+(bg-processing-levels-ideas)=
+## Six design ideas that recur
+
+- **Type operators by level.** “L1 in, L2 out” is a signature. It says which operators may follow which, and lets a catalog record what a product is.
+- **Make outside information an explicit input.** Orbit files, weather fields, baselines: if an operator fetches them itself, the result cannot be reproduced. Pass them in, and record which were used.
+- **Separate fitting from applying.** Calibration tables, retrieval coefficients, covariance models and thresholds are produced rarely by one operator and used constantly by another. Version them like data.
+- **Carry uncertainty and flags with the values.** Every level here hands the next an error estimate; without the L3 variance the L4 update has nothing to weigh.
+- **Name the unit of independent work.** Granule, pixel, tile, ensemble member, grid cell: it differs per transition, and it decides how the computation is spread over machines.
+- **Publish every level, not only the last.** Each level is someone's input, and reprocessing restarts from the lowest level that changed. This is the loop of [the geo pipeline](#bg-geo-pipeline), once per level.
+
+(bg-processing-levels-where-this-goes-next)=
+## Where this goes next
+
+| Idea here | Shows up as |
+|---|---|
+| The six levels and the eight jobs | the lifecycle figures of the [overview](https://jejjohnson.github.io/geostack/overview/), with the stack's package for each cell |
+| An operator's rows: in, u, θ, const, state, out | the kinds of [kinds and roles](../design/kinds_and_roles.md), and the rungs of [the role ladder](#bg-role-ladder) |
+| One job from search to publish | [the geo pipeline](#bg-geo-pipeline): the ten stages run once per transition |
+| Stores and catalogs on both sides of the carrier switch | [storage formats](#bg-storage-formats), [databases and catalogs](#bg-databases-catalogs), [Level 2 collections](../design/l2_collections.md) |
+| Versioned parameters and baselines | [versions and identity](#bg-versions-identity), [recipe registries](../design/recipe_registries.md) |
+
+:::{admonition} Sources and status
+:class: dropdown
+Sources: the level names and the engineering rows are those of the GeoStack overview's lifecycle figures (science and engineering axes). Agency level definitions, the named operational systems and libraries, and the heatwave definition (Hobday et al., 2016, *Progress in Oceanography*) are given as I know them and were not re-checked online for this page. The example is one file of 445 lines of NumPy and SciPy, run as shown; its ocean, atmosphere, sensor and model are deliberately simple, the model knows the true dynamics, and its numbers illustrate the transitions and say nothing about any real product. No GeoStack package is used in the example. Every number and listing on the page comes from `notebooks/background/processing_levels.py`; its recorded output is `docs/images/background_processing_levels/` (results.json and the six panels).
+:::

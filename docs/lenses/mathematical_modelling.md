@@ -1,0 +1,260 @@
+---
+title: "Mathematical modelling"
+subtitle: "GeoStack · lens 3 of 5 · 1 December 2026"
+short_title: "3 · Mathematical modelling"
+description: "The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises a"
+label: "lens-mathematical-modelling"
+date: "2026-12-01"
+---
+
++++ {"part": "abstract"}
+
+The modelling cycle: two tracks meet at compare. A random misfit runs the inner loop, which re-estimates the state and the parameters. A systematic one runs the outer loop, which revises the model's hypotheses one rung at a time, or the observing system. Below it, the six-step cycle takes a model from simple to fast, and the hypothesis ladder, after Hoshin Gupta, says what the outer loop revises and how to tell which rung a misfit points at.
+
++++
+
+:::{figure} ../images/lenses/mathematical_modelling/fig01.png
+:label: fig-lens-mathematical-modelling-1
+:alt: Shelves
+:width: 100%
+
+Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
+:::
+
+:::{figure} ../images/lenses/mathematical_modelling/fig02.png
+:label: fig-lens-mathematical-modelling-2
+:alt: Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
+:width: 100%
+
+Data assimilation spans three repos (the model in pyrox-ssm, the algorithms in filterax and vardax, the loop in pipekit-cycle) because each piece sits on its own rung.
+:::
+
+| Step | Libraries | Shelf |
+|---|---|---|
+| Equations | `geophysix` for the physical terms | physics |
+| Discretised | `gridax`, `spectraldiffx` | physics |
+| Model → predictions | `sesmax`, `radtrax`, `plumax` | assemble |
+| Measurements | `geoproducts` reads them, `geocatalog` indexes them | data |
+| Retrievals | `radiomax`: radiometry, spectral response, empirical retrievals | physics |
+| Regridded → observations | `geoops` (reproject, resample) | data |
+| Compare | `geocatalog.matchup` pairs predictions with observations in space and time; `pipekit-evaluate`, `diagnostix` score them | orchestrate ① |
+| Inner loop | state: `filterax`, `vardax`, `pyrox-ssm`; parameters: `argminax`, `pyrox`; run by `pipekit-cycle` | fit |
+| Outer loop | you climb the [hypothesis ladder](#lens-mathematical-modelling-ladder): the uncertainty, the process forms, the architecture or the conservation laws, or the observing system; no library compares structures yet ④ | people |
+
+(lens-mathematical-modelling-modelling)=
+### Where it doesn't fit
+
+- **[1]** **Evaluation is split.** Compare uses both pipekit-evaluate and diagnostix; see [note 3 on the scientific-ML page](#lens-scientific-ml).
+- **[?]** **One placement is my reading.** geoops as the regridding step on the observing track. The matchup under compare is confirmed: it is `geocatalog.matchup`, in the [data-engineering lens](#lens-data-engineering).
+
+(lens-mathematical-modelling-six)=
+### The six-step cycle: from a simple model to a fast one
+
+The modelling cycle says which loop to run; the six-step cycle says how to make running it cheap, one step of model complexity at a time. Let $\boldsymbol{\theta}$ be what is inferred (the state included), $f$ the forward model, $h$ the observation operator and $\boldsymbol{\varepsilon}$ the observation error.
+
+$$
+\mathbf{y} = h(f(\boldsymbol{\theta})) + \boldsymbol{\varepsilon}
+$$
+
+Each learned step is scored against the earlier step that computes the same thing: the emulator against the simulator, both fast inversions against step 2, the oracle. Moving down, a query falls from hours to milliseconds, because training is paid once, up front.
+
+:::{figure} ../images/lenses/mathematical_modelling/fig03.png
+:label: fig-lens-mathematical-modelling-3
+:alt: Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the right: scored against. The tag on each box is the cost of one query. Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
+:width: 100%
+
+Solid arrows on the left: trained on step-1 simulations. Dashed arrows on the right: scored against. The tag on each box is the cost of one query. Steps 3 and 4 may be skipped where the forward model is already cheap, as in plumax's Gaussian plume; step 2 may not.
+:::
+
+| Step | What it is | Trained on | Reference | Lives in | Mode in scientific ML |
+|---|---|---|---|---|---|
+| 1 · Simple model | $f$ and $h$, run forward to draw pairs $(\boldsymbol{\theta}, \mathbf{y})$ | nothing | — | `sesmax`, `plumax`, `radtrax` | — |
+| 2 · Model-based inference | the posterior $p(\boldsymbol{\theta} \mid \mathbf{y})$ by a classical method | nothing | none: it is the **oracle** | `DACycle` with `filterax`, `vardax`, `pyrox` | estimation |
+| 3 · Emulator | $\hat{f}(\cdot; \boldsymbol{\theta}_\text{emu})$ fitted to $f$ | step-1 simulations | step 1, on inputs and Jacobians | `SimulationDataset`, `geonnax`, `ModelRegistry` | learning |
+| 4 · Emulator-based inference | step 2 with $\hat{f}$ in place of $f$ | nothing new | step 2, case by case | `DACycle` with `NeuralForward` | estimation |
+| 5 · Amortized inference | $q(\boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu})$, observations straight to a posterior | step-1 simulations | step 2, and the truth | `pipekit-train` with `gauss_flows` or `pyrox`; `vardax` `AmortizedPosterior` | amortized |
+| 6 · Improve | rerun, compare row by row, change one step | — | the step before | `pipekit-evaluate` `Benchmark`, `ReferenceRule`; lineage in `pipekit-experiment` | bilevel, when a step's parameters are learned through it |
+
+**The usual faults.** An emulator scored against observations instead of the simulator; an amortized map trained on step 4's outputs, which distils that inversion and its errors; a learned step compared only with the step that taught it; only the mean compared, never the spread; a classical method that no longer runs, so nothing can be scored again.
+
+(lens-mathematical-modelling-ladder)=
+## The hypothesis ladder: what the outer loop revises
+
+After Hoshin Gupta's 2017 Horton Lecture. A model is not one hypothesis but a stack of them, each adding information by restricting the trajectories the model can make: the conservation laws, the system architecture, the process forms, and the uncertainty. They are built from the top down, and a misfit is revised from the bottom up: change the lowest rung that can explain it, and climb only when it cannot. The rungs are where the other lenses meet: the top two are [numerical-methods](#lens-numerical-methods) chapters 8 to 10, the next two are parts I and II of [scientific ML](#lens-scientific-ml), and the solution procedure is numerical methods again.
+
+:::{figure} ../images/lenses/mathematical_modelling/fig04.png
+:label: fig-lens-mathematical-modelling-4
+:alt: Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The [four steps](#lens-mathematical-modelling-revise) below write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
+:width: 100%
+
+Each rung holds the ones above it fixed. Inference gets harder going up: parameters and state are a search over values, process forms a search over equations, architecture a search over structures that the wrong closures confound. The [four steps](#lens-mathematical-modelling-revise) below write each search as an equation. The solution procedure is dashed because it is verified, not inferred; unverified numerics look like structural error.
+:::
+
+(lens-mathematical-modelling-each-rung-in-three-of-the-applications)=
+### Each rung in three of the applications
+
+| Rung | Ocean and DA | Remote sensing | Sources |
+|---|---|---|---|
+| **Conservation laws** `H_CL` | which equations: barotropic or baroclinic QG, shallow water, plane or sphere (`BarotropicQG`, `BaroclinicQG`, `NonlinearShallowWater2D`, `SphericalSWM`) | absorption only (`BeerLambert`), or scattering, or emission; what the column conserves | a steady plume, transient puffs or Eulerian transport (`GaussianPlume`, `GaussianPuff`, `EulerianDispersion`); mass balance for the IME (`IMEEstimate`) |
+| **Architecture** `H_SA` | resolution, eddy-permitting or resolving; how many layers (`StratificationProfile`), layers or modes (`ModalTransform`); closed basin or open boundaries | the column's layers (`layers_from_levels`, `afgl_us_standard`); the band set and spectral sampling; the footprint; per pixel or per scene; surface classes | point or area source (`GaussianSource`, `SurfaceFluxSource`); one source or many; stack height; a prescribed wind (`to_prescribed_wind`) or a coupled one |
+| **Process forms** `H_PP` | bottom drag linear or quadratic (`LinearDrag2D`, `QuadraticDrag2D`); harmonic or biharmonic viscosity (`gridax` `diffuse`, `biharmonic`); forcing as a field or a reduced basis (`BasisForcing`); a learned closure (`geonnax`) | the surface, Lambertian or a Legendre series in wavenumber (`Lambertian`, `PolynomialAlbedo`); the band form (`BandInstrument`); the line shape in the cross-section tables | the dispersion widths σ by Pasquill–Gifford or Briggs (`calculate_pg_dispersion`, `get_dispersion_params`); plume rise (`BriggsPlumeRise`); eddy diffusivity (`EddyDiffusivity`) |
+| **Uncertainty** `H_UN` | background and model error (Σ_x, Σ_η), observation and representativeness error (Σ_ε); ensembles in `filterax` | instrument noise (`NoiseModel`: `DiagonalNoise`, `SNRNoise`); the matched filter's background covariance; structured noise is a gap ([applications](#app-application-stack) note 6) | the wind's error; turbulence as a stochastic process (`OUTurbulence`); emission and population priors (`LognormalMark`, `LognormalParetoMark`); detection probability (`LogLogisticPOD`) |
+| **Solution** `solve` | steppers and the elliptic solve (`integrix.march`, `gridax.solvers`) | spectral quadrature through the response matrix (`response_matrix`); Jacobians by autodiff | Eulerian resolution against the analytic plume; quadrature over a population (`integrix.expect`) |
+| **Parameters, state** `θ, x` | the initial state; drag, viscosity and wind amplitude (`SeasonalWindForcing`) | the column enhancement; albedo coefficients; the spectral shift δ (`BandInstrument`) | the emission rate Q (`infer_emission_rate`); the source location; a wind scaling |
+
+(lens-mathematical-modelling-architecture-is-more-than-resolution)=
+### Architecture is more than resolution
+
+Gupta names scale, dimension and spatial structure, lumped against distributed. The applications add more decisions on the same rung:
+
+- **Dimension and vertical structure.** 2-D or 3-D; levels, layers or modes; how the column is cut.
+- **Time structure.** Steady or transient: one plume, a train of puffs, or a run through time; a snapshot retrieval or a time series.
+- **Coupling.** Which subsystems talk, and one way or both: a wind prescribed to the plume, or a plume fed back to the wind.
+- **Domain and boundaries.** Closed or open; nested; plane or sphere.
+- **Which variables are prognostic.** What the state is, and what is diagnosed from it.
+- **How heterogeneity is represented.** The table below: resolve it, classify it, or integrate over it.
+
+(lens-mathematical-modelling-heterogeneity-resolve-classify-or-integrate)=
+### Heterogeneity: resolve, classify or integrate
+
+| Strategy | It assumes | Examples | It fails when |
+|---|---|---|---|
+| **Resolve** | heterogeneity is explicit down to the grid spacing; below it is a closure's job | an eddy-resolving ocean; 30 m pixels; an Eulerian plume (`EulerianDispersion`) | it costs too much, or the data cannot constrain each cell: under-constrained |
+| **Classify** | members of a class share parameters; classes are the units of the model | hydrologic response units; plant functional types; land-cover and surface classes; water masses; Pasquill–Gifford stability classes A to F (`get_pg_params`); source sectors (`LandfillIntensity`) | the class boundaries are wrong, or variance within a class matters: over-constrained |
+| **Integrate** | heterogeneity is a distribution over sub-grid states or functions | Gupta's conductivity K ~ p(K \| X); stochastic turbulence (`OUTurbulence`); emission populations (`LognormalMark`, `MixtureLognormalMark`); stochastic parameterisations | the distribution's shape is itself a strong hypothesis |
+
+Classes are architecture, not parameters. Choosing six stability classes, or one surface class per land-cover type, decides what the model can distinguish before any parameter is fitted, and a misfit that follows the classes says the classes are wrong.
+
+(lens-mathematical-modelling-revise)=
+## Try to improve the hypothesis: four steps
+
+Gupta's loop is: make a hypothesis, collect data, assess the likelihood, fix the hypothesis. Fixing it is four inferences, each harder than the last, and each moves one more hypothesis from "assumed correct" to "inferred". Read each equation by where its semicolon sits: what is left of it is searched, what is right of it is held fixed.
+
+Symbols: $\mathcal{D}$ = {$\mathbf{u}_\text{obs}$, $\mathbf{y}_\text{obs}$} the data, inputs and observations; $\mathbf{x}$ the state and $\boldsymbol{\mu}_x$ its prior (background) mean; $\boldsymbol{\theta}$ the parameters; $h$ the observation operator and $\mathbf{J}_h$ its Jacobian; $\boldsymbol{\Sigma}_x$ and $\boldsymbol{\Sigma}_\varepsilon$ the prior and data-error covariances, and $\boldsymbol{\Sigma}_y$ the covariance of the observations; $\mathbf{r}$ the residual (innovation); $H_\text{CL}$, $H_\text{SA}$, $H_\text{PP}$ and $H_\text{UN}$ the four hypotheses; $\mathcal{C}_\text{PP}$ a set of candidate process forms; $g$ a random process function. Gupta writes L(model | data) for the likelihood; here it is the density p(𝒟 | model), and the semicolon carries his brace: everything after it is assumed correct.
+
+1. 1Basic
+Check the assumptions about the data
+Does the likelihood reflect the stochastic nature of the information the data provides?
+
+$$
+p(\mathbf{y}_\text{obs} \mid \mathbf{x}, \boldsymbol{\theta};\ H_\text{UN}) = \mathcal{N}(\mathbf{y}_\text{obs};\ h(\mathbf{x}; \boldsymbol{\theta}),\ \boldsymbol{\Sigma}_\varepsilon)
+$$
+
+$$
+\mathbb{E}_{p(\mathbf{y}_\text{obs})}[\mathbf{r}\mathbf{r}^\top] = \boldsymbol{\Sigma}_y = \mathbf{J}_h \boldsymbol{\Sigma}_x \mathbf{J}_h^\top + \boldsymbol{\Sigma}_\varepsilon, \ \ \ \ \mathbf{r} = \mathbf{y}_\text{obs} - h(\boldsymbol{\mu}_x)
+$$
+
+The likelihood is itself a hypothesis, the data's half of the uncertainty rung: Gaussian or not, which covariance, independent or correlated, with or without representativeness error. Check it before any search: the innovations r should be exactly as spread as the prior and the data errors together say, and the whitened residuals should look like white noise.
+Search overthe data's error model, nothing elseGuptamaximise L(model | data), but only once L is honestIn the stack`radtrax` `NoiseModel` (`DiagonalNoise`, `SNRNoise`); innovation statistics on the inner loop's outputs; structured noise is a gap (Sources, note 5)
+2. 2Easiest
+Estimate the parameters and the state
+Is there a state and a set of parameter values for which this model explains the data?
+
+$$
+\hat{\mathbf{x}}, \hat{\boldsymbol{\theta}} = \mathrm{argmax}_{\mathbf{x}, \boldsymbol{\theta}}\ p(\mathcal{D} \mid \mathbf{x}, \boldsymbol{\theta};\ \underbrace{H_\text{UN}, H_\text{PP}, H_\text{SA}, H_\text{CL}}_{\text{assumed correct}}) p(\mathbf{x}, \boldsymbol{\theta})
+$$
+
+Hold every hypothesis fixed, behind the semicolon, and search over all feasible values of the state and the parameters. This is the inner loop: a posterior over values, cheap because the space is a vector space and the gradient exists.
+Search overvalues: x and θGuptasearch over all feasible valuesIn the stack`filterax`, `vardax`, `pyrox-ssm` for the state; `argminax`, `pyrox` for the parameters; run by `pipekit-cycle`
+3. 3Harder
+Estimate the process forms
+Which equation form, at this architecture's scale, explains the data once its parameters are integrated out?
+
+$$
+\hat{H}_\text{PP} = \mathrm{argmax}_{H_\text{PP} \in \mathcal{C}_\text{PP}}\ p(\mathcal{D} \mid H_\text{PP};\ H_\text{UN}, H_\text{SA}, H_\text{CL})
+$$
+
+$$
+p(\mathcal{D} \mid H_\text{PP};\ \cdot) = \int p(\mathcal{D} \mid \mathbf{x}, \boldsymbol{\theta}, H_\text{PP};\ \cdot) p(\mathbf{x}, \boldsymbol{\theta} \mid H_\text{PP})\ \mathrm{d}\mathbf{x} \mathrm{d}\boldsymbol{\theta}
+$$
+
+The process form moves to the left of the semicolon. Its parameters are integrated out rather than fitted, because parameters are artifacts of the equation chosen: comparing forms at their best-fit parameters rewards the one with the most knobs. The evidence of each candidate form is its score.
+Search overequations: a candidate set 𝒞_PPGuptare-read the literature, do more field work, try other guessesIn the stackcandidate forms from the ladder's table; the evidence from `argminax.diagnose` `evidence` (Laplace) or `pyrox-gp` `log_marginal_likelihood`; a learned closure in `geonnax` as one more candidate
+4. 4Harder still
+Estimate the system architecture
+How do we tell the effects of the architecture from the effects of the parameterisation?
+
+$$
+\hat{H}_\text{SA}, \hat{H}_\text{PP} = \mathrm{argmax}\ p(\mathcal{D} \mid H_\text{SA}, H_\text{PP};\ H_\text{UN}, H_\text{CL})
+$$
+
+$$
+p(\mathcal{D} \mid H_\text{SA};\ \cdot) = \mathbb{E}_{g \sim p_\text{ME}(g \mid H_\text{SA}, H_\text{CL})}[ p(\mathcal{D} \mid g, H_\text{SA};\ \cdot)]
+$$
+
+Architecture and process forms move left together, because a wrong closure can make a right architecture look wrong. Gupta's answer is the maximum-entropy route: average over random process functions g, drawn from the least informative distribution that still obeys the physics, so the closure no longer confounds the architecture. Each candidate then becomes a point on the performance–uncertainty plane.
+Search overstructures: candidate architectures, with the closures averaged outGuptaMonte Carlo over functions, 10,000 cases or moreIn the stackno prior over constrained functions yet ③ and no tool that compares structures ④; emulators and amortized inference (the [six-step cycle](#lens-mathematical-modelling-six), steps 3 and 5) make the runs affordable
+
+(lens-mathematical-modelling-the-pattern)=
+### The pattern
+
+| Step | Inferred, left of the semicolon | Assumed correct, right of it | Searched over | Cost of one candidate |
+|---|---|---|---|---|
+| **1 · Basic** | the data's error model | the model | likelihood families and covariances | residual statistics |
+| **2 · Easiest** | x, θ | H{sub}`UN`, H{sub}`PP`, H{sub}`SA`, H{sub}`CL` | a vector space, with gradients | one inversion |
+| **3 · Harder** | H{sub}`PP` | H{sub}`UN`, H{sub}`SA`, H{sub}`CL` | a set of equations | one evidence: an inversion with its curvature, or an integral |
+| **4 · Harder still** | H{sub}`SA`, H{sub}`PP` | H{sub}`UN`, H{sub}`CL` | a set of structures | an ensemble over random closures |
+| **(5)** | H{sub}`CL` | H{sub}`UN` | conservation laws | Gupta notes that the same route could test them; it is rarely done |
+
+(lens-mathematical-modelling-diagnose)=
+## Diagnose, then revise: what a misfit says
+
+Compare decides which rung to revise. Gupta's two failures frame it: a model is over-constrained when a hypothesis is stronger than the evidence (a tight band that misses the data) and under-constrained when knowledge is missing (a band so wide it says little); usually it is some of both. Learning is a change in uncertainty, not only a reduction: a posterior can narrow, widen or move, and each says something different about the hypotheses.
+
+:::{figure} ../images/lenses/mathematical_modelling/fig05.png
+:label: fig-lens-mathematical-modelling-5
+:alt: Score the change, not only the misfit: the KL divergence from prior to posterior, the change in entropy, and whether the posterior lies inside the prior. A widening is learning too: the prior was overconfident. The measures exist in `gauss_flows` (`kl_divergence`, `entropy`, `mutual_information`, and their Gaussianization estimators) and `gaussx` (`gaussian_kl_divergence`, `gaussian_entropy`); none is a scorer yet ②.
+:width: 100%
+
+Score the change, not only the misfit: the KL divergence from prior to posterior, the change in entropy, and whether the posterior lies inside the prior. A widening is learning too: the prior was overconfident. The measures exist in `gauss_flows` (`kl_divergence`, `entropy`, `mutual_information`, and their Gaussianization estimators) and `gaussx` (`gaussian_kl_divergence`, `gaussian_entropy`); none is a scorer yet ②.
+:::
+
+| The misfit looks like | It says | Revise first | With |
+|---|---|---|---|
+| random and unbiased; the spread covers the observations | nothing structural is wrong | parameters and state: the inner loop | `filterax`, `vardax`, `argminax` |
+| narrow and wrong: observations outside a tight spread | over-constrained: a hypothesis is too strong | uncertainty first (is the spread honest?), then process forms (a deterministic closure?), then architecture (missing heterogeneity) | spread–skill, rank histograms; a posterior shifted outside its prior |
+| wide and right: the spread covers everything | under-constrained: knowledge is missing | more informative data, or a constraint the evidence justifies | expected information gain (`gauss_flows` `mutual_information`) |
+| wrong in time: lagged peaks, the wrong recession or decay | a process form | process forms | compare forms by evidence (`argminax.diagnose` `evidence`, `pyrox-gp` `log_marginal_likelihood`) |
+| wrong in some places or classes: one surface type, one stability class | heterogeneity unresolved or wrongly classified | architecture | residuals stratified by class |
+| changes with Δx or Δt | the solution, not a hypothesis | verify first | [numerical methods](#lens-numerical-methods) chapter 24 |
+| a budget that does not close | a conservation law, or a non-conservative scheme | conservation laws, or finite volumes instead of differences | numerical methods chapters 8 and 13 |
+
+(lens-mathematical-modelling-maxent)=
+## Comparing hypotheses: the maximum-entropy route
+
+Gupta's recipe for climbing the ladder without confounding the rungs: at each rung, add only as much information as the evidence justifies at the model's scale.
+
+:::{figure} ../images/lenses/mathematical_modelling/fig06.png
+:label: fig-lens-mathematical-modelling-6
+:alt: Each candidate architecture is run with random process forms, then placed by its fit (−ln L) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
+:width: 100%
+
+Each candidate architecture is run with random process forms, then placed by its fit (−ln L) and the entropy of its ensemble, each with a bootstrap box. Rank with a proper score (the log score or CRPS penalises both bias and overdispersion); read the plane to see why one candidate wins. After Gupta's slide on inferring system architecture.
+:::
+
+1. **Fix the conservation laws.** They are the rung we are most sure of.
+2. **Replace every process form with random functions constrained by physics:** bounded by mass balance, monotone where a larger gradient must give a larger flux, stochastic because sub-element conditions differ ③.
+3. **Compare architectures on the plane** by Monte Carlo over those functions: the closures no longer confound the architecture ④.
+4. **Choose process forms by Bayes**, given the architecture.
+5. **Estimate parameters and state**, given both: the inner loop.
+
+**Three questions, three figures.** The modelling loop says which loop to run next. The ladder says what that loop revises. The [six-step cycle](#lens-mathematical-modelling-six) says how cheaply each candidate can be evaluated, and this is where it pays: Gupta ran 10,000 cases on a lumped model, and for an ocean or a radiance model that many runs needs step 3's emulator or step 5's amortized inference.
+
+(lens-mathematical-modelling-where-the-slides-need-care)=
+### Where the slides need care
+
+- **"Information cannot be bad" holds only with the data's error model on the uncertainty rung.** Gupta adds it ("a hypothesis on data uncertainty"); the usable form is that there is no bad data, only a bad likelihood.
+- **The maximum-entropy prior is not unique.** It depends on the base measure and on how the function is parameterised, so the minimal prior is itself a hypothesis.
+- **A learned closure merges two rungs.** It picks the process form and its parameters together; the ladder is cleanest for physics-based models.
+
+(lens-mathematical-modelling-where-it-doesnt-fit)=
+### Where it doesn't fit
+
+- **[2]** **Information measures are not scorers.** gauss_flows and gaussx compute entropy, KL divergence and mutual information, and pipekit-evaluate has a `Lens` for what kind of failure a score can see, but no scorer measures learning as a change in uncertainty.Proposed · scorers for the KL divergence from prior to posterior, ensemble entropy and expected information gain; the last is also the value of information that [scientific-ML note 5](#lens-scientific-ml) finds missing.
+- **[3]** **No priors over physics-constrained functions.** Random functions exist (GPs in pyrox-gp, kernels in kernellib), and so do monotone interpolants (functax `Pchip`, `Steffen`) and monotone couplings (gauss_flows), but nothing draws functions that are bounded, monotone and stochastic together.Proposed · a shape-constrained random-function prior in pyrox-gp, on kernellib's kernels.
+- **[4]** **Nothing compares structures.** Evidence exists model by model (`argminax.diagnose` `evidence`, pyrox's marginal likelihoods), but no tool runs candidates side by side and places them on the plane.Proposed · candidate structures as an axis of pipekit-evaluate's Benchmark, with lineage in pipekit-experiment.
+
+:::{admonition} Sources and status
+:class: dropdown
+Shelves as on the [Layer Map](../design/stack_layer_map.md) (geostack PR #331). "Inherited" marks libraries the stack uses but does not contribute to. The six-step cycle is from geostack's `six-step-cycle` skill. The hypothesis ladder, the kinds of learning and the maximum-entropy route follow H. V. Gupta, *Towards a General Theory of Learning with Models & Data*, the 2017 Robert E. Horton Lecture (Annual Meeting of the American Meteorological Society, Seattle).
+:::
