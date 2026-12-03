@@ -92,47 +92,70 @@ def compare(scene, prediction):
             "chi2_limit": round(1 + 3 * np.sqrt(2 / count), 3), "neighbour_limit": round(3 / np.sqrt(count), 3)}
 ```
 
-:::{figure} ../images/background/modeling_cycle/fig02.png
-:label: fig-bg-modeling-cycle-2
+(fig-bg-modeling-cycle-2)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-panels
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig02.png
 :alt: Observation: the scene: plume plus noise
-:width: 100%
+```
 
-**Observation** the scene: plume plus noise
-:::
+**Observation** · the scene: plume plus noise
+::::
 
-:::{figure} ../images/background/modeling_cycle/fig03.png
-:label: fig-bg-modeling-cycle-3
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig03.png
 :alt: Model 1, fitted: wind along the forecast
-:width: 100%
+```
 
-**Model 1, fitted** wind along the forecast
-:::
+**Model 1, fitted** · wind along the forecast
+::::
 
-:::{figure} ../images/background/modeling_cycle/fig04.png
-:label: fig-bg-modeling-cycle-4
-:alt: Misfit 1: χ² 2.41: a pattern
-:width: 100%
+::::{div}
+:class: gs-panel
 
-**Misfit 1** χ² 2.41: a pattern
-:::
+```{image} ../images/background/modeling_cycle/fig04.png
+:alt: Misfit 1: chi-squared 2.41: a pattern
+```
 
-:::{figure} ../images/background/modeling_cycle/fig05.png
-:label: fig-bg-modeling-cycle-5
+**Misfit 1** · $\chi^2 = 2.41$: a pattern
+::::
+
+::::{div}
+:class: gs-panel gs-panel-col2
+
+```{image} ../images/background/modeling_cycle/fig05.png
 :alt: Model 2, fitted: wind direction estimated
-:width: 100%
+```
 
-**Model 2, fitted** wind direction estimated
+**Model 2, fitted** · wind direction estimated
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig06.png
+:alt: Misfit 2: chi-squared 0.95: noise
+```
+
+**Misfit 2** · $\chi^2 = 0.95$: noise
+::::
+
+:::::
+
+:::{div}
+:class: gs-figcap
+Column maps in $\mathrm{g\,m^{-2}}$ (dark is zero); misfits in units of the noise, blue $-4$ to red $+4$. The scene is $1.6\,\mathrm{km}$ across; the source is at the left.
 :::
-
-:::{figure} ../images/background/modeling_cycle/fig06.png
-:label: fig-bg-modeling-cycle-6
-:alt: Misfit 2: χ² 0.95: noise
-:width: 100%
-
-**Misfit 2** χ² 0.95: noise
-:::
-
-Column maps in g m⁻² (dark is zero); misfits in units of the noise, blue −4 to red +4. The scene is 1.6 km across; the source is at the left.
+::::::
 
 |  | χ² (1 if only noise) | Neighbour correlation (0 if only noise) | Verdict |
 |---|---|---|---|

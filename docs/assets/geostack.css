@@ -861,3 +861,14 @@ html.dark {
 .gs-mm-pl-lab { color: var(--gs-muted); white-space: nowrap; }
 .gs-mm-pl-xlab { right: 10%; top: 90.5%; }
 .gs-mm-pl-ylab { left: 12%; top: 38.6%; transform: translate(-50%, -50%) rotate(-90deg); }
+
+/* Panels of data images (processing levels, modeling cycle): a grid of images, each with a live label */
+.gs-panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 0.75rem; }
+.gs-panel { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; line-height: 1.35; }
+.gs-panel img { width: 100%; height: auto; margin: 0; }
+.gs-panel > *:not(p) { margin: 0; }
+.gs-panel-col2 { grid-column-start: 2; }
+@media (max-width: 520px) {
+  .gs-panels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gs-panel-col2 { grid-column-start: auto; }
+}

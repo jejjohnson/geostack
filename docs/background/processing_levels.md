@@ -64,55 +64,80 @@ A synthetic ocean: a 1 600 km box on a 25 km grid, with a temperature that drift
 | Heatwave definition | $\vect{q}, D_\text{min}$ | above the 90th percentile for ≥ 5 days | K; days |
 :::
 
-:::{figure} ../images/background/processing_levels/fig02.png
-:label: fig-bg-processing-levels-2
+(fig-bg-processing-levels-2)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-panels
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig02.png
 :alt: Truth: what the ocean did; black line: true heatwave
-:width: 100%
+```
 
-**Truth** what the ocean did; black line: true heatwave
+**Truth** · what the ocean did; black line: true heatwave
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig03.png
+:alt: L2 swath: clear pixels only; white: cloud. 0.19 K
+```
+
+**L2 · swath** · clear pixels only; white: cloud. Right to $0.19\,\mathrm{K}$
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig04.png
+:alt: L3 binned: swath averaged into cells; 31% filled
+```
+
+**L3 · binned** · swath averaged into cells; 31% filled
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig05.png
+:alt: L3 gap-filled: every cell, from this day alone. 0.47 K
+```
+
+**L3 · gap-filled** · every cell, from this day alone. Right to $0.47\,\mathrm{K}$
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig06.png
+:alt: L4 assimilated: every cell, with earlier days carried in. 0.27 K
+```
+
+**L4 · assimilated** · every cell, with earlier days carried in. Right to $0.27\,\mathrm{K}$
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/processing_levels/fig07.png
+:alt: L5 heatwave: black line: heatwave found from L4
+```
+
+**L5 · heatwave** · black line: heatwave found from L4
+::::
+
+:::::
+
+:::{div}
+:class: gs-figcap
+Day 32 at every level, as the difference from climatology: blue is $2.5\,\mathrm{K}$ colder, red $2.5\,\mathrm{K}$ warmer. The domain is $1\,600\,\mathrm{km}$ across.
 :::
-
-:::{figure} ../images/background/processing_levels/fig03.png
-:label: fig-bg-processing-levels-3
-:alt: L2 · swath: clear pixels only; white: cloud. 0.19 K
-:width: 100%
-
-**L2 · swath** clear pixels only; white: cloud. 0.19 K
-:::
-
-:::{figure} ../images/background/processing_levels/fig04.png
-:label: fig-bg-processing-levels-4
-:alt: L3 · binned: swath averaged into cells; 31% filled
-:width: 100%
-
-**L3 · binned** swath averaged into cells; 31% filled
-:::
-
-:::{figure} ../images/background/processing_levels/fig05.png
-:label: fig-bg-processing-levels-5
-:alt: L3 · gap-filled: every cell, from this day alone. 0.47 K
-:width: 100%
-
-**L3 · gap-filled** every cell, from this day alone. 0.47 K
-:::
-
-:::{figure} ../images/background/processing_levels/fig06.png
-:label: fig-bg-processing-levels-6
-:alt: L4 · assimilated: every cell, with earlier days carried in. 0.27 K
-:width: 100%
-
-**L4 · assimilated** every cell, with earlier days carried in. 0.27 K
-:::
-
-:::{figure} ../images/background/processing_levels/fig07.png
-:label: fig-bg-processing-levels-7
-:alt: L5 · heatwave: black line: heatwave found from L4
-:width: 100%
-
-**L5 · heatwave** black line: heatwave found from L4
-:::
-
-Day 32 at every level, as the difference from climatology: blue is 2.5 K colder, red 2.5 K warmer. The domain is 1 600 km across.
+::::::
 
 (bg-processing-levels-operators)=
 ## Part 1 · Every transition is an operator
