@@ -46,7 +46,7 @@ numbering:
 - **The trace matters when the wind is oblique.** A one-pixel strip across a Gaussian plume recovered the emission rate exactly when the wind ran along a grid axis, but overestimated it by 12 % at 200 m and 2.5 % at 500 m with the wind at 30°; the trace with a line rule was within 0.04 % in every case (GS-D4).
 - **Persistence** gains two operators on intensities in pyrox-xtreme, a retention built from an overpass schedule and cloud mask (X1) and a Markov-modulated Poisson process for sources that switch on and off (X2), and conditional persistency for history-dependent sources in plumax (X3) (GS-D8).
 - **The duty cycle is not a detail.** For a source on 2 days in 20 and emitting five events a day while on, the probability of an event in the next week is 0.35; a Poisson intensity with the same mean rate says 0.97.
-- **Hawkes and renewal persistency need no simulation for two of plumax's three metrics.** Until the next event, a history-dependent intensity evolves without new events, so the occurrence probability and the wait time have closed forms given the history; only the expected count needs simulation (§4.9).
+- **Hawkes and renewal persistency need no simulation for two of plumax's three metrics.** Until the next event, a history-dependent intensity evolves without new events, so the occurrence probability and the wait time have closed forms given the complete history; only the expected count needs simulation (§4.9). With thinned detections the history is incomplete and the closed forms do not apply.
 - First release: steps S1 to S7 of §13.
 
 ## 1 Motivation
@@ -88,7 +88,7 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 5. **A data engineer** regridding 20 m bands to 60 m wants a conservative restriction paired with a prolongation back, so a retrieval that mixes resolutions can pull a coarse-band misfit back to the fine grid. They need F2.
 6. **A plume analyst** wants the flux through a transect at any angle to the grid, with a gradient, so the cross-sectional flux method is unbiased for oblique winds and can sit inside a fit. They need F3.
 7. **A methane-persistence researcher** fitting a thinned marked process to a year of detections wants the observation operator built from the satellite's overpass times, swath and cloud masks, and a source model that can be off for weeks, so persistence and total emissions are not driven by a Poisson assumption the data contradict. They need X1 and X2.
-8. **An analyst reporting a source's outlook** wants the probability of an event in the next week and the expected wait for it from a fitted Hawkes or renewal intensity, given the detections so far. They need X3.
+8. **An analyst reporting a source's outlook** wants the probability of an event in the next week and the expected wait for it from a fitted Hawkes or renewal intensity, given a complete record of the source's events so far (from continuous monitoring, for instance). They need X3. From satellite detections alone the record is thinned, and the on–off model of X2 is the one that filters it exactly.
 9. **A student working through the curriculum** wants Green's functions, second-kind integral equations and memory operators as objects to apply and check against closed forms, so chapters 3 and 7 have runnable code. They need I3, I4 and I5.
 10. **An ML researcher in geonnax** wants a kernel-integral layer whose quadrature is a functax rule, so a kernel neural operator differs from the classical integral operator only by a learned kernel. They need I1.
 
@@ -118,6 +118,7 @@ Gap rows refer to the ranked list of 32 gaps named under Related, above.
 - The remaining priority-2 gaps (Koopman and DMD, Galerkin reduced models, DeepONet and graph operators, splitting composers, couplers, Leray projections, positivity fixers, curvilinear metrics, conditioning estimates, tomography recipes, revisit planning): each needs its own short design in the package named in the gaps doc.
 - The priority-3 gaps (finite elements, Laplace, Z and Radon transforms, resolvents, homogenisation, tensor decompositions): names reserved, no code until a consumer appears.
 - Singular quadrature beyond the diagonal (product integration, singularity subtraction): I3 handles the coincident case only (GS-O3).
+- Persistency of Hawkes and renewal sources from thinned detections: an undetected event still excites a Hawkes intensity or resets a renewal age, so it needs inference over the missing events (sequential Monte Carlo, after filterax's SMC design), not X3's closed forms.
 - Non-Poisson processes with more than two modulating states, and spatial thinning by swath geometry: X1 and X2 are temporal and two-state; both generalise later.
 
 **First release:** steps S1 to S7 and S11 of §13 (F1, F2, F3, I1, I2, X1, X2). I3, I4, I5 and X3 follow.
@@ -300,7 +301,7 @@ its emitting fraction is π\_on = α/(α + β), its mean rate λ\_on π\_on, and
 \Pr\left(N(t, t + \tau] = 0\right) = \boldsymbol{\pi}(t) \exp\left(\tau (\mathbf{G} - \boldsymbol{\Lambda})\right) \mathbf{1}
 ```
 
-where N(a, b\] counts events in (a, b\] and 1 is a column of ones. Given past detections, π(t) is the forward filter of the hidden on–off chain, thinned by the schedule.
+where N(a, b\] counts events in (a, b\] and 1 is a column of ones. Given past detections, π(t) is the forward filter of the hidden on–off chain under the same observation model as the thinning. Because the sizes are independent of the state, the detection times form an MMPP with event rates p̄(t) Λ, where p̄(t) = p\_sched(t) 𝔼\_f\[P\_d(q)\] is the retention averaged over the size density; filtering with the schedule alone would treat every clear overpass as perfectly sensitive and pull π\_on down.
 
 **Conditional persistency (X3).** For any intensity that depends on the history H\_t, write λ\*(s | H\_t) for the intensity at s > t if no event happens in (t, s\]. Until the next event, λ\* is a deterministic function of s, so the first event after t has hazard λ\* and
 
@@ -308,7 +309,7 @@ where N(a, b\] counts events in (a, b\] and 1 is a column of ones. Given past de
 \Pr\left(N(t, t + \tau] \geq 1 \mid H_t\right) = 1 - \exp\left(-\int_t^{t + \tau} \lambda^{*}(s \mid H_t) \mathrm{d}s\right)
 ```
 
-For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(−β(s − t\_i)), whose integral is closed-form. For a renewal process with survival function S of the gaps and last event t\_last, the same formula gives 1 − S(t + τ − t\_last)/S(t − t\_last). The expected wait to the next event is ∫₀^∞ of the survival term. Only the expected count needs simulation, because events after the first excite or reset the intensity.
+For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(−β(s − t\_i)), whose integral is closed-form. For a renewal process with survival function S of the gaps and last event t\_last, the same formula gives 1 − S(t + τ − t\_last)/S(t − t\_last). The expected wait to the next event is ∫₀^∞ of the survival term. Only the expected count needs simulation, because events after the first excite or reset the intensity. All of this needs H\_t to be the complete event history: under thinning an undetected event still excites a Hawkes intensity or resets a renewal age, so detection times cannot stand in for H\_t (§3, out of scope).
 
 ## 5 Background numerics
 
@@ -887,7 +888,12 @@ class MarkovModulatedPoisson(eqx.Module):
     def filter_state(
         self, event_times: Float[Array, " N"], mask, retention
     ) -> Float[Array, " 2"]:
-        """π(t), the forward filter of the on–off chain given thinned detections."""
+        """π(t), the forward filter of the on–off chain given thinned detections.
+
+        retention is the mark-averaged p̄(t) = p_sched(t) 𝔼_f[P_d(q)], the
+        same observation model as the thinning, so the detections are an MMPP
+        with event rates p̄(t) Λ.
+        """
         ...
 
 
@@ -895,7 +901,10 @@ class MarkovModulatedPoisson(eqx.Module):
 def conditional_occurrence_probability(
     process, event_times, mask, t, horizon
 ) -> Float[Array, ""]:
-    """1 − exp(−∫ₜ^(t+τ) λ*(s | H_t) ds), with λ* the no-new-event intensity."""
+    """1 − exp(−∫ₜ^(t+τ) λ*(s | H_t) ds), with λ* the no-new-event intensity.
+
+    event_times must be the complete history H_t, not thinned detections.
+    """
     ...
 ```
 
@@ -1010,10 +1019,15 @@ source = MarkovModulatedPoisson(
 observed = ThinningProcess(
     source, retention_fn=lambda t, h, q=None: schedule(t) * detect(q)
 )
+# user
+# 𝔼_f[P_d(q)] under the size density, by quadrature over q
+mean_detection = jnp.sum(size_weights * detect(size_nodes))
+# p̄(t) = p_sched(t) 𝔼_f[P_d(q)], the retention averaged over the sizes
+mark_averaged = lambda t: schedule(t) * mean_detection
 # proposed (X2)
 # Pr(no event in 7 d) = π(t) exp(7 (G − Λ)) 1, π(t) filtered from the detections
 outlook = 1.0 - jnp.exp(
-    source.log_prob_no_event(source.filter_state(times, mask, schedule), 7.0)
+    source.log_prob_no_event(source.filter_state(times, mask, mark_averaged), 7.0)
 )
 ```
 
@@ -1057,8 +1071,8 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution` | `expect.kernel_mean` to 10⁻¹²; flat memory as M grows | GS-D5, GS-O1 |
 | S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `ColumnPlumeKernel` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
-| S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354) | GS-D8, GS-O5 |
-| S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same history | GS-O6, S6 not required |
+| S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354); the state filter with the mark-averaged retention recovers π\_on from simulated thinned detections | GS-D8, GS-O5 |
+| S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same complete history | GS-O6, S6 not required |
 | S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5); a symmetric indefinite system (constant kernel, two weights of ½, λ = 2) solved by GMRES, never CG | S4 |
 | S9 | integrix, then pyrox-xtreme | `VolterraOperator` with the exponential scan; pyrox-xtreme's Hawkes compensator on it | the scan against a dense causal quadrature; the Hawkes log-likelihood unchanged | GS-D9, S4 |
 | S10 | geostack | update the Operator Curriculum page and the gaps doc as steps land; add the decisions to the functax and integrix design pages | every coverage row checked against the released names | after each step |
