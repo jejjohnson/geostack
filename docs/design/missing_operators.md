@@ -665,7 +665,14 @@ class Transfer(eqx.Module):
     def galerkin(
         self, fine_operator: lx.AbstractLinearOperator
     ) -> lx.AbstractLinearOperator:
-        """A_H = R A_h P, tagged symmetric when A_h is."""
+        """A_H = R A_h P.
+
+        Tagged symmetric only when A_h is and R is a scalar multiple of Pᵀ,
+        that is when both masses are uniform. On nonuniform cells R A_h P is
+        self-adjoint in the M_H inner product but not symmetric, so it gets no
+        tag; a solver that needs a symmetric coarse operator uses a transfer
+        with masses of ones (Pᵀ A_h P).
+        """
         ...
 
 
@@ -1067,7 +1074,7 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | Step | Repo | Work | Oracle | Gate |
 | --- | --- | --- | --- | --- |
 | S1 | functax | `FilterPlan` and the scheme twins `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter`; `custom_vjp` on plans | dot-product test for all five modes, with and without a mask; asymmetry 0 for reflect, wrap and constant and nonzero for mirror and nearest (§5); agreement with SciPy's `ndimage.gaussian_filter` | GS-D2, GS-O2 |
-| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = M\_H⁻¹ Pᵀ M\_h, and c Pᵀ on uniform cells, to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1 and on nonuniform rectilinear cells, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
+| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = M\_H⁻¹ Pᵀ M\_h, and c Pᵀ on uniform cells, to rounding; `galerkin` symmetric and tagged on uniform masses, untagged on nonuniform ones; mass conservation to 10⁻¹⁴ at 2:1 and 3:1 and on nonuniform rectilinear cells, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution` | `expect.kernel_mean` to 10⁻¹²; flat memory as M grows | GS-D5, GS-O1 |
 | S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `ColumnPlumeKernel` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
