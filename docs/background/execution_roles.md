@@ -962,14 +962,18 @@ obs_plan = interp_plan(model_grid, obs_lonlat, obs_time)
 # ── parallelism · split · ② strategy SphericalCap ───────
 # today (geopatcher)
 # halo = 2c, the taper cutoff
-# (field, y, x) → (patch, field, y_p, x_p)
+# (member, field, y, x) → (patch, member, field, y_p, x_p)
 patches = batch_split(background_ensemble, SphericalCap(cutoff_km=300))
 
 # ── apply · apply · ④ algorithm under jit(vmap) ─────────
 # user
 # x̄_t|t = μ_x + X̃ Wₐ (y − H μ_x), with Σ_ε⁻¹ tapered by ρ
-# (member, field, y_p, x_p) → (member, field, y_p, x_p)
-analysis = jax.jit(jax.vmap(local_etkf))(patches, obs_plan, obs_values)
+# map the patch axis only; every patch gets all D_y observations, and ρ zeroes
+# those beyond the cutoff from its centre
+# (patch, member, field, y_p, x_p), (obs, 8), (obs,) → (patch, member, field, y_p, x_p)
+analysis = jax.jit(jax.vmap(local_etkf, in_axes=(0, None, None)))(
+    patches, obs_plan, obs_values
+)
 
 # ── parallelism · combine ────────────────────────────────
 # today (geopatcher)
