@@ -49,6 +49,9 @@ project:
                   children:
                     - file: docs/background/role_ladder_trace_gas.md
                     - file: docs/background/role_ladder_ocean.md
+            - title: Carriers
+              children:
+                - file: docs/background/carrier_arrays.md
             - title: Storage
               children:
                 - file: docs/background/object_storage.md

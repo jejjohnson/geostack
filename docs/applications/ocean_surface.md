@@ -28,7 +28,7 @@ A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges, t
 (app-ocean-surface-question)=
 ## One window, six inputs
 
-A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges and the SWOT swath. The running example is one ten-day window over the North Atlantic, 25–55°N, 70–30°W, from your Carrier arrays page: six inputs in five geometries, and only the state on the model grid.
+A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges and the SWOT swath. The running example is one ten-day window over the North Atlantic, 25–55°N, 70–30°W, from the [carrier arrays](#bg-carrier-arrays) page: six inputs in five geometries, and only the state on the model grid.
 
 (fig-app-ocean-surface-2)=
 ::::{div}
@@ -343,5 +343,5 @@ imbalance = geostrophic_imbalance(analysis)                        # (N,) → ()
 
 :::{admonition} Sources and status
 :class: dropdown
-Cards, transitions, tiers and the worked chains from the GeoBench catalogue (7 October 2026), with library names moved to today's and checked against geostack's capability indexes on 2 December 2026. How a card is run and scored is [GeoBench](#lens-geobench); what the applications share is the [Application stack](#app-application-stack). The North Atlantic window from Carrier arrays.
+Cards, transitions, tiers and the worked chains from the GeoBench catalogue (7 October 2026), with library names moved to today's and checked against geostack's capability indexes on 2 December 2026. How a card is run and scored is [GeoBench](#lens-geobench); what the applications share is the [Application stack](#app-application-stack). The North Atlantic window from [carrier arrays](#bg-carrier-arrays).
 :::
