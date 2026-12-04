@@ -2893,3 +2893,16 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
   .gs-gb-pr-arr { margin: 0 6px 0 1px; }
   .gs-gb-pr-box { padding: 6px 3px; font-size: 0.85rem; }
 }
+
+/* coordax candidate on the carrier pages: a dashed teal box, a box that straddles the jit line, a dashed serve panel, three ensemble panels */
+.gs-car-cand { border-style: dashed; border-color: var(--gs-sea); background: var(--gs-surface); }
+.gs-car-straddle { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px -16px 10px; text-align: center; }
+.gs-car-straddle::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 50%; border-top: 2.5px dashed currentColor; }
+.gs-car-straddle > .gs-car-cand { position: relative; z-index: 1; }
+.gs-car-panel-cand { border-style: dashed; border-color: var(--gs-sea); }
+.gs-ctr-pans.gs-ctr-pans-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; }
+.gs-ctr-pan-cand { border-style: dashed; border-color: var(--gs-sea); }
+@media (max-width: 520px) {
+  .gs-car-straddle { margin-left: 0; margin-right: 0; }
+  .gs-ctr-pans.gs-ctr-pans-3 { grid-template-columns: 1fr; }
+}

@@ -35,6 +35,7 @@ A carrier exists for the people who will hold it and the packages that will take
 | **Remote-sensing and EO researchers** | where on Earth is this pixel, and what does this sensor see there? | `GeoArray`, `GeoSwath`, `GeoPoints` | GLORYS, GEBCO, nadir tracks, the SWOT swath, tide gauges |
 | **Model and numerics developers** | where in the cell is this value, and which stencil reads it? | `CField` | $\eta$, $u$, $v$ and the depth on the C-grid |
 | **ML and DA researchers** | which axis is which, and what shape goes into the solver? | `DimArray`, plain arrays, the pytree | ensembles, innovation statistics, the DA vector |
+| **Anyone crossing the `jit` boundary** (candidate) | which value sits at which coordinate, inside the trace? | `coordax.Field` | the GLORYS crossing, a named member axis |
 | **Analysts and data engineers** | which value sits at which coordinate, on disk and lazily? | `xr.DataArray`, `Dataset`, `DataTree` | the GLORYS store, the window written to Zarr |
 :::
 
@@ -46,12 +47,13 @@ A carrier exists for the people who will hold it and the packages that will take
 <div class="gs-car-panel"><div class="gs-car-users">users · EO and remote-sensing researchers</div><div class="gs-arrow"></div><div class="gs-car-tb gs-car-in gs-car-em gs-car-mid"><span class="gs-name">GeoArray · GeoSwath · GeoPoints</span>geotoolz-array</div><div class="gs-arrow"></div><div class="gs-car-pk">packages · geoops, geopatcher, geocatalog, geoproducts, geocloud</div><div class="gs-car-hope">hoped for · rtmx and plumax (methane), xrtoolz-products</div></div>
 <div class="gs-car-panel"><div class="gs-car-users">users · model and numerics developers</div><div class="gs-arrow"></div><div class="gs-car-tb gs-car-in gs-car-em gs-car-mid"><span class="gs-name">CField</span>gridax</div><div class="gs-arrow"></div><div class="gs-car-pk">packages · gridax operators and GridOps, sesmax-core terms and states</div><div class="gs-car-hope">hoped for · sesmax-ocean, sesmax-couple, spectraldiffx fields</div></div>
 <div class="gs-car-panel"><div class="gs-car-users">users · ML and DA researchers; everyone, once the grid is gone</div><div class="gs-arrow"></div><div class="gs-car-tb gs-car-in gs-car-em gs-car-mid"><span class="gs-name">DimArray</span>pipekit-array</div><div class="gs-arrow"></div><div class="gs-car-pk">packages · pipekit's dim functions and operators, every adapter above</div><div class="gs-car-hope">hoped for · filterax and vardax diagnostics, ML feature pipelines</div></div>
+<div class="gs-car-panel gs-car-panel-cand"><div class="gs-car-users">users · anyone who wants a DataArray's coordinates inside jit</div><div class="gs-arrow"></div><div class="gs-car-tb gs-car-cand gs-car-em gs-car-mid"><span class="gs-name">coordax.Field · candidate</span>coordax, not pinned</div><div class="gs-arrow"></div><div class="gs-car-pk">packages · none in the stack yet</div><div class="gs-car-hope">hoped for · filterax's CoordaxAdapter (its design D13), the GLORYS crossing</div></div>
 <div class="gs-car-panel"><div class="gs-car-users">users · analysts and data engineers</div><div class="gs-arrow"></div><div class="gs-car-tb gs-car-ex gs-car-em gs-car-mid"><span class="gs-name">xr.DataArray</span>xarray, from outside the stack</div><div class="gs-arrow"></div><div class="gs-car-pk">packages · xrops, sesmax-core io, geoarray to_xarray, geocatalog load</div><div class="gs-car-hope">hoped for · xgcm on model output, Icechunk stores of each window</div></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-Teal: pytrees that enter `jit`. Blue: outside the trace. "Hoped for" names packages that should take the carrier as it is, with no wrapper of their own.
+Teal: pytrees that enter `jit`. Blue: outside the trace. Dashed: a candidate, not pinned. "Hoped for" names packages that should take the carrier as it is, with no wrapper of their own.
 :::
 ::::
 
@@ -109,8 +111,8 @@ GeoArray ↔ A-grid CField: the only geo ↔ grid bridge
 :::
 
 :::{div}
-:class: gs-switch gs-car-jit
-<span class="gs-switch-above">pytrees above · jit, grad, vmap</span><span class="gs-switch-line"></span><span class="gs-switch-below">jit boundary: to_xarray ↓ · from_xarray ↑</span>
+:class: gs-car-straddle
+<span class="gs-switch-above">pytrees above · jit, grad, vmap</span><span class="gs-car-tb gs-car-cand gs-car-wide"><span class="gs-name">coordax.Field · candidate</span>which value at which coordinate, inside the trace<span class="gs-car-line gs-car-sm">named axes, static coordinates, cmap</span></span><span class="gs-switch-below">jit boundary: to_xarray ↓ · from_xarray ↑</span>
 :::
 
 :::{div}
@@ -126,7 +128,7 @@ pipekit adapter registry: all four reach the shared dim functions
 
 :::{div}
 :class: gs-figcap
-Teal: pytrees, inside the trace. Blue: outside it. The registry under all four is why one `reduce` or `isel` works on each.
+Teal: pytrees, inside the trace. Blue: outside it. Dashed: coordax's `Field`, a candidate that is not pinned; it sits on the `jit` boundary because it keeps a `DataArray`'s coordinates on both sides of it, and it is not in the adapter registry. The registry under the other four is why one `reduce` or `isel` works on each.
 :::
 ::::::
 
@@ -671,6 +673,64 @@ Three things it would add to the window:
 - **A crossing that keeps the coordinates.** `cx.from_xarray` turns each coordinate into a `LabeledAxis`, and `to_xarray` gives it back, so the GLORYS latitudes and longitudes survive a trip through a jitted function.
 - **Mapping by name.** `cx.cmap(fn)` applies `fn` to the unnamed (positional) axes and maps it over every named axis. To reduce over an axis, untag it first, so it becomes positional.
 - **Coordinates with behaviour.** A `Coordinate` subclass can hold more than ticks. That is the open question below.
+
+(fig-bg-carrier-arrays-coordax)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-flow gs-car-glance
+
+:::{div}
+:class: gs-car-tb gs-car-ex gs-car-wide
+<span class="gs-name">xr.DataArray</span>glorys.zos<span class="gs-car-line gs-mono gs-car-sm">(latitude, longitude) 360 × 480</span><span class="gs-car-line gs-car-sm">coordinate arrays, NaN on land</span>
+:::
+
+:::{div}
+:class: gs-switch gs-car-jit
+<span class="gs-switch-above">outside the trace</span><span class="gs-switch-line"></span><span class="gs-switch-below">cx.from_xarray ↓ · each coordinate becomes a static axis object</span>
+:::
+
+:::{div}
+:class: gs-car-tb gs-car-cand gs-car-wide
+<span class="gs-name">coordax.Field</span>data is the traced leaf<span class="gs-car-line gs-mono gs-car-sm">dims ("latitude", "longitude")</span><span class="gs-car-line gs-car-sm">axes: two LabeledAxis, static</span>
+:::
+
+:::{div}
+:class: gs-arrow
+<span class="gs-arrow-label">untag("longitude"): now positional</span>
+:::
+
+:::{div}
+:class: gs-car-tb gs-car-cand gs-car-wide
+<span class="gs-name">cx.cmap(jnp.nanmean), under jit</span>reduces the positional axis<span class="gs-car-line gs-car-sm">maps over latitude by name</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-car-tb gs-car-cand gs-car-wide
+<span class="gs-name">coordax.Field</span>the zonal mean<span class="gs-car-line gs-mono gs-car-sm">dims ("latitude",), 360</span>
+:::
+
+:::{div}
+:class: gs-switch gs-car-jit
+<span class="gs-switch-above">inside the trace</span><span class="gs-switch-line"></span><span class="gs-switch-below">to_xarray ↓ · the latitudes come back unchanged</span>
+:::
+
+:::{div}
+:class: gs-car-tb gs-car-ex gs-car-wide
+<span class="gs-name">xr.DataArray</span>η̄ by latitude<span class="gs-car-line gs-mono gs-car-sm">(latitude,) 360, m</span>
+:::
+:::::
+
+:::{div}
+:class: gs-figcap
+The crossing in [](#code-carrier-arrays-coordax), box by box. Dashed teal: coordax, a candidate. The coordinates cross the `jit` boundary twice and are never traced; only the data is.
+:::
+::::::
 
 ```{code-block} python
 :caption: GLORYS sea-surface height as a Field, its zonal mean under jit, and back to xarray.

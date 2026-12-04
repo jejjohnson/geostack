@@ -418,14 +418,15 @@ A candidate carrier keeps the name inside the trace: in a pytree of coordax `Fie
 ::::{div}
 :class: gs-figure
 
-<div class="gs-ctr-pans" aria-label="After vmap the new axis is named batch; at rest, rename it member">
+<div class="gs-ctr-pans gs-ctr-pans-3" aria-label="After vmap the new axis is named batch; at rest, rename it member; with coordax Fields it stays member throughout">
 <div class="gs-ctr-pan"><div class="gs-ctr-pan-t">after vmap (today)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("batch","y","x")</span></div>
 <div class="gs-ctr-pan gs-ctr-pan-sea"><div class="gs-ctr-pan-t">at rest (recommended)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("member","y","x")</span></div>
+<div class="gs-ctr-pan gs-ctr-pan-cand"><div class="gs-ctr-pan-t">coordax Field (candidate)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("member","y","x")</span><span>kept through cmap</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-gridax operators take leading batch axes, so either name costs nothing inside the trace; `member` is for whoever reads the file.
+gridax operators take leading batch axes, so either name costs nothing inside the trace; `member` is for whoever reads the file. Dashed: coordax, a candidate that is not pinned, where `cmap` maps over `member` by name and the name never changes.
 :::
 ::::
 
@@ -596,6 +597,7 @@ Above the line: xarray, lazy, labelled, any size. Below it: device arrays with s
 | `Dataset` → `State` | `sesmax_core.io.dataset_to_state(ds, SWState)` | today: dims by rank, the point from `cfield_loc` |
 | `State` → `Dataset` | `state_to_dataset`, `snapshots_to_dataset` | today with the point as an attr; xgcm dims proposed |
 | `State` ↔ vector | `ravel_pytree`, `sesmax_core.da.state_to_vector` | today with ghosts; interior proposed |
+| `Dataset` variable ↔ `coordax.Field` | `cx.from_xarray(ds[name])`, `field.to_xarray()`; coordinates kept, no stagger | candidate, not pinned |
 :::
 
 (bg-carrier-trees-steps)=
