@@ -158,6 +158,17 @@ for k in [2, 3]:
     print(
         f"conservative {k}:1 restriction in 2-D, mass error {mass_err:.1e}; constant restricts to {const.mean():.3f}; with 2^(-D) P^T to {wrong.mean():.3f}"
     )
+# nonuniform rectilinear cells: R = M_H^-1 P^T M_h keeps the integral, (1/2) P^T does not
+fine_edges = np.array([0.0, 1.0, 3.0, 6.0, 10.0])
+coarse_edges = np.array([0.0, 3.0, 10.0])
+m_h, m_hc = np.diff(fine_edges), np.diff(coarse_edges)
+p_nu = np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0], [0.0, 1.0]])
+fine_values = np.array([1.0, 0.0, 0.0, 0.0])
+weighted = (p_nu.T @ (m_h * fine_values)) / m_hc
+halved = 0.5 * p_nu.T @ fine_values
+print(
+    f"nonuniform conservative restriction: fine integral {m_h @ fine_values:.3f}; M_H^-1 P^T M_h gives {m_hc @ weighted:.3f}; (1/2) P^T gives {m_hc @ halved:.3f}"
+)
 
 print("\n== F3 trace and I3 plume: transect flux of a Gaussian plume column")
 q = 1000.0 / 3600.0  # 1000 kg/h in kg/s

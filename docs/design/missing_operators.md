@@ -99,7 +99,7 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 | Code | Addition | Package | Gap row |
 | --- | --- | --- | --- |
 | F1 | Filters as plans with adjoints and a self-adjoint flag; the functions stay | functax | 1 |
-| F2 | `functax.transfer`: `coarsen_grid`, `Transfer` (P and R = c Pᵀ), `interpolating_transfer`, `conservative_transfer`, Galerkin products | functax; gridax adopts | 4 |
+| F2 | `functax.transfer`: `coarsen_grid`, `Transfer` (P and R = M\_H⁻¹ Pᵀ M\_h, c Pᵀ on uniform cells), `interpolating_transfer`, `conservative_transfer`, Galerkin products | functax; gridax adopts | 4 |
 | F3 | The trace onto a curve rule (`trace_plan`), `boundary_curve`; the flux stays an integrix rule | functax; plumax adopts | 5 |
 | I1 | `IntegralOperator` on a functax rule and a `KernelLike` kernel, dense-chunked and low-rank paths; `convolution` | integrix | 2 |
 | I2 | `compact_response`: radiomax's response matrix kept as per-band indices and weights, dense rows when a band is not sparse | radiomax; radtrax adopts | 3 |
@@ -323,6 +323,7 @@ For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(
 | coarse-grid correction with R = Pᵀ against R = ½ Pᵀ, 1-D Poisson, 65 to 33 points | identical to 0 |
 | restriction of a constant 1 with R = Pᵀ and R = ½ Pᵀ (interior values) | 2 and 1 |
 | conservative restriction R = k^(−D) Pᵀ of a 2-D field, k = 2 and 3: mass error; restriction of a constant | below 10⁻¹⁴ for both; 1 for both (2^(−D) Pᵀ at k = 3 gives 9/4) |
+| conservative restriction on nonuniform cells (fine edges 0, 1, 3, 6, 10; coarse edges 0, 3, 10), fine values 1, 0, 0, 0: coarse integral | M\_H⁻¹ Pᵀ M\_h: 1; ½ Pᵀ: 1.5 |
 | transect flux / Q, wind along x, at 200, 500 and 2,000 m | trace with a 400-node line rule: 1.0004, 1.0000, 1.0000; one-pixel strip: 1.0000 at all three |
 | transect flux / Q, wind at 30°, at 200 and 500 m | trace: 1.0000, 1.0000; one-pixel strip: 1.124, 1.025 |
 | second-kind equation, k = exp(−(x − s)²), λ = ½, f = cos πx on \[0, 1\], max error of the Nyström interpolant against N = 64 | N = 4, 8, 16: Gauss–Legendre 4 × 10⁻⁵, 5 × 10⁻¹², 2 × 10⁻¹⁶; trapezoid 4 × 10⁻³, 8 × 10⁻⁴, 2 × 10⁻⁴ |
@@ -444,7 +445,7 @@ A filter scheme and a kernel hold settings only, so they are strategies; a plan,
 flowchart TB
   subgraph functax
     FS["GaussianFilter · BoxFilter · FFTFilter"] --> FP["FilterPlan<br/>B, Bᵀ, self_adjoint"]
-    G["AffineGrid · RectilinearGrid"] --> CO["coarsen_grid"] --> TR["Transfer<br/>P, R = c Pᵀ, galerkin"]
+    G["AffineGrid · RectilinearGrid"] --> CO["coarsen_grid"] --> TR["Transfer<br/>P, R = M_H⁻¹ Pᵀ M_h, galerkin"]
     G --> TRC["trace_plan(grid, curve)"]
     CR["CurveRule · polyline · boundary_curve"] --> TRC
     RU["Rule"]
@@ -486,7 +487,7 @@ flowchart TB
 | Type | Fields (shapes) |
 | --- | --- |
 | `FilterPlan` | `taps: tuple[Float[Array, " tap"], ...]`, `gather: tuple[Int[Array, "n tap"], ...]`, `mask: Bool[Array, "y x"]`, `denominator: Float[Array, "y x"]`, `self_adjoint: bool` (static) |
-| `Transfer` | `prolongation: Plan` (coarse to fine), `scale: float` |
+| `Transfer` | `prolongation: Plan` (coarse to fine), `fine_mass: Float[Array, " fine"]`, `coarse_mass: Float[Array, " coarse"]` (the diagonals of M\_h and M\_H) |
 | `IntegralOperator` | `kernel: KernelLike`, `rule: Rule`, `targets: Float[Array, "target dim"]`, `chunk: int` (static) |
 | `SecondKindSolution` | `operator: IntegralOperator`, `coupling: float`, `values: Float[Array, " node"]` |
 | `VolterraOperator` | `decay: Float[Array, ""]`, `scale: Float[Array, ""]` for the exponential kernel; a general kernel falls back to a dense causal operator |
@@ -631,16 +632,22 @@ def coarsen_grid(
 
 # proposed (F2)
 class Transfer(eqx.Module):
-    """A prolongation P and the restriction R = c Pᵀ paired with it.
+    """A prolongation P and the restriction R = M_H⁻¹ Pᵀ M_h paired with it.
+
+    The masses are the cell volumes of the two grids, so R is the adjoint of P
+    between their mass-weighted inner products on any rectilinear grid. On
+    uniform cells R = c Pᵀ with c = (h / H)^D; masses of ones give c = 1,
+    which reproduces gridax.
 
     Attributes:
         prolongation: P, a plan from the coarse grid to the fine one.
-        scale: c; (h / H)^D makes R the adjoint of P between the grids'
-            mass-weighted inner products, and c = 1 reproduces gridax.
+        fine_mass: The diagonal of M_h, one volume per fine cell.
+        coarse_mass: The diagonal of M_H, one volume per coarse cell.
     """
 
     prolongation: Plan
-    scale: float
+    fine_mass: Float[Array, " fine"]
+    coarse_mass: Float[Array, " coarse"]
 
     def prolong(
         self, coarse: Float[Array, "*batch coarse"]
@@ -651,7 +658,7 @@ class Transfer(eqx.Module):
     def restrict(
         self, fine: Float[Array, "*batch fine"]
     ) -> Float[Array, "*batch coarse"]:
-        """R u_h = c Pᵀ u_h."""
+        """R u_h = M_H⁻¹ Pᵀ M_h u_h, which is c Pᵀ u_h on uniform cells."""
         ...
 
     def galerkin(
@@ -673,11 +680,12 @@ def interpolating_transfer(
 
 # proposed (F2)
 def conservative_transfer(coarse: Grid, fine: Grid) -> Transfer:
-    """R averages fine cells into coarse cells; P copies back; R = k^(−D) Pᵀ.
+    """R averages fine cells into coarse cells by volume; P copies back.
 
-    k = H / h is the nesting factor per axis, read from the two grids (3 for
-    20 m into 60 m), so R of a constant is that constant and R keeps the
-    integral for any k.
+    R = M_H⁻¹ Pᵀ M_h with the cell volumes of the two grids, so R of a
+    constant is that constant and R keeps the integral on any rectilinear
+    grid. On uniform cells it is k^(−D) Pᵀ, with k = H / h the nesting factor
+    per axis (3 for 20 m into 60 m).
 
     Raises:
         GeometryError: If the coarse cells are not whole blocks of fine cells.
@@ -1019,7 +1027,7 @@ Proposed, for the owner to accept or change.
 | --- | --- | --- |
 | GS-D1 | functax holds operators that change a function's representation; integrix holds those that integrate against a measure | keeps functax's "a rule is data" and integrix decision 3 intact; one test decides every new operator |
 | GS-D2 | Every linear operator returns the Euclidean transpose as `adjoint`, offers `weighted_adjoint`, wraps `__call__` in `custom_vjp`, and filter plans carry a `self_adjoint` flag | reflect, wrap and constant filters are self-adjoint, mirror, nearest and masked ones are not (§5), and a wrong adjoint fails silently at the edges |
-| GS-D3 | Grid transfer is a new public module `functax.transfer`, with c exposed and defaulting to (h/H)^D; gridax adopts it with c = 1 | c cancels in the coarse correction but scales a restricted field by 2^D |
+| GS-D3 | Grid transfer is a new public module `functax.transfer`; a `Transfer` holds the two grids' cell volumes, so R = M\_H⁻¹ Pᵀ M\_h (c = (h/H)^D on uniform cells); gridax adopts it with volumes of ones (c = 1) | c cancels in the coarse correction but scales a restricted field by 2^D, and a scalar c does not conserve on nonuniform cells |
 | GS-D4 | The trace is a plan onto a curve rule's nodes, bilinear by default; the flux stays `integrix.rule.integrate` | the strip method is biased by up to 12 % at oblique winds, and integrix decision 13 already gives line integrals to integrix |
 | GS-D5 | `IntegralOperator` lives in integrix on the existing `KernelLike` protocol; integrix never imports kernellib and never names a function `nystrom` | kernel means, Bayesian quadrature, Fredholm and Volterra operators belong together; kernellib's Nyström is a different method [@williams2001nystrom] |
 | GS-D6 | The spectral response stays radiomax's `response_matrix`; its compact form is radiomax's `compact_response`, with dense rows when a band is not sparse | one response matrix in the stack, as the owner decided on 23 Nov 2026; narrow bands are 7 % dense, broad ones may not be |
@@ -1045,7 +1053,7 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | Step | Repo | Work | Oracle | Gate |
 | --- | --- | --- | --- | --- |
 | S1 | functax | `FilterPlan` and the scheme twins `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter`; `custom_vjp` on plans | dot-product test for all five modes, with and without a mask; asymmetry 0 for reflect, wrap and constant and nonzero for mirror and nearest (§5); agreement with SciPy's `ndimage.gaussian_filter` | GS-D2, GS-O2 |
-| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
+| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = M\_H⁻¹ Pᵀ M\_h, and c Pᵀ on uniform cells, to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1 and on nonuniform rectilinear cells, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution` | `expect.kernel_mean` to 10⁻¹²; flat memory as M grows | GS-D5, GS-O1 |
 | S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `ColumnPlumeKernel` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |

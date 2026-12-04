@@ -97,6 +97,14 @@ def test_grid_transfer(output: str, table: str) -> None:
     assert float(rows[1][3]) == 9 / 4
     assert "for both; 1 for both" in table
     assert "at k = 3 gives 9/4)" in table
+    exact, weighted, halved = numbers(
+        output,
+        r"nonuniform conservative restriction: fine integral (\S+); "
+        r"M_H\^-1 P\^T M_h gives (\S+); \(1/2\) P\^T gives (\S+)",
+    )
+    assert exact == weighted == 1.0
+    assert halved == 1.5
+    assert "P\u1d40 M\\_h: 1; \u00bd P\u1d40: 1.5 |" in table
 
 
 def test_transect_flux(output: str, table: str) -> None:
