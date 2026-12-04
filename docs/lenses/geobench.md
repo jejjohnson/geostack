@@ -2,7 +2,7 @@
 title: "GeoBench"
 subtitle: "GeoStack · GeoBench · design map · 1 December 2026"
 short_title: "GeoBench"
-description: "A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis. This page builds GeoBench from that theory, with how to keep a reference honest and what a score ca"
+description: "A benchmark is an experiment on methods, and geoscience can test four things: interpolation, state estimation, forecasting, and learning a map (emulation, identification, representation), in the factual world or an intervened one, for four activities: discovery, monitoring, attribution and analysis."
 label: "lens-geobench"
 date: "2026-12-01"
 ---
@@ -13,41 +13,115 @@ A benchmark is an experiment on methods, and geoscience can test four things: in
 
 +++
 
-:::{figure} ../images/lenses/geobench/fig01.png
-:label: fig-lens-geobench-1
-:alt: Shelves
-:width: 100%
+<div class="gs-legend" aria-label="Shelves">
+<div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
+<div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">fit</span><span class="gs-who">inferax, pyrox</span></div>
+<div><span class="gs-chip gs-physics"></span><span class="gs-k gs-physics">physics</span><span class="gs-who">GeoNumerics</span></div>
+<div><span class="gs-chip gs-data"></span><span class="gs-k gs-data">data</span><span class="gs-who">GeoStack (geotoolz)</span></div>
+<div><span class="gs-chip gs-assemble"></span><span class="gs-k gs-assemble">assemble</span><span class="gs-who">GeoModels</span></div>
+<div><span class="gs-chip gs-orch"></span><span class="gs-k gs-orch">orchestrate</span><span class="gs-who">pipekit</span></div>
+<div><span class="gs-chip gs-chip-dash"></span><span class="gs-who">dashed, numbered: off the shelf the lens expects, or no library yet</span></div>
+<div><span class="gs-badge gs-badge-d">D</span><span class="gs-who">handed to the data-engineering lens</span></div>
+<div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
+</div>
 
-Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
-:::
-
-:::{figure} ../images/lenses/geobench/fig02.png
-:label: fig-lens-geobench-2
-:alt: Figure
-:width: 100%
-
-:::
+<div class="gs-gb-part"><span class="gs-gb-pn">Part I</span><span class="gs-gb-pt">Theory</span><span class="gs-gb-ps">what can be tested, and how we know</span></div>
 
 (lens-geobench-experiment)=
 ## A benchmark is an experiment on methods
 
 A benchmark makes a claim of one shape: method A answers question Q better than method B, under conditions C, and we can say why. That is an experiment whose subjects are methods. It has the parts of any experiment: a world that generates data, a question, the answers being compared, a reference that stands in for the truth, and a measurement. Two more parts make it repeatable: the cell, a comparison that changes one thing at a time, and the card, the protocol frozen before anything runs. The first five are theory and come first on this page; the last two are design.
 
-:::{figure} ../images/lenses/geobench/fig03.png
-:label: fig-lens-geobench-3
-:alt: Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
-:width: 100%
+(fig-lens-geobench-3)=
+:::::{div}
+:class: gs-figure
 
-Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
+
+:::{div}
+:class: gs-flow-title
+Theory
 :::
 
-Symbols: $\mathbf{x} \in \mathbb{R}^{D_x}$ the state of the world, $\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\mathbf{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\mathbf{y} \in \mathbb{R}^{D_y}$ the data; $\psi \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over ψ; $\psi^\star$ the truth, $p_\tau(\psi \mid \mathbf{y})$ the exact posterior of the model at tier $\tau$, $\mathbf{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">World</span>{span .gs-q}`state $\vect{x}$, parameters $\gvect{\theta}$, inputs $\vect{u}$`{span .gs-libs}`$\vect{y} \sim p(\vect{y} \mid \vect{x}, \gvect{\theta}; \vect{u})$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Question</span>{span .gs-q}`an estimand $\gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta})$, from $\vect{y}$`<span class="gs-libs">under stated conditions, for a decision</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Answer</span><span class="gs-q">a method m maps the data to a belief</span>{span .gs-libs}`$\vect{y} \mapsto q_m(\gvect{\psi} \mid \vect{y})$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Reference</span><span class="gs-q">what the answer is held against</span>{span .gs-libs}`$\gvect{\psi}^\star$ · $p_\tau(\gvect{\psi} \mid \vect{y})$ · $\vect{y}_\text{ref}$`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Score</span><span class="gs-q">one number per comparison, tagged</span>{span .gs-libs}`$S(q_m, \text{ref})$ · unit · lens · stage`
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+Design
+:::
+
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">Cell</span><span class="gs-q">a controlled contrast: two answers, one factor apart</span><span class="gs-libs">(level, tier, rung, variant)</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">Card</span><span class="gs-q">the frozen protocol, written before it runs</span><span class="gs-libs">question · cases · split · scores · hash</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
+Each layer is defined only once the one above it is. A score without a reference is a number; a reference without a question is a dataset.
+:::
+:::::
+
+Symbols: $\vect{x} \in \mathbb{R}^{D_x}$ the state of the world, $\gvect{\theta} \in \mathbb{R}^{D_\theta}$ its parameters, $\vect{u} \in \mathbb{R}^{D_u}$ the inputs (forcing, geometry), given rather than inferred, $\vect{y} \in \mathbb{R}^{D_y}$ the data; $\gvect{\psi} \in \mathbb{R}^{D_\psi}$ the estimand, the quantity a question asks for, and $g_\psi$ the map that computes it; $m$ a method and $q_m$ its answer, a value, an interval or a distribution over $\gvect{\psi}$; $\gvect{\psi}^\star$ the truth, $p_\tau(\gvect{\psi} \mid \vect{y})$ the exact posterior of the model at tier $\tau$, $\vect{y}_\text{ref}$ independent data; $S \in \mathbb{R}$ a score.
 
 $$
-\mathbf{y} \sim p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\theta}; \mathbf{u}), \ \ \ \  \psi = g_\psi(\mathbf{x}, \boldsymbol{\theta}), \ \ \ \  m: \mathbf{y} \mapsto q_m(\psi \mid \mathbf{y}), \ \ \ \  S(q_m, \text{ref}) \in \mathbb{R}
+\vect{y} \sim p(\vect{y} \mid \vect{x}, \gvect{\theta}; \vect{u}), \ \ \ \  \gvect{\psi} = g_\psi(\vect{x}, \gvect{\theta}), \ \ \ \  m: \vect{y} \mapsto q_m(\gvect{\psi} \mid \vect{y}), \ \ \ \  S(q_m, \text{ref}) \in \mathbb{R}
 $$
 
-The reference is one of three things, in falling order of strength: the truth ψ⋆, which exists only in a simulation or a controlled experiment; the exact answer of a model, p_τ(ψ | y), which says what the method should have computed; or independent data y_ref that the method never saw.
+The reference is one of three things, in falling order of strength: the truth $\gvect{\psi}^\star$, which exists only in a simulation or a controlled experiment; the exact answer of a model, $p_\tau(\gvect{\psi} \mid \vect{y})$, which says what the method should have computed; or independent data $\vect{y}_\text{ref}$ that the method never saw.
 
 | Part | What it is | In the running example |
 |---|---|---|
@@ -55,50 +129,138 @@ The reference is one of three things, in falling order of strength: the truth ψ
 | Question | what is asked, from what, for what | how much methane is this source emitting, from an L3 enhancement map, to decide whether to flag it |
 | Answer | a method's belief about the estimand | IME gives a number; the conjugate model a Gaussian; NUTS a posterior |
 | Reference | what the answer is held against | the simulated Q, the NUTS posterior, the metered rate of a controlled release |
-| Score | one number per comparison | SBC rank, interval coverage, W₁ to the oracle, gap to IME |
+| Score | one number per comparison | SBC rank, interval coverage, $W_1$ to the oracle, gap to IME |
 
 (lens-geobench-primitives)=
 ## Four things a benchmark can test
 
 Every geoscience question asks for one of four things, and what separates them is where the unknown sits relative to the data. Interpolation asks for an observable where it was not observed. State estimation asks for something hidden behind the data: a state, a parameter, a source. Forecasting asks for what comes after the data ends. The fourth asks for a map rather than a value, and it splits by what the map is learned from: a simulator (emulation), observations (identification, such as a closure learned from data), or no target at all (representation). Detection, classification, retrieval, attribution and derived products are not further kinds: each is one of these four. Neither is a counterfactual: it is one of the four, asked of a world that did not happen.
 
-:::{figure} ../images/lenses/geobench/fig04.png
-:label: fig-lens-geobench-4
-:alt: Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
-:width: 100%
+(fig-lens-geobench-4)=
+::::::{div}
+:class: gs-figure
 
-Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
+:::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
+
+<div class="gs-gb-pr-panel" aria-label="Interpolation">
+<span class="gs-gb-pr-title">Interpolation</span>
+<span class="gs-gb-pr-sub">an observable, where it was not observed</span>
+<div class="gs-gb-pr-track">
+<span class="gs-gb-pr-clip"><span class="gs-gb-pr-hump" style="left:0%;width:28%;top:27%;height:22%"></span><span class="gs-gb-pr-trough" style="left:28%;width:20%;top:49%;height:21%"></span><span class="gs-gb-pr-hump" style="left:48%;width:37%;top:15%;height:34%"></span><span class="gs-gb-pr-trough" style="left:85%;width:30%;top:49%;height:21%"></span></span>
+<span class="gs-gb-pr-axis" style="top:100%"></span>
+<span class="gs-gb-pr-dot" style="left:3.9%;top:54%"></span><span class="gs-gb-pr-dot" style="left:13.1%;top:21%"></span><span class="gs-gb-pr-dot" style="left:27.2%;top:56%"></span><span class="gs-gb-pr-dot" style="left:36.2%;top:70%"></span><span class="gs-gb-pr-dot" style="left:52.2%;top:39%"></span><span class="gs-gb-pr-dot" style="left:61.1%;top:28%"></span><span class="gs-gb-pr-dot" style="left:70%;top:28%"></span>
+<span class="gs-gb-pr-ring" style="left:19.8%;top:28%">?</span><span class="gs-gb-pr-ring" style="left:43.9%;top:66%">?</span><span class="gs-gb-pr-ring" style="left:85.9%;top:54%">?</span>
+</div>
+</div>
+
+::::{div}
+:class: gs-gb-pr-panel
+
+<span class="gs-gb-pr-title">State estimation</span><span class="gs-gb-pr-sub">a hidden state or parameter behind the data</span>{span .gs-gb-pr-lab}`$\vect{y}$, observed`
+
+:::{div}
+:class: gs-gb-pr-track gs-gb-pr-tall
+<span class="gs-gb-pr-axis" style="top:31%"></span><span class="gs-gb-pr-drop" style="left:3.9%;top:31%;height:62%"></span><span class="gs-gb-pr-drop" style="left:13.1%;top:31%;height:59%"></span><span class="gs-gb-pr-drop" style="left:27.2%;top:31%;height:58%"></span><span class="gs-gb-pr-drop" style="left:36.2%;top:31%;height:58%"></span><span class="gs-gb-pr-drop" style="left:52.2%;top:31%;height:62%"></span><span class="gs-gb-pr-drop" style="left:61.1%;top:31%;height:54%"></span><span class="gs-gb-pr-drop" style="left:70%;top:31%;height:49%"></span><span class="gs-gb-pr-hump gs-gb-pr-hidden" style="left:0%;width:55%;top:89%;height:8%"></span><span class="gs-gb-pr-hump gs-gb-pr-hidden" style="left:55%;width:45%;top:79%;height:18%"></span><span class="gs-gb-pr-dot" style="left:3.9%;top:11%"></span><span class="gs-gb-pr-dot" style="left:13.1%;top:11%"></span><span class="gs-gb-pr-dot" style="left:27.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:36.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:52.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:61.1%;top:11%"></span><span class="gs-gb-pr-dot" style="left:70%;top:11%"></span>
 :::
 
-Here $\mathbf{s} \in \Omega$ is a location, $t$ a time, $\mathbf{y}_{1:N}$ the $N$ observations and $(\mathbf{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu})$ its learned stand-in with weights $\boldsymbol{\theta}_\text{emu}$, $g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\boldsymbol{\theta}_\text{clo}$, and $g_\text{enc}$ an encoder with parameters $\boldsymbol{\nu}$, whose code is $\mathbf{z} \in \mathbb{R}^{D_z}$.
+{span .gs-gb-pr-lab}`$\vect{x}, \gvect{\theta}$: hidden`
+::::
+
+<div class="gs-gb-pr-panel" aria-label="Forecasting">
+<span class="gs-gb-pr-title">Forecasting</span>
+<span class="gs-gb-pr-sub">the state after the data ends</span>
+<div class="gs-gb-pr-track gs-gb-pr-tall gs-gb-pr-gap">
+<span class="gs-gb-pr-cone" style="left:60%;width:40%;top:8.5%;height:80.5%"><span></span></span>
+<span class="gs-gb-pr-axis" style="top:100%"></span>
+<span class="gs-gb-pr-now" style="left:60%"></span><span class="gs-gb-pr-nowlab" style="left:60%">now</span>
+<span class="gs-gb-pr-dot" style="left:5%;top:70%"></span><span class="gs-gb-pr-dot" style="left:15%;top:50%"></span><span class="gs-gb-pr-dot" style="left:25%;top:61%"></span><span class="gs-gb-pr-dot" style="left:35%;top:40%"></span><span class="gs-gb-pr-dot" style="left:45%;top:53%"></span><span class="gs-gb-pr-dot" style="left:55%;top:46%"></span>
+</div>
+</div>
+
+::::{div}
+:class: gs-gb-pr-panel
+
+<span class="gs-gb-pr-title">Learning a map</span><span class="gs-gb-pr-sub">the map itself, split by what it learns from</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+From a simulator · emulation
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{x}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$\hat{f} \approx f$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box}`$\vect{y}$`
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: the simulator</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+From observations · identification
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{y}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$g_\text{clo}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box}`$f(\cdot ; g_\text{clo})$`
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: none, scored online</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+No target · representation
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{x}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$\vect{z} = g_\text{enc}(\vect{x})$`<span class="gs-gb-pr-arr"></span><span class="gs-gb-pr-box">a task</span>
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: none, scored by probes</span>
+::::
+
+:::{div}
+:class: gs-gb-pr-world
+<span class="gs-gb-pr-wt">Any of the four, in another world</span>{span .gs-gb-pr-sub}`set an input by intervention: $\mathrm{do}(\vect{u} = \vect{u}_1)$`
+:::
+:::::
+
+:::{div}
+:class: gs-figcap
+Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
+:::
+::::::
+
+Here $\vect{s} \in \Omega$ is a location, $t$ a time, $\vect{y}_{1:N}$ the $N$ observations and $(\vect{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \gvect{\theta}_\text{emu})$ its learned stand-in with weights $\gvect{\theta}_\text{emu}$ ($\gvect{\theta}_\text{emu} \in \mathbb{R}^{D_{\theta_\text{emu}}}$), $g_\text{clo}(\cdot ; \gvect{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\gvect{\theta}_\text{clo}$ ($\gvect{\theta}_\text{clo} \in \mathbb{R}^{D_{\theta_\text{clo}}}$), and $g_\text{enc}$ an encoder with parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), whose code is $\vect{z} \in \mathbb{R}^{D_z}$.
 
 $$
-\text{interpolation:}\ \  p(y(\mathbf{s}_*, t_*) \mid \mathbf{y}_{1:N}), \ \  (\mathbf{s}_*, t_*) \notin \text{the observed set}
+\text{interpolation:}\ \  p(y(\vect{s}_*, t_*) \mid \vect{y}_{1:N}), \ \  (\vect{s}_*, t_*) \notin \text{the observed set}
 $$
 
 $$
-\text{state estimation:}\ \  p(\mathbf{x}_{0:T}, \boldsymbol{\theta} \mid \mathbf{y}_{1:T})
+\text{state estimation:}\ \  p(\vect{x}_{0:T}, \gvect{\theta} \mid \vect{y}_{1:T})
 $$
 
 $$
-\text{forecasting:}\ \  p(\mathbf{x}_{T+\ell} \mid \mathbf{y}_{1:T}), \ \  \ell > 0
+\text{forecasting:}\ \  p(\vect{x}_{T+\ell} \mid \vect{y}_{1:T}), \ \  \ell > 0
 $$
 
 $$
-\text{emulation:}\ \  \hat{f}(\cdot ; \boldsymbol{\theta}_\text{emu}) \approx f \ \text{from pairs} \ (\mathbf{x}, f(\mathbf{x}))
+\text{emulation:}\ \  \hat{f}(\cdot ; \gvect{\theta}_\text{emu}) \approx f \ \text{from pairs} \ (\vect{x}, f(\vect{x}))
 $$
 
 $$
-\text{identification:}\ \  f(\cdot ; g_\text{clo}(\cdot ; \boldsymbol{\theta}_\text{clo})) \ \text{fitted to} \ \mathbf{y}_{1:T}
+\text{identification:}\ \  f(\cdot ; g_\text{clo}(\cdot ; \gvect{\theta}_\text{clo})) \ \text{fitted to} \ \vect{y}_{1:T}
 $$
 
 $$
-\text{representation:}\ \  \mathbf{z} = g_\text{enc}(\mathbf{x}; \boldsymbol{\nu}), \ \text{judged by a downstream task}
+\text{representation:}\ \  \vect{z} = g_\text{enc}(\vect{x}; \gvect{\nu}), \ \text{judged by a downstream task}
 $$
 
 | Primitive | The unknown | Its natural reference | How it fails | Levels | Examples |
 |---|---|---|---|---|---|
-| **Interpolation** | an observable, where it was not observed | withheld observations: real data works | smooth where it should be sharp: low RMSE, wrong spectrum | L2 → L3, L3 → L4 | methane: `atm.ch4.grid`, XCH₄ between swaths · ocean: `ocn.ssh.map`, SSH between tracks |
+| **Interpolation** | an observable, where it was not observed | withheld observations: real data works | smooth where it should be sharp: low RMSE, wrong spectrum | L2 → L3, L3 → L4 | methane: `atm.ch4.grid`, $\mathrm{XCH_4}$ between swaths · ocean: `ocn.ssh.map`, SSH between tracks |
 | **State estimation** | a hidden state or parameter behind the data | a simulated truth, an oracle, or rare ground truth | right fit, wrong cause: a confident answer from a wrong model | L1 → L2, L3 → L4, L4 → L5 | methane: `atm.ch4.retrieve`, `atm.ch4.emission`, the column and Q · ocean: currents and the subsurface behind SSH |
 | **Forecasting** | the state after the data ends | the future, when it arrives | skill that collapses after a predictability time | L4 → L4, L4 → L5 | methane: `atm.ch4.persistency`, the wait to the next event · ocean: `ocn.ssh.forecast` |
 | **Map, from a simulator** emulation | a cheap stand-in for a map we can already run | the simulator, on outputs and Jacobians | good outputs, wrong Jacobians; drift when rolled out | parameters → state, state → L1 | methane: `atm.rtm.emulate`, `atm.disp.emulate` · ocean: `ocn.qg.emulate` |
@@ -110,7 +272,7 @@ $$
 
 - **The line between interpolation and state estimation is observable against hidden, not the method.** Mapping SSH with 4D-Var is still interpolation when it is scored on SSH at withheld tracks; inferring currents or the subsurface from the same run is state estimation. The question fixes the primitive; the method's model is its tier.
 - **Parameters are states that do not change.** Calibration and an emission rate are state estimation with the parameters added to the state.
-- **Detection, attribution and derived products are state estimation of a discrete or derived state.** A plume mask, a source-to-facility link and an emission total ψ = g_ψ(x) are all hidden quantities behind the data.
+- **Detection, attribution and derived products are state estimation of a discrete or derived state.** A plume mask, a source-to-facility link and an emission total $\gvect{\psi} = g_\psi(\vect{x})$ are all hidden quantities behind the data.
 - **Inside the fourth, the line is the source, not the object.** An eddy closure fitted to the coarse-grained forcing of a high-resolution run is emulation: the forcing is its reference. The same closure fitted to altimetry is identification: nothing observes the forcing, so it can only be judged by what the model does with it.
 - **Identification and representation have no reference of their own.** A closure is scored online: plug it into the model, run it, and score the model on the other three primitives and on the laws it must keep. Offline skill on the forcing does not predict online stability. A code is scored by probes, as GEO-Bench does. Emulation does have a reference: the simulator, on outputs and Jacobians.
 - **Each primitive decides which truth exists.** Interpolation can be scored on real data by withholding; forecasting by waiting; emulation against the simulator; state estimation needs a simulated truth or a rare ground truth such as a controlled release.
@@ -118,15 +280,15 @@ $$
 (lens-geobench-which-world-the-one-that-happened-or-an-interven)=
 ### Which world: the one that happened, or an intervened one
 
-Some questions ask about a world that did not happen: how much more likely warming made a heatwave, what a facility would emit without a repair, where sea level goes under a scenario. These are not a fifth kind. Each is one of the four, asked of a world where an input $\mathbf{u}$ has been set by intervention to $\mathbf{u}_1$. A projection is a forecast under a scenario. Attributing an event is a contrast between two worlds: with $E$ the event, the probability ratio compares its chance in the factual world with its chance in a world without the cause, $\mathbf{u}_0$:
+Some questions ask about a world that did not happen: how much more likely warming made a heatwave, what a facility would emit without a repair, where sea level goes under a scenario. These are not a fifth kind. Each is one of the four, asked of a world where an input $\vect{u}$ has been set by intervention to $\vect{u}_1$. A projection is a forecast under a scenario. Attributing an event is a contrast between two worlds: with $E$ the event, the probability ratio compares its chance in the factual world with its chance in a world without the cause, $\vect{u}_0$:
 
 $$
-p(\psi \mid \mathbf{y}, \mathrm{do}(\mathbf{u} = \mathbf{u}_1)), \ \ \ \  \mathrm{PR} = \frac{\mathbb{P}(E \mid \text{factual})}{\mathbb{P}(E \mid \mathrm{do}(\mathbf{u} = \mathbf{u}_0))}
+p(\gvect{\psi} \mid \vect{y}, \mathrm{do}(\vect{u} = \vect{u}_1)), \ \ \ \  \mathrm{PR} = \frac{\mathbb{P}(E \mid \text{factual})}{\mathbb{P}(E \mid \mathrm{do}(\vect{u} = \vect{u}_0))}
 $$
 
-The intervened world is never observed, so its only reference is a model, and a card states its world: factual, or `do(u = u₁)`. Three things make a counterfactual answer testable anyway:
+The intervened world is never observed, so its only reference is a model, and a card states its world: factual, or $\mathrm{do}(\vect{u} = \vect{u}_1)$. Three things make a counterfactual answer testable anyway:
 
-- **Interventions that were observed.** A controlled release is an intervention, do(Q = Q₀), whose answer is metered. A facility repair, the 2020 lockdowns and the cooling after Pinatubo are natural experiments. A method's counterfactual claims are scored where one exists.
+- **Interventions that were observed.** A controlled release is an intervention, $\mathrm{do}(Q = Q_0)$, whose answer is metered. A facility repair, the 2020 lockdowns and the cooling after Pinatubo are natural experiments. A method's counterfactual claims are scored where one exists.
 - **Spread across the ladder.** The same counterfactual is asked of every tier, and their spread is the structural uncertainty, reported next to the answer, as multi-model ensembles do in climate attribution.
 - **Laws hold in every world.** Process scores need no reference (see below), so they apply to an intervened world as they do to a forecast.
 
@@ -135,13 +297,34 @@ The intervened world is never observed, so its only reference is a model, and a 
 
 The extreme-events framework names what anyone working with a geophysical event does: discover it, monitor it, attribute it and analyse it, then feed confirmed results back as labels and rerun the archive as methods improve. The primitives are what is computed; the activities are why. An activity composes primitives, and it decides what a good answer is for, so it decides what the scores have to see.
 
-:::{figure} ../images/lenses/geobench/fig05.png
-:label: fig-lens-geobench-5
-:alt: The activities, each with the primitives it composes. Labeling and reanalysis are dashed: a benchmark does not score them, it is built from them.
-:width: 100%
+(fig-lens-geobench-5)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The four activities and the loop that feeds back">
+<div class="gs-flow-title">Activities · from the extreme-events framework</div>
+<div class="gs-gb-loop">
+<div class="gs-step gs-step-data"><span class="gs-name">Discovery</span><span class="gs-q">where is something we were not watching?</span><span class="gs-libs">state estimation: detection</span><span class="gs-libs">representation: search</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Monitoring</span><span class="gs-q">what is happening where we already look?</span><span class="gs-libs">state estimation · interpolation</span><span class="gs-libs">forecasting: persistence</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Attribution</span><span class="gs-q">what caused it, and who is responsible?</span><span class="gs-libs">state estimation of a link</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Analysis</span><span class="gs-q">how much, how often, how is it changing?</span><span class="gs-libs">state estimation: quantification</span><span class="gs-libs">interpolation, forecasting: trends</span></div>
+<div class="gs-flow-title">The loop · where references come from</div>
+<div class="gs-pair">
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Labeling</span><span class="gs-q">a person's verdict</span><span class="gs-libs">makes references</span></div>
+<div class="gs-step gs-step-none gs-step-dashed"><span class="gs-name">Reanalysis</span><span class="gs-q">rerun under a version</span><span class="gs-libs">makes contracts</span></div>
+</div>
+<span class="gs-gb-loop-line gs-gb-loop-up"><span class="gs-gb-loop-label">confirmed results feed back</span></span>
+</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 The activities, each with the primitives it composes. Labeling and reanalysis are dashed: a benchmark does not score them, it is built from them.
 :::
+::::
 
 | Activity | It asks | Composes | It produces | Its scores see | Its reference comes from |
 |---|---|---|---|---|---|
@@ -158,13 +341,13 @@ The activities, each with the primitives it composes. Labeling and reanalysis ar
 (lens-geobench-questions)=
 ## A question: a primitive, for an activity, in a domain
 
-A question pins four things: the estimand ψ, the evidence y (its level and its sensors), the conditions c under which it is asked, and the decision d the answer serves. Its primitive follows from where ψ sits relative to y, and its activity from d. The same estimand can make several questions: an emission rate asked for an inventory and asked for an alert are scored differently.
+A question pins four things: the estimand $\gvect{\psi}$, the evidence $\vect{y}$ (its level and its sensors), the conditions $c$ under which it is asked, and the decision $d$ the answer serves. Its primitive follows from where $\gvect{\psi}$ sits relative to $\vect{y}$, and its activity from $d$. The same estimand can make several questions: an emission rate asked for an inventory and asked for an alert are scored differently.
 
 (lens-geobench-when-a-question-can-be-benchmarked)=
 ### When a question can be benchmarked
 
-- **ψ is defined without a method.** "The ocean state" is not; "daily-mean SSH on a 1/20° grid" is.
-- **ψ is resolvable at the data's scale.** A question asked below the pixel, the revisit or the channel width has no answer in the data (the multiscale page).
+- **$\gvect{\psi}$ is defined without a method.** "The ocean state" is not; "daily-mean SSH on a 1/20° grid" is.
+- **$\gvect{\psi}$ is resolvable at the data's scale.** A question asked below the pixel, the revisit or the channel width has no answer in the data (the multiscale page).
 - **A reference exists.** For at least one of the four kinds of truth below; otherwise the question waits as a card without a score.
 - **The decision is named.** Without it there is nothing for the scores to aim at, and any metric looks as good as any other.
 
@@ -196,15 +379,15 @@ There are four kinds of truth, so a score answers one of four questions. Every s
 
 | Kind | It asks | Its reference | Available for | Error terms it sees |
 |---|---|---|---|---|
-| **Computation** | is the answer what the model implies? | the exact posterior p_τ(ψ \| y) | every primitive, on synthetic or real data | inference, emulation, amortization |
-| **Model** | is the model right? | the next tier p_τ₊₁, or the truth ψ⋆ | synthetic data, where tier τ + 1 is valid | model |
-| **World** | is the answer right? | ψ⋆, or independent data y_ref | interpolation and forecasting on real data; state estimation only with ground truth | all of them, unsplit |
+| **Computation** | is the answer what the model implies? | the exact posterior $p_\tau(\gvect{\psi} \mid \vect{y})$ | every primitive, on synthetic or real data | inference, emulation, amortization |
+| **Model** | is the model right? | the next tier $p_{\tau + 1}$, or the truth $\gvect{\psi}^\star$ | synthetic data, where tier $\tau + 1$ is valid | model |
+| **World** | is the answer right? | $\gvect{\psi}^\star$, or independent data $\vect{y}_\text{ref}$ | interpolation and forecasting on real data; state estimation only with ground truth | all of them, unsplit |
 | **Decision** | does the answer change the action? | the value of the information | no card yet (scientific-ML note 5) | none: a separate axis |
 
 (lens-geobench-the-error-budget)=
 ### The error budget
 
-The first three kinds add up. With $q_\text{amort} = q(\psi \mid \mathbf{y}; \boldsymbol{\nu})$ an amortized answer with network parameters $\boldsymbol{\nu}$, $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
+The first three kinds add up. With $q_\text{amort} = q(\gvect{\psi} \mid \vect{y}; \gvect{\nu})$ an amortized answer with network parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), $p_{\text{emu},\tau}$ the exact answer with an emulator inside, $p_\tau$ the exact answer of the tier-$\tau$ model and $\delta_{\psi^\star}$ the truth as a point mass, the triangle inequality splits the distance to the truth into one term per source of error:
 
 $$
 W_1(q_\text{amort}, \delta_{\psi^\star}) \le \underbrace{W_1(q_\text{amort}, p_{\text{emu},\tau})}_{\text{amortization}} + \underbrace{W_1(p_{\text{emu},\tau}, p_\tau)}_{\text{emulation}} + \underbrace{W_1(p_\tau, p_{\tau+1})}_{\text{model}} + \underbrace{W_1(p_{\tau+1}, \delta_{\psi^\star})}_{\text{inference}}
@@ -217,13 +400,28 @@ The first two terms are computation, the third is the model, the last is the inf
 
 A reference can mislead in two ways. It can be made by the method's own assumptions, so the score sees only part of the error: the inverse crime. Or it can carry its own error, which the score then charges to the method. Each has a fix that turns the problem into a measurement.
 
-:::{figure} ../images/lenses/geobench/fig06.png
-:label: fig-lens-geobench-6
-:alt: The twin ladder for the running example. Each rung keeps the method fixed and makes the truth more like the world; the change in score between two rungs is the error the lower rung could not see.
-:width: 100%
+(fig-lens-geobench-6)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The twin ladder">
+<div class="gs-flow-title">Synthetic · the truth is known</div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Identical twin</span><span class="gs-q">truth from the method's own model</span><span class="gs-libs">Tier I scenes · Tier I inversion</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">adds: model error</span></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Fraternal twin</span><span class="gs-q">truth from another model, real noise</span><span class="gs-libs">Tier III plumes · Tier I inversion</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">adds: the real background</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Hybrid</span><span class="gs-q">a simulated signal in a real scene</span><span class="gs-libs">Tier III plume in a plume-free scene</span></div>
+<div class="gs-switch"><span class="gs-switch-above">the world enters</span><span class="gs-switch-line"></span><span class="gs-switch-below">REAL · THE TRUTH IS MEASURED OR ABSENT</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">Observed intervention</span><span class="gs-q">the world, with a known answer</span><span class="gs-libs">controlled releases · metered Q</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">adds: everything, unsplit</span></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Independent data</span><span class="gs-q">the world, judged by other data</span><span class="gs-libs">inventories · a second sensor</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 The twin ladder for the running example. Each rung keeps the method fixed and makes the truth more like the world; the change in score between two rungs is the error the lower rung could not see.
 :::
+::::
 
 (lens-geobench-the-inverse-crime-and-the-twin-ladder)=
 ### The inverse crime, and the twin ladder
@@ -233,7 +431,7 @@ A synthetic truth made by the same model, grid, prior and noise model that the m
 | Rung | Truth made by | Adds | In the running example |
 |---|---|---|---|
 | **Identical twin** | the method's own model, grid, prior and noise | inference; amortization and emulation | Tier I scenes, inverted with Tier I |
-| **Fraternal twin** | another model: a higher tier, a finer grid, other numerics; θ from a wider distribution than the prior; noise from a bank of real residuals | model error | Tier III plumes and real noise, inverted with Tier I |
+| **Fraternal twin** | another model: a higher tier, a finer grid, other numerics; $\gvect{\theta}$ from a wider distribution than the prior; noise from a bank of real residuals | model error | Tier III plumes and real noise, inverted with Tier I |
 | **Hybrid** | a simulated signal inserted into real data | the real background and its clutter | Tier III plumes added to real scenes that have none |
 | **Observed intervention** | the world, under a known intervention | the world, with a known answer | controlled releases, metered Q |
 | **Independent data** | the world | everything, unsplit | an inventory, a second sensor |
@@ -251,7 +449,7 @@ With $S$ a score where lower is better, measured on one rung, each difference is
 (lens-geobench-references-have-errors)=
 ### References have errors
 
-Write $\psi_\text{ref}$ for the value a reference reports, and model it by its error model $p(\psi_\text{ref} \mid \psi^\star)$: the distribution of what the reference reports when the truth is $\psi^\star$. It can take any form: additive or multiplicative, skewed, bounded, heavy-tailed, or a confusion matrix for labels.
+Write $\gvect{\psi}_\text{ref}$ for the value a reference reports, and model it by its error model $p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star)$: the distribution of what the reference reports when the truth is $\gvect{\psi}^\star$. It can take any form: additive or multiplicative, skewed, bounded, heavy-tailed, or a confusion matrix for labels.
 
 | Reference | Error model | Form |
 |---|---|---|
@@ -261,24 +459,24 @@ Write $\psi_\text{ref}$ for the value a reference reports, and model it by its e
 | Counts: detections, pixels flagged | counting noise | Poisson or negative binomial |
 | A label from an annotator | a confusion matrix: P(label \| true class) | categorical |
 
-Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\psi)$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\psi^\star$.
+Two moves need only the error model. The first scores what the method predicts about the reference instead of the reference as if it were the truth: push the method's answer $q_m(\gvect{\psi})$ through the error model, then score the result with a proper score $S$ (Ferro 2017). When the error model is right, this ranks methods by how well they know $\gvect{\psi}^\star$.
 
 $$
-q_{\text{ref},m}(\psi_\text{ref}) = \int p(\psi_\text{ref} \mid \psi) q_m(\psi) \mathrm{d}\psi, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \psi_\text{ref})
+q_{\text{ref},m}(\gvect{\psi}_\text{ref}) = \int p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}) q_m(\gvect{\psi}) \mathrm{d}\gvect{\psi}, \ \ \ \  \text{score} = S(q_{\text{ref},m}, \gvect{\psi}_\text{ref})
 $$
 
-The second is the noise floor: the expected score of a perfect method, one that knows $\psi^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
+The second is the noise floor: the expected score of a perfect method, one that knows $\gvect{\psi}^\star$ exactly, so its prediction of the reference is the error model itself. No method can do better, and two methods closer than the floor's uncertainty cannot be told apart.
 
 $$
-S_\text{floor} = \mathbb{E}_{p(\psi^\star)} \mathbb{E}_{p(\psi_\text{ref} \mid \psi^\star)}[S(p(\cdot \mid \psi^\star), \psi_\text{ref})]
+S_\text{floor} = \mathbb{E}_{p(\gvect{\psi}^\star)} \mathbb{E}_{p(\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star)}[S(p(\cdot \mid \gvect{\psi}^\star), \gvect{\psi}_\text{ref})]
 $$
 
-For the log score the floor is the conditional entropy $\mathbb{H}[\psi_\text{ref} \mid \psi^\star]$. The familiar cases are special cases. If the error is additive, zero mean, variance $\sigma_\text{ref}^2$ and independent of the method's error, whatever its distribution, the squared error of a point answer $\hat{\psi}_m$ splits as $\mathbb{E}[(\hat{\psi}_m - \psi_\text{ref})^2] = \mathbb{E}[(\hat{\psi}_m - \psi^\star)^2] + \sigma_\text{ref}^2$, so its floor is $\sigma_\text{ref}^2$. If the error is also Gaussian and the answer is $\mathcal{N}(\mu_m, \sigma_m^2)$, the push-forward is $\mathcal{N}(\mu_m, \sigma_m^2 + \sigma_\text{ref}^2)$, in closed form.
+For the log score the floor is the conditional entropy $\mathbb{H}[\gvect{\psi}_\text{ref} \mid \gvect{\psi}^\star]$. The familiar cases are special cases. If the error is additive, zero mean, variance $\sigma_\text{ref}^2$ and independent of the method's error, whatever its distribution, the squared error of a point answer $\hat{\gvect{\psi}}_m$ splits as $\mathbb{E}[(\hat{\gvect{\psi}}_m - \gvect{\psi}_\text{ref})^2] = \mathbb{E}[(\hat{\gvect{\psi}}_m - \gvect{\psi}^\star)^2] + \sigma_\text{ref}^2$, so its floor is $\sigma_\text{ref}^2$. If the error is also Gaussian and the answer is $\mathcal{N}(\mu_m, \sigma_m^2)$ for a scalar $\gvect{\psi}$, the push-forward is $\mathcal{N}(\mu_m, \sigma_m^2 + \sigma_\text{ref}^2)$, in closed form.
 
 - **Every reference carries an error model, with its source.** Its family and parameters, and where they came from: a metering campaign, repeated annotation, a reanalysis ensemble, an instrument's specification. A card with no error model scores against a perfect reference and says so.
 - **Draw the floor under every score.** Computed from the error model, by Monte Carlo when there is no closed form.
 - **Without truth, estimate the error model.** Triple collocation gives each of three independent estimates its error variance with no truth (Stoffelen 1998), but it assumes linear, additive errors; multiplicative errors become additive in log space. Beyond that, treat the truth as a latent variable and fit the error models of all the references jointly.
-- **Labels are references too.** Each annotator gets a confusion matrix, estimated from repeated labels with no truth (Dawid and Skene 1979); Cohen's κ summarises it. A detector is scored against the label distribution, and none is ranked above another by less than the annotators disagree.
+- **Labels are references too.** Each annotator gets a confusion matrix, estimated from repeated labels with no truth (Dawid and Skene 1979); Cohen's $\kappa$ summarises it. A detector is scored against the label distribution, and none is ranked above another by less than the annotators disagree.
 
 (lens-geobench-scores)=
 ## What a score can see
@@ -312,25 +510,49 @@ Cook and Campbell name four ways a comparison can be wrong: statistical conclusi
 | **External** | results carry beyond the benchmark | a synthetic world that is too kind; one region, one season; the bulk scored, the tails asked about | the twin ladder; temporal and regime holdouts; tail scores; scenario strata |
 | **Reference** | the reference is better than what it judges | the inverse crime; a reference made by a method under test; the reference's error charged to the method | the twin ladder; provenance on the card; the reference's error model and its noise floor |
 
-:::{figure} ../images/lenses/geobench/fig07.png
-:label: fig-lens-geobench-7
-:alt: Figure
-:width: 100%
-
-:::
+<div class="gs-gb-part"><span class="gs-gb-pn">Part II</span><span class="gs-gb-pt">Design</span><span class="gs-gb-ps">the cell and the card</span></div>
 
 (lens-geobench-cube)=
 ## The cell: a controlled contrast
 
 A cell fixes every factor of the experiment but the ones it names, so a comparison between two cells that differ in one coordinate attributes the score difference to that coordinate. That is why the cell has these four axes: three of them isolate one term each of the error budget, and the fourth, the level, is the question being asked. Scenario and regime are not factors you choose between: they are strata you condition on, because they decide which truths exist.
 
-:::{figure} ../images/lenses/geobench/fig08.png
-:label: fig-lens-geobench-8
-:alt: Two faces of the methane cube: tiers against rungs, as plumax's README reports them today, and the level face, a cascade of four cards from retrieval to persistency.
-:width: 100%
+(fig-lens-geobench-8)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="Two faces of the methane cube">
+<div class="gs-gb-cube" aria-label="Tiers against rungs">
+<span class="gs-gb-cube-head gs-gb-corner">Tier · rung</span>
+<span class="gs-gb-cube-head gs-gb-rung">1</span>
+<span class="gs-gb-cube-head gs-gb-rung">2</span>
+<span class="gs-gb-cube-head gs-gb-rung">3</span>
+<span class="gs-gb-cube-head gs-gb-rung">4</span>
+<span class="gs-gb-cube-head gs-gb-rung">5</span>
+<span class="gs-gb-cube-head gs-gb-rung">6</span>
+<span class="gs-gb-tier">I</span><span class="gs-gb-tname">plume</span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-skip">—</span><span class="gs-gb-tile gs-gb-skip">—</span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span>
+<span class="gs-gb-tier">II</span><span class="gs-gb-tname">particles</span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span>
+<span class="gs-gb-tier">III</span><span class="gs-gb-tname">Eulerian</span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span>
+<span class="gs-gb-tier">IV</span><span class="gs-gb-tname">coupled</span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span>
+<span class="gs-gb-tier">V</span><span class="gs-gb-tname">population</span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-done"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span><span class="gs-gb-tile gs-gb-open"></span>
+</div>
+<div class="gs-gb-cube-key"><span><span class="gs-gb-tile gs-gb-done"></span>landed</span><span><span class="gs-gb-tile gs-gb-open"></span>open</span><span><span class="gs-gb-tile gs-gb-skip"></span>skipped: the model is cheap</span></div>
+<div class="gs-gb-cube-steps">1 model · 2 inference · 3 emulator · 4 emulator inference<br>5 amortized · 6 improve</div>
+<div class="gs-flow-title">The level face · one cascade</div>
+<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.retrieve</span><span class="gs-tags"><span class="gs-lvl">L1 → L2</span></span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.grid</span><span class="gs-tags"><span class="gs-lvl">L2 → L3</span></span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-orch"><span class="gs-gb-id">atm.ch4.emission</span><span class="gs-tags"><span class="gs-lvl">L3 → L4</span></span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-none"><span class="gs-gb-id">atm.ch4.persistency</span><span class="gs-tags"><span class="gs-lvl">L4 → L5</span></span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Two faces of the methane cube: tiers against rungs, as plumax's README reports them today, and the level face, a cascade of four cards from retrieval to persistency.
 :::
+::::
 
 | Axis | Isolates | Values | Engine today | Proposed |
 |---|---|---|---|---|
@@ -349,12 +571,12 @@ Two faces of the methane cube: tiers against rungs, as plumax's README reports t
 | Rung | Reference | In ReferenceRule |
 |---|---|---|
 | 1 model | nothing: it is the generator | `NONE` today |
-| 2 inference | known θ in the synthetic regime; the tracks in the real one | `KNOWN_THETA` today; tracks proposed |
+| 2 inference | known $\gvect{\theta}$ in the synthetic regime; the tracks in the real one | `KNOWN_THETA` today; tracks proposed |
 | 3 emulator | the tier's simulator, on outputs and Jacobians | `SIMULATOR_OUTPUT` today; Jacobians proposed |
 | 4 emulator inference | the same tier's rung-2 oracle | `ORACLE_POSTERIOR` today; per tier proposed |
-| 5 amortized | the same tier's rung-2 oracle, and known θ | `ORACLE_POSTERIOR` today |
+| 5 amortized | the same tier's rung-2 oracle, and known $\gvect{\theta}$ | `ORACLE_POSTERIOR` today |
 | 6 improve | what it replaces: one component swapped | `BEST_VALIDATED_BELOW` today |
-| tier τ + 1 | tier τ, only where τ + 1 is the better physics | proposed |
+| tier $\tau + 1$ | tier $\tau$, only where $\tau + 1$ is the better physics | proposed |
 
 (lens-geobench-a-contrast-with-its-interval)=
 ### A contrast with its interval
@@ -397,18 +619,115 @@ which is 1 for a perfect answer and 0 for no better than the baseline. Beating t
 
 A card is the experiment written down before it runs: the question, the cases and how they are drawn, the split, the references and the scores, and what counts as success. Fixing these first is what stops a benchmark from drifting toward whatever the newest method is good at. Each field defends one kind of validity, and the card's coordinates place it in the cube.
 
-:::{figure} ../images/lenses/geobench/fig09.png
-:label: fig-lens-geobench-9
-:alt: The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
-:width: 100%
+(fig-lens-geobench-9)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
+
+:::{div}
+:class: gs-step gs-step-none
+<span class="gs-name">atm.ch4.emission</span><span class="gs-q">state estimation, for analysis: how much methane?</span><span class="gs-libs">one question · one reference · scores</span>
+:::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+The cell · four coordinates
+:::
+
+::::{div}
+:class: gs-gb-grid
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Level</span><span class="gs-q">L3 → L4: plume → Q</span><span class="gs-libs">data levels</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-assemble
+<span class="gs-name">Tier</span><span class="gs-q">plumax I → IV</span><span class="gs-libs">model ladder</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Rung</span><span class="gs-q">the six steps</span><span class="gs-libs">modelling cycle</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Variant</span><span class="gs-q">IME · conjugate · NUTS</span><span class="gs-libs">SciML · numerics</span>
+:::
+::::
+
+:::{div}
+:class: gs-arrow
+:::
+
+:::{div}
+:class: gs-flow-title
+The card · metadata
+:::
+
+::::{div}
+:class: gs-gb-grid
+
+:::{div}
+:class: gs-step gs-step-describe
+<span class="gs-name">Regime</span><span class="gs-q">OSSE and OSE</span><span class="gs-libs">synthetic · real</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-physics
+<span class="gs-name">Scenario</span><span class="gs-q">60 m SWIR, 64 × 64</span><span class="gs-libs">multiscale RS</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-data
+<span class="gs-name">Data recipe</span><span class="gs-q">catalog, match, split</span><span class="gs-libs">data engineering</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch
+<span class="gs-name">Reference</span>{span .gs-q}`$\gvect{\theta}$, oracle, release, errors`<span class="gs-libs">six-step rule</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-assemble
+<span class="gs-name">Truth</span><span class="gs-q">Tier III ≠ Tier I</span><span class="gs-libs">twin ladder</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-fit
+<span class="gs-name">Baselines</span><span class="gs-q">floor · bar</span><span class="gs-libs">prior · IME</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-orch gs-gb-full
+<span class="gs-name">Scores</span>{span .gs-q}`SBC · coverage · $W_1$ to oracle · skill`<span class="gs-libs">Unit × Lens × Stage + scale</span><span class="gs-libs">+ tails · cost · KL prior → posterior</span>
+:::
+
+:::{div}
+:class: gs-step gs-step-none gs-gb-full
+<span class="gs-name">Contract</span><span class="gs-q">card, recipes, split, scorers, lockfile</span><span class="gs-libs">pipekit hashing · pipekit-experiment</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 The four coordinates are the cell; the metadata says how the cell is run and scored. Colours are the shelves of the code that fills each field.
 :::
+::::::
 
 | Field | What it pins | Defends | atm.ch4.emission | Engine today |
 |---|---|---|---|---|
 | **Primitive, activity** | what is asked, and why | construct | state estimation, for analysis | proposed |
-| World | the factual world, or an intervention | construct | factual; a controlled release is do(Q = Q₀) | proposed |
+| World | the factual world, or an intervention | construct | factual; a controlled release is $\mathrm{do}(Q = Q_0)$ | proposed |
 | **Level** | the transition it scores | construct | L3 → L4 | `Cell.level` part |
 | **Tier** | which physics | reference | plumax Tier I, then II to IV | proposed |
 | **Rung** | which step of the six | reference | 2 the oracle, 5 amortized | `Cell.rung` today |
@@ -417,9 +736,9 @@ The four coordinates are the cell; the metadata says how the cell is run and sco
 | Scenario | the scales, the sensor, the conditions | external | EMIT-like SWIR, 60 m, 64 × 64; wind speed U, stability class | proposed |
 | Data recipe | how cases are found, matched and split; when inputs were available | internal, external | a catalogue query; releases held out by campaign; the latest year held out; inputs as of the scene time | proposed |
 | Truth generator | which model makes the synthetic truth, and how it differs from the method's | reference | Tier III plumes and real noise; the method assumes Tier I and white noise | proposed |
-| Reference | what each cell is held against, with its error model and provenance | reference | known θ, the tier's oracle, the metered rate and its uncertainty | `ReferenceRule` today; error models proposed |
+| Reference | what each cell is held against, with its error model and provenance | reference | known $\gvect{\theta}$, the tier's oracle, the metered rate and its uncertainty | `ReferenceRule` today; error models proposed |
 | Baselines | a floor and a bar | construct | floor: the prior; bar: IME | proposed |
-| Scores | what failure can be seen, at which scale, and which truth | construct | SBC, coverage, W₁ to the oracle, skill against both baselines; the largest decile of Q; cost per scene; KL from prior to posterior | tags today; scale, cost and posterior scorers proposed |
+| Scores | what failure can be seen, at which scale, and which truth | construct | SBC, coverage, $W_1$ to the oracle, skill against both baselines; the largest decile of Q; cost per scene; KL from prior to posterior | tags today; scale, cost and posterior scorers proposed |
 | Contract | the hash that freezes it all | internal | card, recipes, split, scorers, lockfile | proposed |
 
 (lens-geobench-a-cards-life)=
@@ -430,20 +749,15 @@ The four coordinates are the cell; the metadata says how the cell is run and sco
 (lens-geobench-the-running-example)=
 ### The running example
 
-The running example's model, with $Q \in \mathbb{R}_{\ge 0}$ the emission rate (kg/s); $\mathbf{u} = (U, c_\text{stab})$ the inputs, $U$ the wind speed (m/s) and $c_\text{stab}$ the Pasquill stability class; $\mathbf{J}_h(\mathbf{u}) \in \mathbb{R}^{N_\Omega \times 1}$ the footprint, the column enhancement per unit rate in each of $N_\Omega = 4096$ pixels; $\mathbf{y} \in \mathbb{R}^{N_\Omega}$ the retrieved enhancement and $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{N_\Omega \times N_\Omega}$ its error covariance:
+The running example's model, with $Q \in \mathbb{R}_{\ge 0}$ the emission rate ($\mathrm{kg\ s^{-1}}$); $\vect{u} = (U, c_\text{stab})$ the inputs, $U$ the wind speed ($\mathrm{m\ s^{-1}}$) and $c_\text{stab}$ the Pasquill stability class; $\mat{J}_h(\vect{u}) \in \mathbb{R}^{N_\Omega \times 1}$ the footprint, the column enhancement per unit rate in each of $N_\Omega = 4096$ pixels; $\vect{y} \in \mathbb{R}^{N_\Omega}$ the retrieved enhancement and $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{N_\Omega \times N_\Omega}$ its error covariance:
 
 $$
-\mathbf{y} = \mathbf{J}_h(\mathbf{u}) Q + \boldsymbol{\varepsilon}, \ \ \ \  \boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon)
+\vect{y} = \mat{J}_h(\vect{u}) Q + \gvect{\varepsilon}, \ \ \ \  \gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)
 $$
 
 Linear in Q once u is fixed, so its posterior is exact: the engine can be tested on it before any science is, and a learned estimator has to beat both the physics (the IME mass balance) and the exact answer.
 
-:::{figure} ../images/lenses/geobench/fig10.png
-:label: fig-lens-geobench-10
-:alt: Figure
-:width: 100%
-
-:::
+<div class="gs-gb-part"><span class="gs-gb-pn">Part III</span><span class="gs-gb-pt">Build</span><span class="gs-gb-ps">suites, workspace, reports, order</span></div>
 
 (lens-geobench-suites)=
 ## Suites: what is benchmarked
@@ -468,13 +782,33 @@ Forty-one cards in five suites, from the catalogue doc. A suite is a family of c
 
 GeoBench is its own repository beside GeoApps: a uv workspace of four packages on pipekit-evaluate. The engine stays domain-free, the science stays in its libraries, and GeoBench holds only what is specific to comparing them: the cards, the wiring, the data recipes and the record of every run.
 
-:::{figure} ../images/lenses/geobench/fig11.png
-:label: fig-lens-geobench-11
-:alt: Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
-:width: 100%
+(fig-lens-geobench-11)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The GeoBench workspace">
+<div class="gs-gb-loop">
+<div class="gs-step gs-step-none"><span class="gs-name">Suites</span><span class="gs-q">geobench-suites: cards and Tasks, per domain</span><span class="gs-libs">extras: sources, ocean, land, fusion, cal</span></div>
+<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-none"><span class="gs-name">Data</span><span class="gs-q">geobench-data</span><span class="gs-libs">recipes · tracks</span><span class="gs-libs">geocatalog · DVC</span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">Experiment</span><span class="gs-q">geobench-experiment</span><span class="gs-libs">runs · reports</span><span class="gs-libs">pipekit-experiment</span></div>
+</div>
+<div class="gs-join"><span class="gs-gb-head"></span></div>
+<div class="gs-step gs-step-none"><span class="gs-name">Core</span><span class="gs-q">geobench-core: card schema, contract, adapters, CLI</span><span class="gs-libs">pipekit hashing</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-orch"><span class="gs-name">The engine</span><span class="gs-q">Benchmark, cube, reference rules, scorers</span><span class="gs-libs">pipekit-evaluate · -train · -experiment</span></div>
+<div class="gs-gb-gap"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">The science</span><span class="gs-q">forward models, oracles, baselines</span><span class="gs-libs">plumax · sesmax · radtrax · vardax</span><span class="gs-libs">pyrox · geotoolz · gaussx</span></div>
+<span class="gs-gb-loop-line gs-gb-loop-down"><span class="gs-gb-loop-label">through extras only</span></span>
+</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
 :::
+::::
 
 | Package | Owns | Imports | Never imports |
 |---|---|---|---|

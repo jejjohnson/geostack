@@ -42,36 +42,90 @@ The same Sentinel-2 L2A band as the other background pages, now seen as what it 
 (bg-object-storage-keys)=
 ## Keys, not folders
 
-:::{figure} ../images/background/object_storage/fig01.svg
-:label: fig-bg-object-storage-1
-:alt: An object store holds a flat sorted list of keys, each pointing to bytes; a file browser draws folders from the slashes in the keys.
+(fig-bg-object-storage-1)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-os-two">
+<div class="gs-os-col"><span class="gs-os-title">What the store holds: a flat, sorted list of keys</span><div class="gs-os-kv"><span class="gs-os-box gs-os-code">…/S2A_31TCJ_20260612_0_L2A/B11.tif</span><span class="gs-os-ar"></span><span class="gs-os-box gs-os-bytes">bytes</span></div><div class="gs-os-kv"><span class="gs-os-box gs-os-code gs-os-hl">…/S2A_31TCJ_20260612_0_L2A/B12.tif</span><span class="gs-os-ar"></span><span class="gs-os-box gs-os-bytes">bytes</span></div><div class="gs-os-kv"><span class="gs-os-box gs-os-code">…/S2A_31TCJ_20260612_0_L2A/SCL.tif</span><span class="gs-os-ar"></span><span class="gs-os-box gs-os-bytes">bytes</span></div><div class="gs-os-kv"><span class="gs-os-box gs-os-code">…/S2A_31TCJ_20260617_0_L2A/B11.tif</span><span class="gs-os-ar"></span><span class="gs-os-box gs-os-bytes">bytes</span></div><div class="gs-os-kv"><span class="gs-os-box gs-os-code">…/S2A_31TCJ_20260617_0_L2A/B12.tif</span><span class="gs-os-ar"></span><span class="gs-os-box gs-os-bytes">bytes</span></div></div>
+<div class="gs-os-col"><span class="gs-os-title">What a browser shows</span><span class="gs-os-dir">S2A_…_20260612_0_L2A/</span><span class="gs-os-file">B11.tif</span><span class="gs-os-file">B12.tif</span><span class="gs-os-file">SCL.tif</span><span class="gs-os-dir">S2A_…_20260617_0_L2A/</span><span class="gs-os-file">B11.tif</span><span class="gs-os-file">B12.tif</span><span class="gs-os-note">Folders are drawn from the “/” in the keys. None exist.</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 A bucket is a dictionary from key to bytes. The highlighted key is the running example's object. “Listing a folder” is really “list every key that starts with this prefix”.
 :::
+::::::::
 
 An **object** is a blob of bytes plus a little metadata (size, time, a fingerprint called the ETag). A **key** is its full name. A **bucket** (Azure: container) holds the keys. The store keeps keys sorted, which is why a prefix search is possible and nothing else is: you cannot ask for “every `B12.tif`” without walking every scene prefix.
 
 (bg-object-storage-verbs)=
 ## Five verbs
 
-:::{figure} ../images/background/object_storage/fig02.svg
-:label: fig-bg-object-storage-2
-:alt: The five operations of an object store: PUT, GET with optional range, HEAD, LIST and DELETE. There is no append, in-place edit, rename or lock.
+(fig-bg-object-storage-2)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-os-ops">
+<div class="gs-os-verb"><span class="gs-os-v">PUT</span><span class="gs-os-d">write a whole object</span><span class="gs-os-s">one request, all or nothing</span></div><div class="gs-os-verb"><span class="gs-os-v">GET</span><span class="gs-os-d">read an object, or a byte range of it</span><span class="gs-os-s">Range: bytes=a-b</span></div><div class="gs-os-verb"><span class="gs-os-v">HEAD</span><span class="gs-os-d">size, time and ETag, no bytes</span><span class="gs-os-s">the ETag changes when the object does</span></div><div class="gs-os-verb"><span class="gs-os-v">LIST</span><span class="gs-os-d">keys under a prefix</span><span class="gs-os-s">1 000 per page, in key order</span></div><div class="gs-os-verb"><span class="gs-os-v">DELETE</span><span class="gs-os-d">remove an object</span></div>
+<div class="gs-os-not"><span class="gs-os-title">Not on the list</span><span class="gs-os-no">append to an object</span><span class="gs-os-no">edit bytes in place</span><span class="gs-os-no">rename (it is copy + delete)</span><span class="gs-os-no">lock an object</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Five verbs, each one HTTP request. Everything a format or a catalog does on the cloud is built from these, and shaped by the four that are missing.
 :::
+::::::::
 
 The missing operations matter more than the present ones. No append means a growing array cannot be one growing file, so Zarr stores one object per chunk. No rename means the usual “write to a temp file, then rename” trick for safe writes does not exist. No lock means two writers cannot take turns unless the format gives them a way.
 
 (bg-object-storage-range)=
 ## Range requests: reading part of an object
 
-:::{figure} ../images/background/object_storage/fig03.svg
-:label: fig-bg-object-storage-3
-:alt: A window read is five requests: one range for the file header, then one range for each of tiles 38, 39, 49 and 50.
+(fig-bg-object-storage-3)=
+::::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-os-seq
+
+:::{div}
+:class: gs-os-req gs-os-lanes
+<span>your code</span><span></span><span>object store</span>
+:::
+
+:::{div}
+:class: gs-os-req
+<span class="gs-os-box gs-os-code">GET  bytes=0–16383</span><span class="gs-os-ar"></span>{span .gs-os-resp}`206 · header: where every tile is · 16 kB`
+:::
+
+:::{div}
+:class: gs-os-req
+<span class="gs-os-box gs-os-code">GET  bytes of tile 38</span><span class="gs-os-ar"></span>{span .gs-os-resp}`206 · one compressed tile · $\le$ 524 kB`
+:::
+
+:::{div}
+:class: gs-os-req
+<span class="gs-os-box gs-os-code">GET  bytes of tile 39</span><span class="gs-os-ar"></span>{span .gs-os-resp}`206 · one compressed tile · $\le$ 524 kB`
+:::
+
+:::{div}
+:class: gs-os-req
+<span class="gs-os-box gs-os-code">GET  bytes of tile 49</span><span class="gs-os-ar"></span>{span .gs-os-resp}`206 · one compressed tile · $\le$ 524 kB`
+:::
+
+:::{div}
+:class: gs-os-req
+<span class="gs-os-box gs-os-code">GET  bytes of tile 50</span><span class="gs-os-ar"></span>{span .gs-os-resp}`206 · one compressed tile · $\le$ 524 kB`
+:::
+
+:::::
+
+:::{div}
+:class: gs-figcap
 The window read from the storage formats page, as HTTP. Status 206 means “partial content”. Five requests fetch about 2.1 MB uncompressed out of a 60.28 MB band; the four tile requests can run at the same time.
 :::
+::::::::
 
 A **range request** is a GET with a header naming the bytes wanted. It costs about the same as any other request, whatever the object's size. A format is **cloud-native** when its index sits where one small range request can fetch it and points to byte ranges for everything else. The [storage formats](#bg-storage-formats) page shows how COG, GeoParquet and Zarr each do that.
 
@@ -99,12 +153,18 @@ Each request has a fixed cost of tens of milliseconds before the first byte arri
 (bg-object-storage-list)=
 ## Listing is the slow verb
 
-:::{figure} ../images/background/object_storage/fig04.svg
-:label: fig-bg-object-storage-4
-:alt: Listing 60,500 objects takes 61 sequential pages of 1,000 keys; reading one manifest object takes one request.
+(fig-bg-object-storage-4)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-os-list"><span class="gs-os-title">Find 60 500 chunk objects by listing</span><div class="gs-os-pages"><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span><span class="gs-os-pg"></span></div><span class="gs-os-note">61 pages of 1 000 keys, one after another: each page says where the next starts</span>
+<span class="gs-os-title gs-os-gap">Find them from an index</span><div class="gs-os-one"><span class="gs-os-pg gs-os-pg-hl"></span><span class="gs-os-note">1 GET of a manifest that lists every chunk</span></div></div>
+
+:::{div}
+:class: gs-figcap
 Listing is paged and sequential, so it scales with the number of objects, not with what you want. This is why Zarr has consolidated metadata, Icechunk has manifests, and geocatalog keeps a table of files.
 :::
+::::::::
 
 :::{tip} When to list, and when not to
 - **List** to discover what exists once: building a catalog, an inventory, a clean-up job.
@@ -117,12 +177,26 @@ Listing is paged and sequential, so it scales with the number of objects, not wi
 (bg-object-storage-atomic)=
 ## Writing safely: one PUT, or a pointer swap
 
-:::{figure} ../images/background/object_storage/fig05.svg
-:label: fig-bg-object-storage-5
-:alt: A single PUT is atomic; four PUTs can be interrupted half way; a conditional PUT with If-Match lets one of two writers succeed and tells the other to retry.
+(fig-bg-object-storage-5)=
+::::::::{div}
+:class: gs-figure
 
+<div class="gs-os-put">
+<span class="gs-os-title">One PUT is all-or-nothing</span>
+<div class="gs-os-line"><span class="gs-os-box gs-os-in gs-os-code">PUT weights.bin</span><span class="gs-os-note">readers see the old object or the new one, never half</span></div>
+<span class="gs-os-title gs-os-gap">Four PUTs are four separate events</span>
+<div class="gs-os-four"><span class="gs-os-box gs-os-in gs-os-code">operator.json</span><span class="gs-os-box gs-os-in gs-os-code">weights.bin</span><span class="gs-os-box gs-os-late gs-os-code">metadata.json</span><span class="gs-os-box gs-os-late gs-os-code">_tags/v3</span><span class="gs-os-crash"></span></div>
+<span class="gs-os-crashlab">crash here: two of four objects exist</span>
+<span class="gs-os-title gs-os-gap">A conditional PUT lets exactly one writer win</span>
+<div class="gs-os-wr"><span class="gs-os-box gs-os-w">writer A</span><span class="gs-os-ar gs-os-ar-ok"></span><span class="gs-os-code">PUT refs/main  If-Match: etag-7  →  200, now etag-8</span></div>
+<div class="gs-os-wr"><span class="gs-os-box gs-os-w">writer B</span><span class="gs-os-ar gs-os-ar-no"></span><span class="gs-os-code">PUT refs/main  If-Match: etag-7  →  412, try again</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 The middle row is pipekit's model registry today (operator, weights, metadata, tag). The bottom row is how a versioned store commits safely: every new object is written under a fresh key, then one small pointer is swapped with a condition.
 :::
+::::::::
 
 S3, Azure and GCS are **strongly consistent**: once a PUT returns, every later GET and LIST sees it. That covers one object. For several objects that must change together, the pattern is always the same: write the new objects under keys nobody reads yet, then make them visible with one conditional write. Icechunk commits this way; the [versions and identity](#bg-versions-identity) page builds on it.
 

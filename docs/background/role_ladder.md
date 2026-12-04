@@ -1,458 +1,209 @@
 ---
 title: "Where does a piece of code belong?"
-subtitle: "GeoStack · background · noun → paragraph"
+subtitle: "GeoStack · background · the role ladder, read as grammar"
 short_title: "The role ladder"
-description: "Pictures first. A library is a small language: it has things, actions on things, ways of acting, and whole jobs built from them. The role ladder names seven levels of that language, from the data at the bottom to a complete recipe at the top, and says what each level may use. This page teaches the ladder with one job, a methane emission rate from a satellite scene, written first as a notebook cell"
-label: "bg-role-ladder"
-date: "2026-11-13"
+description: "A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a structure to a recipe, with setup beside it and orchestration above it. This page gives the ladder and its rules; two worked examples climb it rung by rung, one for a trace-gas source, from one scene to how often it leaks, and one for an ocean data-assimilation window."
+label: bg-role-ladder
+date: "2026-12-03"
+keywords: [role ladder, structure, primitive, strategy, model, algorithm, step, recipe, setup, orchestration]
 ---
 
 +++ {"part": "abstract"}
 
-Pictures first. A library is a small language: it has things, actions on things, ways of acting, and whole jobs built from them. The role ladder names seven levels of that language, from the data at the bottom to a complete recipe at the top, and says what each level may use. This page teaches the ladder with one job, a methane emission rate from a satellite scene, written first as a notebook cell and then rung by rung.
+A library is a small language: nouns, the verbs that act on them, the adverbs that say how, and sentences and paragraphs built from them. The role ladder names seven rungs of that language, from a ⓪ structure to a ⑥ recipe, with setup beside it and orchestration above it, and says what each rung may use. This page gives the ladder and its rules. Two worked examples climb it one rung at a time, on two different sciences: a [trace-gas source](#bg-role-ladder-trace-gas), from one scene to how often it leaks, and an [ocean data-assimilation window](#bg-role-ladder-ocean).
 
 +++
 
 :::{important} TL;DR: Seven rungs, one direction
-- **The ladder is grammar.** ⓪ structures are nouns, ① primitives verbs, ② strategies adverbs, ③ models noun phrases, ④ algorithms sentences, ⑤ steps sentences with their own settings, ⑥ recipes paragraphs.
-- **Calls go down only.** A rung is written with the rungs below it and knows nothing of those above, so the ladder is also the order to build and test in.
-- **The lower five compute on plain arrays.** Geographic data and saved settings enter at ⑤, where a step unwraps the data, calls down, and wraps the result.
-- **Composition stops at ⑥.** A recipe of recipes is a recipe. Running one (when, where, on what) is orchestration, which is not a rung.
-- **It pays three ways:** reuse a piece, swap a method, save a job. Here: one fitted background serves two stages; a different estimator is a one-word change; the recipe saved as JSON and loaded back returns the same 5.68 kg s⁻¹.
-:::
-
-(bg-role-ladder-the-running-example)=
-## The running example
-
-:::{admonition} Running example: **A methane plume: radiance in, emission rate out**
-:class: seealso
-The job from the [kinds and roles](../design/kinds_and_roles.md) design page, at a size that runs in a second. A hyperspectral scene holds a methane plume. A matched filter turns radiance into a methane enhancement, a threshold masks the plume, and the plume's mass and the wind give an emission rate. The scene is synthetic, so the true answer is known.
-
-| Quantity | Symbol | Value | Unit |
-|---|---|---|---|
-| Scene | $\mathbf{{x}}$ | 40 × 96 × 96 | band × row × col |
-| Pixel size | $\Delta s$ | 60 | m |
-| True plume | — | 197 pixels at 3 000 | ppm m |
-| Filter noise | $\sigma_y$ | 435 | ppm m |
-| Wind speed | $U$ | 3.5 | m s⁻¹ |
-| True emission rate | $Q$ | 5.80 | kg s⁻¹ |
-| Recovered emission rate | $\hat{{Q}}$ | 5.68 | kg s⁻¹ |
+- **The ladder is grammar.** ⓪ structures are nouns, ① primitives verbs, ② strategies adverbs, ③ models noun phrases, ④ algorithms sentences, ⑤ steps sentences with their own settings, ⑥ recipes paragraphs. Setup sits beside the ladder and orchestration above it; neither is a rung.
+- **Calls go down only.** A rung is written with the rungs below it and knows nothing of those above, so the ladder is also the order to build, test and explain in.
+- **The role fixes the kind.** ① and ④ are functions, ⓪ ② ③ Modules, ⑤ ⑥ Operators. So rungs ⓪ to ④ trace under one `jit`, and the ⑤ step is the seam where a carrier is unwrapped and rewrapped.
+- **A name sits on one rung.** Answer from what it holds and does, not from a word in its name; a name that seems to sit on two is two things packaged together.
+- **It pays three ways:** reuse a piece, swap a method, save a job. The worked examples show each, on a plume and on an ocean.
 :::
 
 (bg-role-ladder-problem)=
 ## The problem: code with no address
 
-:::{figure} ../images/background/role_ladder/fig01.svg
-:label: fig-bg-role-ladder-1
-:alt: A single notebook cell does the whole job; reusing a piece, swapping a method and saving the settings all require copying or editing the cell.
+Most scientific code starts as one block that does the whole job: a notebook cell that turns radiance into an emission rate, or a script that runs one assimilation window from reading the background to writing the analysis. Every line in it can be right. What is missing is any answer to "where does each piece belong?", so every piece belongs to that one block. Three ordinary requests then become hard:
 
-The job is right and the code works. What is missing is any answer to “where does each piece belong?”, so every piece belongs to this one cell.
+1. **Reuse.** Another script needs one piece, such as the noise level of a filter. It has to copy the block.
+2. **Swap.** Someone wants to try another covariance estimator or another taper. They have to edit the middle of the block.
+3. **Save.** Someone wants to rerun last month's settings exactly. Nothing records which version of the block, with which numbers, produced the result.
+
+The ladder is the fix: give every piece a level, and a rule for what each level may touch. Each worked example opens with its own version of the block: the [trace-gas cell](#bg-role-ladder-trace-gas-problem) and the [assimilation script](#bg-role-ladder-ocean-problem).
+
+(bg-role-ladder-colours)=
+## Reading the figures
+
+:::{admonition} One colour per execution context, on every page of the series
+:class: tip
+- **Blue · host I/O and data at rest:** files, catalogs, carriers as read; steps and recipes that move carriers outside the trace.
+- **Amber · setup:** built once, outside `jit`, from geometry or data: plans, weights, masks, fitted statistics.
+- **Teal · apply:** inside `jit`: kernels, pytrees, the state and its parameters, everything `grad` reaches.
+- **Violet · parallelism:** split, batch, combine: patches, members, chunks, devices.
+- **Grey · no role:** plain arrays, questions, labels.
+
+Colour marks where a thing is in that diagram, not its type: a carrier is blue while it moves between steps and teal inside a kernel.
 :::
 
-```python
-# Shapes: B = 40 bands; R × C = 96 × 96 pixels; P = R C pixels
-spectra = radiance.reshape(40, -1).T
-mean = spectra.mean(axis=0)
-covariance = sklearn.covariance.LedoitWolf().fit(spectra).covariance_
-target = -air_mass * absorption * mean
-direction = np.linalg.solve(covariance, target)
-enhancement = np.tensordot(direction, radiance - mean[:, None, None], axes=1)
-enhancement /= target @ direction
-noise = (target @ direction) ** -0.5
-labels, count = scipy.ndimage.label(enhancement > 3 * noise)
-...
-emission = 3.5 * 6.56e-7 * 3600 * enhancement[plume].sum() / length
-```
+(fig-bg-role-ladder-marks)=
+::::{div}
+:class: gs-figure
 
-Every line is fine. The trouble is structural: the covariance estimator, the filter, the threshold rule and the settings are fused, so none can be used, replaced or recorded alone. The ladder is the fix: give every piece a level, and a rule for what each level may touch.
+<div class="gs-rlw-marks">
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-jit"></span><span>the <span class="gs-mono">jit</span> boundary</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-exact"></span><span>exact: drop, assert, move</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-lossy"></span><span>≈ lossy: interpolate, regrid</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-view"></span><span>a view, a floor, not built yet</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-look"></span><span>look here</span></div>
+<div class="gs-rlw-mk"><span class="gs-rlw-sw gs-rlw-sw-obs"></span><span>an observation</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+The line marks used in the figures on this page and in both worked examples.
+:::
+::::
 
 (bg-role-ladder-ladder)=
-## The ladder
+## The ladder at a glance
 
-:::{figure} ../images/background/role_ladder/fig02.svg
-:label: fig-bg-role-ladder-2
-:alt: The role ladder from structures at the bottom to recipes at the top, with orchestration above it and not part of it.
+Read it from the bottom: nouns, the verbs that act on them, the adverbs that say how, the noun phrases that carry fitted state, the sentence that does a method, and above the dashed line the sentence with its own settings and the paragraph that makes a job. The two columns are the two worked examples; the trace-gas column shows the retrieval names, and its page adds segmentation, quantification and persistency. Each rung holds a different science's names and the same kind of thing.
 
-Read it from the bottom: nouns, the verbs that act on them, the adverbs that say how, and so on up to a paragraph that does a whole job. The mark on the right is how the rung is packaged: ▣ a Module (an object that holds state), ƒ a function, → an Operator (a configurable, chainable block).
+(fig-bg-role-ladder-two-col)=
+::::::{div}
+:class: gs-figure
+
+::::{div}
+:class: gs-scroll
+
+:::::{div}
+:class: gs-rlw-two
+
+:::{div}
+:class: gs-rlw-head
+<span class="gs-rlw-n">rung · grammar</span><span class="gs-rlw-col"><span class="gs-rlw-n">trace gas</span><span class="gs-rlw-g">one scene, retrieval names</span></span><span class="gs-rlw-col"><span class="gs-rlw-n">ocean</span><span class="gs-rlw-g">one DA window</span></span>
 :::
 
-Two things on the ladder are easy to miss. **Orchestration is not a rung**: it does not compose anything, it runs what has been composed. And **a Module is not a rung** either; it is a way of packaging (an object whose setup runs once and whose call is fast afterwards), used by three rungs: ⓪, ② and ③.
-
-(bg-role-ladder-rungs)=
-## Part 1 · The rungs, one at a time
-
-(bg-role-ladder-⓪-structures-the-nouns)=
-### ⓪ Structures: the nouns
-
-A **structure** is a thing: the data, or a mathematical object with a shape worth knowing (a diagonal matrix, a grid). It does nothing by itself. Here the noun is the scene: an array with its pixel size and attributes. In the stack it is a `GeoArray`; the small stand-in below keeps the page runnable.
-
-```python
-# Shapes: B = 40 bands; R × C = 96 × 96 pixels; P = R C pixels
-
-# user
-@dataclasses.dataclass(frozen=True)
-class Scene:
-    """A small carrier: the numbers, the pixel size and the attributes."""
-
-    data: np.ndarray
-    pixel_m: float
-    attrs: dict
-```
-
-(bg-role-ladder-①-primitives-the-verbs)=
-### ① Primitives: the verbs
-
-A **primitive** is one call on a noun, a plain function of arrays and numbers. It knows nothing of methane plumes or satellites: the area of a pixel, the connected pieces of a mask.
-
-```python
-# user
-def target_signature(
-    mean: Float[np.ndarray, " band"],
-    absorption: Float[np.ndarray, " band"],
-    air_mass: float,
-) -> Float[np.ndarray, " band"]:
-    """Radiance change per ppm m of methane: t = −M (k ⊙ μ)."""
-    # t = −M (k ⊙ μ)
-    target = -air_mass * absorption * mean                    # (B,), (B,) → (B,)
-    return target
-
-# user
-def pixel_area(pixel_m: float) -> float:
-    """Area of one square pixel in m²: a = Δs²."""
-    # a = Δs²
-    area = pixel_m * pixel_m                                  # → ()
-    return area
-
-# user
-def large_components(
-    mask: Bool[np.ndarray, "y x"], min_pixels: int
-) -> Bool[np.ndarray, "y x"]:
-    """Keep connected pieces of at least N_min pixels: b_n = c_n 1[|K(n)| ≥ N_min]."""
-    # K(n): the connected piece that holds pixel n
-    labels, count = scipy.ndimage.label(mask)                 # (R, C) → (R, C)
-    sizes = np.bincount(labels.ravel(), minlength=count + 1)  # (R, C) → (K + 1,)
-    keep = sizes >= min_pixels                                # (K + 1,) → (K + 1,)
-    # label 0 is the background, never a plume
-    keep[0] = False
-    # b_n = c_n 1[|K(n)| ≥ N_min]
-    plume = keep[labels]                                      # (R, C) → (R, C)
-    return plume
-```
-
-(bg-role-ladder-②-strategies-the-adverbs)=
-### ② Strategies: the adverbs
-
-A **strategy** says *how* something is done and holds settings only, never data: which covariance estimator, which threshold rule. Two strategies that answer the same question are interchangeable, which is the point.
-
-```python
-# user
-@dataclasses.dataclass(frozen=True)
-class LedoitWolf:
-    """How to estimate Σ: shrink the sample covariance towards a scaled identity."""
-
-    def __call__(
-        self, spectra: Float[np.ndarray, "pixel band"]
-    ) -> Float[np.ndarray, "band band"]:
-        estimator = sklearn.covariance.LedoitWolf()
-        fitted = estimator.fit(spectra)
-        return fitted.covariance_                             # (P, B) → (B, B)
-
-# user
-@dataclasses.dataclass(frozen=True)
-class SampleCovariance:
-    """How to estimate Σ: the plain sample covariance."""
-
-    def __call__(
-        self, spectra: Float[np.ndarray, "pixel band"]
-    ) -> Float[np.ndarray, "band band"]:
-        return np.cov(spectra, rowvar=False)                  # (P, B) → (B, B)
-
-# user
-@dataclasses.dataclass(frozen=True)
-class SigmaThreshold:
-    """How to pick candidate pixels: above k noise levels."""
-
-    k: float = 3.0
-
-    def __call__(
-        self, values: Float[np.ndarray, "y x"], noise: float
-    ) -> Bool[np.ndarray, "y x"]:
-        # c_n = 1[y_n > k σ_y]
-        return values > self.k * noise                        # (R, C) → (R, C)
-```
-
-(bg-role-ladder-③-models-the-noun-phrases)=
-### ③ Models: the noun phrases
-
-A **model** is a noun with meaning and fitted state: not “a matrix” but “this scene's background”, with its mean and covariance and the things only it can answer (solve with Σ, the noise of a filter built on it).
-
-```python
-# user
-@dataclasses.dataclass(frozen=True)
-class Background:
-    """What was fitted: the scene's mean spectrum μ and covariance Σ."""
-
-    mean: np.ndarray
-    covariance: np.ndarray
-
-    @classmethod
-    def fit(
-        cls,
-        spectra: Float[np.ndarray, "pixel band"],
-        estimator: LedoitWolf | SampleCovariance = LedoitWolf(),
-    ) -> Background:
-        # μ_b = (1 / P) ∑_n x_nb
-        mean = einx.mean("[pixel] band", spectra)             # (P, B) → (B,)
-        # Σ, by the chosen strategy
-        covariance = estimator(spectra)                       # (P, B) → (B, B)
-        return cls(mean, covariance)
-
-    def solve(self, vector: Float[np.ndarray, " band"]) -> Float[np.ndarray, " band"]:
-        # s = Σ⁻¹ t
-        return np.linalg.solve(self.covariance, vector)       # (B,) → (B,)
-
-    def noise(self, target: Float[np.ndarray, " band"]) -> float:
-        # σ_y = (tᵀ Σ⁻¹ t)^(−1/2)
-        direction = self.solve(target)                        # (B,) → (B,)
-        precision = einx.dot("band, band ->", target, direction)  # → ()
-        return float(precision) ** -0.5
-```
-
-(bg-role-ladder-④-algorithms-the-sentences)=
-### ④ Algorithms: the sentences
-
-An **algorithm** is a method over models, written as a function: do this, to that, in this way. It takes the model as an argument, so it never refits anything.
-
-```python
-# user
-def matched_filter(
-    radiance: Float[np.ndarray, "band y x"],
-    background: Background,
-    target: Float[np.ndarray, " band"],
-) -> Float[np.ndarray, "y x"]:
-    """Methane enhancement per pixel: y_n = sᵀ (x_n − μ) / (tᵀ s), s = Σ⁻¹ t."""
-    # s = Σ⁻¹ t
-    direction = background.solve(target)                      # (B,) → (B,)
-    # tᵀ s
-    normalisation = einx.dot("band, band ->", target, direction)  # → ()
-    # r_n = x_n − μ
-    residual = einx.subtract(                                 # (B, R, C) → (B, R, C)
-        "band y x, band -> band y x", radiance, background.mean
-    )
-    # sᵀ r_n
-    projection = einx.dot("band, band y x -> y x", direction, residual)  # → (R, C)
-    # y_n = sᵀ r_n / (tᵀ s)
-    enhancement = projection / normalisation                  # (R, C) → (R, C)
-    return enhancement
-
-# user
-def segment(
-    values: Float[np.ndarray, "y x"],
-    noise: float,
-    rule: SigmaThreshold,
-    min_pixels: int,
-) -> Bool[np.ndarray, "y x"]:
-    """Plume mask: candidates by the rule, then only the large pieces."""
-    # c_n = 1[y_n > k σ_y]
-    candidates = rule(values, noise)                          # (R, C) → (R, C)
-    # b_n = c_n 1[|K(n)| ≥ N_min]
-    plume = large_components(candidates, min_pixels)          # (R, C) → (R, C)
-    return plume
-
-# user
-def emission_rate(
-    values: Float[np.ndarray, "y x"],
-    plume: Bool[np.ndarray, "y x"],
-    area: float,
-    wind: float,
-    kappa: float,
-) -> float:
-    """Emission rate from the plume's mass and the wind: Q = U κ a ∑ b y / L."""
-    # L = (a ∑_n b_n)^(1/2)
-    length = (area * np.count_nonzero(plume)) ** 0.5          # → ()
-    # ∑_n b_n y_n
-    total = float(np.sum(values, where=plume))                # (R, C) → ()
-    # Q = U κ a ∑_n b_n y_n / L
-    rate = wind * kappa * area * total / length               # → ()
-    return rate
-```
-
-:::{tip} The test for rungs ⓪ to ④
-They all work on plain arrays, so they can be tested with a few random numbers, traced by JAX, and reused by any container.
-
-- **② or ③?** If it holds only settings it is a strategy; once it holds something fitted to data it is a model.
-- **① or ④?** A primitive acts on a noun; an algorithm takes a model. `pixel_area` is ①, `matched_filter` is ④.
-- **None of them** reads a file, a config or a coordinate reference system.
-
-*When one object both fits and applies (a matched filter class that refits its background on every call), split it: the state becomes a model, the call becomes an algorithm. That split is what let segmentation reuse σ.*
+:::{div}
+:class: gs-rlw-row gs-rlw-orch
+<span class="gs-rlw-lab"><span class="gs-rlw-n">orchestration</span><span class="gs-rlw-g">not a rung</span></span><span class="gs-rlw-cell">every new EMIT scene</span><span class="gs-rlw-cell">every window, nightly</span>
 :::
 
-(bg-role-ladder-⑤-steps-a-sentence-with-its-own-settings)=
-### ⑤ Steps: a sentence with its own settings
-
-A **step** does one transformation of real data and is ready to chain. It has three parts: unwrap the carrier into arrays, call down the ladder, wrap the result as a carrier again. Its constructor arguments are its settings, and they are plain values, so they can be written to JSON.
-
-```python
-ESTIMATORS = {"ledoit_wolf": LedoitWolf, "sample": SampleCovariance}
-
-# user
-class MethaneRetrieval(pipekit_ops.Operator):
-    """Step: radiance scene → enhancement scene, with its noise in the attrs."""
-
-    def __init__(self, *, estimator: str = "ledoit_wolf") -> None:
-        self.estimator = estimator
-
-    def _apply(self, scene: Scene) -> Scene:
-        # --- unwrap: arrays and numbers out of the carrier ---
-        spectra = einx.id("band y x -> (y x) band", scene.data)   # (B, R, C) → (P, B)
-        absorption = scene.attrs["absorption"]
-        air_mass = scene.attrs["air_mass"]
-        # --- compute: ② strategy, ③ model, ① primitive, ④ algorithm ---
-        strategy = ESTIMATORS[self.estimator]()
-        background = Background.fit(spectra, strategy)
-        target = target_signature(background.mean, absorption, air_mass)
-        values = matched_filter(scene.data, background, target)   # → (R, C)
-        # --- rewrap: a carrier again, σ_y carried for the next step ---
-        attrs = {"noise_ppm_m": background.noise(target)}
-        return Scene(values, scene.pixel_m, attrs)
-
-# user
-class PlumeSegmentation(pipekit_ops.Operator):
-    """Step: enhancement scene → plume mask."""
-
-    def __init__(self, *, k: float = 3.0, min_pixels: int = 20) -> None:
-        self.k = k
-        self.min_pixels = min_pixels
-
-    def _apply(self, enhancement: Scene) -> Scene:
-        noise = enhancement.attrs["noise_ppm_m"]
-        rule = SigmaThreshold(self.k)
-        plume = segment(enhancement.data, noise, rule, self.min_pixels)
-        return Scene(plume, enhancement.pixel_m, {})
-
-# user
-class EmissionRate(pipekit_ops.Operator):
-    """Step: enhancement and mask → emission rate in kg s⁻¹."""
-
-    def __init__(self, *, wind_m_s: float = 3.5, kappa: float = 6.56e-7) -> None:
-        self.wind_m_s = wind_m_s
-        self.kappa = kappa
-
-    def _apply(self, enhancement: Scene, plume: Scene) -> float:
-        area = pixel_area(enhancement.pixel_m)
-        return emission_rate(
-            enhancement.data, plume.data, area, self.wind_m_s, self.kappa
-        )
-```
-
-(bg-role-ladder-⑥-recipes-the-paragraphs)=
-### ⑥ Recipes: the paragraphs
-
-A **recipe** puts steps in order to make one job, from source to product. It contains no computation of its own. Because it holds only steps and their settings, it exists in two forms: code, and data.
-
-```python
-# user
-def plume_recipe(
-    *, k: float = 3.0, estimator: str = "ledoit_wolf"
-) -> pipekit_ops.Graph:
-    """Recipe: retrieval, segmentation and quantification, wired into one job."""
-    # today (pipekit)
-    scene_in = pipekit_ops.Input("scene")
-    enhancement = MethaneRetrieval(estimator=estimator)(scene_in)
-    plume = PlumeSegmentation(k=k)(enhancement)
-    emission = EmissionRate()(enhancement, plume)
-    # today (pipekit)
-    return pipekit_ops.Graph(
-        inputs={"scene": scene_in}, outputs={"emission": emission}
-    )
-```
-
-:::{tip} The test between ⑤ and ⑥
-- **Step**: does one thing to its input. It may be complicated inside; `Reproject` resamples and warps and is still one closed block with settings.
-- **Recipe**: puts steps (its own, or ones you hand it) in order. The combinators that join steps (`Sequential`, `Graph`, `Branch`) live here too.
-
-*Names can mislead: geoops' `RGBRecipe` is a step, not a recipe. Ask how it is built.*
+:::{div}
+:class: gs-rlw-row gs-rlw-ex
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⑥ recipe</span><span class="gs-rlw-g">paragraph</span></span><span class="gs-rlw-cell gs-mono">plume_recipe</span><span class="gs-rlw-cell gs-mono">DACycle</span>
 :::
 
-(bg-role-ladder-example)=
-## Part 2 · The example on the ladder
-
-:::{figure} ../images/background/role_ladder/fig03.svg
-:label: fig-bg-role-ladder-3
-:alt: The pieces of the methane example placed on their rungs in three columns; the Background model feeds both the matched filter and the segmentation.
-
-The same notebook, with each piece on its rung. Columns are the three stages; rows are the rungs. The orange arrow is what the cell could not do: the background is fitted once and its noise level sets the segmentation threshold.
+:::{div}
+:class: gs-rlw-row gs-rlw-ex
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⑤ step</span><span class="gs-rlw-g">sentence + settings</span></span><span class="gs-rlw-cell gs-mono">MethaneRetrieval(…)</span><span class="gs-rlw-cell gs-mono">LocalETKF(cutoff_km=300)</span>
 :::
 
-```python
-# user
-recipe = plume_recipe()
-result = recipe(scene=scene)                    # → {"emission": Q}
-# swap one strategy; nothing else changes
-swapped = plume_recipe(estimator="sample")(scene=scene)
-# today (pipekit)
-# the recipe as data: class names and settings, never arrays
-recipe_json = pipekit_ops.dumps(recipe)
-# today (pipekit)
-loaded = pipekit_ops.loads(recipe_json)
-again = loaded(scene=scene)                     # the same Q
-```
+:::{div}
+:class: gs-switch
+<span class="gs-switch-above">carriers above · arrays below</span><span class="gs-switch-line"></span><span class="gs-switch-below"><span class="gs-mono">jit</span> boundary: the step unwraps, calls down, rewraps</span>
+:::
 
-| What the ladder bought | How | Measured |
-|---|---|---|
-| Reuse | `Background` is fitted once; the filter uses its solve and segmentation uses its noise | mask: 197 of 197 true pixels |
-| Swap | `estimator="sample"` picks another ② strategy; no other line changes | Q̂ 5.683 → 5.678 kg s⁻¹ |
-| Save | `dumps` writes the recipe as JSON; `loads` rebuilds it | Q̂ 5.683 kg s⁻¹, identical |
-| Check | the truth is known for the synthetic scene | Q̂ 5.68 against 5.80 kg s⁻¹ |
+:::{div}
+:class: gs-rlw-row gs-rlw-sea gs-rlw-key
+<span class="gs-rlw-lab"><span class="gs-rlw-n">④ algorithm</span><span class="gs-rlw-g">sentence</span></span><span class="gs-rlw-cell gs-mono">matched_filter, segment</span><span class="gs-rlw-cell gs-mono">local_etkf, average_apply</span>
+:::
 
-The recipe as data is short, because everything below ⑤ is code and only settings are saved:
+::::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">③ model</span><span class="gs-rlw-g">noun phrase</span></span>
 
-```text
-[
-  {
-    "class": "MethaneRetrieval",
-    "config": {
-      "estimator": "ledoit_wolf"
-    }
-  },
-  {
-    "class": "PlumeSegmentation",
-    "config": {
-      "k": 3.0,
-      "min_pixels": 20
-    }
-  },
-  {
-    "class": "EmissionRate",
-    "config": {
-      "kappa": 6.56e-07,
-      "wind_m_s": 3.5
-    }
-  }
-]
-```
+:::{div}
+:class: gs-rlw-cell
+<span class="gs-mono">Background</span> {span}`$(\gvect{\mu}_y, \gmat{\Sigma}_y)$`
+:::
 
-(bg-role-ladder-rules)=
-## Part 3 · The rules that make it a ladder
+:::{div}
+:class: gs-rlw-cell
+obs plan {span}`$(\mat{W}_H, \mat{V}_H)$`
+:::
 
-| Rule | What it means | Why |
-|---|---|---|
-| Calls go down | a rung uses the rungs below it, never those above | anything can be tested without what is built on it; the ladder is the build order |
-| Arrays below ⑤ | rungs ⓪ to ④ take arrays and numbers, never a georeferenced container | the maths runs on any container, under `jit`, in any library |
-| Settings stop at ⑤ | configs build steps and recipes; lower rungs take plain values | one place where settings are named and saved |
-| Composition is closed | a recipe of recipes is a recipe, so the ladder ends at ⑥ | what lies above is running, not composing |
-| One name, one rung | a public name has exactly one role | the docs, the tests and the reader all know where to look |
+::::
 
-The role also fixes the packaging: ① and ④ are functions, ⓪, ② and ③ are Modules, ⑤ and ⑥ are Operators. One entanglement is allowed and documented: a verb may take an adverb (`solve(A, b, solver=CGSolver())`), and some adverbs call verbs.
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">② strategy</span><span class="gs-rlw-g">adverb</span></span><span class="gs-rlw-cell gs-mono">LedoitWolf, SigmaThreshold</span><span class="gs-rlw-cell gs-mono">GaspariCohn(c), OverlapAdd</span>
+:::
 
-(bg-role-ladder-place)=
-## Placing a new name
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">① primitive</span><span class="gs-rlw-g">verb</span></span><span class="gs-rlw-cell gs-mono">target_signature, pixel_area</span><span class="gs-rlw-cell gs-mono">gather, eigh, segment_sum</span>
+:::
 
-:::{figure} ../images/background/role_ladder/fig04.svg
-:label: fig-bg-role-ladder-4
-:alt: Seven questions asked from the top of the ladder down decide which rung a new name belongs to.
+:::{div}
+:class: gs-rlw-row gs-rlw-sea
+<span class="gs-rlw-lab"><span class="gs-rlw-n">⓪ structure</span><span class="gs-rlw-g">noun</span></span><span class="gs-rlw-cell gs-mono">radiance (band, y, x)</span><span class="gs-rlw-cell gs-mono">ensemble (member, field, y, x)</span>
+:::
 
+:::{div}
+:class: gs-rlw-row gs-rlw-setup
+<span class="gs-rlw-lab"><span class="gs-rlw-n">setup</span><span class="gs-rlw-g">beside the ladder</span></span><span class="gs-rlw-cell gs-mono">Background.fit(spectra)</span><span class="gs-rlw-cell gs-mono">interp_plan(grid, obs)</span>
+:::
+
+:::::
+::::
+
+:::{div}
+:class: gs-figcap
+Same rungs, same rules, two sciences. `matched_filter` and `local_etkf` are both ④ sentences; `Background` and the observation plan are both ③ noun phrases built once by setup.
+:::
+::::::
+
+| Rung | Grammar | What it is | Trace gas: retrieval; persistency | Ocean |
+|---|---|---|---|---|
+| ⓪ structure | noun | a thing the others act on | the radiance cube, Σ_y; the event catalogue | the ensemble, a PSD operator |
+| ① primitive | verb | one call on a noun, no state | `target_signature`; `compute_E_Pd` | `gather`, `eigh` |
+| ② strategy | adverb | how to do it: settings, no data | `LedoitWolf`; `LognormalMark` | `GaspariCohn(c)` |
+| ③ model | noun phrase | a noun with meaning and fitted state | `Background` (μ_y, Σ_y); `InstrumentPOD` | obs plan $\mat{W}_H, \mat{V}_H$ |
+| ④ algorithm | sentence | a method over models, as a function | `matched_filter`; `fit_poisson_rate` | `local_etkf` |
+| ⑤ step | sentence + settings | one transformation of a carrier, ready to chain | `MethaneRetrieval`; `Persistency` | `LocalETKF` |
+| ⑥ recipe | paragraph | steps in order, making one job | `plume_recipe`; `persistency_recipe` | `DACycle` |
+| setup | beside | builds a model's state once, outside `jit` | `Background.fit`; `load_pod_calibrations` | `interp_plan` |
+| orchestration | above | runs recipes on a schedule or behind an API | every new scene; every facility | every window, nightly |
+
+(bg-role-ladder-which)=
+## Which rung is it?
+
+Ask eight questions in order, top to bottom, and stop at the first yes. The order matters: a recipe also transforms data, and a step also holds settings, so the bigger question goes first.
+
+(fig-bg-role-ladder-which)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-rlw-which">
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Runs other things on a schedule, over many items, behind an API?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">orchestration</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Composes steps into one job, in code or as data?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⑥ recipe</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">One transformation with its own config, ready to chain?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⑤ step</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">A function that takes a model and says what to do with it?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">④ algorithm</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">An object that holds meaning and fitted state?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">③ model</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">Only settings for how something is computed, and no data?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">② strategy</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">One call on an object, with no state of its own?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">① primitive</span></div>
+<div class="gs-rlw-dn"></div>
+<div class="gs-rlw-qrow"><span class="gs-rlw-qb">The thing the calls act on?</span><span class="gs-rlw-go"></span><span class="gs-rlw-ans">⓪ structure</span></div>
+<div class="gs-rlw-note">No yes anywhere: it builds state from data once, so it is setup.</div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Ask from the top. The first yes is the rung. What a name is called, or how much happens inside it, does not count; how it is built and what it takes does.
+:::
+::::
+
+:::{warning}
+**A word in the name is not the role.** Answer from what a thing holds and does. An "observation operator" $\mat{H}$ is a ① primitive over a ③ plan, not an Operator; a "forward model" with no fitted state is a function; `UnscentedIntegrator` is a ② strategy, not an algorithm; geoops' `RGBRecipe` is a ⑤ step, not a recipe. A name sits on exactly one rung; when it seems to sit on two, it is two things packaged together.
 :::
 
 | Name | Rung | Because |
@@ -464,15 +215,118 @@ Ask from the top. The first yes is the rung. What a name is called, or how much 
 | `GeoArray.crop` | ① primitive | a verb on a data noun; it moves data and georeference, and computes no new field |
 | An Airflow task that runs a recipe nightly | not a rung | orchestration: it decides when and on what |
 
+(bg-role-ladder-kinds)=
+## The role fixes the kind
+
+Each rung is packaged one way, so each contract is written once per kind. Here $\vect{x} \in \mathbb{R}^{D_x}$ is the data, $\vect{u} \in \mathbb{R}^{D_u}$ what a function needs to know about where the data sits (a transform, cell areas), $\gvect{\theta} \in \mathbb{R}^{D_\theta}$ parameters, $\gvect{\psi} \in \mathbb{R}^{D_\psi}$ fitted state and $\mathrm{cfg}$ a step's config.
+
+| Kind | Rungs | Form | Contract |
+|---|---|---|---|
+| function | ① ④ | $\vect{y} = f(\vect{x}, \vect{u}; \gvect{\theta})$ | pure, arrays in and out; never sees a name, a CRS or a fill value, so it traces |
+| Module | ⓪ ② ③ | $\gvect{\psi} = \op{setup}(\mat{X}, \vect{u}; \gvect{\theta})$, then $f(\vect{x}, \vect{u}; \gvect{\theta}, \gvect{\psi})$ | setup once, may be untraceable; the call is pure; never holds a carrier |
+| Operator | ⑤ ⑥ | $\mathcal{S}[f; \gvect{\theta}](\vect{x}_\text{geo}; \mathrm{cfg})$ | unwrap, compute on arrays, rewrap; $\mathrm{cfg}$ is JSON and never reaches $f$ |
+
+The cut between the compiled region and the carriers follows. A ⑤ step unwraps with $\pi_\mathrm{cfg}$, calls a ④ algorithm and rewraps with $\iota_\mathrm{cfg}$:
+
+$$
+\mathcal{S}[f; \gvect{\theta}](\vect{x}_\text{geo}; \mathrm{cfg}) = \iota_\mathrm{cfg}(f(\pi_\mathrm{cfg}(\vect{x}_\text{geo}); \gvect{\theta}), \vect{x}_\text{geo})
+$$ (eq-bg-role-ladder-step)
+
+So the apply context is exactly rungs ⓪ to ④, and the step is the seam where the georeference leaves and comes back. Three invariants hold across the stack: arrays go everywhere; carriers stop at the step; configs stop at Operators. One entanglement is allowed and documented: a verb may take an adverb (`solve(A, b, solver=CGSolver())`), and some adverbs call verbs.
+
+(bg-role-ladder-beside)=
+## Beside and above the ladder
+
+**Setup** builds state from data or geometry, once, outside `jit`: a model's state, or a structure such as a low-rank factor. It is not a rung because it is not called in the pipeline's flow; it runs before, and its output is shipped. It is the same thing as the setup execution context, under the same name. In the trace-gas example it fits each scene's background and loads the instruments' detection curves; in the ocean example it builds the observation plan and the regridding plans.
+
+**Orchestration** runs recipes over many items, on a schedule or behind an API, with retries and storage. It decides when, where and how often, never what is computed: the maths was finished at the recipe. Its unit of work is one scene, and then one facility, in the trace-gas example, and one 10-day window in the ocean example.
+
+:::{warning}
+**Watch out: a setting in the scheduler.** If a threshold, a cutoff or an ensemble size is set in an Airflow variable and not in the recipe's config, two runs of "the same" recipe give different results and nothing saved says why. Every setting that changes the result belongs in the recipe.
+:::
+
+(bg-role-ladder-rules)=
+## The rules that make it a ladder
+
+| Rule | What it means | Why |
+|---|---|---|
+| Calls go down | a rung uses the rungs below it, never those above | anything can be tested without what is built on it; the ladder is the build order |
+| Arrays below ⑤ | rungs ⓪ to ④ take arrays and numbers, never a georeferenced container | the maths runs on any container, under `jit`, in any library |
+| Settings stop at ⑤ | configs build steps and recipes; lower rungs take plain values | one place where settings are named and saved |
+| Composition is closed | a recipe of recipes is a recipe, so the ladder ends at ⑥ | what lies above is running, not composing |
+| One name, one rung | a public name has exactly one role | the docs, the tests and the reader all know where to look |
+
+(bg-role-ladder-tiers)=
+## The ladder and the other axes
+
+The ladder says how big a piece is. The execution context, the pipeline stage and the map properties say other things about the same pieces, and each meets the ladder at a fixed place:
+
+| Axis | Meets the ladder at | How |
+|---|---|---|
+| execution context: apply | ⓪ to ④ | the compiled region; `vmap` and sharding wrap a ④ algorithm |
+| execution context: setup | beside ③ | the same word in both: it builds a model's state, once, outside `jit` |
+| execution context: host I/O | ① and ② too | `query` and `write_cog` are ① primitives, `LocalCache` a ② strategy, but on bytes, not arrays |
+| execution context: parallelism | ④, ⑤, ⑥, above | `vmap` at ④, `map_blocks` at ⑤, orchestration over ⑥ |
+| pipeline stage | ⑤ and ⑥ | each stage is one ⑤ step; the chain of stages is a ⑥ recipe |
+| map properties | ① and ④ | a step inherits its algorithm's map kind, locality and linearity |
+
+So the ladder is not an apply-only ladder. The lower rungs are grammar every context uses: host I/O has its own verbs and adverbs, and so does splitting a domain (`SphericalCap` is a strategy). What is apply-only is the compiled region, and that is ⓪ to ④.
+
 (bg-role-ladder-who)=
 ## Who works where
 
-:::{figure} ../images/background/role_ladder/fig05.svg
-:label: fig-bg-role-ladder-5
-:alt: Four bands of users beside the ladder: data engineers at orchestration and recipes, geoscience researchers at steps and recipes, ML researchers at strategies to algorithms, numerics and computer science from structures to algorithms.
+Each kind of user works in a band of the ladder and treats one rung as atomic: their floor. A page for one band says what the floor guarantees in one line and does not open it.
 
-Nobody works on the whole ladder. Each kind of user works in a band and treats the rung under it as solid ground. The ladder tells a library which names to put in front of whom.
+(fig-bg-role-ladder-who)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-scroll">
+<div class="gs-rlw-bands" role="img" aria-label="Four bands of users on the ladder, each with its floor">
+<span class="gs-rlw-rl" style="grid-row:1">orchestration</span>
+<span class="gs-rlw-hl" style="grid-row:1"></span>
+<span class="gs-rlw-rl" style="grid-row:2">⑥ recipe</span>
+<span class="gs-rlw-hl" style="grid-row:2"></span>
+<span class="gs-rlw-rl" style="grid-row:3">⑤ step</span>
+<span class="gs-rlw-hl" style="grid-row:3"></span>
+<span class="gs-rlw-rl" style="grid-row:4">④ algorithm</span>
+<span class="gs-rlw-hl" style="grid-row:4"></span>
+<span class="gs-rlw-rl" style="grid-row:5">③ model</span>
+<span class="gs-rlw-hl" style="grid-row:5"></span>
+<span class="gs-rlw-rl" style="grid-row:6">② strategy</span>
+<span class="gs-rlw-hl" style="grid-row:6"></span>
+<span class="gs-rlw-rl" style="grid-row:7">① primitive</span>
+<span class="gs-rlw-hl" style="grid-row:7"></span>
+<span class="gs-rlw-rl" style="grid-row:8">⓪ structure</span>
+<span class="gs-rlw-hl" style="grid-row:8"></span>
+<span class="gs-rlw-rl" style="grid-row:9">JAX, lineax</span>
+<span class="gs-rlw-bar gs-rlw-bar-ex" style="grid-column:2;grid-row:1/3"></span>
+<span class="gs-rlw-floor gs-rlw-floor-key" style="grid-column:2;grid-row:2"></span>
+<span class="gs-rlw-bar gs-rlw-bar-ex" style="grid-column:3;grid-row:2/4"></span>
+<span class="gs-rlw-floor gs-rlw-floor-key" style="grid-column:3;grid-row:3"></span>
+<span class="gs-rlw-bar gs-rlw-bar-sea" style="grid-column:4;grid-row:4/7"></span>
+<span class="gs-rlw-floor" style="grid-column:4;grid-row:7"></span>
+<span class="gs-rlw-bar gs-rlw-bar-sea" style="grid-column:5;grid-row:4/9"></span>
+<span class="gs-rlw-floor" style="grid-column:5;grid-row:9"></span>
+<span class="gs-rlw-who" style="grid-column:2;grid-row:10">data engineers</span>
+<span class="gs-rlw-who" style="grid-column:3;grid-row:10">geoscience researchers</span>
+<span class="gs-rlw-who" style="grid-column:4;grid-row:10">ML researchers</span>
+<span class="gs-rlw-who" style="grid-column:5;grid-row:10">numerics and CS</span>
+</div>
+</div>
+
+:::{div}
+:class: gs-figcap
+Filled: where each user works, coloured by the context of those rungs (blue outside the trace, teal inside). Dashed: their floor, the rung they treat as given (for data engineers and geoscientists, the bottom of their own band).
 :::
+::::
+
+| Who | Works at | Floor | Speaks in |
+|---|---|---|---|
+| data engineers | orchestration, ⑥ | recipes, often as data | carriers and files |
+| geoscience researchers | ⑤, ⑥ | steps | band names, CRS, fill values |
+| ML researchers | ②, ③, ④ | primitives | shapes |
+| numerics and CS | ⓪ to ④ | JAX, lineax, diffrax | shapes |
 
 This is why the top two rungs get the strictest stability promises and the friendliest errors: they are the surface most people touch. And since floors leak, every step's documentation names the algorithm it wraps, so a user can go one rung down without reading source.
 
@@ -492,7 +346,34 @@ This is why the top two rungs get the strictest stability promises and the frien
 
 The correspondences in the middle column are analogies, not claims about how those libraries describe themselves. The pattern is common; what the stack adds is naming the rungs and holding every library to them.
 
-(bg-role-ladder-where-this-goes-next)=
+(bg-role-ladder-explain)=
+## Explaining with the ladder
+
+The ladder is also an order for explaining a method. Nouns before verbs, verbs before adverbs, then the model, then the sentence, and only then the rungs above, if the reader works there:
+
+1. **Start from the sentence.** Say in one line what the method does.
+2. **Name the nouns.** Each with its shape and unit.
+3. **Name the verbs.** One equation each.
+4. **Name the adverbs.** Each as a family and a trade: what swapping it changes and what it leaves alone.
+5. **Name the noun phrases.** What each means, what state it holds, and what builds it.
+6. **Return to the sentence.** Write the method using only the pieces above. If a line needs a piece not yet named, the explanation is missing one.
+7. **Go up only if the reader works there.** The step and the recipe for a geoscientist; stop at move 6 for an ML reader.
+
+Both worked examples end with this recipe applied: [the matched filter in seven moves](#bg-role-ladder-trace-gas-explain) and [the local ETKF in seven moves](#bg-role-ladder-ocean-explain).
+
+(bg-role-ladder-examples)=
+## Worked examples
+
+Each example climbs the ladder on one application, with the same sections in the same order, so the two can be read side by side.
+
+| Example | Application | The job | What it shows best |
+|---|---|---|---|
+| [Trace gas: from one scene to persistency](#bg-role-ladder-trace-gas) | [sources](#app-sources) | retrieve, segment and quantify one scene; then estimate how often the facility emits, from many | every rung filled in four stages; a model fitted once and used twice; a second recipe whose unit of work is a facility, not a scene |
+| [Ocean: one data-assimilation window](#bg-role-ladder-ocean) | [ocean surface](#app-ocean-surface) | one 10-day local ETKF analysis over the North Atlantic | strategies as a family; setup building plans; a recipe that is a graph; parallelism at ④, ⑤ and above |
+
+Sensor fusion, land extremes and calibration are the next candidates, one per application.
+
+(bg-role-ladder-next)=
 ## Where this goes next
 
 | Idea here | In the design pages |
@@ -504,5 +385,5 @@ The correspondences in the middle column are analogies, not claims about how tho
 
 :::{admonition} Sources and status
 :class: dropdown
-Source: the role ladder on the [kinds and roles](../design/kinds_and_roles.md) design page (6 November 2026), which this page introduces and does not replace. The code on this page is one file of 360 lines, run as shown on a synthetic scene with NumPy, SciPy, scikit-learn, einx and pipekit-ops at `9e86a56`; its strategies and model are plain dataclasses so that it runs without JAX, where the stack uses equinox Modules, and `Scene` stands in for `GeoArray`. The library names in the stack column are from the design page and were not re-checked for this page. Every number and listing on the page comes from `notebooks/background/role_ladder.py`; its recorded output is `docs/images/background_role_ladder/` (results.json).
+Source: the role ladder on the [kinds and roles](../design/kinds_and_roles.md) design page (6 November 2026) and the `role-ladder` skill, which this page introduces and does not replace. It merges two earlier pages: "Where does a piece of code belong?" (13 November 2026), whose methane example is now [the trace-gas page](#bg-role-ladder-trace-gas), and "Seven rungs, read as grammar" (24 November 2026), whose ocean example is now [its own page](#bg-role-ladder-ocean). The library names in the "in the stack" column are from the design page and were not re-checked for this page.
 :::

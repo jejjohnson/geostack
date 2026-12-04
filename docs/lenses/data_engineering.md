@@ -2,7 +2,7 @@
 title: "Data engineering"
 subtitle: "GeoStack · lens 5 of 5 · 1 December 2026"
 short_title: "5 · Data engineering"
-description: "The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps. Under the steps sit the c"
+description: "The geoscience software and data engineering view: the pipeline geotoolz solves, in ten steps from search to publish. It is xarray's split, apply and combine, with the steps a geospatial pipeline needs before it (search, catalog, save, stream) and after it (write, commit, publish). The other lenses stand on it: every box marked D hands its data work to one of these steps."
 label: "lens-data-engineering"
 date: "2026-12-01"
 ---
@@ -13,21 +13,52 @@ The geoscience software and data engineering view: the pipeline geotoolz solves,
 
 +++
 
-:::{figure} ../images/lenses/data_engineering/fig01.png
-:label: fig-lens-data-engineering-1
-:alt: Shelves
-:width: 100%
+<div class="gs-legend" aria-label="Shelves">
+<div><span class="gs-chip gs-describe"></span><span class="gs-k gs-describe">describe</span><span class="gs-who">mathax</span></div>
+<div><span class="gs-chip gs-fit"></span><span class="gs-k gs-fit">fit</span><span class="gs-who">inferax, pyrox</span></div>
+<div><span class="gs-chip gs-physics"></span><span class="gs-k gs-physics">physics</span><span class="gs-who">GeoNumerics</span></div>
+<div><span class="gs-chip gs-data"></span><span class="gs-k gs-data">data</span><span class="gs-who">GeoStack (geotoolz)</span></div>
+<div><span class="gs-chip gs-assemble"></span><span class="gs-k gs-assemble">assemble</span><span class="gs-who">GeoModels</span></div>
+<div><span class="gs-chip gs-orch"></span><span class="gs-k gs-orch">orchestrate</span><span class="gs-who">pipekit</span></div>
+<div><span class="gs-chip gs-chip-dash"></span><span class="gs-who">dashed, numbered: off the shelf the lens expects, or no library yet</span></div>
+<div><span class="gs-badge gs-badge-d">D</span><span class="gs-who">handed to the data-engineering lens</span></div>
+<div><span class="gs-badge gs-badge-p">P</span><span class="gs-who">has a probabilistic-numerics counterpart</span></div>
+</div>
 
-Key to the colours and markers in this page's figures: the shelf each library sits on, and the badges that point to the notes.
-:::
+(fig-lens-data-engineering-2)=
+::::{div}
+:class: gs-figure
 
-:::{figure} ../images/lenses/data_engineering/fig02.png
-:label: fig-lens-data-engineering-2
-:alt: One carrier, `geoarray.GeoArray`, flows through every step; `pipekit` composes them. From L3 on, the same steps run on xarray through `xrtoolz` and `load_xarray`.
-:width: 100%
+<div class="gs-flow gs-flow-levels" aria-label="The ten data-engineering steps from search to publish">
+<div class="gs-flow-title">I · Find</div>
+<div class="gs-step gs-step-data"><span class="gs-name">Search</span><span class="gs-tags"><span class="gs-lvl">1</span></span><span class="gs-q">STAC, CMR, earthaccess, Earth Engine</span><span class="gs-libs">geocatalog.sources</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Catalog</span><span class="gs-tags"><span class="gs-lvl">2</span></span><span class="gs-q">index once, query fast; matchups</span><span class="gs-libs">geocatalog: build, query, matchup</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Save</span><span class="gs-tags"><span class="gs-lvl">3</span></span><span class="gs-q">stage what you need</span><span class="gs-libs">geocatalog.staging · geocloud</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">II · Process</div>
+<div class="gs-step gs-step-data"><span class="gs-name">Stream</span><span class="gs-tags"><span class="gs-lvl">4</span></span><span class="gs-q">a field to cut: readers, COG range reads</span><span class="gs-libs">geopatcher.fields · geoproducts</span><span class="gs-libs">geocloud.cog</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Split</span><span class="gs-tags"><span class="gs-lvl">5</span></span><span class="gs-q">geometry × sampler × window</span><span class="gs-libs">geopatcher SpatialPatcher</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Apply</span><span class="gs-tags"><span class="gs-lvl">6</span></span><span class="gs-q">an operator per patch</span><span class="gs-libs">geoops · pipekit maps</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-data"><span class="gs-name">Combine</span><span class="gs-tags"><span class="gs-lvl">7</span></span><span class="gs-q">window-weighted merge</span><span class="gs-libs">geopatcher OverlapAdd, Mean</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-flow-title">III · Deliver</div>
+<div class="gs-step gs-step-data"><span class="gs-name">Write</span><span class="gs-tags"><span class="gs-lvl">8</span></span><span class="gs-q">CRS, transform, fill kept</span><span class="gs-libs">geocloud write_cog · geoops WriteCOG</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Commit</span><span class="gs-tags"><span class="gs-lvl">9</span></span><span class="gs-q">a version, all at once</span><span class="gs-libs">Icechunk · proposed</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-plain gs-step-dashed"><span class="gs-name">Publish</span><span class="gs-tags"><span class="gs-lvl">10</span></span><span class="gs-q">a record others can find</span><span class="gs-libs">product catalog · proposed</span></div>
+</div>
 
+:::{div}
+:class: gs-figcap
 One carrier, `geoarray.GeoArray`, flows through every step; `pipekit` composes them. From L3 on, the same steps run on xarray through `xrtoolz` and `load_xarray`.
 :::
+::::
 
 | Step | # | Libraries | State |
 |---|---|---|---|
@@ -66,13 +97,28 @@ One carrier, `geoarray.GeoArray`, flows through every step; `pipekit` composes t
 
 A carrier is an array plus the names that stop it being misread. The stack has three of its own and meets xarray's at its edges; each answers one question about where a value is, and refuses the others. All three stack carriers keep one contract: hold the array (don't subclass it), keep the array as the traced leaf, add no arithmetic operators, and do element-wise maths through `combine`, which checks the one rule (same dims, same grid, same stagger). A carrier refuses a mismatch and never repairs one; regridding and staggering are explicit, named conversions. The data levels split the carriers too: the raster carriers hold L0 to L2, xarray holds L3 to L5.
 
-:::{figure} ../images/lenses/data_engineering/fig03.png
-:label: fig-lens-data-engineering-3
-:alt: Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After your carrier pages, Carrier arrays and Carrier trees.
-:width: 100%
+(fig-lens-data-engineering-3)=
+::::{div}
+:class: gs-figure
 
-Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After your carrier pages, Carrier arrays and Carrier trees.
+<div class="gs-flow gs-flow-levels gs-de-carriers" aria-label="The carrier ladder from a plain array to xarray">
+<div class="gs-step gs-step-plain"><span class="gs-name">Plain array</span><span class="gs-q">shape only</span><span class="gs-libs">numpy · jax</span></div>
+<div class="gs-arrow"><span class="gs-arrow-label">+ dim names, labels</span></div>
+<div class="gs-step gs-step-orch"><span class="gs-name">DimArray</span><span class="gs-q">which axis is which</span><span class="gs-libs">pipekit-array</span></div>
+<div class="gs-split gs-de-split"><span class="gs-split-l"></span><span class="gs-split-r"></span><span class="gs-de-split-label gs-de-split-label-l">+ transform, CRS</span><span class="gs-de-split-label gs-de-split-label-r">+ stagger</span></div>
+<div class="gs-pair">
+<div class="gs-step gs-step-data"><span class="gs-name">GeoArray</span><span class="gs-q">where on Earth</span><span class="gs-libs">+ GeoSwath, GeoPoints</span><span class="gs-libs">geotoolz-array</span></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">CField</span><span class="gs-q">where in the cell</span><span class="gs-libs">T, U, V, X</span><span class="gs-libs">gridax</span></div>
+</div>
+<div class="gs-switch gs-de-jit"><span class="gs-switch-above">GeoArray ↔ A-grid CField: the one geo–grid bridge</span><span class="gs-switch-above">all pytrees, with states and the DA vector: inside jit, grad and vmap</span><span class="gs-switch-line"></span><span class="gs-switch-below">jit boundary · to_xarray ↓ · from_xarray ↑</span></div>
+<div class="gs-step gs-step-plain"><span class="gs-name">xr.DataArray, Dataset, DataTree</span><span class="gs-q">which value at which coordinate; lazy, on disk</span><span class="gs-libs">xarray · xrtoolz</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After the [carrier arrays](#bg-carrier-arrays) page and the [carrier trees](#bg-carrier-trees) page.
 :::
+::::
 
 | Carrier | Answers | Library | Held in |
 |---|---|---|---|

@@ -2,7 +2,7 @@
 title: "How does a model get better, and how does it get fast without getting wrong?"
 subtitle: "GeoStack · background · predict → compare → improve"
 short_title: "The modeling cycle"
-description: "Two cycles organise the modelling in the stack. The modeling cycle says how a model improves: compare its predictions with observations, and let the kind of misfit decide whether to tune the model or to change it. The six-step cycle says how a trusted but slow method becomes a fast one, with each step checked against the one before. Three worked examples follow it, one per page: retrieval, quantif"
+description: "Two cycles organise the modelling in the stack. The modeling cycle says how a model improves: compare its predictions with observations, and let the kind of misfit decide whether to tune the model or to change it. The six-step cycle says how a trusted but slow method becomes a fast one, with each step checked against the one before."
 label: "bg-modeling-cycle"
 date: "2026-11-14"
 ---
@@ -45,12 +45,183 @@ The explanation needs something small enough to run every step on, including the
 (bg-modeling-cycle-part1)=
 ## Part 1 · The modeling cycle: how a model improves
 
-:::{figure} ../images/background/modeling_cycle/fig01.svg
-:label: fig-bg-modeling-cycle-1
-:alt: The modeling cycle: a modeling track and an observing track meet at compare; a random misfit goes to estimate and the fast inner loop, a systematic misfit goes to refine the model and the slow outer loop.
+(fig-bg-modeling-cycle-1)=
+::::::{div}
+:class: gs-figure gs-mc-fig
+
+:::::{div}
+:class: gs-scroll
+
+::::{div}
+:class: gs-mc-cyc
+
+:::{div}
+:class: gs-mc-top gs-mc-cw gs-mc-r1
+
+<span class="gs-mc-rl " style="left:0;top:0;bottom:0"></span><span class="gs-mc-rl " style="right:0;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-fk gs-mc-fk-l gs-mc-c1 gs-mc-r2
+
+<span class="gs-mc-rl " style="left:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-plain gs-mc-c2 gs-mc-r2
+
+<span class="gs-mc-b">Real-world system</span><span class="gs-mc-s">a leaking facility</span>
+:::
+
+:::{div}
+:class: gs-mc-fk gs-mc-fk-r gs-mc-c3 gs-mc-r2
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-hdg gs-mc-hdg-sea gs-mc-c1 gs-mc-r3
+
+<span class="gs-mc-hdg-t">MODELING</span><span class="gs-mc-rl " style="left:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-hdg gs-mc-hdg-ex gs-mc-c3 gs-mc-r3
+
+<span class="gs-mc-hdg-t">OBSERVING</span><span class="gs-mc-cm">more or better data</span><span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea gs-mc-c1 gs-mc-r4
+
+<span class="gs-mc-b">Conceptual model</span><span class="gs-mc-s">a steady plume, blown downwind</span><span class="gs-mc-rl " style="left:-22px;top:0;height:50%"></span><span class="gs-mc-st gs-mc-hr" style="left:-22px;width:22px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-c3 gs-mc-r4
+
+<span class="gs-mc-b">Sensor</span><span class="gs-mc-s">an imaging spectrometer</span><span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span><span class="gs-mc-st gs-mc-dash gs-mc-hl" style="left:100%;right:-22px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-cs gs-mc-c1 gs-mc-r5
+
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-cx gs-mc-c3 gs-mc-r5
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea gs-mc-c1 gs-mc-r6
+
+<span class="gs-mc-b">Equations and code</span><span class="gs-mc-s">the Gaussian plume simulator</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-c3 gs-mc-r6
+
+<span class="gs-mc-b">Measurements</span><span class="gs-mc-s">radiance per pixel</span><span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-cs gs-mc-c1 gs-mc-r7
+
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-cx gs-mc-c3 gs-mc-r7
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea gs-mc-c1 gs-mc-r8
+
+<span class="gs-mc-b">Predictions</span><span class="gs-mc-s">the expected column map</span><span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:50%;bottom:0"></span><span class="gs-mc-st gs-mc-cs gs-mc-hr" style="left:-22px;width:22px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-c3 gs-mc-r8
+
+<span class="gs-mc-b">Observations</span><span class="gs-mc-s">the retrieved column map</span><span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-vl gs-mc-cs gs-mc-c1 gs-mc-r9
+
+<span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-vl gs-mc-cx gs-mc-c3 gs-mc-r9
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-elb gs-mc-elb-l gs-mc-cs gs-mc-c1 gs-mc-r10
+
+<span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or gs-mc-c2 gs-mc-r10
+
+<span class="gs-mc-b">Compare</span><span class="gs-mc-s">predictions vs observations</span>
+:::
+
+:::{div}
+:class: gs-mc-elb gs-mc-elb-r gs-mc-cx gs-mc-c3 gs-mc-r10
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-mis gs-mc-mis-l gs-mc-c1 gs-mc-r11
+
+<span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;bottom:0"></span><span class="gs-mc-mlab">random misfit</span>
+:::
+
+:::{div}
+:class: gs-mc-mis gs-mc-mis-m gs-mc-c2 gs-mc-r11
+
+:::
+
+:::{div}
+:class: gs-mc-mis gs-mc-mis-r gs-mc-c3 gs-mc-r11
+
+<span class="gs-mc-rl " style="right:-22px;top:0;bottom:0"></span><span class="gs-mc-mlab">systematic misfit</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea gs-mc-c1 gs-mc-r12
+
+<span class="gs-mc-b">Estimate</span>{span .gs-mc-s}`state $\vect{x}$: data assimilation`{span .gs-mc-s}`parameters $\gvect{\theta}$: calibration`<span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;height:50%"></span><span class="gs-mc-st gs-mc-cs" style="left:-22px;width:22px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-plain gs-mc-c3 gs-mc-r12
+
+<span class="gs-mc-b">Refine the model</span><span class="gs-mc-s">equations, code,</span><span class="gs-mc-s">sensors, processing</span><span class="gs-mc-rl " style="right:-22px;top:0;height:50%"></span><span class="gs-mc-st " style="left:100%;right:-22px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-cw gs-mc-r13
+
+{span .gs-mc-foot-l .gs-mc-cs}`inner loop · fast: update $\vect{x}$ and $\gvect{\theta}$, run the same model again`<span class="gs-mc-foot-l gs-mc-cm">outer loop · slow: change the structure only when validation demands it</span>
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 
 The modeling cycle of the overview, with this page's example in the small print. Two tracks start from the same real system and meet at **compare**. What the misfit looks like decides which loop runs next.
 :::
+::::::
 
 The **modeling track** turns an idea of how the system works into equations, then code, then predictions. The **observing track** turns the same system into measurements, then observations. Neither is the truth; each is a simplification, and **compare** is where they are confronted.
 
@@ -58,8 +229,8 @@ The **modeling track** turns an idea of how the system works into equations, the
 def plume(rate, spread, direction):
     """f(θ): column mass of a time-averaged Gaussian plume, in g m⁻².
 
-    Ω(x, y) = Q / (U √(2π) σ_y(x)) · exp(−y² / 2σ_y(x)²),  σ_y(x) = a x^0.9
-    with (x, y) the downwind and crosswind distance from the source.
+    Ω(s) = Q / (U √(2π) σ_cw(s₁)) · exp(−s₂² / 2σ_cw(s₁)²),  σ_cw(s₁) = a s₁^0.9
+    with s = (s₁, s₂) the downwind and crosswind distance from the source.
     """
     col, row = np.meshgrid(np.arange(SIDE), np.arange(SIDE))
     east = (col[..., None, None] + SUB[:, None] - SOURCE[0]) * PIXEL_M      # (H, W, 3, 1) m
@@ -67,7 +238,7 @@ def plume(rate, spread, direction):
     angle = direction + MEANDER[:, None, None, None, None]                  # (K, 1, 1, 1, 1)
     downwind = east * np.cos(angle) + north * np.sin(angle)                 # (K, H, W, 3, 3) m
     crosswind = -east * np.sin(angle) + north * np.cos(angle)
-    sigma = spread * np.maximum(downwind, 1.0) ** 0.9                       # σ_y, m
+    sigma = spread * np.maximum(downwind, 1.0) ** 0.9                       # σ_cw, m
     column = rate / (WIND_M_S * np.sqrt(2 * np.pi) * sigma) * np.exp(-(crosswind**2) / (2 * sigma**2))
     column = np.where(downwind > 0, column, 0.0)
     return 1e3 * column.mean(axis=(0, 3, 4))                                # (H, W) g m⁻²
@@ -92,47 +263,70 @@ def compare(scene, prediction):
             "chi2_limit": round(1 + 3 * np.sqrt(2 / count), 3), "neighbour_limit": round(3 / np.sqrt(count), 3)}
 ```
 
-:::{figure} ../images/background/modeling_cycle/fig02.png
-:label: fig-bg-modeling-cycle-2
+(fig-bg-modeling-cycle-2)=
+::::::{div}
+:class: gs-figure
+
+:::::{div}
+:class: gs-panels
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig02.png
 :alt: Observation: the scene: plume plus noise
-:width: 100%
+```
 
-**Observation** the scene: plume plus noise
-:::
+**Observation** · the scene: plume plus noise
+::::
 
-:::{figure} ../images/background/modeling_cycle/fig03.png
-:label: fig-bg-modeling-cycle-3
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig03.png
 :alt: Model 1, fitted: wind along the forecast
-:width: 100%
+```
 
-**Model 1, fitted** wind along the forecast
-:::
+**Model 1, fitted** · wind along the forecast
+::::
 
-:::{figure} ../images/background/modeling_cycle/fig04.png
-:label: fig-bg-modeling-cycle-4
-:alt: Misfit 1: χ² 2.41: a pattern
-:width: 100%
+::::{div}
+:class: gs-panel
 
-**Misfit 1** χ² 2.41: a pattern
-:::
+```{image} ../images/background/modeling_cycle/fig04.png
+:alt: Misfit 1: chi-squared 2.41: a pattern
+```
 
-:::{figure} ../images/background/modeling_cycle/fig05.png
-:label: fig-bg-modeling-cycle-5
+**Misfit 1** · $\chi^2 = 2.41$: a pattern
+::::
+
+::::{div}
+:class: gs-panel gs-panel-col2
+
+```{image} ../images/background/modeling_cycle/fig05.png
 :alt: Model 2, fitted: wind direction estimated
-:width: 100%
+```
 
-**Model 2, fitted** wind direction estimated
+**Model 2, fitted** · wind direction estimated
+::::
+
+::::{div}
+:class: gs-panel
+
+```{image} ../images/background/modeling_cycle/fig06.png
+:alt: Misfit 2: chi-squared 0.95: noise
+```
+
+**Misfit 2** · $\chi^2 = 0.95$: noise
+::::
+
+:::::
+
+:::{div}
+:class: gs-figcap
+Column maps in $\mathrm{g\ m^{-2}}$ (dark is zero); misfits in units of the noise, blue $-4$ to red $+4$. The scene is $1.6\ \mathrm{km}$ across; the source is at the left.
 :::
-
-:::{figure} ../images/background/modeling_cycle/fig06.png
-:label: fig-bg-modeling-cycle-6
-:alt: Misfit 2: χ² 0.95: noise
-:width: 100%
-
-**Misfit 2** χ² 0.95: noise
-:::
-
-Column maps in g m⁻² (dark is zero); misfits in units of the noise, blue −4 to red +4. The scene is 1.6 km across; the source is at the left.
+::::::
 
 |  | χ² (1 if only noise) | Neighbour correlation (0 if only noise) | Verdict |
 |---|---|---|---|
@@ -200,98 +394,245 @@ A systematic misfit means something is missing. The misfit map says what: positi
 
 Model 2 passes compare. The inference that established it takes about a minute per scene, which is fine for one plume and hopeless for a satellite archive. The six-step cycle makes it fast without losing track of whether it is still right.
 
-:::{figure} ../images/background/modeling_cycle/fig07.svg
-:label: fig-bg-modeling-cycle-7
-:alt: Five steps in a row from simple model to amortized inference; step 2 validates steps 3 to 5, step 1 supplies training pairs for steps 3 and 5, and a shared improve step uses the previous step as ground truth.
+(fig-bg-modeling-cycle-7)=
+:::::::{div}
+:class: gs-figure gs-mc-fig
+
+::::::{div}
+:class: gs-scroll
+
+:::::{div}
+:class: gs-mc-six
+
+:::{div}
+:class: gs-mc-sixlab gs-mc-co
+
+oracle: step 2 is the trusted reference for steps 3 to 5
+:::
+
+:::{div}
+:class: gs-mc-gap
+
+<span class="gs-mc-gap"></span>
+:::
+
+:::{div}
+:class: gs-mc-or-t gs-mc-t-s gs-mc-co
+
+<span class="gs-mc-gap"></span>
+:::
+
+:::{div}
+:class: gs-mc-or-t gs-mc-co
+
+<span class="gs-mc-hd"></span>
+:::
+
+:::{div}
+:class: gs-mc-or-t gs-mc-co
+
+<span class="gs-mc-hd"></span>
+:::
+
+:::{div}
+:class: gs-mc-or-t gs-mc-t-e gs-mc-co
+
+<span class="gs-mc-hd"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea gs-mc-nx
+
+<span class="gs-mc-b">1 simple model</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or gs-mc-nx
+
+<span class="gs-mc-b">2 model-based</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-nx
+
+<span class="gs-mc-b">3 emulator</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-nx
+
+<span class="gs-mc-b">4 emulator-based</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex
+
+<span class="gs-mc-b">5 amortized</span>
+:::
+
+:::{div}
+:class: gs-mc-tr-t gs-mc-t-s gs-mc-cs
+
+<span class="gs-mc-gap"></span>
+:::
+
+:::{div}
+:class: gs-mc-tr-t gs-mc-t-nv gs-mc-cs
+
+<span class="gs-mc-gap"></span>
+:::
+
+:::{div}
+:class: gs-mc-tr-t gs-mc-cs
+
+<span class="gs-mc-hu"></span>
+:::
+
+:::{div}
+:class: gs-mc-tr-t gs-mc-t-nv gs-mc-cs
+
+<span class="gs-mc-gap"></span>
+:::
+
+:::{div}
+:class: gs-mc-tr-t gs-mc-t-e gs-mc-cs
+
+<span class="gs-mc-hu"></span>
+:::
+
+:::{div}
+:class: gs-mc-sixlab2 gs-mc-cs
+
+{span .gs-mc-cs}`simulated $(\gvect{\theta}, \vect{y})$ pairs: the training data for steps 3 and 5`
+:::
+
+::::{div}
+:class: gs-mc-foot
+
+:::{div}
+:class: gs-mc-fc
+
+<span class="gs-mc-b">6 improve</span><span class="gs-mc-s">the outer loop</span>
+:::
+
+:::{div}
+:class: gs-mc-fc
+
+<span class="gs-mc-b gs-mc-fw">step 2</span><span class="gs-mc-s">against step 1</span>
+:::
+
+:::{div}
+:class: gs-mc-fc
+
+<span class="gs-mc-b gs-mc-fw">step 3</span><span class="gs-mc-s">against step 2</span>
+:::
+
+:::{div}
+:class: gs-mc-fc
+
+<span class="gs-mc-b gs-mc-fw">step 4</span><span class="gs-mc-s">against step 3</span>
+:::
+
+:::{div}
+:class: gs-mc-fc
+
+<span class="gs-mc-b gs-mc-fw">step 5</span><span class="gs-mc-s">against step 4</span>
+:::
+::::
+:::::
+::::::
+
+:::{div}
+:class: gs-figcap
 
 The six-step cycle of the overview. Arrows along the row are the order of work. Dashed arrows are the feedback: who trains whom (green) and who checks whom (orange).
 :::
+:::::::
 
-::::{card} 1 · Simple model
-*a generative story you can simulate*
+**1 · Simple model**
 
-$$
-\vect{y} = h(f(\gvect{\theta})) + \gvect{\varepsilon}
-$$
+A generative story you can simulate: the parameters $\gvect{\theta}$ go through the model and the observation operator to a column map, plus Gaussian noise. One call takes 11 ms.
 
 $$
-\gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \sigma_\varepsilon^2 \mat{I})
-$$
-
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| in | $\gvect{\theta} = (Q, a, \varphi)$ | `(3,)` | kg s⁻¹, —, rad | what we want to infer |
-| u | $U$ | `()` | m s⁻¹ | wind speed, from a forecast |
-| const | $\sigma_\varepsilon$ | `()` | g m⁻² | noise level of the retrieval |
-| out | $\vect{y}$ | `(row, col)` | g m⁻² | 11 ms per call |
-::::
-
-↓ *invert it, slowly and carefully*
-
-::::{card} 2 · Model-based inference
-*the trusted reference; the inner loop*
-
-$$
-p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}) p(\gvect{\theta})
-$$
-
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| const | $f, h, p(\gvect{\theta})$ | `—` |  | the simulator and the prior |
-| out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 simulator calls, 67 s |
-::::
-
-↓ *learn the simulator from its own output*
-
-::::{card} 3 · Emulator
-*a fast stand-in for the simulator*
-
-$$
-\gvect{\theta}_\text{emu}^\star = \mathrm{argmin}_{\gvect{\theta}_\text{emu}} \mathbb{E}_{\gvect{\theta}} \Vert f(\gvect{\theta}) - \hat{f}(\gvect{\theta}; \gvect{\theta}_\text{emu}) \Vert_2^2
-$$
-
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| in | pairs $(\gvect{\theta}, f(\gvect{\theta}))$ | `(pair, …)` |  | from step 1 |
-| out | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | 0.35 ms per call afterwards |
-::::
-
-↓ *rerun step 2 with the stand-in*
-
-::::{card} 4 · Emulator-based inference
-*step 2 in seconds*
-
-$$
-p(\gvect{\theta} \mid \vect{y}) \propto p(\vect{y} \mid \gvect{\theta}; \hat{f}) p(\gvect{\theta})
-$$
-
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| in | $\vect{y}$ | `(row, col)` | g m⁻² | one scene |
-| θ | $\gvect{\theta}_\text{emu}^\star$ | `—` |  | frozen |
-| out | samples of $\gvect{\theta}$ | `(sample, 3)` |  | 6 001 emulator calls, 3.2 s |
-::::
-
-↓ *skip the inversion altogether*
-
-::::{card} 5 · Amortized inference
-*observations straight to a posterior*
-
-$$
-\gvect{\nu}^\star = \mathrm{argmin}_{\gvect{\nu}} \mathbb{E}_{(\gvect{\theta}, \vect{y})} [-\log q(\gvect{\theta} \mid \vect{y}; \gvect{\nu})]
+\rOut{\vect{y}} = h(f(\rIn{\gvect{\theta}})) + \gvect{\varepsilon}
 $$
 
 $$
-q(\gvect{\theta} \mid \vect{y}; \gvect{\nu}^\star) \approx p(\gvect{\theta} \mid \vect{y})
+\gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \rCon{\sigma_\varepsilon}^2 \mat{I})
 $$
 
-| Role | Symbol | Shape | Unit | Note |
-|---|---|---|---|---|
-| in | pairs $(\gvect{\theta}, \vect{y})$ | `(pair, …)` |  | from step 1, with noise added |
-| ν | $\gvect{\nu}^\star$ | `—` |  | trained once |
-| out | mean and spread of $\gvect{\theta}$ | `(3,), (3,)` |  | 0.46 ms per scene |
-::::
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{Q}$ | emission rate | `()` | kg s⁻¹ | with $a$ and $\varphi$, the entries of $\rIn{\gvect{\theta}}$: what we want to infer |
+| | $\rIn{a}$ | spread coefficient | `()` | — | |
+| | $\rIn{\varphi}$ | wind direction | `()` | degrees | |
+| | $\rIn{\gvect{\theta}}$ | the entries $(Q, a, \varphi)$ together | `(3,)` | kg s⁻¹, —, degrees | |
+| <span class="gs-role gs-role-ext">External input</span> | $\rExt{U}$ | wind speed | `()` | m s⁻¹ | from a forecast |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{\sigma_\varepsilon}$ | noise level | `()` | g m⁻² | of the retrieval |
+| | $\gvect{\varepsilon}$ | noise draw | `(row, col)` | g m⁻² | |
+| | $\rCon{f}$, $\rCon{h}$ | simulator and observation operator | $\mathbb{R}^3 \to \mathbb{R}^{D_y}$, $\mathbb{R}^{D_y} \to \mathbb{R}^{D_y}$ | | |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\vect{y}}$ | column map | `(row, col)` | g m⁻² | 11 ms per call; $\vect{y}$ is the flattened `(row, col)` map, $D_y = N_{\Omega_y} = 32 \times 32$ |
+
+**2 · Model-based inference**
+
+Invert the simple model slowly and carefully, by sampling its posterior. This is the trusted reference and the inner loop of the cycle; it takes 6 001 simulator calls and 67 s.
+
+$$
+p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}) \rCon{p(\gvect{\theta})}
+$$
+
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-con">Constant</span> | $\rCon{f}$ | simulator | $\mathbb{R}^3 \to \mathbb{R}^{D_y}$ | |  |
+| | $\rCon{h}$ | observation operator | $\mathbb{R}^{D_y} \to \mathbb{R}^{D_y}$ | |  |
+| | $\rCon{p(\gvect{\theta})}$ | prior density | `()` | |  |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` | kg s⁻¹, —, degrees | 6 001 simulator calls, 67 s |
+
+**3 · Emulator**
+
+Learn the simulator from its own output: fit a fast stand-in $\hat{f}$ to pairs made with step 1. Afterwards one call takes 0.35 ms.
+
+$$
+\rOut{\gvect{\theta}_\text{emu}^\star} = \mathrm{argmin}_{\rOut{\gvect{\theta}_\text{emu}}} \mathbb{E}_{p(\gvect{\theta})} \left[ \Vert \rIn{f(\gvect{\theta})} - \hat{f}(\rIn{\gvect{\theta}}; \rOut{\gvect{\theta}_\text{emu}}) \Vert_2^2 \right]
+$$
+
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, f(\gvect{\theta}))}$ | training pairs: parameters and simulated maps | `(pair, 3), (pair, row, col)` | kg s⁻¹, —, degrees; g m⁻² | from step 1 |
+| <span class="gs-role gs-role-out">Output</span> | $\rOut{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | $\mathbb{R}^{D_\text{emu}}$ |  | 0.35 ms per call afterwards |
+
+**4 · Emulator-based inference**
+
+Rerun step 2 with the stand-in in place of the simulator. The same posterior now takes 3.2 s instead of 67 s.
+
+$$
+p(\rOut{\gvect{\theta}} \mid \rIn{\vect{y}}) \propto p(\rIn{\vect{y}} \mid \rOut{\gvect{\theta}}; \rPar{\gvect{\theta}_\text{emu}^\star}) p(\rOut{\gvect{\theta}})
+$$
+
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | $\rIn{\vect{y}}$ | observed column map | `(row, col)` | g m⁻² | one scene |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\theta}_\text{emu}^\star}$ | emulator weights | $\mathbb{R}^{D_\text{emu}}$ |  | frozen |
+| <span class="gs-role gs-role-out">Output</span> | samples of $\rOut{\gvect{\theta}}$ | posterior samples | `(sample, 3)` | kg s⁻¹, —, degrees | 6 001 emulator calls, 3.2 s |
+
+**5 · Amortized inference**
+
+Skip the inversion altogether: train a network once on simulated pairs, so that it maps observations straight to a posterior. Each new scene then takes 0.46 ms.
+
+$$
+\rPar{\gvect{\nu}^\star} = \mathrm{argmin}_{\rPar{\gvect{\nu}}} \mathbb{E}_{p(\gvect{\theta}, \vect{y})} [-\log q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}})]
+$$
+
+$$
+q(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}}; \rPar{\gvect{\nu}^\star}) \approx p(\rIn{\gvect{\theta}} \mid \rIn{\vect{y}})
+$$
+
+| Role | Symbol | Name | Shape | Unit | Note |
+|---|---|---|---|---|---|
+| <span class="gs-role gs-role-in">Input</span> | pairs $\rIn{(\gvect{\theta}, \vect{y})}$ | training pairs: parameters and noisy maps | `(pair, 3), (pair, row, col)` | kg s⁻¹, —, degrees; g m⁻² | from step 1, with noise added |
+| <span class="gs-role gs-role-par">Parameter</span> | $\rPar{\gvect{\nu}^\star}$ | network weights | $\mathbb{R}^{D_\nu}$ |  | trained once |
+| <span class="gs-role gs-role-out">Output</span> | mean and spread of $\rOut{\gvect{\theta}}$ | posterior mean and spread | `(3,), (3,)` | kg s⁻¹, —, degrees | 0.46 ms per scene |
 
 (bg-modeling-cycle-s1)=
 ### Step 1 · Simple model
@@ -346,12 +687,138 @@ This table is step 6 at work on step 3: measure against the ground truth, change
 
 Step 2 again, with the emulator in place of the simulator. Nothing else changes, which is what makes the comparison clean: any difference from step 2 is the emulator's doing.
 
-:::{figure} ../images/background/modeling_cycle/fig08.svg
-:label: fig-bg-modeling-cycle-8
-:alt: Estimates of the emission rate, spread coefficient and wind direction from steps 2, 4 and 5, each with a 90 percent interval, against the true value.
+(fig-bg-modeling-cycle-8)=
+::::::{div}
+:class: gs-figure gs-mc-fig
+
+:::::{div}
+:class: gs-scroll
+
+::::{div}
+:class: gs-mc-est
+
+{span .gs-mc-gh}`$Q$ · emission rate`{span .gs-mc-un}`$\mathrm{kg\ s^{-1}}$`
+
+<span class="gs-mc-lbl">step 2 · simulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:42.0%"></span><span class="gs-mc-iv gs-mc-iv-o" style="left:21.8%;width:39.3%"></span><span class="gs-mc-pt" style="left:41.4%"></span>
+:::
+
+{span .gs-mc-val}`$2.00 \pm 0.03$`
+
+<span class="gs-mc-lbl">step 4 · emulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:42.0%"></span><span class="gs-mc-iv gs-mc-iv-s" style="left:25.7%;width:39.5%"></span><span class="gs-mc-pt" style="left:45.5%"></span>
+:::
+
+{span .gs-mc-val}`$2.01 \pm 0.03$`
+
+<span class="gs-mc-lbl">step 5 · amortized</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:42.0%"></span><span class="gs-mc-iv gs-mc-iv-e" style="left:0.0%;width:100.0%"></span><span class="gs-mc-pt" style="left:50.0%"></span>
+:::
+
+{span .gs-mc-val}`$2.02 \pm 0.08$`
+
+:::{div}
+:class: gs-mc-tlab
+
+{span .gs-mc-tq}`truth $2.00$`
+:::
+
+{span .gs-mc-gh}`$a$ · spread coefficient`<span class="gs-mc-un">—</span>
+
+<span class="gs-mc-lbl">step 2 · simulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:21.6%"></span><span class="gs-mc-iv gs-mc-iv-o" style="left:13.1%;width:42.7%"></span><span class="gs-mc-pt" style="left:34.5%"></span>
+:::
+
+{span .gs-mc-val}`$0.310 \pm 0.010$`
+
+<span class="gs-mc-lbl">step 4 · emulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:21.6%"></span><span class="gs-mc-iv gs-mc-iv-s" style="left:19.6%;width:53.3%"></span><span class="gs-mc-pt" style="left:46.3%"></span>
+:::
+
+{span .gs-mc-val}`$0.318 \pm 0.012$`
+
+<span class="gs-mc-lbl">step 5 · amortized</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:21.6%"></span><span class="gs-mc-iv gs-mc-iv-e" style="left:0.0%;width:100.0%"></span><span class="gs-mc-pt" style="left:50.0%"></span>
+:::
+
+{span .gs-mc-val}`$0.321 \pm 0.023$`
+
+:::{div}
+:class: gs-mc-tlab
+
+{span .gs-mc-ta}`truth $0.300$`
+:::
+
+{span .gs-mc-gh}`$\varphi$ · wind direction`<span class="gs-mc-un">degrees</span>
+
+<span class="gs-mc-lbl">step 2 · simulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:40.2%"></span><span class="gs-mc-iv gs-mc-iv-o" style="left:28.2%;width:21.7%"></span><span class="gs-mc-pt" style="left:39.0%"></span>
+:::
+
+{span .gs-mc-val}`$11.96 \pm 0.24$`
+
+<span class="gs-mc-lbl">step 4 · emulator</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:40.2%"></span><span class="gs-mc-iv gs-mc-iv-s" style="left:28.9%;width:22.2%"></span><span class="gs-mc-pt" style="left:40.0%"></span>
+:::
+
+{span .gs-mc-val}`$11.99 \pm 0.25$`
+
+<span class="gs-mc-lbl">step 5 · amortized</span>
+
+:::{div}
+:class: gs-mc-trk
+
+<span class="gs-mc-tr" style="left:40.2%"></span><span class="gs-mc-iv gs-mc-iv-e" style="left:0.0%;width:100.0%"></span><span class="gs-mc-pt" style="left:50.0%"></span>
+:::
+
+{span .gs-mc-val}`$12.36 \pm 1.11$`
+
+:::{div}
+:class: gs-mc-tlab
+
+{span .gs-mc-tp}`truth $12.00$`
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 
 The same scene, three ways to infer from it. Bars are 90 % intervals. Step 4 lands on step 2; step 5 is close and says, with its wider bars, that it is less sure.
 :::
+::::::
 
 | Step 4 against step 2 | Emission rate | Spread coefficient | Wind direction |
 |---|---|---|---|
@@ -406,12 +873,58 @@ class Amortized:
 
 Step 5's referee is step 4, on twenty fresh scenes. The first map is blunt: its best guess sits 2.0 to 9.1 posterior widths from where the sampler puts it, depending on the parameter. It is honest about that, though: its own error bars are several times wider, and they contain the truth as often as they claim. A larger network on three times the data closes most of the gap. It is still less sharp than the sampler, at 0.46 ms a scene.
 
-:::{figure} ../images/background/modeling_cycle/fig09.svg
-:label: fig-bg-modeling-cycle-9
-:alt: Cost per query on a log scale: 64.8 seconds with the simulator, 3.0 seconds with the emulator, 0.42 milliseconds with the amortized map.
+(fig-bg-modeling-cycle-9)=
+::::::{div}
+:class: gs-figure gs-mc-fig
+
+:::::{div}
+:class: gs-scroll
+
+::::{div}
+:class: gs-mc-cost
+
+<span class="gs-mc-title">Cost of one query (one scene in, one posterior out), log scale</span>
+
+<span class="gs-mc-lbl">step 2 · simulator in the loop</span>
+
+:::{div}
+:class: gs-mc-ctk
+
+<span class="gs-mc-bar gs-mc-bar-o" style="width:97.1%"></span>{span .gs-mc-bv}`$66.6\ \mathrm{s}$`
+:::
+
+<span class="gs-mc-lbl">step 4 · emulator in the loop</span>
+
+:::{div}
+:class: gs-mc-ctk
+
+<span class="gs-mc-bar" style="width:75.0%"></span>{span .gs-mc-bv}`$3.2\ \mathrm{s}$`
+:::
+
+<span class="gs-mc-lbl">step 5 · one forward pass</span>
+
+:::{div}
+:class: gs-mc-ctk
+
+<span class="gs-mc-bar" style="width:11.0%"></span>{span .gs-mc-bv}`$0.46\ \mathrm{ms}$`
+:::
+
+:::{div}
+:class: gs-mc-axis
+
+{span .gs-mc-k0}`$0.1\ \mathrm{ms}$`{span .gs-mc-k1}`$10\ \mathrm{ms}$`{span .gs-mc-k2}`$1\ \mathrm{s}$`{span .gs-mc-k3}`$100\ \mathrm{s}$`
+:::
+
+{span .gs-mc-cfoot}`Paid once, up front: $45\ \mathrm{s}$ of simulations, $25\ \mathrm{s}$ to fit the emulator, $50\ \mathrm{s}$ to fit the amortized map.`
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 
 Moving right along the six steps, each query gets cheaper by orders of magnitude, because work is moved to a one-off training stage. Here step 4 pays for itself by the second scene.
 :::
+::::::
 
 (bg-modeling-cycle-s6)=
 ### Step 6 · Improve
@@ -429,12 +942,92 @@ Step 6 is shared by all the others, and its last row is the outer loop of the mo
 (bg-modeling-cycle-join)=
 ## How the two cycles fit together
 
-:::{figure} ../images/background/modeling_cycle/fig10.svg
-:label: fig-bg-modeling-cycle-10
-:alt: Step 2 is the inner loop: estimate, compare, and repeat. A systematic misfit, or an improve step that changes the structure, returns to the model, and steps 3 to 5 must then be retrained.
+(fig-bg-modeling-cycle-10)=
+::::::{div}
+:class: gs-figure gs-mc-fig
+
+:::::{div}
+:class: gs-scroll
+
+::::{div}
+:class: gs-mc-nest
+
+<span class="gs-mc-title">How the two cycles nest</span>
+
+:::{div}
+:class: gs-mc-box gs-mc-plain gs-mc-c2 gs-mc-r2
+
+<span class="gs-mc-b">The model</span><span class="gs-mc-s">conceptual model, equations, code</span><span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:50%;bottom:0"></span><span class="gs-mc-st gs-mc-cs gs-mc-hr" style="left:-22px;width:22px;top:50%"></span><span class="gs-mc-rl gs-mc-co" style="right:-22px;top:68%;bottom:0"></span><span class="gs-mc-st gs-mc-co gs-mc-hl" style="left:100%;right:-22px;top:68%"></span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:28%;bottom:0"></span><span class="gs-mc-st gs-mc-co gs-mc-dash gs-mc-hl" style="left:100%;right:-44px;top:28%"></span>
+:::
+
+:::{div}
+:class: gs-mc-nl gs-mc-c1 gs-mc-r3 gs-mc-rs2
+
+{span}`update $\gvect{\theta}$, run again`
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-c2 gs-mc-r3
+
+<span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;bottom:0"></span><span class="gs-mc-rl gs-mc-co" style="right:-22px;top:0;bottom:0"></span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-or gs-mc-c2 gs-mc-r4
+
+{span .gs-mc-b}`Step 2: estimate $\gvect{\theta}$`<span class="gs-mc-s">the inner loop of the modeling cycle</span><span class="gs-mc-rl gs-mc-cs" style="left:-22px;top:0;height:50%"></span><span class="gs-mc-st gs-mc-cs" style="left:-22px;width:22px;top:50%"></span><span class="gs-mc-rl gs-mc-co" style="right:-22px;top:0;bottom:0"></span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-nr gs-mc-c3 gs-mc-r4
+
+systematic misfit: change the model
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-c2 gs-mc-r5
+
+<span class="gs-mc-rl gs-mc-co" style="right:-22px;top:0;bottom:0"></span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-plain gs-mc-c2 gs-mc-r6
+
+<span class="gs-mc-b">Compare</span><span class="gs-mc-s">random or systematic?</span><span class="gs-mc-rl gs-mc-co" style="right:-22px;top:0;height:50%"></span><span class="gs-mc-st gs-mc-co" style="left:100%;right:-22px;top:50%"></span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-nr gs-mc-c3 gs-mc-r6 gs-mc-rs2
+
+step 6, when it changes the structure
+:::
+
+:::{div}
+:class: gs-mc-dn gs-mc-c2 gs-mc-r7
+
+<span class="gs-mc-nrand">random</span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;bottom:0"></span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-ex gs-mc-c2 gs-mc-r8
+
+<span class="gs-mc-b">Steps 3 to 5</span><span class="gs-mc-s">emulator, emulator-based, amortized</span><span class="gs-mc-rl gs-mc-co gs-mc-dash" style="right:-44px;top:0;height:50%"></span><span class="gs-mc-st gs-mc-co gs-mc-dash" style="left:100%;right:-44px;top:50%"></span>
+:::
+
+:::{div}
+:class: gs-mc-nfoot gs-mc-r9
+
+A change of model sends everything trained on the old one (steps 3 to 5) back to be retrained.
+:::
+::::
+:::::
+
+:::{div}
+:class: gs-figcap
 
 The six-step cycle sits inside the modeling cycle. Step 2 *is* the inner loop; the outer loop is step 6 when it changes the model. The fast steps inherit whatever the model gets wrong, so they are built only after compare says “random”.
 :::
+::::::
 
 :::{tip} What the feedback buys, and what it costs
 - **The classical method is never retired.** It becomes the referee. Without step 2 there is nothing to say whether steps 3 to 5 are right.
@@ -451,12 +1044,70 @@ The six-step cycle sits inside the modeling cycle. Step 2 *is* the inner loop; t
 
 The toy above is plain NumPy. The three pages that follow do the same on the stack's own libraries, at three levels of one problem.
 
-:::{figure} ../images/background/modeling_cycle/fig11.svg
-:label: fig-bg-modeling-cycle-11
-:alt: A vertical chain: a radiance cube goes into retrieval, whose column map goes into quantification, whose emission rate per overpass goes into persistency, which returns a rate, a wait time and an annual total.
+(fig-bg-modeling-cycle-11)=
+:::::{div}
+:class: gs-figure gs-mc-fig
+
+::::{div}
+:class: gs-mc-chain
+
+<span class="gs-mc-title">One facility, three questions, each answer the next one's input</span>
+
+:::{div}
+:class: gs-mc-box gs-mc-ex
+
+<span class="gs-mc-b">Radiance cube</span><span class="gs-mc-s">what the sensor recorded</span>
+:::
+
+:::{div}
+:class: gs-mc-dn
+
+<span class="gs-mc-dl">radiance per pixel and band</span>
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Example 1 · Retrieval</span><span class="gs-mc-s">radtrax · how much gas in each pixel?</span>
+:::
+
+:::{div}
+:class: gs-mc-dn
+
+{span .gs-mc-dl}`column map $\pm \sigma$`
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Example 2 · Quantification</span><span class="gs-mc-s">plumax · how much is coming out?</span>
+:::
+
+:::{div}
+:class: gs-mc-dn
+
+{span .gs-mc-dl}`one emission rate $\pm \sigma$ per overpass`
+:::
+
+:::{div}
+:class: gs-mc-box gs-mc-sea
+
+<span class="gs-mc-b">Example 3 · Persistency</span><span class="gs-mc-s">plumax · how often, and how much in a year?</span>
+:::
+
+:::{div}
+:class: gs-mc-dn
+
+<span class="gs-mc-dl">rate, wait time, annual total</span>
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 
 The three examples are one chain. Each page runs the modeling cycle on its own link and hands its output, with its uncertainty, to the next.
 :::
+:::::
 
 |  | 1 · Retrieval | 2 · Quantification | 3 · Persistency |
 |---|---|---|---|

@@ -35,8 +35,8 @@ The same band as the [storage formats](#bg-storage-formats) page: B12 of one Sen
 | Fetch one tile (waiting) | $t_f$ | 50 | ms | simulated latency |
 | Decode one tile (computing) | $t_d$ | 2.17 | ms | measured: deflate + predictor |
 | Compressed tile | — | 262 | kB | measured |
-| Cores on the test machine | $n$ | 2 | — | CPython 3.13, GIL on |
-| Scenes in the large case | $S$ | 500 | — | 60 500 tiles |
+| Cores on the test machine | $N_\text{core}$ | 2 | — | CPython 3.13, GIL on |
+| Scenes in the large case | $N_\text{scene}$ | 500 | — | 60 500 tiles |
 
 The 50 ms wait is injected (`time.sleep` / `asyncio.sleep`) so the runs are repeatable; the decode is real. Your numbers will differ with your network and tile size; the ordering will not.
 :::
@@ -44,14 +44,34 @@ The 50 ms wait is injected (`time.sleep` / `asyncio.sleep`) so the runs are repe
 (bg-parallelism-problem)=
 ## The problem: one thing at a time
 
-:::{figure} ../images/background/parallelism/fig01.svg
-:label: fig-bg-parallelism-1
-:alt: One worker fetches and decodes tiles one after another; four tiles take 209 ms.
+(fig-bg-parallelism-1)=
+:::::{div}
+:class: gs-figure
 
-Drawn to scale. Four tiles take 209 ms; all 121 take **6.38 s** (measured). The worker spends almost all of it idle, waiting.
+::::{div}
+:class: gs-par-chart gs-par-c3
+
+<span class="gs-par-title">Serial: fetch a tile, decode it, then the next</span>
+
+<span class="gs-par-lab">one worker</span><span class="gs-par-track"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-c" style="left:44.43%;width:0.95%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span><span class="gs-par-c" style="left:67.09%;width:0.95%"></span><span class="gs-par-w" style="left:68.04%;width:21.74%"></span><span class="gs-par-c" style="left:89.78%;width:0.95%"></span></span><span class="gs-par-note1">… 117 more</span>
+
+:::{div}
+:class: gs-par-axis
+
+{span .gs-par-t0}`$0\ \mathrm{ms}$`{span .gs-par-t1}`$50\ \mathrm{ms}$`{span .gs-par-t2}`$100\ \mathrm{ms}$`{span .gs-par-t3}`$150\ \mathrm{ms}$`{span .gs-par-t4}`$200\ \mathrm{ms}$`
+:::
+::::
+
+:::{div}
+:class: gs-par-legend
+<span class="gs-par-key"></span>{span}`waiting on the network (fetch, $50\ \mathrm{ms}$)`<span class="gs-par-key gs-par-key-c"></span>{span}`computing (decode, $2.2\ \mathrm{ms}$)`
 :::
 
-waiting on the network (fetch, 50 ms)computing (decode, 2.2 ms)
+:::{div}
+:class: gs-figcap
+Drawn to scale. Four tiles take 209 ms; all 121 take **6.38 s** (measured). The worker spends almost all of it idle, waiting.
+:::
+:::::
 
 ```python
 # Shapes: N = 121 tiles; P = 512 px tile side
@@ -68,24 +88,63 @@ tiles = [decode(fetch(index)) for index in range(121)]      # → 121 × (P, P)
 (bg-parallelism-kinds)=
 ## Two kinds of work
 
-:::{figure} ../images/background/parallelism/fig02.svg
-:label: fig-bg-parallelism-2
-:alt: One tile's 52.2 ms is 50 ms of waiting and 2.2 ms of computing.
+(fig-bg-parallelism-2)=
+::::::{div}
+:class: gs-figure
 
+:::{div}
+:class: gs-par-f2
+
+:::{div}
+:class: gs-par-title
+
+One tile, {span .gs-par-m}`$52.2\ \mathrm{ms}$`
+:::
+
+::::{div}
+:class: gs-par-bar2
+
+:::{div}
+:class: gs-par-wait2
+
+waiting: request sent, bytes on their way · {span .gs-par-m}`$50\ \mathrm{ms}$` · {span .gs-par-m}`$96\ \%$`
+:::
+
+<span class="gs-par-cpu2"></span>
+::::
+
+:::{div}
+:class: gs-par-cl
+
+computing: inflate + undo predictor · {span .gs-par-m}`$2.2\ \mathrm{ms}$` · {span .gs-par-m}`$4\ \%$` →
+:::
+
+:::{div}
+:class: gs-par-note gs-par-note2
+
+I/O-bound: the CPU is free during the wait.
+
+CPU-bound: the CPU is busy the whole time.
+:::
+:::
+
+:::{div}
+:class: gs-figcap
 The two kinds of work in one tile. Everything on this page follows from which of the two you are trying to shorten.
 :::
+::::::
 
 A program is **I/O-bound** when its time goes on waiting for something outside it: a network reply, a disk. It is **CPU-bound** when its time goes on computing. Our read is 96 % waiting, so the first thing to do is stop waiting for one tile before asking for the next.
 
 How much can overlapping the waits buy? (Amdahl's law)
 
-Let $p$ be the fraction of the serial time that can be overlapped, and $k$ how many of those pieces run at once. The speed-up is
+Let $p$ be the fraction of the serial time that can be overlapped, and $W$ how many of those pieces run at once. The speed-up is
 
 $$
-S(k) = \frac{1}{(1 - p) + p / k}
+S(W) = \frac{1}{(1 - p) + p / W}
 $$
 
-Here the waits are the part we overlap, so $p = t_f / (t_f + t_d) = 50 / 52.17 = 0.958$. With every wait overlapped, $k \to \infty$ and
+Here the waits are the part we overlap, so $p = t_f / (t_f + t_d) = 50 / 52.17 = 0.958$. With every wait overlapped, $W \to \infty$ and
 
 $$
 S_{\max} = \frac{1}{1 - p} = 24.0
@@ -96,12 +155,18 @@ The floor is the computing that is left, $N t_d = 121 \times 2.17\ \mathrm{ms} =
 (bg-parallelism-conc)=
 ## Concurrency is not parallelism
 
-:::{figure} ../images/background/parallelism/fig03.svg
-:label: fig-bg-parallelism-3
-:alt: Concurrency overlaps waits on one worker; parallelism splits computation across cores.
+(fig-bg-parallelism-3)=
+:::::{div}
+:class: gs-figure
 
+<div class="gs-par-chart gs-par-sec"><span class="gs-par-title">Concurrency: one worker, overlapping waits</span><span class="gs-par-lab gs-par-lm">request 1</span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:50%"></span></span><span class="gs-par-lab gs-par-lm">request 2</span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:4%;width:50%"></span></span><span class="gs-par-lab gs-par-lm">request 3</span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:8%;width:50%"></span></span><span class="gs-par-lab gs-par-loop">one worker</span><span class="gs-par-track"><span class="gs-par-lane"></span><span class="gs-par-s" style="left:0%;width:2.18%"></span><span class="gs-par-s" style="left:4%;width:2.18%"></span><span class="gs-par-s" style="left:8%;width:2.18%"></span><span class="gs-par-c" style="left:50%;width:2.18%"></span><span class="gs-par-c" style="left:54%;width:2.18%"></span><span class="gs-par-c" style="left:58%;width:2.18%"></span></span><span class="gs-par-lab"></span><span class="gs-par-track gs-par-tl"><span class="gs-par-sl" style="left:0%">send</span><span class="gs-par-sl" style="left:50%">handle replies</span></span><div class="gs-par-note"><span>One cook, three pots on the stove.</span><span>The waits overlap; the work does not.</span></div></div>
+<div class="gs-par-chart gs-par-sec"><span class="gs-par-title">Parallelism: several workers computing at once</span><span class="gs-par-lab">core 1</span><span class="gs-par-track"><span class="gs-par-c" style="left:0%;width:45%"></span></span><span class="gs-par-lab">core 2</span><span class="gs-par-track"><span class="gs-par-c" style="left:0%;width:45%"></span></span><span class="gs-par-gap"></span><span class="gs-par-lab gs-par-loop">one core<span class="gs-par-sub">same work</span></span><span class="gs-par-track"><span class="gs-par-c" style="left:0%;width:90%"></span></span><div class="gs-par-note"><span>Two cooks, two chopping boards.</span><span>The work itself is split.</span></div></div>
+
+:::{div}
+:class: gs-figcap
 Concurrency shortens waiting. Parallelism shortens computing. Async gives you only the first; processes give you the second; threads give you the first always and the second sometimes.
 :::
+:::::
 
 **Concurrency** is dealing with several things in the same period. **Parallelism** is doing several things at the same instant. A single core can be concurrent; only several cores can be parallel.
 
@@ -111,14 +176,50 @@ Concurrency shortens waiting. Parallelism shortens computing. Async gives you on
 (bg-parallelism-async)=
 ## Async: one thread that never waits idle
 
-:::{figure} ../images/background/parallelism/fig04.svg
-:label: fig-bg-parallelism-4
-:alt: Eight requests wait at the same time on one thread; the event loop decodes each tile in turn when its bytes arrive.
+(fig-bg-parallelism-4)=
+:::::{div}
+:class: gs-figure
 
-Eight waits overlap, but the eight decodes queue on the single thread: while the loop decodes, nothing else runs. That queue is async's floor.
+::::{div}
+:class: gs-par-chart gs-par-c2
+
+<span class="gs-par-title">Async: one thread, eight requests in flight</span>
+
+<span class="gs-par-lab gs-par-lm">request 1</span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:23.62%;width:21.74%"></span><span class="gs-par-w" style="left:47.25%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:24.57%;width:21.74%"></span><span class="gs-par-w" style="left:49.13%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:25.51%;width:21.74%"></span><span class="gs-par-w" style="left:51.03%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:26.46%;width:21.74%"></span><span class="gs-par-w" style="left:52.91%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:27.39%;width:21.74%"></span><span class="gs-par-w" style="left:54.8%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm"></span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:28.34%;width:21.74%"></span><span class="gs-par-w" style="left:56.68%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-lm">request 8</span><span class="gs-par-track gs-par-ts"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-w" style="left:29.29%;width:21.74%"></span><span class="gs-par-w" style="left:58.58%;width:21.74%"></span></span>
+
+<span class="gs-par-lab gs-par-loop">event loop<span class="gs-par-sub">one thread</span></span><span class="gs-par-track"><span class="gs-par-lane"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-c" style="left:22.69%;width:0.95%"></span><span class="gs-par-c" style="left:23.62%;width:0.95%"></span><span class="gs-par-c" style="left:24.57%;width:0.95%"></span><span class="gs-par-c" style="left:25.51%;width:0.95%"></span><span class="gs-par-c" style="left:26.46%;width:0.95%"></span><span class="gs-par-c" style="left:27.39%;width:0.95%"></span><span class="gs-par-c" style="left:28.34%;width:0.95%"></span><span class="gs-par-c" style="left:51.03%;width:0.95%"></span><span class="gs-par-c" style="left:51.98%;width:0.95%"></span><span class="gs-par-c" style="left:52.91%;width:0.95%"></span><span class="gs-par-c" style="left:53.85%;width:0.95%"></span><span class="gs-par-c" style="left:54.8%;width:0.95%"></span><span class="gs-par-c" style="left:55.75%;width:0.95%"></span><span class="gs-par-c" style="left:56.68%;width:0.95%"></span><span class="gs-par-c" style="left:57.63%;width:0.95%"></span><span class="gs-par-c" style="left:80.32%;width:0.95%"></span><span class="gs-par-c" style="left:81.26%;width:0.95%"></span><span class="gs-par-c" style="left:82.19%;width:0.95%"></span><span class="gs-par-c" style="left:83.14%;width:0.95%"></span><span class="gs-par-c" style="left:84.09%;width:0.95%"></span><span class="gs-par-c" style="left:85.04%;width:0.95%"></span><span class="gs-par-c" style="left:85.97%;width:0.95%"></span><span class="gs-par-c" style="left:86.92%;width:0.95%"></span></span>
+
+:::{div}
+:class: gs-par-axis
+
+{span .gs-par-t0}`$0\ \mathrm{ms}$`{span .gs-par-t1}`$50\ \mathrm{ms}$`{span .gs-par-t2}`$100\ \mathrm{ms}$`{span .gs-par-t3}`$150\ \mathrm{ms}$`{span .gs-par-t4}`$200\ \mathrm{ms}$`
+:::
+::::
+
+:::{div}
+:class: gs-par-legend
+<span class="gs-par-key"></span>{span}`waiting on the network (fetch, $50\ \mathrm{ms}$)`<span class="gs-par-key gs-par-key-c"></span>{span}`computing (decode, $2.2\ \mathrm{ms}$)`
 :::
 
-waiting on the network (fetch, 50 ms)computing (decode, 2.2 ms)
+:::{div}
+:class: gs-figcap
+Eight waits overlap, but the eight decodes queue on the single thread: while the loop decodes, nothing else runs. That queue is async's floor.
+:::
+:::::
 
 An **event loop** runs on one thread. Each `await` is a point where a task says "I am waiting; run someone else". The loop keeps a list of what is waiting on what, and resumes each task when its reply arrives. No locks are needed, since only one task runs at a time.
 
@@ -161,14 +262,40 @@ Use async when the work is many waits and the library you call is already async.
 (bg-parallelism-threads)=
 ## Threads: several workers, one shared memory
 
-:::{figure} ../images/background/parallelism/fig05.svg
-:label: fig-bg-parallelism-5
-:alt: Four threads each fetch and decode tiles; sixteen tiles finish in 209 ms.
+(fig-bg-parallelism-5)=
+:::::{div}
+:class: gs-figure
 
-Sixteen tiles in the time serial code reads four. The decodes overlap here because zlib and NumPy release the GIL; see the next figure for when they cannot.
+::::{div}
+:class: gs-par-chart gs-par-c2
+
+<span class="gs-par-title">Threads: four workers, each fetching and decoding</span>
+
+<span class="gs-par-lab">thread 1</span><span class="gs-par-track"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-c" style="left:44.43%;width:0.95%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span><span class="gs-par-c" style="left:67.09%;width:0.95%"></span><span class="gs-par-w" style="left:68.04%;width:21.74%"></span><span class="gs-par-c" style="left:89.78%;width:0.95%"></span></span>
+
+<span class="gs-par-lab">thread 2</span><span class="gs-par-track"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-c" style="left:44.43%;width:0.95%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span><span class="gs-par-c" style="left:67.09%;width:0.95%"></span><span class="gs-par-w" style="left:68.04%;width:21.74%"></span><span class="gs-par-c" style="left:89.78%;width:0.95%"></span></span>
+
+<span class="gs-par-lab">thread 3</span><span class="gs-par-track"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-c" style="left:44.43%;width:0.95%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span><span class="gs-par-c" style="left:67.09%;width:0.95%"></span><span class="gs-par-w" style="left:68.04%;width:21.74%"></span><span class="gs-par-c" style="left:89.78%;width:0.95%"></span></span>
+
+<span class="gs-par-lab">thread 4</span><span class="gs-par-track"><span class="gs-par-w" style="left:0%;width:21.74%"></span><span class="gs-par-c" style="left:21.74%;width:0.95%"></span><span class="gs-par-w" style="left:22.69%;width:21.74%"></span><span class="gs-par-c" style="left:44.43%;width:0.95%"></span><span class="gs-par-w" style="left:45.36%;width:21.74%"></span><span class="gs-par-c" style="left:67.09%;width:0.95%"></span><span class="gs-par-w" style="left:68.04%;width:21.74%"></span><span class="gs-par-c" style="left:89.78%;width:0.95%"></span></span>
+
+:::{div}
+:class: gs-par-axis
+
+{span .gs-par-t0}`$0\ \mathrm{ms}$`{span .gs-par-t1}`$50\ \mathrm{ms}$`{span .gs-par-t2}`$100\ \mathrm{ms}$`{span .gs-par-t3}`$150\ \mathrm{ms}$`{span .gs-par-t4}`$200\ \mathrm{ms}$`
+:::
+::::
+
+:::{div}
+:class: gs-par-legend
+<span class="gs-par-key"></span>{span}`waiting on the network (fetch, $50\ \mathrm{ms}$)`<span class="gs-par-key gs-par-key-c"></span>{span}`computing (decode, $2.2\ \mathrm{ms}$)`
 :::
 
-waiting on the network (fetch, 50 ms)computing (decode, 2.2 ms)
+:::{div}
+:class: gs-figcap
+Sixteen tiles in the time serial code reads four. The decodes overlap here because zlib and NumPy release the GIL; see the next figure for when they cannot.
+:::
+:::::
 
 A **thread** is a worker inside your process. Threads share all memory, so passing an array between them costs nothing, and the operating system switches between them whenever one waits. Ordinary blocking code works unchanged.
 
@@ -187,12 +314,51 @@ Measured: **1.64 s** with 4 threads, **0.44 s** with 16 (14×), **0.21 s** with 
 (bg-parallelism-gil)=
 ### The GIL: why threads sometimes do not compute in parallel
 
-:::{figure} ../images/background/parallelism/fig06.svg
-:label: fig-bg-parallelism-6
-:alt: With pure-Python code two threads alternate holding the interpreter lock; with native code both run at once after releasing it.
+(fig-bg-parallelism-6)=
+::::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-par-chart gs-par-sec
+
+<span class="gs-par-title">Pure-Python work: threads take turns holding the GIL</span>
+
+<span class="gs-par-lab">thread 1</span><span class="gs-par-track"><span class="gs-par-lane"></span><span class="gs-par-g" style="left:0%;width:10%"></span><span class="gs-par-g" style="left:20%;width:10%"></span><span class="gs-par-g" style="left:40%;width:10%"></span><span class="gs-par-g" style="left:60%;width:10%"></span><span class="gs-par-g" style="left:80%;width:10%"></span></span>
+
+<span class="gs-par-lab">thread 2</span><span class="gs-par-track"><span class="gs-par-lane"></span><span class="gs-par-g" style="left:10%;width:10%"></span><span class="gs-par-g" style="left:30%;width:10%"></span><span class="gs-par-g" style="left:50%;width:10%"></span><span class="gs-par-g" style="left:70%;width:10%"></span><span class="gs-par-g" style="left:90%;width:10%"></span></span>
+
+:::{div}
+:class: gs-par-note
+
+One runs, one waits for the lock.
+
+2 threads: {span .gs-par-m}`$0.35\ \mathrm{s}$` vs {span .gs-par-m}`$0.33\ \mathrm{s}$` serial.
+:::
+::::
+
+::::{div}
+:class: gs-par-chart gs-par-sec
+
+<span class="gs-par-title">Native work: the library releases the GIL</span>
+
+<span class="gs-par-lab">thread 1</span><span class="gs-par-track"><span class="gs-par-g" style="left:0%;width:4%"></span><span class="gs-par-c" style="left:4%;width:42%"></span><span class="gs-par-g" style="left:46%;width:4%"></span></span>
+
+<span class="gs-par-lab">thread 2</span><span class="gs-par-track"><span class="gs-par-g" style="left:0%;width:4%"></span><span class="gs-par-c" style="left:4%;width:42%"></span><span class="gs-par-g" style="left:46%;width:4%"></span></span>
+
+:::{div}
+:class: gs-par-note
+
+Both compute at once inside zlib / NumPy.
+
+2 threads: {span .gs-par-m}`$0.14\ \mathrm{s}$` vs {span .gs-par-m}`$0.25\ \mathrm{s}$` serial.
+:::
+::::
+
+:::{div}
+:class: gs-figcap
 Purple: holding the GIL (the interpreter lock). Top: pure Python, so two threads are slower than one. Bottom: decode-only work in zlib and NumPy, which drop the lock while they compute, so two threads give 2×. Measured on this page's 2-core machine, 121 tiles.
 :::
+::::::
 
 CPython has a **global interpreter lock** (GIL): only one thread at a time may run Python bytecode. A thread gives it up when it waits on I/O, which is why threads work for fetching. Native libraries also give it up while they compute, which is why NumPy, zlib, zarr codecs and Rust extensions do run in parallel on threads. Pure-Python loops do not.
 
@@ -216,12 +382,24 @@ Use threads when the work is waiting, or computing inside native code, and the c
 (bg-parallelism-processes)=
 ## Processes: separate interpreters
 
-:::{figure} ../images/background/parallelism/fig07.svg
-:label: fig-bg-parallelism-7
-:alt: A parent process sends pickled tasks to two worker processes, each with its own interpreter, lock and memory, and gets pickled results back.
+(fig-bg-parallelism-7)=
+:::::{div}
+:class: gs-figure
 
+<div class="gs-par-proc">
+<span class="gs-par-title">Processes: separate interpreters, separate memory</span>
+<div class="gs-par-pbox gs-par-parent"><span class="gs-par-b">parent process</span><span class="gs-par-sub">task list</span><span class="gs-par-sub">results</span></div>
+<div class="gs-par-link"><span class="gs-par-ll gs-par-lr">task, pickled</span><span class="gs-par-ar gs-par-ar-r"></span><span class="gs-par-ar gs-par-ar-l"></span><span class="gs-par-ll gs-par-lo">result, pickled</span></div>
+<div class="gs-par-pbox gs-par-worker"><span class="gs-par-b">worker process 1</span><span class="gs-par-sub">own interpreter, own GIL</span><span class="gs-par-sub">own copy of the data</span></div>
+<div class="gs-par-link"><span class="gs-par-ll gs-par-lr">task, pickled</span><span class="gs-par-ar gs-par-ar-r"></span><span class="gs-par-ar gs-par-ar-l"></span><span class="gs-par-ll gs-par-lo">result, pickled</span></div>
+<div class="gs-par-pbox gs-par-worker"><span class="gs-par-b">worker process 2</span><span class="gs-par-sub">own interpreter, own GIL</span><span class="gs-par-sub">own copy of the data</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Nothing is shared, so nothing needs a lock, and every argument and result is copied. Measured here: 24 ms to start two workers, 0.08 ms to pickle one 512 × 512 tile each way.
 :::
+:::::
 
 A **process** is a separate running Python with its own memory and its own GIL. Several processes compute in parallel whatever the code is. The price is that they share nothing: every task and result is serialised (pickled), sent, and rebuilt.
 
@@ -253,12 +431,49 @@ Use processes when the slow part is computing in Python itself, or in a library 
 (bg-parallelism-vectorise)=
 ## Below: make one worker faster
 
-:::{figure} ../images/background/parallelism/fig08.svg
-:label: fig-bg-parallelism-8
-:alt: A Python loop over one tile takes 15 ms; the same arithmetic as one NumPy expression takes 0.32 ms.
+(fig-bg-parallelism-8)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-par-bars gs-par-above
+
+:::{div}
+:class: gs-par-title
+
+Scale one tile to reflectance: {span .gs-par-m}`$(\mathrm{DN} - 1000) / 10\ 000$`
+:::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Python loop, 262 144 steps</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-slow" style="width:100%"></span>{span .gs-par-val}`$12.0\ \mathrm{ms}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">One NumPy expression</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:2.17%"></span>{span .gs-par-val}`$0.26\ \mathrm{ms}$`
+:::
+::::
+::::
+
+:::{div}
+:class: gs-figcap
 46× on one core, with no threads, processes or event loop. Do this first.
 :::
+:::::
 
 ```python
 # ρ = (DN − 1000) / 10 000
@@ -274,12 +489,22 @@ reflectance = (tile.astype(np.float32) - 1000) / 10000      # (P, P) → (P, P)
 (bg-parallelism-distributed)=
 ## Above: more machines
 
-:::{figure} ../images/background/parallelism/fig09.svg
-:label: fig-bg-parallelism-9
-:alt: A scheduler holding a task graph sends work to four machines, each running 64 threads.
+(fig-bg-parallelism-9)=
+:::::{div}
+:class: gs-figure
 
+<div class="gs-par-dist">
+<span class="gs-par-title">Distributed: a scheduler hands tasks to machines</span>
+<div class="gs-par-sched"><span class="gs-par-b">scheduler · task graph</span></div>
+<div class="gs-par-fan"><div class="gs-par-mach"><span class="gs-par-b">machine 1</span><span class="gs-par-sub">64 threads</span></div><div class="gs-par-mach"><span class="gs-par-b">machine 2</span><span class="gs-par-sub">64 threads</span></div><div class="gs-par-mach"><span class="gs-par-b">machine 3</span><span class="gs-par-sub">64 threads</span></div><div class="gs-par-mach"><span class="gs-par-b">machine 4</span><span class="gs-par-sub">64 threads</span></div></div>
+<span class="gs-par-foot">Same ideas as processes, plus a network between them and a scheduler above them.</span>
+</div>
+
+:::{div}
+:class: gs-figcap
 500 scenes is 60 500 tiles. Extrapolated from the one-scene measurements (not measured): serial about 53 min, one machine with 64 threads about 1.8 min, four such machines about 27 s.
 :::
+:::::
 
 A **distributed** system is processes on several machines with a scheduler that hands out tasks and tracks results. dask does this with a task graph; a batch service does it with one job per scene. The costs of processes return, larger: data crosses a network, so workers should read from object storage themselves and send back small results.
 
@@ -293,12 +518,27 @@ A **distributed** system is processes on several machines with a scheduler that 
 (bg-parallelism-choose)=
 ## Choosing
 
-:::{figure} ../images/background/parallelism/fig10.svg
-:label: fig-bg-parallelism-10
-:alt: Decision guide: vectorise if it is one array operation; threads or async for waiting; threads for native computing; processes for pure-Python computing; distributed when one machine is not enough.
+(fig-bg-parallelism-10)=
+:::::{div}
+:class: gs-figure
 
+<div class="gs-par-dec">
+<div class="gs-par-q">Can it be one array operation?</div><div class="gs-par-yes">yes</div><div class="gs-par-a"><span class="gs-par-b">Vectorise: NumPy, JAX</span><span class="gs-par-sub">before anything else</span></div>
+<div class="gs-par-no">no</div>
+<div class="gs-par-q">Is the slow part waiting (network, disk)?</div><div class="gs-par-yes">yes</div><div class="gs-par-a"><span class="gs-par-b">Threads</span><span class="gs-par-sub">or async, if the library is async</span></div>
+<div class="gs-par-no">no</div>
+<div class="gs-par-q">Does the computing run in native code?</div><div class="gs-par-yes">yes</div><div class="gs-par-a"><span class="gs-par-b">Threads</span><span class="gs-par-sub">NumPy, zlib, Rust release the GIL</span></div>
+<div class="gs-par-no">no</div>
+<div class="gs-par-q">Is it pure-Python computing?</div><div class="gs-par-yes">yes</div><div class="gs-par-a"><span class="gs-par-b">Processes</span><span class="gs-par-sub">or free-threaded Python</span></div>
+<div class="gs-par-no">no</div>
+<div class="gs-par-q">Too big for one machine?</div><div class="gs-par-yes">yes</div><div class="gs-par-a"><span class="gs-par-b">Distributed: dask, batch jobs</span><span class="gs-par-sub">the same choices, per machine</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
 Ask in this order. The answers stack: a dask cluster runs threads on each machine, and each thread calls vectorised code.
 :::
+:::::
 
 |  | Async | Threads | Processes |
 |---|---|---|---|
@@ -316,22 +556,149 @@ Whichever you pick, bound it. 60 500 unbounded requests will be throttled by the
 (bg-parallelism-numbers)=
 ## The numbers, mechanism by mechanism
 
-:::{figure} ../images/background/parallelism/fig11.svg
-:label: fig-bg-parallelism-11
-:alt: Measured wall-clock time to read 121 tiles under each mechanism, from 6.38 s serial to 0.21 s with 64 threads.
+(fig-bg-parallelism-11)=
+:::::{div}
+:class: gs-figure
 
+::::{div}
+:class: gs-par-bars
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Serial</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-slow" style="width:99.69%"></span>{span .gs-par-val}`$6.38\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Async, blocking call inside (the trap)</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-slow" style="width:100%"></span>{span .gs-par-val}`$6.40\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">2 processes</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:50.62%"></span>{span .gs-par-val}`$3.24\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">4 threads</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:25.62%"></span>{span .gs-par-val}`$1.64\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Async, 16 in flight</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:10.47%"></span>{span .gs-par-val}`$0.67\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">16 processes</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:8.75%"></span>{span .gs-par-val}`$0.56\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">16 threads</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:6.87%"></span>{span .gs-par-val}`$0.44\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Async, 16 in flight, decode in threads</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:6.87%"></span>{span .gs-par-val}`$0.44\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">Async, 64 in flight</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:5.94%"></span>{span .gs-par-val}`$0.38\ \mathrm{s}$`
+:::
+::::
+
+::::{div}
+:class: gs-par-brow
+
+<span class="gs-par-lab">64 threads</span>
+
+:::{div}
+:class: gs-par-bt
+
+<span class="gs-par-bar gs-par-fast" style="width:3.28%"></span>{span .gs-par-val}`$0.21\ \mathrm{s}$`
+:::
+::::
+::::
+
+:::{div}
+:class: gs-figcap
 Measured: 121 tiles, 50 ms simulated latency per fetch, real deflate decode, CPython 3.13 with the GIL, 2 cores, best of three runs.
 :::
+:::::
 
 The wall-clock model behind each bar
 
-With $N$ tiles, fetch time $t_f$, decode time $t_d$, $W$ workers and $n$ cores:
+With $N$ tiles, fetch time $t_f$, decode time $t_d$, $W$ workers and $N_\text{core}$ cores:
 
 | Mechanism | Model | Predicted | Measured |
 |---|---|---|---|
 | Serial | $N (t_f + t_d)$ | 6.31 s | 6.38 s |
 | 16 threads | $\lceil N / W \rceil (t_f + t_d)$ | 0.42 s | 0.44 s |
-| 64 threads | $\max\bigl(\lceil N / W \rceil (t_f + t_d),\ N t_d / n\bigr)$ | 0.13 s | 0.21 s |
+| 64 threads | $\max(\lceil N / W \rceil (t_f + t_d),\ N t_d / N_\text{core})$ | 0.13 s | 0.21 s |
 | Async, 64 in flight | $\lceil N / W \rceil t_f + N t_d$ | 0.36 s | 0.38 s |
 | 2 processes | $N (t_f + t_d) / W$ + start-up | 3.18 s | 3.24 s |
 
