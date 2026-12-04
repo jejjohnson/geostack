@@ -110,6 +110,7 @@ project:
         - file: docs/design/case_studies.md
         - file: docs/design/geoarray.md
         - file: docs/design/labeled_lane.md
+        - file: docs/design/coordax_carriers.md
         - file: docs/design/pipekit_kernels.md
         - file: docs/design/operators.md
         - file: docs/design/operator_coupling.md
