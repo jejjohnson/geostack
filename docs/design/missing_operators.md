@@ -76,7 +76,7 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 
 1. **Cost.** A reverse pass through a filter or an integral stores its intermediates; a hand-written adjoint costs one forward pass and composes with lineax solvers that need only `mv` and `T.mv`.
 2. **Structure.** A Galerkin coarse operator R A P is symmetric only if R is a multiple of Pᵀ, a property of the pair that two separate functions cannot promise.
-3. **Reuse.** The same integral operator is a Green's function in plumax, a spectral response in radtrax, a kernel mean in integrix's Bayesian quadrature, a compensator in pyrox-xtreme's Hawkes processes and a layer of a neural operator in geonnax. Written once, each library supplies only its kernel.
+3. **Reuse.** The same integral operator is a Green's function in plumax, a spectral response in radtrax, a kernel mean in integrix's Bayesian quadrature, a compensator in pyrox-xtreme's Hawkes processes and a layer of a neural operator in geonnax [@li2021fno; @kovachki2023neuraloperator]. Written once, each library supplies only its kernel.
 
 ## 2 User stories
 
@@ -98,11 +98,11 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 | Code | Addition | Package | Gap row |
 | --- | --- | --- | --- |
 | F1 | Filters as plans with adjoints and a self-adjoint flag; the functions stay | functax | 1 |
-| F2 | `functax.transfer`: `coarsen`, `Transfer` (P and R = c Pᵀ), `transfer`, `conservative_transfer`, Galerkin products | functax; gridax adopts | 4 |
-| F3 | The trace onto a curve rule, `boundary_curve`; the flux stays an integrix rule | functax; plumax adopts | 5 |
+| F2 | `functax.transfer`: `coarsen_grid`, `Transfer` (P and R = c Pᵀ), `interpolating_transfer`, `conservative_transfer`, Galerkin products | functax; gridax adopts | 4 |
+| F3 | The trace onto a curve rule (`trace_plan`), `boundary_curve`; the flux stays an integrix rule | functax; plumax adopts | 5 |
 | I1 | `IntegralOperator` on a functax rule and a `KernelLike` kernel, dense-chunked and low-rank paths | integrix | 2 |
 | I2 | `response_operator`, a normalised, sparse spectral response stored as a functax stencil; `convolution` | integrix; radtrax adopts | 3 |
-| I3 | `integrix.green`: Laplace, screened Poisson and heat kernels with cell averages; `green_operator` | integrix; plumax supplies the plume kernel | 7 |
+| I3 | `integrix.green`: Poisson, screened-Poisson and heat Green's kernels with cell averages; `green_operator` | integrix; plumax supplies the plume kernel | 7 |
 | I4 | `solve_second_kind` with the Nyström interpolant | integrix | 14 |
 | I5 | `VolterraOperator`, a causal integral operator run as a scan | integrix; pyrox-xtreme's Hawkes compensator is the first consumer | 15 |
 | X1 | `ScheduleRetention`: the retention of a satellite's overpasses and cloud masks | pyrox-xtreme; plumax composes it with P\_d | 6 |
@@ -177,13 +177,13 @@ Let V\_h be the functions a fine grid of spacing h represents and V\_H those of 
 \mathbf{R} = \mathbf{M}_H^{-1} \mathbf{P}^{\top} \mathbf{M}_h
 ```
 
-with M\_h and M\_H the mass matrices of the two grids' bases. On uniform cells M = h^D I and R = c Pᵀ with c = (h/H)^D. The coarse operator with the variational property, whose coarse correction minimises the error in the energy norm, is the Galerkin product
+with M\_h and M\_H the mass matrices of the two grids' bases. On uniform cells M = h^D I and R = c Pᵀ with c = (h/H)^D. The coarse operator with the variational property, whose coarse correction minimises the error in the energy norm, is the Galerkin product [@briggs2000multigrid; @trottenberg2001multigrid]
 
 ```math
 \mathbf{A}_H = \mathbf{R} \mathbf{A}_h \mathbf{P}
 ```
 
-where A\_h is the fine operator. A\_H is symmetric whenever A\_h is and R is a multiple of Pᵀ. In the coarse-grid correction e = P A\_H⁻¹ R r the factor c cancels, which is why gridax's R = Pᵀ works, but it does not cancel when R is used on its own. Conservative restriction is the L² projection onto cell averages, ū(C) = |C|⁻¹ ∫\_C u dA for every coarse cell C, which keeps the integral of u.
+where A\_h is the fine operator. A\_H is symmetric whenever A\_h is and R is a multiple of Pᵀ. In the coarse-grid correction e = P A\_H⁻¹ R r the factor c cancels, which is why gridax's R = Pᵀ works, but it does not cancel when R is used on its own. Conservative restriction is the L² projection onto cell averages, ū(C) = |C|⁻¹ ∫\_C u dA for every coarse cell C, which keeps the integral of u [@jones1999remapping; @ullrich2015remapping].
 
 ### 4.4 The trace and the flux (F3)
 
@@ -203,7 +203,7 @@ An integral operator with kernel k: Ω\_x × Ω\_s → ℝ and measure μ on Ω\
 (\mathcal{K} f)(\mathbf{x}) = \int_{\Omega_s} k(\mathbf{x}, \mathbf{s}) f(\mathbf{s}) \mathrm{d}\mu(\mathbf{s})
 ```
 
-A kernel with finite energy, ∫∫ k² dμ dμ < ∞, makes 𝒦 Hilbert–Schmidt and so compact: its singular values fall to zero. Its adjoint has the transposed kernel k\*(s, x) = k(x, s). integrix's kernel mean z(x) = ∫ k(x, s) dΠ(s), which Bayesian quadrature uses, is 𝒦 applied to the constant 1 under a probability Π.
+A kernel with finite energy, ∫∫ k² dμ dμ < ∞, makes 𝒦 Hilbert–Schmidt and so compact: its singular values fall to zero [@kress2014integral]. Its adjoint has the transposed kernel k\*(s, x) = k(x, s). integrix's kernel mean z(x) = ∫ k(x, s) dΠ(s), which Bayesian quadrature uses, is 𝒦 applied to the constant 1 under a probability Π.
 
 The spectral response of band b, with response function r\_b on the wavenumber axis ν, is the normalised integral
 
@@ -221,7 +221,7 @@ For a linear differential operator 𝓛 with boundary conditions, the Green's fu
 u(\mathbf{x}) = \int_{\Omega} G(\mathbf{x}, \mathbf{x}') f(\mathbf{x}') \mathrm{d}\mathbf{x}'
 ```
 
-In free space, with r = ‖x − x′‖, the three that integrix ships are:
+In free space, with r = ‖x − x′‖, the three that integrix ships are [@duffy2015green]:
 
 | Operator 𝓛 | D | G(r) |
 | --- | --- | --- |
@@ -231,9 +231,9 @@ In free space, with r = ‖x − x′‖, the three that integrix ships are:
 | κ² − ∇² (screened Poisson) | 3 | e^(−κr)/(4π r) |
 | ∂\_t − K∇² (heat, at time t) | D | (4πKt)^(−D/2) e^(−r²/(4Kt)) |
 
-with K₀ the modified Bessel function of the second kind, κ an inverse length and K a diffusivity. The screened-Poisson rows are the Matérn link: the field x with (κ² − ∇²) x = w for white noise w, which gaussx's `spde_precision` discretises, has covariance G ⋆ G.
+with K₀ the modified Bessel function of the second kind, κ an inverse length and K a diffusivity. The screened-Poisson rows are the Matérn link: the field x with (κ² − ∇²) x = w for white noise w, which gaussx's `spde_precision` discretises, has covariance G ⋆ G [@lindgren2011spde].
 
-The plume kernel of the running example is the steady Gaussian plume integrated over height. A source of rate Q in a wind of speed U, with crosswind spread σ\_y(x) at downwind distance x and a reflecting ground, gives the column enhancement
+The plume kernel of the running example is the steady Gaussian plume integrated over height [@stockie2011dispersion]. A source of rate Q in a wind of speed U, with crosswind spread σ\_y(x) at downwind distance x and a reflecting ground, gives the column enhancement
 
 ```math
 \Delta\Omega(x, y) = \frac{Q}{\sqrt{2 \pi} U \sigma_y(x)} \exp\left(-\frac{y^2}{2 \sigma_y(x)^2}\right)
@@ -249,7 +249,7 @@ Given f, a kernel k and a number λ, find u with
 u(\mathbf{x}) - \lambda \int_{\Omega} k(\mathbf{x}, \mathbf{s}) u(\mathbf{s}) \mathrm{d}\mu(\mathbf{s}) = f(\mathbf{x})
 ```
 
-By the Fredholm alternative a unique solution exists for every f unless 1/λ is an eigenvalue of 𝒦. The first-kind equation 𝒦u = f is ill-posed, because 𝒦 is compact; solving it needs a regulariser, which is argminax's or vardax's, not integrix's.
+By the Fredholm alternative a unique solution exists for every f unless 1/λ is an eigenvalue of 𝒦 [@kress2014integral]. The first-kind equation 𝒦u = f is ill-posed, because 𝒦 is compact; solving it needs a regulariser, which is argminax's or vardax's, not integrix's.
 
 ### 4.8 Volterra operators (I5)
 
@@ -259,7 +259,7 @@ A Volterra operator integrates only up to the present, so it is causal:
 (\mathcal{V} f)(t) = \int_0^t k(t, s) f(s) \mathrm{d}s
 ```
 
-For an exponential kernel k(t, s) = α e^(−β(t − s)), the output y = 𝒱f solves dy/dt = −β y + α f, so it is a scan with one state, linear in the number of steps. The intensity of an exponential Hawkes process is a Volterra operator applied to the counting measure N of its own past events,
+For an exponential kernel k(t, s) = α e^(−β(t − s)), the output y = 𝒱f solves dy/dt = −β y + α f, so it is a scan with one state, linear in the number of steps. The intensity of an exponential Hawkes process [@hawkes1971spectra] is a Volterra operator applied to the counting measure N of its own past events,
 
 ```math
 \lambda(t) = \mu + \int_0^{t^-} \alpha e^{-\beta (t - s)} \mathrm{d}N(s)
@@ -269,7 +269,7 @@ with baseline rate μ, jump α and decay β, and its compensator ∫₀^t λ is 
 
 ### 4.9 Thinning, duty cycles and persistence (X1, X2, X3)
 
-**The observed process.** Emission events at times t\_i with sizes q\_i form a marked point process with intensity λ(t) f(q), where λ is in events day⁻¹ and f the density of the emission rate q (kg h⁻¹). Keeping each event independently with probability p(t, q) gives a process with intensity
+**The observed process.** Emission events at times t\_i with sizes q\_i form a marked point process with intensity λ(t) f(q) [@daley2003pointprocesses], where λ is in events day⁻¹ and f the density of the emission rate q (kg h⁻¹). Keeping each event independently with probability p(t, q) gives a process with intensity [@lewis1979thinning; @ogata1981thinning]
 
 ```math
 \lambda_\text{obs}(t, q) = p(t, q) \lambda(t) f(q)
@@ -283,7 +283,7 @@ Thinning is linear in the intensity, and sources superpose by adding intensities
 p(t, q) = \left[1 - \prod_{k} \left(1 - \mathbb{1}\left[t \leq t_k \leq t + d\right] (1 - c_k)\right)\right] P_d(q, t)
 ```
 
-**Duty cycles (X2).** A source whose emitting state Z(t) ∈ {off, on} is a two-state Markov chain, switching on at rate α and off at rate β, and that emits events at rate λ\_on while on, is a Markov-modulated Poisson process. With generator G and event-rate matrix Λ,
+**Duty cycles (X2).** A source whose emitting state Z(t) ∈ {off, on} is a two-state Markov chain, switching on at rate α and off at rate β, and that emits events at rate λ\_on while on, is a Markov-modulated Poisson process [@fischer1993mmpp]. With generator G and event-rate matrix Λ,
 
 ```math
 \mathbf{G} = \begin{pmatrix} -\alpha & \alpha \\ \beta & -\beta \end{pmatrix}
@@ -335,10 +335,10 @@ For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(
 **What follows from it.**
 
 - **Adjoints are needed for three boundary modes in five, and for every mask.** Reflect, wrap and constant filters are their own adjoints, so a plan can say so and skip the scatter. Mirror and nearest put all their asymmetry in the edge cells, which is exactly where an adjoint written as "the same filter" would bias a gradient without any visible symptom in the interior. A cloud mask makes the filter strongly non-symmetric everywhere it varies.
-- **The scatter adjoint is exact.** Scattering back through the boundary index map passed the dot-product test to rounding in every case, at the cost of the forward pass.
+- **The scatter adjoint is exact.** Scattering back through the boundary index map passed the dot-product test [@claerbout1992soundings] to rounding in every case, at the cost of the forward pass.
 - **c is a convention for multigrid and a fact for regridding.** It cancels in the coarse correction but doubles the restricted values of a field in 1-D (quadruples in 2-D), so a `Transfer` must expose it and default it to the mass-consistent value.
 - **The trace fixes an angle-dependent bias.** The one-pixel strip is exact when the wind runs along a grid axis and biased by up to 12 % when it does not, more so close to the source where the plume is narrow relative to the pixel. A line rule through bilinear interpolation was within 0.04 % at every angle and distance tried.
-- **Gauss rules make the quadrature method spectrally accurate.** For a smooth kernel, eight Gauss–Legendre nodes reached 5 × 10⁻¹² where the trapezoid rule was at 8 × 10⁻⁴; the Nyström interpolant converges at the rule's order, as Atkinson's theory says.
+- **Gauss rules make the quadrature method spectrally accurate.** For a smooth kernel, eight Gauss–Legendre nodes reached 5 × 10⁻¹² where the trapezoid rule was at 8 × 10⁻⁴; the Nyström interpolant converges at the rule's order, as the theory says [@atkinson1997integral].
 - **Sparsity depends on the band, not the method.** A narrow imaging-spectrometer band touches 7 % of a fine grid, so a sparse stencil pays; a broad multispectral band with a Gaussian stand-in touched all of it at this cut. Real broadband responses have compact support, so radtrax's tabulated responses decide the storage, and the operator must fall back to dense rows when a response is not sparse.
 - **The schedule dominates thinning.** With a 5-day revisit and 6-hour events, only 5 % of events have an overpass inside them before clouds and detection, so the observation operator is mostly the schedule; getting it right per sensor matters more than the choice among the ten P\_d models.
 - **A Poisson persistency is wrong for an episodic source.** The same mean rate gave 0.97 instead of 0.35 for an event within a week. The MMPP closed form matched 20,000 simulations to 0.001.
@@ -419,16 +419,16 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | `FilterPlan` (taps, boundary index maps, mask, denominator, `self_adjoint`) | ⓪ structure | Module | functax | F1 |
 | `Transfer` (prolongation plan, scale c) | ⓪ structure | Module | functax | F2, gridax |
 | `ScheduleRetention` (overpass times, cloud fractions, event duration) | ⓪ structure | Module | pyrox-xtreme | X1 |
-| `coarsen`, `boundary_curve` | ① primitive | function | functax | F2, F3 |
+| `coarsen_grid`, `boundary_curve` | ① primitive | function | functax | F2, F3 |
 | `galerkin_product(R, A, P)` | ① primitive | function | functax | F2 |
 | `mmpp_no_event_log_prob(generator, rates, state_probs, horizon)` | ① primitive | function | pyrox-xtreme | X2 |
 | `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` | ② strategy | Module | functax | settings frozen by `.plan(grid, mask=...)` |
-| `transfer(..., scheme=...)`, `conservative_transfer` | ② strategy | function | functax | choose interpolating or conservative pairs |
-| `Laplace`, `ScreenedPoisson`, `Heat` | ② strategy | Module | integrix.green | kernels for `green_operator` |
+| `interpolating_transfer(..., scheme=...)`, `conservative_transfer` | ② strategy | function | functax | choose interpolating or conservative pairs |
+| `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen` | ② strategy | Module | integrix.green | kernels for `green_operator` |
 | `GaussianPlumeColumn` | ② strategy | Module | plumax | the plume kernel |
 | `IntegralOperator`, `VolterraOperator` | ③ model | Module | integrix.operator | I1, I5, geonnax later |
 | `MarkovModulatedPoisson` | ③ model | Module | pyrox-xtreme | X2 |
-| `trace(grid, curve)` | ④ algorithm | function | functax | F3, plumax |
+| `trace_plan(grid, curve)` | ④ algorithm | function | functax | F3, plumax |
 | `response_operator`, `convolution`, `green_operator` | ④ algorithm | function | integrix.operator, integrix.green | I2, I3 |
 | `solve_second_kind` returning `SecondKindSolution` | ④ algorithm | function | integrix.operator | I4 |
 | `conditional_occurrence_probability`, `conditional_wait_time` | ④ algorithm | function | plumax.population | X3 |
@@ -439,8 +439,8 @@ A filter scheme and a kernel hold settings only, so they are strategies; a plan,
 flowchart TB
   subgraph functax
     FS["GaussianFilter · BoxFilter · FFTFilter"] --> FP["FilterPlan<br/>B, Bᵀ, self_adjoint"]
-    G["AffineGrid · RectilinearGrid"] --> CO["coarsen"] --> TR["Transfer<br/>P, R = c Pᵀ, galerkin"]
-    G --> TRC["trace(grid, curve)"]
+    G["AffineGrid · RectilinearGrid"] --> CO["coarsen_grid"] --> TR["Transfer<br/>P, R = c Pᵀ, galerkin"]
+    G --> TRC["trace_plan(grid, curve)"]
     CR["CurveRule · polyline · boundary_curve"] --> TRC
     RU["Rule"]
     ST["Stencil"]
@@ -448,7 +448,7 @@ flowchart TB
   subgraph integrix
     KL["KernelLike"] --> IO["IntegralOperator<br/>K W f, (K W)ᵀ r"]
     RU --> IO
-    GR["green: Laplace · ScreenedPoisson · Heat"] --> KL
+    GR["green: PoissonGreen · ScreenedPoissonGreen · HeatGreen"] --> KL
     IO --> RO["response_operator"] --> ST
     IO --> SK["solve_second_kind"]
     IO --> VO["VolterraOperator"]
@@ -497,9 +497,9 @@ All are `eqx.Module`s.
 functax/src/functax/
 ├── _src/filter/_plans.py        # FilterPlan, GaussianFilter, BoxFilter, Correlation, FFTFilter
 ├── _src/transfer/
-│   ├── _coarsen.py              # coarsen
-│   ├── _transfer.py             # Transfer, transfer, conservative_transfer, galerkin_product
-│   └── _trace.py                # trace, boundary_curve
+│   ├── _coarsen.py              # coarsen_grid
+│   ├── _transfer.py             # Transfer, interpolating_transfer, conservative_transfer, galerkin_product
+│   └── _trace.py                # trace_plan, boundary_curve
 └── transfer.py                  # public: functax.transfer
 integrix/src/integrix/
 ├── _src/operator/
@@ -507,7 +507,7 @@ integrix/src/integrix/
 │   ├── _response.py             # response_operator
 │   ├── _fredholm.py             # solve_second_kind, SecondKindSolution
 │   └── _volterra.py             # VolterraOperator
-├── _src/green/_kernels.py       # Laplace, ScreenedPoisson, Heat, green_operator
+├── _src/green/_kernels.py       # PoissonGreen, ScreenedPoissonGreen, HeatGreen, green_operator
 ├── operator.py                  # public: integrix.operator
 └── green.py                     # public: integrix.green
 pyrox/packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/
@@ -521,7 +521,7 @@ plumax/src/plumax/
 
 ## 9 API proposal
 
-The sketches follow the house code-sketch form: a shapes header, then above each line its status, its equation and its shape. Symbols are those of §4. Every operator returns the Euclidean transpose as `adjoint` and wraps `__call__` in `jax.custom_vjp` with that adjoint as its backward pass, so reverse mode through a chain calls the hand-written adjoints.
+The sketches follow the house code-sketch form: a shapes header, then above each line its status, its equation and its shape. Symbols are those of §4. Every operator returns the Euclidean transpose as `adjoint` and wraps `__call__` in `jax.custom_vjp` with that adjoint as its backward pass, so reverse mode through a chain calls the hand-written adjoints. Every proposed public name was checked against the four capability indexes on 4 Dec 2026, so none rebinds a name another module already exports: the Green's kernels end in `Green` because `argminax.curvature.Laplace` is a Gaussian approximation, `trace_plan` and `coarsen_grid` avoid `gaussx.trace` and `pipekit_array.coarsen`, and the interpolating pair is `interpolating_transfer` so that it does not shadow its own module, `functax.transfer`.
 
 ### 9.1 functax: filter plans (F1)
 
@@ -584,7 +584,9 @@ class FilterPlan(eqx.Module):
         """B_m f = k ⋆ (m f) / (k ⋆ m), one gather and correlate per axis."""
         ...
 
-    def adjoint(self, residual: Float[Array, "*batch y x"]) -> Float[Array, "*batch y x"]:
+    def adjoint(
+        self, residual: Float[Array, "*batch y x"]
+    ) -> Float[Array, "*batch y x"]:
         """B_mᵀ g = m (k̃ ⋆ (g / (k ⋆ m))), scattering back through E per axis."""
         ...
 
@@ -607,7 +609,9 @@ Grid = AffineGrid | RectilinearGrid
 
 
 # proposed (F2)
-def coarsen(grid: Grid, *, factor: int = 2, nesting: Literal["vertex", "cell"] = "vertex") -> Grid:
+def coarsen_grid(
+    grid: Grid, *, factor: int = 2, nesting: Literal["vertex", "cell"] = "vertex"
+) -> Grid:
     """The coarse grid nested in `grid`.
 
     Vertex nesting maps n points to (n + 1) // 2 with coarse point J on fine
@@ -633,22 +637,31 @@ class Transfer(eqx.Module):
     prolongation: Plan
     scale: float
 
-    def prolong(self, coarse: Float[Array, "*batch coarse"]) -> Float[Array, "*batch fine"]:
+    def prolong(
+        self, coarse: Float[Array, "*batch coarse"]
+    ) -> Float[Array, "*batch fine"]:
         """P u_H."""
         ...
 
-    def restrict(self, fine: Float[Array, "*batch fine"]) -> Float[Array, "*batch coarse"]:
+    def restrict(
+        self, fine: Float[Array, "*batch fine"]
+    ) -> Float[Array, "*batch coarse"]:
         """R u_h = c Pᵀ u_h."""
         ...
 
-    def galerkin(self, fine_operator: lx.AbstractLinearOperator) -> lx.AbstractLinearOperator:
+    def galerkin(
+        self, fine_operator: lx.AbstractLinearOperator
+    ) -> lx.AbstractLinearOperator:
         """A_H = R A_h P, tagged symmetric when A_h is."""
         ...
 
 
 # proposed (F2)
-def transfer(
-    coarse: Grid, fine: Grid, *, scheme: Scheme | None = None,
+def interpolating_transfer(
+    coarse: Grid,
+    fine: Grid,
+    *,
+    scheme: Scheme | None = None,
     scale: float | Literal["mass"] = "mass",
 ) -> Transfer: ...
 
@@ -666,7 +679,7 @@ def boundary_curve(grid: Grid, *, spacing: float | None = None) -> CurveRule:
 
 
 # proposed (F3)
-def trace(grid: Grid, curve: CurveRule, *, scheme: Scheme | None = None) -> Plan:
+def trace_plan(grid: Grid, curve: CurveRule, *, scheme: Scheme | None = None) -> Plan:
     """γ_h = H_Γ, the plan from the grid to the curve's nodes; bilinear by default."""
     ...
 ```
@@ -704,7 +717,9 @@ class IntegralOperator(eqx.Module):
     targets: Float[Array, "M D"]
     chunk: int = 1024
 
-    def __call__(self, values: Float[Array, "*batch N"]) -> Float[Array, "*batch M"]: ...
+    def __call__(
+        self, values: Float[Array, "*batch N"]
+    ) -> Float[Array, "*batch M"]: ...
 
     def adjoint(self, residual: Float[Array, "*batch M"]) -> Float[Array, "*batch N"]:
         """(K W)ᵀ r: gⱼ = wⱼ ∑ᵢ k(xᵢ, sⱼ) rᵢ."""
@@ -731,20 +746,25 @@ def response_operator(
 
 
 # proposed (I3)
-class Laplace(eqx.Module):
+class PoissonGreen(eqx.Module):
     """G for −∇²: −(1/2π) log r in 2-D, 1/(4π r) in 3-D."""
 
     dim: int
 
-    def pairwise(self, x: Float[Array, "m D"], y: Float[Array, "n D"]) -> Float[Array, "m n"]: ...
+    def pairwise(
+        self, x: Float[Array, "m D"], y: Float[Array, "n D"]
+    ) -> Float[Array, "m n"]: ...
 
     def cell_average(self, cell_size: Float[Array, " D"]) -> Float[Array, ""]: ...
 
 
 # proposed (I3)
 def green_operator(
-    kernel: KernelLike, rule: Rule, targets: Float[Array, "M D"] | None = None,
-    *, cell_size: Float[Array, " D"] | None = None,
+    kernel: KernelLike,
+    rule: Rule,
+    targets: Float[Array, "M D"] | None = None,
+    *,
+    cell_size: Float[Array, " D"] | None = None,
 ) -> IntegralOperator:
     """u(xᵢ) = ∑ⱼ G(xᵢ, sⱼ) wⱼ fⱼ, with `cell_average` on coincident points."""
     ...
@@ -752,8 +772,13 @@ def green_operator(
 
 # proposed (I4)
 def solve_second_kind(
-    kernel: KernelLike, rule: Rule, rhs: Callable, coupling: float,
-    *, solver: lx.AbstractLinearSolver | None = None, symmetric: bool = False,
+    kernel: KernelLike,
+    rule: Rule,
+    rhs: Callable,
+    coupling: float,
+    *,
+    solver: lx.AbstractLinearSolver | None = None,
+    symmetric: bool = False,
 ) -> "SecondKindSolution":
     """Solve u − λ𝒦u = f by the quadrature method; `.at(x)` is the Nyström interpolant.
 
@@ -772,7 +797,9 @@ class VolterraOperator(eqx.Module):
     scale: Float[Array, ""]
     decay: Float[Array, ""]
 
-    def __call__(self, times: Float[Array, " T"], values: Float[Array, "*batch T"]) -> Float[Array, "*batch T"]: ...
+    def __call__(
+        self, times: Float[Array, " T"], values: Float[Array, "*batch T"]
+    ) -> Float[Array, "*batch T"]: ...
 ```
 
 ### 9.4 pyrox-xtreme and plumax: persistence (X1 to X3)
@@ -797,7 +824,9 @@ class ScheduleRetention(eqx.Module):
     cloud_fraction: Float[Array, " K"]
     event_duration: float
 
-    def __call__(self, t: Float[Array, ""], history=None, proposed_mark=None) -> Float[Array, ""]: ...
+    def __call__(
+        self, t: Float[Array, ""], history=None, proposed_mark=None
+    ) -> Float[Array, ""]: ...
 
 
 # proposed (X2)
@@ -815,17 +844,23 @@ class MarkovModulatedPoisson(eqx.Module):
         """π_on = α / (α + β)."""
         ...
 
-    def log_prob_no_event(self, state_probs: Float[Array, " 2"], horizon: Float[Array, ""]) -> Float[Array, ""]:
+    def log_prob_no_event(
+        self, state_probs: Float[Array, " 2"], horizon: Float[Array, ""]
+    ) -> Float[Array, ""]:
         """log π exp(τ (G − Λ)) 1."""
         ...
 
-    def filter_state(self, event_times: Float[Array, " N"], mask, retention) -> Float[Array, " 2"]:
+    def filter_state(
+        self, event_times: Float[Array, " N"], mask, retention
+    ) -> Float[Array, " 2"]:
         """π(t), the forward filter of the on–off chain given thinned detections."""
         ...
 
 
 # proposed (X3), in plumax.population.persistency
-def conditional_occurrence_probability(process, event_times, mask, t, horizon) -> Float[Array, ""]:
+def conditional_occurrence_probability(
+    process, event_times, mask, t, horizon
+) -> Float[Array, ""]:
     """1 − exp(−∫ₜ^(t+τ) λ*(s | H_t) ds), with λ* the no-new-event intensity."""
     ...
 ```
@@ -849,13 +884,17 @@ from plumax.kernels import GaussianPlumeColumn
 
 # proposed (F2)
 # the 60 m grid, three fine cells per coarse cell per axis
-coarse_grid = transfer.coarsen(fine_grid, factor=3, nesting="cell")
+coarse_grid = transfer.coarsen_grid(fine_grid, factor=3, nesting="cell")
 # proposed (plumax, GS-D7)
 # G(x, x_s) = exp(−y² / (2σ_y(d)²)) / (√(2π) U σ_y(d)) downwind
-plume_kernel = GaussianPlumeColumn(wind_speed=3.0, wind_direction=theta, crosswind_spread=sigma_y)
+plume_kernel = GaussianPlumeColumn(
+    wind_speed=3.0, wind_direction=theta, crosswind_spread=sigma_y
+)
 # proposed (I3)
 # 𝒢: (1,) → (N_Ωx,)
-plume = green.green_operator(plume_kernel, Rule(x_s[None, :], jnp.ones(1)), pixel_centres)
+plume = green.green_operator(
+    plume_kernel, Rule(x_s[None, :], jnp.ones(1)), pixel_centres
+)
 # proposed (I2)
 # C_bj = r_b(νⱼ) wⱼ / ∑ r_b w: (N_ν,) → (N_B,)
 bands = operator.response_operator(responses, spectral_rule)
@@ -904,7 +943,7 @@ from integrix import rule
 transect = quad.polyline(transect_ends, 400)
 # proposed (F3)
 # ΔΩ on Γ by bilinear trace: (201, 201) → (N_Γ,)
-column_on_transect = transfer.trace(fine_grid, transect)(column_image)
+column_on_transect = transfer.trace_plan(fine_grid, transect)(column_image)
 # today (integrix)
 # Φ = ∑_q w_q ΔΩ_q (u · n_q), in kg s⁻¹; expect Q to 0.04 %
 flux = rule.integrate(transect, column_on_transect * (transect.normals @ wind)).value
@@ -915,7 +954,10 @@ flux = rule.integrate(transect, column_on_transect * (transect.normals @ wind)).
 ```python
 from plumax.population import pod, persistency
 from pyrox_xtreme.point_processes import ThinningProcess
-from pyrox_xtreme.point_processes.operators import MarkovModulatedPoisson, ScheduleRetention
+from pyrox_xtreme.point_processes.operators import (
+    MarkovModulatedPoisson,
+    ScheduleRetention,
+)
 
 # Shapes: K = 73 overpasses; N detections
 
@@ -927,13 +969,19 @@ schedule = ScheduleRetention(overpass_times, cloud_fraction, event_duration=0.25
 detect = pod.LogisticPOD(...)
 # proposed (X2)
 # on–off source: α, β, λ_on to be fitted
-source = MarkovModulatedPoisson(switch_on_rate=a, switch_off_rate=b, rate_on=lam_on, observation_window=365.0)
+source = MarkovModulatedPoisson(
+    switch_on_rate=a, switch_off_rate=b, rate_on=lam_on, observation_window=365.0
+)
 # today* (pyrox-xtreme)
 # λ_obs(t, q) = p_sched(t) P_d(q) λ(t) f(q)
-observed = ThinningProcess(source, retention_fn=lambda t, h, q=None: schedule(t) * detect(q))
+observed = ThinningProcess(
+    source, retention_fn=lambda t, h, q=None: schedule(t) * detect(q)
+)
 # proposed (X2)
 # Pr(no event in 7 d) = π(t) exp(7 (G − Λ)) 1, π(t) filtered from the detections
-outlook = 1.0 - jnp.exp(source.log_prob_no_event(source.filter_state(times, mask, schedule), 7.0))
+outlook = 1.0 - jnp.exp(
+    source.log_prob_no_event(source.filter_state(times, mask, schedule), 7.0)
+)
 ```
 
 `ThinningProcess` is marked `today*` because it exists, but passing a marked base and a mark-dependent retention this way was not checked against its signature.
@@ -948,7 +996,7 @@ Proposed, for the owner to accept or change.
 | GS-D2 | Every linear operator returns the Euclidean transpose as `adjoint`, offers `weighted_adjoint`, wraps `__call__` in `custom_vjp`, and filter plans carry a `self_adjoint` flag | reflect, wrap and constant filters are self-adjoint, mirror, nearest and masked ones are not (§5), and a wrong adjoint fails silently at the edges |
 | GS-D3 | Grid transfer is a new public module `functax.transfer`, with c exposed and defaulting to (h/H)^D; gridax adopts it with c = 1 | c cancels in the coarse correction but scales a restricted field by 2^D |
 | GS-D4 | The trace is a plan onto a curve rule's nodes, bilinear by default; the flux stays `integrix.rule.integrate` | the strip method is biased by up to 12 % at oblique winds, and integrix decision 13 already gives line integrals to integrix |
-| GS-D5 | `IntegralOperator` lives in integrix on the existing `KernelLike` protocol; integrix never imports kernellib and never names a function `nystrom` | kernel means, Bayesian quadrature, Fredholm and Volterra operators belong together; kernellib's Nyström is a different method |
+| GS-D5 | `IntegralOperator` lives in integrix on the existing `KernelLike` protocol; integrix never imports kernellib and never names a function `nystrom` | kernel means, Bayesian quadrature, Fredholm and Volterra operators belong together; kernellib's Nyström is a different method [@williams2001nystrom] |
 | GS-D6 | `response_operator` returns a functax `Stencil`, with dense rows when a band is not sparse | the sparse gather and scatter are written once; narrow bands are 7 % dense, broad ones may not be |
 | GS-D7 | integrix.green ships only parameter-light free-space kernels; the Gaussian plume kernel lives in plumax | dispersion coefficients are physics |
 | GS-D8 | Schedule thinning and the MMPP live in pyrox-xtreme beside `ThinningProcess`; conditional persistency lives in plumax.population | they are operators on intensities; persistency metrics are already plumax's |
@@ -961,7 +1009,7 @@ Proposed, for the owner to accept or change.
 | GS-O1 | Should `IntegralOperator` live in functax, beside its kernel interpolation plans, rather than in integrix? | integrix (GS-D5). It sums a rule, and its relatives are already there; geonnax importing integrix for a kernel layer costs nothing, since integrix is Core. |
 | GS-O2 | Should `self_adjoint` filters skip the scatter and reuse the forward pass as the adjoint? | Yes, behind the flag, with the dot-product test still run in CI for every mode. |
 | GS-O3 | How far should I3 go with singular kernels: the diagonal cell average only, or product integration for near-singular entries too? | Diagonal only, with the accuracy limit documented and a test that shows it. |
-| GS-O4 | Should `coarsen` pad an axis that does not nest, crop it, or refuse? | Refuse with a `GeometryError` naming the padding, since a silent pad changes a conservative total. |
+| GS-O4 | Should `coarsen_grid` pad an axis that does not nest, crop it, or refuse? | Refuse with a `GeometryError` naming the padding, since a silent pad changes a conservative total. |
 | GS-O5 | Is the independence of overpasses in `ScheduleRetention` acceptable, or do clouds need correlation in time? | Independence first; cloud persistence is a known effect and would enter as a Markov cloud state, the same machinery as the MMPP. |
 | GS-O6 | Should X3 replace plumax's refusal for Hawkes and renewal intensities, or sit beside it as new functions? | New functions first (`conditional_*`), then retire the refusal once the closed forms match simulation in tests. |
 
@@ -972,10 +1020,10 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | Step | Repo | Work | Oracle | Gate |
 | --- | --- | --- | --- | --- |
 | S1 | functax | `FilterPlan` and the scheme twins `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter`; `custom_vjp` on plans | dot-product test for all five modes, with and without a mask; asymmetry 0 for reflect, wrap and constant and nonzero for mirror and nearest (§5); agreement with SciPy's `ndimage.gaussian_filter` | GS-D2, GS-O2 |
-| S2 | functax | `functax.transfer`: `coarsen`, `Transfer`, `transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
-| S3 | functax, then plumax | `trace`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
+| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
+| S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution`, `response_operator` | `expect.kernel_mean` to 10⁻¹²; rows of a response sum to 1; flat memory as M grows | GS-D5, GS-D6, GS-O1 |
-| S5 | integrix, then plumax and radtrax | `integrix.green` with `Laplace`, `ScreenedPoisson`, `Heat`, `green_operator`; plumax `GaussianPlumeColumn`; radtrax band radiances through `response_operator` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
+| S5 | integrix, then plumax and radtrax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn`; radtrax band radiances through `response_operator` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
 | S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354) | GS-D8, GS-O5 |
 | S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same history | GS-O6, S6 not required |
 | S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5) | S4 |
@@ -999,42 +1047,10 @@ Each step is one issue, filed in the repository whose code changes and linked as
 
 ## 15 References
 
-The stack pages and repositories were read on 4 Dec 2026. The books and papers are cited from memory, without DOIs, and should be checked before this page leaves draft.
-
-**In the stack**
+The stack pages and repositories were read on 4 Dec 2026. The books and papers are cited in the text from `references.bib`, each checked against its publisher's record on 4 Dec 2026, and MyST lists them at the end of the page.
 
 - The operator curriculum and its ranked gap list (draft pages outside this repository).
 - [functax](https://github.com/jejjohnson/functax) and its [design page](./libraries/functax.md): decisions 2, 4 and 7, and the note that multigrid restriction could be the scaled adjoint of prolongation.
 - [integrix](https://github.com/jejjohnson/integrix), its [design page](./libraries/integrix.md) (decisions 2 and 3) and [integrix over space](./libraries/integrix_spatial.md) (decision 13).
 - [gridax](https://github.com/jejjohnson/gridax) `solvers/multigrid.py`; [pyrox](https://github.com/jejjohnson/pyrox) `pyrox-xtreme/point_processes`; [plumax](https://github.com/jejjohnson/plumax) `population` and `lagrangian`.
 - filterax's [Sequential Monte Carlo design](https://github.com/jejjohnson/filterax/blob/docs/smc-design/docs/design_docs/features/sequential_monte_carlo.md), the template for this page.
-
-**Filters, transfers and traces**
-
-- Briggs, W. L., Henson, V. E. & McCormick, S. F. (2000). *A Multigrid Tutorial*, 2nd ed. SIAM.
-- Trottenberg, U., Oosterlee, C. W. & Schüller, A. (2001). *Multigrid*. Academic Press.
-- Jones, P. W. (1999). First- and second-order conservative remapping schemes for grids in spherical coordinates. *Monthly Weather Review*, 127, 2204–2210.
-- Ullrich, P. A. & Taylor, M. A. (2015). Arbitrary-order conservative and consistent remapping and a theory of linear maps: Part I. *Monthly Weather Review*, 143, 2419–2440.
-- Claerbout, J. F. (1992). *Earth Soundings Analysis: Processing versus Inversion*. Blackwell. The dot-product test.
-
-**Integral operators, Green's functions and integral equations**
-
-- Atkinson, K. E. (1997). *The Numerical Solution of Integral Equations of the Second Kind*. Cambridge University Press.
-- Kress, R. (2014). *Linear Integral Equations*, 3rd ed. Springer.
-- Duffy, D. G. (2015). *Green's Functions with Applications*, 2nd ed. CRC Press.
-- Stockie, J. M. (2011). The mathematics of atmospheric dispersion modeling. *SIAM Review*, 53(2), 349–372.
-- Lindgren, F., Rue, H. & Lindström, J. (2011). An explicit link between Gaussian fields and Gaussian Markov random fields: the SPDE approach. *JRSS B*, 73(4), 423–498.
-- Williams, C. K. I. & Seeger, M. (2001). Using the Nyström method to speed up kernel machines. *NeurIPS* 13. The other Nyström.
-
-**Point processes and persistence**
-
-- Daley, D. J. & Vere-Jones, D. (2003). *An Introduction to the Theory of Point Processes*, Vol. I, 2nd ed. Springer.
-- Hawkes, A. G. (1971). Spectra of some self-exciting and mutually exciting point processes. *Biometrika*, 58(1), 83–90.
-- Lewis, P. A. W. & Shedler, G. S. (1979). Simulation of nonhomogeneous Poisson processes by thinning. *Naval Research Logistics Quarterly*, 26(3), 403–413.
-- Ogata, Y. (1981). On Lewis' simulation method for point processes. *IEEE Transactions on Information Theory*, 27(1), 23–31.
-- Fischer, W. & Meier-Hellstern, K. (1993). The Markov-modulated Poisson process (MMPP) cookbook. *Performance Evaluation*, 18(2), 149–171.
-
-**Operator learning**
-
-- Li, Z. et al. (2021). Fourier neural operator for parametric partial differential equations. *ICLR*. [arXiv:2010.08895](https://arxiv.org/abs/2010.08895).
-- Kovachki, N. et al. (2023). Neural operator: learning maps between function spaces. *JMLR*, 24(89). [arXiv:2108.08481](https://arxiv.org/abs/2108.08481).
