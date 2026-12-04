@@ -65,7 +65,7 @@ where Q is the emission rate (kg s⁻¹), 𝒢 the Green's operator that maps it
 \nabla_Q \mathcal{J} = \mathcal{G}^{*} \mathcal{N}_\text{BL}'^{*} \mathcal{C}_\text{SRF}^{*} \mathcal{B}^{*} \mathcal{S}^{*} \mathbf{R}^{-1} \left(\mathcal{S}\mathcal{B}\mathcal{C}_\text{SRF}\mathcal{N}_\text{BL}\mathcal{G}(Q) - \mathbf{y}\right)
 ```
 
-with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer–Lambert. Three of the five links exist only as code inside one application or as functions without adjoints: 𝒢 is a plumax function, ℬ is `functax.filter.gaussian_filter` with no adjoint, and the restriction in 𝒮 is private to gridax's multigrid. 𝒞\_SRF is radiomax's `response_matrix`, with `apply_response_adjoint` as its adjoint, but it is stored dense. The transect flux that checks a retrieved Q against the plume, Φ = ∫ ΔΩ (u · n) dℓ, is a one-pixel strip in plumax, which §5 shows is biased when the wind is not along a grid axis.
+with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer–Lambert. Three of the five links exist only as code inside one application or as functions without adjoints: 𝒢 is plumax's `ColumnPlume`, evaluated per source with no operator or adjoint, ℬ is `functax.filter.gaussian_filter` with no adjoint, and the restriction in 𝒮 is private to gridax's multigrid. 𝒞\_SRF is radiomax's `response_matrix`, with `apply_response_adjoint` as its adjoint, but it is stored dense. The transect flux that checks a retrieved Q against the plume, Φ = ∫ ΔΩ (u · n) dℓ, is a one-pixel strip in plumax, which §5 shows is biased when the wind is not along a grid axis.
 
 **Many overpasses.** Each overpass gives at most one retrieved Q̂. Over months, the detections are a thinned marked point process: emission events with intensity λ(t) and sizes q drawn from f(q), seen only when an overpass falls in an event, the sky is clear, and the event is large enough to be detected with probability P\_d(q). pyrox-xtreme and plumax already hold the processes, the thinning, ten probability-of-detection models, the persistency metrics and the missing-mass correction. Three operators are missing:
 
@@ -393,6 +393,7 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | thinning by a retention callable, and its compensator | `pyrox_xtreme.point_processes.ThinningProcess(base, retention_fn, observation_window)`; `retention_compensator` | today (pyrox-xtreme) |
 | the processes X2 and X3 build on | `InhomogeneousPoissonProcess`, `RenewalProcess`, `ExponentialHawkes`, `MarkedTemporalPointProcess` | today (pyrox-xtreme) |
 | probability-of-detection models | `plumax.population.pod`: `LogisticPOD`, `LogLogisticPOD`, `SNRBasedPOD` and seven more | today (plumax) |
+| the column of a steady Gaussian plume per unit line density | `plumax.gauss_plume.ColumnPlume`, `PlumeGeometry`, `unit_column` | today (plumax) |
 | persistency metrics for Poisson-family intensities | `plumax.population.persistency`: `occurrence_probability`, `expected_wait_time`, `expected_count`, `posterior_metric` | today (plumax) |
 | total emissions with the missing-mass correction | `plumax.population.totals.total_emission`; `plumax.population.paradox` | today (plumax) |
 
@@ -406,7 +407,7 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | `integrix.operator` (I1, I4, I5) | integrix | each sums a rule against a kernel, which integrix decision 3 reserves for integrix |
 | compact response rows (I2) | radiomax | radiomax builds the response matrix, by the owner's decision of 23 Nov 2026 (jejjohnson/radtrax#307) |
 | `integrix.green` (I3) | integrix | free-space Green's functions are kernels with no physics parameters beyond a length or a diffusivity |
-| the plume kernel | plumax | dispersion coefficients and stability classes are physics |
+| the plume kernel, a `KernelLike` view of `ColumnPlume` | plumax | dispersion coefficients, widths and the centreline are physics, and `ColumnPlume` already computes the column |
 | `ScheduleRetention`, `MarkovModulatedPoisson` (X1, X2) | pyrox-xtreme | operators on intensities, beside `ThinningProcess` |
 | conditional persistency (X3) | plumax.population | it extends plumax's persistency metrics and their posterior versions |
 
@@ -428,7 +429,7 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter` | ② strategy | Module | functax | settings frozen by `.plan(grid, mask=...)` |
 | `interpolating_transfer(..., scheme=...)`, `conservative_transfer` | ② strategy | function | functax | choose interpolating or conservative pairs |
 | `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen` | ② strategy | Module | integrix.green | kernels for `green_operator` |
-| `GaussianPlumeColumn` | ② strategy | Module | plumax | the plume kernel |
+| `ColumnPlumeKernel` (a `ColumnPlume`, its geometry and the wind speed) | ② strategy | Module | plumax | the plume kernel |
 | `IntegralOperator`, `VolterraOperator` | ③ model | Module | integrix.operator | I1, I5, geonnax later |
 | `MarkovModulatedPoisson` | ③ model | Module | pyrox-xtreme | X2 |
 | `trace_plan(grid, curve)` | ④ algorithm | function | functax | F3, plumax |
@@ -462,7 +463,7 @@ flowchart TB
     VO -. exponential kernel .-> HK["ExponentialHawkes compensator"]
   end
   subgraph plumax
-    PK["GaussianPlumeColumn"] --> KL
+    PK["ColumnPlumeKernel"] --> KL
     POD["pod models"] --> TP
     TP --> PS["persistency + conditional"]
   end
@@ -519,7 +520,7 @@ pyrox/packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/
 ├── operators/mmpp.py            # MarkovModulatedPoisson
 └── primitives/mmpp.py           # mmpp_no_event_log_prob
 plumax/src/plumax/
-├── kernels.py                   # GaussianPlumeColumn
+├── gauss_plume/_src/column.py   # + ColumnPlumeKernel
 └── population/_src/persistency.py  # + conditional_occurrence_probability, conditional_wait_time
 ```
 
@@ -903,7 +904,7 @@ from functax import filter as fxf
 from functax import transfer
 from functax.quad import Rule
 from integrix import green
-from plumax.kernels import GaussianPlumeColumn
+from plumax.gauss_plume import ColumnPlume, ColumnPlumeKernel
 from radiomax.radiometry import apply_response, compact_response, response_matrix
 
 # Shapes: N_Ωx = 40,401 fine pixels; N_Ωy = 4,489 coarse pixels; N_ν wavenumbers; N_B = 1
@@ -911,11 +912,9 @@ from radiomax.radiometry import apply_response, compact_response, response_matri
 # proposed (F2)
 # the 60 m grid, three fine cells per coarse cell per axis
 coarse_grid = transfer.coarsen_grid(fine_grid, factor=3, nesting="cell")
-# proposed (plumax, GS-D7)
-# G(x, x_s) = exp(−y² / (2σ_y(d)²)) / (√(2π) U σ_y(d)) downwind
-plume_kernel = GaussianPlumeColumn(
-    wind_speed=3.0, wind_direction=theta, crosswind_spread=sigma_y
-)
+# today (plumax) wrapped by proposed (plumax, GS-D7)
+# G(x, x_s) = exp(−c² / (2w(d)²)) / (√(2π) U w(d)) downwind, ColumnPlume's r / U
+plume_kernel = ColumnPlumeKernel(ColumnPlume(), geometry, wind_speed=3.0)
 # proposed (I3)
 # 𝒢: (1,) → (N_Ωx,)
 plume = green.green_operator(
@@ -1049,7 +1048,7 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution` | `expect.kernel_mean` to 10⁻¹²; flat memory as M grows | GS-D5, GS-O1 |
-| S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
+| S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `ColumnPlumeKernel` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
 | S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354) | GS-D8, GS-O5 |
 | S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same history | GS-O6, S6 not required |
 | S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5); a symmetric indefinite system (constant kernel, two weights of ½, λ = 2) solved by GMRES, never CG | S4 |
