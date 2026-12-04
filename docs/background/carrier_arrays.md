@@ -19,6 +19,7 @@ A carrier is an array plus the names that stop it being misread. The stack has t
 - **`GeoArray`** (geotoolz-array) answers *where on Earth each pixel is*: an affine transform, a CRS, a fill value and attrs. `GeoSwath` carries a swath's per-pixel geolocation; `GeoPoints` carries samples with no grid, in two modes: moving platforms with a time per sample, and fixed stations sharing a time axis.
 - **`CField`** (gridax, on main since 23 Nov 2026) answers *where in the cell each value sits*: one stagger per grid axis. It never holds its grid; the operator does.
 - **`xr.DataArray`** answers *which value sits at which coordinate*: coordinate arrays, alignment by value, lazy dask chunks. It is the carrier for files and for data bigger than memory, and it never crosses `jit`.
+- **A candidate, `coordax.Field`** (not pinned) asks the `DataArray`'s question inside the trace: named axes with static coordinate objects, `cmap` over the names, and a lossless round trip to xarray. It sits beside `DimArray`, not in its place.
 - **One contract binds the three stack carriers**: hold the array (don't subclass it), the array is the traced leaf, no arithmetic operators, and element-wise maths through `combine`, which checks the carrier's one rule: same dims, same grid, same stagger. The limit: a carrier refuses a mismatch; it never repairs one. Regridding and staggering are explicit, named conversions.
 :::
 
@@ -645,6 +646,57 @@ A lazy `DataArray`: chunks on disk, coordinates, and an exact join that raises o
 **Why the stack carriers have no arithmetic.** The `DataArray`'s two defining features are operators and alignment by value. Together they turn a coordinate off by 1e-7 into a silently empty result. The three stack carriers have neither, so every element-wise operation goes through `combine` and its check; the adapter switches alignment off for `DataArray` too.
 :::
 
+(bg-carrier-arrays-coordax)=
+### 5.1 A candidate inside the trace: coordax's `Field`
+
+The `DataArray`'s question stops at the `jit` boundary. coordax (in the `neuralgcm` GitHub organisation) asks it inside the trace: its `Field` holds data, a name per axis and one `Coordinate` object per named axis, and it is a pytree, so `jit` and `grad` take it as it is. A coordinate is static: hashable, holding NumPy values and no JAX arrays, so the checks on it run at trace time, as the stack carriers' do. Subclasses of `Coordinate` may carry methods as well as tick values.
+
+It does not replace `DimArray`, which stays the stack's plain carrier. It is a candidate for the one place the stack has no carrier of its own: a `DataArray`'s coordinates carried into the trace and back.
+
+:::{table} `coordax.Field` beside the two carriers it sits between.
+:label: tbl-carrier-arrays-coordax
+| | `DimArray` | `coordax.Field` | `xr.DataArray` |
+|---|---|---|---|
+| Question | which axis is which | which value at which coordinate, inside the trace | which value at which coordinate, on disk |
+| Enters `jit` | ✓ | ✓ | no |
+| Per axis | a name and static labels | a `Coordinate` object: static, may carry methods | coordinate arrays, attrs, encoding |
+| Maps over names | pipekit's dim functions | `cx.cmap`, a `vmap` over the named axes | `apply_ufunc` |
+| Arithmetic | none; `combine` | operators; coordinates must match exactly | operators; aligns by value |
+| xarray | through the adapter | `to_xarray`, `cx.from_xarray`, lossless | is xarray |
+| Status | pipekit-array | coordax 0.2.9, "an experiment"; not pinned | outside the stack |
+:::
+
+Three things it would add to the window:
+
+- **A crossing that keeps the coordinates.** `cx.from_xarray` turns each coordinate into a `LabeledAxis`, and `to_xarray` gives it back, so the GLORYS latitudes and longitudes survive a trip through a jitted function.
+- **Mapping by name.** `cx.cmap(fn)` applies `fn` to the unnamed (positional) axes and maps it over every named axis. To reduce over an axis, untag it first, so it becomes positional.
+- **Coordinates with behaviour.** A `Coordinate` subclass can hold more than ticks. That is the open question below.
+
+```{code-block} python
+:caption: GLORYS sea-surface height as a Field, its zonal mean under jit, and back to xarray.
+:label: code-carrier-arrays-coordax
+# Shapes: (latitude, longitude) = (360, 480), GLORYS at 1/12°; NaN on land
+# Units:  η m
+
+# not pinned (coordax)
+# latitude and longitude become LabeledAxis coordinates, static in the trace
+eta = cx.from_xarray(glorys.zos)                     # DataArray → Field (latitude, longitude)  m
+
+# not pinned (coordax)
+# η̄(φ) = mean of η over the ocean cells at latitude φ: untag longitude so cmap
+# reduces it, and map over latitude by name
+eta_zonal = jax.jit(lambda f: cx.cmap(jnp.nanmean)(f.untag("longitude")))(eta)   # → Field (latitude,)  m
+
+# not pinned (coordax)
+eta_zonal.to_xarray()                                # Field → DataArray (latitude,)  m
+```
+
+**Open: coordinates under the stack carriers.** A `GeoArray`'s affine transform and CRS, or a `CField`'s stagger, could each be a `Coordinate` subclass, so the three carriers would share coordax's `Field` underneath and keep their own checks on top. The limit is that coordinates are static. Anything traced cannot be one: the positions of [moving points](#bg-carrier-arrays-points) stay data, as they do in `GeoPoints` today.
+
+:::{warning}
+**Watch out: a plain array adds as a new axis.** A `Field` has operators, and coordinates must match exactly: two longitudes 1e-7 apart raise, as `combine` does. A plain array, though, is not aligned with the named axes; it joins as a new positional axis. A `Field` of 5 longitudes plus `jnp.ones(5)` gives a 5 × 5 result, with no error (coordax 0.2.9). Wrap the array with `cx.field` and name its axes first.
+:::
+
 (bg-carrier-arrays-contract)=
 ## 6 · The shared contract
 
@@ -1227,5 +1279,5 @@ The price of three is the seam between geography and the grid. A model field on 
 
 :::{admonition} Sources and status
 :class: dropdown
-From the artifact "Carrier arrays: DimArray, GeoArray, CField and DataArray" (updated 1 December 2026), which explains the design doc "Carriers: DimArray, CField, GeoArray and xarray's DataArray" (2026-11-21). Its facts cite gridax#522, #531, #532 and #545 (23 Nov 2026), refined in gridax#567 and #569, and geoarray #759. The artifact read its names in geotoolz at `543ad57` (the `GeoArray` contract, `to_geoswath`, `interp_at`), gridax at `92415e7` (`_src/fields/`: `cfield.py`, `combine.py`, `located.py`, `convert.py`, `adapter.py`; the spherical grids) and GeoStack's `docs/design/kinds_and_roles.md` at `619f10f`; they were not checked again against the pins for this page. `today` and `proposed` follow the design doc's markers. The window is the one on the [ocean ladder example](#bg-role-ladder-ocean); its numbers are illustrative but consistent with the [roles](#bg-execution-roles) and [carrier trees](#bg-carrier-trees) pages. Distances use the IUGG mean radius, 6 371 km. The page has no notebook behind it.
+From the artifact "Carrier arrays: DimArray, GeoArray, CField and DataArray" (updated 1 December 2026), which explains the design doc "Carriers: DimArray, CField, GeoArray and xarray's DataArray" (2026-11-21). Its facts cite gridax#522, #531, #532 and #545 (23 Nov 2026), refined in gridax#567 and #569, and geoarray #759. The artifact read its names in geotoolz at `543ad57` (the `GeoArray` contract, `to_geoswath`, `interp_at`), gridax at `92415e7` (`_src/fields/`: `cfield.py`, `combine.py`, `located.py`, `convert.py`, `adapter.py`; the spherical grids) and GeoStack's `docs/design/kinds_and_roles.md` at `619f10f`; they were not checked again against the pins for this page. `today` and `proposed` follow the design doc's markers. The coordax subsection is not from the artifact: it follows coordax's README and documentation (github.com/neuralgcm/coordax, coordax.readthedocs.io), and its calls, the exact-coordinate check and the plain-array broadcast were run with coordax 0.2.9 and JAX 0.12.1 on 4 December 2026; coordax is not in any pixi environment. The window is the one on the [ocean ladder example](#bg-role-ladder-ocean); its numbers are illustrative but consistent with the [roles](#bg-execution-roles) and [carrier trees](#bg-carrier-trees) pages. Distances use the IUGG mean radius, 6 371 km. The page has no notebook behind it.
 :::
