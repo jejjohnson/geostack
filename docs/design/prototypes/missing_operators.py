@@ -140,12 +140,24 @@ interior = slice(1, -1)
 print(
     f"restriction of a constant, interior values: c = 1 gives {np.mean((p.T @ const)[interior]):.3f}, c = 1/2 gives {np.mean((0.5 * p.T @ const)[interior]):.3f}"
 )
-# conservative cell restriction 2:1 in 1-D
-cells_f = rng.normal(size=64)
-coarse = 0.5 * (cells_f[0::2] + cells_f[1::2])
-print(
-    f"conservative 2:1 restriction, mass error {abs(coarse.sum() * 2 - cells_f.sum()):.1e}"
-)
+# conservative cell restriction R = k^(-D) P^T in 2-D, P copying each coarse cell
+# into its k x k fine cells
+# (its own generator; the 64 draws keep the shared stream, and so every simulated
+# number below, as published)
+rng.normal(size=64)
+block_rng = np.random.default_rng(1)
+for k in [2, 3]:
+    nc2 = 12
+    p1 = np.kron(np.eye(nc2), np.ones((k, 1)))  # 1-D copy, (k nc2, nc2)
+    p2 = np.kron(p1, p1)  # 2-D copy, (k^2 nc2^2, nc2^2)
+    r2 = p2.T / k**2
+    fine = block_rng.normal(size=p2.shape[0])
+    mass_err = abs((r2 @ fine).sum() * k**2 - fine.sum())
+    const = r2 @ np.ones(p2.shape[0])
+    wrong = (p2.T / 4) @ np.ones(p2.shape[0])
+    print(
+        f"conservative {k}:1 restriction in 2-D, mass error {mass_err:.1e}; constant restricts to {const.mean():.3f}; with 2^(-D) P^T to {wrong.mean():.3f}"
+    )
 
 print("\n== F3 trace and I3 plume: transect flux of a Gaussian plume column")
 q = 1000.0 / 3600.0  # 1000 kg/h in kg/s

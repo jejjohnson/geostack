@@ -85,7 +85,18 @@ def test_grid_transfer(output: str, table: str) -> None:
     )
     assert (full, half) == (2.0, 1.0)
     assert "| 2 and 1 |" in table
-    assert number(output, r"mass error (\S+)") < 4e-15
+    rows = re.findall(
+        r"conservative (\d):1 restriction in 2-D, mass error (\S+); "
+        r"constant restricts to (\S+); with 2\^\(-D\) P\^T to (\S+)",
+        output,
+    )
+    assert [int(k) for k, *_ in rows] == [2, 3]
+    for _, mass, const, _ in rows:
+        assert float(mass) < ROUNDING
+        assert float(const) == 1.0
+    assert float(rows[1][3]) == 9 / 4
+    assert "for both; 1 for both" in table
+    assert "at k = 3 gives 9/4)" in table
 
 
 def test_transect_flux(output: str, table: str) -> None:

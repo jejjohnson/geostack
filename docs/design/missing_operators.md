@@ -321,7 +321,7 @@ For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(
 | dot-product test of the scatter-through-the-index-map adjoint (reflect, wrap, masked) | 4 × 10⁻¹⁶, 4 × 10⁻¹⁵, 8 × 10⁻¹⁶ |
 | coarse-grid correction with R = Pᵀ against R = ½ Pᵀ, 1-D Poisson, 65 to 33 points | identical to 0 |
 | restriction of a constant 1 with R = Pᵀ and R = ½ Pᵀ (interior values) | 2 and 1 |
-| mass error of a conservative 2:1 restriction | below 4 × 10⁻¹⁵ |
+| conservative restriction R = k^(−D) Pᵀ of a 2-D field, k = 2 and 3: mass error; restriction of a constant | below 10⁻¹⁴ for both; 1 for both (2^(−D) Pᵀ at k = 3 gives 9/4) |
 | transect flux / Q, wind along x, at 200, 500 and 2,000 m | trace with a 400-node line rule: 1.0004, 1.0000, 1.0000; one-pixel strip: 1.0000 at all three |
 | transect flux / Q, wind at 30°, at 200 and 500 m | trace: 1.0000, 1.0000; one-pixel strip: 1.124, 1.025 |
 | second-kind equation, k = exp(−(x − s)²), λ = ½, f = cos πx on \[0, 1\], max error of the Nyström interpolant against N = 64 | N = 4, 8, 16: Gauss–Legendre 4 × 10⁻⁵, 5 × 10⁻¹², 2 × 10⁻¹⁶; trapezoid 4 × 10⁻³, 8 × 10⁻⁴, 2 × 10⁻⁴ |
@@ -668,7 +668,15 @@ def interpolating_transfer(
 
 # proposed (F2)
 def conservative_transfer(coarse: Grid, fine: Grid) -> Transfer:
-    """R averages fine cells into coarse cells; P copies back; R = 2^(−D) Pᵀ."""
+    """R averages fine cells into coarse cells; P copies back; R = k^(−D) Pᵀ.
+
+    k = H / h is the nesting factor per axis, read from the two grids (3 for
+    20 m into 60 m), so R of a constant is that constant and R keeps the
+    integral for any k.
+
+    Raises:
+        GeometryError: If the coarse cells are not whole blocks of fine cells.
+    """
     ...
 
 
@@ -1031,7 +1039,7 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | Step | Repo | Work | Oracle | Gate |
 | --- | --- | --- | --- | --- |
 | S1 | functax | `FilterPlan` and the scheme twins `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter`; `custom_vjp` on plans | dot-product test for all five modes, with and without a mask; asymmetry 0 for reflect, wrap and constant and nonzero for mirror and nearest (§5); agreement with SciPy's `ndimage.gaussian_filter` | GS-D2, GS-O2 |
-| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
+| S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
 | S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution`, `response_operator` | `expect.kernel_mean` to 10⁻¹²; rows of a response sum to 1; flat memory as M grows | GS-D5, GS-D6, GS-O1 |
 | S5 | integrix, then plumax and radtrax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn`; radtrax band radiances through `response_operator` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
