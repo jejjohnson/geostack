@@ -2030,8 +2030,10 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
 
 /* At a glance: the fork from DimArray to the pair. The pair's gap is 36px, so its column centres sit at 25% − 9px and 75% + 9px; each arm's label sits inside the fork, below the bar, and the dashed bridge runs across the gap. */
 .gs-car-glance { max-width: 480px; }
-.gs-split.gs-car-fork { height: 34px; }
-.gs-car-fork::after { left: calc(25% - 9px); right: calc(25% - 9px); }
+/* The bar sits at 14px, above the two labels, which sit beside the arms near the arrowheads. */
+.gs-split.gs-car-fork { height: 46px; }
+.gs-car-fork::before { height: 14px; }
+.gs-car-fork::after { left: calc(25% - 9px); right: calc(25% - 9px); top: 14px; }
 .gs-car-fork > .gs-split-l { left: calc(25% - 9px - 4.3px); }
 .gs-car-fork > .gs-split-r { right: calc(25% - 9px - 5.7px); }
 .gs-car-fork-lab { position: absolute; bottom: 4px; font-size: 0.78rem; font-style: italic; color: var(--gs-muted); white-space: nowrap; }
@@ -2260,7 +2262,7 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
   .gs-car-row > .gs-car-h::after, .gs-car-aff > .gs-car-h::after { left: calc(50% - 5px); right: auto; top: auto; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
   .gs-car-mvrow { flex-direction: row; flex-wrap: wrap; align-items: center; }
   .gs-car-aff-l, .gs-car-aff-r { align-self: center; }
-  .gs-split.gs-car-fork { height: 62px; }
+  .gs-split.gs-car-fork { height: 72px; }
   .gs-car-fork-lab { width: calc(25% - 4px); white-space: normal; font-size: 0.72rem; line-height: 1.2; }
   .gs-car-da-join { grid-template-columns: 1fr 1fr; }
   .gs-car-da-res { grid-column: 1 / -1; }
@@ -2898,7 +2900,8 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
 .gs-car-cand { border-style: dashed; border-color: var(--gs-sea); background: var(--gs-surface); }
 .gs-car-straddle { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 4px -16px 10px; text-align: center; }
 .gs-car-straddle::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 50%; border-top: 2.5px dashed currentColor; }
-.gs-car-straddle > .gs-car-cand { position: relative; z-index: 1; }
+/* MyST wraps the spans in a <p>, so the box is a descendant, not a child; it must be positioned to paint over the line. */
+.gs-car-straddle .gs-car-cand { position: relative; z-index: 1; }
 .gs-car-panel-cand { border-style: dashed; border-color: var(--gs-sea); }
 .gs-ctr-pans.gs-ctr-pans-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; }
 .gs-ctr-pan-cand { border-style: dashed; border-color: var(--gs-sea); }
