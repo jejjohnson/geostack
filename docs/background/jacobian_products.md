@@ -178,7 +178,7 @@ The data are one enhancement map at the overpass time, with a block of cloud mas
 
 ::::{admonition} Running example: a 2.0 kg s⁻¹ facility under one EMIT overpass
 :class: seealso
-One scene, one source, used in every section to the end. Every number below was computed by the code on this page.
+One scene, one source, used in every section to the end. The numbers are illustrative values from the source explainer's own run; the code on this page is pseudocode for how each one is computed.
 
 :::{table} The running example's quantities.
 :label: tbl-jacobian-products-running-example
@@ -254,6 +254,17 @@ where each $f_t: \mathbb{R}^{D_x} \to \mathbb{R}^{D_x}$ is one transport step, $
 :label: code-jacobian-products-forward
 # Shapes: D_x = 4,096 cells (row, col = 64 × 64); D_y = 3,900 clear pixels; T = 90 steps
 # Units:  [x] = kg s⁻¹ per cell;  [c] = kg m⁻²;  [α] = ppm·m
+# Setup:  the upper-case constants are the running-example table's; clear holds the
+#         D_y flat indices of the pixels outside the cloud block; y_obs is the observed
+#         map (D_y,) and mu_x the prior mean (D_x,)
+
+# user
+# shift by k cells along an axis; the k cells that enter are zero (clean-air inflow)
+def shift(c, k, axis):
+    rolled = jnp.roll(c, k, axis)                    # (row, col) → (row, col)  [c]
+    index = jnp.arange(c.shape[axis])
+    inflow = index < k if k > 0 else index >= c.shape[axis] + k
+    return jnp.where(jnp.expand_dims(inflow, 1 - axis), 0.0, rolled)
 
 # user
 # F(U) c + (Δt/w) x,  with F(U) = I − (UΔt/Δs) D₁ + (K_h Δt/Δs²) L
@@ -455,6 +466,8 @@ The returned `vjp_fn` can be called many times with different $\vect{y}^\dagger$
 # today (jax 0.12)
 # ŷ = h(x); store c_{0:T−1}; return y† ↦ J_hᵀ y†
 y_hat, vjp_fn = jax.vjp(forward, x)                  # → (D_y,), fn (D_y,) → (D_x,)
+# m: the clear-pixel index of pixel (32, 40)
+pixel = jnp.searchsorted(clear, 32 * N_COL + 40)    # → ()
 # y† = e_m: unit weight on one pixel
 y_adj = jnp.zeros_like(y_hat).at[pixel].set(1.0)     # → (D_y,)          [α]⁻¹
 # x† = J_hᵀ y†: one backward pass
@@ -680,6 +693,13 @@ $$ \rOut{\nabla_{\vect{x}} \mathcal{J}} = \rEst{\vect{x}^\dagger} + \rCon{\gmat{
 # Units:  [x] = kg s⁻¹;  [c] = kg m⁻²;  [α] = ppm·m
 
 # user
+# 𝒥(x) = ½ ‖y − h(x)‖²_{Σ_ε⁻¹} + ½ ‖x − μ_x‖²_{Σ_x⁻¹}
+def cost(x, wind=WIND):
+    misfit = (y_obs - forward(x, wind)) / SIGMA_EPS   # → (D_y,)                —
+    departure = (x - mu_x) / SIGMA_X                   # → (D_x,)                —
+    return 0.5 * misfit @ misfit + 0.5 * departure @ departure   # → ()
+
+# user
 def gradient_by_adjoint(x, wind=WIND):
     x_grid = x.reshape(N_ROW, N_COL)                 # (D_x,) → (row, col)      [x]
 
@@ -840,11 +860,11 @@ def gauss_newton(x, v):
 matvec = jax.jit(lambda v: hvp(mu_x, v))
 # today (jax 0.12)
 # ∇²𝒥 Δx = −∇𝒥(μ_x),  x̂ = μ_x + Δx   (one Newton step is exact: 𝒥 is quadratic)
-increment, _ = cg(matvec, -jax.grad(cost)(mu_x), tol=1e-6, maxiter=500)   # → (D_x,)
+increment, _ = jax.scipy.sparse.linalg.cg(matvec, -jax.grad(cost)(mu_x), tol=1e-6, maxiter=500)   # → (D_x,)
 x_hat = mu_x + increment                             # → (D_x,)                 [x]
 # today (jax 0.12)
 # z = Σ_x|y 1,  𝕍[Q | y] = 1ᵀ z
-z, _ = cg(matvec, jnp.ones_like(x_hat), tol=1e-6, maxiter=500)            # → (D_x,)
+z, _ = jax.scipy.sparse.linalg.cg(matvec, jnp.ones_like(x_hat), tol=1e-6, maxiter=500)            # → (D_x,)
 ```
 
 :::{admonition} Running example: HVP
@@ -891,6 +911,10 @@ Divided by $\epsilon^2$, the remainder must settle to a constant, $\frac{1}{2} \
 # Shapes: D_x = 4,096; D_y = 3,900
 # Units:  [x] = kg s⁻¹;  [α] = ppm·m
 
+# δx, y†: random directions, one in each space
+key_x, key_y = jax.random.split(jax.random.PRNGKey(1))
+dx = jax.random.normal(key_x, x.shape)               # → (D_x,)                 [x]
+y_adj = jax.random.normal(key_y, y_obs.shape)        # → (D_y,)                 [α]⁻¹
 # today (jax 0.12)
 # δy = J_h δx
 _, dy = jax.jvp(forward, (x,), (dx,))                # (D_x,) → (D_y,)          [α]
@@ -949,7 +973,7 @@ And the tools that change how a derivative is computed, not what it is:
 (bg-jacobian-products-numbers)=
 ## Worked numbers
 
-:::{table} Every number on this page, by box.
+:::{table} Every number on this page, by box: illustrative values from the source explainer's run.
 :label: tbl-jacobian-products-numbers
 | Box | Quantity | Value | Unit |
 |---|---|--:|---|
@@ -979,5 +1003,5 @@ And the tools that change how a derivative is computed, not what it is:
 
 :::{admonition} Sources and status
 :class: dropdown
-From the artifact "JVP, VJP and the Adjoint", headed "One Jacobian, five ways to use it" (updated 9 November 2026). It cites no GitHub issue or pull request. Its numbers were computed by the code on that page: every `today (jax 0.12)` block was run as written with JAX 0.12.0.1 on CPU in float64, and the timings come from that run and will differ on your machine. The blocks use plain `jnp` indexing so they run without einx. `shift` pads with zeros (clean-air inflow); the setup lines, not shown, define the constants in the running-example table, a cloud mask of 14 × 14 pixels, and noise from `PRNGKey(0)`. The names marked `not pinned` were not checked against the lineax or diffrax repositories, and nothing on this page was re-run or checked against the submodule pins for it. The scene is synthetic and is not the scene of the [retrieval](#bg-cycle-retrieval) and [quantification](#bg-cycle-quantification) examples. Sources: R. M. Errico (1997), What is an adjoint model?, *Bulletin of the American Meteorological Society* 78, 2577–2591; A. Griewank and A. Walther (2008), *Evaluating Derivatives*, 2nd ed., SIAM; P. Kidger's DPhil thesis [@kidger2021neural], on discrete and continuous adjoints; the [JAX autodiff cookbook](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html).
+From the artifact "JVP, VJP and the Adjoint", headed "One Jacobian, five ways to use it" (updated 9 November 2026). It cites no GitHub issue or pull request. Its numbers are illustrative: they come from the explainer's own run with JAX 0.12.0.1 on CPU in float64, nothing in this repository regenerates them, and the timings depend on the machine. The code blocks are pseudocode in the style-code-sketch form: each uses the names defined in the blocks above it and the constants of the running-example table. The blocks use plain `jnp` indexing so they run without einx. `shift` pads with zeros (clean-air inflow); the setup lines, not shown, define the constants in the running-example table, a cloud mask of 14 × 14 pixels, and noise from `PRNGKey(0)`. The names marked `not pinned` were not checked against the lineax or diffrax repositories, and nothing on this page was re-run or checked against the submodule pins for it. The scene is synthetic and is not the scene of the [retrieval](#bg-cycle-retrieval) and [quantification](#bg-cycle-quantification) examples. Sources: R. M. Errico (1997), What is an adjoint model?, *Bulletin of the American Meteorological Society* 78, 2577–2591; A. Griewank and A. Walther (2008), *Evaluating Derivatives*, 2nd ed., SIAM; P. Kidger's DPhil thesis [@kidger2021neural], on discrete and continuous adjoints; the [JAX autodiff cookbook](https://docs.jax.dev/en/latest/notebooks/autodiff_cookbook.html).
 :::
