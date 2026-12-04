@@ -2,7 +2,7 @@
 title: "Missing operators: filters, grid transfer, integral operators and persistence"
 subtitle: "Design · the priority-1 operator gaps of the operator curriculum, in functax, integrix, pyrox-xtreme and plumax"
 short_title: Missing operators
-description: "Eleven additions that close the priority-1 operator gaps found by mapping the operator curriculum onto the stack: filter plans with adjoints, grid transfer and the trace in functax; integral, spectral-response, Green's, Fredholm and Volterra operators in integrix; overpass-schedule thinning and a Markov-modulated Poisson source in pyrox-xtreme; conditional persistency in plumax. Every number comes from a NumPy prototype checked against the repositories on 4 December 2026."
+description: "Eleven additions that close the priority-1 operator gaps found by mapping the operator curriculum onto the stack: filter plans with adjoints, grid transfer and the trace in functax; integral, Green's, Fredholm and Volterra operators in integrix; a compact form of radiomax's spectral-response matrix; overpass-schedule thinning and a Markov-modulated Poisson source in pyrox-xtreme; conditional persistency in plumax. Every number comes from a NumPy prototype checked against the repositories on 4 December 2026."
 date: 2026-12-04
 keywords:
   - operators
@@ -32,7 +32,7 @@ numbering:
 4 Dec 2026 · draft for review
 
 - **Status:** decisions GS-D1 to GS-D9 (§11) and open questions GS-O1 to GS-O6 (§12) await review. Sections are numbered by hand so that the cross-references (§4.9, §5) stay fixed.
-- **Repositories:** functax (F1 to F3), integrix (I1 to I5), pyrox-xtreme (X1, X2), plumax (X3 and the plume kernel); gridax, radtrax and radiomax adopt the new operators.
+- **Repositories:** functax (F1 to F3), integrix (I1, I3 to I5), radiomax (I2), pyrox-xtreme (X1, X2), plumax (X3 and the plume kernel); gridax, radtrax and radiomax adopt the new operators.
 - **Prototype:** every number on this page comes from [`prototypes/missing_operators.py`](./prototypes/missing_operators.py) (NumPy, float64; runs in about a second), checked against functax, integrix, gaussx, pyrox and plumax at `main` on 4 Dec 2026. §5 lists what it measured, and `tests/test_missing_operators_prototype.py` reruns it in CI and checks that table against its output.
 - **Related:** [Probabilistic numerics](./probabilistic_numerics.md) (BayesCG, Bayesian quadrature and the ODE filter, now landed), [functax](./libraries/functax.md) and [integrix](./libraries/integrix.md) designs, [integrix over space](./libraries/integrix_spatial.md), [Stack layer map](./stack_layer_map.md), and filterax's [Sequential Monte Carlo design](https://github.com/jejjohnson/filterax/blob/docs/smc-design/docs/design_docs/features/sequential_monte_carlo.md), whose layout this page follows. The operator curriculum and the ranked list of 32 gaps it is drawn from are draft pages outside this repository; the gap rows cited below refer to that list.
 
@@ -41,7 +41,8 @@ numbering:
 - Eleven additions in four packages close the nine priority-1 gaps of the ranked gap list (Related, above), plus Fredholm and Volterra operators, which cost little once the integral operator exists.
 - **functax** gains filters as plans with adjoints (F1), a `transfer` module for prolongation, restriction and Galerkin coarse operators (F2), and the trace onto a curve (F3). The placement rule is unchanged: functax changes a function's representation, integrix integrates against a measure (GS-D1).
 - **Filters need explicit adjoints, but not everywhere.** The prototype found that a symmetric Gaussian under the reflect, wrap or constant boundary is exactly self-adjoint, while mirror and nearest are not (relative asymmetry 0.09 and 0.18, all of it in the edge cells), and a masked normalised convolution is far from it (0.84). A plan therefore carries its adjoint and a `self_adjoint` flag per boundary mode (GS-D2).
-- **integrix** gains `integrix.operator`, an integral operator on a functax rule and integrix's existing `KernelLike` protocol (I1), a sparse spectral-response operator (I2), second-kind Fredholm solves (I4) and causal Volterra operators (I5); and `integrix.green`, a few free-space Green's kernels with the plume kernel left to plumax (I3). The quadrature discretisation is never called `nystrom`, to keep it apart from kernellib's landmark Nyström (GS-D5).
+- **integrix** gains `integrix.operator`, an integral operator on a functax rule and integrix's existing `KernelLike` protocol (I1), second-kind Fredholm solves (I4) and causal Volterra operators (I5); and `integrix.green`, a few free-space Green's kernels with the plume kernel left to plumax (I3). The quadrature discretisation is never called `nystrom`, to keep it apart from kernellib's landmark Nyström (GS-D5).
+- **The spectral response is radiomax's already.** `radiomax.radiometry.response_matrix` is exact on any grid and has its adjoint (jejjohnson/radiomax#23), and radiomax builds the response matrix by the owner's decision of 23 Nov 2026 (jejjohnson/radtrax#307). What it lacks is a compact form for narrow bands, which touch 7 % of a fine grid; radiomax gains one (I2, GS-D6).
 - **The trace matters when the wind is oblique.** A one-pixel strip across a Gaussian plume recovered the emission rate exactly when the wind ran along a grid axis, but overestimated it by 12 % at 200 m and 2.5 % at 500 m with the wind at 30°; the trace with a line rule was within 0.04 % in every case (GS-D4).
 - **Persistence** gains two operators on intensities in pyrox-xtreme, a retention built from an overpass schedule and cloud mask (X1) and a Markov-modulated Poisson process for sources that switch on and off (X2), and conditional persistency for history-dependent sources in plumax (X3) (GS-D8).
 - **The duty cycle is not a detail.** For a source on 2 days in 20 and emitting five events a day while on, the probability of an event in the next week is 0.35; a Poisson intensity with the same mean rate says 0.97.
@@ -64,7 +65,7 @@ where Q is the emission rate (kg s⁻¹), 𝒢 the Green's operator that maps it
 \nabla_Q \mathcal{J} = \mathcal{G}^{*} \mathcal{N}_\text{BL}'^{*} \mathcal{C}_\text{SRF}^{*} \mathcal{B}^{*} \mathcal{S}^{*} \mathbf{R}^{-1} \left(\mathcal{S}\mathcal{B}\mathcal{C}_\text{SRF}\mathcal{N}_\text{BL}\mathcal{G}(Q) - \mathbf{y}\right)
 ```
 
-with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer–Lambert. Four of the five links exist only as code inside one application or as functions without adjoints: 𝒢 is a plumax function, 𝒞\_SRF is one `weighted_mean` per band, ℬ is `functax.filter.gaussian_filter` with no adjoint, and the restriction in 𝒮 is private to gridax's multigrid. The transect flux that checks a retrieved Q against the plume, Φ = ∫ ΔΩ (u · n) dℓ, is a one-pixel strip in plumax, which §5 shows is biased when the wind is not along a grid axis.
+with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer–Lambert. Three of the five links exist only as code inside one application or as functions without adjoints: 𝒢 is a plumax function, ℬ is `functax.filter.gaussian_filter` with no adjoint, and the restriction in 𝒮 is private to gridax's multigrid. 𝒞\_SRF is radiomax's `response_matrix`, with `apply_response_adjoint` as its adjoint, but it is stored dense. The transect flux that checks a retrieved Q against the plume, Φ = ∫ ΔΩ (u · n) dℓ, is a one-pixel strip in plumax, which §5 shows is biased when the wind is not along a grid axis.
 
 **Many overpasses.** Each overpass gives at most one retrieved Q̂. Over months, the detections are a thinned marked point process: emission events with intensity λ(t) and sizes q drawn from f(q), seen only when an overpass falls in an event, the sky is clear, and the event is large enough to be detected with probability P\_d(q). pyrox-xtreme and plumax already hold the processes, the thinning, ten probability-of-detection models, the persistency metrics and the missing-mass correction. Three operators are missing:
 
@@ -76,12 +77,12 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 
 1. **Cost.** A reverse pass through a filter or an integral stores its intermediates; a hand-written adjoint costs one forward pass and composes with lineax solvers that need only `mv` and `T.mv`.
 2. **Structure.** A Galerkin coarse operator R A P is symmetric only if R is a multiple of Pᵀ, a property of the pair that two separate functions cannot promise.
-3. **Reuse.** The same integral operator is a Green's function in plumax, a spectral response in radtrax, a kernel mean in integrix's Bayesian quadrature, a compensator in pyrox-xtreme's Hawkes processes and a layer of a neural operator in geonnax [@li2021fno; @kovachki2023neuraloperator]. Written once, each library supplies only its kernel.
+3. **Reuse.** The same integral operator is a Green's function in plumax, a kernel mean in integrix's Bayesian quadrature, a compensator in pyrox-xtreme's Hawkes processes and a layer of a neural operator in geonnax [@li2021fno; @kovachki2023neuraloperator]. Written once, each library supplies only its kernel.
 
 ## 2 User stories
 
 1. **A retrieval developer in plumax** wants the Gaussian plume as an operator 𝒢 with an adjoint, so the gradient of the misfit in Q costs one forward and one reverse application, and a Lagrangian footprint can replace the plume without touching the inversion. They need I1 and I3.
-2. **A radiative-transfer developer in radtrax** wants one operator from a line-by-line spectral grid to the centres of every band of an instrument, built from the band responses, so a forward model on 13 or 285 bands is one sparse contraction and its transpose is the adjoint in radiance. They need I2.
+2. **A radiative-transfer developer in radtrax** wants one operator from a line-by-line spectral grid to the centres of every band of an instrument, built from the band responses, so a forward model on 13 or 285 bands is one sparse contraction and its transpose is the adjoint in radiance. radiomax's `response_matrix` is that operator, dense; they need I2 for the compact form.
 3. **An instrument modeller in radiomax** wants the point-spread function as a filter that skips cloudy pixels in the forward and the adjoint alike and passes the dot-product test. They need F1.
 4. **An ocean modeller in gridax** wants prolongation from a functax plan and restriction as its scaled transpose, so the multigrid coarse operators stay symmetric by construction and the hand-written stencils go. They need F2.
 5. **A data engineer** regridding 20 m bands to 60 m wants a conservative restriction paired with a prolongation back, so a retrieval that mixes resolutions can pull a coarse-band misfit back to the fine grid. They need F2.
@@ -100,8 +101,8 @@ with R the noise covariance, a star the adjoint and 𝒩′ the Jacobian of Beer
 | F1 | Filters as plans with adjoints and a self-adjoint flag; the functions stay | functax | 1 |
 | F2 | `functax.transfer`: `coarsen_grid`, `Transfer` (P and R = c Pᵀ), `interpolating_transfer`, `conservative_transfer`, Galerkin products | functax; gridax adopts | 4 |
 | F3 | The trace onto a curve rule (`trace_plan`), `boundary_curve`; the flux stays an integrix rule | functax; plumax adopts | 5 |
-| I1 | `IntegralOperator` on a functax rule and a `KernelLike` kernel, dense-chunked and low-rank paths | integrix | 2 |
-| I2 | `response_operator`, a normalised, sparse spectral response stored as a functax stencil; `convolution` | integrix; radtrax adopts | 3 |
+| I1 | `IntegralOperator` on a functax rule and a `KernelLike` kernel, dense-chunked and low-rank paths; `convolution` | integrix | 2 |
+| I2 | `compact_response`: radiomax's response matrix kept as per-band indices and weights, dense rows when a band is not sparse | radiomax; radtrax adopts | 3 |
 | I3 | `integrix.green`: Poisson, screened-Poisson and heat Green's kernels with cell averages; `green_operator` | integrix; plumax supplies the plume kernel | 7 |
 | I4 | `solve_second_kind` with the Nyström interpolant | integrix | 14 |
 | I5 | `VolterraOperator`, a causal integral operator run as a scan | integrix; pyrox-xtreme's Hawkes compensator is the first consumer | 15 |
@@ -119,7 +120,7 @@ Gap rows refer to the ranked list of 32 gaps named under Related, above.
 - Singular quadrature beyond the diagonal (product integration, singularity subtraction): I3 handles the coincident case only (GS-O3).
 - Non-Poisson processes with more than two modulating states, and spatial thinning by swath geometry: X1 and X2 are temporal and two-state; both generalise later.
 
-**First release:** steps S1 to S7 of §13 (F1, F2, F3, I1, I2, X1, X2). I3, I4, I5 and X3 follow.
+**First release:** steps S1 to S7 and S11 of §13 (F1, F2, F3, I1, I2, X1, X2). I3, I4, I5 and X3 follow.
 
 ## 4 Background maths
 
@@ -385,6 +386,7 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | sums and running integrals against a rule | `integrix.rule.integrate`, `weighted_mean`; `integrix.scan.cumulative` | today (integrix) |
 | a kernel protocol integrix already accepts | `integrix.expect.KernelLike` (anything with `pairwise(x, x′)`) | today (integrix); kernellib's kernels satisfy it |
 | an oracle for the integral operator | `integrix.expect.kernel_mean` | today (integrix) |
+| a spectral response matrix with its adjoint, exact on any grid | `radiomax.radiometry.response_matrix`, `sampled_response_matrix`, `apply_response`, `apply_response_adjoint` | today (radiomax, jejjohnson/radiomax#23) |
 | matrix-free solves for Fredholm systems | lineax `GMRES`, `CG` | inherited |
 | the Matérn link and guarded matrix exponentials | `gaussx.spde_precision`; gaussx's SDE discretisation | today (gaussx) |
 | the multigrid solver that adopts F2 | `gridax.solvers` `MultigridSolver`, with private `_prolongate`, `_restrict`, `_transfer_operators` | today (gridax) |
@@ -401,13 +403,14 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | filter plans with adjoints (F1) | functax | filters change a field's representation and already live in `functax.filter` |
 | `functax.transfer` (F2, F3) | functax | prolongation is interpolation, restriction its adjoint, the trace a plan onto a curve: all read-outs |
 | public overlap bands | functax | `conservative_transfer` and gridax's staggered transfers both need them |
-| `integrix.operator` (I1, I2, I4, I5) | integrix | each sums a rule against a kernel, which integrix decision 3 reserves for integrix |
+| `integrix.operator` (I1, I4, I5) | integrix | each sums a rule against a kernel, which integrix decision 3 reserves for integrix |
+| compact response rows (I2) | radiomax | radiomax builds the response matrix, by the owner's decision of 23 Nov 2026 (jejjohnson/radtrax#307) |
 | `integrix.green` (I3) | integrix | free-space Green's functions are kernels with no physics parameters beyond a length or a diffusivity |
 | the plume kernel | plumax | dispersion coefficients and stability classes are physics |
 | `ScheduleRetention`, `MarkovModulatedPoisson` (X1, X2) | pyrox-xtreme | operators on intensities, beside `ThinningProcess` |
 | conditional persistency (X3) | plumax.population | it extends plumax's persistency metrics and their posterior versions |
 
-**New dependency edges.** None in the core: integrix already imports functax and gaussx. gridax already resolves functax and integrix (its pyproject pins both and steps with integrix.march), plumax's persistency already imports functax and integrix, radtrax gains integrix's new module, and pyrox-xtreme gains nothing.
+**New dependency edges.** None in the core: integrix already imports functax and gaussx. gridax already resolves functax and integrix (its pyproject pins both and steps with integrix.march), plumax's persistency already imports functax and integrix, radtrax already imports radiomax, and pyrox-xtreme gains nothing.
 
 ## 8 Architecture
 
@@ -429,7 +432,8 @@ Most of the work is glue between pieces that exist. Each name below was read on 
 | `IntegralOperator`, `VolterraOperator` | ③ model | Module | integrix.operator | I1, I5, geonnax later |
 | `MarkovModulatedPoisson` | ③ model | Module | pyrox-xtreme | X2 |
 | `trace_plan(grid, curve)` | ④ algorithm | function | functax | F3, plumax |
-| `response_operator`, `convolution`, `green_operator` | ④ algorithm | function | integrix.operator, integrix.green | I2, I3 |
+| `convolution`, `green_operator` | ④ algorithm | function | integrix.operator, integrix.green | I1, I3 |
+| `compact_response` returning `CompactResponse` | ④ algorithm | function | radiomax.radiometry | I2, radtrax |
 | `solve_second_kind` returning `SecondKindSolution` | ④ algorithm | function | integrix.operator | I4 |
 | `conditional_occurrence_probability`, `conditional_wait_time` | ④ algorithm | function | plumax.population | X3 |
 
@@ -449,7 +453,6 @@ flowchart TB
     KL["KernelLike"] --> IO["IntegralOperator<br/>K W f, (K W)ᵀ r"]
     RU --> IO
     GR["green: PoissonGreen · ScreenedPoissonGreen · HeatGreen"] --> KL
-    IO --> RO["response_operator"] --> ST
     IO --> SK["solve_second_kind"]
     IO --> VO["VolterraOperator"]
   end
@@ -504,12 +507,13 @@ functax/src/functax/
 integrix/src/integrix/
 ├── _src/operator/
 │   ├── _integral.py             # IntegralOperator, convolution
-│   ├── _response.py             # response_operator
 │   ├── _fredholm.py             # solve_second_kind, SecondKindSolution
 │   └── _volterra.py             # VolterraOperator
 ├── _src/green/_kernels.py       # PoissonGreen, ScreenedPoissonGreen, HeatGreen, green_operator
 ├── operator.py                  # public: integrix.operator
 └── green.py                     # public: integrix.green
+radiomax/src/radiomax/_src/radiometry/
+└── response.py                  # + CompactResponse, compact_response
 pyrox/packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/
 ├── operators/schedule.py        # ScheduleRetention
 ├── operators/mmpp.py            # MarkovModulatedPoisson
@@ -742,13 +746,15 @@ class IntegralOperator(eqx.Module):
     def operator(self) -> lx.FunctionLinearOperator: ...
 
 
-# proposed (I2)
-def response_operator(
-    responses: Float[Array, "N_B N_ν"], rule: Rule, *, threshold: float = 1e-6
-) -> Stencil:
-    """C_bj = r_b(νⱼ) wⱼ / ∑ r_b w, cut at threshold × peak, kept sparse.
+# proposed (I2), in radiomax.radiometry
+def compact_response(
+    matrix: Float[Array, "N_B N_ν"], *, threshold: float = 1e-6
+) -> "CompactResponse":
+    """A from `response_matrix`, kept as per-band indices and weights.
 
-    Falls back to dense rows for a band whose kept nodes exceed half the grid.
+    Each row keeps the nodes above threshold × its peak and is renormalised
+    to sum to 1; a row that keeps more than half the grid stays dense.
+    `apply_response` and `apply_response_adjoint` accept the result.
     """
     ...
 
@@ -896,8 +902,9 @@ import jax.numpy as jnp
 from functax import filter as fxf
 from functax import transfer
 from functax.quad import Rule
-from integrix import green, operator
+from integrix import green
 from plumax.kernels import GaussianPlumeColumn
+from radiomax.radiometry import apply_response, compact_response, response_matrix
 
 # Shapes: N_Ωx = 40,401 fine pixels; N_Ωy = 4,489 coarse pixels; N_ν wavenumbers; N_B = 1
 
@@ -914,9 +921,9 @@ plume_kernel = GaussianPlumeColumn(
 plume = green.green_operator(
     plume_kernel, Rule(x_s[None, :], jnp.ones(1)), pixel_centres
 )
-# proposed (I2)
-# C_bj = r_b(νⱼ) wⱼ / ∑ r_b w: (N_ν,) → (N_B,)
-bands = operator.response_operator(responses, spectral_rule)
+# today (radiomax), then proposed (I2)
+# A_bj = ∫ R_b φⱼ dν / ∫ R_b dν, kept compact: (N_ν,) → (N_B,)
+bands = compact_response(response_matrix(responses, table_wavelength, nu_grid))
 # proposed (F1)
 # ℬ, reflect boundary, so self_adjoint is True
 blur = fxf.GaussianFilter(sigma=0.6).plan(fine_grid)
@@ -936,7 +943,7 @@ def misfit(rate):
     radiance = beer_lambert(column)
     # proposed (I2)
     # (N_Ωx, N_ν) → (N_Ωx, N_B) → (N_B, 201, 201)
-    images = to_images(bands(radiance))
+    images = to_images(apply_response(bands, radiance))
     # proposed (F1, F2)
     # (N_B, 201, 201) → (N_B, 67, 67)
     model = to_coarse.restrict(blur(images))
@@ -1016,7 +1023,7 @@ Proposed, for the owner to accept or change.
 | GS-D3 | Grid transfer is a new public module `functax.transfer`, with c exposed and defaulting to (h/H)^D; gridax adopts it with c = 1 | c cancels in the coarse correction but scales a restricted field by 2^D |
 | GS-D4 | The trace is a plan onto a curve rule's nodes, bilinear by default; the flux stays `integrix.rule.integrate` | the strip method is biased by up to 12 % at oblique winds, and integrix decision 13 already gives line integrals to integrix |
 | GS-D5 | `IntegralOperator` lives in integrix on the existing `KernelLike` protocol; integrix never imports kernellib and never names a function `nystrom` | kernel means, Bayesian quadrature, Fredholm and Volterra operators belong together; kernellib's Nyström is a different method [@williams2001nystrom] |
-| GS-D6 | `response_operator` returns a functax `Stencil`, with dense rows when a band is not sparse | the sparse gather and scatter are written once; narrow bands are 7 % dense, broad ones may not be |
+| GS-D6 | The spectral response stays radiomax's `response_matrix`; its compact form is radiomax's `compact_response`, with dense rows when a band is not sparse | one response matrix in the stack, as the owner decided on 23 Nov 2026; narrow bands are 7 % dense, broad ones may not be |
 | GS-D7 | integrix.green ships only parameter-light free-space kernels; the Gaussian plume kernel lives in plumax | dispersion coefficients are physics |
 | GS-D8 | Schedule thinning and the MMPP live in pyrox-xtreme beside `ThinningProcess`; conditional persistency lives in plumax.population | they are operators on intensities; persistency metrics are already plumax's |
 | GS-D9 | Volterra operators are causal integral operators in integrix, with the exponential kernel as a one-state scan | the Hawkes compensator is one, and a closure with memory (gap row 31) would be the next |
@@ -1041,13 +1048,14 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | S1 | functax | `FilterPlan` and the scheme twins `GaussianFilter`, `BoxFilter`, `Correlation`, `FFTFilter`; `custom_vjp` on plans | dot-product test for all five modes, with and without a mask; asymmetry 0 for reflect, wrap and constant and nonzero for mirror and nearest (§5); agreement with SciPy's `ndimage.gaussian_filter` | GS-D2, GS-O2 |
 | S2 | functax | `functax.transfer`: `coarsen_grid`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `galerkin_product`; public overlap bands | R = c Pᵀ to rounding; mass conservation to 10⁻¹⁴ at 2:1 and 3:1, and a constant restricted to itself; coarse correction independent of c (§5); float32 behaviour measured | GS-D3, GS-O4 |
 | S3 | functax, then plumax | `trace_plan`, `boundary_curve`; plumax `CrossSectionalFlux` on the trace and `integrix.rule.integrate` | flux / Q within 10⁻³ at 0° and 30° winds at 200 and 500 m (§5) | GS-D4, S2 |
-| S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution`, `response_operator` | `expect.kernel_mean` to 10⁻¹²; rows of a response sum to 1; flat memory as M grows | GS-D5, GS-D6, GS-O1 |
-| S5 | integrix, then plumax and radtrax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn`; radtrax band radiances through `response_operator` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
+| S4 | integrix | `integrix.operator`: `IntegralOperator` (dense and low-rank), `convolution` | `expect.kernel_mean` to 10⁻¹²; flat memory as M grows | GS-D5, GS-O1 |
+| S5 | integrix, then plumax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
 | S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354) | GS-D8, GS-O5 |
 | S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same history | GS-O6, S6 not required |
 | S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5); a symmetric indefinite system (constant kernel, two weights of ½, λ = 2) solved by GMRES, never CG | S4 |
 | S9 | integrix, then pyrox-xtreme | `VolterraOperator` with the exponential scan; pyrox-xtreme's Hawkes compensator on it | the scan against a dense causal quadrature; the Hawkes log-likelihood unchanged | GS-D9, S4 |
 | S10 | geostack | update the Operator Curriculum page and the gaps doc as steps land; add the decisions to the functax and integrix design pages | every coverage row checked against the released names | after each step |
+| S11 | radiomax, then radtrax | `compact_response`, `CompactResponse`, accepted by `apply_response` and `apply_response_adjoint`; radtrax's instruments keep the compact form | the compact product equals the dense one to 10⁻¹² above the threshold; the adjoint passes the dot-product test; an EMIT-like band keeps 7 % of a 0.01 cm⁻¹ grid (§5) | GS-D6 |
 
 **Later, not filed now:** gridax's multigrid on `functax.transfer` (after S2 releases), a kernel-integral layer in geonnax (after S4), a Markov cloud state in `ScheduleRetention` (after GS-O5), and the deferred F4 transforms.
 
