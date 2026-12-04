@@ -2267,3 +2267,470 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
   .gs-car-red { grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); }
   .gs-car-tb { padding: 7px 8px; }
 }
+
+/* carrier_trees (from parts/carrier_trees.css) */
+/* Carrier trees (gs-ctr-): the live figures and operator cards of docs/background/carrier_trees.md.
+   Boxes, arrows and stacks reuse the carrier-arrays classes (gs-car-: .gs-car-tb with -in teal, -ex blue, -em, .gs-car-va, .gs-car-stk, .gs-car-dim, .gs-car-spec, .gs-car-ttl);
+   only the shapes that page does not have are defined here. Colours from the role-ladder kit: teal inside the trace, blue outside it, amber setup, violet units. */
+
+.gs-ctr-bsea { border-color: var(--gs-sea); }
+.gs-ctr-dash { border-style: dashed; background: transparent; }
+.gs-ctr-small { font-size: 0.78rem; color: var(--gs-muted); }
+
+/* At a glance: two bands (in the trace, outside it), each with a one-grid and a several-grids box; the jit boundary between them. */
+.gs-ctr-glance { max-width: 520px; margin: 0 auto; }
+.gs-ctr-head { text-align: center; font-weight: 700; font-size: 0.92rem; }
+.gs-ctr-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 2px 13px 6px; text-align: center; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-ctr-band { padding: 8px 12px 12px; border: 1.4px solid var(--gs-rule); border-radius: 10px; }
+.gs-ctr-band-in { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-ctr-band-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-ctr-band-lab { display: block; margin-bottom: 6px; font-size: 0.78rem; font-style: italic; color: var(--gs-muted); }
+.gs-ctr-band-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.gs-ctr-band-row > .gs-car-tb { background: var(--gs-surface); }
+.gs-ctr-band-in .gs-car-tb { border-color: var(--gs-sea); }
+.gs-ctr-band-ex .gs-car-tb { border-color: var(--gs-ex); }
+.gs-ctr-glance .gs-car-line + .gs-ctr-gap { display: block; height: 6px; }
+.gs-ctr-glance .gs-switch { margin: 8px 0 10px; }
+
+/* Five ingredients: two pairs of boxes, the model grid between, arrows with labels that wrap on a phone. */
+.gs-ctr-ing { max-width: 500px; margin: 0 auto; }
+.gs-ctr-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; }
+.gs-ctr-ing .gs-car-va { height: 54px; }
+.gs-ctr-ing .gs-car-ttl { margin: 6px 0 8px; }
+.gs-ctr-val { position: absolute; left: calc(50% + 10px); top: 50%; transform: translateY(-50%); width: calc(50% - 12px); font-size: 0.75rem; line-height: 1.25; color: var(--gs-muted); }
+.gs-split.gs-ctr-split { height: 34px; }
+.gs-ctr-split::after { left: calc(25% - 10px); right: calc(25% - 10px); }
+.gs-ctr-split > .gs-split-l { left: calc(25% - 10px - 4.3px); }
+.gs-ctr-split > .gs-split-r { right: calc(25% - 10px - 5.7px); }
+
+/* State and Params as a tree: two modules over three children each, a dashed drop to the leaves jax.tree sees. Scrolls on a phone. */
+.gs-ctr-pt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) 96px repeat(3, minmax(0, 1fr)); column-gap: 4px; min-width: 470px; max-width: 600px; margin: 0 auto; font-size: 0.8rem; line-height: 1.3; }
+.gs-ctr-pt-l { grid-column: 1 / 4; grid-row: 1; }
+.gs-ctr-pt-r { grid-column: 5 / 8; grid-row: 1; }
+.gs-ctr-c1 { grid-column: 1; }
+.gs-ctr-c2 { grid-column: 2; }
+.gs-ctr-c3 { grid-column: 3; }
+.gs-ctr-c5 { grid-column: 5; }
+.gs-ctr-c6 { grid-column: 6; }
+.gs-ctr-c7 { grid-column: 7; }
+.gs-ctr-kid { position: relative; grid-row: 2; display: flex; flex-direction: column; align-items: center; margin-top: 22px; padding: 6px 2px; border: 1.4px solid var(--gs-sea); border-radius: 6px; background: var(--gs-surface); color: var(--gs-muted); text-align: center; }
+.gs-ctr-kid::before { content: ""; position: absolute; left: 50%; top: -23.4px; height: 22px; border-left: 1.4px solid var(--gs-muted); }
+.gs-ctr-kid .gs-name { color: var(--gs-ink); }
+.gs-ctr-lflab { grid-column: 4; grid-row: 3; align-self: center; height: 34px; line-height: 34px; text-align: center; font-size: 0.75rem; color: var(--gs-muted); }
+.gs-ctr-lf { position: relative; grid-row: 4; padding: 9px 2px; border-radius: 4px; background: color-mix(in srgb, var(--gs-sea) 25%, transparent); color: var(--gs-ink); text-align: center; }
+.gs-ctr-lf::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 1px); height: 33px; border-left: 1.4px dashed var(--gs-muted); }
+.gs-ctr-says { max-width: 600px; margin: 14px auto 0; font-size: 0.85rem; color: var(--gs-muted); }
+.gs-ctr-says .gs-name { display: block; margin-top: 8px; color: var(--gs-ink); }
+
+/* The DA vector: three fields with their ghost ring, flattened into a bar whose ghost entries are grey, and the interior bar under it. */
+.gs-ctr-vec { max-width: 500px; margin: 0 auto; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-ctr-flds { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; }
+.gs-ctr-fld { box-sizing: border-box; width: 90px; height: 70px; padding: 7px; background: color-mix(in srgb, var(--gs-muted) 45%, transparent); }
+.gs-ctr-fld-in { display: grid; place-items: center; box-sizing: border-box; width: 100%; height: 100%; border: 1px solid var(--gs-sea); background: var(--gs-sea-soft); color: var(--gs-ink); font-weight: 700; }
+.gs-ctr-key { display: flex; flex-direction: column; line-height: 1.3; }
+.gs-ctr-vec .gs-arrow { height: 30px; }
+.gs-ctr-bar { display: flex; box-sizing: border-box; height: 22px; border: 1.4px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-ctr-bar > span { flex: 1 1 0; border-left: 6px solid color-mix(in srgb, var(--gs-muted) 80%, transparent); border-right: 6px solid color-mix(in srgb, var(--gs-muted) 80%, transparent); }
+.gs-ctr-bar2 { box-sizing: border-box; width: 97%; height: 22px; margin-top: 18px; border: 2px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-ctr-barl { margin-top: 4px; text-align: center; }
+
+/* Two panels side by side (after vmap and at rest; today and proposed); they stack on a phone. */
+.gs-ctr-pans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 500px; margin: 0 auto; }
+.gs-ctr-pan { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 10px 12px 12px; border: 2px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); font-size: 0.8rem; color: var(--gs-ink); }
+.gs-ctr-pan-sea { border-color: var(--gs-sea); }
+.gs-ctr-pan-ink { border-color: var(--gs-ink); }
+.gs-ctr-pan-t { margin-bottom: 4px; font-weight: 700; font-size: 0.9rem; text-align: center; }
+.gs-ctr-pan .gs-car-stk { margin: 4px auto 8px; }
+.gs-ctr-pan-list { align-items: stretch; text-align: left; }
+.gs-ctr-pan-list .gs-ctr-small { margin-top: 2px; }
+.gs-ctr-pan-list .gs-car-b { margin-top: 8px; }
+
+/* xgcm's positions: one C-grid cell with eta at the centre, u on the east face, v on the north face, and the four coordinates. */
+.gs-ctr-xc { position: relative; flex: none; width: 240px; height: 252px; font-size: 0.8rem; color: var(--gs-ink); }
+.gs-ctr-xc-sq { position: absolute; left: 44px; top: 36px; box-sizing: border-box; width: 150px; height: 150px; border: 1.4px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-ctr-xc-dot { position: absolute; left: 112px; top: 104px; width: 14px; height: 14px; border-radius: 50%; background: var(--gs-sea); }
+.gs-ctr-xc-l { position: absolute; white-space: nowrap; }
+.gs-ctr-xc-eta { left: 119px; top: 78px; transform: translateX(-50%); font-weight: 700; }
+.gs-ctr-xc-u { position: absolute; left: 186px; top: 109.5px; width: 20px; border-top: 3px solid var(--gs-ink); }
+.gs-ctr-xc-ul { left: 212px; top: 101px; font-weight: 700; }
+.gs-ctr-xc-v { position: absolute; left: 117.5px; top: 22px; height: 22px; border-left: 3px solid var(--gs-ink); }
+.gs-ctr-xc-vl { left: 127px; top: 12px; font-weight: 700; }
+.gs-ctr-xc-xax { position: absolute; left: 44px; top: 206px; width: 150px; border-top: 1px solid var(--gs-muted); }
+.gs-ctr-xc-xt { position: absolute; left: 193px; top: 198px; height: 16px; border-left: 1.4px solid var(--gs-ink); }
+.gs-ctr-xc-xcl { left: 119px; top: 211px; transform: translateX(-50%); color: var(--gs-muted); }
+.gs-ctr-xc-xgl { right: 0; top: 230px; }
+.gs-ctr-xc-yax { position: absolute; left: 32px; top: 36px; height: 150px; border-left: 1px solid var(--gs-muted); }
+.gs-ctr-xc-ycl { right: calc(100% - 28px); top: 102px; color: var(--gs-muted); }
+.gs-ctr-xc-ygl { right: calc(100% - 28px); top: 28px; }
+
+/* The window as a DataTree: a rail with one node per ingredient; the model node holds its children on a dashed inner rail. */
+.gs-ctr-dt { max-width: 520px; margin: 0 auto; font-size: 0.82rem; line-height: 1.35; color: var(--gs-ink); }
+.gs-ctr-dt-root { padding: 7px 10px; border: 1.4px solid var(--gs-rule); border-radius: 6px; background: var(--gs-panel); }
+.gs-ctr-dt-kids { display: grid; gap: 10px; margin-left: 18px; padding: 10px 0 0 20px; border-left: 2px solid var(--gs-rule); }
+.gs-ctr-dt-n { position: relative; padding: 7px 10px; border: 1.4px solid var(--gs-rule); border-radius: 6px; background: var(--gs-panel); }
+.gs-ctr-dt-n::before { content: ""; position: absolute; left: -22px; top: 16px; width: 20px; border-top: 2px solid var(--gs-rule); }
+.gs-ctr-dt-n.gs-car-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-ctr-dt-model { border-width: 2px; border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-ctr-dt-model::before { top: 17px; }
+.gs-ctr-dt-n > .gs-name { margin-right: 8px; }
+.gs-ctr-dt-d { color: var(--gs-muted); }
+.gs-ctr-dt-inh { margin: 4px 0 4px 12px; font-size: 0.75rem; color: var(--gs-sea); }
+.gs-ctr-dt-sub { display: grid; gap: 6px; margin: 6px 0 2px 12px; padding-left: 14px; border-left: 1.4px dashed var(--gs-sea); }
+.gs-ctr-dt-plain { border-left: 0; padding-left: 0; margin-left: 28px; }
+.gs-ctr-dt-c { padding: 6px 10px; border: 1.4px solid var(--gs-sea); border-radius: 6px; background: var(--gs-surface); }
+.gs-ctr-dt-c.gs-car-ex { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-ctr-dt-c .gs-name { margin-right: 8px; }
+
+/* Conversions: a column of boxes from the Zarr store down to the vector, the trace boundary across it, and the return arrow on the right. Scrolls on a phone. */
+.gs-ctr-cv { display: grid; grid-template-columns: 240px minmax(200px, 1fr) 40px; min-width: 480px; max-width: 540px; margin: 0 auto; }
+.gs-ctr-cv .gs-car-tb, .gs-ctr-cv .gs-car-va { grid-column: 1; }
+.gs-ctr-cv .gs-car-tb { display: block; box-sizing: border-box; height: 40px; padding: 0 10px; line-height: 37px; white-space: nowrap; color: var(--gs-ink); font-weight: 600; font-size: 0.9rem; }
+.gs-ctr-cv .gs-car-va { height: 40px; }
+.gs-ctr-cv .gs-car-va-l { font-size: 0.75rem; }
+.gs-ctr-cv-ink .gs-car-va-l, .gs-ctr-cv-ink .gs-ctr-val { color: var(--gs-ink); }
+.gs-ctr-cv .gs-ctr-val { width: 190px; }
+.gs-ctr-both::before { top: 7px; }
+.gs-ctr-up { position: absolute; left: calc(50% - 4.3px); top: 1px; border: 5px solid transparent; border-bottom: 6px solid var(--gs-muted); border-top: 0; }
+.gs-switch.gs-ctr-tb { grid-column: 1 / -1; grid-row: 9; align-items: flex-start; margin: 10px 0 8px; }
+.gs-ctr-ret { position: relative; grid-column: 2 / 4; grid-row: 5 / 13; margin: 20px 18px 20px 0; border: 1.4px solid var(--gs-muted); border-left: 0; }
+.gs-ctr-ret::after { content: ""; position: absolute; left: -1px; top: -5.7px; border: 5px solid transparent; border-right: 6px solid var(--gs-muted); border-left: 0; }
+.gs-ctr-ret-l { position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-size: 0.75rem; color: var(--gs-muted); white-space: nowrap; }
+
+/* Operator cards: a header with the phase, the name and when it runs; In and Out groups; the maths between them on teal rows; a foot. */
+.gs-ctr-op { border: 1.4px solid var(--gs-rule); border-radius: 8px; overflow: hidden; font-size: 0.88rem; line-height: 1.4; }
+.gs-ctr-op-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 14px; border-bottom: 1px solid var(--gs-rule); background: var(--gs-panel); }
+.gs-ctr-ph { padding: 1px 8px; border-radius: 999px; background: var(--gs-sea-soft); color: var(--gs-sea); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.gs-ctr-ph-setup { background: var(--gs-oracle-soft); color: var(--gs-oracle); }
+.gs-ctr-ph-io { background: var(--gs-ex-soft); color: var(--gs-ex); }
+.gs-ctr-op-n { font-weight: 600; }
+.gs-ctr-op-w { color: var(--gs-muted); font-size: 0.85rem; }
+.gs-ctr-grp { display: grid; gap: 8px; padding: 8px 14px; }
+.gs-ctr-grp-par { background: var(--gs-oracle-soft); }
+.gs-ctr-gl { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-ctr-gl-par { color: var(--gs-oracle); }
+.gs-ctr-io { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 2px; align-items: start; }
+.gs-ctr-io-nm { grid-column: 1; }
+.gs-ctr-io-sm { grid-column: 1; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-ctr-io-sh { grid-column: 2; grid-row: 1; justify-self: end; font-size: 0.78rem; }
+.gs-ctr-u { grid-column: 2; grid-row: 2; justify-self: end; padding: 0 6px; border-radius: 4px; background: var(--gs-unit-soft); color: var(--gs-unit); font-size: 0.75rem; white-space: nowrap; }
+.gs-ctr-arr { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); align-items: center; column-gap: 8px; padding: 6px 14px; border-top: 1px dashed var(--gs-rule); background: var(--gs-sea-soft); overflow-x: auto; }
+.gs-ctr-arr-a { font-weight: 700; color: var(--gs-sea); text-align: center; }
+.gs-ctr-foot { padding: 6px 14px 8px; border-top: 1px solid var(--gs-rule); font-size: 0.82rem; color: var(--gs-muted); }
+.gs-ctr-arr + .gs-ctr-grp, .gs-ctr-grp + .gs-ctr-grp { border-top: 1px dashed var(--gs-rule); }
+
+/* Phones: the two-column groups stack. */
+@media (max-width: 520px) {
+  .gs-ctr-pans { grid-template-columns: 1fr; }
+  .gs-ctr-two { column-gap: 16px; }
+  .gs-ctr-split::after { left: calc(25% - 4px); right: calc(25% - 4px); }
+  .gs-ctr-split > .gs-split-l { left: calc(25% - 4px - 4.3px); }
+  .gs-ctr-split > .gs-split-r { right: calc(25% - 4px - 5.7px); }
+  .gs-ctr-ing .gs-car-va { height: 62px; }
+  .gs-ctr-ing .gs-ctr-val { width: calc(50% - 14px); font-size: 0.7rem; }
+  .gs-ctr-band, .gs-ctr-band-row { gap: 8px; }
+  .gs-ctr-band { padding: 8px 8px 10px; }
+  .gs-ctr-io { grid-template-columns: minmax(0, 1fr); }
+  .gs-ctr-io-sh, .gs-ctr-u { grid-column: 1; grid-row: auto; justify-self: start; }
+  .gs-ctr-dt-kids { margin-left: 8px; padding-left: 14px; }
+  .gs-ctr-dt-n::before { left: -16px; width: 14px; }
+}
+
+/* execution_roles (from parts/execution_roles.css) */
+/* Execution roles page (gs-exr-): the three tiers, the contexts, the ten stages and their act figures, the map-kind panels, the locality tiles, the adjoint, the regrid cards and the parallel tools.
+   Context colours: -io (host I/O, ex), -set (setup, oracle), -app (apply, sea), -par (parallelism, unit); -hl is the thicker border of emphasis. */
+
+/* shared text parts */
+.gs-exr-cap { display: block; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-exr-strong { display: block; font-weight: 700; }
+.gs-exr-fnote { margin-top: 8px; text-align: center; font-size: 0.8rem; color: var(--gs-muted); }
+
+/* a row of items joined by horizontal arrows; it stacks with vertical arrows on a phone */
+.gs-exr-hrow { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 640px; margin: 0 auto; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-item { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
+.gs-exr-har { position: relative; flex: 0 0 58px; height: 36px; }
+.gs-exr-har::before { content: ""; position: absolute; left: 0; right: 5px; bottom: 10px; border-top: 1.4px solid var(--gs-muted); }
+.gs-exr-har::after { content: ""; position: absolute; right: 0; bottom: 5.4px; border: 5px solid transparent; border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-exr-al { position: absolute; left: -10px; right: -10px; top: 0; text-align: center; font-size: 0.78rem; font-style: italic; color: var(--gs-muted); white-space: nowrap; }
+
+/* stacks of pieces: files, patches, a batch */
+.gs-exr-stk { position: relative; display: block; width: 64px; height: 72px; }
+.gs-exr-stk > span { position: absolute; width: 34px; height: 42px; box-sizing: border-box; border: 1.2px solid var(--gs-rule); }
+.gs-exr-stk-big { width: 90px; height: 80px; }
+.gs-exr-stk-big > span { width: 60px; height: 50px; }
+.gs-exr-stk-two { width: 66px; height: 46px; }
+.gs-exr-stk-two > span { width: 60px; height: 40px; }
+.gs-exr-stk-three { width: 66px; height: 56px; }
+.gs-exr-stk-three > span { width: 50px; height: 40px; }
+.gs-exr-stk-ex > span { background: var(--gs-ex-soft); border-color: var(--gs-ex); }
+.gs-exr-stk-par > span { background: var(--gs-unit-soft); border-color: var(--gs-unit); }
+.gs-exr-stk-set > span { background: var(--gs-oracle-soft); border-color: var(--gs-oracle); }
+.gs-exr-stk-app > span { background: var(--gs-sea-soft); border-color: var(--gs-sea); }
+
+/* fig: the three tiers */
+.gs-exr-tiers { max-width: 560px; margin: 0 auto; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-tier { padding: 10px 12px 12px; border: 1px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); }
+.gs-exr-th { margin-bottom: 8px; font-weight: 700; }
+.gs-exr-chips { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.gs-exr-chip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 84px; padding: 6px 10px; box-sizing: border-box; border: 1.4px solid var(--gs-rule); border-radius: 6px; font-weight: 600; }
+.gs-exr-ringed { outline: 2px solid var(--gs-ink); outline-offset: 3px; }
+.gs-exr-stag { display: block; margin-top: 3px; padding: 0 6px; border-radius: 999px; background: var(--gs-oracle-soft); color: var(--gs-oracle); font-size: 0.7rem; font-weight: 600; white-space: nowrap; }
+.gs-exr-arow { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 8px; }
+.gs-exr-alab { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-exr-tnote { text-align: right; font-size: 0.75rem; color: var(--gs-muted); }
+.gs-exr-tall { height: 28px; }
+.gs-exr-tags3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.gs-exr-tagb { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--gs-rule); border-radius: 6px; }
+.gs-exr-tagh { font-weight: 700; }
+.gs-exr-tagq { margin-top: auto; padding-top: 6px; font-size: 0.75rem; color: var(--gs-muted); }
+
+/* fig: the four execution contexts, apply nested in parallelism */
+.gs-exr-ctxs { max-width: 560px; margin: 0 auto; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-cb { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border: 1.4px solid var(--gs-rule); border-radius: 8px; }
+.gs-exr-cn { font-size: 0.95rem; font-weight: 700; }
+.gs-exr-cq { color: var(--gs-muted); }
+.gs-exr-inner { margin-top: 10px; }
+
+/* fig: the ten stages in three acts */
+.gs-exr-stages { max-width: 640px; margin: 0 auto; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-act { padding: 8px 10px 10px; border: 1px solid var(--gs-rule); border-radius: 8px; }
+.gs-exr-acth { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-bottom: 4px; }
+.gs-exr-an { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.gs-exr-ad { font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+.gs-exr-srow { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr) minmax(0, 13rem); align-items: baseline; gap: 2px 10px; margin-top: 4px; padding: 5px 10px; border: 1.2px solid var(--gs-rule); border-left-width: 4px; border-radius: 6px; }
+.gs-exr-srow.gs-exr-hl { border-width: 2.6px 2.6px 2.6px 5px; }
+.gs-exr-sn { font-weight: 700; }
+.gs-exr-so { font-size: 0.8rem; text-align: right; color: var(--gs-muted); }
+.gs-exr-sub { margin-left: 18px; }
+.gs-exr-sgrp { margin: 8px 0 0 18px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-oracle); }
+.gs-exr-cross { margin-top: 10px; padding: 6px; border: 1.2px dashed var(--gs-muted); border-radius: 8px; text-align: center; color: var(--gs-muted); }
+
+/* fig: catalog (index, query) */
+.gs-exr-gtab { display: grid; grid-template-columns: 60px 90px; grid-auto-rows: 20px; border: 1px solid var(--gs-rule); background: var(--gs-panel); font-size: 0.75rem; }
+.gs-exr-gtab > span { border-bottom: 1px solid var(--gs-rule); }
+.gs-exr-gtab > span:nth-child(odd) { border-right: 1px solid var(--gs-rule); }
+.gs-exr-gtab > span:nth-last-child(-n+2) { border-bottom: 0; }
+.gs-exr-gth { font-weight: 700; text-align: center; line-height: 19px; }
+.gs-exr-ghi { background: var(--gs-sea-soft); }
+.gs-exr-res { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100px; height: 70px; box-sizing: border-box; border: 2px solid var(--gs-sea); }
+
+/* fig: save and stream */
+.gs-exr-cloud { display: block; width: 86px; height: 46px; border: 1.4px solid var(--gs-ex); border-radius: 26px; background: var(--gs-ex-soft); }
+.gs-exr-cyl { position: relative; display: block; width: 70px; height: 66px; box-sizing: border-box; border: 1.4px solid var(--gs-ex); border-radius: 35px / 10px; background: var(--gs-panel); }
+.gs-exr-cyl::before { content: ""; position: absolute; left: -1.4px; right: -1.4px; top: -1.4px; height: 20px; border: 1.4px solid var(--gs-ex); border-radius: 50%; }
+.gs-exr-win { position: relative; display: block; width: 120px; height: 90px; border: 1px solid var(--gs-rule); background: var(--gs-panel); }
+.gs-exr-win > span { position: absolute; left: 40px; top: 25px; display: flex; align-items: center; justify-content: center; width: 50px; height: 40px; box-sizing: border-box; border: 2px solid var(--gs-sea); background: var(--gs-sea-soft); font-size: 0.72rem; }
+
+/* fig: split */
+.gs-exr-fwrap { position: relative; padding-top: 20px; }
+.gs-exr-field { position: relative; display: block; width: 160px; height: 120px; box-sizing: border-box; border: 1px solid var(--gs-rule); background-color: var(--gs-panel); background-image: repeating-linear-gradient(to right, transparent 0 39px, var(--gs-rule) 39px 40px), repeating-linear-gradient(to bottom, transparent 0 29px, var(--gs-rule) 29px 30px); }
+.gs-exr-halo { position: absolute; left: 70px; top: 20px; width: 60px; height: 50px; box-sizing: border-box; border: 2px solid var(--gs-unit); }
+.gs-exr-core { position: absolute; left: 80px; top: 30px; display: flex; align-items: center; justify-content: center; width: 40px; height: 30px; background: var(--gs-unit-soft); font-size: 0.72rem; }
+.gs-exr-halolab { position: absolute; top: 0; left: 126px; font-size: 0.78rem; color: var(--gs-muted); white-space: nowrap; }
+
+/* fig: apply's setup, fit and plan */
+.gs-exr-two { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 36px; }
+.gs-exr-two > .gs-exr-hrow { flex: 0 1 auto; margin: 0; }
+.gs-exr-grid { display: block; width: 70px; height: 70px; box-sizing: border-box; background-color: var(--gs-panel); }
+.gs-exr-fine { border: 1px solid var(--gs-rule); background-image: repeating-linear-gradient(to right, transparent 0 13px, var(--gs-rule) 13px 14px), repeating-linear-gradient(to bottom, transparent 0 13px, var(--gs-rule) 13px 14px); }
+.gs-exr-coarse { border: 1.4px solid var(--gs-oracle); background-image: linear-gradient(var(--gs-oracle), var(--gs-oracle)), linear-gradient(var(--gs-oracle), var(--gs-oracle)); background-size: 1.4px 100%, 100% 1.4px; background-position: center, center; background-repeat: no-repeat; }
+
+/* fig: apply */
+.gs-exr-jitcol { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.gs-exr-dn { position: relative; display: block; width: 10px; height: 18px; }
+.gs-exr-dn::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 5px; border-left: 1.4px solid var(--gs-muted); }
+.gs-exr-dn::after { content: ""; position: absolute; left: 0; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-exr-jit { display: flex; align-items: center; justify-content: center; width: 150px; height: 52px; box-sizing: border-box; border: 2px solid var(--gs-sea); border-radius: 8px; background: var(--gs-sea-soft); font-size: 0.9rem; }
+
+/* fig: combine */
+.gs-exr-ovl { position: relative; display: block; width: 140px; height: 80px; }
+.gs-exr-ovl > span { position: absolute; box-sizing: border-box; }
+.gs-exr-ov1, .gs-exr-ov2 { width: 90px; height: 70px; border: 1.2px solid var(--gs-unit); background: var(--gs-unit-soft); opacity: 0.85; }
+.gs-exr-ov1 { left: 0; top: 0; }
+.gs-exr-ov2 { left: 50px; top: 10px; }
+.gs-exr-ov3 { left: 50px; top: 10px; width: 40px; height: 60px; background: var(--gs-unit); opacity: 0.35; }
+.gs-exr-one { display: flex; align-items: center; justify-content: center; width: 180px; height: 80px; box-sizing: border-box; border: 1.2px solid var(--gs-sea); background: var(--gs-sea-soft); }
+
+/* fig: write, commit, publish */
+.gs-exr-chunks { display: block; width: 90px; height: 70px; box-sizing: border-box; border: 1.2px solid var(--gs-ex); background-color: var(--gs-panel); background-image: repeating-linear-gradient(to right, transparent 0 29px, var(--gs-ex) 29px 30px), repeating-linear-gradient(to bottom, transparent 0 23px, var(--gs-ex) 23px 24px); }
+.gs-exr-vers { display: flex; align-items: center; height: 24px; }
+.gs-exr-v { width: 12px; height: 12px; border-radius: 50%; background: var(--gs-ex); }
+.gs-exr-vnow { width: 16px; height: 16px; box-shadow: 0 0 0 1.4px var(--gs-ink); }
+.gs-exr-vl { width: 22px; border-top: 1.2px solid var(--gs-ex); }
+.gs-exr-rec { display: flex; flex-direction: column; align-items: center; padding: 10px 14px; border: 1.2px solid var(--gs-ex); border-radius: 6px; background: var(--gs-ex-soft); }
+
+/* fig: map kinds, four panels drawn on the source figure's coordinates */
+.gs-exr-maps { display: grid; grid-template-columns: repeat(2, 232px); justify-content: center; gap: 8px; }
+.gs-exr-mp { position: relative; width: 232px; height: 190px; box-sizing: border-box; border: 1px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); font-size: 0.78rem; color: var(--gs-ink); }
+.gs-exr-mt { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-size: 0.85rem; font-weight: 700; }
+.gs-exr-mq { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; color: var(--gs-muted); }
+.gs-exr-el { position: absolute; top: 39px; width: 64px; height: 124px; box-sizing: border-box; border: 1.2px solid var(--gs-sea); border-radius: 50%; background: var(--gs-sea-soft); }
+.gs-exr-dot { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--gs-ink); }
+.gs-exr-ring { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; border: 2px solid var(--gs-ink); border-radius: 50%; }
+.gs-exr-ma { position: absolute; height: 0; border-top: 1.3px solid var(--gs-sea); transform-origin: 0 0; }
+.gs-exr-ma::after { content: ""; position: absolute; right: -1px; top: -4.6px; border: 4px solid transparent; border-left: 6px solid var(--gs-sea); border-right: 0; }
+
+/* fig: locality, seven tiles on a 16 px grid */
+.gs-exr-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 22px; max-width: 540px; margin: 0 auto; }
+.gs-exr-loc { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100px; font-size: 0.8rem; text-align: center; color: var(--gs-ink); }
+.gs-exr-tile { position: relative; display: block; width: 80px; height: 80px; margin-bottom: 4px; box-sizing: border-box; border: 1px solid var(--gs-rule); background-image: repeating-linear-gradient(to right, transparent 0 15px, var(--gs-rule) 15px 16px), repeating-linear-gradient(to bottom, transparent 0 15px, var(--gs-rule) 15px 16px); }
+.gs-exr-tile-all { border-color: var(--gs-sea); background-color: var(--gs-sea-soft); }
+.gs-exr-rd { position: absolute; box-sizing: border-box; border: 1.2px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-exr-out { position: absolute; width: 16px; height: 16px; background: var(--gs-sea); }
+.gs-exr-xl { position: absolute; background: var(--gs-ink); }
+.gs-exr-obs { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; box-sizing: border-box; border: 1px solid var(--gs-ink); border-radius: 50%; background: var(--gs-ex); }
+.gs-exr-obs-s { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+.gs-exr-tn { font-weight: 700; }
+.gs-exr-tq { color: var(--gs-muted); }
+.gs-exr-legend { align-self: center; align-items: flex-start; gap: 8px; }
+.gs-exr-lg { display: flex; align-items: center; gap: 6px; }
+.gs-exr-sw { display: inline-block; flex: none; width: 14px; height: 14px; box-sizing: border-box; }
+.gs-exr-sw-out { background: var(--gs-sea); }
+.gs-exr-sw-rd { border: 1.2px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-exr-sw-obs { width: 10px; height: 10px; margin: 2px; border: 1px solid var(--gs-ink); border-radius: 50%; background: var(--gs-ex); }
+.gs-exr-reach { max-width: 460px; margin: 18px auto 0; font-size: 0.8rem; color: var(--gs-ink); }
+.gs-exr-rt { display: block; margin-bottom: 6px; text-align: center; font-weight: 700; }
+.gs-exr-bar { display: block; height: 14px; border-radius: 7px; background: linear-gradient(to right, var(--gs-sea-soft), var(--gs-sea)); }
+.gs-exr-rl { display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; color: var(--gs-muted); }
+.gs-exr-rl > span:last-child { text-align: right; }
+
+/* fig: the adjoint, forward and back between two spaces */
+.gs-exr-adj { display: grid; grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; gap: 10px; max-width: 520px; margin: 0 auto; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-sp { display: flex; align-items: center; justify-content: center; gap: 4px; height: 100px; box-sizing: border-box; border-radius: 50%; font-weight: 700; text-align: center; }
+.gs-exr-spx { border: 1.2px solid var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-exr-spy { border: 1.2px solid var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-exr-adjmid { display: flex; flex-direction: column; gap: 22px; }
+.gs-exr-fw, .gs-exr-bw { position: relative; display: block; padding-bottom: 6px; text-align: center; }
+.gs-exr-fw { border-bottom: 2px solid var(--gs-sea); }
+.gs-exr-bw { border-bottom: 2px solid var(--gs-ink); }
+.gs-exr-fw::after, .gs-exr-bw::after { content: ""; position: absolute; bottom: -6px; border: 5px solid transparent; }
+.gs-exr-fw::after { right: -2px; border-left: 7px solid var(--gs-sea); border-right: 0; }
+.gs-exr-bw::after { left: -2px; border-right: 7px solid var(--gs-ink); border-left: 0; }
+
+/* fig: one regrid, two contexts (operator cards) */
+.gs-exr-op { max-width: 560px; margin: 0 auto 14px; overflow: hidden; border: 1px solid var(--gs-rule); border-radius: 8px; font-size: 0.875rem; color: var(--gs-ink); }
+.gs-exr-oph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border-bottom: 1px solid var(--gs-rule); background: var(--gs-panel); }
+.gs-exr-pchip { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.gs-exr-opn { font-weight: 500; }
+.gs-exr-when { font-size: 0.82rem; color: var(--gs-muted); }
+.gs-exr-iol { padding: 8px 12px 0; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-exr-iol-set { color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-exr-iorow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 4px 12px 8px; }
+.gs-exr-iorow-set { background: var(--gs-oracle-soft); }
+.gs-exr-ionm { grid-column: 1; }
+.gs-exr-iosm { grid-column: 1; display: block; font-size: 0.82rem; color: var(--gs-muted); }
+.gs-exr-iosh { grid-column: 2; grid-row: 1 / span 2; align-self: start; text-align: right; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-exr-oparr { padding: 8px 12px; overflow-x: auto; border-block: 1px dashed var(--gs-rule); background: var(--gs-sea-soft); }
+.gs-exr-opfoot { padding: 8px 12px; border-top: 1px solid var(--gs-rule); font-size: 0.82rem; color: var(--gs-muted); }
+
+/* fig: parallel tools by scope and communication */
+.gs-exr-pfig { max-width: 560px; margin: 0 auto; font-size: 0.85rem; color: var(--gs-ink); }
+.gs-exr-prow { display: grid; grid-template-columns: 1.1fr 1fr 1fr; align-items: center; gap: 8px; }
+.gs-exr-phead { padding: 0 12px 2px; font-weight: 700; }
+.gs-exr-phead > span:not(:first-child) { text-align: center; }
+.gs-exr-pbox { margin-top: 8px; padding: 8px 12px; border: 1.4px solid var(--gs-unit); border-radius: 6px; background: var(--gs-unit-soft); }
+.gs-exr-pjit { border-width: 2.6px; }
+.gs-exr-pc { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.gs-exr-pc:not(:first-child) { align-items: center; text-align: center; }
+.gs-exr-pio { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; padding: 8px 12px; border: 1.4px dashed var(--gs-ex); border-radius: 6px; background: var(--gs-ex-soft); }
+.gs-exr-pio > b { color: var(--gs-ex); }
+
+/* context colours, after the boxes they colour */
+.gs-exr-io { border-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-exr-set { border-color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-exr-app { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-exr-par { border-color: var(--gs-unit); background: var(--gs-unit-soft); }
+.gs-exr-chip.gs-exr-io, .gs-exr-pchip.gs-exr-io, .gs-exr-io > .gs-exr-cn, .gs-exr-io > .gs-exr-sn { color: var(--gs-ex); }
+.gs-exr-chip.gs-exr-set, .gs-exr-pchip.gs-exr-set, .gs-exr-set > .gs-exr-cn, .gs-exr-set > .gs-exr-sn { color: var(--gs-oracle); }
+.gs-exr-chip.gs-exr-app, .gs-exr-pchip.gs-exr-app, .gs-exr-app > .gs-exr-cn, .gs-exr-app > .gs-exr-sn { color: var(--gs-sea); }
+.gs-exr-chip.gs-exr-par, .gs-exr-pchip.gs-exr-par, .gs-exr-par > .gs-exr-cn, .gs-exr-par > .gs-exr-sn { color: var(--gs-unit); }
+.gs-exr-hl { border-width: 2.6px; }
+
+@media (max-width: 520px) {
+  .gs-exr-hrow { flex-direction: column; gap: 4px; }
+  .gs-exr-har { flex: 0 0 30px; width: 20px; height: 30px; }
+  .gs-exr-har::before { left: 50%; right: auto; top: 0; bottom: 6px; border-top: 0; border-left: 1.4px solid var(--gs-muted); }
+  .gs-exr-har::after { left: calc(50% - 4.3px); right: auto; bottom: 0; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+  .gs-exr-al { left: 20px; right: auto; top: 6px; text-align: left; }
+  .gs-exr-tags3 { grid-template-columns: minmax(0, 1fr); }
+  .gs-exr-arow { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .gs-exr-chip { min-width: 0; }
+  .gs-exr-srow { grid-template-columns: minmax(0, 1fr); }
+  .gs-exr-so { text-align: left; }
+  .gs-exr-sub, .gs-exr-sgrp { margin-left: 10px; }
+  .gs-exr-maps { grid-template-columns: 232px; }
+  .gs-exr-adj { grid-template-columns: 76px minmax(0, 1fr) 76px; gap: 6px; }
+  .gs-exr-sp { height: 76px; font-size: 0.8rem; }
+  .gs-exr-iorow { grid-template-columns: minmax(0, 1fr); }
+  .gs-exr-iosh { grid-column: 1; grid-row: auto; text-align: left; }
+  .gs-exr-pfig { font-size: 0.78rem; }
+  .gs-exr-prow { gap: 6px; }
+  .gs-exr-pbox, .gs-exr-phead, .gs-exr-pio { padding-left: 8px; padding-right: 8px; }
+}
+
+/* kinds_and_roles (from parts/kinds_and_roles.css) */
+/* Kinds and roles (gs-knd-): the two live figures of docs/background/kinds_and_roles.md.
+   The axes figure is two columns of cards, one per axis, that stack on a phone.
+   The flow figure reuses .gs-flow, .gs-step and .gs-arrow; colours from the role-ladder kit: blue outside the trace, amber built once by setup, teal inside jit, grey for the app. */
+
+.gs-knd-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; text-align: left; }
+.gs-knd-col { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.gs-knd-ttl { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-knd-card { padding: 12px 14px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); color: var(--gs-ink); font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.gs-knd-kn { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; font-weight: 700; }
+.gs-knd-gl { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--gs-ink); color: var(--gs-panel); font-size: 0.85rem; }
+.gs-knd-test { margin: 6px 0 8px; font-weight: 600; }
+.gs-knd-dt { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-knd-dd { margin-top: 2px; }
+.gs-knd-card .gs-mono { font-size: 0.8rem; }
+
+.gs-knd-flow .gs-step { border-color: var(--gs-rule); background: var(--gs-panel); color: var(--gs-ink); }
+.gs-knd-flow .gs-step .gs-mono { font-size: 0.8rem; }
+.gs-knd-flow .gs-knd-app { border-left-color: var(--gs-muted); }
+.gs-knd-flow .gs-knd-ex { border-left-color: var(--gs-ex); background: var(--gs-ex-soft); }
+.gs-knd-flow .gs-knd-ex .gs-name { color: var(--gs-ex); }
+.gs-knd-flow .gs-knd-setup { border-left-color: var(--gs-oracle); background: var(--gs-oracle-soft); }
+.gs-knd-flow .gs-knd-setup .gs-name { color: var(--gs-oracle); }
+.gs-knd-flow .gs-knd-sea { border-left-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-knd-flow .gs-knd-sea .gs-name { color: var(--gs-sea); }
+.gs-knd-flow .gs-arrow { height: 30px; }
+.gs-knd-flow .gs-arrow-label { right: 0; white-space: normal; font-size: 0.78rem; line-height: 1.2; }
+
+/* An arrow that points up: the arrays coming back from the function. */
+.gs-knd-up::before { top: 7px; bottom: 2px; }
+.gs-knd-up::after { top: 1px; bottom: auto; border-top: 0; border-bottom: 6px solid var(--gs-muted); }
+
+@media (max-width: 520px) {
+  .gs-knd-axes { grid-template-columns: minmax(0, 1fr); }
+  .gs-knd-flow .gs-step { grid-template-columns: minmax(0, 1fr); }
+  .gs-knd-flow .gs-q { grid-column: 1; }
+}
+
+/* jacobian_products (from parts/jacobian_products.css) */
+/* Jacobian products (gs-jac-): the live figure and the two-case panels of docs/background/jacobian_products.md.
+   The VJP chain is a column of boxes joined by labelled arrows: plain boxes are the forward sweep, shaded (teal) boxes the backward sweep of the cotangent; the dashed arrow is the seed.
+   The case panels put two cards side by side (teal top rule: the case this page uses or the first test; amber: the other) and stack them on a phone. */
+
+.gs-jac-chain { display: flex; flex-direction: column; align-items: stretch; width: 100%; max-width: 520px; margin: 0 auto; font-size: 0.875rem; line-height: 1.35; color: var(--gs-ink); }
+.gs-jac-node { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; box-sizing: border-box; min-width: 0; padding: 8px 12px; border: 1.4px solid var(--gs-rule); border-radius: 8px; background: var(--gs-panel); }
+.gs-jac-adj { border-color: var(--gs-sea); background: var(--gs-sea-soft); }
+.gs-jac-sym { flex: 1 1 auto; min-width: 0; font-weight: 600; }
+.gs-jac-sh { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; color: var(--gs-muted); }
+.gs-jac-un { color: var(--gs-unit); }
+.gs-jac-note { flex-basis: 100%; font-size: 0.78rem; font-style: italic; color: var(--gs-muted); }
+
+/* A downward arrow drawn on the left of the column, with its label to the right of the line. */
+.gs-jac-arr { position: relative; display: flex; align-items: center; min-height: 32px; padding: 6px 0 6px 44px; }
+.gs-jac-arr::before { content: ""; position: absolute; left: 24px; top: 2px; bottom: 7px; border-left: 1.4px solid var(--gs-muted); }
+.gs-jac-arr::after { content: ""; position: absolute; left: calc(24px - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-jac-arr-dash::before { border-left-style: dashed; }
+.gs-jac-lab { min-width: 0; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+
+/* Two cases or two tests, side by side; one column below about 33rem. */
+.gs-jac-case { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; margin: 1rem 0 1.4rem; }
+.gs-jac-card { min-width: 0; overflow-x: auto; padding: 10px 14px; border: 1px solid var(--gs-rule); border-top-width: 3px; border-radius: 8px; font-size: 0.94rem; }
+.gs-jac-card p { margin: 0.4rem 0; }
+.gs-jac-lin { border-top-color: var(--gs-sea); }
+.gs-jac-non { border-top-color: var(--gs-oracle); }
+.gs-jac-tag { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-jac-lin .gs-jac-tag { color: var(--gs-sea); }
+.gs-jac-non .gs-jac-tag { color: var(--gs-oracle); }

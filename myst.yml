@@ -33,6 +33,8 @@ project:
           children:
             - file: docs/background/processing_levels.md
         - file: docs/lenses/numerical_methods.md
+          children:
+            - file: docs/background/jacobian_products.md
         - file: docs/lenses/mathematical_modelling.md
           children:
             - file: docs/background/modeling_cycle.md
@@ -45,13 +47,16 @@ project:
           children:
             - title: Code organisation
               children:
+                - file: docs/background/kinds_and_roles.md
                 - file: docs/background/role_ladder.md
                   children:
                     - file: docs/background/role_ladder_trace_gas.md
                     - file: docs/background/role_ladder_ocean.md
+                - file: docs/background/execution_roles.md
             - title: Carriers
               children:
                 - file: docs/background/carrier_arrays.md
+                - file: docs/background/carrier_trees.md
             - title: Storage
               children:
                 - file: docs/background/object_storage.md
