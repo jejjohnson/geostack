@@ -27,7 +27,7 @@ The [role ladder](#bg-role-ladder) climbed on one job: a 10-day local ETKF analy
 
 :::{admonition} Running example: **One 10-day data-assimilation window over the North Atlantic**
 :class: seealso
-Sea-surface height and currents in a box from 25 to 55°N and 70 to 30°W, estimated by a local ETKF with a linear shallow-water model and observations from nadir altimetry and SWOT. Five ingredients arrive in five geometries; only the state lives on the model grid. The roles page (where code runs, and how the window is parallelised) uses the same window.
+Sea-surface height and currents in a box from 25 to 55°N and 70 to 30°W, estimated by a local ETKF with a linear shallow-water model and observations from nadir altimetry and SWOT. Five ingredients arrive in five geometries; only the state lives on the model grid. The [roles page](#bg-execution-roles) (where code runs, and how the window is parallelised) uses the same window, as do the [carrier arrays](#bg-carrier-arrays) and [carrier trees](#bg-carrier-trees) pages.
 
 | Quantity | Symbol | Value | Unit |
 |---|---|---|---|
@@ -780,5 +780,5 @@ The [explaining recipe](#bg-role-ladder-explain) applied to the window.
 
 :::{admonition} Sources and status
 :class: dropdown
-From "Seven rungs, read as grammar" (24 November 2026), which shared its running example with the roles page; the general sections of that page (which rung, the role fixes the kind, the tiers, who works where) are now on the [role ladder](#bg-role-ladder). The window, its sizes and the names on each rung follow GeoStack's `docs/design/kinds_and_roles.md` and the `role-ladder` skill. Names are sketched: `local_etkf`, `LocalETKF`, `DACycle`, `interp_plan`, `SphericalCap` and `OverlapAdd` describe the design and were not checked against a pinned library for this page, and the page has no notebook behind it. The local ETKF follows Hunt et al. (2007).
+From "Seven rungs, read as grammar" (24 November 2026), which shared its running example with the [roles page](#bg-execution-roles); the general sections of that page (which rung, the role fixes the kind, the tiers, who works where) are now on the [role ladder](#bg-role-ladder). The window, its sizes and the names on each rung follow GeoStack's `docs/design/kinds_and_roles.md` and the `role-ladder` skill. Names are sketched: `local_etkf`, `LocalETKF`, `DACycle`, `interp_plan`, `SphericalCap` and `OverlapAdd` describe the design and were not checked against a pinned library for this page, and the page has no notebook behind it. The local ETKF follows Hunt et al. (2007).
 :::

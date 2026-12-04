@@ -639,7 +639,7 @@ A lazy `DataArray`: chunks on disk, coordinates, and an exact join that raises o
 | combine checks | shared coordinates exactly equal: `xr.align(join="exact")`, so 1e-7 apart raises instead of inner-joining |
 | Nodata | NaN in memory; `_FillValue` only as on-disk encoding |
 | Positions | as xgcm axis attrs; xgcm, not gridax, computes on them |
-| Many of them | several on one grid form a `Dataset`; several grids a `DataTree` (the carrier-trees page) |
+| Many of them | several on one grid form a `Dataset`; several grids a `DataTree` ([carrier trees](#bg-carrier-trees)) |
 
 :::{note}
 **Why the stack carriers have no arithmetic.** The `DataArray`'s two defining features are operators and alignment by value. Together they turn a coordinate off by 1e-7 into a silently empty result. The three stack carriers have neither, so every element-wise operation goes through `combine` and its check; the adapter switches alignment off for `DataArray` too.
@@ -1172,7 +1172,7 @@ Plain arrays stay valid everywhere: every carrier is optional.
 - **$\mat{H}\vect{x}$ on the model grid.** `to_geoswath` ships, but `interp_at` still reads a regular `GeoArray` only. On a regular lat–lon model grid, `geoarray.from_cfield(f, grid)` (trim, flip, transform) would give a `GeoArray` that `interp_at` reads today; the sketch in [section 9](#bg-carrier-arrays-window) uses it. Recommended: add `from_cfield` for regular grids, or a Tier-A `interp_at` that takes an array and a transform, and teach `interp_at` to read a `GeoSwath` for curvilinear ones.
 - **Checking coordinates on the way in.** `CField.from_xarray(da)` takes no grid, so it reads positions from the xgcm attributes but cannot check that the coordinates match the model grid. A check with the grid (raise on a mismatch, never regrid) is still worth adding.
 
-Where several carriers travel together (a state, a window of ingredients), the next deep dive takes over: the carrier-trees page.
+Where several carriers travel together (a state, a window of ingredients), the next deep dive takes over: [carrier trees](#bg-carrier-trees).
 
 (bg-carrier-arrays-why)=
 ## 13 · Why three packages, not one
@@ -1227,5 +1227,5 @@ The price of three is the seam between geography and the grid. A model field on 
 
 :::{admonition} Sources and status
 :class: dropdown
-From the artifact "Carrier arrays: DimArray, GeoArray, CField and DataArray" (updated 1 December 2026), which explains the design doc "Carriers: DimArray, CField, GeoArray and xarray's DataArray" (2026-11-21). Its facts cite gridax#522, #531, #532 and #545 (23 Nov 2026), refined in gridax#567 and #569, and geoarray #759. The artifact read its names in geotoolz at `543ad57` (the `GeoArray` contract, `to_geoswath`, `interp_at`), gridax at `92415e7` (`_src/fields/`: `cfield.py`, `combine.py`, `located.py`, `convert.py`, `adapter.py`; the spherical grids) and GeoStack's `docs/design/kinds_and_roles.md` at `619f10f`; they were not checked again against the pins for this page. `today` and `proposed` follow the design doc's markers. The window is the one on the [ocean ladder example](#bg-role-ladder-ocean); its numbers are illustrative but consistent with the roles and carrier-trees pages. Distances use the IUGG mean radius, 6 371 km. The page has no notebook behind it.
+From the artifact "Carrier arrays: DimArray, GeoArray, CField and DataArray" (updated 1 December 2026), which explains the design doc "Carriers: DimArray, CField, GeoArray and xarray's DataArray" (2026-11-21). Its facts cite gridax#522, #531, #532 and #545 (23 Nov 2026), refined in gridax#567 and #569, and geoarray #759. The artifact read its names in geotoolz at `543ad57` (the `GeoArray` contract, `to_geoswath`, `interp_at`), gridax at `92415e7` (`_src/fields/`: `cfield.py`, `combine.py`, `located.py`, `convert.py`, `adapter.py`; the spherical grids) and GeoStack's `docs/design/kinds_and_roles.md` at `619f10f`; they were not checked again against the pins for this page. `today` and `proposed` follow the design doc's markers. The window is the one on the [ocean ladder example](#bg-role-ladder-ocean); its numbers are illustrative but consistent with the [roles](#bg-execution-roles) and [carrier trees](#bg-carrier-trees) pages. Distances use the IUGG mean radius, 6 371 km. The page has no notebook behind it.
 :::

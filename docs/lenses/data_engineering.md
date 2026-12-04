@@ -116,7 +116,7 @@ A carrier is an array plus the names that stop it being misread. The stack has t
 
 :::{div}
 :class: gs-figcap
-Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After the [carrier arrays](#bg-carrier-arrays) page and the carrier-trees page.
+Colours follow the shelves: DimArray in pipekit, the geo carriers in GeoStack, CField in GeoNumerics, xarray outside the stack. After the [carrier arrays](#bg-carrier-arrays) page and the [carrier trees](#bg-carrier-trees) page.
 :::
 ::::
 
