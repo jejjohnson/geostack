@@ -91,8 +91,7 @@ N_{\mathrm{compile}} = \left| \{ (s(c), \mathrm{shape}(\ell(c))) : c \in \mathca
 
 where $\ell(c)$ are the leaves of carrier $c$ and $s(c)$ its static data. Whatever sits in $s$ fixes the compiled program. Today the three carriers put the names, labels, CRS and stagger in $s$, and the array (plus `GeoArray`'s transform) in $\ell$:
 
-:::{table} The three carriers on `origin/main`, read from their source.
-:label: tbl-coordax-carriers-today
+The three carriers on `origin/main`, read from their source.
 
 | | `DimArray` | `GeoArray` | `CField` |
 |---|---|---|---|
@@ -103,7 +102,6 @@ where $\ell(c)$ are the leaves of carrier $c$ and $s(c)$ its static data. Whatev
 | Imports JAX | no, registers when JAX is imported | no, the same hook | no, and a test checks it |
 | Operators | none; `pa.combine` | none; `combine` (GA-B1) | none; `gridax.combine` |
 | Users on `main` | geotoolz (11 source files), gridax (8) | geotoolz (86), plumax (5), radtrax (3) | sesmax (30 import it), gridax (10) |
-:::
 
 All three register as pytrees through pipekit-ops's `on_import("jax", …)` hook, so their packages never import JAX themselves. All three plug into pipekit-ops's adapter registry, which is how one `pa.reduce` or `pa.isel` works on each.
 
@@ -117,8 +115,7 @@ A custom coordinate implements `dims`, `shape` and `_isel`, and optionally `fiel
 
 ### Where each carrier's metadata would land
 
-:::{table} Each piece of metadata, where it lives today and where it would live in a `Field`.
-:label: tbl-coordax-carriers-mapping
+Each piece of metadata, where it lives today and where it would live in a `Field`.
 
 | Metadata | Today | In a `Field` | Survives? |
 |---|---|---|---|
@@ -128,7 +125,6 @@ A custom coordinate implements `dims`, `shape` and `_isel`, and optionally `fiel
 | affine transform | float64 leaf, `(*batch, 6)` | static `AffineGrid`, or a leaf beside the `Field` | only beside it, if it is to stay a leaf |
 | CRS | static `pyproj.CRS` | inside `AffineGrid` | yes |
 | fill value, attrs, name | static | nowhere | no: a `Field` has none |
-:::
 
 The transform is the one piece that does not fit. It is a leaf so that `jax.grad` reaches the georeference, `vmap` batches patches with different origins, and `jit` reuses one program across scenes ([geoarray](./geoarray.md)). It is float64 because a northing of 3.55 × 10⁶ m has a float32 spacing of 0.25 m. A pixel centre maps to
 
@@ -144,8 +140,7 @@ where $(a, b, c, d, e, f)$ is the transform, $i$ the row and $j$ the column. In 
 
 ### Notation crosswalk
 
-:::{table} The same ideas under each library's names.
-:label: tbl-coordax-carriers-crosswalk
+The same ideas under each library's names.
 
 | This page | coordax | pipekit-array | geoarray | gridax |
 |---|---|---|---|---|
@@ -156,7 +151,6 @@ where $(a, b, c, d, e, f)$ is the transform, $i$ the row and $j$ the column. In 
 | position on the cell | (custom coordinate) | — | — | `stagger`, `loc` |
 | map over named dims | `cmap` | `map_over` | — | — |
 | element-wise join | operators | `combine` | `combine` | `combine` |
-:::
 
 geoarray has its own `Coordinate` class for its labelled dims; it is not coordax's.
 
@@ -164,8 +158,7 @@ geoarray has its own `Coordinate` class for its labelled dims; it is not coordax
 
 **What the prototype measured.** One grid of 122 × 162 float32 values, the size of the background pages' running ocean window with its ghost ring. Timings are the minimum over five repeats of 200 calls on a shared CPU VM, so they are good to about ±20 %. Imports are the median of five fresh interpreters.
 
-:::{table} The prototype's measurements.
-:label: tbl-coordax-carriers-numbers
+The prototype's measurements.
 
 | Script | Measurement | Result |
 |---|---|---|
@@ -185,7 +178,6 @@ geoarray has its own `Coordinate` class for its labelled dims; it is not coordax
 | P4 | eager `add` with NumPy data | bare 3.4 µs, `DimArray` 11.6 µs, `CField` 12.3 µs, `Field` 1 204 µs (and the result is JAX) |
 | P4 | jitted programs | `add`: identical ops for all four; `nanmean`: `Field` has one extra `broadcast_in_dim`, and the compiled flops (157 990) and bytes (476 784) are identical |
 | P5 | `Field` registered as a pipekit carrier | `pa.reduce`, `pa.isel`, `pa.combine`, `pa.window` all work; U × T raises; `jit(pa.reduce)` traces once over 3 calls |
-:::
 
 **What follows from it.**
 
@@ -239,8 +231,7 @@ Read on 4 Dec 2026.
 
 ### Three depths
 
-:::{table} The three ways to depend on coordax, against the invariants of today.
-:label: tbl-coordax-carriers-options
+The three ways to depend on coordax, against the invariants of today.
 
 | | A. Base class | B. Storage | C. Peer (recommended) |
 |---|---|---|---|
@@ -254,14 +245,12 @@ Read on 4 Dec 2026.
 | Eager cost per op | about 1.2 ms | about 1.2 ms | unchanged for carriers |
 | Named mechanics in the stack | one copy (coordax's) | one copy (coordax's) | three copies plus coordax's |
 | Work | rewrite three packages and about 150 consuming files | rewrite the three carriers' internals | three small modules |
-:::
 
 Option A fails for `GeoArray` on any answer to CX-O1, because the transform cannot be static. Option B is the only hard-dependency form that keeps the batched transform, and it costs the NumPy-only and dask paths. Option C keeps everything and adds a carrier, at the price of keeping three named-array cores.
 
 ### Pieces of option C
 
-:::{table} The pieces of the peer form, by rung.
-:label: tbl-coordax-carriers-rungs
+The pieces of the peer form, by rung.
 
 | Piece | Rung | Kind | Package | Used by |
 |---|---|---|---|---|
@@ -271,7 +260,6 @@ Option A fails for `GeoArray` on any answer to CX-O1, because the transform cann
 | `FieldAdapter` | ① primitive | adapter | pipekit-array | every pipekit dim function |
 | `GeoArray.to_coordax`, `geoarray.from_coordax` | ① primitive | function | geoarray | users at the lane edge |
 | `CField.to_coordax`, `gridax.from_coordax` | ① primitive | function | gridax | model code |
-:::
 
 ```mermaid
 flowchart LR
