@@ -2,15 +2,15 @@
 title: "Which axis, which pixel, which face: what does each carrier know?"
 subtitle: "GeoStack · background · carriers · 1 of 2: one array"
 short_title: "Carrier arrays"
-description: "A carrier is an array plus the names that stop it being misread. The stack has three of its own, DimArray, GeoArray and CField, and meets a fourth, xarray's DataArray, at its edges. Each answers one question about where a value is and refuses the others, and one data-assimilation window over the North Atlantic carries every section."
+description: "A carrier is an array plus the names that stop it being misread. The stack has three of its own, DimArray, GeoArray and CField, and meets a fourth, xarray's DataArray, at its edges. Each answers one question about where a value is and refuses the others. A candidate, coordax's Field, would ask the DataArray's question inside the trace, and every section says what it would change. One data-assimilation window over the North Atlantic carries every section."
 label: bg-carrier-arrays
 date: "2026-12-04"
-keywords: [carriers, DimArray, GeoArray, GeoSwath, GeoPoints, CField, xarray, stagger, georeference, data assimilation]
+keywords: [carriers, DimArray, GeoArray, GeoSwath, GeoPoints, CField, xarray, coordax, stagger, georeference, data assimilation]
 ---
 
 +++ {"part": "abstract"}
 
-A carrier is an array plus the names that stop it being misread. The stack has three of its own, `DimArray`, `GeoArray` and `CField`, and meets a fourth, xarray's `DataArray`, at its edges. Each answers one question about where a value is, and refuses the others. One data-assimilation window over the North Atlantic carries every section.
+A carrier is an array plus the names that stop it being misread. The stack has three of its own, `DimArray`, `GeoArray` and `CField`, and meets a fourth, xarray's `DataArray`, at its edges. Each answers one question about where a value is, and refuses the others. A candidate from outside the stack, coordax's `Field`, would ask the `DataArray`'s question inside the trace; it sits beside the three, not in place of any, and each section says where it would fit and where it would not. One data-assimilation window over the North Atlantic carries every section.
 
 +++
 
@@ -19,7 +19,7 @@ A carrier is an array plus the names that stop it being misread. The stack has t
 - **`GeoArray`** (geotoolz-array) answers *where on Earth each pixel is*: an affine transform, a CRS, a fill value and attrs. `GeoSwath` carries a swath's per-pixel geolocation; `GeoPoints` carries samples with no grid, in two modes: moving platforms with a time per sample, and fixed stations sharing a time axis.
 - **`CField`** (gridax, on main since 23 Nov 2026) answers *where in the cell each value sits*: one stagger per grid axis. It never holds its grid; the operator does.
 - **`xr.DataArray`** answers *which value sits at which coordinate*: coordinate arrays, alignment by value, lazy dask chunks. It is the carrier for files and for data bigger than memory, and it never crosses `jit`.
-- **A candidate, `coordax.Field`** (not pinned) asks the `DataArray`'s question inside the trace: named axes with static coordinate objects, `cmap` over the names, and a lossless round trip to xarray. It sits beside `DimArray`, not in its place.
+- **A candidate, `coordax.Field`** (not pinned) asks the `DataArray`'s question inside the trace: named axes with static coordinate objects, `cmap` over the names, and a round trip to xarray that keeps the index coordinates (not attrs or `spatial_ref`). It sits beside `DimArray`, not in its place.
 - **One contract binds the three stack carriers**: hold the array (don't subclass it), the array is the traced leaf, no arithmetic operators, and element-wise maths through `combine`, which checks the carrier's one rule: same dims, same grid, same stagger. The limit: a carrier refuses a mismatch; it never repairs one. Regridding and staggering are explicit, named conversions.
 :::
 
@@ -128,7 +128,7 @@ pipekit adapter registry: all four reach the shared dim functions
 
 :::{div}
 :class: gs-figcap
-Teal: pytrees, inside the trace. Blue: outside it. Dashed: coordax's `Field`, a candidate that is not pinned; it sits on the `jit` boundary because it keeps a `DataArray`'s coordinates on both sides of it, and it is not in the adapter registry. The registry under the other four is why one `reduce` or `isel` works on each.
+Teal: pytrees, inside the trace. Blue: outside it. Dashed: coordax's `Field`, a candidate that is not pinned; it sits on the `jit` boundary because it keeps a `DataArray`'s index coordinates on both sides of it, and it is not in the adapter registry. The registry under the other four is why one `reduce` or `isel` works on each.
 :::
 ::::::
 
@@ -141,15 +141,15 @@ We fit a linear shallow-water model to altimetry and tide gauges in a box 25–5
 
 :::{table} The window's inputs, their geometry, size and carrier.
 :label: tbl-carrier-arrays-window
-| Input | Symbol | Geometry | Size | Carrier |
-|---|---|---|---:|---|
-| model state $\eta$, $u$, $v$ | $\vect{x}$ | spherical C-grid, 1/4° | 120 × 160 (+2 ghost) | `CField` ×3 |
-| GLORYS12 background | $\gvect{\mu}_x$ | lat–lon A-grid, 1/12° | 360 × 480 | `DataArray` → `GeoArray` |
-| GEBCO depth | $H$ | lat–lon grid, 15″ | 7 200 × 9 600 | `GeoArray` |
-| nadir altimetry | $\vect{y}_\text{n}$ | moving points: lon, lat, time each | $N_\text{n}$ | `GeoPoints` (obs,) |
-| tide gauges (Halifax, Bermuda, …) | $\vect{y}_\text{g}$ | stations: fixed sites, hourly | 240 × $N_\text{g}$ | `GeoPoints` (time, obs) |
-| SWOT KaRIn swath | $\vect{y}_\text{s}$ | swath: lat, lon per pixel | lines × pixels | `GeoSwath` |
-| innovation statistics | $\vect{r}$ | none left | per hour | `DimArray` |
+| Input | Symbol | Geometry | Size | Carrier | As a coordax `Field` (candidate) |
+|---|---|---|---:|---|---|
+| model state $\eta$, $u$, $v$ | $\vect{x}$ | spherical C-grid, 1/4° | 120 × 160 (+2 ghost) | `CField` ×3 | would lose the stagger; stays `CField` |
+| GLORYS12 background | $\gvect{\mu}_x$ | lat–lon A-grid, 1/12° | 360 × 480 | `DataArray` → `GeoArray` | latitude, longitude ticks |
+| GEBCO depth | $H$ | lat–lon grid, 15″ | 7 200 × 9 600 | `GeoArray` | 16 800 ticks in place of a 6-number transform |
+| nadir altimetry | $\vect{y}_\text{n}$ | moving points: lon, lat, time each | $N_\text{n}$ | `GeoPoints` (obs,) | no: positions are per-sample data |
+| tide gauges (Halifax, Bermuda, …) | $\vect{y}_\text{g}$ | stations: fixed sites, hourly | 240 × $N_\text{g}$ | `GeoPoints` (time, obs) | time and station-name ticks |
+| SWOT KaRIn swath | $\vect{y}_\text{s}$ | swath: lat, lon per pixel | lines × pixels | `GeoSwath` | only as a custom coordinate, one compile per granule |
+| innovation statistics | $\vect{r}$ | none left | per hour | `DimArray` | time ticks |
 :::
 
 Time step $\Delta t = 45$ s, 19 200 steps, one frame saved per hour: 240 frames. The model's T cells follow the transform (0.25, 0, −70, 0, −0.25, 55): ¼° pixels, rows running south from 55°N.
@@ -166,7 +166,7 @@ Indices: $j$ is the row (y), $i$ the column (x), $t$ the frame, $k$ the axis of 
 |---|---|---|---|
 | $\vect{x}$ | the plain array a carrier holds | $\mathbb{R}^{N_1 \times \ldots \times N_K}$ | the field's |
 | $\vect{d}$ | dim names, one per axis | $K$ strings | — |
-| $\mathcal{C}$ | labels or coordinates per axis | per axis | per axis |
+| $\mathcal{C}$ | labels or coordinates per axis; in coordax, one `Coordinate` object per axis | per axis | per axis |
 | $\Gamma$ | georeference: CRS, transform, fill, attrs | tuple | — |
 | $\mat{A}$ | affine transform $(a, b, c, d, e, f)$ | (6,), float64 | ° or m per pixel |
 | $\vect{s}$ | stagger: one position per grid axis | {y, x} → {center, right} | — |
@@ -202,6 +202,8 @@ $$ \Gamma = (\op{crs}, \mat{A}, x_\text{fill}, \mathcal{M}) $$ (eq-carrier-array
 where $\op{crs}$ is the coordinate reference system (static, for example EPSG:4326), $\mat{A}$ the affine transform (six float64 numbers, in ° or m per pixel), $x_\text{fill}$ the nodata value (static, in the field's unit) and $\mathcal{M}$ the other attrs (band names, units, …; static).
 
 For a grid carrier it is the stagger $\vect{s}$, with the grid's metric left outside.
+
+coordax draws the line between the last two levels differently. Its $\mathcal{C}$ are objects that may carry behaviour, so a georeference or a stagger would be a `Coordinate` subclass inside the named array, not a third level on top of it.
 :::
 
 (fig-bg-carrier-arrays-levels)=
@@ -229,7 +231,7 @@ For a grid carrier it is the stagger $\vect{s}$, with the grid's metric left out
 
 :::{div}
 :class: gs-figcap
-A kernel sees the left box; the carrier unwraps to it, and rewraps the result.
+A kernel sees the left box; the carrier unwraps to it, and rewraps the result. In coordax the middle and right boxes are one class, a `Field`, and the right one differs only in the coordinate objects it holds.
 :::
 :::::
 
@@ -241,6 +243,8 @@ A kernel sees the left box; the carrier unwraps to it, and rewraps the result.
 ## 2 · `DimArray`: which axis is which
 
 `DimArray` is the plain carrier: data, a name per axis and static labels (band names, levels, members), and no geography. It is what a kernel's output becomes once the spatial dims are gone, and what any carrier becomes when its defining dims are consumed.
+
+A coordax `Field` with `LabeledAxis` coordinates answers the same question at the same level, which is why it is not a replacement: `DimArray` stays the floor every stack carrier falls back to. The `Field` adds two things the floor does not need, `cx.cmap` over named axes and a round trip to xarray that keeps the index coordinates, and is not reached through pipekit's adapter registry.
 
 (fig-bg-carrier-arrays-dimarray)=
 ::::{div}
@@ -267,7 +271,7 @@ A `DimArray`: a 3-D block with named axes and labels on the field axis.
 
 :::{admonition} Running example
 :class: seealso
-The basin-mean $\eta$ over the 240 hourly frames is a `DimArray` of shape (240,): reducing over y and x left no cell and no pixel, so there is nothing to georeference or stagger.
+The basin-mean $\eta$ over the 240 hourly frames is a `DimArray` of shape (240,): reducing over y and x left no cell and no pixel, so there is nothing to georeference or stagger. As a coordax `Field`, the same mean is `cx.cmap(jnp.mean)(eta.untag("y", "x"))`, and it keeps the 240 hourly times as a `LabeledAxis`.
 :::
 
 (bg-carrier-arrays-geoarray)=
@@ -285,6 +289,8 @@ $$ \lambda_{ji} = a (i + \frac{1}{2}) + b (j + \frac{1}{2}) + c $$ (eq-carrier-a
 $$ \phi_{ji} = d (i + \frac{1}{2}) + e (j + \frac{1}{2}) + f $$ (eq-carrier-arrays-lat)
 
 where $(a, b, c, d, e, f)$ is the transform in GDAL/affine order, $\lambda$ the longitude and $\phi$ the latitude, in degrees (or x and y in a projected CRS, in metres). For the model's T cells, $a = 0.25$, $e = -0.25$, $c = -70$, $f = 55$ and $b = d = 0$, so pixel (0, 0) is centred at 69.875°W, 54.875°N and rows run south.
+
+This is where a coordax coordinate would differ most. A `GeoArray`'s transform is a pytree leaf of shape `(*batch, 6)`: a batch of granules with different transforms is one array, and a new transform never recompiles. A coordax coordinate is static, so a transform held in one would recompile for every new grid and could not be batched. In exchange the check would come for free: two `Field`s on different grid coordinates raise when added (measured with a two-axis `AffineGrid` coordinate on coordax 0.2.9).
 
 (fig-bg-carrier-arrays-affine)=
 ::::::{div}
@@ -389,6 +395,8 @@ These are CF's discrete sampling geometries: moving points are its `point` and `
 ### 3.3 Points: moving or static
 
 One class, two modes, and the mode is fixed by where time lives. `GeoPoints` takes either a per-sample `time (obs,)` or a shared `time` dim, and raises if given both. Stations are not a fourth carrier: they differ from moving points only in which coordinates are indexed by `obs`, and a second class would repeat the adapter, `isel`, `interp_at` and the combine check.
+
+The same split decides what coordax could carry. Stations fit static coordinates: their sites are fixed and their time axis is shared, and a `LabeledAxis` of station names and one of datetimes both round-trip through xarray exactly. Moving points do not: each sample's position and time are data, which is why `GeoPoints` keeps `xy` and `time` as leaves.
 
 :::{table} The two modes of `GeoPoints`.
 :label: tbl-carrier-arrays-points
@@ -598,6 +606,10 @@ gridax.combine(jnp.add, du, state.eta)
 | combine checks | same point (`StaggerMismatchError`), dims, sizes and labels; a plain array joins only if it has size 1 along every staggered axis and at least one grid axis; a full array is asserted with `f.like(arr)`. `ndarray * CField` raises `TypeError` |
 | Backends | any array-API array; NumPy and JAX tested; JAX is not imported by `import gridax` |
 
+:::{note}
+**`CField` and coordax.** A stagger is small and static, so it fits a coordax coordinate well, and the grid could ride along too: a grid coordinate holding the metric as static NumPy would be shared by reference, not copied into every term. The cost moves to the check, which compares coordinates at trace time (coordax recommends hashing their arrays with `cx.coords.ArrayKey`). Two things stop it today: coordax requires JAX, which gridax's base install does not import, and a bare `jax.vmap` maps only a `Field`'s unnamed axes, so ensembles go through `cx.cmap`, which keeps the name `member` where a `CField` gets `"batch"`.
+:::
+
 (bg-carrier-arrays-dataarray)=
 ## 5 · `xr.DataArray`: which value at which coordinate
 
@@ -664,13 +676,13 @@ It does not replace `DimArray`, which stays the stack's plain carrier. It is a c
 | Per axis | a name and static labels | a `Coordinate` object: static, may carry methods | coordinate arrays, attrs, encoding |
 | Maps over names | pipekit's dim functions | `cx.cmap`, a `vmap` over the named axes | `apply_ufunc` |
 | Arithmetic | none; `combine` | operators; coordinates must match exactly | operators; aligns by value |
-| xarray | through the adapter | `to_xarray`, `cx.from_xarray`, lossless | is xarray |
+| xarray | through the adapter | `to_xarray`, `cx.from_xarray`; index coordinates kept, attrs and the name dropped | is xarray |
 | Status | pipekit-array | coordax 0.2.9, "an experiment"; not pinned | outside the stack |
 :::
 
 Three things it would add to the window:
 
-- **A crossing that keeps the coordinates.** `cx.from_xarray` turns each coordinate into a `LabeledAxis`, and `to_xarray` gives it back, so the GLORYS latitudes and longitudes survive a trip through a jitted function.
+- **A crossing that keeps the coordinates.** `cx.from_xarray` turns each coordinate into a `LabeledAxis`, and `to_xarray` gives it back, so the GLORYS latitudes and longitudes survive a trip through a jitted function. The docs call the round trip lossless; on coordax 0.2.9 it keeps the index coordinates but drops the attrs, the variable's name and non-index coordinates such as `spatial_ref`, which holds the CRS.
 - **Mapping by name.** `cx.cmap(fn)` applies `fn` to the unnamed (positional) axes and maps it over every named axis. To reduce over an axis, untag it first, so it becomes positional.
 - **Coordinates with behaviour.** A `Coordinate` subclass can hold more than ticks. That is the open question below.
 
@@ -760,19 +772,19 @@ eta_zonal.to_xarray()                                # Field → DataArray (lati
 (bg-carrier-arrays-contract)=
 ## 6 · The shared contract
 
-The three stack carriers differ only in their metadata and in the one check their `combine` runs. Everything else is one contract, so a dim function written once works on all of them.
+The three stack carriers differ only in their metadata and in the one check their `combine` runs. Everything else is one contract, so a dim function written once works on all of them. The candidate column shows where coordax's `Field` would keep the contract and where it would break it.
 
 :::{table} The contract, rule by rule, for each carrier.
 :label: tbl-carrier-arrays-contract
-| Rule | `DimArray` | `GeoArray` | `CField` | `DataArray` |
-|---|---|---|---|---|
-| holds the array, never subclasses it | ✓ | ✓ | ✓ | ✓ |
-| the array is the traced leaf | ✓ | ✓ (+ transform) | ✓ | not a pytree |
-| named dims | ✓ | ✓, ending (y, x) | ✓, the grid's names | ✓ |
-| reached through the adapter registry | ✓ | ✓ | ✓ | ✓, lazily |
-| no arithmetic operators | ✓ | ✓ | ✓ | has them, on purpose |
-| no alignment by value | ✓ | ✓ | ✓ | aligns; off in `combine` |
-| `combine` checks | same dims | same grid, same fill | same stagger | exact coordinates |
+| Rule | `DimArray` | `GeoArray` | `CField` | `DataArray` | `coordax.Field` (candidate) |
+|---|---|---|---|---|---|
+| holds the array, never subclasses it | ✓ | ✓ | ✓ | ✓ | ✓ |
+| the array is the traced leaf | ✓ | ✓ (+ transform) | ✓ | not a pytree | ✓; coordinates static |
+| named dims | ✓ | ✓, ending (y, x) | ✓, the grid's names | ✓ | ✓, plus unnamed positional axes |
+| reached through the adapter registry | ✓ | ✓ | ✓ | ✓, lazily | no adapter yet |
+| no arithmetic operators | ✓ | ✓ | ✓ | has them, on purpose | has them |
+| no alignment by value | ✓ | ✓ | ✓ | aligns; off in `combine` | ✓: coordinates must match exactly |
+| `combine` checks | same dims | same grid, same fill | same stagger | exact coordinates | its operators: equal coordinates; a plain array joins as a new axis |
 :::
 
 (bg-carrier-arrays-combine)=
@@ -783,6 +795,8 @@ Element-wise maths on carriers has one form. With carriers $c_1, \ldots, c_m$ ho
 $$ \op{combine}(f, c_1, \ldots, c_m) = \iota(f(\vect{x}_1, \ldots, \vect{x}_m), c_1) $$ (eq-carrier-arrays-combine)
 
 defined only when the carriers pass their check, where $\iota$ rewraps the result with $c_1$'s metadata. The check runs on static metadata, so under `jit` it costs nothing at run time: it either passes at trace time or the trace fails.
+
+coordax builds this form into the carrier. Its operators run the check, equal coordinates on every shared axis, and `cx.cmap(f)` is the general form: it matches named axes by name, broadcasts the rest, maps $f$ over them with `vmap` and rewraps the result. The difference is the plain array: `combine` checks it against the carrier, while a `Field` takes it as a new positional axis ([5.1](#bg-carrier-arrays-coordax)).
 
 (fig-bg-carrier-arrays-combine)=
 ::::::{div}
@@ -861,6 +875,8 @@ $c_2$: CField[U]
 ### 6.2 Consuming a defining dim demotes the carrier
 
 A carrier's metadata describes its defining dims. When a reduction consumes them, the metadata has nothing left to describe, and the result drops to a `DimArray`. Each adapter's `rewrap` makes the choice, so pipekit's `reduce` follows it. A `CField` also drops when its values stop sitting on its point (gridax#567): pipekit's `diff` along a grid axis, and `coarsen` along a staggered one.
+
+coordax has no demotion, because it has one class. Reducing an axis drops that axis's coordinate, and a coordinate that spans two axes keeps a record of where it came from: with a custom (y, x) grid coordinate, a mean over x leaves y as a `SelectedAxis` of that grid, where a stack carrier would fall to a `DimArray` with plain labels (measured on coordax 0.2.9).
 
 (fig-bg-carrier-arrays-demotion)=
 :::::{div}
@@ -960,7 +976,8 @@ Each carrier refuses the questions the others own. A request that crosses a boun
 | dim names, selection by position, reductions, windows | pipekit-array's dim functions | reached through the adapter; never reimplemented |
 | labels by value: `groupby`, `resample`, `interp` | `xr.DataArray` | cross with `to_xarray()`, come back with a `from_xarray` |
 | files, CF encoding, data bigger than memory | `xr.DataArray` (and `Dataset`, `DataTree`) | stack carriers hold in-memory slices |
-| `jit`, `grad`, `vmap` | the three pytrees | a `DataArray` passes `.data` or converts |
+| `jit`, `grad`, `vmap` | the three pytrees; coordax's `Field` too (candidate) | a `DataArray` passes `.data` or converts |
+| a `DataArray`'s coordinates inside `jit`, mapping by name | coordax's `Field` (candidate, not pinned) | the stack carriers hold static labels; `DataArray` stops at the boundary |
 | CRS, transform, coordinates → pixels | geoarray holds; geoops computes (`geom`, `interp_at`) | `DimArray` and `CField` hold no CRS |
 | nodata | geoarray's `fill_value` | `CField` uses gridax masks (wet = True = keep); `DataArray` uses NaN |
 | stagger and C-grid stencils | gridax | `GeoArray` pixels are all cell-centred |
@@ -1003,9 +1020,23 @@ Every conversion does one of three things. It **drops** metadata, which is alway
 ::::
 :::::
 
+::::{div}
+:class: gs-car-cv-cand
+
+:::{div}
+:class: gs-car-ttl-l
+The candidate's route, through xarray
+:::
+
+:::{div}
+:class: gs-car-row
+<span class="gs-car-tb gs-car-ex"><span class="gs-name">xr.DataArray</span>GLORYS zos</span><span class="gs-car-h"></span><span class="gs-car-tb gs-car-cand"><span class="gs-name">coordax.Field</span><span class="gs-mono">cx.from_xarray</span>, back with <span class="gs-mono">to_xarray</span>; drops attrs, the name, <span class="gs-mono">spatial_ref</span></span><span class="gs-car-h"></span><span class="gs-car-tb gs-car-in"><span class="gs-name">GeoArray</span><span class="gs-mono">to_xarray</span>, then <span class="gs-mono">GeoArray.from_xarray</span>; CRS attached again</span>
+:::
+::::
+
 :::{div}
 :class: gs-figcap
-Solid grey: drop or assert, exact. Dotted: interpolate, lossy (≈). Faint dotted: `interp_at` does not read a `GeoSwath` today.
+Solid grey: drop or assert, exact. Dotted: interpolate, lossy (≈). Faint dotted: `interp_at` does not read a `GeoSwath` today. Below, dashed: coordax's `Field`, a candidate that is not pinned; it reaches the other carriers only through xarray, and the index coordinates are the only metadata that cross.
 :::
 ::::::
 
@@ -1026,6 +1057,9 @@ Solid grey: drop or assert, exact. Dotted: interpolate, lossy (≈). Faint dotte
 | `DataArray` → `DimArray` | `pipekit_array.xarray.from_xarray(da)` | drop non-index coords, attrs | today |
 | `DataArray` → `GeoArray` | `GeoArray.from_xarray(da)` | assert; raises past $10^{-9}$ px | today |
 | `DataArray` → `CField` | `CField.from_xarray(da)`: an `axis` attr makes a grid axis, `c_grid_axis_shift` 0.5 / −0.5 a right / left face | assert; no grid, so coordinates are not checked | today |
+| `DataArray` ↔ `coordax.Field` | `cx.from_xarray(da)`, `field.to_xarray()` | index coordinates exact; drops attrs, the name and `spatial_ref` | candidate, not pinned |
+| `coordax.Field` → `GeoArray` | `GeoArray.from_xarray(field.to_xarray())`, through xarray, with the CRS attached again | assert, as from a `DataArray`; the CRS does not survive the `Field` | candidate, not pinned |
+| `coordax.Field` → `DimArray` | `DimArray(field.data, dims=field.dims)` on a fully named `Field` | drop the coordinate objects | user code |
 :::
 
 :::{warning}
@@ -1172,7 +1206,7 @@ rms = pipekit_array.DimArray(hourly_rms(innovation, nadir_hour), dims=("time",))
 
 :::{admonition} Running example
 :class: seealso
-Five carriers in eight lines, and two of them are checks rather than conversions: `from_xarray` raises if GLORYS's centre coordinates disagree with its transform by more than $10^{-9}$ of a pixel, and `interp_at` marks an observation invalid outside the box or next to land.
+With coordax, the first hop could keep its coordinates inside the trace (`cx.from_xarray`), but `ResampleLike` takes a `GeoArray`, so the regrid would still cross to one through xarray, and the model still runs on `CField`s; the hourly RMS at the end could be a `Field` with its 240 time ticks. Five carriers in eight lines, and two of them are checks rather than conversions: `from_xarray` raises if GLORYS's centre coordinates disagree with its transform by more than $10^{-9}$ of a pixel, and `interp_at` marks an observation invalid outside the box or next to land.
 :::
 
 (bg-carrier-arrays-which)=
@@ -1230,6 +1264,20 @@ Takes a stencil across grid cells?<span class="gs-car-line gs-car-sm">difference
 <span class="gs-car-wd"></span>
 
 :::{div}
+:class: gs-car-tb gs-car-wq gs-car-cand
+Coordinate values inside `jit`, or mapping by name?<span class="gs-car-line gs-car-sm">select by latitude in the trace, `cmap` over the named axes</span>
+:::
+
+<span class="gs-car-h"></span>
+
+:::{div}
+:class: gs-car-wa
+<span class="gs-name gs-car-c-sea">coordax.Field</span><span class="gs-car-sub">candidate, not pinned</span>
+:::
+
+<span class="gs-car-wd"></span>
+
+:::{div}
 :class: gs-car-tb gs-car-wq
 Neither: statistics, features, anything that has left the grid?
 :::
@@ -1244,7 +1292,7 @@ Neither: statistics, features, anything that has left the grid?
 
 :::{div}
 :class: gs-figcap
-Plain arrays stay valid everywhere: every carrier is optional.
+Dashed: the coordax rung, a candidate that is not pinned; until it is, that question goes to `DimArray`, which keeps the names but not the values. Plain arrays stay valid everywhere: every carrier is optional.
 :::
 :::::
 
@@ -1258,6 +1306,8 @@ Plain arrays stay valid everywhere: every carrier is optional.
 | `DataArray` | GLORYS zos, one daily field, float32, 360 × 480 | 0.69 | MB |
 | `GeoArray` | GEBCO, 7 200 × 9 600 int16, read once | 138 | MB |
 | `GeoArray` | its georeference: the transform | 48 | B |
+| `coordax.Field` | GLORYS as ticks: 360 + 480 float64 coordinates, static | 6 720 | B |
+| `coordax.Field` | GEBCO as ticks: 7 200 + 9 600 float64 coordinates, static | 134 400 | B |
 | `CField` | one field with ghosts, 122 × 162 | 19 764 | values |
 | `CField` | the spherical grid's metric, if a field carried it | 0.32 | MB |
 | `CField` | $\Delta x$ at 55°N and 25°N | 15.9 · 25.2 | km |
@@ -1282,6 +1332,7 @@ Plain arrays stay valid everywhere: every carrier is optional.
 **Open**:
 
 - **$\mat{H}\vect{x}$ on the model grid.** `to_geoswath` ships, but `interp_at` still reads a regular `GeoArray` only. On a regular lat–lon model grid, `geoarray.from_cfield(f, grid)` (trim, flip, transform) would give a `GeoArray` that `interp_at` reads today; the sketch in [section 9](#bg-carrier-arrays-window) uses it. Recommended: add `from_cfield` for regular grids, or a Tier-A `interp_at` that takes an array and a transform, and teach `interp_at` to read a `GeoSwath` for curvilinear ones.
+- **coordax's `Field`.** A candidate, not pinned (coordax 0.2.9 calls itself "an experiment"). What would decide it: a `FieldAdapter` in pipekit-array so the dim functions reach it, a user in the stack that needs coordinates inside `jit`, and the GLORYS crossing of [5.1](#bg-carrier-arrays-coordax) run in a notebook against the pins.
 - **Checking coordinates on the way in.** `CField.from_xarray(da)` takes no grid, so it reads positions from the xgcm attributes but cannot check that the coordinates match the model grid. A check with the grid (raise on a mismatch, never regrid) is still worth adding.
 
 Where several carriers travel together (a state, a window of ingredients), the next deep dive takes over: [carrier trees](#bg-carrier-trees).
@@ -1321,6 +1372,7 @@ One merged carrier sits in one package, so that package needs pyproj for the EO 
 |---|---|---|
 | **One carrier, optional slots**: `Carrier(data, dims, labels, geo=None, stagger=None)` | One idea to learn. A lat–lon model field is georeferenced and staggered at once, and could say so. The bridge problems of section 8 vanish. | One package must hold pyproj, x64 and staggers. The combine check becomes combinatorial (every pair of filled and empty slots). Two nodata models (fill and mask) in one class. Every user meets every slot. |
 | **Two carriers**: `DimArray` + a located array with geography or stagger | Keeps the floor separate. Still one class for "where". | Geography and stagger answer different questions with different checks; a located array that holds either is the one-carrier design with one slot fewer, and the same dependency problem. |
+| **One container, behaviour in the coordinates** (coordax's design) | One class, as in the first row, but with no slots: a georeference or a stagger is a `Coordinate` subclass, and the check comes with it. `cmap` and an xarray round trip of the index coordinates for free. | Coordinates are static, so a `GeoArray`'s batched, traced transform has no home. coordax requires JAX, which gridax's base install does not import, and it is an external experiment at the floor of every package. |
 | **Three carriers** (chosen) | One question and one check each. Each lives in the lowest package its users already install. Nodata stays one model per carrier. Shared behaviour is already shared, through pipekit's adapter registry and the fallback to `DimArray`. | Three names to learn. A seam between `GeoArray` and `CField` that costs code at every crossing. |
 :::
 
@@ -1334,7 +1386,7 @@ The price of three is the seam between geography and the grid. A model field on 
 3. **`interp_at` on a `GeoSwath`**, for curvilinear and spherical C-grids that no affine transform can describe.
 
 :::{note}
-**The test for a fourth carrier.** A new carrier earns its place only if it brings a new question with its own `combine` check and a group of users who already hold it. Stations failed that test ([section 3.3](#bg-carrier-arrays-points)): same question as moving points, same check, so they are a mode of `GeoPoints`. A spectral field (coefficients by wavenumber, from spectraldiffx) might pass it: "which wavenumber is this" is a question none of the four answers.
+**The test for a fourth carrier.** A new carrier earns its place only if it brings a new question with its own `combine` check and a group of users who already hold it. Stations failed that test ([section 3.3](#bg-carrier-arrays-points)): same question as moving points, same check, so they are a mode of `GeoPoints`. A spectral field (coefficients by wavenumber, from spectraldiffx) might pass it: "which wavenumber is this" is a question none of the four answers. coordax's `Field` passes the first two parts (a new question, inside the trace, with its own exact-coordinate check) but not yet the third: no group in the stack holds one today, which is why it is a candidate.
 :::
 
 :::{admonition} Sources and status

@@ -554,7 +554,7 @@ $\mat{H}\vect{x}$ and the innovation sit next to the observation they belong to,
 
 Every hop is a named call. Only one crosses into the trace, `Dataset` to `State` and back; the vector is a view of the state for the DA libraries.
 
-With coordax's `Field` as the carrier of each variable ([carrier arrays](#bg-carrier-arrays-coordax); a candidate, not pinned), this hop would keep each coordinate as a static axis object, since `cx.from_xarray` and `to_xarray` round-trip without loss. It would not keep the stagger, which coordax has no notion of; that stays `CField`'s job.
+With coordax's `Field` as the carrier of each variable ([carrier arrays](#bg-carrier-arrays-coordax); a candidate, not pinned), this hop would keep each coordinate as a static axis object, since `cx.from_xarray` and `to_xarray` round-trip the index coordinates exactly (attrs and non-index coordinates such as `spatial_ref` are dropped on coordax 0.2.9). It would not keep the stagger, which coordax has no notion of; that stays `CField`'s job.
 
 (fig-bg-carrier-trees-conversions)=
 ::::::{div}

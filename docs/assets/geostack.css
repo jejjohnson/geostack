@@ -2909,3 +2909,5 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
   .gs-car-straddle { margin-left: 0; margin-right: 0; }
   .gs-ctr-pans.gs-ctr-pans-3 { grid-template-columns: 1fr; }
 }
+.gs-car-cv-cand { margin: 18px auto 0; max-width: 580px; padding-top: 12px; border-top: 1px dashed var(--gs-rule); }
+.gs-car-cv-cand .gs-car-tb { color: var(--gs-muted); }
