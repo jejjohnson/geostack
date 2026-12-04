@@ -2734,3 +2734,19 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
 .gs-jac-tag { display: block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gs-muted); }
 .gs-jac-lin .gs-jac-tag { color: var(--gs-sea); }
 .gs-jac-non .gs-jac-tag { color: var(--gs-oracle); }
+
+/* application stack: level chart (fig-app-application-stack-3) */
+.gs-app-lv { min-width: 560px; display: grid; gap: 4px; }
+.gs-app-lv-row { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; min-height: 58px; }
+.gs-app-lv-head { min-height: 0; padding-bottom: 6px; }
+.gs-app-lv-axis { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-weight: 700; font-size: 0.85rem; }
+.gs-app-lv-name { display: grid; gap: 1px; line-height: 1.25; }
+.gs-app-lv-name .gs-name { font-weight: 700; }
+.gs-app-lv-name .gs-q { font-size: 0.8rem; color: var(--gs-muted); }
+.gs-app-lv-track { position: relative; height: 58px; }
+.gs-app-lv-base { position: absolute; left: 7.14%; right: 7.14%; top: 50%; border-top: 2px solid var(--gs-rule); }
+.gs-app-lv-seg { position: absolute; top: 50%; height: 6px; transform: translateY(-50%); background: var(--gs-unit); border-radius: 3px; }
+.gs-app-lv-arc { position: absolute; bottom: 50%; height: 20px; box-sizing: border-box; border: 5px solid var(--gs-unit); border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.gs-app-lv-loop { position: absolute; bottom: calc(50% + 6px); transform: translateX(-50%); color: var(--gs-unit); font-size: 1.5rem; font-weight: 700; line-height: 1; }
+.gs-app-lv-nodes { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; justify-items: center; pointer-events: none; }
+.gs-app-lv-nodes > span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gs-muted); background: var(--gs-surface); }

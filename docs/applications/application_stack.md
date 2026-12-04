@@ -79,13 +79,24 @@ Calibration is the odd one out. Its questions belong to no domain: a linear-Gaus
 
 A benchmark scores one arrow between two levels, not a variable. The applications cover different stretches of the ladder, and the same five arrows recur in all of them.
 
-:::{figure} ../images/applications/application_stack/fig03.png
-:label: fig-app-application-stack-3
-:alt: Purple segments are transitions some card scores; the loop at L4 is the ocean forecast, and the loop at the left is calibration's state-to-state problem. An arc skips a level: Sources starts at the state that makes the radiance, before L0, and land extremes skip L3, because stations map straight to a field.
-:width: 100%
+(fig-app-application-stack-3)=
+::::{div}
+:class: gs-figure
 
+<div class="gs-scroll"><div class="gs-app-lv" aria-label="Which level transitions each application scores">
+<div class="gs-app-lv-row gs-app-lv-head"><span></span><span class="gs-app-lv-axis"><span>state</span><span>L0</span><span>L1</span><span>L2</span><span>L3</span><span>L4</span><span>L5</span></span></div>
+<div class="gs-app-lv-row"><span class="gs-app-lv-name"><span class="gs-name">Sources</span><span class="gs-q">retrieve, mask, quantify, persist</span></span><span class="gs-app-lv-track"><span class="gs-app-lv-base"></span><span class="gs-app-lv-arc" style="left:7.14%;width:28.57%"></span><span class="gs-app-lv-seg" style="left:35.71%;width:57.15%"></span><span class="gs-app-lv-nodes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span></div>
+<div class="gs-app-lv-row"><span class="gs-app-lv-name"><span class="gs-name">Ocean surface</span><span class="gs-q">retrieve, grid, map, forecast, derive</span></span><span class="gs-app-lv-track"><span class="gs-app-lv-base"></span><span class="gs-app-lv-seg" style="left:35.71%;width:57.15%"></span><span class="gs-app-lv-loop" style="left:78.57%">↻</span><span class="gs-app-lv-nodes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span></div>
+<div class="gs-app-lv-row"><span class="gs-app-lv-name"><span class="gs-name">Sensor fusion</span><span class="gs-q">fuse radiances and products</span></span><span class="gs-app-lv-track"><span class="gs-app-lv-base"></span><span class="gs-app-lv-seg" style="left:35.71%;width:28.58%"></span><span class="gs-app-lv-nodes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span></div>
+<div class="gs-app-lv-row"><span class="gs-app-lv-name"><span class="gs-name">Land extremes</span><span class="gs-q">extract, fit the tail, attribute</span></span><span class="gs-app-lv-track"><span class="gs-app-lv-base"></span><span class="gs-app-lv-seg" style="left:35.71%;width:14.29%"></span><span class="gs-app-lv-arc" style="left:50%;width:28.57%"></span><span class="gs-app-lv-seg" style="left:78.57%;width:14.29%"></span><span class="gs-app-lv-nodes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span></div>
+<div class="gs-app-lv-row"><span class="gs-app-lv-name"><span class="gs-name">Calibration</span><span class="gs-q">state to state, no levels</span></span><span class="gs-app-lv-track"><span class="gs-app-lv-base"></span><span class="gs-app-lv-loop" style="left:7.14%">↻</span><span class="gs-app-lv-nodes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span></span></div>
+</div></div>
+
+:::{div}
+:class: gs-figcap
 Purple segments are transitions some card scores; the loop at L4 is the ocean forecast, and the loop at the left is calibration's state-to-state problem. An arc skips a level: Sources starts at the state that makes the radiance, before L0, and land extremes skip L3, because stations map straight to a field.
 :::
+::::
 
 | Transition | Task | What the estimator does | Oracle with a synthetic truth | How it usually fails |
 |---|---|---|---|---|
