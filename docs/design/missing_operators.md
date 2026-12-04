@@ -33,7 +33,7 @@ numbering:
 
 - **Status:** decisions GS-D1 to GS-D9 (§11) and open questions GS-O1 to GS-O6 (§12) await review. Sections are numbered by hand so that the cross-references (§4.9, §5) stay fixed.
 - **Repositories:** functax (F1 to F3), integrix (I1 to I5), pyrox-xtreme (X1, X2), plumax (X3 and the plume kernel); gridax, radtrax and radiomax adopt the new operators.
-- **Prototype:** every number on this page comes from [`prototypes/missing_operators.py`](./prototypes/missing_operators.py) (NumPy, float64; runs in about a second), checked against functax, integrix, gaussx, pyrox and plumax at `main` on 4 Dec 2026. §5 lists what it measured.
+- **Prototype:** every number on this page comes from [`prototypes/missing_operators.py`](./prototypes/missing_operators.py) (NumPy, float64; runs in about a second), checked against functax, integrix, gaussx, pyrox and plumax at `main` on 4 Dec 2026. §5 lists what it measured, and `tests/test_missing_operators_prototype.py` reruns it in CI and checks that table against its output.
 - **Related:** [Probabilistic numerics](./probabilistic_numerics.md) (BayesCG, Bayesian quadrature and the ODE filter, now landed), [functax](./libraries/functax.md) and [integrix](./libraries/integrix.md) designs, [integrix over space](./libraries/integrix_spatial.md), [Stack layer map](./stack_layer_map.md), and filterax's [Sequential Monte Carlo design](https://github.com/jejjohnson/filterax/blob/docs/smc-design/docs/design_docs/features/sequential_monte_carlo.md), whose layout this page follows. The operator curriculum and the ranked list of 32 gaps it is drawn from are draft pages outside this repository; the gap rows cited below refer to that list.
 
 ## TL;DR
@@ -318,14 +318,14 @@ For an exponential Hawkes process λ\*(s | H\_t) = μ + ∑\_{t\_i ≤ t} α e^(
 | relative asymmetry ‖B − Bᵀ‖ / ‖B‖ of a Gaussian filter, by boundary mode | reflect 0, wrap 0, constant 0; mirror 0.089; nearest 0.18 |
 | share of that asymmetry within the kernel's half-width of either edge (mirror, nearest) | 1.00 in both |
 | the same for the masked normalised convolution, 30 % of cells masked | 0.84 |
-| dot-product test of the scatter-through-the-index-map adjoint (reflect, wrap, masked) | 2 × 10⁻¹⁶, 4 × 10⁻¹⁵, 3 × 10⁻¹⁶ |
+| dot-product test of the scatter-through-the-index-map adjoint (reflect, wrap, masked) | 4 × 10⁻¹⁶, 4 × 10⁻¹⁵, 8 × 10⁻¹⁶ |
 | coarse-grid correction with R = Pᵀ against R = ½ Pᵀ, 1-D Poisson, 65 to 33 points | identical to 0 |
 | restriction of a constant 1 with R = Pᵀ and R = ½ Pᵀ (interior values) | 2 and 1 |
 | mass error of a conservative 2:1 restriction | below 4 × 10⁻¹⁵ |
 | transect flux / Q, wind along x, at 200, 500 and 2,000 m | trace with a 400-node line rule: 1.0004, 1.0000, 1.0000; one-pixel strip: 1.0000 at all three |
 | transect flux / Q, wind at 30°, at 200 and 500 m | trace: 1.0000, 1.0000; one-pixel strip: 1.124, 1.025 |
 | second-kind equation, k = exp(−(x − s)²), λ = ½, f = cos πx on \[0, 1\], max error of the Nyström interpolant against N = 64 | N = 4, 8, 16: Gauss–Legendre 4 × 10⁻⁵, 5 × 10⁻¹², 2 × 10⁻¹⁶; trapezoid 4 × 10⁻³, 8 × 10⁻⁴, 2 × 10⁻⁴ |
-| rank-one kernel x s with λ = 1 and f = x, exact u = 1.5 x | error 7 × 10⁻¹⁶ at 8 Gauss–Legendre nodes |
+| rank-one kernel x s with λ = 1 and f = x, exact u = 1.5 x | error 4 × 10⁻¹⁶ at 8 Gauss–Legendre nodes |
 | kernel mean of an RBF (length 0.2) under U\[0, 1\] as 𝒦 1 with 32 nodes, against the erf closed form | 4 × 10⁻¹⁶ |
 | nonzeros of a Gaussian spectral response on a 0.01 cm⁻¹ grid from 4,000 to 5,000 cm⁻¹ (10⁵ nodes), cut at 10⁻⁶ of the peak | EMIT-like band (FWHM 16 cm⁻¹): 7,174; Sentinel-2 B12-like band (FWHM 376 cm⁻¹): all 10⁵ |
 | detected fraction of events, 0.5 events day⁻¹, 6-hour events, 5-day revisit, 40 % cloud, logistic P\_d with mid-point 400 kg h⁻¹, lognormal sizes with median 300 kg h⁻¹; 400 simulated years | simulated 0.0125 (912 of 73,057); schedule × clear sky × 𝔼\[P\_d\] = 0.0125 |
@@ -779,13 +779,24 @@ def solve_second_kind(
     *,
     solver: lx.AbstractLinearSolver | None = None,
     symmetric: bool = False,
+    positive_definite: bool = False,
 ) -> "SecondKindSolution":
     """Solve u − λ𝒦u = f by the quadrature method; `.at(x)` is the Nyström interpolant.
+
+    A symmetric kernel makes the symmetrised system symmetric but not definite:
+    once λ passes 1/ρ(W^(1/2) K W^(1/2)) it is indefinite yet invertible, and CG
+    can break down on it. CG is therefore chosen only on the caller's promise of
+    definiteness, which holds for a positive semi-definite kernel when λ ≤ 0 or
+    λ < 1/ρ(W^(1/2) K W^(1/2)).
 
     Algorithm:
         1. Build 𝒦 with targets on the nodes.
         2. Form I − λKW, or I − λW^(1/2) K W^(1/2) when symmetric.
-        3. Solve with GMRES, or CG when symmetric; implicit gradients through lineax.
+        3. Solve with CG when positive_definite (which requires symmetric),
+           otherwise GMRES; implicit gradients through lineax.
+
+    Raises:
+        ValueError: If positive_definite is set without symmetric.
     """
     ...
 
@@ -1026,7 +1037,7 @@ Each step is one issue, filed in the repository whose code changes and linked as
 | S5 | integrix, then plumax and radtrax | `integrix.green` with `PoissonGreen`, `ScreenedPoissonGreen`, `HeatGreen`, `green_operator`; plumax `GaussianPlumeColumn`; radtrax band radiances through `response_operator` | a manufactured Poisson solution; the cell average of log r against its closed form; the plume's crosswind integral times U equals Q | GS-D7, GS-O3, S4 |
 | S6 | pyrox-xtreme | `ScheduleRetention`, `MarkovModulatedPoisson`, `mmpp_no_event_log_prob`, the forward filter of the on–off state | detected fraction against schedule × clear sky × 𝔼\[P\_d\] (§5); MMPP persistency against simulation (0.355 against 0.354) | GS-D8, GS-O5 |
 | S7 | plumax | `conditional_occurrence_probability`, `conditional_wait_time` for Hawkes and renewal intensities, with posterior versions | closed forms against forward simulation of the same process given the same history | GS-O6, S6 not required |
-| S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5) | S4 |
+| S8 | integrix | `solve_second_kind`, `SecondKindSolution`, `ConvergenceError` | the rank-one case to 10⁻¹⁵; spectral convergence with Gauss–Legendre (§5); a symmetric indefinite system (constant kernel, two weights of ½, λ = 2) solved by GMRES, never CG | S4 |
 | S9 | integrix, then pyrox-xtreme | `VolterraOperator` with the exponential scan; pyrox-xtreme's Hawkes compensator on it | the scan against a dense causal quadrature; the Hawkes log-likelihood unchanged | GS-D9, S4 |
 | S10 | geostack | update the Operator Curriculum page and the gaps doc as steps land; add the decisions to the functax and integrix design pages | every coverage row checked against the released names | after each step |
 

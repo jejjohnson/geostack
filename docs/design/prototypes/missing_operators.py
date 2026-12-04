@@ -136,8 +136,9 @@ for c in [1.0, 0.5]:
             f"coarse correction, c = 1 vs c = 1/2: max diff {np.max(np.abs(corr - corr_ref)):.1e}"
         )
 const = np.ones(nf)
+interior = slice(1, -1)
 print(
-    f"restriction of a constant: c = 1 gives {np.mean(p.T @ const):.3f}, c = 1/2 gives {np.mean(0.5 * p.T @ const):.3f} (interior 2.000 and 1.000)"
+    f"restriction of a constant, interior values: c = 1 gives {np.mean((p.T @ const)[interior]):.3f}, c = 1/2 gives {np.mean((0.5 * p.T @ const)[interior]):.3f}"
 )
 # conservative cell restriction 2:1 in 1-D
 cells_f = rng.normal(size=64)
@@ -340,6 +341,14 @@ for _ in range(trials):
         t += stay
         state_on = not state_on
     hits += got
+# MMPP closed form of section 4.9: 1 - pi exp(tau (G - Lambda)) 1, stationary pi
+switch_on, switch_off = 1 / off_mean, 1 / on_mean
+generator = np.array([[-switch_on, switch_on], [switch_off, -switch_off]])
+rates = np.diag([0.0, rate_on])
+pi_stat = np.array([switch_off, switch_on]) / (switch_on + switch_off)
+eigval, eigvec = np.linalg.eig(horizon * (generator - rates))
+propagator = (eigvec * np.exp(eigval)) @ np.linalg.inv(eigvec)
+p_closed = 1 - float(np.real(pi_stat @ propagator @ np.ones(2)))
 print(
-    f"P(event in next {horizon:.0f} d): on-off truth {hits / trials:.3f}; Poisson with the same mean rate {1 - np.exp(-mean_rate * horizon):.3f}"
+    f"P(event in next {horizon:.0f} d): on-off simulated {hits / trials:.3f}; MMPP closed form {p_closed:.3f}; Poisson with the same mean rate {1 - np.exp(-mean_rate * horizon):.3f}"
 )
