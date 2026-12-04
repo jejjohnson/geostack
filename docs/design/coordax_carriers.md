@@ -1,8 +1,8 @@
 ---
-title: "Carriers on coordax: DimArray, GeoArray and CField"
-subtitle: "Design · pipekit-array, geotoolz-array and gridax, and what depending on coordax would change"
-short_title: Carriers on coordax
-description: "Three ways for pipekit-array's DimArray, geotoolz-array's GeoArray and gridax's CField to depend on coordax: as their base class, as their storage, or as a peer carrier behind optional extras. A prototype on coordax 0.2.9 measured each against the invariants the three packages hold today (no JAX at import, NumPy and dask backends, one compile for every scene, the stagger check). It recommends the peer form: coordax's Field joins pipekit's adapter registry, and geoarray and gridax each own a coordinate type that carries their metadata across."
+title: "Patterns from coordax for DimArray, GeoArray and CField"
+subtitle: "Design · pipekit-ops, pipekit-array, geotoolz-array and gridax, and seven ideas taken from coordax without depending on it"
+short_title: Patterns from coordax
+description: "coordax does several things better than the stack's three carriers: coordinates that slice and serialise themselves, an xarray reader that asks each coordinate type to claim a DataArray and says why each declined, mapping over several named dims with a pluggable vmap, positional axes in place of an invented name, coordinates that expose derived fields, rich display and abstract carriers for eval_shape. A prototype measured each against pipekit-array 0.3.3, geotoolz-array 0.6.1 and gridax 0.4.4. This page proposes taking all seven into the carriers, and records why depending on coordax itself was measured and rejected."
 date: 2026-12-04
 keywords:
   - coordax
@@ -10,6 +10,8 @@ keywords:
   - GeoArray
   - CField
   - carriers
+  - coordinates
+  - pipekit-ops
   - pipekit-array
   - geotoolz-array
   - gridax
@@ -24,72 +26,89 @@ numbering:
 
 4 Dec 2026 · proposed, nothing decided
 
-- **Status:** proposed. It reopens GA-T4 and LL-G2 (21 Oct 2026, [geoarray](./geoarray.md) and [labeled lane](./labeled_lane.md)), which made coordax an optional converter for `GeoArray`, and extends the question to `DimArray` and `CField`. Decisions CX-D1 to CX-D5 and questions CX-O1 to CX-O6 are the owner's.
-- **Repositories:** pipekit (pipekit-array, pipekit-ops), geotoolz (geotoolz-array), gridax, and geostack for this page.
+- **Status:** proposed. Decisions CP-D1 to CP-D9 and questions CP-O1 to CP-O6 are the owner's. It keeps GA-T4 and LL-G2 (21 Oct 2026, [geoarray](./geoarray.md) and [labeled lane](./labeled_lane.md)): coordax stays out of the carriers' dependencies.
+- **Repositories:** pipekit (pipekit-ops, pipekit-array), geotoolz (geotoolz-array), gridax, and geostack for this page.
 - **Surveyed:** `origin/main` of pipekit at `7568691` (pipekit-array 0.3.3), geotoolz at `ba3bd0c6` (geotoolz-array 0.6.1) and gridax at `83c8b27` (gridax 0.4.4), fetched on 4 Dec 2026, with coordax 0.2.9 from PyPI read in full.
-- **Prototype:** every number on this page comes from `p1_imports_backends.py` to `p5_field_adapter.py` in `scratch/geostack/coordax-port/`, with each script's printed output beside it. They ran on CPU with JAX 0.12.1, NumPy 2.4, xarray 2026.12.0 and Python 3.13, against the three packages installed from the commits above. The prototype section lists what each script measured.
+- **Prototype:** every number on this page comes from a script in `scratch/geostack/coordax-port/`, with each script's printed output beside it: `patterns/q1_coordinates.py` to `patterns/q4b_batch_clash.py` for the seven patterns, and `p1_imports_backends.py` to `p5_field_adapter.py` for the port that was rejected. They ran on CPU with JAX 0.12.1, NumPy 2.4, xarray 2026.12.0 and Python 3.13, against the three packages installed from the commits above.
 
 ## TL;DR
 
-- **coordax would give the stack** a named array that keeps coordinate values inside `jit`, maps by name with `cmap`, checks coordinates on every operator, and lets a package define its own coordinate types with their own xarray round trip. Inside `jit` it costs nothing: its compiled programs had the same flops and bytes as bare arrays.
-- **A full port breaks three things the packages promise today**, and the prototype measured each:
-  - **No JAX at import.** pipekit-array, geoarray and gridax all import without JAX (0.12 s to 0.49 s), and gridax tests that it never loads JAX. `import coordax` loads JAX (0.84 s).
-  - **NumPy and dask backends.** A `Field` refuses dask data, turns NumPy data into JAX arrays on the first operator, and `cmap` cannot run a NumPy function. `DimArray` and `CField` keep NumPy as NumPy and dask as dask.
-  - **One compile for every scene.** coordax coordinates are static. A grid coordinate that holds the transform compiled once per origin (20 compiles for 20 origins), and patches with different origins could not be stacked for `vmap` at all. `GeoArray`'s leaf transform compiled once and stacked.
-- **Two smaller costs come with any port.** Run eagerly, a `Field` operator took about 1.2 ms on a 122 × 162 grid, against 40 µs for the bare array and for each carrier. And a plain `(x,)` array added to a `(y, x)` `Field` becomes a new positional axis, a `(162, 122, 162)` result with no error, where gridax broadcasts it.
-- **Recommended: coordax as a peer, behind optional extras (CX-D1).** coordax's `Field` joins pipekit's adapter registry as a fifth carrier, so every pipekit dim function works on it (CX-D2; the prototype adapter is about 25 lines). geoarray and gridax each own one coordinate type, `AffineGrid` and `StaggeredAxis`, that carries their metadata into a `Field` and back exactly (CX-D3). No package needs coordax to import, and no carrier changes for existing users.
-- **The hard dependency stays possible** as the storage form (option B), if the owner drops NumPy-only installs and the dask backend (CX-O1). The base-class form (option A) is not recommended for `GeoArray` on any answer, because a static transform recompiles per scene and cannot be batched.
+- **Depending on coordax was measured and rejected.** It would load JAX at import in three packages that promise not to, turn NumPy data into JAX arrays and refuse dask, and, for `GeoArray`, compile once per scene because its coordinates are static (20 compiles for 20 origins, and no `vmap` over patches). The numbers are in the background section.
+- **Its design is still better than ours in seven places**, and each can be taken without the dependency:
+  1. **Coordinates that slice themselves (CP-D1, CP-D2).** One `Coordinate` protocol in pipekit-ops, lifted from the one geoarray already has, so one generic `isel` replaces three adapters' metadata code. The prototype matched today's `pa.isel` in 40 of 40 cases for `CField` and 10 of 10 for `DimArray`, and geoarray's `SpectralAxis` worked through it unchanged.
+  2. **An xarray reader chain that explains a refusal (CP-D3).** Today, of the six calls that give one carrier's reader another carrier's DataArray, four drop the other carrier's metadata without a word, and two of those call the result a C-grid field: `CField.from_xarray` reads a georeferenced cube as a `CField` at T. A chain of readers, each returning a carrier or a reason, picked the right carrier for all three, and its refusal named why each reader declined.
+  3. **Mapping over several dims with a pluggable mapper (CP-D4).** One call over `("member", "time")` with `mapper=jax.vmap` or a loop, equal to nested `pa.map_over` to the bit.
+  4. **Positional axes in place of an invented name (CP-D5).** Today a bare `vmap` calls its new axis `"batch"`, and a carrier built inside `vmap` with a dim of its own called `"batch"` loses that name to the mapped axis. A positional axis (`None`) cannot clash, and `pa.tag` names it.
+  5. **Derived fields from coordinates (CP-D6).** A georeference's map coordinates computed from the leaf transform under `jit`: one trace for 20 origins.
+  6. **Rich display (CP-D7).** None of the three carriers has a notebook hook today.
+  7. **Abstract carriers (CP-D8).** `DimArray` and `CField` already accept a `jax.ShapeDtypeStruct` as data; `GeoArray` refuses one at construction.
+- **Nothing here changes what is static and what is a leaf.** The transform stays a float64 leaf and the stagger stays static, so every compile count stays what it is today.
 
 ## Motivation
 
-The stack has four carriers ([carrier arrays](../background/carrier_arrays.md)): `DimArray` says which axis is which, `GeoArray` where on Earth each pixel is, `CField` where in the cell each value sits, and `xr.DataArray` which value sits at which coordinate. The first three are pytrees with the array as the only leaf, or with the transform as a second leaf, so they cost nothing inside `jit`. The fourth is the only one that holds coordinate values, and it lives outside the trace.
+The stack has three carriers of its own ([carrier arrays](../background/carrier_arrays.md)): `DimArray` says which axis is which, `GeoArray` where on Earth each pixel is, and `CField` where in the cell each value sits. Each is a pytree whose array is a leaf and whose metadata is static, and each plugs into pipekit-ops's adapter registry, so one `pa.reduce` or `pa.isel` works on all three.
 
-coordax ([`neuralgcm/coordax`](https://github.com/neuralgcm/coordax), Apache-2.0, describing itself as an experiment) fills the gap between them: a `Field` holds coordinate objects inside the trace. Four things in it would be new to the stack.
+They grew separately, and it shows in four ways.
 
-- **Coordinate values inside `jit`.** A `LabeledAxis` holds latitude ticks or time stamps as static NumPy values, so model code can select or weight by them without leaving the trace.
-- **Mapping by name.** `cmap(fn)` maps `fn` over the named axes and hands it the positional ones, which replaces `vmap` with `in_axes` bookkeeping.
-- **Checked operators.** `+`, `*` and the rest align by name and raise when coordinates differ. A stagger written as a coordinate gets its check from coordax for free.
-- **Custom coordinate types.** A package subclasses `Coordinate`, and `cx.from_xarray(da, coord_types=…)` and `Field.to_xarray()` call its `from_xarray` and `to_xarray`, so the package decides what survives the round trip.
+- **Metadata code is written three times.** Each adapter slices its own labels, stagger or coordinates in `isel`, rebuilds itself in `rewrap`, and decides what it becomes when a dim goes. `DimArrayAdapter` spends 65 lines on this, `CFieldAdapter` 26, and geoarray 66 between its adapter and `GeoArray.isel`. geoarray already has a better shape for it: a `Coordinate` per dim that slices itself.
+- **The xarray boundary guesses.** Three readers each assume the DataArray is theirs. Given another carrier's DataArray, most of them return something wrong without an error.
+- **`vmap` invents a name.** A bare `vmap` over a carrier gives its new axis the dim `"batch"`, which is a real name a user may already have chosen.
+- **Notebook use is bare.** None of the carriers renders in Jupyter beyond its one-line `repr`, and `GeoArray` cannot be built from a shape alone.
 
-So the question is whether the three carriers should be rebuilt on it, to share one named-array core with the wider JAX community instead of keeping three. The question was asked once for `GeoArray` and answered no (GA-T4, LL-G2, 21 Oct 2026), because static coordinates recompile per scene. This page asks it again for all three carriers, with a prototype, and separates the parts of coordax the stack can take from the part it cannot.
+coordax ([`neuralgcm/coordax`](https://github.com/neuralgcm/coordax), Apache-2.0) solved each of these in its own `Field`. Its `Coordinate` classes slice themselves (`_isel`) and write and read their own xarray variables (`to_xarray`, a `from_xarray` class method that returns `NoCoordinateMatch(reason)` when the DataArray is not its kind). Its `cmap` takes the vmap to use as an argument. Its axes may be positional (`None`) until `tag` names them. Its coordinates expose derived values through `fields`, and a `Field` exposes them through `coord_fields`. It renders through treescope and builds abstract fields with `shape_struct_field`.
+
+The first version of this page asked whether to rebuild the carriers on coordax, and the prototype answered no. This version asks the better question: which of coordax's patterns do the carriers want, and what does each cost to take?
 
 ## User stories
 
-1. **A model developer in sesmax** writes the right-hand side of a shallow-water model. They want arithmetic by name with the stagger checked on every term, inside `jit`, instead of `gridax.combine` around each line.
-2. **An ocean analyst** has GLORYS as a `DataArray` and wants a zonal mean inside a jitted pipeline that keeps the latitude values, then the result back in xarray with the CRS intact.
-3. **A geotoolz user** tiles a 10 000 × 10 000 scene into patches, each with its own origin, and runs one jitted operator over a batch of patches. They need one compile and a stacked batch, whatever the origins.
-4. **A NumPy-only user of gridax** describes the grid a model ran on and computes diagnostics on a laptop without JAX installed, as gridax's package docstring promises.
-5. **A dask user of pipekit-array** reduces a 50 GB cube by name with `pa.reduce` and needs the result to stay lazy.
-6. **A coordax user from outside the stack** has model output as `Field`s and wants pipekit's dim functions and geoarray's georeference without converting by hand.
-
-Stories 1, 2 and 6 are what coordax adds. Stories 3, 4 and 5 are what the stack does today and a port must not break.
+1. **A pipekit maintainer** fixes a bug in how labels follow a list indexer, and wants to fix it once rather than in three adapters.
+2. **A gridax maintainer** adds a fifth C-grid point, and wants `isel` and demotion to follow from the new coordinate instead of from edits to `_located` and `rewrap`.
+3. **An ocean analyst** opens a NetCDF file whose DataArray might be a C-grid field, a georeferenced raster or neither. They call one `from_xarray` and expect either the right carrier or an error that says why none fit.
+4. **A geotoolz user** writes `jax.vmap` over patches whose own dims include one called `"batch"`, and expects the names to survive.
+5. **An ensemble user** computes a spatial mean for every member and every time step, under `vmap` on a GPU and in a plain loop on a laptop, with one call.
+6. **A retrieval developer** needs the map coordinates of every pixel centre inside a jitted model, for every scene, without recompiling per scene.
+7. **A notebook user** looks at a carrier in Jupyter and wants its dims, sizes, labels, position and georeference at a glance.
+8. **A pipeline author** plans the output of a patch-wise run with `jax.eval_shape` before any data exists.
 
 ## Scope
 
 **In scope**
 
-- How each carrier's storage, metadata and named mechanics would sit on coordax, in three depths: base class (A), storage (B) and peer (C).
-- The coordinate types the stack would own: an `AffineGrid` for a georeferenced pixel grid and a `StaggeredAxis` for a C-grid position.
-- coordax's `Field` in pipekit's adapter registry, and the xarray round trip through custom coordinate types.
+- Seven patterns, each taken into the carriers by the package that owns the concept: the coordinate protocol and the generic `isel` (pipekit-ops), the reader chain, the mapper, positional axes and display (pipekit-ops and pipekit-array), coordinate types and derived fields (geoarray, gridax), and abstract carriers (all three).
+- The coordinate types each carrier keeps: `Labels` for `DimArray` and `CField`, `Stagger` for `CField`, and geoarray's existing nine types.
 
 **Out of scope**
 
-- `GeoSwath` and `GeoPoints`. Their geometry is per-pixel and per-point leaves (`lat`, `lon`, `xy`), which a static coordinate cannot hold at all. They follow whatever `GeoArray` does.
-- The maths of any operator. No stencil, reduction or regridding changes.
-- Changes to coordax itself. Nothing here waits on an upstream release.
-- The xarray lane. `DataArray` stays the carrier for lazy, by-value and many-file work ([labeled lane](./labeled_lane.md)).
+- A dependency on coordax, in any form. The background section on it records why.
+- Operators on carriers. All three keep `__array_ufunc__ = None` and `combine`; coordax's operators and its plain-array broadcasting are not taken.
+- Coordinate values inside the trace for `DimArray`. pipekit-array's decision A9 keeps it to "no coordinates beyond static labels", and nothing here changes that.
+- `GeoSwath` and `GeoPoints`. Their geometry is per-pixel leaves; they gain the protocol later if the owner wants it.
 
 ## Background
 
+### Notation
+
+A carrier $c$ is a pair of an array and its coordinates:
+
+```math
+c = \left( \mathbf{x}, \mathcal{K} \right)
+```
+
+```math
+\mathcal{K} = \{ \kappa_{d} : d \in D_{c} \}
+```
+
+where $\mathbf{x}$ is the data of shape $(n_{1}, \ldots, n_{k})$, $D_{c}$ the tuple of its $k$ dims, and $\kappa_{d}$ the coordinate of dim $d$, if it has one. A coordinate holds static metadata about one dim: its labels, its position on the cell, its wavelengths. A leaf that varies per scene, such as `GeoArray`'s transform $\boldsymbol{\tau} \in \mathbb{R}^{6}$, is not a coordinate; it sits beside $\mathbf{x}$ in the leaves.
+
 ### What a carrier is to `jit`
 
-A carrier is flattened into leaves and static data. `jit` compiles once for each distinct pair of static data and leaf shapes, so the number of compiles over a set of carriers $\mathcal{C}$ is
+`jit` compiles once for each distinct pair of static data and leaf shapes, so the number of compiles over a set of carriers $\mathcal{C}$ is
 
 ```math
 N_{\mathrm{compile}} = \left| \{ (s(c), \mathrm{shape}(\ell(c))) : c \in \mathcal{C} \} \right|
 ```
 
-where $\ell(c)$ are the leaves of carrier $c$ and $s(c)$ its static data. Whatever sits in $s$ fixes the compiled program. Today the three carriers put the names, labels, CRS and stagger in $s$, and the array (plus `GeoArray`'s transform) in $\ell$:
+where $\ell(c)$ are the leaves of carrier $c$ and $s(c)$ its static data. The coordinates $\mathcal{K}$ are in $s$, so a pattern that only changes how coordinates are written changes no compile count, as long as it puts nothing new into $s$. Every pattern below keeps to that.
 
 The three carriers on `origin/main`, read from their source.
 
@@ -98,45 +117,51 @@ The three carriers on `origin/main`, read from their source.
 | Package, version | pipekit-array 0.3.3 | geotoolz-array 0.6.1 (`geoarray`) | gridax 0.4.4 |
 | Leaves | `data` | `data`, `transform` `(*batch, 6)` float64 | `data` |
 | Static | `dims`, `labels` | `crs`, `fill_value`, `attrs`, `dims`, `coords` | `dims`, `labels`, `stagger` |
-| Backends | NumPy, JAX, dask | NumPy, JAX | NumPy, JAX |
-| Imports JAX | no, registers when JAX is imported | no, the same hook | no, and a test checks it |
-| Operators | none; `pa.combine` | none; `combine` (GA-B1) | none; `gridax.combine` |
-| Users on `main` | geotoolz (11 source files), gridax (8) | geotoolz (86), plumax (5), radtrax (3) | sesmax (30 import it), gridax (10) |
+| Coordinates today | a dict of label tuples | nine `Coordinate` types, one per dim | label tuples and a stagger tuple |
+| Imports JAX | no | no | no, and a test checks it |
+| Notebook display | one-line `repr` | one-line `repr` | one-line `repr` |
 
-All three register as pytrees through pipekit-ops's `on_import("jax", …)` hook, so their packages never import JAX themselves. All three plug into pipekit-ops's adapter registry, which is how one `pa.reduce` or `pa.isel` works on each.
+### Slicing commutes with coordinates
 
-### What coordax holds
-
-A `Field` is a named array plus a dict of one-dimensional coordinates. Its pytree flattening puts the array in the leaves and the coordinates in the static data, and the `Coordinate` docstring requires every subclass to be registered as a static pytree node with `__eq__` and `__hash__`. A coordinate with more than one dim, such as a pixel grid on `(y, x)`, is split into a `SelectedAxis` per dim.
-
-A custom coordinate implements `dims`, `shape` and `_isel`, and optionally `fields`, `to_xarray` and a `from_xarray` class method. `_isel` is called on every coordinate of a `Field` for any selection, even one on another dim, so a coordinate without it breaks `isel` on the whole `Field` (the prototype hit this).
-
-`Field` has no `attrs` and no `name`. Its data must be a NumPy array, a JAX array or a type registered through `coordax.experimental.register_ndarray`.
-
-### Where each carrier's metadata would land
-
-Each piece of metadata, where it lives today and where it would live in a `Field`.
-
-| Metadata | Today | In a `Field` | Survives? |
-|---|---|---|---|
-| dim names | static `dims` | named axes | yes |
-| band, level or member labels | static `labels` | `LabeledAxis` ticks | yes |
-| C-grid position | static `stagger` | a `StaggeredAxis` coordinate per grid dim | yes, and checked by every operator |
-| affine transform | float64 leaf, `(*batch, 6)` | static `AffineGrid`, or a leaf beside the `Field` | only beside it, if it is to stay a leaf |
-| CRS | static `pyproj.CRS` | inside `AffineGrid` | yes |
-| fill value, attrs, name | static | nowhere | no: a `Field` has none |
-
-The transform is the one piece that does not fit. It is a leaf so that `jax.grad` reaches the georeference, `vmap` batches patches with different origins, and `jit` reuses one program across scenes ([geoarray](./geoarray.md)). It is float64 because a northing of 3.55 × 10⁶ m has a float32 spacing of 0.25 m. A pixel centre maps to
+Selection by position on dim $d$ with an indexer $\pi$ (an integer, a slice or a list of positions) acts on the data and on that dim's coordinate, and on nothing else:
 
 ```math
-x = c + a \left( j + \frac{1}{2} \right) + b \left( i + \frac{1}{2} \right)
+\mathrm{isel}_{d}(c, \pi) = \left( \mathbf{x}[\pi], \mathcal{K} \setminus \{ \kappa_{d} \} \cup \{ \kappa_{d}[\pi] \} \right)
+```
+
+where $\mathbf{x}[\pi]$ indexes axis $d$ and $\kappa_{d}[\pi]$ is the coordinate sliced the same way, or dropped when $\pi$ is an integer. Each adapter today writes this rule by hand for its own metadata. coordax writes it once and asks each coordinate for $\kappa_{d}[\pi]$; geoarray already does the same for its own coordinates.
+
+What a carrier becomes after a dim goes is a second rule. A `CField` that loses its last grid dim is a `DimArray`, because a value with no grid dim has no position on the cell. With a flag $\delta(\kappa) \in \{0, 1\}$ on each coordinate that says whether it defines the carrier's kind,
+
+```math
+\mathrm{kind}(c) = \begin{cases} \mathrm{CField} & \text{if } \exists \kappa \in \mathcal{K} : \delta(\kappa) = 1 \\ \mathrm{DimArray} & \text{otherwise} \end{cases}
+```
+
+so demotion is decided by the coordinates that are left, not by code in the adapter.
+
+### Mapping over named dims
+
+Mapping $f$ over dims $M = (m_{1}, \ldots, m_{j})$ of $c$ applies $f$ to every item and stacks the results, mapped dims first:
+
+```math
+\mathrm{map}_{M}(f, c)[i_{1}, \ldots, i_{j}] = f\left( \mathrm{isel}_{m_{1}, \ldots, m_{j}}(c, i_{1}, \ldots, i_{j}) \right)
+```
+
+where $i_{r}$ runs over $0, \ldots, n_{m_{r}} - 1$. The result does not depend on how the items are visited, so `jax.vmap`, a Python loop, or a sharded map are interchangeable ways to compute it, and the caller should be able to choose.
+
+### Map coordinates from the transform
+
+A `GeoArray`'s pixel centre $(i, j)$ sits at
+
+```math
+x_{ij} = c + a \left( j + \frac{1}{2} \right) + b \left( i + \frac{1}{2} \right)
 ```
 
 ```math
-y = f + d \left( j + \frac{1}{2} \right) + e \left( i + \frac{1}{2} \right)
+y_{ij} = f + d \left( j + \frac{1}{2} \right) + e \left( i + \frac{1}{2} \right)
 ```
 
-where $(a, b, c, d, e, f)$ is the transform, $i$ the row and $j$ the column. In coordax the six numbers would be static, so every new origin $(c, f)$ is a new $s(c)$ and a new compile.
+where $\boldsymbol{\tau} = (a, b, c, d, e, f)$ is the transform, $i$ the row and $j$ the column. Both are affine in the leaf $\boldsymbol{\tau}$, so they trace once for every scene of the same shape. Longitude and latitude are not: they need the CRS's projection, which pyproj computes on the host.
 
 ### Notation crosswalk
 
@@ -145,55 +170,80 @@ The same ideas under each library's names.
 | This page | coordax | pipekit-array | geoarray | gridax |
 |---|---|---|---|---|
 | carrier | `Field` | `DimArray` | `GeoArray` | `CField` |
-| dim names | `dims` | `dims` | `dims` | `dims` |
-| labels | `LabeledAxis.ticks` | `labels` | `coords` | `labels` |
-| coordinate | `Coordinate` | (adapter metadata) | `Coordinate` | (none) |
-| position on the cell | (custom coordinate) | — | — | `stagger`, `loc` |
-| map over named dims | `cmap` | `map_over` | — | — |
-| element-wise join | operators | `combine` | `combine` | `combine` |
+| coordinate $\kappa_{d}$ | `Coordinate` | (labels in the adapter) | `Coordinate` | (labels and stagger in the adapter) |
+| $\kappa_{d}[\pi]$ | `_isel` | `DimArrayAdapter.isel` | `Coordinate.isel` | `CFieldAdapter.isel` |
+| a reader's refusal | `NoCoordinateMatch(reason)` | — | — | — |
+| $\mathrm{map}_{M}$ | `cmap(f, vmap=…)` | `map_over(x, f, dim)`, one dim | — | — |
+| a positional axis | `None` in `dims`, `tag`, `untag` | `"batch"` from `vmapped_dims` | the same | the same |
+| derived values | `Coordinate.fields`, `Field.coord_fields` | — | `PixelGrid.centres(transform)` | `grid.coords(dim)` |
+| abstract carrier | `shape_struct_field` | accepts `ShapeDtypeStruct` | refuses it | accepts it |
 
-geoarray has its own `Coordinate` class for its labelled dims; it is not coordax's.
+## Background: why not depend on coordax
 
-## Background numerics
-
-**What the prototype measured.** One grid of 122 × 162 float32 values, the size of the background pages' running ocean window with its ghost ring. Timings are the minimum over five repeats of 200 calls on a shared CPU VM, so they are good to about ±20 %. Imports are the median of five fresh interpreters.
-
-The prototype's measurements.
+The first version of this page measured three depths of dependency: carriers as `Field` subclasses (A), carriers that store a `Field` (B), and coordax as a peer carrier behind an extra (C). The prototype measured each against what the packages promise today, on a 122 × 162 float32 grid.
 
 | Script | Measurement | Result |
 |---|---|---|
-| P1 | `import` time; is JAX loaded? | pipekit_array 0.12 s, geoarray 0.34 s, gridax 0.49 s, none loads JAX; coordax 0.84 s and loads JAX (JAX alone 0.74 s) |
-| P1 | NumPy data through one `+` | `DimArray` and `CField` stay NumPy; a `Field` returns a JAX array |
-| P1 | `cmap(np.nanmean)` | `TracerArrayConversionError`: `cmap` is `vmap`, so it runs JAX functions only |
-| P1 | dask data | `DimArray` keeps it lazy; `Field` raises `TypeError` |
-| P2 | `jit` over 20 scenes with different origins | `GeoArray` 1 compile; `Field` with a static `AffineGrid` 20; `Field` with the transform as a leaf beside it 1 |
-| P2 | compile of a 100-step diffusion `scan` | 138 ms, paid once per origin with a static `AffineGrid` |
-| P2 | `vmap` over 4 stacked patches with different origins | `GeoArray` and leaf-beside work; static `AffineGrid` raises `ValueError` (different pytree metadata) |
-| P2 | `GeoArray` → `DataArray` → `Field` → `DataArray` → `GeoArray` | default coordinate types: CRS lost (comes back `None`), transform rebuilt from the centres; with `AffineGrid`: transform and CRS exact; fill value, attrs and name lost either way |
-| P3 | U field times T field | `gridax.combine` raises `StaggerMismatchError`; coordax raises `ValueError` (coordinates differ) |
-| P3 | `(y, x)` field plus a plain `(x,)` array | gridax: `(122, 162)`; coordax: `(162, 122, 162)`, dims `(None, 'y', 'x')`, no error |
-| P3 | `jit` over points T, T, U, U, V | 3 compiles, as `CField`'s static stagger gives |
-| P4 | eager `add` with JAX data | bare 40 µs, `DimArray` 45 µs, `CField` 43 µs, `Field` 1 181 µs |
-| P4 | eager `nanmean` over x | bare 57 µs, `DimArray` 76 µs, `CField` 49 µs, `Field` 762 µs |
-| P4 | eager `add` with NumPy data | bare 3.4 µs, `DimArray` 11.6 µs, `CField` 12.3 µs, `Field` 1 204 µs (and the result is JAX) |
-| P4 | jitted programs | `add`: identical ops for all four; `nanmean`: `Field` has one extra `broadcast_in_dim`, and the compiled flops (157 990) and bytes (476 784) are identical |
-| P5 | `Field` registered as a pipekit carrier | `pa.reduce`, `pa.isel`, `pa.combine`, `pa.window` all work; U × T raises; `jit(pa.reduce)` traces once over 3 calls |
+| P1 | `import` time; is JAX loaded? | pipekit_array 0.12 s, geoarray 0.34 s, gridax 0.49 s, none loads JAX; coordax 0.84 s and loads JAX |
+| P1 | NumPy and dask data | `DimArray` and `CField` keep NumPy as NumPy and dask lazy; a `Field` turns NumPy into JAX on the first operator and refuses dask; `cmap(np.nanmean)` raises `TracerArrayConversionError` |
+| P2 | `jit` over 20 scenes with different origins | `GeoArray` 1 compile; a `Field` with a static grid coordinate 20; a `Field` with the transform as a leaf beside it 1 |
+| P2 | `vmap` over 4 patches with different origins | `GeoArray` works; a static grid coordinate raises `ValueError` |
+| P2 | xarray round trip | with a grid coordinate the transform and CRS are exact; fill value, attrs and name are lost in every form, as a `Field` has none |
+| P3 | `(y, x)` field plus a plain `(x,)` array | gridax `(122, 162)`; coordax `(162, 122, 162)` with no error |
+| P4 | eager `add` with JAX data | bare 40 µs, `DimArray` 45 µs, `CField` 43 µs, `Field` 1 181 µs; compiled programs identical |
+| P5 | a `Field` in pipekit's adapter registry | about 25 lines; `pa.reduce`, `isel`, `combine` and `window` work on it |
+
+Options A and B break the no-JAX import, the NumPy and dask backends, and for A the batched georeference. Option C works but keeps three named-array cores beside coordax's, which is the cost this page now attacks from the other side: take coordax's patterns into the one core the stack has. Whether to also ship the peer adapter of P5 is question CP-O6.
+
+## Background numerics
+
+**What the pattern prototype measured.** Small arrays, because nothing here is a cost per element: a `(member, y, x) = (3, 6, 8)` cube for slicing, a `(member, time, y, x) = (4, 5, 32, 32)` ensemble for mapping, and a 64 × 64 scene for derived fields. Timings are the mean of five calls after a warm-up on a shared CPU VM, so they are good to about ±20 %.
+
+The pattern prototype's measurements.
+
+| Script | Pattern | Measurement | Result |
+|---|---|---|---|
+| Q1 | coordinates | generic `isel` with `Labels` and `Stagger` against `pa.isel` on `CField`, points T, U, V, X, ten indexers each | 40 of 40 equal: data, dims, labels, stagger and the demotion to `DimArray` |
+| Q1 | coordinates | the same on `DimArray` | 10 of 10 equal |
+| Q1 | coordinates | geoarray's `SpectralAxis` through the generic `isel`, bands `[2, 0]` | labels `('B04', 'B02')`, wavelengths `(665.0, 490.0)`, with no change to geoarray |
+| Q1 | coordinates | `jit` over `CField` points T, T, U, U | 2 traces, as today |
+| Q1 | coordinates | metadata code in the adapters today | `DimArrayAdapter` `isel` + `rewrap` + `relabel` 65 lines; `CFieldAdapter` with `check_compatible` and `_located` 26; geoarray's adapter `isel` + `rewrap` 45 and `GeoArray.isel` 21 |
+| Q1 | coordinates | the prototype | generic `isel` and demotion 13 lines; `Labels` and `Stagger` 23 lines |
+| Q2 | reader chain | three readers today, each given each carrier's DataArray | see the table below: each reads its own; of the six cross calls, 2 raise and 4 drop metadata with no error |
+| Q2 | reader chain | a chain of the three, each returning a carrier or a reason | 3 of 3 right; a DataArray none of the two geo readers claims raises with both reasons |
+| Q3 | mapper | nested `pa.map_over` against one call over `("member", "time")` with `jax.vmap`, and with a loop | dims `('member', 'time')` in all three; vmap equals nested to 0.0, loop equals vmap to 2.2 × 10⁻⁸ |
+| Q3 | mapper | eager cost, 20 items | vmap 3.0 ms, loop 10.3 ms per call |
+| Q3 | mapper | `pa.map_over` with `np.nanmean` on NumPy data | falls back to a loop today and returns NumPy |
+| Q4 | positional axes | a bare `vmap` of each carrier | dims `('batch', 'y', 'x')` for all three |
+| Q4 | positional axes | `vmap` of 2 items, each a `('member', 'x')` carrier of shape (3, 4) | sizes `{batch: 2, member: 3, x: 4}` |
+| Q4 | positional axes | the same with the item's dim called `"batch"` | sizes `{batch: 2, batch_1: 3, x: 4}`: the user's dim is renamed `batch_1` and its name goes to the mapped axis |
+| Q5 | derived fields | `jit(lambda g: g.pixel_grid.centres(g.transform))` over 20 origins | 1 trace, shape (64, 64) |
+| Q5 | derived fields | pyproj longitude and latitude under `jit` | `TracerArrayConversionError`; on the host, lon 16.1116, lat 36.1395 at pixel (0, 0) |
+| Q6 | display | `_repr_html_`, `__treescope_repr__` or `_repr_mimebundle_` on each carrier | none on any |
+| Q7 | abstract carriers | a carrier built on a `ShapeDtypeStruct((3, 64, 64), float32)` | `DimArray` and `CField` build, and `eval_shape` of a mean over time gives dims `('y', 'x')`; `GeoArray` raises `TypeError` at construction |
+
+What each reader does with each carrier's DataArray today (Q2). Each DataArray is that carrier's own `to_xarray()`.
+
+| Reader | `GeoArray`'s DataArray | `CField`'s DataArray | `DimArray`'s DataArray |
+|---|---|---|---|
+| `GeoArray.from_xarray` | `GeoArray`, CRS 32633 | `AttributeError: 'NoneType' object has no attribute 'to_epsg'` | `ValueError`: no grid |
+| `CField.from_xarray` | `CField` at T, georeference dropped | `CField` at U | `CField` at T on `(member, time)` |
+| `pipekit_array.bridges.xarray.from_xarray` | `DimArray`, georeference dropped | `DimArray` on `(y_c, x_g)`, position dropped | `DimArray` |
 
 **What follows from it.**
 
-- **Inside the trace coordax is free.** Every compiled program matched the bare one in cost. Any cost is at import, eagerly, and in what it refuses.
-- **The import and backend costs are not overhead but loss of function.** A gridax that depends on coordax can no longer be installed without JAX, which is the point of its NumPy-only test, and a pipekit-array that stores data in a `Field` loses dask. Neither is a number to optimise; both are a decision (CX-O1).
-- **Eager use is about 25 times slower.** That matters for notebook and NumPy users of `DimArray` and `CField`, and not for model code under `jit`.
-- **A static transform is a compile per scene and no batches.** At 138 ms for a small program, the 10 000 × 10 000 scene of user story 3, cut into about 1 500 patches of 256 × 256, would spend about 3.5 minutes compiling. The failure to stack is worse than the cost: the patcher's batched path cannot exist on it. This confirms GA-T4 with measured numbers.
-- **The leaf-beside form works.** A `Field` for the names with the transform as a separate leaf compiled once and stacked. LL-G2 rejected it because it "breaks coordax's rule that coordinates are static". It does not break the rule, because the transform is not a coordinate. The cost is that coordax does not see the georeference, so `Field` operators cannot check that two grids match. That check stays geoarray's.
-- **The stagger fits coordax well.** Written as a `StaggeredAxis`, a wrong-point product raises from coordax's own operators, and a new point recompiles exactly as it does today.
-- **The plain-array rule differs, silently.** Every place in sesmax that adds a plain array to a located field would change meaning under coordax's operators. A port must keep pipekit's broadcasting at the boundary, or audit every such site.
+- **The coordinate protocol is a refactor, not a new behaviour.** It reproduced today's slicing and demotion exactly, kept the compile counts, and geoarray's types needed no change to pass through it. What it buys is one place to fix a slicing bug instead of three, and a new point or coordinate type that needs no adapter edit.
+- **The line counts are indicative, not a saving to promise.** The prototype handles labels, stagger and demotion; geoarray's `isel` also moves the transform's origin, which stays geoarray's code. The real saving is the adapters' metadata branches, not their whole bodies.
+- **The reader problem is real.** Four of the six cross calls drop metadata without an error. The worst is `CField.from_xarray`, which accepts anything and calls it T. pipekit's reader is right to return a `DimArray`, but it keeps gridax's `y_c` and `x_g` dim names, so the position is lost and a later `CField` cannot be built from it by name. One of the two errors is an `AttributeError` from inside geoarray, which does not say what was wrong.
+- **The mapper is a convenience, measured as exact.** Nesting `map_over` already works; the gain is one call and a choice of mapper. The loop is about three times slower eagerly here, which is the reason the choice belongs to the caller.
+- **The `"batch"` clash is a silent renaming.** It needs no unusual code: any function that builds a carrier with a dim called `"batch"` inside `vmap` triggers it.
+- **Derived fields are free under `jit` only for affine maps.** Map coordinates trace once per shape; longitude and latitude need pyproj and stay a host step.
 
 **Numerics that are design constraints.**
 
-- **Float64 transform.** Whatever carries the transform keeps it float64, which a static coordinate does (as Python floats) and a leaf does with `jax_enable_x64`.
-- **Coordinates must be exact.** coordax compares coordinates with `==`. Two grids built from the same transform by different arithmetic paths could differ in the last bit and refuse to combine; geoarray compares with a tolerance of 10⁻⁹ pixel. An `AffineGrid` must normalise its numbers when it is built, or compare with the same tolerance.
-- **`_isel` on every coordinate.** A coordinate type that forgets it breaks selection on the whole `Field`.
+- **Nothing new goes into the static data per scene.** A coordinate that held per-scene numbers would multiply compiles, as P2 measured for coordax's static grid.
+- **Coordinates compare exactly.** They are static and hashed; geoarray's float tolerance for transforms stays where it is, on the leaf.
+- **A coordinate must slice itself for every indexer kind.** An integer drops it, a slice or a list keeps it with the new size. A type that gets this wrong breaks `isel` on every carrier that holds it, as coordax's `_isel` does when missing.
 
 ## Prior art
 
@@ -201,248 +251,284 @@ Read on 4 Dec 2026.
 
 | Library | What it has | What to take | What to avoid |
 |---|---|---|---|
-| coordax 0.2.9 | `Field`, static 1-D coordinates, `cmap`, checked operators, custom coordinate types with their own xarray round trip | the coordinate-type protocol as the place for a georeference or a stagger; `cmap` for model code | static data for anything that varies per scene; its operators' plain-array rule at the stack's boundary |
-| `xarray.namedarray` (xarray 2026.12.0) | `NamedArray` with `dims`, `attrs` and `reduce`; no coordinates and no arithmetic operators | nothing new; it confirms that a named array without coordinates is a separate layer from one with them | — |
-| the stack's own carriers | a static/leaf split per carrier; JAX registered on import; one adapter registry | the registry as the way a new carrier joins | three copies of the named mechanics, which is what a port would remove |
+| coordax 0.2.9 | `Coordinate` with `_isel`, `to_xarray`, `from_xarray` and `fields`; `NoCoordinateMatch`; `cmap(fun, out_axes, *, vmap=jax.vmap)` and `cpmap`; positional axes with `tag` and `untag`; `__treescope_repr__`; `shape_struct_field` | all seven patterns | static data for per-scene numbers; its operators' plain-array broadcasting; JAX at import |
+| geoarray's coordinates (geotoolz-array 0.6.1) | a `Coordinate` protocol (`dim`, `size`, `labels`, `isel`) and nine types; `GeoArray.coord(dim)` and `labels(dim)` | the protocol itself, as the stack's starting point | the isinstance chain in its xarray writer (`_coordinate_vars`), which the protocol replaces |
+| xarray 2026.12.0 | `IndexVariable`s that slice with the data; an open backend-engine registry for readers | the idea that a reader is registered by the package that owns the format | coordinate values as arrays beside the data |
 
 ## What it builds on
 
 | Need | Upstream name | State |
 |---|---|---|
-| a carrier joins the dim functions | `pipekit_ops.carriers.register_adapter`, `register_lazy_adapter`, `NamedArrayAdapter` | today (pipekit-ops) |
-| the dim functions themselves | `pipekit_array.reduce`, `isel`, `combine`, `window` and the rest of `pipekit_array.named` | today (pipekit-array 0.3.3) |
-| a named array with coordinates in the trace | `coordax.Field`, `coordax.Coordinate`, `coordax.LabeledAxis`, `coordax.cmap` | not pinned (coordax 0.2.9) |
-| xarray round trip by coordinate type | `coordax.from_xarray(da, coord_types=…)`, `Coordinate.to_xarray()` | not pinned (coordax) |
-| the CF georeference on the xarray side | `GeoArray.to_xarray()` writes `spatial_ref` with `crs_wkt` and `GeoTransform` (LL-F1) | today (geoarray) |
-| the C-grid positions on the xarray side | `CField.to_xarray(grid, name)` writes xgcm `axis` and `c_grid_axis_shift` | today (gridax) |
-| the converter's home in geoarray | `geoarray.interop.coordax`, planned by LL-G1 | not started |
+| the adapter registry the generic `isel` sits behind | `pipekit_ops.carriers.register_adapter`, `NamedArrayAdapter` | today (pipekit-ops) |
+| the coordinate protocol | `geoarray._src.coords.Coordinate` | today (geoarray), to be lifted |
+| the dim functions | `pipekit_array.isel`, `reduce`, `map_over`, `batch` | today (pipekit-array 0.3.3) |
+| the batch naming to replace | `pipekit_array.named._carrier.vmapped_dims`, `core_dims` | today (pipekit-array) |
+| the readers to chain | `GeoArray.from_xarray`, `CField.from_xarray`, `pipekit_array.bridges.xarray.from_xarray` | today |
+| map coordinates from the transform | `PixelGrid.centres(transform)` | today (geoarray) |
+| a C-grid's coordinates at centres and faces | `grid.coords(dim)`, and the `x_c`, `x_g` variables `CField.to_xarray` writes | today (gridax) |
 
 **Gaps, each sent to the package that owns the concept.**
 
 | Gap | Owner | Why there |
 |---|---|---|
-| `FieldAdapter`, the adapter that makes a `Field` a carrier, behind a `coordax` extra | pipekit-array, in `pipekit_array.bridges.coordax` | pipekit-array already holds the xarray and sklearn bridges and registers xarray's adapter lazily the same way |
-| `AffineGrid`, a coordax coordinate for a georeferenced pixel grid, and `to_coordax` / `from_coordax` | geoarray, in `geoarray.interop.coordax` | geoarray owns the georeference and its xarray convention (LL-F1) |
-| `StaggeredAxis`, a coordax coordinate for a C-grid position, and `to_coordax` / `from_coordax` | gridax, beside `to_xarray` in its fields module | gridax owns the stagger and its xgcm convention |
+| the `Coordinate` protocol with `to_xarray` and `from_xarray`, `NoMatch`, and the generic coordinate `isel` | pipekit-ops, in `pipekit_ops.carriers` | the adapter registry lives there, and every carrier package already depends on it |
+| `Labels`, a coordinate for exact labels | pipekit-array | `DimArray` is its first user; gridax reuses it |
+| the reader registry and `pa.from_xarray` that walks it | pipekit-array, in `pipekit_array.bridges.xarray` | the xarray bridge is already there, behind the `xarray` extra |
+| `map_over` over several dims with `mapper=` | pipekit-array | `map_over` is there |
+| positional axes, `pa.tag`, `pa.untag` | pipekit-array, with the adapters in each package | `vmapped_dims` is there; each adapter's `dims` must accept `None` |
+| the HTML renderer | pipekit-ops | it reads only the adapter and the coordinates, so one renderer serves every carrier |
+| `to_xarray` and `from_xarray` on geoarray's nine types; the georeference reader; `coord_fields`; `ShapeDtypeStruct` data | geoarray | it owns the georeference and its CF convention (LL-F1) |
+| `Stagger`; the C-grid reader; `gridax.coord_fields(field, grid)` | gridax | it owns the stagger and its xgcm convention |
 
-**What stays where it is:** every carrier, its storage, its pytree registration and its operators. Nothing goes upstream into coordax.
+**What stays where it is:** every carrier's leaves, its static data, its pytree registration, its `combine`, and the float64 transform.
 
 ## Architecture
 
-### Three depths
+### The patterns by package
 
-The three ways to depend on coordax, against the invariants of today.
+| Pattern | pipekit-ops | pipekit-array | geoarray | gridax |
+|---|---|---|---|---|
+| 1. coordinates | `Coordinate`, `NoMatch`, `isel_coords` | `Labels`; `DimArray` stores its labels as coordinates | its nine types gain `to_xarray`, `from_xarray` | `Stagger`; `CField` stores labels and stagger as coordinates |
+| 2. reader chain | — | `register_reader`, `pa.from_xarray` | registers the georeference reader | registers the xgcm reader |
+| 3. mapper | — | `map_over(x, f, dims, mapper=)` | — | — |
+| 4. positional axes | `None` allowed in an adapter's `dims` | `vmapped_dims` gives `None`; `pa.tag`, `pa.untag` | adapter accepts `None` | adapter accepts `None` |
+| 5. derived fields | — | — | `GeoArray.coord_fields()` | `gridax.coord_fields(field, grid)` |
+| 6. display | `render_html(x)` | `DimArray._repr_html_` | `GeoArray._repr_html_` | `CField._repr_html_` |
+| 7. abstract carriers | — | `pa.shape_struct(x)` | accepts `ShapeDtypeStruct` data | — |
 
-| | A. Base class | B. Storage | C. Peer (recommended) |
-|---|---|---|---|
-| What changes | each carrier is a `Field` subclass, its metadata in coordinates | each carrier holds a `Field` for its names and labels, and keeps its own leaves (the transform) and static data | nothing in the carriers; a `Field` becomes a fifth carrier, with converters |
-| coordax dependency | hard, all three | hard, all three | optional extra, all three |
-| No JAX at import | broken | broken | kept |
-| NumPy stays NumPy, dask works | broken | broken | kept |
-| `GeoArray`: one compile per scene, batches | broken (20 compiles, no `vmap`) | kept (transform beside) | kept |
-| Stagger check | from coordax operators | from coordax operators | gridax's today; coordax's inside a `Field` |
-| Plain-array broadcasting | coordax's, silently different | coordax's unless the carrier wraps the operators | pipekit's on carriers, coordax's on `Field`s |
-| Eager cost per op | about 1.2 ms | about 1.2 ms | unchanged for carriers |
-| Named mechanics in the stack | one copy (coordax's) | one copy (coordax's) | three copies plus coordax's |
-| Work | rewrite three packages and about 150 consuming files | rewrite the three carriers' internals | three small modules |
-
-Option A fails for `GeoArray` on any answer to CX-O1, because the transform cannot be static. Option B is the only hard-dependency form that keeps the batched transform, and it costs the NumPy-only and dask paths. Option C keeps everything and adds a carrier, at the price of keeping three named-array cores.
-
-### Pieces of option C
-
-The pieces of the peer form, by rung.
+The pieces, by rung.
 
 | Piece | Rung | Kind | Package | Used by |
 |---|---|---|---|---|
-| `coordax.Field` | ⓪ structure | class | coordax (not pinned) | model code, analyses |
-| `AffineGrid` | ⓪ structure | static coordinate | geoarray | `to_coordax`, `from_coordax`, `cx.from_xarray` |
-| `StaggeredAxis` | ⓪ structure | static coordinate | gridax | the same, in gridax |
-| `FieldAdapter` | ① primitive | adapter | pipekit-array | every pipekit dim function |
-| `GeoArray.to_coordax`, `geoarray.from_coordax` | ① primitive | function | geoarray | users at the lane edge |
-| `CField.to_coordax`, `gridax.from_coordax` | ① primitive | function | gridax | model code |
-
-```mermaid
-flowchart LR
-  DA["xr.DataArray"] -->|"cx.from_xarray(coord_types)"| F["coordax.Field<br/>AffineGrid · StaggeredAxis · LabeledAxis"]
-  F -->|"to_xarray()"| DA
-  G["GeoArray<br/>leaf transform"] -->|"to_coordax()"| F
-  F -->|"from_coordax()"| G
-  C["CField<br/>static stagger"] -->|"to_coordax()"| F
-  F -->|"from_coordax()"| C
-  R["pipekit adapter registry"] --- G
-  R --- C
-  R --- D["DimArray"]
-  R ---|"FieldAdapter, lazy"| F
-```
+| `Coordinate`, `NoMatch` | ⓪ structure | protocol, record | pipekit-ops | every coordinate type, every reader |
+| `Labels`, `Stagger`, geoarray's nine types | ⓪ structure | static coordinates | pipekit-array, gridax, geoarray | the carriers |
+| `isel_coords` | ① primitive | function | pipekit-ops | every adapter's `isel` |
+| `pa.from_xarray`, `register_reader` | ① primitive | function, registry | pipekit-array | users at the xarray boundary |
+| `map_over` with `mapper=` | ① primitive | function | pipekit-array | analyses, ensembles |
+| `pa.tag`, `pa.untag` | ① primitive | function | pipekit-array | code after a bare `vmap` |
+| `coord_fields` | ① primitive | method, function | geoarray, gridax | model code under `jit` |
+| `render_html`, `pa.shape_struct` | ① primitive | function | pipekit-ops, pipekit-array | notebooks, planners |
 
 ### Protocols
 
-**`FieldAdapter`** implements pipekit-ops's `NamedArrayAdapter` for a fully named `Field`. `dims` refuses a `Field` with positional axes, because pipekit's functions name every axis. `labels` reads `LabeledAxis` ticks. `isel` calls `Field.isel`. `rewrap` keeps the coordinates of the dims that kept their size. `check_compatible` compares the coordinates of shared dims and raises on any difference, which is how a U and a T field refuse to combine. It is registered with `register_lazy_adapter("coordax", …)`: the prefix has no trailing dot, because coordax sets `Field.__module__` to `"coordax"`.
+**`Coordinate`** (pipekit-ops) is a `Protocol` with the four members geoarray's has today, `dim`, `size`, `labels` and `isel(index)`, plus three optional ones:
 
-**`AffineGrid(Coordinate)`** is frozen and registered static. It holds the six transform numbers as Python floats, the CRS as WKT, and the grid's size, on dims `(y, x)`. `to_xarray` writes `x` and `y` centres and a scalar `spatial_ref` with `crs_wkt`, `spatial_ref` and `GeoTransform`, exactly as `GeoArray.to_xarray` does (LL-F1). `from_xarray` matches `(y, x)` with a `spatial_ref` and reads them back. It normalises the transform when built, so equal grids compare equal.
+- `defining: bool`, default `False`. A carrier whose coordinates include a defining one keeps its kind; otherwise it demotes to `DimArray`. `Stagger` is defining; `Labels` is not.
+- `to_xarray() -> dict[str, tuple]`, the xarray variables this coordinate writes, keyed by name. It replaces geoarray's isinstance chain and gridax's hand-written `x_c` and `x_g`.
+- `from_xarray(dims, coords) -> Self | NoMatch`, a class method that claims the coordinate from a DataArray's coordinates or says why not.
 
-**`StaggeredAxis(Coordinate)`** is frozen and registered static: a dim name, a size and an xgcm position (`center`, `left`, `right`, `outer`, `inner`). Its `_isel` keeps the position. Its `to_xarray` and `from_xarray` use the `axis` and `c_grid_axis_shift` attributes that `CField.to_xarray` writes.
+Every implementation is a frozen dataclass, hashable, holding static values only. `isel(index)` with an integer is never called: the carrier drops the coordinate.
 
-**Converters.** `to_coordax` builds a `Field` whose coordinates carry the carrier's static metadata. `from_coordax` reads them back and takes as keyword arguments what a `Field` cannot hold (`fill_value`, `attrs` for a `GeoArray`). A `GeoArray` with a batched transform has no `AffineGrid`, so `to_coordax` raises for it and names `isel` on the batch dims.
+**`isel_coords(coords, indexers) -> dict[str, Coordinate]`** (pipekit-ops) is the coordinate half of the commuting rule. Each adapter's `isel` slices its data as it does today and calls this for the coordinates. Leaves beside the data, such as the transform, stay the adapter's job.
+
+**`NoMatch(reason: str)`** (pipekit-ops) is what a coordinate type or a reader returns when the input is not its kind. It is a value, not an exception, so a chain can collect every reason.
+
+**A reader** (pipekit-array) is a callable `reader(da) -> carrier | NoMatch`, registered with a name and a priority by the package that owns the carrier. `pa.from_xarray(da)` tries them in priority order and returns the first carrier; when every reader declines it raises `ValueError` listing each name and reason. `DimArray`'s reader is last and never declines. A reader that raises is recorded as declining, with the exception as its reason.
 
 ### Layout
 
 ```
-pipekit/packages/pipekit-array/src/pipekit_array/bridges/coordax.py   # FieldAdapter, registered lazily
-geotoolz/packages/geotoolz-array/src/geoarray/interop/coordax.py      # AffineGrid, to_coordax, from_coordax
-gridax/packages/gridax/src/gridax/_src/fields/coordax.py              # StaggeredAxis, to_coordax, from_coordax
+pipekit/packages/pipekit-ops/src/pipekit_ops/carriers/_coords.py      # Coordinate, NoMatch, isel_coords
+pipekit/packages/pipekit-ops/src/pipekit_ops/carriers/_display.py     # render_html
+pipekit/packages/pipekit-array/src/pipekit_array/named/_coords.py     # Labels, tag, untag, shape_struct
+pipekit/packages/pipekit-array/src/pipekit_array/bridges/xarray.py    # register_reader, from_xarray
+geotoolz/packages/geotoolz-array/src/geoarray/_src/coords.py          # the nine types gain to_xarray, from_xarray
+gridax/packages/gridax/src/gridax/_src/fields/coords.py               # Stagger, coord_fields
 ```
 
-Each module imports coordax at its top and is imported only when a `Field` reaches it, or when the user imports it. Each package gains a `coordax` extra pinned to `coordax>=0.2.9,<0.3`.
+No module imports JAX or xarray at its top. The display module writes HTML as a string and imports nothing.
 
 ## API proposal
 
-The sketches follow the house code-sketch form: a shapes header, then above each line its status, its equation and its shape.
+Each sketch shows today's call and the proposed one, in the order of the patterns.
 
-### pipekit-array: a `Field` is a carrier
+### 1. Coordinates that slice themselves
 
 ```python
-import coordax as cx
-import jax.numpy as jnp
-import pipekit_array as pa
+# Shapes: (member, y, x) = (3, 122, 162); an ocean ensemble with the ghost ring
+# Units:  u m s⁻¹
 
-# Shapes: (member, latitude, longitude) = (3, 360, 480); GLORYS at 1/12°
+# today (gridax)
+# CFieldAdapter.isel slices labels, keeps the stagger of dims left, and _located demotes
+# (member, y, x) at U → (y, x) at U
+u0 = pa.isel(u, member=0)
+
+# proposed (CP-D1, CP-D2)
+# the same call; each coordinate slices itself and the defining Stagger decides the kind
+# coords: member → Labels, y → Stagger("y", 122, "center"), x → Stagger("x", 162, "right")
+# (member, y, x) at U → (y, x) at U
+u0 = pa.isel(u, member=0)
+
+# proposed (CP-D2)
+# both Staggers dropped; only Labels is left, which is not defining
+# (member, y, x) at U → (member,) DimArray
+corner = pa.isel(u, y=0, x=0)
+```
+
+```python
+# proposed (CP-D1)
+# a new coordinate type written once; every carrier that holds it slices it
+@dataclass(frozen=True)
+class Stagger:
+    dim: str
+    size: int
+    position: str = "center"      # xgcm: center, left, right, outer, inner
+    defining: ClassVar[bool] = True
+    labels: ClassVar[None] = None
+
+    def isel(self, index) -> Stagger: ...   # the new size, the same position
+    def to_xarray(self) -> dict: ...         # axis, c_grid_axis_shift
+    @classmethod
+    def from_xarray(cls, dims, coords) -> Stagger | NoMatch: ...
+```
+
+### 2. One reader chain
+
+```python
+# Shapes: (y, x) = (16, 16) interior of a C-grid
+# Units:  u m s⁻¹
+
+# today (gridax)
+# any DataArray becomes a CField; one with no xgcm attributes is called T
+# DataArray (band, y, x) → CField (band, y, x) at T
+f = gridax.CField.from_xarray(geo_da)
+
+# proposed (CP-D3)
+# readers tried in priority order: georeference, C-grid, then DimArray
+# DataArray (band, y, x) with spatial_ref → GeoArray (band, y, x)
+# DataArray (y_c, x_g) with axis, c_grid_axis_shift → CField (y, x) at U
+# DataArray (member, time) → DimArray (member, time)
+carrier = pa.from_xarray(da)
+
+# proposed (CP-D3)
+# readers=("geoarray", "gridax") narrows the chain; a refusal names every reason
+# ValueError: no carrier reads this DataArray:
+#   geoarray: no spatial_ref coordinate
+#   gridax: no dim coordinate with an xgcm axis attribute
+carrier = pa.from_xarray(da, readers=("geoarray", "gridax"))
+```
+
+### 3. A mapper over several dims
+
+```python
+# Shapes: (member, time, y, x) = (4, 5, 32, 32)
 # Units:  η m
 
-# not pinned (coordax)
-eta = cx.from_xarray(glorys_ensemble.zos)            # DataArray → Field (member, latitude, longitude)  m
+# today (pipekit-array)
+# η̄[m, t] = mean over y, x of η[m, t]
+# (member, time, y, x) → (member, time)
+eta_bar = pa.map_over(eta, lambda m: pa.map_over(m, spatial_mean, "time"), "member")
 
-# proposed (CX-D2)
-# η̄(φ) = mean over λ of η(φ, λ)
-# (member, latitude, longitude) → (member, latitude)  m
-eta_zonal = pa.reduce(eta, jnp.nanmean, "longitude")
-
-# proposed (CX-D2)
-# (member, latitude, longitude) → (2, latitude, longitude), member ticks kept
-first_two = pa.isel(eta, member=[0, 1])
+# proposed (CP-D4)
+# the same, one call; mapper is jax.vmap by default, or "loop", or any vmap-like callable
+# (member, time, y, x) → (member, time)
+eta_bar = pa.map_over(eta, spatial_mean, ("member", "time"), mapper=jax.vmap)
 ```
 
-Nothing is imported until `eta` reaches `pa.reduce`, which loads `pipekit_array.bridges.coordax` through the lazy registration.
-
-### geoarray: a georeferenced grid as a coordax coordinate
+### 4. Positional axes
 
 ```python
-import geoarray
-from geoarray.interop.coordax import AffineGrid
+# Shapes: (patch, y, x) = (2, 3, 4)
 
-# Shapes: (band, y, x) = (4, 1000, 1000); Sentinel-2 at 20 m
-# Units:  ρ reflectance (1)
+# today (pipekit-array)
+# the mapped axis is named "batch"; an item's own "batch" dim is renamed "batch_1"
+# (y, x) per item → (batch, y, x); ("batch", x) per item → (batch, batch_1, x)
+out = jax.vmap(build)(patches)
 
-# proposed (CX-D3)
-# τ = (a, b, c, d, e, f) and the CRS become one static coordinate on (y, x)
-# GeoArray (band, y, x) → Field (band, y, x)
-field = scene.to_coordax()
+# proposed (CP-D5)
+# the mapped axis is positional until named; dim functions refuse it by name
+# ("batch", x) per item → (None, batch, x)
+out = jax.vmap(build)(patches)
 
-# proposed (CX-D3)
-# the same τ and CRS, read back exactly; fill and attrs passed in, as a Field has neither
-# Field (band, y, x) → GeoArray (band, y, x)
-scene_again = geoarray.from_coordax(field, fill_value=scene.fill_value, attrs=scene.attrs)
-
-# proposed (CX-D3)
-# xarray's spatial_ref and GeoTransform read into an AffineGrid
-# DataArray (band, y, x) → Field (band, y, x)
-field = cx.from_xarray(da, coord_types=(AffineGrid, cx.LabeledAxis, cx.DummyAxis))
+# proposed (CP-D5)
+# (None, batch, x) → (patch, batch, x)
+out = pa.tag(out, "patch")
 ```
 
-### gridax: a C-grid position as a coordax coordinate
+### 5. Derived fields
 
 ```python
-import gridax
-from gridax.fields import StaggeredAxis
+# Shapes: (y, x) = (64, 64); a scene at 20 m in UTM 33N
+# Units:  x, y m (projected)
 
-# Shapes: (y, x) = (122, 162) with the ghost ring
-# Units:  u m s⁻¹, h m
+# today (geoarray)
+# x_ij, y_ij from τ, traced once for every origin
+xs, ys = g.pixel_grid.centres(g.transform)
 
-# proposed (CX-D3)
-# u at U: x is StaggeredAxis("x", 162, "right"), y is StaggeredAxis("y", 122, "center")
-# CField (y, x) at U → Field (y, x)
-u_field = u.to_coordax()
+# proposed (CP-D6)
+# the same values as carriers on the scene's own dims, from the coordinates that hold them
+# GeoArray (band, y, x) → {"x": DimArray (y, x), "y": DimArray (y, x)}
+fields = g.coord_fields()
 
-# not pinned (coordax)
-# raises ValueError: x at "right" is not x at "center"
-uh = u_field * h.to_coordax()
-
-# proposed (CX-D3)
-# Field (y, x) → CField (y, x) at U
-u_again = gridax.from_coordax(u_field)
+# proposed (CP-D6)
+# a C-grid field's coordinates at its own position: faces along x for a U field
+# CField (y, x) at U → {"x": DimArray (x,), "y": DimArray (y,)}
+fields = gridax.coord_fields(u, grid)
 ```
 
-### What option B would look like, for comparison
+### 6 and 7. Display and abstract carriers
 
 ```python
-# proposed (option B, only if CX-O1 is answered no)
-# import geoarray imports JAX; NumPy data becomes JAX on the first operator
-@dataclasses.dataclass(frozen=True)
-class GeoArray:
-    field: cx.Field           # names and band labels; a leaf
-    transform: Float[Array, "*batch 6"]   # float64 leaf, beside the Field
-    crs: pyproj.CRS            # static
-    fill_value: float | None   # static
-```
+# Shapes: (time, y, x) = (3, 64, 64)
 
-`DimArray` would be a `Field` with `LabeledAxis` coordinates, and `CField` a `Field` with `StaggeredAxis` coordinates. Every consumer would keep its imports, but would get coordax's operators and plain-array rule.
+# proposed (CP-D7)
+# Jupyter shows a table: dims with sizes, dtype, backend, then one row per coordinate
+g   # GeoArray._repr_html_ → pipekit_ops.carriers.render_html(g)
+
+# proposed (CP-D8)
+# the same carrier with ShapeDtypeStruct data, for eval_shape and planning
+# GeoArray (time, y, x) → GeoArray (time, y, x) of ShapeDtypeStruct
+spec = pa.shape_struct(g)
+
+# today (pipekit-array)
+# DimArray (time, y, x) → DimArray (y, x)
+out = jax.eval_shape(lambda f: pa.reduce(f, jnp.mean, "time"), spec)
+```
 
 ## Usage examples
 
-These are sketches of how the API composes; none of them runs until the steps below land.
-
-**A thickness flux in model code, checked by position.**
+**An ensemble diagnostic end to end.** A NetCDF file of an ensemble of C-grid runs is read without knowing what it holds, reduced per member and time, and inspected.
 
 ```python
-import jax
+# Shapes: (member, time, y, x) = (4, 5, 122, 162) with the ghost ring
+# Units:  u m s⁻¹
 
-# Shapes: (y, x) = (122, 162) with the ghost ring
-# Units:  h m, u m s⁻¹, h u m² s⁻¹
+# proposed (CP-D3)
+# the xgcm reader claims it: x_g has axis "X" and c_grid_axis_shift 0.5
+# DataArray (member, time, y_c, x_g) → CField (member, time, y, x) at U
+u = pa.from_xarray(xr.open_dataarray("runs.nc"))
 
+# proposed (CP-D4)
+# ū[m, t] = mean over the interior of u[m, t]
+# (member, time, y, x) → (member, time) DimArray, the Staggers gone with y and x
+u_bar = pa.map_over(u, interior_mean, ("member", "time"))
 
-@jax.jit
-def thickness_flux_x(h, u, grid):
-    # today (gridax)
-    # h at U: (hᵢ + hᵢ₊₁) / 2 along x
-    # CField (y, x) at T → CField (y, x) at U
-    h_u = gridax.interpolate(h, grid, dst="U")
-
-    # proposed (CX-D3)
-    # F = h u at U; h at T times u at U would raise
-    # Field (y, x) at U
-    flux = h_u.to_coordax() * u.to_coordax()
-
-    # proposed (CX-D3)
-    # Field (y, x) → CField (y, x) at U
-    return gridax.from_coordax(flux)
+# proposed (CP-D7)
+u_bar   # a table: member 4, time 5; float32; jax; member labels
 ```
 
-`gridax.combine(jnp.multiply, h_u, u)` does the same today with the same check. What coordax adds is the operator syntax and `cmap`, so the gain grows with the number of terms in a function. gridax's operators keep taking `CField`s; model code converts at its edges (CX-O3). Inside the function, a plain array added to a `Field` gains a positional axis rather than broadcasting, so model code passes plain arrays through `cx.field` with their names first.
-
-**Patches stay on `GeoArray`; coordax sees one scene.**
+**A batched retrieval with map coordinates.** Patches of one scene, each with its own origin, go through one compiled model that needs every pixel's map coordinates.
 
 ```python
+# Shapes: (patch, band, y, x) = (16, 4, 64, 64); transforms (patch, 6) float64
+# Units:  x, y m (projected)
+
 # today (geopatcher)
-# one compile for the batch: the transforms are a (patch, 6) leaf
-# GeoArray (band, y, x) → GeoArray (patch, band, y_p, x_p)
-patches = patcher.split(scene)
+# GeoArray (band, H, W) → GeoArray (patch, band, y, x), one compile for every origin
+patches = patcher(scene)
 
-# today (geoops)
-cloud_mask = jax.jit(jax.vmap(detect_clouds))(patches)
+# proposed (CP-D6)
+# x_ij, y_ij per patch, traced once
+# GeoArray (band, y, x) → {"x": DimArray (y, x), "y": DimArray (y, x)}
+@jax.jit
+def retrieve(g):
+    xy = g.coord_fields()
+    return model(g, xy["x"], xy["y"])
 
-# proposed (CX-D3)
-# one scene, one static grid, for model code that wants coordinate values in the trace
-# GeoArray (band, y, x) → Field (band, y, x)
-field = scene.to_coordax()
-```
-
-**A coordax user hands a `Field` to the stack.**
-
-```python
-# proposed (CX-D2)
-# pipekit's dim functions on a Field that never was a carrier
-# (time, latitude, longitude) → (time, latitude, longitude, window)
-windows = pa.window(neuralgcm_output, longitude=5)
+# proposed (CP-D5)
+# the mapped axis comes back positional and is named once
+# (None, y, x) → (patch, y, x)
+out = pa.tag(jax.vmap(retrieve)(patches), "patch")
 ```
 
 ## Decisions
@@ -451,51 +537,58 @@ All proposed on 4 Dec 2026; none is decided.
 
 | ID | Decision | Main reason |
 |---|---|---|
-| CX-D1 | coordax is a peer of the three carriers behind optional extras (option C), not their base class or storage | the prototype measured that A and B break no-JAX imports and the NumPy and dask backends, and A also breaks batched georeferences |
-| CX-D2 | coordax's `Field` joins pipekit's adapter registry as a fifth carrier, in `pipekit_array.bridges.coordax`, registered lazily | every dim function then works on a `Field` for about 25 lines, and pipekit imports nothing until a `Field` arrives |
-| CX-D3 | geoarray owns `AffineGrid` and gridax owns `StaggeredAxis`, each with `to_coordax` and `from_coordax`, behind a `coordax` extra | the package that owns the metadata owns its coordinate and its xarray convention; the round trip of the transform and CRS was exact |
-| CX-D4 | `from_coordax` takes what a `Field` cannot hold (fill value, attrs) as arguments, and `to_coordax` raises on a batched transform | a `Field` has no attrs, and a static grid cannot hold a batch |
-| CX-D5 | GA-T4 and LL-G2 stand for `GeoArray`, with the leaf-beside form recorded as working | P2 confirmed a compile per origin and no batching for a static grid; the reason LL-G2 gave for rejecting the leaf-beside form does not hold |
+| CP-D1 | pipekit-ops owns a `Coordinate` protocol, lifted from geoarray's and extended with `defining`, `to_xarray` and `from_xarray`, and an `isel_coords` that every adapter uses for its coordinates | the prototype reproduced today's slicing on `DimArray` and `CField` in 50 of 50 cases, and geoarray's types passed unchanged |
+| CP-D2 | `DimArray` and `CField` store labels as `Labels` and the stagger as a `Stagger` per grid dim; demotion follows from `defining` | demotion is decided in one place, and a new point or coordinate needs no adapter edit |
+| CP-D3 | one `pa.from_xarray` walks readers registered by each carrier's package, each returning a carrier or `NoMatch(reason)`; `CField.from_xarray` refuses a DataArray with no xgcm attributes | four of the six cross calls today drop metadata with no error, two of them into a `CField` at T |
+| CP-D4 | `map_over` takes a tuple of dims and a `mapper=` (`jax.vmap` by default, `"loop"`, or any vmap-like callable) | one call for the common nested case, equal to nesting to the bit, and the mapper is the caller's choice |
+| CP-D5 | a bare `vmap` gives its new axis a positional dim (`None`); dim functions refuse a positional dim with an error naming `pa.tag`; `vmapped_dims` and `core_dims` stop treating `"batch"` as special | the `"batch"` name silently moves to the mapped axis when a user has a dim of that name |
+| CP-D6 | `GeoArray.coord_fields()` gives the map coordinates of the pixel centres as `DimArray`s from the leaf transform; `gridax.coord_fields(field, grid)` gives a field's coordinates at its own position; longitude and latitude stay a host step | affine coordinates trace once per shape; pyproj cannot run under `jit` |
+| CP-D7 | each carrier has a `_repr_html_` from one renderer in pipekit-ops that reads the adapter and the coordinates | no carrier has a notebook display today, and one renderer keeps the three consistent |
+| CP-D8 | `GeoArray` accepts `ShapeDtypeStruct` data, and `pa.shape_struct(x)` returns any carrier with abstract data | `DimArray` and `CField` already do; `GeoArray` is the one that refuses |
+| CP-D9 | no carrier depends on coordax | the port measured in P1 to P4 breaks no-JAX imports, the NumPy and dask backends and, for `GeoArray`, batched georeferences |
 
 ## Open questions
 
 | ID | Question | Recommended |
 |---|---|---|
-| CX-O1 | Do the three carriers keep NumPy-only installs and the dask backend? | Yes. gridax's package docstring promises that "a NumPy-only install can describe the grid a model ran on", and `tests/test_numpy_only.py` checks it; pipekit-array's dask path serves lazy cubes. If the answer is no, option B becomes viable, and this page's steps change to the B list below. |
-| CX-O2 | Should coordax wait for a user, as LL-G said ("only when somax or vardax ask")? | Ship CX-D2 now, because it is small and makes `Field`s from outside the stack usable; ship CX-D3 when sesmax's first model function on `Field`s is written. |
-| CX-O3 | Where do operators on `Field`s live: does gridax grow `Field` overloads, or does model code convert at its edge? | Convert at the edge. Overloads double gridax's surface for one user. |
-| CX-O4 | How is coordax pinned, given that it calls itself an experiment and deprecated `cx.wrap` within 0.2? | `coordax>=0.2.9,<0.3` in each extra, and a weekly CI job against the latest release. |
-| CX-O5 | Does `AffineGrid` compare with geoarray's 10⁻⁹ pixel tolerance, or normalise and compare exactly? | Normalise on construction (round the origin to a fixed fraction of the pixel) and compare exactly, as coordax expects of a hashable coordinate. |
-| CX-O6 | Should the background page on carriers present coordax as the fifth carrier once CX-D2 ships? | Yes, with the measured limits of this page. |
+| CP-O1 | Are readers registered when their package is imported, or through entry points, so that `pa.from_xarray` finds gridax's reader without `import gridax`? | Entry points (`pipekit.readers`), loaded on the first call. A reader that needs its package imported first is the same trap as the adapters' lazy registration, and the chain is only useful if it knows every reader. |
+| CP-O2 | Is a positional axis `None`, as in coordax, or a sentinel object that cannot be a user's name? | `None`. It is what coordax and jax's own named-axis work use, and it cannot be typed by accident. `to_xarray` refuses a carrier with a positional dim, naming `pa.tag`. |
+| CP-O3 | Do the carriers also get `__treescope_repr__`, as coordax's `Field` has? | Not now. treescope would be a new optional dependency for one viewer; `_repr_html_` covers Jupyter, VS Code and MyST. |
+| CP-O4 | Does `GeoArray`'s abstract form also allow an abstract transform? | Yes. Under `eval_shape` the transform is a leaf like the data, and a planner may not know the origins yet. |
+| CP-O5 | Does `coord_fields` on a `GeoArray` with a batched transform give batched fields? | Yes, `(*batch, y, x)`, since `centres` is affine in a `(*batch, 6)` transform; check it against a loop over the batch. |
+| CP-O6 | Is coordax's `Field` still registered as a fifth carrier behind an extra (P5's adapter)? | Only when a user brings `Field`s. The patterns above make the stack's carriers do what a `Field` would have added, and the adapter stays a small step for later. |
 
 ## Steps
 
-Each step is one issue, with its oracle and its gate. S1 and S2 can run in parallel after S0.
+Each step is one issue, with its oracle and its gate. S1 to S3 follow S0 and can run in parallel; S4, S6 and S7 are independent of the others; S5 changes every adapter and goes last.
 
 | Step | Repo | Work | Oracle | Gate |
 |---|---|---|---|---|
-| S0 | pipekit | `pipekit_array.bridges.coordax.FieldAdapter`, its lazy registration and the `coordax` extra | every dim function gives the same data on a `Field` as on a `DimArray` of the same values (`pipekit_array.testing.assert_matches_oracle`); `import pipekit_array` still loads neither JAX nor coordax | CX-D1, CX-D2 |
-| S1 | gridax | `StaggeredAxis`, `CField.to_coordax`, `gridax.from_coordax`, the `coordax` extra | `from_coordax(to_coordax(f))` equals `f` for every point; U × T raises; `tests/test_numpy_only.py` stays green | S0 released, CX-D3 |
-| S2 | geotoolz | `geoarray.interop.coordax`: `AffineGrid`, `to_coordax`, `from_coordax` | GG1 of the labeled lane: `from_coordax(to_coordax(g))` equals `g` given its fill and attrs; transform and CRS exact through `cx.from_xarray` with `AffineGrid`; a batched transform raises | S0 released, CX-D3, CX-D4 |
-| S3 | geostack | the carrier pages show coordax as the fifth carrier; GA-T4 and LL-G2 point here | the docs build | S0, CX-O6 |
-| S4 | sesmax | one model function written on `Field`s, behind the extra | equal to the `CField` version to float32 round-off | S1, CX-O2 |
-
-**If CX-O1 is answered no (option B):** B0 pipekit-array stores a `Field` in `DimArray` and drops dask; B1 gridax makes `CField` a `Field` with `StaggeredAxis` coordinates and deletes `test_numpy_only.py`; B2 geoarray stores a `Field` beside its transform leaf; B3 sesmax audits every plain-array operand of a located field. Each consumer's tests are the oracle.
+| S0 | pipekit | `Coordinate`, `NoMatch`, `isel_coords` in pipekit-ops; `Labels` in pipekit-array; `DimArray` stores its labels as coordinates | Q1: `pa.isel` on `DimArray` equal before and after for every indexer kind; `pipekit_array.testing` adapter tests green; `import pipekit_array` loads neither JAX nor xarray | CP-D1 |
+| S1 | gridax | `Stagger`; `CField` stores labels and stagger as coordinates; `CFieldAdapter` uses `isel_coords`; demotion from `defining` | Q1: 40 of 40 against the 0.4.4 behaviour; `tests/test_numpy_only.py` green; `jit` traces unchanged | S0 released, CP-D2 |
+| S2 | geotoolz | geoarray's protocol becomes pipekit-ops's; its nine types gain `to_xarray` and `from_xarray`; `_coordinate_vars` goes | every round-trip test of `GeoArray.to_xarray` and `from_xarray` unchanged | S0 released, CP-D1 |
+| S3 | pipekit, geotoolz, gridax | `register_reader` and `pa.from_xarray`; the georeference and xgcm readers; `CField.from_xarray` refuses without xgcm attributes | Q2: every carrier's own DataArray reads back as that carrier, and the six cross cases either pick the right carrier or raise with every reason | S1, S2, CP-D3, CP-O1 |
+| S4 | pipekit | `map_over` over a tuple of dims with `mapper=` | Q3: equal to nested `map_over` with `jax.vmap`; equal to round-off with a loop | CP-D4 |
+| S5 | pipekit, geotoolz, gridax | positional axes, `pa.tag`, `pa.untag`; every adapter's `dims` accepts `None`; `vmapped_dims` and `core_dims` without `"batch"` | Q4b: a `("batch", "x")` item under `vmap` keeps its name; grep of every consumer for a dim named `"batch"` that relied on the old name | S0 to S3, CP-D5, CP-O2 |
+| S6 | pipekit, geotoolz, gridax | `render_html` and the three `_repr_html_` | a snapshot test per carrier; the renderer imports nothing | CP-D7 |
+| S7 | pipekit, geotoolz | `pa.shape_struct`; `GeoArray` accepts `ShapeDtypeStruct` data | Q7: `eval_shape` of a reduction gives the same dims and shape as running it, for all three | CP-D8, CP-O4 |
+| S8 | geotoolz, gridax | `GeoArray.coord_fields()`, `gridax.coord_fields(field, grid)` | Q5: one trace over 20 origins; values equal to `PixelGrid.centres`; gridax's equal to the `x_c` and `x_g` that `to_xarray` writes | S1, S2, CP-D6, CP-O5 |
 
 ## What it does not do
 
 | Not here | Where instead |
 |---|---|
+| a dependency on coordax | none (CP-D9); a peer adapter later if asked (CP-O6) |
+| operators on carriers, or coordax's plain-array broadcasting | `combine` in each package, as today |
+| coordinate values inside the trace for `DimArray` | pipekit-array's A9 keeps it to labels |
+| longitude and latitude under `jit` | a host step with pyproj, or geoarray's reprojection |
 | lazy, by-value and many-file work | xarray and xrops ([labeled lane](./labeled_lane.md)) |
-| per-pixel and per-point geometry in a `Field` | `GeoSwath` and `GeoPoints`, which stay geoarray's |
-| changes to coordax | none needed |
-| operators on `Field`s in gridax or geoops | model code converts at its edge (CX-O3) |
 
 ## References
 
-- coordax: [repository](https://github.com/neuralgcm/coordax) and [documentation](https://coordax.readthedocs.io/), read at 0.2.9.
+- coordax: [repository](https://github.com/neuralgcm/coordax) and [documentation](https://coordax.readthedocs.io/), read at 0.2.9: `coordinate_systems.py` (`Coordinate`, `NoCoordinateMatch`, `fields`), `fields.py` (`cmap`, `cpmap`, `coord_fields`, `tag`, `untag`, `shape_struct_field`, `__treescope_repr__`).
 - xgcm's grid positions: [documentation](https://xgcm.readthedocs.io/), the convention gridax's `to_xarray` writes.
 - [geoarray](./geoarray.md), decisions GA-A2, GA-B1 and GA-T4; [labeled lane](./labeled_lane.md), LL-F1, LL-G1 and LL-G2.
-- pipekit-array's decision A9 (`packages/pipekit-array/docs/design/decisions.md` in pipekit), which keeps `DimArray` free of coordinate values.
+- pipekit-array's decision A9 (`packages/pipekit-array/docs/design/decisions.md` in pipekit), which keeps `DimArray` to static labels.
 - gridax's `docs/fields.md`, on why `CField` has no operators and no grid.
 - [Carrier arrays](../background/carrier_arrays.md), which introduces coordax's `Field` as a candidate carrier.
