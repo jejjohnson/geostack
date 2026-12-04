@@ -136,13 +136,101 @@ The reference is one of three things, in falling order of strength: the truth ψ
 
 Every geoscience question asks for one of four things, and what separates them is where the unknown sits relative to the data. Interpolation asks for an observable where it was not observed. State estimation asks for something hidden behind the data: a state, a parameter, a source. Forecasting asks for what comes after the data ends. The fourth asks for a map rather than a value, and it splits by what the map is learned from: a simulator (emulation), observations (identification, such as a closure learned from data), or no target at all (representation). Detection, classification, retrieval, attribution and derived products are not further kinds: each is one of these four. Neither is a counterfactual: it is one of the four, asked of a world that did not happen.
 
-:::{figure} ../images/lenses/geobench/fig04.png
-:label: fig-lens-geobench-4
-:alt: Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
-:width: 100%
+(fig-lens-geobench-4)=
+::::::{div}
+:class: gs-figure
 
+:::::{div}
+:class: gs-flow gs-flow-levels gs-gb-flow
+
+<div class="gs-gb-pr-panel" aria-label="Interpolation">
+<span class="gs-gb-pr-title">Interpolation</span>
+<span class="gs-gb-pr-sub">an observable, where it was not observed</span>
+<div class="gs-gb-pr-track">
+<span class="gs-gb-pr-clip"><span class="gs-gb-pr-hump" style="left:0%;width:28%;top:27%;height:22%"></span><span class="gs-gb-pr-trough" style="left:28%;width:20%;top:49%;height:21%"></span><span class="gs-gb-pr-hump" style="left:48%;width:37%;top:15%;height:34%"></span><span class="gs-gb-pr-trough" style="left:85%;width:30%;top:49%;height:21%"></span></span>
+<span class="gs-gb-pr-axis" style="top:100%"></span>
+<span class="gs-gb-pr-dot" style="left:3.9%;top:54%"></span><span class="gs-gb-pr-dot" style="left:13.1%;top:21%"></span><span class="gs-gb-pr-dot" style="left:27.2%;top:56%"></span><span class="gs-gb-pr-dot" style="left:36.2%;top:70%"></span><span class="gs-gb-pr-dot" style="left:52.2%;top:39%"></span><span class="gs-gb-pr-dot" style="left:61.1%;top:28%"></span><span class="gs-gb-pr-dot" style="left:70%;top:28%"></span>
+<span class="gs-gb-pr-ring" style="left:19.8%;top:28%">?</span><span class="gs-gb-pr-ring" style="left:43.9%;top:66%">?</span><span class="gs-gb-pr-ring" style="left:85.9%;top:54%">?</span>
+</div>
+</div>
+
+::::{div}
+:class: gs-gb-pr-panel
+
+<span class="gs-gb-pr-title">State estimation</span><span class="gs-gb-pr-sub">a hidden state or parameter behind the data</span>{span .gs-gb-pr-lab}`$\vect{y}$, observed`
+
+:::{div}
+:class: gs-gb-pr-track gs-gb-pr-tall
+<span class="gs-gb-pr-axis" style="top:31%"></span><span class="gs-gb-pr-drop" style="left:3.9%;top:31%;height:62%"></span><span class="gs-gb-pr-drop" style="left:13.1%;top:31%;height:59%"></span><span class="gs-gb-pr-drop" style="left:27.2%;top:31%;height:58%"></span><span class="gs-gb-pr-drop" style="left:36.2%;top:31%;height:58%"></span><span class="gs-gb-pr-drop" style="left:52.2%;top:31%;height:62%"></span><span class="gs-gb-pr-drop" style="left:61.1%;top:31%;height:54%"></span><span class="gs-gb-pr-drop" style="left:70%;top:31%;height:49%"></span><span class="gs-gb-pr-hump gs-gb-pr-hidden" style="left:0%;width:55%;top:89%;height:8%"></span><span class="gs-gb-pr-hump gs-gb-pr-hidden" style="left:55%;width:45%;top:79%;height:18%"></span><span class="gs-gb-pr-dot" style="left:3.9%;top:11%"></span><span class="gs-gb-pr-dot" style="left:13.1%;top:11%"></span><span class="gs-gb-pr-dot" style="left:27.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:36.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:52.2%;top:11%"></span><span class="gs-gb-pr-dot" style="left:61.1%;top:11%"></span><span class="gs-gb-pr-dot" style="left:70%;top:11%"></span>
+:::
+
+{span .gs-gb-pr-lab}`$\vect{x}, \gvect{\theta}$: hidden`
+::::
+
+<div class="gs-gb-pr-panel" aria-label="Forecasting">
+<span class="gs-gb-pr-title">Forecasting</span>
+<span class="gs-gb-pr-sub">the state after the data ends</span>
+<div class="gs-gb-pr-track gs-gb-pr-tall gs-gb-pr-gap">
+<span class="gs-gb-pr-cone" style="left:60%;width:40%;top:8.5%;height:80.5%"><span></span></span>
+<span class="gs-gb-pr-axis" style="top:100%"></span>
+<span class="gs-gb-pr-now" style="left:60%"></span><span class="gs-gb-pr-nowlab" style="left:60%">now</span>
+<span class="gs-gb-pr-dot" style="left:5%;top:70%"></span><span class="gs-gb-pr-dot" style="left:15%;top:50%"></span><span class="gs-gb-pr-dot" style="left:25%;top:61%"></span><span class="gs-gb-pr-dot" style="left:35%;top:40%"></span><span class="gs-gb-pr-dot" style="left:45%;top:53%"></span><span class="gs-gb-pr-dot" style="left:55%;top:46%"></span>
+</div>
+</div>
+
+::::{div}
+:class: gs-gb-pr-panel
+
+<span class="gs-gb-pr-title">Learning a map</span><span class="gs-gb-pr-sub">the map itself, split by what it learns from</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+From a simulator · emulation
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{x}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$\hat{f} \approx f$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box}`$\vect{y}$`
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: the simulator</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+From observations · identification
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{y}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$g_\text{clo}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box}`$f(\cdot ; g_\text{clo})$`
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: none, scored online</span>
+
+:::{div}
+:class: gs-flow-title gs-gb-pr-kind
+No target · representation
+:::
+
+:::{div}
+:class: gs-gb-pr-row
+{span .gs-gb-pr-box}`$\vect{x}$`<span class="gs-gb-pr-arr"></span>{span .gs-gb-pr-box .gs-gb-pr-learn}`$\vect{z} = g_\text{enc}(\vect{x})$`<span class="gs-gb-pr-arr"></span><span class="gs-gb-pr-box">a task</span>
+:::
+
+<span class="gs-gb-pr-lab gs-gb-pr-ref">ref: none, scored by probes</span>
+::::
+
+:::{div}
+:class: gs-gb-pr-world
+<span class="gs-gb-pr-wt">Any of the four, in another world</span>{span .gs-gb-pr-sub}`set an input by intervention: $\mathrm{do}(\vect{u} = \vect{u}_1)$`
+:::
+:::::
+
+:::{div}
+:class: gs-figcap
 Filled dots are observations, rings are what is asked for. The primitive fixes which truth a benchmark can have: interpolation can be scored on real data by holding observations back, state estimation cannot. The fourth has a reference only when it learns from a simulator.
 :::
+::::::
 
 Here $\vect{s} \in \Omega$ is a location, $t$ a time, $\vect{y}_{1:N}$ the $N$ observations and $(\vect{s}_*, t_*)$ a test point; $T$ is the last observed step and $\ell$ the lead time in steps; $f$ is the forward map (one model step, or the observation operator), $\hat{f}(\cdot ; \gvect{\theta}_\text{emu})$ its learned stand-in with weights $\gvect{\theta}_\text{emu}$ ($\gvect{\theta}_\text{emu} \in \mathbb{R}^{D_{\theta_\text{emu}}}$), $g_\text{clo}(\cdot ; \gvect{\theta}_\text{clo})$ a learned piece of the model (a closure, a parameterisation, a term of the dynamics) with weights $\gvect{\theta}_\text{clo}$ ($\gvect{\theta}_\text{clo} \in \mathbb{R}^{D_{\theta_\text{clo}}}$), and $g_\text{enc}$ an encoder with parameters $\gvect{\nu}$ ($\gvect{\nu} \in \mathbb{R}^{D_\nu}$), whose code is $\vect{z} \in \mathbb{R}^{D_z}$.
 

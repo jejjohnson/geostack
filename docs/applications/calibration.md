@@ -30,22 +30,22 @@ Three state-space problems whose answers are known: a linear-Gaussian state spac
 
 Calibration has no domain. Its three problems have posteriors known exactly, or by a long 4D-Var, so any failure is the engine's, not the science's. It is the proving ground the other four applications stand on.
 
-**A linear-Gaussian state space.** With transition 𝐀, observation operator 𝐇 and both noises Gaussian, the Kalman smoother gives the exact posterior p(𝐱_{1:T} | 𝐲_{1:T}):
+**A linear-Gaussian state space.** With transition $\mat{A}$, observation operator $\mat{H}$ and both noises Gaussian, the Kalman smoother gives the exact posterior $p(\vect{x}_{1:T} \mid \vect{y}_{1:T})$:
 
 $$
-\mathbf{x}_t = \mathbf{A} \mathbf{x}_{t-1} + \boldsymbol{\eta}_t, \text{ } \mathbf{y}_t = \mathbf{H} \mathbf{x}_t + \boldsymbol{\varepsilon}_t, \text{ } \boldsymbol{\eta}_t \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\eta), \text{ } \boldsymbol{\varepsilon}_t \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon)
+\vect{x}_t = \mat{A} \vect{x}_{t-1} + \gvect{\eta}_t, \ \ \ \  \vect{y}_t = \mat{H} \vect{x}_t + \gvect{\varepsilon}_t, \ \ \ \  \gvect{\eta}_t \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\eta), \ \ \ \  \gvect{\varepsilon}_t \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)
 $$
 
-**Lorenz-63.** Three variables and chaos, with the classic constants (a, r, b) = (10, 28, 8/3):
+**Lorenz-63.** Three variables and chaos, with the classic constants $(a, r, b) = (10, 28, 8/3)$:
 
 $$
-\dot{x}_1 = a (x_2 - x_1), \text{ } \dot{x}_2 = x_1 (r - x_3) - x_2, \text{ } \dot{x}_3 = x_1 x_2 - b x_3
+\dot{x}_1 = a (x_2 - x_1), \ \ \ \  \dot{x}_2 = x_1 (r - x_3) - x_2, \ \ \ \  \dot{x}_3 = x_1 x_2 - b x_3
 $$
 
-**Lorenz-96.** D variables on a ring, with forcing F = 8 and indices taken modulo D, at D = 40 and D = 72:
+**Lorenz-96.** $D_x$ variables on a ring, with forcing $F = 8$ and indices taken modulo $D_x$, at $D_x = 40$ and $D_x = 72$:
 
 $$
-\dot{x}_i = (x_{i+1} - x_{i-2}) x_{i-1} - x_i + F, \text{ } i = 1, \dots, D
+\dot{x}_i = (x_{i+1} - x_{i-2}) x_{i-1} - x_i + F, \ \ \ \  i = 1, \dots, D_x
 $$
 
 (app-calibration-levels)=
@@ -103,10 +103,10 @@ Calibration's model is always right, so climbing its ladder tests only the infer
 (app-calibration-simulation-based-calibration)=
 ### Simulation-based calibration
 
-A posterior is calibrated when the truth looks like one more draw from it. Draw θ̃ from the prior, simulate data, run the method for S posterior draws, and record the rank of θ̃ among them. Over many replicates, the rank is uniform on {0, …, S} if and only if the method is calibrated (Talts et al., 2018):
+A posterior is calibrated when the truth looks like one more draw from it. Draw $\theta^\star$ from the prior, simulate data, run the method for $N_{\mathcal{E}}$ posterior draws, and record the rank of $\theta^\star$ among them. Over many replicates, the rank is uniform on $\{0, \dots, N_{\mathcal{E}}\}$ if and only if the method is calibrated (Talts et al., 2018):
 
 $$
-\tilde{\theta} \sim p(\theta), \text{ } \tilde{\mathbf{y}} \sim p(\mathbf{y} \mid \tilde{\theta}), \text{ } \{\theta^{(s)}\}_{s=1}^{S} \sim q(\theta \mid \tilde{\mathbf{y}}), \text{ } \mathrm{rank} = \sum_{s=1}^{S} \mathbb{1}\left[\theta^{(s)} < \tilde{\theta}\right]
+\theta^\star \sim p(\theta), \ \ \ \  \vect{y} \sim p(\vect{y} \mid \theta^\star), \ \ \ \  \{\theta^{(e)}\}_{e \in \mathcal{E}} \sim q(\theta \mid \vect{y}), \ \ \ \  \mathrm{rank} = \sum_{e \in \mathcal{E}} \mathbf{1}\left[\theta^{(e)} < \theta^\star\right]
 $$
 
 A rank histogram that is U-shaped means overconfidence, one that is humped means underconfidence, and a slope means bias. On `cal.lgss` the exact oracle must pass its own test first: that checks the test before it checks any method.
@@ -124,24 +124,24 @@ A code sketch of the first card, `cal.lgss`: the names marked today exist; the a
 import gaussx
 from vardax import simulation_based_calibration
 
-# Shapes: T steps; D state dimensions; S posterior draws
+# Shapes: T steps; D_x state dimensions; N_𝓔 posterior draws
 
 # user
 # x_t = A x_{t−1} + η_t,  y_t = H x_t + ε_t, with (A, H, Σ_η, Σ_ε) known
-truth, observations = simulate_lgss(params, key=key)              # → (T, D), (T, D_y)
+truth, observations = simulate_lgss(params, key=key)              # → (T, D_x), (T, D_y)
 
 # today* (gaussx)
 # p(x_t | y_{1:t}), then p(x_t | y_{1:T}): exact
 filtered = gaussx.kalman_filter(params, observations)
-oracle = gaussx.rts_smoother(params, filtered)                    # → (T, D) means, (T, D, D) covariances
+oracle = gaussx.rts_smoother(params, filtered)                    # → (T, D_x) means, (T, D_x, D_x) covariances
 
 # user
-# the method under test: any engine variant, S draws
-draws = method(observations, key=key)                             # → (S, T, D)
+# the method under test: any engine variant, N_𝓔 draws
+draws = method(observations, key=key)                             # → (N_𝓔, T, D_x)
 
 # today* (vardax)
 # the rank of the truth among the draws, per component: uniform if calibrated
-ranks = simulation_based_calibration(draws, truth)                # (S, T, D) → (T, D)
+ranks = simulation_based_calibration(draws, truth)                # (N_𝓔, T, D_x) → (T, D_x)
 ```
 
 (app-calibration-gaps)=

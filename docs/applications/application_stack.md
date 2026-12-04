@@ -58,7 +58,7 @@ exact oracles that test the engine · 3 cards
 (app-application-stack-what)=
 ## An application is a set of questions
 
-An application is not a library or a dataset: it is a set of questions that share data, a model ladder and a decision. GeoBench pins a question by four things, the estimand ψ, the evidence 𝐲, the conditions c and the decision d it serves ([GeoBench](#lens-geobench)). Its **primitive** follows from where ψ sits relative to 𝐲, and its **activity** from d. The same estimand can make several questions: an emission rate asked for an inventory and asked for an alert are scored differently.
+An application is not a library or a dataset: it is a set of questions that share data, a model ladder and a decision. GeoBench pins a question by four things, the estimand $\gvect{\psi}$, the evidence $\vect{y}$, the conditions $c$ and the decision $d$ it serves ([GeoBench](#lens-geobench)). Its **primitive** follows from where $\gvect{\psi}$ sits relative to $\vect{y}$, and its **activity** from $d$. The same estimand can make several questions: an emission rate asked for an inventory and asked for an alert are scored differently.
 
 Every geoscience question asks for one of four things. Interpolation asks for an observable where it was not observed; state estimation for something hidden behind the data (a state, a parameter, a source); forecasting for what comes after the data ends; and the fourth for a map, learned from a simulator (emulation), from observations (identification) or from nothing (representation). Each application exercises a few of them:
 
@@ -168,7 +168,7 @@ The same route from a simple model to a fast one, read across the five. Step 2 i
 | 2 · Model-based inference | optimal estimation; NUTS `infer_emission_rate` | 4D-Var (`vardax`), ensemble filters (`filterax`) | exact Bayesian fusion in closed form; a Kalman smoother (`gaussx`) | NUTS over the non-stationary spatial GEV | the Kalman smoother (`gaussx`), exact; 4D-Var (`IncrementalFourDVar`) |
 | 3 · Emulator | a radiative-transfer emulator (open); `FootprintEmulator` for transport | `geonnax` dynamics, trained with `sesmax_core.train` | an emulator of the sensor operators | skipped for the GEV; an intensity-integral emulator for the point process | an emulator of the Lorenz step |
 | 4 · Emulator-based inference | the retrieval on the emulator; the footprint-emulator inversion | `DACycle` with `NeuralForward` | fusion through the emulated operators | skipped with step 3 | `DACycle` with `NeuralForward` |
-| 5 · Amortized inference | a network from radiance to column, and from image to Q | `FourDVarNet2D`, `AmortizedPosterior` | a super-resolution network, a neural process | a set encoder from station maxima to GEV fields | `AmortizedPosterior`, tested on Lorenz |
+| 5 · Amortized inference | a network from radiance to column, and from image to $Q$ | `FourDVarNet2D`, `AmortizedPosterior` | a super-resolution network, a neural process | a set encoder from station maxima to GEV fields | `AmortizedPosterior`, tested on Lorenz |
 | 6 · Improve | against controlled releases, coincident overpasses and plume complexes | `sesmax_ocean.eval`, `pipekit-evaluate` | measured PSFs, real responses, biases, radiance space | held-out warm years: extrapolation in global warming | simulation-based calibration (`simulation_based_calibration`) |
 
 ① Fusion has no library of sensor operators yet; its first page note says where one could live. The cycle is [the Modelling Cycle page](#lens-mathematical-modelling)'s; each application page grids it against its tiers.
@@ -181,7 +181,7 @@ Each application has a hierarchy of models. Read as Hoshin Gupta's hypothesis la
 | Rung | Sources | Ocean surface | Sensor fusion | Land extremes | Calibration |
 |---|---|---|---|---|---|
 | Conservation laws $H_\text{CL}$ | absorption only (scattering has no home); a closed-form Gaussian, particles or the transport PDE | linear, balanced (QG) or full shallow water | one latent field that every sensor sees through a linear operator | block maxima are GEV; exceedances a point process | linear-Gaussian, then chaotic and nonlinear |
-| Architecture $H_\text{SA}$ | slab or layered column; steady or transient; coupled to radiance or not; one event or a population | one layer or N; plane or sphere | which sensors, and the grid of the fused field | stationary, then non-stationary in warming, then spatial fields, then a point process | dimension 3, then 40, then 72 |
+| Architecture $H_\text{SA}$ | slab or layered column; steady or transient; coupled to radiance or not; one event or a population | one layer or $N$; plane or sphere | which sensors, and the grid of the fused field | stationary, then non-stationary in warming, then spatial fields, then a point process | dimension 3, then 40, then 72 |
 | Process forms $H_\text{PP}$ | linearised or nonlinear radiance; the dispersion law, plume rise, eddy diffusivity | drag and damping; eddy closures missing | point-spread and spectral responses, sampling, inter-sensor bias | how the location shifts with warming; the kernels of its fields | none: the model is known exactly |
 | Uncertainty $H_\text{UN}$ | noise models (structured noise missing); the wind's error, the priors, detection | background, model and observation error | noise per sensor, heteroscedastic noise, bias | declustering and the extremal index; parameter uncertainty | known noise, an exact posterior |
 
@@ -203,10 +203,10 @@ A card scores one cell, and a cell fixes every factor of the experiment but the 
 | Rung | emulation, amortization | the six steps of the cycle |
 | Variant | inference error | methods within a step, simplest first |
 
-A synthetic truth made by the method's own model is the inverse crime. It is not banned: it is the bottom rung of a ladder of truths, each adding one source of error. With S a score where lower is better, measured on one rung,
+A synthetic truth made by the method's own model is the inverse crime. It is not banned: it is the bottom rung of a ladder of truths, each adding one source of error. With $S$ a score where lower is better, measured on one rung,
 
 $$
-\Delta_\text{model} = S_\text{fraternal} - S_\text{identical}, \text{ } \Delta_\text{background} = S_\text{hybrid} - S_\text{fraternal}
+\Delta_\text{model} = S_\text{fraternal} - S_\text{identical}, \ \ \ \  \Delta_\text{background} = S_\text{hybrid} - S_\text{fraternal}
 $$
 
 Each difference is the error the rung below could not see. The twin ladder reads differently in each application:
@@ -216,12 +216,12 @@ Each difference is the error the rung below could not see. The twin ladder reads
 | Identical twin | inference | Tier I plumes, inverted with Tier I | QG truth, assimilated with the same QG | known linear operators (Tier I) | maxima drawn from the fitted GEV | the only rung: the oracle is exact |
 | Fraternal twin | model error | Tier III plumes and real noise residuals, inverted with Tier I | a high-resolution run (NATL60) or shallow water, assimilated with QG | measured PSFs and real responses, fused with box operators | a point process or a higher tier, fitted with the GEV | — |
 | Hybrid | the real background | plumes added to real scenes that have none | model SST under real cloud masks and real track sampling | a simulated fine field degraded by a real sensor's operators | a known trend added to real station series | — |
-| Observed intervention | the world, with a known answer | controlled releases with metered Q | none: the ocean takes no interventions | none | none: a counterfactual comes only from a model | — |
+| Observed intervention | the world, with a known answer | controlled releases with metered $Q$ | none: the ocean takes no interventions | none | none: a counterfactual comes only from a model | — |
 | Independent data | everything | inventories; a second sensor | withheld along-track, drifters, Argo, DUACS L4 | drifters and in situ; a third sensor | held-out recent decades; neighbouring networks | — |
 
 - **Only Sources has an observed intervention.** Controlled releases are the one place the world gives a known answer; everywhere else the top of the ladder is independent data with errors of its own.
 - **Calibration stays on the bottom rung on purpose.** That is what makes it an engine test: with no model error, every score is the inference's.
-- **Each card names a floor and a bar.** The floor is the cheapest method with no skill (the prior, persistence, nearest neighbour); the bar is the best method in use (IME for Q, DUACS for SSH). Only beating the bar is a result.
+- **Each card names a floor and a bar.** The floor is the cheapest method with no skill (the prior, persistence, nearest neighbour); the bar is the best method in use (IME for $Q$, DUACS for SSH). Only beating the bar is a result.
 
 (app-application-stack-the-five-suites)=
 ### The five suites
@@ -276,7 +276,7 @@ Four kinds of question are in the theory and missing from the catalogue. Each ha
 | Kind | Example question | Home | What its card would score |
 |---|---|---|---|
 | Attribution | Which facility does this plume come from? | [Sources](#app-sources) | a link from a plume to a facility, scored as a classification with a calibrated confidence |
-| Counterfactual | Did warming make this heatwave more likely? How much did the repair cut this facility's emissions? | [Land extremes](#app-land-extremes), [Sources](#app-sources) | the probability ratio between two worlds; an emission rate under do(Q = Q₀) |
+| Counterfactual | Did warming make this heatwave more likely? How much did the repair cut this facility's emissions? | [Land extremes](#app-land-extremes), [Sources](#app-sources) | the probability ratio between two worlds; an emission rate under $\mathrm{do}(Q = Q_0)$ |
 | Identification | Can a closure learned from altimetry keep a coarse QG model on track? | [Ocean surface](#app-ocean-surface) | a closure fitted to observations, scored against the standard closures (GM, Leith) |
 | Representation | Does a pretrained code help find floods? | [Sensor fusion](#app-sensor-fusion) | a code learned from many sensors, judged by a downstream probe against PCA and a supervised model |
 

@@ -2750,3 +2750,146 @@ html.dark { --gs-role-in: #6cb6ff; --gs-role-ext: #b99cff; --gs-role-par: #f2a94
 .gs-app-lv-loop { position: absolute; bottom: calc(50% + 6px); transform: translateX(-50%); color: var(--gs-unit); font-size: 1.5rem; font-weight: 700; line-height: 1; }
 .gs-app-lv-nodes { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; justify-items: center; pointer-events: none; }
 .gs-app-lv-nodes > span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gs-muted); background: var(--gs-surface); }
+
+/* Sensor fusion (from parts/app_sensor_fusion.css) */
+/* Sensor fusion (gs-app-sf-): the four-scales range chart and the photon balance.
+   Four scales: one row per sensor class; three log axes, each a track whose bars and dots are placed with inline left/width percentages, then a geometry glyph.
+   The tick positions in % are repeated here as the grid lines of each axis (pixel size, revisit, spectral channels). */
+.gs-app-sf { min-width: 720px; display: grid; }
+.gs-app-sf-row { display: grid; grid-template-columns: 170px repeat(3, minmax(0, 1fr)) 128px; column-gap: 14px; align-items: center; min-height: 50px; padding: 0 10px; }
+.gs-app-sf-row:nth-child(2n+3) { background: var(--gs-code-bg); }
+.gs-app-sf-head { min-height: 0; padding-bottom: 6px; }
+.gs-app-sf-ticks { min-height: 24px; }
+.gs-app-sf-title, .gs-app-sf-name { display: flex; flex-direction: column; gap: 1px; line-height: 1.25; }
+.gs-app-sf-title .gs-name { font-weight: 700; }
+.gs-app-sf-name .gs-name { font-weight: 700; font-size: 0.9rem; }
+.gs-app-sf-title .gs-q, .gs-app-sf-name .gs-q { font-size: 0.78rem; color: var(--gs-muted); }
+.gs-app-sf-track { position: relative; align-self: stretch; min-height: 50px; }
+.gs-app-sf-ticks .gs-app-sf-track { min-height: 24px; }
+.gs-app-sf-row:not(.gs-app-sf-ticks) > .gs-app-sf-px { background-image: linear-gradient(90deg, transparent calc(9.9% - 0.6px), var(--gs-line) 0 calc(9.9% + 0.6px), transparent 0 calc(50% - 0.6px), var(--gs-line) 0 calc(50% + 0.6px), transparent 0 calc(90.1% - 0.6px), var(--gs-line) 0 calc(90.1% + 0.6px), transparent 0); }
+.gs-app-sf-row:not(.gs-app-sf-ticks) > .gs-app-sf-rv { background-image: linear-gradient(90deg, transparent calc(7% - 0.6px), var(--gs-line) 0 calc(7% + 0.6px), transparent 0 calc(40.2% - 0.6px), var(--gs-line) 0 calc(40.2% + 0.6px), transparent 0 calc(65.7% - 0.6px), var(--gs-line) 0 calc(65.7% + 0.6px), transparent 0 calc(93.3% - 0.6px), var(--gs-line) 0 calc(93.3% + 0.6px), transparent 0); }
+.gs-app-sf-row:not(.gs-app-sf-ticks) > .gs-app-sf-sp { background-image: linear-gradient(90deg, transparent calc(21.5% - 0.6px), var(--gs-line) 0 calc(21.5% + 0.6px), transparent 0 calc(45.2% - 0.6px), var(--gs-line) 0 calc(45.2% + 0.6px), transparent 0 calc(68.5% - 0.6px), var(--gs-line) 0 calc(68.5% + 0.6px), transparent 0 calc(92.1% - 0.6px), var(--gs-line) 0 calc(92.1% + 0.6px), transparent 0); }
+.gs-app-sf-tick { position: absolute; bottom: 3px; transform: translateX(-50%); font-size: 0.72rem; color: var(--gs-muted); white-space: nowrap; line-height: 1; }
+.gs-app-sf-bar { position: absolute; top: 50%; height: 12px; transform: translateY(-50%); border-radius: 6px; background: var(--gs-unit); }
+.gs-app-sf-dot { position: absolute; top: 50%; width: 10px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--gs-unit); }
+.gs-app-sf-note { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--gs-muted); white-space: nowrap; }
+.gs-app-sf-geo { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--gs-muted); line-height: 1.2; }
+
+/* Geometry glyphs, drawn in the ink colour: a fixed grid, a swath, track points, stations and floats. */
+.gs-app-sf-glyph { flex: none; position: relative; box-sizing: border-box; width: 22px; height: 22px; color: var(--gs-ink); }
+.gs-app-sf-g-grid { border: 1.5px solid currentColor; background-image: linear-gradient(90deg, transparent calc(33.3% - 0.75px), currentColor 0 calc(33.3% + 0.75px), transparent 0 calc(66.7% - 0.75px), currentColor 0 calc(66.7% + 0.75px), transparent 0), linear-gradient(transparent calc(33.3% - 0.75px), currentColor 0 calc(33.3% + 0.75px), transparent 0 calc(66.7% - 0.75px), currentColor 0 calc(66.7% + 0.75px), transparent 0); }
+.gs-app-sf-g-swath { width: 14px; margin: 0 4px; border: 1.5px solid currentColor; transform: skewX(-22deg); }
+.gs-app-sf-g-swath::after { content: ""; position: absolute; left: 2px; right: 2px; top: calc(50% - 0.75px); border-top: 1.5px dashed currentColor; }
+.gs-app-sf-g-track { background: radial-gradient(circle at 3px 19px, currentColor 2.2px, transparent 2.8px), radial-gradient(circle at 8.5px 14px, currentColor 2.2px, transparent 2.8px), radial-gradient(circle at 14px 9px, currentColor 2.2px, transparent 2.8px), radial-gradient(circle at 19.5px 4px, currentColor 2.2px, transparent 2.8px); }
+.gs-app-sf-g-pins { background: radial-gradient(circle at 5px 4px, currentColor 3px, transparent 3.6px) 0 0 / 100% 100% no-repeat, radial-gradient(circle at 17px 7px, currentColor 3px, transparent 3.6px) 0 0 / 100% 100% no-repeat, linear-gradient(currentColor, currentColor) 4.25px 4px / 1.5px 18px no-repeat, linear-gradient(currentColor, currentColor) 16.25px 7px / 1.5px 15px no-repeat; }
+
+/* The balance: four cards in a 2 x 2 grid round a central pill; each card is joined to the pill by a double-headed elbow connector (one trunk per side). */
+.gs-app-sf-bal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+.gs-app-sf-card { padding: 12px 16px; border: 1.4px solid var(--gs-line); border-radius: 10px; line-height: 1.35; }
+.gs-app-sf-card .gs-name { font-weight: 700; }
+.gs-app-sf-sym { font-weight: 700; color: var(--gs-unit); }
+.gs-app-sf-body { display: block; margin-top: 6px; font-size: 0.875rem; color: var(--gs-muted); }
+.gs-app-sf-mid { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.gs-app-sf-pill { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 26px 0; padding: 12px 34px; border: 1.6px solid var(--gs-unit); border-radius: 999px; background: var(--gs-unit-soft); text-align: center; }
+.gs-app-sf-pill .gs-name { font-weight: 700; color: var(--gs-unit); }
+.gs-app-sf-pill .gs-q { font-size: 0.875rem; color: var(--gs-muted); }
+.gs-app-sf-link { position: relative; }
+.gs-app-sf-link::before { content: ""; position: absolute; left: 50%; top: 7px; bottom: 7px; border-left: 1.4px solid var(--gs-muted); }
+.gs-app-sf-link::after { content: ""; position: absolute; top: 50%; border-top: 1.4px solid var(--gs-muted); }
+.gs-app-sf-link-l::after { left: 50%; right: 7px; }
+.gs-app-sf-link-r::after { left: 7px; right: 50%; }
+.gs-app-sf-hu, .gs-app-sf-hd, .gs-app-sf-hl, .gs-app-sf-hr { position: absolute; border: 5px solid transparent; }
+.gs-app-sf-hu { left: calc(50% - 4.3px); top: 1px; border-bottom: 6px solid var(--gs-muted); border-top: 0; }
+.gs-app-sf-hd { left: calc(50% - 4.3px); bottom: 1px; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+.gs-app-sf-hr { right: 1px; top: calc(50% - 4.3px); border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-app-sf-hl { left: 1px; top: calc(50% - 4.3px); border-right: 6px solid var(--gs-muted); border-left: 0; }
+.gs-app-sf-foot { grid-column: 1 / -1; margin-top: 12px; text-align: center; font-size: 0.875rem; color: var(--gs-muted); }
+
+/* On a phone the balance stacks: two cards, a double arrow, the pill, a double arrow, two cards. */
+@media (max-width: 520px) {
+  .gs-app-sf-bal { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .gs-app-sf-mid { grid-template-columns: minmax(0, 1fr); margin: -10px 0; }
+  .gs-app-sf-pill { margin: 0; padding: 10px 20px; }
+  .gs-app-sf-link { height: 34px; }
+  .gs-app-sf-link::after, .gs-app-sf-hl, .gs-app-sf-hr { display: none; }
+}
+
+/* Land extremes (from parts/app_land_extremes.css) */
+/* Land extremes (gs-app-le-): the two ways to keep the tail (fig-app-land-extremes-2).
+   An illustrative series in an oracle panel forks, through the shared .gs-split / .gs-pair / .gs-join, into two violet boxes that join into a third.
+   The series image is transparent with mid-tone colours, so it sits on the panel in both themes; its threshold line is at 20% of the image height (le_series.py), which places the live label. */
+
+.gs-app-le-tail { max-width: 600px; }
+
+.gs-app-le-panel { padding: 10px 12px 6px; border: 1.6px solid var(--gs-oracle); border-radius: 10px; background: var(--gs-oracle-soft); }
+.gs-app-le-plot { position: relative; }
+.gs-app-le-plot img { display: block; width: 100%; height: auto; margin: 0; }
+.gs-app-le-thr { position: absolute; left: 1%; top: 20%; transform: translateY(calc(-100% - 3px)); font-size: 0.8rem; line-height: 1.2; color: var(--gs-muted); white-space: nowrap; }
+.gs-app-le-years { display: flex; justify-content: space-between; padding-top: 4px; font-size: 0.8rem; color: var(--gs-muted); }
+
+.gs-app-le-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 10px; row-gap: 2px; min-width: 0; padding: 9px 12px; border: 1.6px solid var(--gs-unit); border-radius: 10px; background: var(--gs-unit-soft); color: var(--gs-ink); }
+.gs-app-le-name { grid-column: 1; display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 1.05rem; color: var(--gs-unit); }
+.gs-app-le-box .gs-lvl { grid-column: 2; }
+.gs-app-le-q, .gs-app-le-box .gs-libs { grid-column: 1 / -1; }
+.gs-app-le-q { font-size: 0.875rem; color: var(--gs-muted); }
+.gs-app-le-box .gs-libs { color: var(--gs-ink); overflow-wrap: anywhere; }
+.gs-app-le-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.gs-app-le-dot-max { background: var(--gs-unit); }
+.gs-app-le-dot-exc { background: var(--gs-sea); }
+
+/* Arrowhead at the foot of the .gs-join, which leads into the joined box. */
+.gs-app-le-head { position: absolute; left: calc(50% - 4.3px); bottom: 1px; border: 5px solid transparent; border-top: 6px solid var(--gs-muted); border-bottom: 0; }
+
+@media (max-width: 520px) {
+  .gs-app-le-panel { padding: 8px 8px 4px; }
+  .gs-app-le-box { padding: 8px 9px; }
+  .gs-app-le-name { font-size: 0.95rem; gap: 5px; }
+  .gs-app-le-thr, .gs-app-le-years { font-size: 0.72rem; }
+}
+
+/* GeoBench primitives (from parts/geobench_primitives.css) */
+/* GeoBench, the four primitives (gs-gb-pr-): four panels inside a .gs-flow .gs-flow-levels .gs-gb-flow.
+   A panel has a violet title and a gloss; a track is a sketch whose dots, rings, curves and lines are placed by inline left/top/width/height percentages.
+   Filled dots are observations (currentColor), rings what is asked for (violet). Curves are half-ellipse arcs: .gs-gb-pr-hump bulges up, .gs-gb-pr-trough down. */
+.gs-gb-pr-panel { margin-bottom: 22px; }
+.gs-gb-pr-title { display: block; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--gs-fit); }
+.gs-gb-pr-sub { display: block; font-size: 0.875rem; color: var(--gs-muted); }
+.gs-gb-pr-lab { display: block; text-align: right; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+
+/* Tracks */
+.gs-gb-pr-track { position: relative; height: 72px; margin-top: 10px; }
+.gs-gb-pr-tall { height: 96px; }
+.gs-gb-pr-gap { margin-bottom: 26px; }
+.gs-gb-pr-clip { position: absolute; inset: 0; overflow: hidden; }
+.gs-gb-pr-axis { position: absolute; left: 0; right: 0; border-top: 1.4px solid var(--gs-muted); }
+.gs-gb-pr-dot { position: absolute; width: 11px; height: 11px; border-radius: 50%; background: currentColor; transform: translate(-50%, -50%); }
+.gs-gb-pr-ring { position: absolute; display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid var(--gs-fit); border-radius: 50%; background: var(--gs-surface); color: var(--gs-fit); font-size: 0.7rem; font-weight: 700; line-height: 1; transform: translate(-50%, -50%); }
+.gs-gb-pr-hump, .gs-gb-pr-trough { position: absolute; box-sizing: border-box; border: 2px dashed var(--gs-muted); }
+.gs-gb-pr-hump { border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.gs-gb-pr-trough { border-top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.gs-gb-pr-hidden { border-style: solid; border-color: var(--gs-fit); }
+.gs-gb-pr-drop { position: absolute; border-left: 1.6px dotted var(--gs-muted); }
+.gs-gb-pr-now { position: absolute; top: 10%; bottom: -8px; border-left: 1.4px dashed var(--gs-muted); }
+.gs-gb-pr-nowlab { position: absolute; top: calc(100% + 8px); margin-left: 8px; font-size: 0.8rem; font-style: italic; color: var(--gs-muted); }
+.gs-gb-pr-cone, .gs-gb-pr-cone > span { position: absolute; clip-path: polygon(0 45%, 100% 0, 100% 100%); }
+.gs-gb-pr-cone { background: var(--gs-fit); }
+.gs-gb-pr-cone > span { inset: 2px 2px 2px 4px; background: var(--gs-fit-band); }
+
+/* Learning a map: three boxes joined by arrows, the learned one violet, its reference below on the right. */
+.gs-gb-pr-kind { margin-top: 12px; }
+.gs-gb-pr-row { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr) 30px minmax(0, 1fr); align-items: center; }
+.gs-gb-pr-box { display: grid; place-items: center; min-height: 44px; padding: 8px 6px; box-sizing: border-box; border: 1.4px solid var(--gs-muted); border-radius: 8px; text-align: center; font-size: 0.95rem; }
+.gs-gb-pr-learn { border-color: var(--gs-fit); background: var(--gs-fit-band); }
+.gs-gb-pr-arr { position: relative; height: 0; margin: 0 8px 0 2px; border-top: 1.4px solid var(--gs-muted); }
+.gs-gb-pr-arr::after { content: ""; position: absolute; right: -6px; top: -5.7px; border: 5px solid transparent; border-left: 6px solid var(--gs-muted); border-right: 0; }
+.gs-gb-pr-ref { margin-top: 4px; }
+
+/* Any of the four, in another world: a dashed box. */
+.gs-gb-pr-world { padding: 10px 14px; border: 1.4px dashed var(--gs-muted); border-radius: 10px; }
+.gs-gb-pr-wt { display: block; font-weight: 700; }
+
+@media (max-width: 520px) {
+  .gs-gb-pr-row { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1fr); }
+  .gs-gb-pr-arr { margin: 0 6px 0 1px; }
+  .gs-gb-pr-box { padding: 6px 3px; font-size: 0.85rem; }
+}

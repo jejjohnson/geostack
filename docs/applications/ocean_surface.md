@@ -31,10 +31,12 @@ A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges, t
 A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges and the SWOT swath. The running example is one ten-day window over the North Atlantic, 25–55°N, 70–30°W, from the [carrier arrays](#bg-carrier-arrays) page: six inputs in five geometries, and only the state on the model grid.
 
 (fig-app-ocean-surface-2)=
-::::{div}
+:::::{div}
 :class: gs-figure
 
-<div class="gs-flow gs-flow-levels" aria-label="Ocean modelling and data assimilation: model and observations meet in the DA adapters">
+::::{div}
+:class: gs-flow gs-flow-levels
+
 <div class="gs-step gs-step-none"><span class="gs-name">The ocean, now and next</span></div>
 <div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span><span class="gs-os-lab gs-os-lab-l">model</span><span class="gs-os-lab gs-os-lab-r">observations</span></div>
 <div class="gs-pair">
@@ -47,7 +49,12 @@ A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges an
 <div class="gs-step gs-step-physics"><span class="gs-name">Corrections</span><span class="gs-q">altimetry</span><span class="gs-libs">radiomax</span></div>
 </div>
 <div class="gs-join"><span class="gs-os-head"></span></div>
-<div class="gs-step gs-step-assemble"><span class="gs-name">DA adapters</span><span class="gs-q">dynamics, H, window</span><span class="gs-libs">sesmax_core.da</span></div>
+
+:::{div}
+:class: gs-step gs-step-assemble
+<span class="gs-name">DA adapters</span>{span .gs-q}`dynamics, $\mat{H}$, window`<span class="gs-libs">sesmax_core.da</span>
+:::
+
 <div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
 <div class="gs-pair">
 <div class="gs-step gs-step-fit"><span class="gs-name">Sequential</span><span class="gs-q">ensemble filters</span><span class="gs-libs">filterax</span></div>
@@ -59,13 +66,13 @@ A shallow-water or QG model of the ocean, corrected by altimetry, tide gauges an
 <div class="gs-step gs-step-orch"><span class="gs-name">Evaluate</span><span class="gs-libs">sesmax_ocean.eval · diagnostix</span><span class="gs-libs">pipekit-evaluate</span></div>
 <div class="gs-arrow"></div>
 <div class="gs-step gs-step-describe"><span class="gs-name">Learned closures, emulators</span><span class="gs-libs">geonnax · sesmax_core.train</span></div>
-</div>
+::::
 
 :::{div}
 :class: gs-figcap
 Model and observations meet in sesmax's DA adapters, the only place the two tracks touch code.
 :::
-::::
+:::::
 
 | Step | Libraries | Shelf |
 |---|---|---|
@@ -84,7 +91,7 @@ Model and observations meet in sesmax's DA adapters, the only place the two trac
 
 | Input | Geometry | Carrier |
 |---|---|---|
-| model state η, u, v | spherical C-grid, ¼°, 120 × 160 | `CField` ×3 |
+| model state $\eta$, $u$, $v$ | spherical C-grid, ¼°, 120 × 160 | `CField` ×3 |
 | GLORYS12 background | lat–lon grid, 1/12° | `DataArray` → `GeoArray` |
 | GEBCO depth | lat–lon grid, 15″ | `GeoArray` |
 | nadir altimetry | moving points: lon, lat, time each | `GeoPoints` (obs) |
@@ -95,7 +102,7 @@ Model and observations meet in sesmax's DA adapters, the only place the two trac
 (app-ocean-surface-levels)=
 ## Four variables, five arrows
 
-SSH η, SST, SSS and ocean colour share one grid and the same five transitions, so one card template covers all four and one estimator can be scored on several variables. Each cell is a card, named ocn.<variable>.<task>.
+SSH $\eta$, SST, SSS and ocean colour share one grid and the same five transitions, so one card template covers all four and one estimator can be scored on several variables. Each cell is a card, named `ocn.<variable>.<task>`.
 
 | Transition | SSH | SST | SSS | Ocean colour |
 |---|---|---|---|---|
@@ -105,7 +112,7 @@ SSH η, SST, SSS and ocean colour share one grid and the same five transitions, 
 | L4 → L4 forecast | `ocn.ssh.forecast` | `ocn.sst.forecast` | none | none |
 | L4 → L5 derive | eddies, currents, eddy kinetic energy | marine heatwaves, fronts | river plumes | phenology; 3-D chlorophyll (SOCA) |
 
-Chlorophyll is benchmarked as log₁₀ C, because its errors are multiplicative. A twentieth card, `ocn.qg.emulate`, scores the emulator column on its own.
+Chlorophyll is benchmarked as $\log_{10} C$, because its errors are multiplicative. A twentieth card, `ocn.qg.emulate`, scores the emulator column on its own.
 
 (app-ocean-surface-ladder)=
 ## The model ladder
@@ -157,7 +164,7 @@ $H_\text{SA}$ · one layer, plane
 
 :::{div}
 :class: gs-flow-title
-$H_\text{SA}$ · N layers
+$H_\text{SA}$ · $N$ layers
 :::
 
 ::::{div}
@@ -210,7 +217,7 @@ Bridge
 
 :::{div}
 :class: gs-step gs-step-assemble
-<span class="gs-name">Reparameterized QG</span><span class="gs-q">N-layer shallow water projected onto QG balance</span><span class="gs-libs">qg</span>
+<span class="gs-name">Reparameterized QG</span>{span .gs-q}`$N$-layer shallow water projected onto QG balance`<span class="gs-libs">qg</span>
 :::
 
 :::{div}
@@ -241,22 +248,22 @@ Columns change the equations (linear, balanced, full shallow water), rows the st
 
 | Model | Relaxes | Rung | In sesmax |
 |---|---|---|---|
-| Linear SW | small amplitude: no advection of momentum | H{sub}`CL` | `LinearShallowWater2D` (`sesmax_core.testing`) |
-| QG, one layer | small Rossby number: balance, gravity waves filtered out | H{sub}`CL` | `BarotropicQG` |
-| Nonlinear SW | the full shallow-water equations, gravity waves back | H{sub}`CL` | `NonlinearShallowWater2D` |
-| QG, N layers | vertical structure: baroclinic instability | H{sub}`SA` | `BaroclinicQG`, `StratificationProfile`, `ModalTransform` |
-| SW, N layers | the same structure, unbalanced | H{sub}`SA` | `MultilayerShallowWater2D` |
-| On the sphere | the β-plane becomes the sphere | H{sub}`SA` | `SphericalQG`, `SphericalSWM` |
-| Reparameterized QG | N-layer shallow water projected onto QG balance | H{sub}`CL`, a bridge | `ReparameterizedQG` |
-| Drag, damping | linear or quadratic drag, Rayleigh damping | H{sub}`PP` | `LinearDrag2D`, `QuadraticDrag2D`, `RayleighDamping2D` |
-| Sub-grid eddies | Gent–McWilliams, Leith, backscatter | H{sub}`PP` | no home ① |
+| Linear SW | small amplitude: no advection of momentum | $H_\text{CL}$ | `LinearShallowWater2D` (`sesmax_core.testing`) |
+| QG, one layer | small Rossby number: balance, gravity waves filtered out | $H_\text{CL}$ | `BarotropicQG` |
+| Nonlinear SW | the full shallow-water equations, gravity waves back | $H_\text{CL}$ | `NonlinearShallowWater2D` |
+| QG, $N$ layers | vertical structure: baroclinic instability | $H_\text{SA}$ | `BaroclinicQG`, `StratificationProfile`, `ModalTransform` |
+| SW, $N$ layers | the same structure, unbalanced | $H_\text{SA}$ | `MultilayerShallowWater2D` |
+| On the sphere | the $\beta$-plane becomes the sphere | $H_\text{SA}$ | `SphericalQG`, `SphericalSWM` |
+| Reparameterized QG | $N$-layer shallow water projected onto QG balance | $H_\text{CL}$, a bridge | `ReparameterizedQG` |
+| Drag, damping | linear or quadratic drag, Rayleigh damping | $H_\text{PP}$ | `LinearDrag2D`, `QuadraticDrag2D`, `RayleighDamping2D` |
+| Sub-grid eddies | Gent–McWilliams, Leith, backscatter | $H_\text{PP}$ | no home ① |
 
 (app-ocean-surface-reading-the-ladder)=
 ### Reading the ladder
 
-- **Sweep a row, or a column.** Linear against QG against nonlinear SW at one layer isolates the equations; one layer against N isolates the vertical structure. Each sweep is Gupta's step 4 with one hypothesis free.
+- **Sweep a row, or a column.** Linear against QG against nonlinear SW at one layer isolates the equations; one layer against $N$ isolates the vertical structure. Each sweep is Gupta's step 4 with one hypothesis free.
 - **Balance has a diagnostic already.** `sesmax_ocean.eval` has `geostrophic_imbalance`, the ageostrophic fraction, and `qg_balance_residual`: the evidence for or against the QG column, from a shallow-water run.
-- **The process rung is thin.** With drag and damping only, a coarse N-layer model's eddy misfit cannot be put on the process forms, so it lands on the architecture as resolution. That is the confounding Gupta warns about.
+- **The process rung is thin.** With drag and damping only, a coarse $N$-layer model's eddy misfit cannot be put on the process forms, so it lands on the architecture as resolution. That is the confounding Gupta warns about.
 
 (app-ocean-surface-the-cycle-on-every-tier)=
 ### The cycle on every tier
@@ -286,15 +293,17 @@ The map and forecast rows climb this ladder. Status from the GeoBench catalogue,
 (app-ocean-surface-the-first-card-ocnsshmap)=
 ### The first card: `ocn.ssh.map`
 
-Stack the observed L3 cells into 𝐲, with 𝐇 selecting them and 𝚺_ε their error covariance, and put a prior 𝐱 ∼ 𝒩(𝐱_b, 𝚺_b) on the field with a space-time kernel. Optimal interpolation gives the analysis
+Stack the observed L3 cells into $\vect{y}$, with $\mat{H}$ selecting them and $\gmat{\Sigma}_\varepsilon$ their error covariance, and put a prior $\vect{x} \sim \mathcal{N}(\gvect{\mu}_x, \gmat{\Sigma}_x)$ on the field with a space-time kernel. Optimal interpolation gives the analysis
 
 $$
-\mathbf{x}_a = \mathbf{x}_b + \boldsymbol{\Sigma}_b \mathbf{H}^\top \left( \mathbf{H} \boldsymbol{\Sigma}_b \mathbf{H}^\top + \boldsymbol{\Sigma}_\varepsilon \right)^{-1} (\mathbf{y} - \mathbf{H} \mathbf{x}_b)
+\gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \gmat{\Sigma}_x \mat{H}^\top \left( \mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon \right)^{-1} (\vect{y} - \mat{H} \gvect{\mu}_x)
 $$
 
-Strong-constraint 4D-Var replaces the static 𝚺_b with dynamics: it finds the initial state whose QG trajectory fits every observation in the window, and is the oracle for the faster rungs. The floor is climatology; the bar is the operational map, DUACS. Most published ocean benchmarks stop at RMSE and resolved scale against one reference; this card adds the posterior, scored for coverage against the truth and for distance to the 4D-Var oracle.
+Here $\vect{x}, \gvect{\mu}_x, \gvect{\mu}_{x \mid y} \in \mathbb{R}^{D_x}$ over the $D_x$ grid cells, $\vect{y} \in \mathbb{R}^{D_y}$, $\mat{H} \in \mathbb{R}^{D_y \times D_x}$, $\gmat{\Sigma}_x \in \mathbb{R}^{D_x \times D_x}$ and $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{D_y \times D_y}$.
 
-- **Derive from draws, not from the mean.** A posterior mean is smoother than any realisation, so eddies computed on it are too few and too weak. Applying the detector to each of S draws gives a probability per cell, which can be scored for calibration.
+Strong-constraint 4D-Var replaces the static $\gmat{\Sigma}_x$ with dynamics: it finds the initial state whose QG trajectory fits every observation in the window, and is the oracle for the faster rungs. The floor is climatology; the bar is the operational map, DUACS. Most published ocean benchmarks stop at RMSE and resolved scale against one reference; this card adds the posterior, scored for coverage against the truth and for distance to the 4D-Var oracle.
+
+- **Derive from draws, not from the mean.** A posterior mean is smoother than any realisation, so eddies computed on it are too few and too weak. Applying the detector to each of $N_{\mathcal{E}}$ draws gives a probability per cell, which can be scored for calibration.
 - **Forecasts are scored against persistence.** RMSE as a function of lead time, with skill relative to persistence; SSS and chlorophyll have no forecast card, because nothing in the stack forecasts them.
 
 (app-ocean-surface-sketch)=
@@ -309,25 +318,25 @@ from sesmax_ocean.eval import geostrophic_imbalance
 from sesmax_ocean.qg import BarotropicQG
 from vardax import IncrementalFourDVar, OptimalInterpolation
 
-# Shapes: N = 40,000 cells (200 × 200); M along-track points in the window
+# Shapes: D_x = 40,000 cells (200 × 200); D_y along-track points in the window
 
 # today* (kernellib)
-# Σ_b = [k(sᵢ, sⱼ)]ᵢⱼ, a space-time Matérn
-prior_cov = kl.to_operator(kl.Matern(nu=1.5), cell_coords)        # (N, 3) → (N, N) PSD op
+# Σ_x = [k(sᵢ, sⱼ)]ᵢⱼ, a space-time Matérn
+prior_cov = kl.to_operator(kl.Matern(nu=1.5), cell_coords)        # (D_x, 3) → (D_x, D_x) PSD op
 
 # today* (vardax)
-# x_a = x_b + Σ_b Hᵀ (H Σ_b Hᵀ + Σ_ε)⁻¹ (y − H x_b): Tier I, rung 2
+# μ_{x∣y} = μ_x + Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹ (y − H μ_x): Tier I, rung 2
 oi = OptimalInterpolation(prior_cov, obs_operator, obs_cov)
-analysis = oi(background, ssh_obs)                                 # (M,) → (N,)
+analysis = oi(background, ssh_obs)                                 # (D_y,) → (D_x,)
 
 # today* (sesmax_ocean.qg, sesmax_core.da, vardax)
 # argmin 𝒥(x₀) with QG dynamics over the window: Tier II, rung 2, the oracle
 model = VardaxForwardModel(BarotropicQG(params))
-oracle = IncrementalFourDVar(model, obs_operator, obs_cov)(background, ssh_obs)  # → (N,)
+oracle = IncrementalFourDVar(model, obs_operator, obs_cov)(background, ssh_obs)  # → (D_x,)
 
 # today* (sesmax_ocean.eval)
 # the ageostrophic fraction of the analysis
-imbalance = geostrophic_imbalance(analysis)                        # (N,) → ()
+imbalance = geostrophic_imbalance(analysis)                        # (D_x,) → ()
 ```
 
 (app-ocean-surface-gaps)=
