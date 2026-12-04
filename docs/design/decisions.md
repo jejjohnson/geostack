@@ -312,7 +312,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GX-D6 | The bracketed inverse of a CDF and its root finder are `gauss-flows-maps`'s; gaussx removes its copies | **decided 3 Dec 2026** |
 | GX-D7 | Great-circle distance is geophysix's; kernellib calls it and gaussx removes its own | **decided 3 Dec 2026** |
 | GX-D8 | The localisation tapers are kernellib's; `localized_kalman_gain` stays in gaussx | **decided 3 Dec 2026** |
-| GX-O1 | The name `gaussx` is kept as a thin package that re-exports the three, or dropped | open |
+| GX-D9 | The name `gaussx` is kept as a thin package that re-exports the three | **decided 3 Dec 2026** |
+| GX-D10 | functax assembles the P1 finite-element matrices and returns their entries; kernellib wraps them; gaussx removes `fem_matrices` and `fem_projector` | **decided 3 Dec 2026** |
 | GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
 | GX-O3 | A finer cut of the Gaussian package | deferred |
-| GX-O4 | functax takes the finite-element builders `fem_matrices` and `fem_projector` | open |
