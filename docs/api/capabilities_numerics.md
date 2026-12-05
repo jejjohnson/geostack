@@ -1032,6 +1032,19 @@ Function approximation: bases, quadrature rules, interpolation.
 | `sphere_latlon` | function | The cell-centred lon/lat rule: equiangular cells weighted by their exact areas. |
 | `trapezoid` | function | The composite trapezoid rule on given nodes, uniform or not. |
 
+### `functax.transfer`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `NESTINGS` | constant | `('vertex', 'cell')` |
+| `Transfer` | class | A prolongation P and the restriction R = M_H⁻¹ Pᵀ M_h paired with it. |
+| `boundary_curve` | function | The closed curve ∂Ω of a 2-D grid, with arc lengths and outward normals. |
+| `coarsen_grid` | function | The coarse grid nested in ``grid``, by vertex or by cell, with factor k. |
+| `conservative_transfer` | function | R averages fine cells into coarse cells by volume; P copies back. |
+| `galerkin_product` | function | A_H = R A_h P, the Galerkin coarse operator of any R, A_h and P. |
+| `interpolating_transfer` | function | P interpolates the coarse nodes at the fine ones; R = M_H⁻¹ Pᵀ M_h. |
+| `trace_plan` | function | γ_h, the plan from a grid to the nodes of a curve rule; bilinear by default. |
+
 ### `functax.transform`
 
 | Name | Kind | What it does |
@@ -1182,6 +1195,15 @@ Integration: rules, cumulative scans, time marching, expectations.
 | `resample_systematic` | function | Systematic resampling: aᵐ = F⁻¹((m − 1 + U)/M) with one U uniform on [0, 1). |
 | `rule_error` | function | The worst-case error of a rule over the unit ball of the kernel's RKHS. |
 
+### `integrix.green`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `HeatGreen` | class | The heat kernel, the Green's function of ∂_t − K∇² at time t. |
+| `PoissonGreen` | class | The free-space Green's function of −∇² in two or three dimensions. |
+| `ScreenedPoissonGreen` | class | The free-space Green's function of κ² − ∇² in two or three dimensions. |
+| `green_operator` | function | The Green's operator u(xᵢ) = ∑ⱼ G(xᵢ, sⱼ) wⱼ fⱼ, cell averages on the diagonal. |
+
 ### `integrix.march`
 
 | Name | Kind | What it does |
@@ -1224,6 +1246,17 @@ Integration: rules, cumulative scans, time marching, expectations.
 | `stable_step` | function | The largest stable forward-Euler step for advection and diffusion together. |
 | `step_lengths` | function | The K step lengths: Δt, and T − (K − 1) Δt for the last, on the host. |
 | `taylor_coefficients` | function | The state and its first q time derivatives at t₀, by Taylor mode. |
+
+### `integrix.operator`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `IntegralOperator` | class | The discretised integral operator, applied without forming K. |
+| `SecondKindSolution` | class | The solution of u − λ𝒦u = f at a rule's nodes, and its Nyström interpolant. |
+| `VolterraOperator` | class | The causal integral operator with an exponential kernel, as a one-state scan. |
+| `causal_quadrature` | function | (𝒱f)(tₖ) = ∫_{t₀}^{tₖ} k(tₖ, s) f(s) ds for any kernel, by the trapezoid rule. |
+| `convolution` | function | 𝒦 on a regular grid by FFT, for a translation-invariant kernel. |
+| `solve_second_kind` | function | Solve u − λ𝒦u = f by the quadrature method; `.at(x)` is the Nyström interpolant. |
 
 ### `integrix.rule`
 
