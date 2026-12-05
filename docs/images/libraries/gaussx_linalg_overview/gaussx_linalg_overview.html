@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gaussx-linalg — one operator, five operations</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1560px; }
+  #diagram .katex { font-size: 1.12em; }
+
+  /* the one object */
+  .gl-obj { width: 1020px; margin: 0 auto; }
+  .gl-central { text-align: center; margin: 2px 0 4px; color: var(--ink-accent); }
+  #diagram .gl-central .katex { font-size: 1.6em; }
+  .gl-lead { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .gl-terms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .gl-term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .gl-term .eq {
+    color: var(--ink-accent); background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 8px 10px; min-height: 42px; text-align: center;
+  }
+  #diagram .gl-term .eq .katex { font-size: 1.12em; }
+  .gl-term .eq code { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink); }
+
+  /* one card per operation */
+  .gl-ops {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 20px; margin-top: 104px;
+  }
+  .gl-op .lane-head { margin-bottom: 8px; }
+  .gl-op .lane-head .verb { font-size: 13px; }
+  .gl-area { font-size: 12.5px; font-weight: 600; color: var(--ink-accent); }
+  .gl-eq {
+    color: var(--ink-accent); background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 8px 10px; min-height: 112px; line-height: 1.9;
+  }
+  #diagram .gl-eq .katex { font-size: 1.02em; white-space: nowrap; }
+  .gl-eq .k { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .gl-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 10px 2px 0; min-height: 126px; }
+  .gl-desc code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  .gl-names { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .gl-names code {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink);
+    background: var(--card); border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
+  }
+
+  /* the floor: the package's own lower areas, then what it builds on */
+  .gl-floor { margin-top: 30px; display: grid; gap: 12px; }
+  .gl-slab {
+    display: grid; grid-template-columns: 170px 260px 1fr; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .gl-slab .lib { font-weight: 700; font-size: 14px; color: var(--cut-ink); }
+  .gl-slab .what { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .gl-slab .list { font-size: 12.5px; color: var(--ink); line-height: 1.6; }
+  .gl-slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+  .gl-deps { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr; gap: 12px; }
+  .gl-dep {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 12px 16px; background: #fff; border: 1.5px dashed #cbd5e1;
+  }
+  .gl-dep .lib { font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .gl-dep .what { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .gl-dep code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* connector labels hold maths, so they use the sans face, not the chip's mono */
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gaussx-linalg — one operator, five operations</div>
+  <div class="subtitle">A matrix is held as a lineax operator whose type is its structure. Each primitive looks at the type first and takes the cheapest route, a strategy says how to compute when no structure helps, and every call goes through jit, grad and vmap.</div>
+
+  <div class="lane compute gl-obj" id="obj">
+    <div class="lane-head"><span class="verb">one operator</span><span class="pkg">a matrix <span class="m">\mathbf{A} \in \mathbb{R}^{N \times N}</span> whose type is its structure</span></div>
+    <div class="gl-central"><span class="m">\mathbf{x} = \mathbf{A}^{-1} \mathbf{b}</span></div>
+    <div class="gl-lead">and with it <span class="m">\log \lvert \det \mathbf{A} \rvert</span>, the Cholesky factor, the diagonal, the trace, the square root and the inverse, each by the route the type allows</div>
+    <div class="gl-terms">
+      <div class="gl-term">
+        <div class="lbl">grid: <code>Kronecker</code></div>
+        <div class="eq"><span class="m">\mathbf{A}_1 \otimes \mathbf{A}_2</span></div>
+      </div>
+      <div class="gl-term">
+        <div class="lbl">low rank: <code>LowRankUpdate</code></div>
+        <div class="eq"><span class="m">\mathbf{A}_0 + \mathbf{U} \mathbf{D} \mathbf{V}^\top</span></div>
+      </div>
+      <div class="gl-term">
+        <div class="lbl">Markov chain: <code>BlockTriDiag</code></div>
+        <div class="eq"><span class="m">T</span> blocks of size <span class="m">d</span></div>
+      </div>
+      <div class="gl-term">
+        <div class="lbl">stationary: <code>DiagonalizedOperator</code></div>
+        <div class="eq"><span class="m">\mathbf{W}^{-1} \mathrm{diag}(\boldsymbol{\gamma}) \mathbf{W}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gl-ops">
+    <div class="lane cut gl-op" id="op-solve">
+      <div class="lane-head"><span class="verb">solve</span><span class="gl-area">primitives</span></div>
+      <div class="gl-eq"><span class="m">(\mathbf{A}_1 \otimes \mathbf{A}_2)^{-1} = \mathbf{A}_1^{-1} \otimes \mathbf{A}_2^{-1}</span><br><span class="k">Woodbury, with</span> <span class="m">\mathbf{C} = \mathbf{I} + \mathbf{D} \mathbf{V}^\top \mathbf{A}_0^{-1} \mathbf{U}</span></div>
+      <div class="gl-desc">Per factor for a Kronecker product, by Woodbury for a low-rank update, by block Cholesky for a block-tridiagonal matrix; a dense solve only when no structure applies. <code>linear_solve</code> also takes a bare matrix–vector product.</div>
+      <div class="gl-names"><code>solve</code><code>inv</code><code>linear_solve</code><code>as_linear_operator</code></div>
+    </div>
+
+    <div class="lane cut gl-op" id="op-logdet">
+      <div class="lane-head"><span class="verb">log-determinant</span><span class="gl-area">primitives</span></div>
+      <div class="gl-eq"><span class="m">\log \lvert \det (\mathbf{A}_1 \otimes \mathbf{A}_2) \rvert</span><br><span class="m">= N_2 \log \lvert \det \mathbf{A}_1 \rvert + N_1 \log \lvert \det \mathbf{A}_2 \rvert</span><br><span class="k">lemma</span> <span class="m">\det \mathbf{A}_0 \det \mathbf{C}</span></div>
+      <div class="gl-desc">The scaled sum of the factors' log-determinants for a Kronecker product, the matrix determinant lemma for a low-rank update, eigenvalue sums for a Kronecker sum or a diagonalised operator.</div>
+      <div class="gl-names"><code>logdet</code><code>inv_quad_logdet</code><code>cholesky_logdet</code></div>
+    </div>
+
+    <div class="lane cut gl-op" id="op-factor">
+      <div class="lane-head"><span class="verb">factor</span><span class="gl-area">primitives, lazy</span></div>
+      <div class="gl-eq"><span class="m">\mathrm{chol}(\mathbf{A}_1 \otimes \mathbf{A}_2) = \mathbf{L}_1 \otimes \mathbf{L}_2</span><br><span class="k">with</span> <span class="m">\mathbf{L}_i = \mathrm{chol}(\mathbf{A}_i)</span><br><span class="k">and</span> <span class="m">\mathrm{diag}(\mathbf{A}), \ \mathrm{tr}(\mathbf{A})</span></div>
+      <div class="gl-desc"><code>cholesky</code>, <code>sqrt</code> and <code>inv</code> return operators, so a chain of them never forms a dense matrix; the diagonal and trace come from the structure too.</div>
+      <div class="gl-names"><code>cholesky</code><code>sqrt</code><code>diag</code><code>trace</code><code>eig</code><code>svd</code><code>root_decomposition</code></div>
+    </div>
+
+    <div class="lane cut gl-op" id="op-strategy">
+      <div class="lane-head"><span class="verb">by iteration</span><span class="gl-area">strategies</span></div>
+      <div class="gl-eq"><span class="k">SLQ</span> <span class="m">\log \det \mathbf{A} = \mathrm{tr} \log \mathbf{A}</span><br><span class="m">{\approx \frac{1}{N_{\mathrm{probe}}} \sum_i \lVert \mathbf{z}^{(i)} \rVert^2 \, \mathbf{e}_1^\top \log (\mathbf{T}^{(i)}) \, \mathbf{e}_1}</span><br><span class="k">CG</span> <span class="m">\mathbf{x}</span> <span class="k">from products</span> <span class="m">\mathbf{A} \mathbf{v}</span></div>
+      <div class="gl-desc">When no structure helps, <code>solver=</code> says how: conjugate gradients, MINRES, LSMR or BBMM for the solve, stochastic Lanczos quadrature for the log-determinant, with preconditioners built from sketches.</div>
+      <div class="gl-names"><code>CGSolver</code><code>BBMMSolver</code><code>SLQLogdet</code><code>ComposedSolver</code><code>NystromPreconditioner</code></div>
+    </div>
+
+    <div class="lane cut gl-op" id="op-build">
+      <div class="lane-head"><span class="verb">build</span><span class="gl-area">builders, sparse</span></div>
+      <div class="gl-eq"><span class="m">\boldsymbol{\Lambda}_\alpha = \tau^2 \mathbf{K} (\tilde{\mathbf{C}}^{-1} \mathbf{K})^{\alpha - 1}</span><br><span class="k">with</span> <span class="m">\mathbf{K} = \kappa^2 \tilde{\mathbf{C}} + \mathbf{G}</span></div>
+      <div class="gl-desc">GMRF precision matrices (random walks, Besag, BYM2, AR(1), Matérn SPDE) as block-tridiagonal or sparse operators; a sparse pattern is analysed once, then factored under <code>jit</code>.</div>
+      <div class="gl-names"><code>spde_precision</code><code>ar1_precision</code><code>bym2_precision</code><code>SparseOperator</code><code>sparse_cholesky</code></div>
+    </div>
+  </div>
+
+  <div class="gl-floor">
+    <div class="gl-slab">
+      <div class="lib">operators</div>
+      <div class="what">the types the primitives dispatch on</div>
+      <div class="list"><code>Kronecker</code> · <code>KroneckerSum</code> · <code>SumOfKroneckers</code> · <code>BlockDiag</code> · <code>BlockTriDiag</code> · <code>LowRankUpdate</code> · <code>Toeplitz</code> · <code>InterpolatedOperator</code> · <code>MaskedOperator</code> · <code>circulant</code></div>
+    </div>
+    <div class="gl-slab">
+      <div class="lib">dense helpers</div>
+      <div class="what">the per-block and per-factor work</div>
+      <div class="list"><code>woodbury_solve</code> · <code>schur_complement</code> · <code>safe_cholesky</code> · <code>tridiagonal_solve</code> · <code>discrete_lyapunov_solve</code> · <code>selected_inverse</code></div>
+    </div>
+    <div class="gl-deps">
+      <div class="gl-dep">
+        <div class="lib">lineax · equinox</div>
+        <div class="what">The operator interface and its tags; every operator and strategy is a module.</div>
+      </div>
+      <div class="gl-dep">
+        <div class="lib">matfree</div>
+        <div class="what">Stochastic trace and diagonal estimates, Lanczos and Golub–Kahan, matrix functions, LSMR.</div>
+      </div>
+      <div class="gl-dep">
+        <div class="lib">gaussx-sketch</div>
+        <div class="what">The factors behind the Nyström and partial-Cholesky preconditioners.</div>
+      </div>
+      <div class="gl-dep">
+        <div class="lib">NumPy · SciPy</div>
+        <div class="what">The host-side symbolic analysis of a sparse pattern.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  const AMBER = "#cf9418", BLUE = "#3f6fb5";
+  const down = (id, shift, label) =>
+    wire("obj", id, { from: "bottom", to: "top", fromShift: shift, label, color: AMBER, at: 0.55, bend: 60 });
+
+  typeset(document);
+  document.fonts.ready.then(() => {
+    down("op-solve", -400, "<span class='m'>\\mathbf{b} \\mapsto \\mathbf{A}^{-1} \\mathbf{b}</span>");
+    down("op-logdet", -200, "<span class='m'>\\log \\lvert \\det \\mathbf{A} \\rvert</span>");
+    down("op-factor", 0, "<span class='m'>\\mathbf{L}, \\ \\mathbf{A}^{1/2}, \\ \\mathbf{A}^{-1}</span>");
+    down("op-strategy", 200, "products <span class='m'>\\mathbf{A} \\mathbf{v}</span>");
+    wire("op-build", "obj", { from: "top", to: "bottom", toShift: 400, label: "builds a precision <span class='m'>\\boldsymbol{\\Lambda}</span>", color: BLUE, at: 0.45, bend: 60 });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>
