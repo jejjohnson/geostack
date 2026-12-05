@@ -51,12 +51,12 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 |---|---|---|---|---|
 | Structures and primitives | ⓪ ① | numerics | `gaussx._operators` 39, `gaussx._primitives` 28, `gaussx._tags` 24, `gaussx._linalg` 20, `gaussx._gmrf` 12, `gaussx._sparse` 4 | 127 |
 | Strategies | ②, setup | numerics, ML | `gaussx._strategies` 27, `gaussx._randomized` 10, `gaussx._sketching` 7, `gaussx._preconditioners` 6, `gaussx._solve_frontend` 4, `gaussx._known_values` 2 | 56 |
-| Gaussians | ③ | ML | `gaussx._distributions` 19, `gaussx._expfam` 14 | 33 |
+| Gaussians | ③ | ML | `gaussx._distributions` 20, `gaussx._expfam` 14 | 34 |
 | Gaussian processes | ④ | ML | `gaussx._gp` 30 | 30 |
-| State space | ④ | ML | `gaussx._ssm` 55 | 55 |
-| Quadrature | ② to ④ | ML | `gaussx._quadrature` 45 | 45 |
+| State space | ④ | ML | `gaussx._ssm` 63 | 63 |
+| Quadrature | ② to ④ | ML | `gaussx._quadrature` 37 | 37 |
 | Inference and ensembles | ④ | ML | `gaussx._inference` 43 | 43 |
-| **All** | | | | **389** |
+| **All** | | | | **390** |
 <!-- shelf:units:end -->
 :::
 
@@ -68,7 +68,7 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 <!-- shelf:uses:begin -->
 | Dependent package | Names used | Structures and primitives | Strategies | Gaussians | Gaussian processes | State space | Quadrature | Inference and ensembles |
 |---|---|---|---|---|---|---|---|---|
-| pyrox-gp | 57 | 11 | 13 | 3 | 9 | 0 | 14 | 7 |
+| pyrox-gp | 58 | 12 | 13 | 3 | 9 | 0 | 14 | 7 |
 | pyrox-lgm | 38 | 18 | 0 | 4 | 0 | 4 | 10 | 2 |
 | pyrox-ssm | 38 | 3 | 2 | 1 | 1 | 18 | 9 | 4 |
 | filterax | 37 | 5 | 2 | 3 | 0 | 5 | 1 | 21 |
@@ -77,11 +77,12 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | kernellib | 25 | 16 | 9 | 0 | 0 | 0 | 0 | 0 |
 | vardax | 20 | 14 | 1 | 3 | 0 | 0 | 0 | 2 |
 | gauss-flows-models | 19 | 5 | 0 | 5 | 0 | 6 | 2 | 1 |
+| integrix | 10 | 0 | 0 | 1 | 0 | 6 | 3 | 0 |
 | radtrax | 10 | 5 | 2 | 3 | 0 | 0 | 0 | 0 |
 | gridax | 9 | 4 | 5 | 0 | 0 | 0 | 0 | 0 |
+| plumax | 7 | 4 | 0 | 1 | 0 | 0 | 1 | 1 |
 | pyrox-nn | 7 | 5 | 1 | 0 | 0 | 0 | 0 | 1 |
 | spectraldiffx | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
-| plumax | 6 | 4 | 0 | 1 | 0 | 0 | 0 | 1 |
 | sesmax-core | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | manipy-jax | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-ocean | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -303,11 +304,12 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | kernellib | Structures and primitives; Strategies |  |
 | vardax | Structures and primitives; Gaussians | Strategies (1); Inference and ensembles (2) |
 | gauss-flows-models | Structures and primitives; Gaussians; State space | Quadrature (2); Inference and ensembles (1) |
+| integrix | State space; Quadrature | Gaussians (1) |
 | radtrax | Structures and primitives; Gaussians | Strategies (2) |
 | gridax | Structures and primitives; Strategies |  |
+| plumax | Structures and primitives | Gaussians (1); Quadrature (1); Inference and ensembles (1) |
 | pyrox-nn | Structures and primitives | Strategies (1); Inference and ensembles (1) |
 | spectraldiffx | Structures and primitives |  |
-| plumax | Structures and primitives | Gaussians (1); Inference and ensembles (1) |
 | sesmax-core | Strategies |  |
 | manipy-jax | Structures and primitives |  |
 | sesmax-ocean | Strategies |  |

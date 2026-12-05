@@ -66,11 +66,11 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | geotoolz-array | 22 | 8 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-experiment | 12 | 8 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
 | xrtoolz-ops | 11 | 6 | 0 | 0 | 4 | 0 | 0 | 0 | 1 | 0 |
-| radiomax | 8 | 0 | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 0 |
+| plumax | 9 | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 | 0 |
+| radiomax | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 | 0 |
 | vardax | 8 | 1 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | geophysix | 6 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-patcher | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 |
-| plumax | 6 | 2 | 0 | 0 | 3 | 0 | 0 | 1 | 0 | 0 |
 | sesmax-core | 4 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | geotoolz-products | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | radtrax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -133,11 +133,11 @@ That is two structures, one primitive, two strategies, one model, four steps, te
 | geotoolz-array | Operators and composition; Named arrays |  |
 | sesmax-experiment | Operators and composition (subclasses `Operator`, `StatefulOperator`) | Control and execution (1); Recipes as data (2); Cycles (1) |
 | xrtoolz-ops | Operators and composition (subclasses `Operator`); Named arrays | Evaluation (1) |
+| plumax | Operators and composition (subclasses `Operator`); Named arrays | Training (1) |
 | radiomax | Named arrays |  |
 | vardax | Operators and composition (subclasses `Operator`); Cycles (subclasses `CallableObs`, `LinearObs`) |  |
 | geophysix | Named arrays |  |
 | geotoolz-patcher | Operators and composition (subclasses `Operator`); Training (subclasses `TrainingDataset`) | Named arrays (1) |
-| plumax | Operators and composition (subclasses `Operator`); Named arrays | Training (1) |
 | sesmax-core | Operators and composition (subclasses `Operator`); JAX bridge (subclasses `JaxOperator`) |  |
 | geotoolz-products | none | Operators and composition (1) |
 | radtrax | Operators and composition (subclasses `Operator`) |  |
