@@ -998,6 +998,10 @@ session.commit("window 2026-11, local ETKF")
 
 Read down the comments: the section headers name the execution context, the stage and the rung, the `today`/`proposed` markers are the status, and every line between them is one stage. The two lines that do science, `local_etkf` and `average_apply`, are the only ④ algorithms and the only ones under `jit`; wrapped in a ⑤ step each, and chained, they would make the ⑥ recipe `DACycle`.
 
+:::{note}
+**Named axes would make the mapping explicit.** `jax.vmap` maps by position, so the call above needs `in_axes=(0, None, None)` to keep the observations whole; the default would have zipped 300 patches with $D_y$ observations. With coordax `Field`s (a [candidate carrier](#bg-carrier-arrays-coordax), not pinned), the patch axis is named and the others are untagged: `cx.cmap(local_etkf)(patches.untag("member", "field", "y_p", "x_p"), obs_plan, obs_values)` maps over `patch` only, because plain arrays have no named axes and go to every call whole. Each call sees one patch and every observation, and `.tag("member", "field", "y_p", "x_p")` names the result's other axes again.
+:::
+
 :::{warning}
 **Watch out: padding waste.** 300 patches of an 8 × 8 core with a 300 km halo read many more cells than they write. If the halo is wider than the core, most of each patch's FLOPs are spent on cells another patch owns; widen the core until the halo is less than about half the patch.
 :::
