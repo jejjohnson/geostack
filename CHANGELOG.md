@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.2.8](https://github.com/jejjohnson/geostack/compare/geostack-v0.2.7...geostack-v0.2.8) (2026-12-05)
+
+
+### Features
+
+* **dependency-graph:** per-package layers for workspace packages ([#350](https://github.com/jejjohnson/geostack/issues/350)) ([ddcf6ad](https://github.com/jejjohnson/geostack/commit/ddcf6add002fae9db30eb8f3077f875acb4b5e86))
+* **env:** pure jupyterlab server with pixi-kernel, and a viz environment ([#364](https://github.com/jejjohnson/geostack/issues/364)) ([bc0e187](https://github.com/jejjohnson/geostack/commit/bc0e18710761f2efd2e9ee31b7c4fb908c72d183))
+
+
+### Documentation
+
+* background, lenses and applications as myst pages ([#365](https://github.com/jejjohnson/geostack/issues/365)) ([b01e359](https://github.com/jejjohnson/geostack/commit/b01e359243a31a774334fe614c4fe855a554b972))
+* **background:** split the role ladder into a parent and two worked examples ([#366](https://github.com/jejjohnson/geostack/issues/366)) ([e5bb25a](https://github.com/jejjohnson/geostack/commit/e5bb25aa9665bfe68ec036791e6958396670654d))
+* **design:** add probabilistic numerics, each method beside its classical solver ([#353](https://github.com/jejjohnson/geostack/issues/353)) ([0cc21d9](https://github.com/jejjohnson/geostack/commit/0cc21d92a9a253764577fe7454de77010e8ce76b))
+* **design:** add the missing operators design doc ([#371](https://github.com/jejjohnson/geostack/issues/371)) ([8ce2730](https://github.com/jejjohnson/geostack/commit/8ce2730ef95848d4f41720a03aa07652f9ee50f5))
+* **design:** five gauss_flows pages settle where conditioners, positive maps and Gaussians live ([#346](https://github.com/jejjohnson/geostack/issues/346)) ([f4f9240](https://github.com/jejjohnson/geostack/commit/f4f9240a65bdf0a3df141a890b5b2e14997d31db))
+* **design:** gaussx layout, three packages placed by what each module computes ([#362](https://github.com/jejjohnson/geostack/issues/362)) ([12963af](https://github.com/jejjohnson/geostack/commit/12963af3048d27c20761a7fd101c19ea993f34fd))
+* **design:** patterns from coordax for DimArray, GeoArray and CField ([#368](https://github.com/jejjohnson/geostack/issues/368)) ([bce39cc](https://github.com/jejjohnson/geostack/commit/bce39cc7b704ecccc2e23f6a844e09a13e5aa306))
+* **design:** record gaussx decisions GX-D9 and GX-D10 ([#363](https://github.com/jejjohnson/geostack/issues/363)) ([549ee65](https://github.com/jejjohnson/geostack/commit/549ee6578cc38d64d96f7422db20232efd6cf320))
+* **design:** record the diagnostix Wave 7 decisions and their porting rows ([#356](https://github.com/jejjohnson/geostack/issues/356)) ([9c8444f](https://github.com/jejjohnson/geostack/commit/9c8444f8860846479da9fc345f94f83aa5487816))
+* **design:** record where xrops's remaining metric formulas move ([#348](https://github.com/jejjohnson/geostack/issues/348)) ([055172b](https://github.com/jejjohnson/geostack/commit/055172b0981ce3a9b1d3d9b1f3eda1803b524fe9))
+* **design:** the gauss_flows pages name N1 and N3 as gauss_flows[#162](https://github.com/jejjohnson/geostack/issues/162) and [#114](https://github.com/jejjohnson/geostack/issues/114) ([#349](https://github.com/jejjohnson/geostack/issues/349)) ([866eb9f](https://github.com/jejjohnson/geostack/commit/866eb9f7c5fa5c7f4a1a2ff2baf0408e8b9c801b))
+* **design:** tracerax as built, with its decisions and its neighbours' lines ([#323](https://github.com/jejjohnson/geostack/issues/323)) ([81f99ba](https://github.com/jejjohnson/geostack/commit/81f99bae13ae708bb2059b9a90e939a6296cb0ef))
+* **figures:** pipekit-evaluate's figures and the stack layer map show 0.4.0 ([#347](https://github.com/jejjohnson/geostack/issues/347)) ([4c3619c](https://github.com/jejjohnson/geostack/commit/4c3619c6f16068bb3e8686c969c82c73525784a4))
+* **images:** gauss_flows's workspace and package figures ([#360](https://github.com/jejjohnson/geostack/issues/360)) ([e9199c2](https://github.com/jejjohnson/geostack/commit/e9199c2a41ef2c0e3277275a49da584a7b4ee4fc))
+* **images:** gaussx's workspace and package figures ([#377](https://github.com/jejjohnson/geostack/issues/377)) ([94a8850](https://github.com/jejjohnson/geostack/commit/94a8850779364bd7c6d0ac5d9196c4adb31bba72))
+* **images:** gridax's dependency figure shows the packages that import it today ([#320](https://github.com/jejjohnson/geostack/issues/320)) ([586f7a3](https://github.com/jejjohnson/geostack/commit/586f7a347787630385c1f81cfbd9de405caab0f5))
+* **images:** the pipekit workspace overview and dependency figures ([#338](https://github.com/jejjohnson/geostack/issues/338)) ([aaab8d7](https://github.com/jejjohnson/geostack/commit/aaab8d7bbaddb8b76f092dc8832f88a9aa601b82))
+* **images:** the pipekit-array overview, role ladder and dependency figures ([#332](https://github.com/jejjohnson/geostack/issues/332)) ([64626d6](https://github.com/jejjohnson/geostack/commit/64626d6cd66f2e954ab7b376477b9ec4d28ab781))
+* **images:** the pipekit-cycle overview, role ladder and dependency figures ([#333](https://github.com/jejjohnson/geostack/issues/333)) ([d104f39](https://github.com/jejjohnson/geostack/commit/d104f393f0270b841aed44d09f4d1d263435b6d4))
+* **images:** the pipekit-evaluate overview, role ladder and dependency figures ([#335](https://github.com/jejjohnson/geostack/issues/335)) ([a41cbcc](https://github.com/jejjohnson/geostack/commit/a41cbccde0166ac52c843e4696d85e4f48eff38b))
+* **images:** the pipekit-experiment overview, role ladder and dependency figures ([#336](https://github.com/jejjohnson/geostack/issues/336)) ([fe7eb0c](https://github.com/jejjohnson/geostack/commit/fe7eb0cad0c639bdf5b56fd985ffedd3a74d97cd))
+* **images:** the pipekit-jax overview, role ladder and dependency figures ([#337](https://github.com/jejjohnson/geostack/issues/337)) ([56e3346](https://github.com/jejjohnson/geostack/commit/56e33464a3234fb938ed9bab0f26b4c4d421557f))
+* **images:** the pipekit-ops overview, role ladder and dependency figures ([#330](https://github.com/jejjohnson/geostack/issues/330)) ([56f7b6c](https://github.com/jejjohnson/geostack/commit/56f7b6cb4cf9cea54ba83edc20e1d78eb9ec0f38))
+* **images:** the pipekit-train figures show the Keras backend that trains ([#339](https://github.com/jejjohnson/geostack/issues/339)) ([8a3dfde](https://github.com/jejjohnson/geostack/commit/8a3dfdebf6a9fcd1b02e32cfff6561d3fe401710))
+* **images:** the pipekit-train overview, role ladder and dependency figures ([#334](https://github.com/jejjohnson/geostack/issues/334)) ([9c7a85d](https://github.com/jejjohnson/geostack/commit/9c7a85d573ac318c478b24b2f43a4c46a6cae1b8))
+* **pipekit:** a code map of pipekit-array's six areas ([#341](https://github.com/jejjohnson/geostack/issues/341)) ([d42019e](https://github.com/jejjohnson/geostack/commit/d42019e0f9ca1aa4b9116b2365cedbcdd1937f5c))
+
 ## [0.2.7](https://github.com/jejjohnson/geostack/compare/geostack-v0.2.6...geostack-v0.2.7) (2026-11-25)
 
 
