@@ -164,6 +164,7 @@ NUMERICS: dict[str, list[str]] = {
                 "interp",
                 "project",
                 "quad",
+                "transfer",
                 "transform",
             )
         ),
@@ -176,7 +177,16 @@ NUMERICS: dict[str, list[str]] = {
         "integrix",
         *(
             f"integrix.{sub}"
-            for sub in ("adapt", "adjoint", "expect", "march", "rule", "scan")
+            for sub in (
+                "adapt",
+                "adjoint",
+                "expect",
+                "green",
+                "march",
+                "operator",
+                "rule",
+                "scan",
+            )
         ),
     ],
     # geophysix and radiomax export only their errors at the top level too
@@ -265,6 +275,8 @@ GEOML: dict[str, list[str]] = {
         "pyrox_xtreme.distributions",
         "pyrox_xtreme.extraction",
         "pyrox_xtreme.point_processes",
+        "pyrox_xtreme.point_processes.operators",
+        "pyrox_xtreme.point_processes.primitives",
         "pyrox_xtreme.primitives",
         "pyrox_xtreme.simulations",
     ],
