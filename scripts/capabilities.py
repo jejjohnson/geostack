@@ -554,10 +554,6 @@ _RADTRAX_MF = (
     "the matched-filter operators moved from geoops to radtrax.geo; geoops keeps"
     " its copy until geotoolz#482 removes it"
 )
-_PLUMAX_LOGQUAD = (
-    "deprecated plumax.population aliases forwarding to integrix.expect"
-    " (plumax#253), until plumax#283 removes them"
-)
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
@@ -648,10 +644,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "SBMP": _RADTRAX_MF,
         "StreamingBackground": _RADTRAX_MF,
         "ValidateMFInputs": _RADTRAX_MF,
-        "effective_sample_size": _PLUMAX_LOGQUAD,
-        "log_gauss_hermite": _PLUMAX_LOGQUAD,
-        "log_simpson": _PLUMAX_LOGQUAD,
-        "pareto_smoothed_log_weights": _PLUMAX_LOGQUAD,
         "Diagnostics": _SAME_NAME,
         "Domain": _SAME_NAME,
         "InstrumentSpec": _PORTED,
