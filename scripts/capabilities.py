@@ -565,6 +565,10 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "CapacitanceSolver": _NUMERICS,
         "MultigridSolver": _NUMERICS,
         "Scheme": "functax.interp's interpolation scheme, gridax.schemes' stencil one",
+        "Box": (
+            "integrix.expect's uniform probability measure on a box beside"
+            " tracerax.advect's half-open spatial box"
+        ),
         "ChebyshevTransform1D": _TRANSFORMS,
         "ChebyshevTransform2D": _TRANSFORMS,
         "SphericalHarmonicTransform": _TRANSFORMS,
