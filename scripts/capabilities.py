@@ -571,11 +571,11 @@ _GRIDAX = "gridax's function on a C-grid beside another library's on something e
 _DIFFOPS = (
     "gridax's on a C-grid, functax.diffops' on a function and kernellib's on a kernel"
 )
-_TOY_MODELS = "toy models in both sesmax_core.testing and vardax"
 _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
 )
+_SESMAX_ERRORS = "sesmax_ocean.errors' own exception beside another library's"
 _SAME_NAME = "different objects under one name in several GeoML and GeoStack libraries"
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
@@ -584,14 +584,14 @@ _RADTRAX_MF = (
     "the matched-filter operators moved from geoops to radtrax.geo; geoops keeps"
     " its copy until geotoolz#482 removes it"
 )
-_PLUMAX_LOGQUAD = (
-    "deprecated plumax.population aliases forwarding to integrix.expect"
-    " (plumax#253), until plumax#283 removes them"
-)
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
     "numerics": {
+        "Box": (
+            "integrix.expect's uniform probability measure on a box beside"
+            " tracerax.advect's half-open spatial box"
+        ),
         "CapacitanceSolver": _NUMERICS,
         "MultigridSolver": _NUMERICS,
         "Scheme": "functax.interp's interpolation scheme, gridax.schemes' stencil one",
@@ -599,6 +599,10 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "ChebyshevTransform2D": _TRANSFORMS,
         "SphericalHarmonicTransform": _TRANSFORMS,
         "build_capacitance_solver": _NUMERICS,
+        "push_forward": (
+            "argminax.curvature's map out of whitened coordinates beside"
+            " argminax.solve's linearisation through a reparametrisation"
+        ),
         "cell_area": (
             "functax.quad's quadrature rule of a grid beside geophysix.earth's areas"
             " on the ellipsoid"
@@ -674,15 +678,19 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "SBMP": _RADTRAX_MF,
         "StreamingBackground": _RADTRAX_MF,
         "ValidateMFInputs": _RADTRAX_MF,
-        "effective_sample_size": _PLUMAX_LOGQUAD,
-        "log_gauss_hermite": _PLUMAX_LOGQUAD,
-        "log_simpson": _PLUMAX_LOGQUAD,
-        "pareto_smoothed_log_weights": _PLUMAX_LOGQUAD,
+        "ConfigurationError": _SESMAX_ERRORS,
+        "Constants": (
+            "geophysix.constants' physical constants beside"
+            " sesmax_ocean.scenarios' constants of a basin"
+        ),
         "Diagnostics": _SAME_NAME,
         "Domain": _SAME_NAME,
+        "Gaussian": (
+            "pyrox_lgm's Gaussian likelihood beside sesmax_param.priors'"
+            " diagonal Gaussian prior of a leaf"
+        ),
+        "GeometryError": _SESMAX_ERRORS,
         "InstrumentSpec": _PORTED,
-        "Lorenz63": _TOY_MODELS,
-        "Lorenz96": _TOY_MODELS,
         "ModelOp": "geoops' ModelOp beside sesmax_core.operators' ModelOp",
         "PosteriorCovariance": (
             "functax.interp's kriging covariance beside plumax.les_fvm's"
