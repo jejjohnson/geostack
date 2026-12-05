@@ -6,8 +6,8 @@ what it builds on underneath. Each card names the areas of gaussx-infer (the row
 of the README's module table) that the repository's library code uses on
 ``main``, read from its ``from gaussx_infer import`` lines and
 ``gaussx_infer.<name>`` attributes, with tests, docs, notebooks and scripts left
-out. The edges match ``docs/api/dependency_graph.md``. ``_icon.svg`` is gaussx's
-``docs/assets/icon.svg``, copied unchanged. Re-run after editing the data below,
+out. The edges match ``docs/api/dependency_graph.md``. ``_icon.svg`` is gaussx-infer's
+icon, ``docs/assets/icon-infer.svg`` in gaussx. Re-run after editing the data below,
 from the repo root::
 
     uv run --no-project --with loguru --with cyclopts \\
@@ -148,7 +148,7 @@ def text(
 
 
 def icon(x: float, y: float, size: float, theme: str) -> str:
-    """gaussx's icon, with its gradient id made unique per theme."""
+    """gaussx-infer's icon, with its gradient id made unique per theme."""
     src = (HERE / "_icon.svg").read_text()
     inner = re.search(r"<svg[^>]*>(.*)</svg>", src, re.S)
     assert inner is not None

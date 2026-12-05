@@ -5,8 +5,8 @@ packages that import it below, and what it builds on underneath. gaussx-linalg
 imports it inside the gaussx workspace; radtrax, kernellib and argminax import
 it directly. Each card lists the gaussx-sketch names its library code uses on
 ``main`` (tests, docs, notebooks and scripts left out) and what for. The edges
-match ``docs/api/dependency_graph.md``. ``_icon.svg`` is gaussx's
-``docs/assets/icon.svg``, copied unchanged. Re-run after editing the data below,
+match ``docs/api/dependency_graph.md``. ``_icon.svg`` is gaussx-sketch's
+icon, ``docs/assets/icon-sketch.svg`` in gaussx. Re-run after editing the data below,
 from the repo root::
 
     uv run --no-project --with loguru --with cyclopts \\
@@ -142,7 +142,7 @@ def text(
 
 
 def icon(x: float, y: float, size: float, theme: str) -> str:
-    """gaussx's icon, with its gradient id made unique per theme."""
+    """gaussx-sketch's icon, with its gradient id made unique per theme."""
     src = (HERE / "_icon.svg").read_text()
     inner = re.search(r"<svg[^>]*>(.*)</svg>", src, re.S)
     assert inner is not None
