@@ -314,6 +314,19 @@ def test_st7_reads_a_re_exporting_package_through_its_star_imports(tmp_path) -> 
     )
     assert st._star_imports(thin) == ["part_a"]
     assert st._star_imports(tmp_path / "absent.py") == []
+    sibling = tmp_path / "sibling"
+    (sibling / "sub").mkdir(parents=True)
+    (sibling / "__init__.py").write_text("__all__ = ['solve']\n")
+    (sibling / "sub" / "__init__.py").write_text("__all__ = ['Grid']\n")
+    root = tmp_path / "thinpkg"
+    root.mkdir()
+    (root / "__init__.py").write_text("from sibling import *\n")
+    modules = {"thinpkg": root, "sibling": sibling}
+    assert st._re_exported(root, ["solve"], modules)
+    # a star import binds no submodule the sibling leaves out of __all__
+    assert not st._re_exported(root, ["sub"], modules)
+    assert not st._re_exported(root, ["sub", "Grid"], modules)
+    assert not st._re_exported(root, ["nope"], modules)
 
 
 def test_description_length_reads_plain_and_folded_scalars() -> None:

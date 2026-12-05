@@ -552,6 +552,21 @@ def _star_imports(module: Path) -> list[str]:
     ]
 
 
+def _re_exported(root: Path, parts: list[str], modules: dict[str, Path]) -> bool:
+    """Whether a star import of a sibling package binds the one name ``parts``.
+
+    A star import binds only what the sibling's ``__all__`` lists, so a
+    submodule of the sibling that it does not export is not reachable.
+    """
+    if len(parts) != 1:
+        return False
+    for name in _star_imports(root / "__init__.py"):
+        listed = _public(modules[name] / "__init__.py") if name in modules else None
+        if listed and parts[0] in listed:
+            return True
+    return False
+
+
 def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
     """Gate ST-7: every ``package.name`` a card writes in backticks is public.
 
@@ -579,10 +594,11 @@ def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
                 head, *parts = dotted.split(".")
                 if head not in modules or not parts:
                     continue
-                stars = _star_imports(modules[head] / "__init__.py")
-                through = [modules[m] for m in stars if m in modules]
-                if not any(resolves(r, parts) for r in [modules[head], *through]):
-                    out.append(f"ST-7 {repo}: card {path.name} names {dotted}")
+                if resolves(modules[head], parts) or _re_exported(
+                    modules[head], parts, modules
+                ):
+                    continue
+                out.append(f"ST-7 {repo}: card {path.name} names {dotted}")
     return out
 
 
