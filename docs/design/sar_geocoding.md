@@ -37,7 +37,7 @@ numbering:
 - **radiomax already calibrates SAR but cannot locate it.** `radiomax.sar` converts digital numbers to σ⁰, β⁰ and γ⁰ and between them, with the incidence angle of the ellipsoid. Nothing in the stack finds where a SAR pixel lies on the ground, and nothing removes the terrain from its radiometry.
 - **The geometry belongs in radiomax** (SG-D1): the orbit read-out, the zero-Doppler time, the slant and ground ranges, radar coordinates, the local incidence angle, facet areas and the layover and shadow rules. Each is a function of positions, times and a few annotation coefficients, which is radiomax's placement test, and each runs on any array library.
 - **The read-out belongs in geoops** (SG-D4). Geocoding is a warp whose source coordinates come from radiomax instead of pyproj. geoops' `Reproject(engine="interp")` already builds that warp as a functax plan, but only from a CRS; it needs a public entry that takes a coordinate field.
-- **Terrain flattening is the adjoint of geocoding** (SG-D6). Small's area projection [@small2011flattening] spreads each DEM facet's area into the radar pixels that see it, which is the transpose of the read-out that geocodes. So the same functax plan that geocodes the image also flattens it, through `Plan.adjoint`, with no second projection code.
+- **Terrain flattening is the adjoint of geocoding** (SG-D6). Small's terrain flattening [@small2011flattening] spreads each DEM facet's area into the radar pixels that see it, which is the transpose of the read-out that geocodes. So the same functax plan that geocodes the image also flattens it, through `Plan.adjoint`, with no second projection code.
 - **Newton, not bisection** (SG-D3). From the middle of the orbit table, Newton with the exact derivative converged in 1 to 4 iterations to 10⁻⁹ s; bisection needed 38. The answers agreed to 2.9 × 10⁻¹⁰ s. A fixed count of 6 iterations has no data-dependent loop, so it runs the same on NumPy and under `jax.jit`.
 - **The vertical datum is worth 4 to 7 pixels.** Treating Copernicus DEM heights (above the geoid) as ellipsoidal heights with a 47 m undulation shifts a target by 44 m on the ground at 47° incidence and 74 m at 33°, which is 4.4 to 7.4 GRD pixels (SG-D5).
 - **Terrain flattening is not optional on slopes.** On a 1,500 m hill, the ellipsoid γ⁰ radiomax gives today was −8.1 to +2.9 dB off the truth on slopes, and +10.2 to +15.2 dB in layover; on flat ground it was within 0.05 dB.
@@ -76,7 +76,7 @@ What is missing is the range-Doppler geometry that connects them, a reader that 
 1. **A flood or wetland analyst** wants γ⁰ on a UTM grid from a Sentinel-1 GRD scene and a Copernicus DEM, with layover and shadow masked, so a threshold on water does not fire on every backslope. They need the whole chain, SG-D1 to SG-D8.
 2. **A data-assimilation developer in vardax** wants the observation operator from a model state on a map grid to SAR backscatter in radar geometry, with its adjoint, so σ⁰ can enter a variational cost. The geocoding read-out H and its adjoint Hᵀ are that operator (SG-D4).
 3. **A geolocation researcher** wants derivatives of a target's radar coordinates with respect to its height and the orbit, to estimate a DEM bias or an orbit offset from corner reflectors. The zero-Doppler solve has closed-form derivatives (§4.5), and a fixed-iteration Newton differentiates under JAX (SG-D3).
-4. **A sea-ice or ocean-wind modeller in sesmax** wants σ⁰ with the local incidence angle per pixel, because the ocean's backscatter falls steeply with incidence and the ellipsoid angle at the swath edge is off by the Earth's curvature. They need SG-D1's incidence output; for wind they also need a geophysical model function (SG-O6).
+4. **A sea-ice or ocean-wind modeller in sesmax** wants σ⁰ geocoded onto the model grid with the incidence angle of every pixel, because ocean backscatter falls steeply with incidence. They need G3 and G6; for wind they also need a geophysical model function (SG-O6).
 5. **A reader developer in geoproducts** wants one parser of the Sentinel-1 SAFE annotation that returns the orbit, timing, range polynomials, geolocation grid, calibration and noise tables as arrays, so no algorithm parses XML (SG-D8).
 6. **A student** wants to see why a mountain leans towards the satellite, by computing the radar coordinates of a few DEM cells by hand with the same functions the pipeline uses.
 
@@ -104,7 +104,7 @@ What is missing is the range-Doppler geometry that connects them, a reader that 
 - **Downloading data.** Finding scenes, DEM tiles and precise orbit files is geocatalog's and geocloud's; this page assumes they arrive as files.
 - **Despeckling.** geoops already owns it (radiomax decision of 23 Nov 2026).
 
-**First release:** steps S1 to S6 of §13 (G1 to G6 and G8). G7, G9, G10 and the masks' profile rules follow.
+**First release:** steps S1 to S5 of §13 (G1 to G4, G6, G7 and G8). The masks (S6 with S8) and the recipe (S7) follow.
 
 ## 4 Background maths
 
