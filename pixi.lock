@@ -36862,7 +36862,7 @@ packages:
 - pypi: ./references/geoml/pyrox/packages/pyrox-gauss
   name: pyrox-gauss
   requires_dist:
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.9.0
   - numpyro>=0.21
   - jax>=0.10.1
   - equinox>=0.13.8
@@ -36875,7 +36875,8 @@ packages:
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
   - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.9.0
+  - integrix @ git+https://github.com/jejjohnson/integrix.git@v0.0.17
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.7
@@ -36893,7 +36894,7 @@ packages:
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
   - einx>=0.4.3
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.9.0
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - matfree>=0.6.0
@@ -36907,7 +36908,7 @@ packages:
   name: pyrox-nn
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.9.0
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.23
   - lineax>=0.1.1
   - geonnax @ git+https://github.com/jejjohnson/geonnax.git@v0.2.0
@@ -36929,7 +36930,7 @@ packages:
   name: pyrox-ssm
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.8.4
+  - gaussx @ git+https://github.com/jejjohnson/gaussx.git@v0.9.0
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - equinox>=0.13.8
   - lineax>=0.1.1
@@ -36954,6 +36955,7 @@ packages:
   - jaxtyping>=0.2
   - einops>=0.7
   - equinox>=0.11
+  - integrix @ git+https://github.com/jejjohnson/integrix.git@v0.0.17
   - scikit-learn>=1.3 ; extra == 'threshold'
   requires_python: '>=3.12'
 - pypi: ./references/geoml/vardax
@@ -37021,8 +37023,8 @@ packages:
   - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
   - diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.8
   - einx>=0.4
-  - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.13
-  - functax @ git+https://github.com/jejjohnson/functax@v0.0.15
+  - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.17
+  - functax @ git+https://github.com/jejjohnson/functax@v0.0.18
   - tracerax @ git+https://github.com/jejjohnson/tracerax@v0.2.0
   - kernellib @ git+https://github.com/jejjohnson/kernellib@v0.0.22
   - numpyro>=0.21 ; extra == 'inference'
@@ -37037,7 +37039,7 @@ packages:
   - numpyro>=0.21 ; extra == 'population'
   - pyyaml>=6 ; extra == 'population'
   - pyrox-xtreme @ git+https://github.com/jejjohnson/pyrox@05e38f84305374a68700c06c834b99546bddc64c#subdirectory=packages/pyrox-xtreme ; extra == 'population'
-  - functax @ git+https://github.com/jejjohnson/functax@v0.0.15 ; extra == 'geo'
+  - functax @ git+https://github.com/jejjohnson/functax@v0.0.18 ; extra == 'geo'
   - georeader-spaceml>=2.4.1 ; extra == 'geo'
   - geotoolz-ops[morph] @ git+https://github.com/jejjohnson/geotoolz@543ad577824dc28e2997c450e413cc7018c7f7cc#subdirectory=packages/geotoolz-ops ; extra == 'geo'
   - scikit-learn>=1.4 ; extra == 'geo'
@@ -37055,9 +37057,9 @@ packages:
   - optimistix>=0.1
   - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.6.12
   - argminax @ git+https://github.com/jejjohnson/argminax@v0.0.4
-  - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.6
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
-  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.13
+  - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.16
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12
+  - radiomax @ git+https://github.com/jejjohnson/radiomax@v0.0.16
   - numpy>=2.0
   - xarray
   - netcdf4
@@ -37066,9 +37068,9 @@ packages:
   - einx>=0.4
   - hitran-api ; extra == 'hitran'
   - georeader-spaceml>=2.4.1 ; extra == 'geo'
-  - geotoolz-ops @ git+https://github.com/jejjohnson/geotoolz@543ad577824dc28e2997c450e413cc7018c7f7cc#subdirectory=packages/geotoolz-ops ; extra == 'geo'
+  - geotoolz-ops @ git+https://github.com/jejjohnson/geotoolz@77168bd604d033d74ff57423200eab00a04cb050#subdirectory=packages/geotoolz-ops ; extra == 'geo'
   - openpyxl>=3.1 ; extra == 'geo'
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops ; extra == 'geo'
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops ; extra == 'geo'
   - tqdm>=4 ; extra == 'geo'
   - typing-extensions>=4 ; extra == 'geo'
   requires_python: '>=3.12'
@@ -37567,13 +37569,13 @@ packages:
   - optimistix>=0.1.0
   - diffrax>=0.7.2,<0.8
   - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.15
-  - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.6.12
+  - gaussx @ git+https://github.com/jejjohnson/gaussx@v0.9.0
   requires_python: '>=3.12'
 - pypi: ./references/numerics/radiomax
   name: radiomax
   requires_dist:
   - numpy>=2.0
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.11
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12
   - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
   - jax>=0.4.30 ; extra == 'jax'
   - xarray>=2024.6 ; extra == 'xarray'

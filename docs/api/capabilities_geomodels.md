@@ -17,7 +17,7 @@ This page is the GeoModels layer. It may import GeoML, GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at plumax 0.5.0, radtrax 0.2.1, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
+Listed at plumax 0.7.1, radtrax 0.2.2, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
 
 ## Upstream: `plumax`
 
@@ -32,6 +32,7 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `CentrelinePrior` | class | Prior covariance of the centreline knots. |
 | `ColumnObservation` | class | Averaging-kernel-weighted column at a set of receptors. |
 | `ColumnPlume` | class | Column of a steady Gaussian plume per unit line density. |
+| `ColumnPlumeKernel` | class | G(x, x_s) = r(x; geometry moved to x_s) / U, the column per unit emission rate. |
 | `ColumnPlumeSource` | class | A column plume as a controlled ``coupled`` transport backend. |
 | `EmissionRateSamples` | class | NUTS draws by site name, with the per-event payload Tier V reads. |
 | `GaussianNoise` | class | Homoscedastic Gaussian noise, ε ~ 𝒩(0, σ²). |
@@ -240,8 +241,9 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `calibration_prior` | function | Sample each instrument's (Q₅₀, k) under its published calibration. |
 | `catalog_evidence` | function | :func:`event_evidence` for every event, stacked along a leading axis. |
 | `compute_E_Pd` | function | Compute E[P_d] = ∫₀^∞ P_d(Q) · f(Q) dQ by log-space quadrature. |
+| `conditional_occurrence_probability` | function | Probability of an event in the horizon given the event history. |
+| `conditional_wait_time` | function | Expected wait until the next event given the event history. |
 | `detection_process` | function | The detected-event process: POD-thinned, marked ground process. |
-| `effective_sample_size` | function | Deprecated alias of `integrix.expect.effective_sample_size` (plumax#253). |
 | `ess_report` | function | Per-event ESS of the importance weights at one θ, with a collapse warning. |
 | `event_evidence` | function | Nodes and log-weights of one event's importance-corrected mark integral. |
 | `event_from_posterior` | function | Build an :class:`EmissionEvent` from any Tier I-IV posterior. |
@@ -252,9 +254,7 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `fit_poisson_rate` | function | Closed-form Gamma-Poisson posterior for a homogeneous event rate. |
 | `fit_size_distribution_iw` | function | Importance-corrected NUTS fit of the population size distribution. |
 | `load_pod_calibrations` | function | Read per-instrument calibrations from a CSV or YAML table. |
-| `log_gauss_hermite` | function | Deprecated alias of `integrix.expect.log_gauss_hermite`. |
 | `log_pod_union` | function | log P_d^∪ as the callable the TMTPP model and ``total_emission`` take. |
-| `log_simpson` | function | Deprecated alias of `integrix.expect.log_simpson`. |
 | `logistic_pod` | function | Parametric probability of detection (logistic sigmoid). |
 | `lognorm_cdf` | function | Lognormal CDF used as the probability-of-detection curve. |
 | `lognormal_pdf` | function | Evaluate the Lognormal probability density function. |
@@ -263,9 +263,10 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `mark_iw_model` | function | NumPyro model of the marks given the detections, importance-corrected. |
 | `occurrence_probability` | function | Probability of at least one event, P(N(t, t + h) ≥ 1) = 1 − exp(−Λ(t, t + h)). |
 | `padded_event_buffer` | function | Detection times as pyrox-xtreme's padded buffer on window time. |
-| `pareto_smoothed_log_weights` | function | Deprecated alias of `integrix.expect.pareto_smoothed_log_weights`. |
 | `pod_powerlaw_model` | function | NumPyro model for a POD-modified power law on observed fluxes. |
 | `pod_union` | function | Probability that any covering instrument detects a rate Q, at published values. |
+| `posterior_conditional_occurrence_probability` | function | Posterior samples of :func:`conditional_occurrence_probability`. |
+| `posterior_conditional_wait_time` | function | Posterior samples of :func:`conditional_wait_time`. |
 | `posterior_metric` | function | Posterior samples of a persistency metric, and their quantiles. |
 | `power_law` | function | Un-normalised power-law PDF: x⁻ᵅ. |
 | `run_mcmc` | function | Run NumPyro NUTS on the POD-modified power-law model. |
@@ -297,7 +298,7 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `PlumeSource` | class | Static source + meteorology for the Tier I coupled forward. |
 | `QualityFlag` | class | Per-pixel quality bits, ``0`` = clear. |
 | `QualityPolicy` | class | Which flags reject a pixel, and how a rejected pixel enters the fusion. |
-| `RadianceObservationOperator` | class | Map a per-receptor column-enhancement field to band radiances via the RTM. |
+| `RadianceObservationOperator` | class | Map a per-receptor column-enhancement field to normalised radiance via the slab. |
 | `StackedObservations` | class | Every instrument's observations, mask and variance on one stacked axis. |
 | `TransportBackend` | class | A transport tier as the coupled forward sees it. |
 | `apply_quality` | function | The instrument with its flags and the policy's mask or inflation set. |
@@ -334,7 +335,6 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `EulerianForwardModel` | class | Expose an Eulerian dispersion RHS as a ``pipekit_cycle.ForwardModel``. |
 | `RadtranObservationOperator` | class | Expose the normalised Beer–Lambert forward as an ``ObservationOperator``. |
 
 ## Upstream: `radtrax`

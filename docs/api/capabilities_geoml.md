@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.2.0, kernellib 0.0.23, filterax 0.0.8, vardax 0.4.0, gauss-flows-maps 0.3.0, gauss-flows-models 0.3.0, pyrox 0.3.2, pyrox-gp 0.3.3, pyrox-lgm 0.1.6, pyrox-nn 0.2.2, pyrox-ssm 0.2.3, pyrox-gauss 0.1.1, pyrox-xtreme 0.0.2, manipy-jax 0.1.0.
+Listed at geonnax 0.2.0, kernellib 0.0.23, filterax 0.0.8, vardax 0.4.0, gauss-flows-maps 0.3.0, gauss-flows-models 0.3.0, pyrox 0.3.2, pyrox-gp 0.4.0, pyrox-lgm 0.2.0, pyrox-nn 0.3.0, pyrox-ssm 0.2.3, pyrox-gauss 0.1.1, pyrox-xtreme 0.0.3, manipy-jax 0.1.0.
 
 ## Upstream: `geonnax`
 
@@ -740,6 +740,11 @@ Gaussian processes for pyrox.
 | `preconditioned_cg_solver` | function | Deprecated alias of `matfree_solver`, with its old arguments and defaults. |
 | `svgp_elbo` | function | Structured SVGP ELBO as a differentiable scalar. |
 | `svgp_factor` | function | Register the structured SVGP ELBO as a NumPyro factor site. |
+| `uncertain_bgplvm_predict` | function | Multi-output uncertain GP prediction for a Bayesian GP-LVM. |
+| `uncertain_gp_predict` | function | Predictive mean and variance of a GP at an uncertain input. |
+| `uncertain_gp_predict_mc` | function | Monte Carlo GP prediction at an uncertain input, by total variance. |
+| `uncertain_svgp_predict` | function | Predictive mean and variance of an SVGP at an uncertain input. |
+| `uncertain_vgp_predict` | function | Predictive mean and variance of a dense VGP at an uncertain input. |
 | `warp_to_base` | function | Map observations into the space where the factor model is linear. |
 | `warped_decoder_posterior` | function | Matrix-normal decoder posterior, read in the warped space. |
 | `warped_lfr_log_prob` | function | Collapsed latent-factor log-likelihood on warped observations. |
