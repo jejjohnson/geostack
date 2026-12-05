@@ -98,7 +98,8 @@ flowchart TB
     pipekit["pipekit"]
   end
   argminax --> gaussx
-  filterax --> gaussx
+  filterax --> integrix
+  filterax --> kernellib
   gauss_flows --> functax
   gauss_flows --> gaussx
   geonnax --> gauss_flows
@@ -114,6 +115,7 @@ flowchart TB
   integrix --> gaussx
   kernellib --> functax
   kernellib --> gaussx
+  kernellib --> geophysix
   manipy --> kernellib
   plumax --> gridax
   plumax --> kernellib
@@ -124,13 +126,16 @@ flowchart TB
   pyrox --> argminax
   pyrox -.-> filterax
   pyrox --> geonnax
+  pyrox --> integrix
   pyrox --> kernellib
   radiomax --> geophysix
   radtrax --> argminax
   radtrax --> functax
   radtrax -.-> geotoolz
   radtrax --> radiomax
+  sesmax --> argminax
   sesmax -.-> filterax
+  sesmax --> gauss_flows
   sesmax --> gridax
   sesmax --> integrix
   sesmax --> spectraldiffx
@@ -146,7 +151,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 49 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 54 packages and 83 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -306,7 +311,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 |---|---|---|---|
 | plumax | argminax | extra | `plumax → argminax` |
 | plumax | functax | base | `plumax → functax` |
-| plumax | gaussx | base | `plumax → gaussx` |
+| plumax | gaussx | base | `plumax → gaussx-infer` |
 | plumax | geophysix | base | `plumax → geophysix` |
 | plumax | georeader | extra | `plumax → georeader-spaceml` |
 | plumax | geotoolz | extra | `plumax → geotoolz-ops` |
@@ -320,40 +325,47 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | plumax | vardax | extra | `plumax → vardax` |
 | radtrax | argminax | base | `radtrax → argminax` |
 | radtrax | functax | base | `radtrax → functax` |
-| radtrax | gaussx | base | `radtrax → gaussx` |
+| radtrax | gaussx | base | `radtrax → gaussx-infer` |
 | radtrax | geophysix | base | `radtrax → geophysix` |
 | radtrax | georeader | extra | `radtrax → georeader-spaceml` |
 | radtrax | geotoolz | extra | `radtrax → geotoolz-ops` |
 | radtrax | pipekit | extra | `radtrax → pipekit-ops` |
 | radtrax | radiomax | base | `radtrax → radiomax` |
+| sesmax | argminax | base | `sesmax-experiment → argminax` |
 | sesmax | filterax | extra | `sesmax-core → filterax` |
 | sesmax | functax | base | `sesmax-core → functax` |
-| sesmax | gaussx | base | `sesmax-core → gaussx` |
+| sesmax | gauss_flows | base | `sesmax-core → gauss-flows-maps` |
+| sesmax | gaussx | base | `sesmax-core → gaussx-linalg` |
 | sesmax | geophysix | base | `sesmax-core → geophysix` |
 | sesmax | gridax | base | `sesmax-core → gridax` |
 | sesmax | integrix | base | `sesmax-core → integrix` |
 | sesmax | pipekit | base | `sesmax-core → pipekit-array` |
-| sesmax | spectraldiffx | base | `sesmax-core → spectraldiffx` |
+| sesmax | spectraldiffx | base | `sesmax-testing → spectraldiffx` |
 | sesmax | vardax | extra | `sesmax-core → vardax` |
-| filterax | gaussx | base | `filterax → gaussx` |
+| filterax | gaussx | base | `filterax → gaussx-infer` |
+| filterax | geophysix | base | `filterax → geophysix` |
+| filterax | integrix | base | `filterax → integrix` |
+| filterax | kernellib | base | `filterax → kernellib` |
 | gauss_flows | functax | base | `gauss-flows-maps → functax` |
-| gauss_flows | gaussx | base | `gauss-flows-models → gaussx` |
+| gauss_flows | gaussx | base | `gauss-flows-models → gaussx-infer` |
 | geonnax | functax | base | `geonnax → functax` |
 | geonnax | gauss_flows | base | `geonnax → gauss-flows-maps` |
 | kernellib | functax | base | `kernellib → functax` |
-| kernellib | gaussx | base | `kernellib → gaussx` |
-| manipy | gaussx | base | `manipy-jax → gaussx` |
+| kernellib | gaussx | base | `kernellib → gaussx-linalg` |
+| kernellib | geophysix | base | `kernellib → geophysix` |
+| manipy | gaussx | base | `manipy-jax → gaussx-linalg` |
 | manipy | kernellib | base | `manipy-jax → kernellib` |
 | pyrox | argminax | base | `pyrox-gp → argminax` |
 | pyrox | filterax | extra | `pyrox-ssm → filterax` |
 | pyrox | functax | base | `pyrox-gp → functax` |
 | pyrox | gauss_flows | base | `pyrox-nn → gauss-flows-maps` |
-| pyrox | gaussx | base | `pyrox-gauss → gaussx` |
+| pyrox | gaussx | base | `pyrox-gauss → gaussx-infer` |
 | pyrox | geonnax | base | `pyrox-nn → geonnax` |
+| pyrox | integrix | base | `pyrox-gp → integrix` |
 | pyrox | kernellib | base | `pyrox-gp → kernellib` |
 | vardax | argminax | base | `vardax → argminax` |
 | vardax | functax | base | `vardax → functax` |
-| vardax | gaussx | base | `vardax → gaussx` |
+| vardax | gaussx | base | `vardax → gaussx-infer` |
 | vardax | geonnax | base | `vardax → geonnax` |
 | vardax | integrix | base | `vardax → integrix` |
 | vardax | pipekit | base | `vardax → pipekit-cycle` |
@@ -364,7 +376,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | geotoolz | pipekit | base | `geotoolz-array → pipekit-array` |
 | geotoolz | radiomax | base | `geotoolz-ops → radiomax` |
 | geophysix | pipekit | base | `geophysix → pipekit-array` |
-| gridax | gaussx | extra | `gridax → gaussx` |
+| gridax | gaussx | extra | `gridax → gaussx-linalg` |
 | gridax | geophysix | base | `gridax → geophysix` |
 | gridax | integrix | extra | `gridax → integrix` |
 | gridax | pipekit | base | `gridax → pipekit-array` |
@@ -372,13 +384,13 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | radiomax | geophysix | base | `radiomax → geophysix` |
 | radiomax | pipekit | base | `radiomax → pipekit-array` |
 | spectraldiffx | functax | base | `spectraldiffx → functax` |
-| spectraldiffx | gaussx | base | `spectraldiffx → gaussx` |
+| spectraldiffx | gaussx | base | `spectraldiffx → gaussx-linalg` |
 | tracerax | functax | base | `tracerax → functax` |
 | tracerax | geophysix | base | `tracerax → geophysix` |
 | tracerax | integrix | base | `tracerax → integrix` |
 | tracerax | pipekit | base | `tracerax → pipekit-array` |
-| argminax | gaussx | base | `argminax → gaussx` |
+| argminax | gaussx | base | `argminax → gaussx-infer` |
 | integrix | functax | base | `integrix → functax` |
-| integrix | gaussx | base | `integrix → gaussx` |
+| integrix | gaussx | base | `integrix → gaussx-infer` |
 <!-- edge-table:end -->
 :::

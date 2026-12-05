@@ -111,6 +111,7 @@
       "dependencies": [
         "functax",
         "gaussx",
+        "integrix",
         "geonnax",
         "kernellib"
       ]

@@ -139,7 +139,7 @@ def test_unit_of_prefers_the_longest_pattern() -> None:
 
 def test_render_replaces_only_the_marked_block() -> None:
     shelf = ss.SHELVES["gaussx"]
-    measured = ss.Measured(names={"solve": "gaussx._primitives"}, used={})
+    measured = ss.Measured(names={"solve": "gaussx_linalg._primitives"}, used={})
     text = "before\n<!-- shelf:units:begin -->\nold\n<!-- shelf:units:end -->\nafter\n"
     out = ss.render(text, shelf, measured)
     assert out.startswith("before\n<!-- shelf:units:begin -->\n| Unit |")

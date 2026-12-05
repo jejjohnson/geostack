@@ -83,7 +83,12 @@ xrtoolz-products = { path = "references/geostack/geotoolz/packages/xrtoolz-produ
 # GeoNumerics, GeoML and GeoModels: installed only in the environments below,
 # each sibling pinned to its submodule (their own [tool.uv.sources] pin older
 # commits of one another; see .plans/submodules_by_stack.md).
-gaussx = { path = "references/numerics/gaussx", editable = true }
+# gaussx is a workspace: its three packages, and the thin `gaussx` that
+# re-exports them for the libraries that still import it by that name
+gaussx-sketch = { path = "references/numerics/gaussx/packages/gaussx-sketch", editable = true }
+gaussx-linalg = { path = "references/numerics/gaussx/packages/gaussx-linalg", editable = true }
+gaussx-infer = { path = "references/numerics/gaussx/packages/gaussx-infer", editable = true }
+gaussx = { path = "references/numerics/gaussx/packages/gaussx", editable = true }
 gridax = { path = "references/numerics/gridax/packages/gridax", editable = true }
 spectraldiffx = { path = "references/numerics/spectraldiffx", editable = true }
 functax = { path = "references/numerics/functax", editable = true }
@@ -110,6 +115,7 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # diagnostix is a dependency of xrtoolz-ops, plumax and vardax and not a submodule yet (#310):
@@ -280,7 +286,10 @@ jaxtyping = "*"
 [feature.numerics.pypi-dependencies]
 # gaussx v0.7.0 imports no NumPyro (its distributions moved to pyrox-gauss);
 # numpyro stays listed because argminax still declares a numpyro extra.
-gaussx = { path = "references/numerics/gaussx", editable = true }
+gaussx-sketch = { path = "references/numerics/gaussx/packages/gaussx-sketch", editable = true }
+gaussx-linalg = { path = "references/numerics/gaussx/packages/gaussx-linalg", editable = true }
+gaussx-infer = { path = "references/numerics/gaussx/packages/gaussx-infer", editable = true }
+gaussx = { path = "references/numerics/gaussx/packages/gaussx", editable = true }
 numpyro = ">=0.21"
 # gridax itself is in the default environment; gridax.solvers and gridax.pipekit
 # need its jax and pipekit extras, and every library in them is in this one
@@ -321,6 +330,7 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # what the GeoModels notebooks import beyond the libraries
