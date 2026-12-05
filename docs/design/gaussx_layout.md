@@ -21,7 +21,7 @@ numbering:
 
 3 Dec 2026 · decided by the owner on 2 and 3 Dec 2026; the work is tracked by the epic [gaussx#922](https://github.com/jejjohnson/gaussx/issues/922)
 
-- **Status:** decided (GX-D1 to GX-D3 on 2 Dec 2026, GX-D4 to GX-D10 on 3 Dec 2026); nothing open; GX-O2 and GX-O3 deferred
+- **Status:** decided (GX-D1 to GX-D3 on 2 Dec 2026, GX-D4 to GX-D10 on 3 Dec 2026) and built: gaussx 0.10.0 is the workspace (5 Dec 2026), every consumer declares the split packages, and gaussx-linalg and gaussx-infer 0.11.0 drop the code that moved to kernellib, geophysix and functax; nothing open; GX-O2 and GX-O3 deferred
 - **Repositories:** gaussx (split into three packages), functax (one argument), geostack (the dependency graph), and gaussx's consumers
 - **Surveyed:** `origin/main` of every repository named here, fetched on 2 Dec 2026 with gaussx at v0.8.4, and again on 3 Dec 2026 with gaussx at v0.9.0. The tables of "The graph after the split" and the counts of names are those of 3 Dec; the file sizes, the release history and the timings are those of 2 Dec
 
@@ -610,6 +610,8 @@ Filed on 3 Dec 2026 under the epic [gaussx#922](https://github.com/jejjohnson/ga
 | X9 | [gaussx#929](https://github.com/jejjohnson/gaussx/issues/929), [kernellib#325](https://github.com/jejjohnson/kernellib/issues/325), [kernellib#326](https://github.com/jejjohnson/kernellib/issues/326), [filterax#223](https://github.com/jejjohnson/filterax/issues/223), [gaussx#930](https://github.com/jejjohnson/gaussx/issues/930), [functax#208](https://github.com/jejjohnson/functax/issues/208), [kernellib#327](https://github.com/jejjohnson/kernellib/issues/327), [pyrox#610](https://github.com/jejjohnson/pyrox/issues/610), [gaussx#931](https://github.com/jejjohnson/gaussx/issues/931) | the code that is another library's subject (GX-D6 to GX-D8, GX-D10) | each issue's own |
 
 X1, X2, X3, X4 and X7 are independent of each other; X5 needs X1 to X4; X6 and X8 need X5's release. X9 runs beside the split and does not block it.
+
+All of them were merged by 5 Dec 2026. A consumer names one tag for every gaussx package it declares (`gaussx-v0.10.0` at the conversion), with `subdirectory = "packages/<name>"`; a release that still declares the one-package `gaussx` is satisfied by the thin package at the same tag.
 
 ## Decisions
 

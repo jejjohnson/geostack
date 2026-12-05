@@ -99,7 +99,9 @@ UPSTREAM_BLURB: dict[str, str] = {
     "xrtoolz-ops": "Composable operators for Earth System Data Cubes (xrops).",
     "xrtoolz-products": "Archive readers (CMEMS, CDS, AEMET) and the CF registry.",
     # GeoNumerics
-    "gaussx": "Structured linear algebra and Gaussian primitives on lineax.",
+    "gaussx-sketch": "Randomized sketches and low-rank factorisations.",
+    "gaussx-linalg": "Structured linear operators, solves and strategies on lineax.",
+    "gaussx-infer": "Gaussian inference: densities, GPs, state space, ensembles.",
     "gridax": "Structured grids, masks and the finite-volume operators on them.",
     "spectraldiffx": "Pseudospectral differentiation, filters and PDE solvers.",
     "functax": "Function approximation: bases, quadrature rules, interpolation.",
@@ -133,7 +135,10 @@ UPSTREAM_BLURB: dict[str, str] = {
 }
 
 NUMERICS: dict[str, list[str]] = {
-    "gaussx": ["gaussx"],
+    # gaussx is a workspace of three packages; the thin `gaussx` re-exports them
+    "gaussx-sketch": ["gaussx_sketch"],
+    "gaussx-linalg": ["gaussx_linalg"],
+    "gaussx-infer": ["gaussx_infer"],
     "gridax": [
         "gridax",
         *(

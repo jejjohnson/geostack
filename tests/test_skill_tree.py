@@ -306,6 +306,16 @@ def test_st7_a_card_names_only_public_names_by_a_path_that_exists(tmp_path) -> N
     assert not st.resolves(pkg, ["solve", "attr"])
 
 
+def test_st7_reads_a_re_exporting_package_through_its_star_imports(tmp_path) -> None:
+    thin = tmp_path / "thin.py"
+    thin.write_text(
+        "import os\nfrom part_a import *\nfrom part_b import solve\n"
+        "from .local import *\n__all__ = [*part_a.__all__]\n"
+    )
+    assert st._star_imports(thin) == ["part_a"]
+    assert st._star_imports(tmp_path / "absent.py") == []
+
+
 def test_description_length_reads_plain_and_folded_scalars() -> None:
     assert st.description_length("---\nname: a\ndescription: four\n---\nbody") == 4
     folded = "---\ndescription: >-\n  two\n  words\nname: a\n---\n"

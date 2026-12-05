@@ -536,13 +536,31 @@ def resolves(root: Path, parts: list[str]) -> bool:
     return True
 
 
+def _star_imports(module: Path) -> list[str]:
+    """The modules a file star-imports, as ``from X import *`` names them."""
+    try:
+        tree = ast.parse(module.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return []
+    return [
+        node.module
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.module
+        and not node.level
+        and any(a.name == "*" for a in node.names)
+    ]
+
+
 def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
     """Gate ST-7: every ``package.name`` a card writes in backticks is public.
 
     A card may name its own library only by a path that exists and is not
     private: each part before the last is a submodule (one with a leading
     underscore only when its parent exports it), and the last is in that
-    module's ``__all__``.
+    module's ``__all__``. A package that only re-exports its siblings (its
+    ``__init__.py`` star-imports other packages of the same repository, as the
+    thin ``gaussx`` does) is read through them.
     """
     roots: dict[str, dict[str, Path]] = {}
     for pkg in pkgs.values():
@@ -559,7 +577,11 @@ def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
             text = path.read_text(encoding="utf-8")
             for dotted in sorted(set(re.findall(r"`([A-Za-z_][\w.]*\w)", text))):
                 head, *parts = dotted.split(".")
-                if head in modules and parts and not resolves(modules[head], parts):
+                if head not in modules or not parts:
+                    continue
+                stars = _star_imports(modules[head] / "__init__.py")
+                through = [modules[m] for m in stars if m in modules]
+                if not any(resolves(r, parts) for r in [modules[head], *through]):
                     out.append(f"ST-7 {repo}: card {path.name} names {dotted}")
     return out
 
