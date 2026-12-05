@@ -115,6 +115,7 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # diagnostix is a dependency of xrtoolz-ops, plumax and vardax and not a submodule yet (#310):
@@ -329,6 +330,7 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # what the GeoModels notebooks import beyond the libraries

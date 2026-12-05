@@ -130,6 +130,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "radtrax": "Differentiable radiative transfer for methane remote sensing.",
     "sesmax": "The sesmax workspace in one install; an umbrella that holds no code.",
     "sesmax-core": "Simple Earth-system models: state, terms, steppers, forcing.",
+    "sesmax-param": "The parametric part of a model: forcing, bases and priors.",
     "sesmax-ocean": "Simple ocean models: shallow water and quasi-geostrophic.",
     "sesmax-experiment": "What is done with a model: runs, monitors, checkpoints.",
 }
@@ -326,16 +327,34 @@ GEOMODELS: dict[str, list[str]] = {
                 "component",
                 "da",
                 "domain",
+                "fields",
                 "flows",
                 "forcing",
                 "gfd",
+                "guards",
                 "io",
                 "operators",
                 "scales",
                 "solvers",
                 "terms",
-                "testing",
                 "train",
+                "validation",
+                "vertical",
+            )
+        ),
+    ],
+    "sesmax-param": [
+        "sesmax_param",
+        *(
+            f"sesmax_param.{sub}"
+            for sub in (
+                "basis",
+                "da",
+                "error",
+                "forcing",
+                "multiscale",
+                "parameterizations",
+                "priors",
             )
         ),
     ],
@@ -343,12 +362,30 @@ GEOMODELS: dict[str, list[str]] = {
         "sesmax_ocean",
         *(
             f"sesmax_ocean.{sub}"
-            for sub in ("eval", "forcing", "qg", "resolution", "spherical", "swm")
+            for sub in (
+                "basins",
+                "checks",
+                "errors",
+                "eval",
+                "forcing",
+                "initial_conditions",
+                "observables",
+                "priors",
+                "qg",
+                "resolution",
+                "scenarios",
+                "spherical",
+                "swm",
+                "terms",
+            )
         ),
     ],
     "sesmax-experiment": [
         "sesmax_experiment",
-        *(f"sesmax_experiment.{sub}" for sub in ("checkpoint", "monitor", "run")),
+        *(
+            f"sesmax_experiment.{sub}"
+            for sub in ("checkpoint", "components", "monitor", "problem", "run", "sim")
+        ),
     ],
 }
 
