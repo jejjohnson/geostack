@@ -575,7 +575,9 @@ _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
 )
-_SESMAX_ERRORS = "sesmax_ocean.errors' own exception beside another library's"
+_SESMAX_ERRORS = (
+    "sesmax_ocean.errors' own exception beside another library's (sesmax#433)"
+)
 _SAME_NAME = "different objects under one name in several GeoML and GeoStack libraries"
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
@@ -590,7 +592,7 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
     "numerics": {
         "Box": (
             "integrix.expect's uniform probability measure on a box beside"
-            " tracerax.advect's half-open spatial box"
+            " tracerax.advect's half-open spatial box (tracerax#89)"
         ),
         "CapacitanceSolver": _NUMERICS,
         "MultigridSolver": _NUMERICS,
@@ -602,6 +604,7 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "push_forward": (
             "argminax.curvature's map out of whitened coordinates beside"
             " argminax.solve's linearisation through a reparametrisation"
+            " (argminax#119)"
         ),
         "cell_area": (
             "functax.quad's quadrature rule of a grid beside geophysix.earth's areas"
@@ -681,13 +684,13 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "ConfigurationError": _SESMAX_ERRORS,
         "Constants": (
             "geophysix.constants' physical constants beside"
-            " sesmax_ocean.scenarios' constants of a basin"
+            " sesmax_ocean.scenarios' constants of a basin (sesmax#433)"
         ),
         "Diagnostics": _SAME_NAME,
         "Domain": _SAME_NAME,
         "Gaussian": (
             "pyrox_lgm's Gaussian likelihood beside sesmax_param.priors'"
-            " diagonal Gaussian prior of a leaf"
+            " diagonal Gaussian prior of a leaf (sesmax#433)"
         ),
         "GeometryError": _SESMAX_ERRORS,
         "InstrumentSpec": _PORTED,
