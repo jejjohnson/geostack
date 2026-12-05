@@ -100,7 +100,7 @@ What is missing is the range-Doppler geometry that connects them, a reader that 
 **Out of scope**
 
 - **SLC bursts and TOPS deramping, interferometry, polarimetric decompositions.** G3 accepts SLC timing, but assembling bursts and the phase are a later design.
-- **Corrections below a few centimetres to decimetres** (solid Earth tides, tropospheric delay, the bistatic azimuth shift). They matter for SLC geolocation at the centimetre level [@gisinger2021geolocation] and are far below a 10 m GRD pixel; SG-O5 records when they would enter.
+- **Corrections below a GRD pixel.** The ESA and UZH geocoding guide lists the atmospheric path delay as the largest (3 to 4 m of one-way range), then the residual timing effects (about 2 m along track), intra-pulse motion and topography-dependent Doppler in IW (up to about 1 m) and solid Earth tides (centimetres, up to about 50 cm near the equator) [@small2022s1geocoding]. The IPF already applies the bulk bistatic correction to GRD, and the residual one applies to Stripmap GRD but not to TOPS GRD [@small2022s1geocoding]. Against a 10 m pixel these are a third of a pixel at most; corner-reflector studies need them [@gisinger2021geolocation], and SG-O5 records when they would enter.
 - **Downloading data.** Finding scenes, DEM tiles and precise orbit files is geocatalog's and geocloud's; this page assumes they arrive as files.
 - **Despeckling.** geoops already owns it (radiomax decision of 23 Nov 2026).
 
@@ -113,33 +113,33 @@ What is missing is the range-Doppler geometry that connects them, a reader that 
 Everything is in Earth-centred, Earth-fixed coordinates (ECEF, m). A target at longitude λ, geodetic latitude φ and ellipsoidal height h is
 
 ```math
-\mathbf{P} = \big((N + h)\cos\varphi\cos\lambda,\ (N + h)\cos\varphi\sin\lambda,\ (N(1 - e^2) + h)\sin\varphi\big), \qquad N = \frac{a}{\sqrt{1 - e^2 \sin^2\varphi}}
+\mathbf{P} = ((N + h)\cos\varphi\cos\lambda, (N + h)\cos\varphi\sin\lambda, (N(1 - e^2) + h)\sin\varphi), N = \frac{a}{\sqrt{1 - e^2 \sin^2\varphi}}
 ```
 
-with a the semi-major axis and e² the squared eccentricity of WGS84; this is geophysix's `geodetic_to_ecef`. A DEM such as the Copernicus DEM gives orthometric heights H above the EGM2008 geoid [@pavlis2012egm2008], so the ellipsoidal height is h = H + N\_g(λ, φ), with N\_g the geoid undulation, tens of metres and varying over a scene. §4.5 shows what forgetting it costs.
+with a the semi-major axis and e² the squared eccentricity of WGS84; this is geophysix's `geodetic_to_ecef`. The Copernicus DEM gives orthometric heights H above the EGM2008 geoid (EPSG:3855) on WGS84 longitudes and latitudes, and it is a surface model, so buildings and canopy are in it [@copernicusdem2022handbook; @pavlis2012egm2008]. So the ellipsoidal height is h = H + N\_g(λ, φ), with N\_g the geoid undulation, tens of metres and varying over a scene. §4.5 shows what forgetting it costs.
 
 ### 4.2 The orbit
 
 The annotation gives state vectors (tₖ, Sₖ, Vₖ), positions and velocities in ECEF, every 10 s. On the interval [tₖ, tₖ₊₁] of length Δ, at s = (t − tₖ)/Δ, the cubic Hermite read-out uses both:
 
 ```math
-\mathbf{S}(t) = h_{00}(s)\,\mathbf{S}_ k + h_{10}(s)\,\Delta\mathbf{V}_ k + h_{01}(s)\,\mathbf{S}_ {k+1} + h_{11}(s)\,\Delta\mathbf{V}_ {k+1}
+\mathbf{S}(t) = h_{00}(s) \mathbf{S}_ k + h_{10}(s) \Delta\mathbf{V}_ k + h_{01}(s) \mathbf{S}_ {k+1} + h_{11}(s) \Delta\mathbf{V}_ {k+1}
 ```
 
-with h₀₀ = 2s³ − 3s² + 1, h₁₀ = s³ − 2s² + s, h₀₁ = −2s³ + 3s², h₁₁ = s³ − s². Its derivatives give the velocity V(t) = Ṡ(t) and the acceleration A(t) = S̈(t), both needed below. SNAP reads the orbit instead with an 8-point Lagrange polynomial through the positions alone, and applies the same weights to the velocities. Because the velocities are in the Earth-fixed frame, the Earth's rotation is already in them, and the geometry below needs no inertial frame.
+with h₀₀ = 2s³ − 3s² + 1, h₁₀ = s³ − 2s² + s, h₀₁ = −2s³ + 3s², h₁₁ = s³ − s². Its derivatives give the velocity V(t) = Ṡ(t) and the acceleration A(t) = S̈(t), both needed below. SNAP reads the orbit with an 8-point Lagrange polynomial; ISCE3 defaults to a cubic Hermite and offers an 8th-order Legendre option; sarsen fits a degree-5 polynomial to the positions and differentiates it (§6). Because the velocities are in the Earth-fixed frame, the Earth's rotation is already in them, and the geometry below needs no inertial frame.
 
 ### 4.3 The zero-Doppler condition
 
 A SAR image is focused to zero Doppler: the target P is imaged at the azimuth time t at which the sensor is closest to it, where the range rate vanishes:
 
 ```math
-D(t) = \big(\mathbf{S}(t) - \mathbf{P}\big) \cdot \mathbf{V}(t) = 0
+D(t) = (\mathbf{S}(t) - \mathbf{P}) \cdot \mathbf{V}(t) = 0
 ```
 
 Its derivative is
 
 ```math
-D'(t) = \lVert \mathbf{V}(t) \rVert^2 + \big(\mathbf{S}(t) - \mathbf{P}\big) \cdot \mathbf{A}(t)
+D'(t) = \lVert \mathbf{V}(t) \rVert^2 + (\mathbf{S}(t) - \mathbf{P}) \cdot \mathbf{A}(t)
 ```
 
 The first term dominates: the second is the orbit's curvature, a few percent of it. Newton's step is t ← t − D(t)/D′(t). D is close to linear over a scene, so Newton converges in a few steps from any start inside the orbit table (§5).
@@ -149,13 +149,13 @@ The first term dominates: the second is the orbit's curvature, a few percent of 
 At the zero-Doppler time t, the slant range and the two-way delay are
 
 ```math
-r = \lVert \mathbf{S}(t) - \mathbf{P} \rVert, \qquad \tau = \frac{2r}{c}
+r = \lVert \mathbf{S}(t) - \mathbf{P} \rVert, \tau = \frac{2r}{c}
 ```
 
 with c the speed of light. The radar coordinates follow from the image timing, with t₀ the first line's time, Δt the azimuth time interval, τ₀ the first sample's two-way delay and Δτ the range sampling interval:
 
 ```math
-\ell = \frac{t - t_0}{\Delta t}, \qquad j_\mathrm{SLC} = \frac{\tau - \tau_0}{\Delta\tau}, \qquad j_\mathrm{GRD} = \frac{g(r)}{\Delta g}, \quad g(r) = \sum_{i=0}^{K} c_i \,(r - r_0)^i
+\ell = \frac{t - t_0}{\Delta t}, j_\mathrm{SLC} = \frac{\tau - \tau_0}{\Delta\tau}, j_\mathrm{GRD} = \frac{g(r)}{\Delta g}, g(r) = \sum_{i=0}^{K} c_i  (r - r_0)^i
 ```
 
 A GRD image is resampled to ground range on the ellipsoid, so its column is the ground range g over the ground pixel spacing Δg, and g comes from the annotation's slant-to-ground polynomial (coefficients cᵢ about the reference slant range r₀), one set per azimuth time. The blog post takes the set nearest in time rather than interpolating the coefficients [@raphi2026sar]; SG-O2 asks which to do.
@@ -181,17 +181,17 @@ For a height error Δh along the ellipsoid normal n̂, the first gives Δr ≈ �
 With the line of sight ℓ̂ = (S − P)/r and n̂\_T the unit normal of the terrain from the DEM, the local incidence angle θ\_loc and the projection angle ψ, the angle between n̂\_T and the normal of the slant-range image plane (spanned by ℓ̂ and the along-track direction v̂ = V/‖V‖), are
 
 ```math
-\cos\theta_\mathrm{loc} = \hat{\mathbf{n}}_ T \cdot \hat{\boldsymbol{\ell}}, \qquad \cos\psi = \hat{\mathbf{n}}_ T \cdot \frac{\hat{\boldsymbol{\ell}} \times \hat{\mathbf{v}}}{\lVert \hat{\boldsymbol{\ell}} \times \hat{\mathbf{v}} \rVert}
+\cos\theta_\mathrm{loc} = \hat{\mathbf{n}}_ T \cdot \hat{\boldsymbol{\ell}}, \cos\psi = \hat{\mathbf{n}}_ T \cdot \frac{\hat{\mathbf{v}} \times \hat{\boldsymbol{\ell}}}{\lVert \hat{\mathbf{v}} \times \hat{\boldsymbol{\ell}} \rVert}
 ```
 
-up to the sign fixed by the look side. On flat ground θ\_loc is the ellipsoid incidence θ and ψ = 90° − θ. Ulander's slope correction is σ⁰ = β⁰ cos ψ [@ulander1996slope], which reduces to radiomax's β⁰ sin θ on flat ground.
+up to the sign fixed by the look side. On flat ground θ\_loc is the ellipsoid incidence θ and ψ = 90° − θ. Ulander's slope correction is σ⁰\_T = β⁰ cos ψ and γ⁰\_T = β⁰ cos ψ / cos θ\_loc [@ulander1996slope], as the OPERA RTC-S1 algorithm document restates them [@opera2024rtcatbd]; on flat ground they reduce to radiomax's β⁰ sin θ and β⁰ tan θ.
 
 ### 4.7 Terrain flattening by area projection
 
 β⁰ is the backscatter per unit area in the slant-range image plane, A\_β = δ\_az δ\_r per pixel. Small's terrain-flattened γ⁰ divides the same power by the area the terrain presents to the radar, projected onto the plane normal to the look direction [@small2011flattening]:
 
 ```math
-\gamma^0_T = \beta^0 \,\frac{A_\beta}{A_\gamma}, \qquad A_\gamma(j) = \sum_{k \to j} a_k \cos\theta_{\mathrm{loc},k}
+\gamma^0_T = \beta^0  \frac{A_\beta}{A_\gamma}, A_\gamma(j) = \sum_{k \to j} a_k \cos\theta_{\mathrm{loc},k}
 ```
 
 where the sum runs over the DEM facets k imaged into radar pixel j, aₖ is a facet's area, and facets in shadow or facing away (cos θ\_loc ≤ 0) contribute nothing. On flat ground a radar pixel sees a ground area A\_β / sin θ, so A\_γ = A\_β cot θ and γ⁰\_T = β⁰ tan θ, radiomax's `sigma0_to_gamma0` composed with `beta0_to_sigma0`. In layover, several facets far apart on the ground fall into one radar pixel; the sum adds their areas, so their pooled power is shared out rather than counted once per facet, which a per-pixel cos ψ correction cannot do.
@@ -202,7 +202,7 @@ where the sum runs over the DEM facets k imaged into radar pixel j, aₖ is a fa
 \mathbf{A}_\gamma = \mathbf{H}^\top \left(\mathbf{a} \odot \cos\boldsymbol{\theta}_\mathrm{loc}\right)
 ```
 
-with a and θ\_loc the per-cell vectors. The terrain-flattened, geocoded image is then H(β⁰ ⊙ A\_β ⊘ A\_γ): one plan, applied once forward and once adjoint. With nearest-neighbour weights this is Small's scheme exactly; bilinear weights spread each facet over four radar pixels, as the area-based projection of ISCE3 does with its own sub-pixel rule [@shiroma2022areaprojection].
+with a and θ\_loc the per-cell vectors. The terrain-flattened, geocoded image is then H(β⁰ ⊙ A\_β ⊘ A\_γ): one plan, applied once forward and once adjoint. Small spreads each facet's area with bilinear weights, which is the transpose of a bilinear read-out, and needs the DEM upsampled well beyond the radar grid to avoid gaps [@small2011flattening; @opera2024rtcatbd]. ISCE3's area projection, used by OPERA RTC-S1, instead splits each cell into four triangles, maps their vertices to radar geometry and rasterises the projected polygon into weights, which is a different H with the same adjoint structure [@shiroma2022areaprojection; @opera2024rtcatbd]. The facet area is half the norm of the cross product of two edges.
 
 ### 4.8 Layover and shadow
 
@@ -211,6 +211,8 @@ Along one range line (fixed azimuth time), let x be the ground distance from the
 - **Active layover** where r decreases as x increases, ∂r/∂x ≤ 0. Locally this is the slope rule: the terrain's slope towards the sensor is at least the look angle. It needs no neighbours.
 - **Passive layover** at points whose slant range falls inside the range interval of an active-layover point: they are imaged on top of it. This needs the whole line.
 - **Shadow** where the look angle is below the running maximum of the look angles nearer the sensor, α(x) < max\_{x′ < x} α(x′): something nearer hides the point. This needs a cumulative maximum along the line, which the array API does not have (G9).
+
+ISCE3 computes its mask this way: it samples each range line on a grid twice as wide as the image, flags shadow by the running maximum of the elevation angle, and flags layover by checking that the cross-track coordinate stays monotone when the points are sorted by slant range, in a near-to-far and a far-to-near pass. Its bitmask is 1 for shadow, 2 for layover and 3 for both.
 
 ## 5 Background numerics
 
@@ -242,7 +244,7 @@ The prototype measures the choices the design makes. Its orbit is circular, at 6
 
 **What follows from it.**
 
-- **Either interpolant is far below the orbit's own accuracy**, which is centimetres for the precise orbit product and coarser for the annotation's (§6). The chord is not usable: 102 m is ten GRD pixels. The blog post's figure for it, ⅛ a Δt² ≈ 102 m, matches the prototype [@raphi2026sar]. Lagrange's advantage here comes from a perfectly smooth synthetic orbit; on real, noisy state vectors an 8-point polynomial may amplify the noise more than a local Hermite does, which S2's test against the geolocation grid will show. Hermite needs two state vectors per point, Lagrange eight (SG-D2).
+- **Either interpolant is far below the orbit's own accuracy.** The precise orbit product (POEORB) is specified to 5 cm 3-D RMS after 20 days, and the restituted one (RESORB) to 10 cm after about 3 hours; the geocoding guide finds them within 3 cm of each other [@small2022s1geocoding]. The accuracy of the annotation's own state vectors is not stated in the sources read for this page. The chord is not usable: 102 m is ten GRD pixels. The blog post's figure for it, ⅛ a Δt² ≈ 102 m, matches the prototype [@raphi2026sar]. Lagrange's advantage here comes from a perfectly smooth synthetic orbit; on real, noisy state vectors an 8-point polynomial may amplify the noise more than a local Hermite does, which S2's test against the geolocation grid will show. Hermite needs two state vectors per point, Lagrange eight (SG-D2).
 - **Newton costs a tenth of bisection** and needs a derivative the Hermite read-out already gives. A fixed 6 steps covers the worst case measured with room to spare; starting from the geolocation grid's azimuth times (SG-D3) would cut it further.
 - **The derivatives are exact and cheap**, so a JAX path does not need to differentiate through the loop: a `custom_jvp` on the solve can use §4.5 directly.
 - **The vertical datum is not a refinement.** A 47 m undulation moves targets by 4 to 7 pixels, more at steep incidence, which is why the blog post's image only lined up after adding it.
@@ -255,13 +257,13 @@ The prototype does not measure the area projection's own accuracy, because its s
 
 | Processor | What it has | What to take | What to avoid |
 | --- | --- | --- | --- |
-| ESA SNAP (s1tbx), `RangeDopplerGeocodingOp`, `TerrainFlatteningOp` | the reference processor for Sentinel-1: range-Doppler terrain correction, terrain flattening after Small, precise orbit application, thermal-noise removal | the processing order; its outputs as an oracle for S2 and S5 | Java, file to file; no gradients |
-| ISCE3 (`geo2rdr`, `rdr2geo`, `rtc`) | NASA-JPL's SAR library: the zero-Doppler solve by Newton iteration, forward and inverse geocoding, area-projection RTC; the processor behind the OPERA RTC-S1 product | Newton for geo2rdr; the area-based projection for RTC [@shiroma2022areaprojection]; OPERA's products as an oracle | C++ and CUDA with Python bindings; no JAX |
-| sarsen (B-Open) with xarray-sentinel | backward geocoding and gamma flattening of Sentinel-1 in Python on xarray and dask | that a Python and xarray version is practical; its reader structure | NumPy only, no adjoint |
-| pyroSAR, OST | workflows that drive SNAP's graphs for Sentinel-1 | the processing recipes and defaults | they wrap SNAP |
+| ESA SNAP (s1tbx, now the microwave-toolbox; GPL-3.0, Java), `RangeDopplerGeocodingOp`, `TerrainFlatteningOp` | the reference processor for Sentinel-1: zero-Doppler time by bisection by default (a Newton variant exists), 8-point Lagrange orbits, terrain flattening after Small on an oversampled DEM, a layover and shadow band from `SARSimulationOp`; for Sentinel-1 it skips the residual bistatic correction | the processing order; its outputs as an oracle for S7 | Java, file to file; no gradients |
+| ISCE3 (Apache-2.0, C++ with Python bindings): `geo2rdr`, `rdr2geo`, `RTC`, `Topo` | NASA-JPL's SAR library: `geo2rdr` by Newton with a finite-difference Doppler derivative and a bracketing variant; Hermite (default) or Legendre orbits; RTC by area projection or Small's bilinear distribution; the layover and shadow mask of §4.8; the processor behind OPERA RTC-S1, which starts from SLC and applies the bistatic and static-troposphere corrections [@opera2024rtcatbd] | Newton; the area projection [@shiroma2022areaprojection]; the mask convention; OPERA's products as an oracle for S5 | no JAX, no array-API backends |
+| sarsen with xarray-sentinel (B-Open; Apache-2.0, Python) | backward geocoding and gamma flattening of Sentinel-1 on xarray and dask: zero-Doppler by secant or Newton with an analytic derivative, a degree-5 polynomial orbit, gamma areas from cross products spread with bilinear or nearest weights; xarray-sentinel reads the orbit, ground control points and `srgr` and `grsr` tables | that a Python and xarray version is practical; the reader's field set | NumPy only, no adjoint; no layover or shadow mask was found in its source |
+| pyroSAR (MIT), OST (MIT) | workflows that drive SNAP (and, for pyroSAR, GAMMA) for Sentinel-1, with layover and shadow mask options | the recipes and defaults | they wrap other processors |
 | The blog post [@raphi2026sar] | geometric terrain correction of GRD in NumPy, with a test against the geolocation grid | the annotation fields used, the half-pixel convention, the geolocation grid as a test oracle | bisection; uncalibrated output; no masks or flattening |
 
-The gap common to all of them is the geometry as differentiable array functions that compose with the rest of a JAX stack, and the area projection as the adjoint of the read-out rather than a second code path.
+No JAX or otherwise differentiable implementation of SAR geocoding or terrain flattening was found. The gap common to all of them is the geometry as differentiable array functions that compose with the rest of a JAX stack, and the area projection as the adjoint of the read-out rather than a second code path.
 
 ## 7 What it builds on
 
@@ -518,7 +520,7 @@ Proposed; each awaits the owner.
 
 **SG-D6, flattening by area projection through the adjoint.** γ⁰\_T = H(β⁰ A\_β ⊘ Hᵀ(a ⊙ cos θ\_loc)), with Ulander's cos ψ (§4.6) as the cheap option for scenes without layover. Facet areas and normals come from the ellipsoidal DEM in ECEF, per cell.
 
-**SG-D7, the masks.** Active layover by the elementwise slope rule; passive layover and shadow by the profile rules on range lines, with `cumulative_max` from pipekit-array. The output is one bitmask band (1 active layover, 2 passive layover, 4 shadow).
+**SG-D7, the masks.** Active layover by the elementwise slope rule; passive layover and shadow by the profile rules on range lines, with `cumulative_max` from pipekit-array. The output is one bitmask band in ISCE3's convention (1 shadow, 2 layover, 3 both), so it compares directly with OPERA's mask layer.
 
 **SG-D8, the reader returns arrays.** geoproducts parses the SAFE annotation, calibration and noise XML into records of arrays and a `GeoSwath` of DN; no algorithm parses XML.
 
@@ -531,8 +533,8 @@ Proposed; each awaits the owner.
 | SG-O1 | Should a radar-geometry carrier (`GeoRadar`, a `GeoSwath` with the timing and orbit) exist in geoarray? | Not yet: records beside a `GeoSwath` until a second SAR sensor needs the same shape. |
 | SG-O2 | The range polynomial: nearest set in azimuth time, or interpolate the coefficients? | Nearest, as the blog post and SNAP's GRD path do, then measure the difference against the geolocation grid in S2. |
 | SG-O3 | Thermal-noise removal (subtracting the noise table's η in intensity before calibration): radiomax or the reader? | radiomax, as an optional `noise=` argument to `dn_to_backscatter`; it is arithmetic on tables, and `dn_to_backscatter`'s docstring now leaves it to the reader. |
-| SG-O4 | Precise orbit files (POEORB): a geoproducts reader now, or annotation orbits only? | Annotation orbits first; a POEORB reader in geoproducts when a user needs better than a pixel. |
-| SG-O5 | When do the centimetre corrections (solid Earth tides, troposphere, bistatic shift) enter? | Only with SLC and interferometry; out of scope for GRD (§3). |
+| SG-O4 | Precise orbit files (POEORB, RESORB): a geoproducts reader now, or annotation orbits only? | Annotation orbits first, measuring them against the geolocation grid in S2; a POEORB reader in geoproducts if that test shows an error near a pixel. |
+| SG-O5 | When do the sub-pixel corrections (troposphere, residual timing, tides) enter? | The static troposphere first if S7 shows a range bias against SNAP or OPERA, since it is the largest at 3 to 4 m; the rest with SLC and interferometry (§3). |
 | SG-O6 | Should radiomax.retrievals gain the CMOD5.N geophysical model function, σ⁰ to ocean wind speed [@hersbach2010cmod5n]? | Yes if sesmax or an ocean user asks; it is an empirical formula with fitted coefficients applied per pixel, radiomax's other placement case. |
 
 ## 13 Steps
@@ -542,10 +544,10 @@ Each step is one issue in the repository whose code changes, linked as a sub-iss
 | Step | Repo | Work | Oracle | Gate |
 | --- | --- | --- | --- | --- |
 | S1 | geoproducts | `sentinel1` reader: `S1Annotation`, calibration and noise tables, DN as a `GeoSwath` | a small synthetic SAFE fixture; field-by-field against the XML | SG-D8 |
-| S2 | radiomax | G1 to G3: `orbit_state`, `zero_doppler_time`, `slant_range`, `ground_range`, `radar_coordinates` | §5's numbers; the geolocation grid's (line, column) from its (lat, lon, h) to a tenth of a pixel; the delay c τ / 2 against the range; functax `HermiteFit` on JAX; `assert_backends_agree`, `assert_grad_matches_fd` | SG-D1, SG-D2, SG-D3, SG-O2 |
+| S2 | radiomax | G1 to G3: `orbit_state`, `zero_doppler_time`, `slant_range`, `ground_range`, `radar_coordinates` | §5's numbers; the geolocation grid's (line, column) from its (lat, lon, h) to a tenth of a pixel; the delay c τ / 2 against the range; `assert_backends_agree`, `assert_grad_matches_fd` | SG-D1, SG-D2, SG-D3, SG-O2 |
 | S3 | geoops | G6: `coordinate_plan`, public; `Reproject(engine="interp")` built on it | the existing warp tests unchanged; `assert_adjoint` on the plan | SG-D4 |
 | S4 | geoops, geoarray | G7: `ToEllipsoidal` with pyproj's geoid grids | known undulations at a few points from the geoid model's own tables | SG-D5 |
-| S5 | radiomax | G4: `local_angles`, `facet_area`, `gamma_area`; flat-ground identity γ⁰\_T = β⁰ tan θ | flat terrain to rounding; a published terrain-flattened scene (SNAP or OPERA RTC-S1) over relief, as a notebook in geostack | SG-D6, S2, S3 |
+| S5 | radiomax | G4: `local_angles`, `facet_area`, `gamma_area`; flat-ground identity γ⁰\_T = β⁰ tan θ | flat terrain to rounding; Ulander's and Small's normalisations agree outside layover on a synthetic hill; an OPERA RTC-S1 tile over relief, as a notebook in geostack | SG-D6, S2, S3 |
 | S6 | radiomax | G5: `active_layover`, `profile_masks` | §5's hill fractions; the slope rule against the profile rule | SG-D7, S8 |
 | S7 | geoops, geostack | G10: `TerrainCorrect`; a notebook on one subsampled scene | SNAP's terrain-corrected output on the same scene, by eye and by a histogram of differences | S1 to S6 |
 | S8 | pipekit-array | G9: `cumulative_max` | NumPy `maximum.accumulate`; JAX `lax.cummax` | none |
@@ -564,4 +566,12 @@ Each step is one issue in the repository whose code changes, linked as a sub-iss
 
 ## 15 References
 
-The stack repositories were read on 5 Dec 2026 at the commits in §7. The papers and processors are cited from `references.bib` and listed by MyST at the end of the page.
+The stack repositories were read on 5 Dec 2026 at the commits in §7. The papers and documents are cited from `references.bib` and listed by MyST at the end of the page; each DOI was resolved on 5 Dec 2026. Small (2011) and Ulander (1996) were not read in full: their formulas here are as the OPERA RTC-S1 algorithm document restates them.
+
+Processors, read on their default branches on 5 Dec 2026:
+
+- SNAP microwave-toolbox, [senbox-org/microwave-toolbox](https://github.com/senbox-org/microwave-toolbox) (s1tbx, [senbox-org/s1tbx](https://github.com/senbox-org/s1tbx), is archived).
+- ISCE3, [isce-framework/isce3](https://github.com/isce-framework/isce3).
+- sarsen, [bopen/sarsen](https://github.com/bopen/sarsen), and xarray-sentinel, [bopen/xarray-sentinel](https://github.com/bopen/xarray-sentinel).
+- pyroSAR, [johntruckenbrodt/pyroSAR](https://github.com/johntruckenbrodt/pyroSAR); OST, [ESA-PhiLab/OpenSarToolkit](https://github.com/ESA-PhiLab/OpenSarToolkit).
+- Sentinel-1 documents, including the Level-1 Product Specification (S1-RS-MDA-52-7441, whose annotation fields §9 uses), on [SentiWiki](https://sentiwiki.copernicus.eu/web/s1-documents).
