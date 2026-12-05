@@ -124,6 +124,7 @@ flowchart TB
   pyrox --> argminax
   pyrox -.-> filterax
   pyrox --> geonnax
+  pyrox --> integrix
   pyrox --> kernellib
   radiomax --> geophysix
   radtrax --> argminax
@@ -146,7 +147,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 49 packages and 76 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 49 packages and 77 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -350,6 +351,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | pyrox | gauss_flows | base | `pyrox-nn → gauss-flows-maps` |
 | pyrox | gaussx | base | `pyrox-gauss → gaussx` |
 | pyrox | geonnax | base | `pyrox-nn → geonnax` |
+| pyrox | integrix | base | `pyrox-gp → integrix` |
 | pyrox | kernellib | base | `pyrox-gp → kernellib` |
 | vardax | argminax | base | `vardax → argminax` |
 | vardax | functax | base | `vardax → functax` |
