@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gaussx-infer — one update, six areas</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1760px; }
+  #diagram .katex { font-size: 1.1em; }
+  #diagram .joint .katex { font-size: 1.12em; }
+  #diagram .term .eq .katex { font-size: 1.04em; }
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 262px 440px 480px 286px;
+    column-gap: 64px;
+    align-items: center;
+  }
+  .lane .node + .node { margin-top: 12px; }
+  .term { margin-top: 12px; }
+  .term .eq {
+    color: var(--ink-accent); text-align: center;
+    background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 9px 10px;
+  }
+  .term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .joint { color: var(--ink-accent); margin: 2px 0 0; text-align: center; }
+  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0 2px; line-height: 1.45; }
+  .note.gi-first { margin-top: 4px; text-align: center; }
+  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  /* one card per area of the namespace */
+  .lane .gi-area + .gi-area { margin-top: 9px; }
+  .gi-area { padding: 8px 12px; }
+  .gi-area .name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .gi-area .area { font-size: 13px; font-weight: 700; }
+  .gi-area .form { font-size: 12.5px; font-weight: 500; color: var(--ink-accent); }
+  .gi-area .desc code { font-size: 11.5px; }
+  .base-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .slab {
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .slab .lib { font-weight: 700; font-size: 15px; }
+  .slab .what { margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gaussx-infer — one update, six areas</div>
+  <div class="subtitle">Gaussian-process regression, a Kalman filter, an ensemble analysis and a Gauss–Newton step are one computation: a Gaussian prior, a linear or linearised observation, and the posterior. gaussx-infer writes each of them on gaussx-linalg's operators, so the solve in the gain and the log-determinant of the evidence take the route the prior's structure allows.</div>
+
+  <div class="grid">
+    <!-- column 1: what you supply -->
+    <div class="lane find" id="lane-supply">
+      <div class="lane-head"><span class="verb">supply</span><span class="pkg">what you have</span></div>
+      <div class="node">
+        <div class="name">a prior <span class="m">\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span></div>
+        <div class="desc">a covariance or a precision with structure: a grid, a GMRF, an SDE kernel, a low rank</div>
+      </div>
+      <div class="node">
+        <div class="name">observations <span class="m">\mathbf{y} \in \mathbb{R}^{M}</span></div>
+        <div class="desc">through an operator <span class="m">\mathbf{H}</span> with noise <span class="m">\boldsymbol{\Sigma}_\varepsilon</span>, or a nonlinear <span class="m">h</span></div>
+      </div>
+      <div class="node">
+        <div class="name">a time series <span class="m">\mathbf{y}_{1:T}</span></div>
+        <div class="desc">with a transition <span class="m">\mathbf{F}</span> and process noise <span class="m">\boldsymbol{\Sigma}_\eta</span></div>
+      </div>
+      <div class="node">
+        <div class="name">or an ensemble <span class="m">\mathbf{x}^{(e)}</span></div>
+        <div class="desc">particles that stand in for <span class="m">\boldsymbol{\Sigma}</span>, from a model run forward</div>
+      </div>
+      <div class="node">
+        <div class="name">a likelihood that is not Gaussian</div>
+        <div class="desc">counts, labels or heavy tails: Poisson, Bernoulli, Student-t</div>
+      </div>
+    </div>
+
+    <!-- column 2: the one idea -->
+    <div class="lane compute" id="lane-idea">
+      <div class="lane-head"><span class="verb">one idea</span><span class="pkg">the linear-Gaussian update</span></div>
+      <div class="joint"><span class="m">{p(\mathbf{x} \mid \mathbf{y}) = \mathcal{N}\big(\boldsymbol{\mu} + \mathbf{G} (\mathbf{y} - \mathbf{H} \boldsymbol{\mu}),\ (\mathbf{I} - \mathbf{G} \mathbf{H}) \boldsymbol{\Sigma}\big)}</span></div>
+      <div class="note gi-first">for <span class="m">\mathbf{y} = \mathbf{H} \mathbf{x} + \boldsymbol{\varepsilon}</span>, <span class="m">\boldsymbol{\varepsilon} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\varepsilon)</span>; the gain and the evidence are its two costly terms</div>
+      <div class="term">
+        <div class="lbl">the gain, one structured solve</div>
+        <div class="eq"><span class="m">{\mathbf{G} = \boldsymbol{\Sigma} \mathbf{H}^\top \boldsymbol{\Sigma}_y^{-1}, \quad \boldsymbol{\Sigma}_y = \mathbf{H} \boldsymbol{\Sigma} \mathbf{H}^\top + \boldsymbol{\Sigma}_\varepsilon}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">the evidence, a solve and a log-determinant</div>
+        <div class="eq"><span class="m">{\log p(\mathbf{y}) = \log \mathcal{N}(\mathbf{y};\ \mathbf{H} \boldsymbol{\mu},\ \boldsymbol{\Sigma}_y)}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a nonlinear observation, linearised by moments under the prior</div>
+        <div class="eq"><span class="m">{p(\mathbf{y} \mid \mathbf{f}) \approx \mathcal{N}(\mathbf{y};\ \mathbf{A} \mathbf{f} + \mathbf{b},\ \boldsymbol{\Omega})}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a non-Gaussian likelihood, as a Gaussian site from a Newton step</div>
+        <div class="eq"><span class="m">{\boldsymbol{\Lambda}_{\mathrm{site}} = -\nabla^2_{\mathbf{x}} \log p(\mathbf{y} \mid \mathbf{x})}</span></div>
+      </div>
+      <div class="note">a GP is the update with <span class="m">\mathbf{H}</span> picking the inputs, a Kalman filter applies it once per step, and an ensemble estimates <span class="m">\boldsymbol{\Sigma} \mathbf{H}^\top</span> and <span class="m">\boldsymbol{\Sigma}_y</span> from its particles</div>
+    </div>
+
+    <!-- column 3: the package, one card per area of its namespace -->
+    <div class="lane cut" id="lane-package">
+      <div class="lane-head"><span class="verb">gaussx-infer</span><span class="pkg">193 names in six areas</span></div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">Gaussians</span> <span class="form">density, conditioning, sampling</span></div>
+        <div class="desc"><code>linear_gaussian_update</code> · <code>gaussian_log_prob</code> · <code>sample_mvn</code> · <code>GaussianMRF</code></div>
+      </div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">Gaussian processes</span> <span class="form">evidence, bounds, predictions</span></div>
+        <div class="desc"><code>kronecker_mll</code> · <code>collapsed_elbo</code> · <code>love_cache</code> · <code>predict_variance</code></div>
+      </div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">state-space models</span> <span class="form">one update per step</span></div>
+        <div class="desc"><code>kalman_filter</code> · <code>rts_smoother</code> · <code>parallel_kalman_filter</code> · <code>MaternSDE</code></div>
+      </div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">quadrature</span> <span class="form">moments of a nonlinear map</span></div>
+        <div class="desc"><code>statistical_linear_regression</code> · <code>UnscentedIntegrator</code> · <code>PoissonLikelihood</code></div>
+      </div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">approximate inference</span> <span class="form">back to a Gaussian</span></div>
+        <div class="desc"><code>laplace_model</code> · <code>newton_update</code> · <code>blr_full_update</code> · <code>cavity_distribution</code></div>
+      </div>
+      <div class="node gi-area">
+        <div class="name"><span class="area">ensembles</span> <span class="form"><span class="m">\boldsymbol{\Sigma}</span> from particles</span></div>
+        <div class="desc"><code>enkf_analysis</code> · <code>etkf_analysis</code> · <code>localized_kalman_gain</code> · <code>eki_step</code></div>
+      </div>
+    </div>
+
+    <!-- column 4: what comes out -->
+    <div class="lane out" id="lane-out">
+      <div class="lane-head"><span class="verb">out</span><span class="pkg">a posterior to use</span></div>
+      <div class="node solid">
+        <div class="name">the posterior <span class="m">p(\mathbf{x} \mid \mathbf{y})</span></div>
+        <div class="desc">its mean, and its covariance still an operator, with exact samples through a factor the structure picks</div>
+      </div>
+      <div class="node">
+        <div class="name">the evidence <span class="m">\log p(\mathbf{y})</span></div>
+        <div class="desc">or an ELBO, a scalar to differentiate for the hyperparameters</div>
+      </div>
+      <div class="node">
+        <div class="name">predictions at new inputs</div>
+        <div class="desc">GP means and variances, from a cache built once</div>
+      </div>
+      <div class="node">
+        <div class="name">filtered and smoothed states</div>
+        <div class="desc">at every step, sequential or parallel in time</div>
+      </div>
+      <div class="node">
+        <div class="name">an analysis ensemble</div>
+        <div class="desc">to run forward to the next observation</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base-row">
+    <div class="slab">
+      <div class="lib">gaussx-linalg</div>
+      <div class="what">The structured covariances and precisions, the solves and log-determinants dispatched on them, and the <code>solver=</code> strategies every recipe takes.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">lineax · equinox</div>
+      <div class="what">The operator interface; states, caches and results as modules.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">matfree · optimistix</div>
+      <div class="what">Lanczos and trace estimates behind LOVE; the steady-state Riccati fixed point.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">einx · jaxtyping · NumPy</div>
+      <div class="what">Named contractions, shape-checked signatures, and host-side quadrature rules.</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  typeset(document);
+  document.fonts.ready.then(() => {
+    wire("lane-supply", "lane-idea", { label: "a prior and data", color: "#7b6bb5" });
+    wire("lane-idea", "lane-package", { label: "the update", color: "#cf9418" });
+    wire("lane-package", "lane-out", { label: "a posterior", color: "#3f6fb5" });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>

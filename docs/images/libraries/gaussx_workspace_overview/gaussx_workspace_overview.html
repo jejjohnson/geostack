@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gaussx workspace — one density, three packages</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1760px; }
+  #diagram .katex { font-size: 1.1em; }
+  #diagram .joint .katex { font-size: 1.04em; }
+  #diagram .term .eq .katex { font-size: 1.02em; }
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 262px 440px 480px 286px;
+    column-gap: 64px;
+    align-items: center;
+  }
+  .lane .node + .node { margin-top: 12px; }
+  .term { margin-top: 12px; }
+  .term .eq {
+    color: var(--ink-accent); text-align: center;
+    background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 9px 10px;
+  }
+  .term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .joint { color: var(--ink-accent); margin: 2px 0 0; text-align: center; }
+  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0 2px; line-height: 1.45; }
+  .note.gx-first { margin-top: 4px; text-align: center; }
+  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  /* a package heading, then one card per area of its namespace */
+  .gx-pkg {
+    font-size: 12.5px; font-weight: 700; color: var(--ink-accent);
+    margin: 16px 0 6px 2px;
+  }
+  .gx-pkg .gx-what { font-weight: 500; color: var(--muted); }
+  .lane-head + .gx-pkg { margin-top: 0; }
+  .lane .gx-area + .gx-area { margin-top: 7px; }
+  .gx-area { padding: 7px 12px; }
+  .gx-area .name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .gx-area .area { font-size: 13px; font-weight: 700; }
+  .gx-area .form { font-size: 12.5px; font-weight: 500; color: var(--ink-accent); }
+  .gx-area .desc code { font-size: 11.5px; }
+  .base-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .slab {
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .slab .lib { font-weight: 700; font-size: 15px; }
+  .slab .what { margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gaussx — one density, three packages</div>
+  <div class="subtitle">The covariance stays an operator whose type says its structure; the solve and the log-determinant of the Gaussian log-density are dispatched on that type (gaussx-linalg), a sketch stands in when only products are cheap (gaussx-sketch), and the Gaussian recipes inherit whichever path the structure allows (gaussx-infer).</div>
+
+  <div class="grid">
+    <!-- column 1: what you supply -->
+    <div class="lane find" id="lane-supply">
+      <div class="lane-head"><span class="verb">supply</span><span class="pkg">what you have</span></div>
+      <div class="node">
+        <div class="name">observations <span class="m">\mathbf{y} \in \mathbb{R}^{N}</span></div>
+        <div class="desc">a field on a grid, a time series, an ensemble, with a mean <span class="m">\boldsymbol{\mu}</span></div>
+      </div>
+      <div class="node">
+        <div class="name">a covariance with structure</div>
+        <div class="desc">a grid, a low rank, blocks, a Markov chain, a sparse precision, a stationary kernel</div>
+      </div>
+      <div class="node">
+        <div class="name">or only its products <span class="m">\boldsymbol{\Sigma} \mathbf{v}</span></div>
+        <div class="desc">a kernel too large to store, reached one matrix–vector product at a time</div>
+      </div>
+      <div class="node">
+        <div class="name">how to compute, optionally</div>
+        <div class="desc">a <code>solver=</code> strategy: dense, conjugate gradients, BBMM, or a solve and a log-determinant composed</div>
+      </div>
+    </div>
+
+    <!-- column 2: the one idea -->
+    <div class="lane compute" id="lane-idea">
+      <div class="lane-head"><span class="verb">one idea</span><span class="pkg">structure, kept as a type</span></div>
+      <div class="joint"><span class="m">{\log \mathcal{N}(\mathbf{y}; \boldsymbol{\mu}, \boldsymbol{\Sigma}) = -\frac{1}{2} \mathbf{r}^\top \boldsymbol{\Sigma}^{-1} \mathbf{r} - \frac{1}{2} \log \det \boldsymbol{\Sigma} - \frac{N}{2} \log 2\pi}</span></div>
+      <div class="note gx-first">with <span class="m">\mathbf{r} = \mathbf{y} - \boldsymbol{\mu}</span>; the solve and the log-determinant are the two costly terms, and each is dispatched on the type of <span class="m">\boldsymbol{\Sigma}</span></div>
+      <div class="term">
+        <div class="lbl">a Kronecker product, per factor</div>
+        <div class="eq"><span class="m">{\log \lvert \det (\mathbf{A}_1 \otimes \mathbf{A}_2) \rvert = N_2 \log \lvert \det \mathbf{A}_1 \rvert + N_1 \log \lvert \det \mathbf{A}_2 \rvert}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a low-rank update, by the determinant lemma</div>
+        <div class="eq"><span class="m">{\det (\mathbf{A}_0 + \mathbf{U} \mathbf{D} \mathbf{V}^\top) = \det \mathbf{A}_0 \det (\mathbf{I} + \mathbf{D} \mathbf{V}^\top \mathbf{A}_0^{-1} \mathbf{U})}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">no structure that helps: stochastic Lanczos quadrature</div>
+        <div class="eq"><span class="m">{\log \det \boldsymbol{\Sigma} \approx \frac{1}{N_{\mathrm{probe}}} \sum_i \lVert \mathbf{z}^{(i)} \rVert^2 \, \mathbf{e}_1^\top \log (\mathbf{T}^{(i)}) \, \mathbf{e}_1}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">only products: a basis <span class="m">\mathbf{Q}</span> for the range from a sketch</div>
+        <div class="eq"><span class="m">{\boldsymbol{\Sigma} \approx \mathbf{Q} \mathbf{Q}^\top \boldsymbol{\Sigma}}</span></div>
+      </div>
+      <div class="note">the solve takes the same route: per factor for a Kronecker product, Woodbury for a low-rank update, conjugate gradients when nothing else applies</div>
+    </div>
+
+    <!-- column 3: the three packages, one card per area of each namespace -->
+    <div class="lane cut" id="lane-packages">
+      <div class="lane-head"><span class="verb">gaussx</span><span class="pkg">a package for each piece</span></div>
+
+      <div class="gx-pkg">gaussx-sketch <span class="gx-what">· imports neither of the others</span></div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">sketches</span> <span class="form">random subspace embeddings</span></div>
+        <div class="desc"><code>GaussianSketch</code> · <code>SRHTSketch</code> · <code>SparseSignSketch</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">randomized factors</span> <span class="form">a low-rank stand-in</span></div>
+        <div class="desc"><code>range_finder</code> · <code>nystrom_factors</code> · <code>randomized_svd</code> · <code>rp_cholesky</code></div>
+      </div>
+
+      <div class="gx-pkg">gaussx-linalg <span class="gx-what">· imports gaussx-sketch</span></div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">operators</span> <span class="form">structure as a type</span></div>
+        <div class="desc"><code>Kronecker</code> · <code>LowRankUpdate</code> · <code>BlockTriDiag</code> · <code>SparseOperator</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">primitives</span> <span class="form">dispatched on the type</span></div>
+        <div class="desc"><code>solve</code> · <code>logdet</code> · <code>cholesky</code> · <code>inv_quad_logdet</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">strategies</span> <span class="form">numerics as an argument</span></div>
+        <div class="desc"><code>CGSolver</code> · <code>BBMMSolver</code> · <code>SLQLogdet</code> · <code>ComposedSolver</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">preconditioners</span> · <span class="area">builders</span> <span class="form">CG faster, precisions built</span></div>
+        <div class="desc"><code>NystromPreconditioner</code> · <code>spde_precision</code> · <code>ar1_precision</code></div>
+      </div>
+
+      <div class="gx-pkg">gaussx-infer <span class="gx-what">· imports gaussx-linalg</span></div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">Gaussians</span> <span class="form">density, conditioning, sampling</span></div>
+        <div class="desc"><code>gaussian_log_prob</code> · <code>conditional</code> · <code>sample_mvn</code> · <code>GaussianMRF</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">GPs</span> · <span class="area">state space</span> <span class="form">the recipes</span></div>
+        <div class="desc"><code>collapsed_elbo</code> · <code>love_cache</code> · <code>kalman_filter</code> · <code>rts_smoother</code></div>
+      </div>
+      <div class="node gx-area">
+        <div class="name"><span class="area">quadrature</span> · <span class="area">ensembles</span> <span class="form">beyond the linear case</span></div>
+        <div class="desc"><code>GaussHermiteIntegrator</code> · <code>enkf_analysis</code> · <code>blr_full_update</code></div>
+      </div>
+    </div>
+
+    <!-- column 4: what comes out -->
+    <div class="lane out" id="lane-out">
+      <div class="lane-head"><span class="verb">out</span><span class="pkg">a Gaussian to use</span></div>
+      <div class="node solid">
+        <div class="name">the log-density <span class="m">\log \mathcal{N}(\mathbf{y}; \boldsymbol{\mu}, \boldsymbol{\Sigma})</span></div>
+        <div class="desc">a scalar you can differentiate under <code>jit</code>, <code>grad</code> and <code>vmap</code>, for a marginal likelihood or an ELBO</div>
+      </div>
+      <div class="node">
+        <div class="name">a conditional Gaussian</div>
+        <div class="desc">its mean, and its covariance still an operator</div>
+      </div>
+      <div class="node">
+        <div class="name">filtered and smoothed states</div>
+        <div class="desc">Kalman and RTS, sequential or parallel in time</div>
+      </div>
+      <div class="node">
+        <div class="name">exact samples <span class="m">\mathbf{x}^{(s)} \sim \mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})</span></div>
+        <div class="desc">through a factor chosen by the structure</div>
+      </div>
+      <div class="node">
+        <div class="name">Gaussians for other libraries</div>
+        <div class="desc">pyrox, filterax, kernellib, vardax and sesmax build on the three packages</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base-row">
+    <div class="slab">
+      <div class="lib">lineax · equinox</div>
+      <div class="what">Every operator is a lineax <code>AbstractLinearOperator</code> and every object an equinox module, so <code>jit</code>, <code>grad</code> and <code>vmap</code> pass through.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">matfree</div>
+      <div class="what">The stochastic trace and log-determinant estimates, the Lanczos and Golub–Kahan decompositions, matrix functions and LSMR.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">optimistix</div>
+      <div class="what">The discrete algebraic Riccati equation of the steady-state filter, a fixed point differentiated by its implicit adjoint.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">einx · jaxtyping</div>
+      <div class="what">Named axes for every contraction and reshape, and a shape on every public array.</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  typeset(document);
+  document.fonts.ready.then(() => {
+    wire("lane-supply", "lane-idea", { label: "y and Σ", color: "#7b6bb5" });
+    wire("lane-idea", "lane-packages", { label: "two terms", color: "#cf9418" });
+    wire("lane-packages", "lane-out", { label: "a density", color: "#3f6fb5" });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>
