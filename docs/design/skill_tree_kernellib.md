@@ -37,14 +37,14 @@ kernellib has seven kinds of thing, each of its dependents uses one to three of 
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Kernels | ⓪ ① | ML | `kernellib.functional` 30, `kernellib._kernels` 29, `kernellib._derivatives` 8, `kernellib._heuristics` 4, `kernellib` 2, `kernellib._density` 1 | 74 |
-| Geostatistical kernels | ⓪ | ML, geoscience | `kernellib._geo` 41 | 41 |
+| Kernels | ⓪ ① | ML | `kernellib.functional` 33, `kernellib._kernels` 29, `kernellib._derivatives` 8, `kernellib._heuristics` 4, `kernellib` 2, `kernellib._density` 1 | 77 |
+| Geostatistical kernels | ⓪ | ML, geoscience | `kernellib._geo` 44 | 44 |
 | Operators and feature maps | ⓪, setup | numerics, ML | `kernellib._spectral` 19, `kernellib._operators` 17 | 36 |
 | Graphs | ⓪ ① | ML | `kernellib._graph` 36 | 36 |
 | Estimators | ③ ④ | ML | `kernellib._regression` 15, `kernellib.sklearn` 5 | 20 |
 | Decomposition | ③ | ML | `kernellib._decomposition` 14 | 14 |
 | Dependence measures | ④ | ML | `kernellib._dependence` 12 | 12 |
-| **All** | | | | **233** |
+| **All** | | | | **239** |
 <!-- shelf:units:end -->
 :::
 
@@ -56,8 +56,9 @@ kernellib has seven kinds of thing, each of its dependents uses one to three of 
 |---|---|---|---|---|---|---|---|---|
 | pyrox-gp | 25 | 17 | 0 | 4 | 2 | 0 | 2 | 0 |
 | manipy-jax | 13 | 3 | 0 | 0 | 6 | 0 | 4 | 0 |
-| pyrox-lgm | 5 | 0 | 0 | 0 | 5 | 0 | 0 | 0 |
+| pyrox-lgm | 7 | 0 | 2 | 0 | 5 | 0 | 0 | 0 |
 | pyrox-nn | 3 | 2 | 0 | 1 | 0 | 0 | 0 | 0 |
+| filterax | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 0 |
 | plumax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
@@ -115,8 +116,9 @@ A dependent package receives the card of each unit it uses at least three names 
 |---|---|---|
 | pyrox-gp | Kernels; Operators and feature maps | Graphs (2); Decomposition (2) |
 | manipy-jax | Kernels; Graphs; Decomposition |  |
-| pyrox-lgm | Graphs |  |
+| pyrox-lgm | Graphs | Geostatistical kernels (2) |
 | pyrox-nn | none | Kernels (2); Operators and feature maps (1) |
+| filterax | none | Kernels (1); Geostatistical kernels (1) |
 | plumax | none | Kernels (1) |
 <!-- shelf:cards:end -->
 :::

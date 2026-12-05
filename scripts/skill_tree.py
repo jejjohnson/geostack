@@ -536,13 +536,46 @@ def resolves(root: Path, parts: list[str]) -> bool:
     return True
 
 
+def _star_imports(module: Path) -> list[str]:
+    """The modules a file star-imports, as ``from X import *`` names them."""
+    try:
+        tree = ast.parse(module.read_text(encoding="utf-8"))
+    except (OSError, SyntaxError):
+        return []
+    return [
+        node.module
+        for node in tree.body
+        if isinstance(node, ast.ImportFrom)
+        and node.module
+        and not node.level
+        and any(a.name == "*" for a in node.names)
+    ]
+
+
+def _re_exported(root: Path, parts: list[str], modules: dict[str, Path]) -> bool:
+    """Whether a star import of a sibling package binds the one name ``parts``.
+
+    A star import binds only what the sibling's ``__all__`` lists, so a
+    submodule of the sibling that it does not export is not reachable.
+    """
+    if len(parts) != 1:
+        return False
+    for name in _star_imports(root / "__init__.py"):
+        listed = _public(modules[name] / "__init__.py") if name in modules else None
+        if listed and parts[0] in listed:
+            return True
+    return False
+
+
 def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
     """Gate ST-7: every ``package.name`` a card writes in backticks is public.
 
     A card may name its own library only by a path that exists and is not
     private: each part before the last is a submodule (one with a leading
     underscore only when its parent exports it), and the last is in that
-    module's ``__all__``.
+    module's ``__all__``. A package that only re-exports its siblings (its
+    ``__init__.py`` star-imports other packages of the same repository, as the
+    thin ``gaussx`` does) is read through them.
     """
     roots: dict[str, dict[str, Path]] = {}
     for pkg in pkgs.values():
@@ -559,8 +592,13 @@ def card_names(tree: Tree, pkgs: dict[str, dg.Package]) -> list[str]:
             text = path.read_text(encoding="utf-8")
             for dotted in sorted(set(re.findall(r"`([A-Za-z_][\w.]*\w)", text))):
                 head, *parts = dotted.split(".")
-                if head in modules and parts and not resolves(modules[head], parts):
-                    out.append(f"ST-7 {repo}: card {path.name} names {dotted}")
+                if head not in modules or not parts:
+                    continue
+                if resolves(modules[head], parts) or _re_exported(
+                    modules[head], parts, modules
+                ):
+                    continue
+                out.append(f"ST-7 {repo}: card {path.name} names {dotted}")
     return out
 
 

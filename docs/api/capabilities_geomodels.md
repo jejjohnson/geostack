@@ -17,7 +17,7 @@ This page is the GeoModels layer. It may import GeoML, GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at plumax 0.7.1, radtrax 0.2.2, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
+Listed at plumax 0.7.1, radtrax 0.2.3, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-param 0.0.0, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
 
 ## Upstream: `plumax`
 
@@ -517,94 +517,55 @@ Simple Earth-system models: state, terms, steppers, forcing.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `AbstractForcing` | class | Base class for forcing operators. |
-| `BasisForcing` | class | Reduced-order forcing: a fixed space-time frame driven by a coefficient vector. |
+| `Accumulated` | class | A model that also integrates functions of its state, for their means. |
+| `AccumulatedState` | class | The state of a model, and the integrals of :class:`Accumulated`. |
 | `Compose` | class | Operator composition: ``Compose(outer, inner)(state) = outer(inner(state))``. |
 | `ConstantForcing` | class | Time-independent forcing field. |
-| `ConstantInTime` | class | Time-independent gate: ``b(t) = ones(m)`` (the ``Phi_t = I`` case). |
+| `Covariates` | class | Known fields from outside a model, by name; none of them is trainable. |
 | `Diagnostics` | class | Base class for on-demand diagnostic quantities. |
-| `ForcingProduct` | class | Modulated forcing: ``F = alpha * F_inner``. |
 | `ForcingProtocol` | class | Base class for forcing terms. |
-| `ForcingSum` | class | Additive composition of forcings: ``F = F_1 + F_2 + ... + F_n``. |
 | `ForcingTerm` | class | Lift a :class:`ForcingProtocol` field into the term algebra as a tendency. |
-| `FourierInTime` | class | Cosine temporal gate ``b_a(t) = cos(omega_a t + phase_a)``. |
-| `GaussianWindowsInTime` | class | Localized temporal gate ``b_a(t) = exp(-(t - tau_a)^2 / (2 T_a^2))``. |
-| `HatInTime` | class | Piecewise-linear gate on knots, so the coefficients are values at the knots. |
 | `InterpolatedForcing` | class | Forcing from samples (t_k, u_k), read between them as a diffrax path. |
-| `LinearDrag2D` | class | Linear drag on a 2-D Arakawa C-grid. |
-| `LinearDrag3D` | class | Linear bottom drag on a 3-D Arakawa C-grid. |
 | `ModalTransform` | class | Precomputed layer-to-mode and mode-to-layer transforms. |
 | `Model` | class | Abstract base class defining the sesmax model contract. |
 | `NoForcing` | class | Zero forcing (free evolution). |
 | `OperatorTerm` | class | Lift a pipekit operator into the :class:`Term` algebra. |
 | `Params` | class | Base class for differentiable model parameters. |
-| `PhysConsts` | class | Base class for frozen physical constants. |
-| `QuadraticDrag2D` | class | Quadratic bottom drag on a 2-D Arakawa C-grid. |
-| `QuadraticDrag3D` | class | Quadratic bottom drag on a 3-D Arakawa C-grid. |
-| `RayleighDamping2D` | class | Rayleigh damping of a T-point field on a 2-D Arakawa C-grid. |
-| `RayleighDamping3D` | class | Rayleigh damping of a T-point field on a 3-D Arakawa C-grid. |
+| `PhysConsts` | class | Base class for a model's physical constants. |
 | `Scaled` | class | A term multiplied by a scalar coefficient. |
 | `ScaledModel` | class | Integrate ``inner`` in transformed coordinates. |
 | `Scales` | class | Characteristic scales of a run. |
-| `SeasonalWindForcing` | class | Sinusoidal wind forcing with learnable amplitude. |
-| `SpatialBasis` | class | A precomputed spatial dictionary plus the per-mode prior std. |
 | `State` | class | Base class for model state vectors. |
 | `StateAffine` | class | Per-leaf affine map on a ``State`` pytree: ``y = (x - loc) / scale``. |
 | `StratificationProfile` | class | Discrete vertical stratification for a layered ocean model. |
 | `Sum` | class | Additive composition of terms: ``sum_i terms[i](t, state, args)``. |
-| `TemporalBasis` | class | Maps a scalar time to per-atom temporal weights ``b(t)``. |
 | `Term` | class | A single additive contribution to a model right-hand side. |
 | `TermFn` | class | Adapt a plain callable into a :class:`Term`. |
 | `TermModel` | class | A :class:`Model` whose RHS is an assembled :class:`Term` tree. |
-| `TimeVaryingForcing` | class | Bundle a time-agnostic forcing with time-dependent input fields. |
-| `TransformedForcing` | class | Apply a pointwise transform to a base forcing (e.g. log-space synthesis). |
-| `VectorBasisForcing` | class | Reduced-order *vector* forcing: a fixed vector frame driven by coeffs. |
-| `VectorSpatialBasis` | class | A precomputed vector dictionary plus the per-mode prior std. |
-| `WindCurl2D` | class | Wind-stress curl forcing of the vorticity / QG potential vorticity. |
-| `WindStress2D` | class | Surface wind-stress forcing on a 2-D Arakawa C-grid. |
-| `WindStress3D` | class | Surface wind-stress forcing on a 3-D Arakawa C-grid. |
+| `TransformedModel` | class | Integrate ``inner`` in the coordinates of an encoder and a decoder. |
 | `add_to` | function | Build a placement that adds a field onto one named state component. |
 | `add_vector_to` | function | Build a placement that adds a component-major field onto named components. |
 | `append_to_dataset` | function | Append a Dataset to an existing zarr store along a dimension. |
 | `apply_scale_metadata` | function | Attach scale / transform metadata to an exported Dataset. |
 | `as_parameter` | function | Coerce a factory argument into a ``Params`` leaf. |
 | `build_diffrax_terms` | function | Build the diffrax term object for ``term``, IMEX-aware. |
-| `control_filter` | function | Boolean filter selecting only ``coeffs`` for gradient updates. |
 | `dataset_to_state` | function | Reconstruct a single State from an xarray Dataset. |
 | `explicit` | function | Tag ``term`` for the explicit stage of an IMEX integrator. |
 | `frozen` | function | Hide a parameter from gradients while keeping it a runtime value. |
 | `implicit` | function | Tag ``term`` for the implicit stage of an IMEX integrator. |
-| `interval` | function | Constrain a parameter to the open interval ``(lower, upper)``. |
-| `linear_drag` | function | Rayleigh (linear) bottom-drag tendency :math:`-\text{coef}\cdot u`. |
-| `linear_drag_tendency` | function | Linear (Rayleigh-type) drag tendency on one velocity component. |
 | `load_dataset` | function | Open a zarr store as an xarray Dataset. |
-| `matern_spectral_density` | function | Matérn power spectral density ``S(omega)`` at ``omega = sqrt_lambda``. |
 | `partition` | function | Split ``term`` into ``(explicit, implicit)`` sub-terms by kind. |
-| `positive` | function | Constrain a parameter to be strictly positive. |
 | `pressure_from_divergence` | function | Solve for the pressure p at T points of a pressure projection. |
 | `pv_inversion` | function | QG potential-vorticity inversion for ψ_k at X points, layer by layer. |
-| `quadratic_drag_tendency` | function | Quadratic bottom-drag tendency on one velocity component. |
-| `rayleigh_relaxation` | function | Sponge / relaxation tendency :math:`-\text{coef}\cdot W\cdot(x - x_\text{ref})`. |
-| `rayleigh_tendency` | function | Rayleigh damping tendency toward a reference state. |
 | `save_dataset` | function | Persist a Dataset to a zarr store. |
 | `scales_attrs` | function | Flat Dataset attrs describing the scale set a run used. |
 | `snapshots_to_dataset` | function | Convert a time-stacked PyTree of states to an xarray Dataset. |
 | `solve_pde` | function | Integrate dy/dt = P(f(t, B(y))) with `diffrax.diffeqsolve`. |
-| `spatial_from_divfree` | function | Build a :class:`VectorSpatialBasis` of divergence-free velocity atoms. |
-| `spatial_from_eof` | function | Build a :class:`SpatialBasis` from empirical orthogonal functions (PCA). |
-| `spatial_from_fourier` | function | Build a :class:`SpatialBasis` from the box-Laplacian (HSGP) eigenbasis. |
-| `spatial_from_gabor` | function | Build a :class:`SpatialBasis` from a functax dyadic radial-Gabor frame. |
-| `spatial_from_graph_laplacian` | function | Build a :class:`SpatialBasis` from graph-Laplacian eigenvectors. |
-| `spatial_from_rbf` | function | Build a :class:`SpatialBasis` from a functax placeable radial basis. |
-| `spatial_from_spherical_rbf` | function | Build a :class:`SpatialBasis` from a geodesic (on-sphere) radial basis. |
-| `spatial_from_wavelet` | function | Build a :class:`SpatialBasis` from the orthonormal 2D wavelet basis. |
 | `stable_step` | function | Re-exported from `integrix`. |
 | `state_to_dataset` | function | Convert a single model State to an xarray Dataset. |
 | `streamfunction_from_vorticity` | function | Invert the vorticity-streamfunction relation for ψ at X points. |
-| `tile_in_time` | function | Lift a spatial dictionary into a separable space-time frame. |
 | `trainable_mask` | function | Boolean pytree marking which leaves an optimiser may update. |
 | `transform_attrs` | function | Per-variable ``loc`` / ``scale`` attrs for an affine transform. |
-| `wind_stress_tendency` | function | Momentum tendency from a surface wind stress. |
 
 ### `sesmax_core.component`
 
@@ -615,13 +576,13 @@ Simple Earth-system models: state, terms, steppers, forcing.
 | `BuiltRun` | class | A model and the state it starts from. |
 | `Check` | function | Re-exported from `collections`. |
 | `Component` | class | What a component registers: its models, and what it knows about them. |
+| `Observable` | class | A field of the model on its grid: the map ``o`` of ``h = m ∘ L ∘ o``. |
 
 ### `sesmax_core.da`
 
 | Name | Kind | What it does |
 |---|---|---|
 | `FilteraxDynamics` | class | Adapt a sesmax forward model to filterax's flat-vector dynamics. |
-| `SubsampleObs` | class | Linear sub-sampling observation operator ``H(x) = x[indices]``. |
 | `VardaxForwardModel` | class | Adapt a sesmax model to vardax's flat-vector ``ForwardModel``. |
 | `WindowOperator` | class | A control through a whole model run to the stacked observations. |
 | `make_ensemble` | function | Build a Gaussian-perturbed flat ensemble around a base state. |
@@ -633,6 +594,17 @@ Simple Earth-system models: state, terms, steppers, forcing.
 |---|---|---|
 | `Domain` | class | Domain class for a rectangular domain |
 | `TimeDomain` | class | TimeDomain(tmin, tmax, dt) |
+
+### `sesmax_core.fields`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `each` | function | ``fn`` of arrays, or `gridax.combine` of it if an operand is a field. |
+| `is_field` | function | Whether ``x`` is a `gridax.CField` (the ``is_leaf`` of a state). |
+| `map_fields` | function | ``fn`` of the arrays of each field of ``state``, on the field's point. |
+| `placed` | function | ``array`` as a field at the point ``at``, if ``like`` is a field. |
+| `tendency_of` | function | A tendency with the structure of ``state``: ``fields`` by name, zero elsewhere. |
+| `values` | function | The array of a field; an array as it is. |
 
 ### `sesmax_core.flows`
 
@@ -650,6 +622,14 @@ Simple Earth-system models: state, terms, steppers, forcing.
 | `resolve_burger` | function | Settle the Burger number from ``burger`` or ``froude``. |
 | `resolve_burger_spherical` | function | Settle the Burger number from ``burger``, ``froude`` or ``lamb``. |
 
+### `sesmax_core.guards`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `guard_ceiling` | function | Return ``x`` unchanged, raising in-JIT if ``\|x\|`` exceeds ``ceil``. |
+| `guard_finite` | function | Return ``x`` unchanged, raising in-JIT if it holds any NaN/Inf. |
+| `guard_positive` | function | Return ``x`` unchanged, raising in-JIT if any element ``<= floor``. |
+
 ### `sesmax_core.operators`
 
 | Name | Kind | What it does |
@@ -663,86 +643,6 @@ Simple Earth-system models: state, terms, steppers, forcing.
 | `imex_solver` | function | Re-exported from `integrix`. |
 | `imex_stepsize_controller` | function | Re-exported from `integrix`. |
 
-### `sesmax_core.testing`
-
-| Name | Kind | What it does |
-|---|---|---|
-| `Burgers1D` | class | 1D Burgers equation on an Arakawa C-grid. |
-| `Burgers1DDiagnostics` | class | Diagnostics for 1D Burgers equation. |
-| `Burgers1DParams` | class | Differentiable parameters for 1D Burgers equation. |
-| `Burgers1DState` | class | State for 1D Burgers equation. |
-| `Burgers2D` | class | 2D Burgers equation on an Arakawa C-grid. |
-| `Burgers2DAdvection` | class | Advective tendency kernel ``-(u·∂x + v·∂y)`` for both velocities. |
-| `Burgers2DDiagnostics` | class | Diagnostics for 2D Burgers equation. |
-| `Burgers2DDiffusion` | class | Diffusive tendency kernel ``laplacian(·)`` for both velocities. |
-| `Burgers2DOp` | class | Serializable pipekit Operator for the term-based 2D Burgers model. |
-| `Burgers2DParams` | class | Differentiable parameters for 2D Burgers equation. |
-| `Burgers2DState` | class | State for 2D Burgers equation. |
-| `Burgers2DTermModel` | class | 2D Burgers model assembled from composable term kernels. |
-| `Diffusion1D` | class | 1D diffusion equation on an Arakawa C-grid. |
-| `Diffusion1DDiagnostics` | class | Diagnostics for 1D diffusion. |
-| `Diffusion1DParams` | class | Differentiable parameters for 1D diffusion. |
-| `Diffusion1DState` | class | State for 1D diffusion. |
-| `Diffusion2D` | class | 2D diffusion equation on an Arakawa C-grid. |
-| `Diffusion2DDiagnostics` | class | Diagnostics for 2D diffusion. |
-| `Diffusion2DParams` | class | Differentiable parameters for 2D diffusion. |
-| `Diffusion2DState` | class | State for 2D diffusion. |
-| `HelmholtzSolver2D` | class | Solve the 2D Helmholtz equation: :math:`(\nabla^2 - \lambda) \phi = f`. |
-| `IncompressibleNS2D` | class | 2D incompressible Navier-Stokes (vorticity-streamfunction). |
-| `L63Diagnostics` | class | On-demand diagnostics for the Lorenz '63 system. |
-| `L63Params` | class | Differentiable parameters for the Lorenz '63 system. |
-| `L63State` | class | State vector for the Lorenz '63 system. |
-| `L96Diagnostics` | class | On-demand diagnostics for the Lorenz '96 system. |
-| `L96Params` | class | Differentiable parameters for the Lorenz '96 system. |
-| `L96State` | class | State vector for the Lorenz '96 system. |
-| `L96TParams` | class | Differentiable parameters for the two-tier Lorenz '96 system. |
-| `L96TState` | class | State vector for the two-tier Lorenz '96 system. |
-| `LaplaceSolver2D` | class | Solve the 2D Laplace equation: :math:`\nabla^2 \phi = 0`. |
-| `LinearConvection1D` | class | 1D linear convection equation on an Arakawa C-grid. |
-| `LinearConvection1DDiagnostics` | class | Diagnostics for 1D linear convection. |
-| `LinearConvection1DParams` | class | Differentiable parameters for 1D linear convection. |
-| `LinearConvection1DState` | class | State for 1D linear convection. |
-| `LinearConvection2D` | class | 2D linear convection on an Arakawa C-grid. |
-| `LinearConvection2DDiagnostics` | class | Diagnostics for 2D linear convection. |
-| `LinearConvection2DParams` | class | Differentiable parameters for 2D linear convection. |
-| `LinearConvection2DState` | class | State for 2D linear convection. |
-| `LinearSW1DDiagnostics` | class | Diagnostics for the 1D linear shallow water model. |
-| `LinearSW1DParams` | class | Differentiable parameters for the 1D linear shallow water model. |
-| `LinearSW1DPhysConsts` | class | Frozen physical constants for the 1D linear shallow water model. |
-| `LinearSW1DState` | class | State for the 1D linear shallow water model. |
-| `LinearSW2DDiagnostics` | class | Diagnostics for the 2D linear shallow water model. |
-| `LinearSW2DParams` | class | Differentiable parameters for the 2D linear shallow water model. |
-| `LinearSW2DPhysConsts` | class | Frozen physical constants for the 2D linear shallow water model. |
-| `LinearSW2DState` | class | State for the 2D linear shallow water model. |
-| `LinearSWM2DTermModel` | class | 2D linear shallow water assembled from composable term kernels. |
-| `LinearSWMCoriolis` | class | Coriolis kernel: ``du/dt += f*v``, ``dv/dt -= f*u`` (no height term). |
-| `LinearSWMDiffusion` | class | Lateral diffusion kernel: ``laplacian(u)``, ``laplacian(v)``. |
-| `LinearSWMDrag` | class | Linear bottom-drag kernel returning ``(0, u, v)``. |
-| `LinearSWMGravityWave` | class | Gravity-wave / pressure kernel of the linear shallow water RHS. |
-| `LinearShallowWater1D` | class | 1D linear shallow water model on an Arakawa C-grid. |
-| `LinearShallowWater2D` | class | 2D linear shallow water model on an Arakawa C-grid. |
-| `Lorenz63` | class | Lorenz '63 three-variable chaotic system. |
-| `Lorenz96` | class | Lorenz '96 periodic 1D chaotic system. |
-| `Lorenz96t` | class | Lorenz '96 two-tier (slow-fast) coupled system. |
-| `NSDiagnostics` | class | Diagnostics for incompressible Navier-Stokes. |
-| `NSParams` | class | Differentiable parameters for incompressible Navier-Stokes. |
-| `NSVorticityState` | class | State for the vorticity-streamfunction NS formulation. |
-| `NonlinearConvection1D` | class | 1D nonlinear convection (inviscid Burgers) on an Arakawa C-grid. |
-| `NonlinearConvection1DDiagnostics` | class | Diagnostics for 1D nonlinear convection. |
-| `NonlinearConvection1DState` | class | State for 1D nonlinear convection. |
-| `NonlinearConvection2D` | class | 2D nonlinear convection on an Arakawa C-grid. |
-| `NonlinearConvection2DDiagnostics` | class | Diagnostics for 2D nonlinear convection. |
-| `NonlinearConvection2DState` | class | State for 2D nonlinear convection. |
-| `NonlinearSW1DDiagnostics` | class | Diagnostics for the 1D nonlinear shallow water model. |
-| `NonlinearSW1DParams` | class | Differentiable parameters for the 1D nonlinear shallow water model. |
-| `NonlinearSW1DPhysConsts` | class | Frozen physical constants for the 1D nonlinear shallow water model. |
-| `NonlinearSW1DState` | class | State for the 1D nonlinear shallow water model. |
-| `NonlinearShallowWater1D` | class | 1D nonlinear shallow water model on an Arakawa C-grid. |
-| `PoissonSolver2D` | class | Solve the 2D Poisson equation: :math:`\nabla^2 \phi = f`. |
-| `geostrophic_adjustment_2d` | function | 2D geostrophic adjustment: step-function height perturbation. |
-| `gravity_wave_1d` | function | 1D gravity wave: Gaussian height perturbation, no rotation. |
-| `inertial_oscillation_1d` | function | 1D inertial oscillation: uniform initial u, period = 2*pi/f0. |
-
 ### `sesmax_core.train`
 
 | Name | Kind | What it does |
@@ -752,9 +652,119 @@ Simple Earth-system models: state, terms, steppers, forcing.
 | `rollout_loss` | function | Mean per-snapshot loss of a rollout against a reference trajectory. |
 | `state_mse` | function | l(s, sʳᵉᶠ) = ∑_fields mean((s - sʳᵉᶠ)²) over the array leaves. |
 
+### `sesmax_core.validation`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `reject_derived_kwargs` | function | Refuse forwarded arguments the factory derives for itself. |
+| `require_non_negative` | function | Raise if any named value is negative or not finite. |
+| `require_positive` | function | Raise if any named value is not finite and strictly positive. |
+
+### `sesmax_core.vertical`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `barotropic_filter` | function | Implicit external-gravity-wave (barotropic) mode filter. |
+| `build_coupling_matrix` | function | Build the tridiagonal vertical coupling (stratification) matrix A. |
+| `decompose_vertical_modes` | function | Eigendecompose the coupling matrix A to get Rossby radii and transforms. |
+| `layer_to_mode` | function | Transform a field from layer space to mode space. |
+| `mode_to_layer` | function | Transform a field from mode space to layer space. |
+| `multilayer` | function | Lift a 2D horizontal operator to multilayer/multimode fields. |
+
+## Upstream: `sesmax-param`
+
+The parametric part of a model: forcing, bases and priors.
+
+### `sesmax_param`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BasisForcing` | class | Reduced-order forcing: a fixed space-time frame driven by a coefficient vector. |
+| `BiharmonicDiffusion` | class | Biharmonic diffusion ``dq/dt = -κ₄ ∇⁴q`` of each named field, at T. |
+| `ConstantInTime` | class | Time-independent gate: ``b(t) = ones(m)`` (the ``Phi_t = I`` case). |
+| `FourierInTime` | class | Cosine temporal gate ``b_a(t) = cos(omega_a t + phase_a)``. |
+| `Gaussian` | class | N(mu, sigma^2), with a diagonal covariance. |
+| `GaussianWindowsInTime` | class | Localized temporal gate ``b_a(t) = exp(-(t - tau_a)^2 / (2 T_a^2))``. |
+| `HarmonicDiffusion` | class | Harmonic diffusion ``dq/dt = ∇·(κ ∇q)`` of each named field, at T. |
+| `HatInTime` | class | Piecewise-linear gate on knots, so the coefficients are values at the knots. |
+| `Hyperviscosity` | class | Hyperviscosity ``dq/dt = (-1)ⁿ⁺¹ νₙ ∇²ⁿq`` of order ``n`` of each named field. |
+| `LearnedViscosity` | class | A learned eddy viscosity: ``∇·(2 nu E)`` with ``nu = softplus(g(u, v; θ))``. |
+| `LinearDrag` | class | Linear drag ``du/dt = -r u`` on each named field. |
+| `MaskedGaussian` | class | N(mu, sigma^2) on the active cells of a field, which is zero elsewhere. |
+| `ModelError` | class | Model error η(s, t) = ∑_c ∑_d χ_c(t) A_cd φ_d(s), in tendency units. |
+| `NeuralTendency` | class | A network's tendency ``g(x; θ)`` of the named fields of the state. |
+| `OperatorGaussian` | class | N(μ, L Lᵀ), with a scale operator L: gaussx's ``GaussianPrior`` on a leaf. |
+| `Parameterization` | class | A term that reads the state. |
+| `PiecewiseConstantInTime` | class | Gate that holds one row of values over each step of a uniform time grid. |
+| `QuadraticDrag` | class | Quadratic drag ``du/dt = -C_d ‖u‖ u / h`` on the velocity. |
+| `RayleighRelaxation` | class | Rayleigh relaxation ``dq/dt = -r (q - q_ref)`` of each named field. |
+| `SeasonalWindForcing` | class | Sinusoidal wind forcing with learnable amplitude. |
+| `Smagorinsky` | class | The Smagorinsky closure ``∇·(2 nu_S E)``, ``nu_S = (C_S Δ)² ‖S‖``. |
+| `SpatialBasis` | class | A precomputed spatial dictionary plus the per-mode prior std. |
+| `TemporalBasis` | class | Maps a scalar time to per-atom temporal weights ``b(t)``. |
+| `TransformedForcing` | class | Apply a pointwise transform to a base forcing (e.g. log-space synthesis). |
+| `VectorBasisForcing` | class | Reduced-order *vector* forcing: a fixed vector frame driven by coeffs. |
+| `VectorSpatialBasis` | class | A precomputed vector dictionary plus the per-mode prior std. |
+| `WindCurl2D` | class | Wind-stress curl forcing of the vorticity / QG potential vorticity. |
+| `WindStress2D` | class | Surface wind-stress forcing on a 2-D Arakawa C-grid. |
+| `WindStress3D` | class | Surface wind-stress forcing on a 3-D Arakawa C-grid. |
+| `WithPrior` | class | A leaf and the prior on its stored value. |
+| `bias` | function | A bias: one temporal mode, constant over the window, and zero coefficients. |
+| `control_filter` | function | Boolean filter selecting only ``coeffs`` for gradient updates. |
+| `lognormal` | function | A positive leaf with ``log z ~ N(log median, sigma^2)``. |
+| `matern_spectral_density` | function | Matérn power spectral density ``S(omega)`` at ``omega = sqrt_lambda``. |
+| `path_name` | function | The dotted name of a ``jax.tree_util`` key path, as ``priors`` writes it. |
+| `priors` | function | The prior of every leaf of a model that carries one, by path. |
+| `residual` | function | The subgrid tendency s(x) = R f(x) - f_c(R x) of a coarse model. |
+| `spatial_from_divfree` | function | Build a :class:`VectorSpatialBasis` of divergence-free velocity atoms. |
+| `spatial_from_eof` | function | Build a :class:`SpatialBasis` from empirical orthogonal functions (PCA). |
+| `spatial_from_fourier` | function | Build a :class:`SpatialBasis` from the box-Laplacian (HSGP) eigenbasis. |
+| `spatial_from_gabor` | function | Build a :class:`SpatialBasis` from a functax dyadic radial-Gabor frame. |
+| `spatial_from_graph_laplacian` | function | Build a :class:`SpatialBasis` from graph-Laplacian eigenvectors. |
+| `spatial_from_rbf` | function | Build a :class:`SpatialBasis` from a functax placeable radial basis. |
+| `spatial_from_spherical_rbf` | function | Build a :class:`SpatialBasis` from a geodesic (on-sphere) radial basis. |
+| `spatial_from_wavelet` | function | Build a :class:`SpatialBasis` from the orthonormal 2D wavelet basis. |
+| `tile_in_time` | function | Lift a spatial dictionary into a separable space-time frame. |
+| `wind_stress_tendency` | function | Momentum tendency from a surface wind stress. |
+| `with_prior` | function | A leaf with a prior; a leaf without one is fixed. |
+
+### `sesmax_param.da`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `coloured` | function | A coloured model error: an AR(1) correlation in time, held over each step. |
+| `to_vardax` | function | Hand a model error to vardax, with the step folded into the temporal modes. |
+
 ## Upstream: `sesmax-ocean`
 
 Simple ocean models: shallow water and quasi-geostrophic.
+
+### `sesmax_ocean.basins`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Basin` | class | A basin, the grid of its bundle and the strength of its wind. |
+| `bundle_covariates` | function | The fields of a bundle as covariates, under the names of its variables. |
+| `placeholder_bundle` | function | A made-up bundle of a basin, with the layout of a real one. |
+| `write_bundle` | function | Write a bundle as a Zarr store, in place of one that is there. |
+
+### `sesmax_ocean.checks`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `check_pv_inversion` | function | Does the inversion of a barotropic QG model undo its Laplacian? |
+| `check_static_stability` | function | Does the density of a layered model increase with depth? |
+
+### `sesmax_ocean.errors`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BundleError` | class | A basin bundle that is missing a field, or a path that is not a Zarr store. |
+| `ConfigurationError` | class | A run spec, scenario or model block that cannot build a model. |
+| `GeometryError` | class | A grid, a domain or an array whose shape does not fit the model's geometry. |
+| `PriorError` | class | A prior that cannot be built from the fields and scales it is given. |
+| `SesmaxOceanError` | class | Base class of every error sesmax-ocean raises. |
+| `UnknownNameError` | class | A model, scenario, basin or scheme name that is not registered. |
 
 ### `sesmax_ocean.eval`
 
@@ -762,19 +772,46 @@ Simple ocean models: shallow water and quasi-geostrophic.
 |---|---|---|
 | `compute_eval_metrics` | function | Compute every applicable reference-free metric for ``(model, state)``. |
 | `geostrophic_imbalance` | function | Dimensionless ageostrophic fraction of a shallow-water-type state. |
-| `kinetic_energy` | function | Domain-integrated kinetic energy ``0.5 ∫ (u² + v²) dA``. |
+| `kinetic_energy` | function | The kinetic energy ½ ∫ (u² + v²) dA of the domain. |
 | `qg_balance_residual` | function | Dimensionless PV-inversion residual for a **barotropic** QG model. |
-| `rms_divergence` | function | Root-mean-square horizontal divergence ``sqrt(<(∇·u)²>)``. |
-| `total_enstrophy` | function | Domain-integrated enstrophy ``0.5 ∫ ζ² dA`` with ``ζ = ∂v/∂x - ∂u/∂y``. |
+| `rms_divergence` | function | The root-mean-square horizontal divergence √⟨(∇·u)²⟩. |
+| `total_enstrophy` | function | The enstrophy ½ ∫ ζ² dA of the domain, with ζ = ∂ₓv − ∂ᵧu. |
 
 ### `sesmax_ocean.forcing`
 
 | Name | Kind | What it does |
 |---|---|---|
-| `geostrophic_currents` | function | Vector preset: incompressible ``(u, v)`` current-error forcing. |
+| `geostrophic_currents` | function | Vector preset: incompressible (u, v) current-error forcing, ∇ · g = 0. |
 | `ssh_geostrophic` | function | SSH geostrophic preset: a radial-Gabor frame with a wavenumber-law prior. |
 | `sss_coastal` | function | Coastal SSS preset: placeable radial atoms with a prescribed prior. |
 | `sst_frontal` | function | SST preset: a smooth Matérn (HSGP) field over the box-Laplacian eigenbasis. |
+
+### `sesmax_ocean.initial_conditions`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `add_random_noise` | function | ``field`` plus white noise: x + σ ε, with ε ~ 𝒩(0, I). |
+| `at_rest` | function | A layer of depth H₀ at rest: h = H₀ and u = v = 0. |
+| `flat` | function | A flat bottom: b = 0 everywhere (m). |
+| `gaussian_blob` | function | A layer with a Gaussian bump: h = H₀ + A exp(−‖s − s₀‖² / (2 w²)). |
+| `gaussian_mountain` | function | An isolated mountain: b = b₀ exp(−‖s − s₀‖² / (2 w²)) (m). |
+| `geostrophic_balance` | function | The velocity in geostrophic balance with a height on the C-grid. |
+| `random_vorticity` | function | A vorticity of random phases with a ring spectrum, zero on the walls. |
+| `step_function` | function | A dam break: h = H₀ + A west of x₀ and H₀ east of it. |
+| `uniform_westerly` | function | An eastward flow in geostrophic balance on an f-plane. |
+| `zonal_jet` | function | A Gaussian jet along the middle of the basin, and the wave that breaks it. |
+
+### `sesmax_ocean.observables`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ocean_observables` | function | What an ocean model shows: sea-surface height and surface velocity. |
+
+### `sesmax_ocean.priors`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ocean_priors` | function | The prior of an ocean model's initial state, centred on a background. |
 
 ### `sesmax_ocean.qg`
 
@@ -783,15 +820,17 @@ Simple ocean models: shallow water and quasi-geostrophic.
 | `BaroclinicQG` | class | Multilayer quasi-geostrophic model on an Arakawa C-grid. |
 | `BaroclinicQGDiagnostics` | class | Diagnostics for the multilayer QG model. |
 | `BaroclinicQGParams` | class | Differentiable parameters for the multilayer QG model. |
-| `BaroclinicQGPhysConsts` | class | Frozen physical constants for the multilayer QG model. |
+| `BaroclinicQGPhysConsts` | class | Physical constants for the multilayer QG model. |
 | `BaroclinicQGState` | class | State for the multilayer quasi-geostrophic model. |
 | `BarotropicQG` | class | Barotropic quasi-geostrophic model on an Arakawa C-grid. |
 | `BarotropicQGDiagnostics` | class | Diagnostics for the barotropic QG model. |
 | `BarotropicQGParams` | class | Differentiable parameters for the barotropic QG model. |
-| `BarotropicQGPhysConsts` | class | Frozen physical constants for the barotropic QG model. |
+| `BarotropicQGPhysConsts` | class | Physical constants for the barotropic QG model. |
 | `BarotropicQGState` | class | State for the barotropic quasi-geostrophic model. |
+| `EnergyBudget` | class | The energy of a layered QG state and what changes it, per ring of wavenumbers. |
 | `ReparamQGDiagnostics` | class | Diagnostics for the reparameterized QG model. |
-| `ReparameterizedQG` | class | Reparameterized QG model: multilayer SWM + geostrophic projection. |
+| `ReparameterizedQG` | class | The reparameterized QG model: the multilayer SWM and a geostrophic projection. |
+| `spectral_energy_budget` | function | The spectral energy budget of a layered QG state, with its residual. |
 
 ### `sesmax_ocean.resolution`
 
@@ -802,6 +841,25 @@ Simple ocean models: shallow water and quasi-geostrophic.
 | `check_munk_width` | function | Pre-flight: the Munk (viscous) western boundary layer is resolved. |
 | `check_stommel_width` | function | Pre-flight: the Stommel (frictional) western boundary layer is resolved. |
 
+### `sesmax_ocean.scenarios`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Constants` | class | The constants of a basin. |
+| `ForcingFields` | class | Forcing fields computed ahead of the run, on the interior T-points. |
+| `Geometry` | class | The domain of a scenario. |
+| `IncompatiblePairError` | class | A scenario and a model that do not go together. |
+| `InitialCondition` | class | The shape of an initial condition, which a model turns into a state. |
+| `ModelEntry` | class | A model that can be asked for. |
+| `Scenario` | class | Everything a model needs from a scenario. |
+| `ScenarioEntry` | class | A scenario that can be asked for. |
+| `build_ocean_run` | function | Build the model and the initial state of a run. |
+| `build_scenario` | function | Build the scenario a ``scenario`` block names. |
+| `check_compatible` | function | A scenario and a model go together. |
+| `compatible_models` | function | The models a scenario goes with, by name. |
+| `get_model` | function | The model of a name. |
+| `get_scenario` | function | The scenario of a name. |
+
 ### `sesmax_ocean.spherical`
 
 | Name | Kind | What it does |
@@ -809,12 +867,12 @@ Simple ocean models: shallow water and quasi-geostrophic.
 | `SphericalQG` | class | Barotropic quasi-geostrophic flow on a sphere. |
 | `SphericalQGDiagnostics` | class | Diagnostics for the spherical QG model. |
 | `SphericalQGParams` | class | Differentiable parameters for the spherical QG model. |
-| `SphericalQGPhysConsts` | class | Frozen physical constants for the spherical QG model. |
+| `SphericalQGPhysConsts` | class | Physical constants for the spherical QG model. |
 | `SphericalQGState` | class | State for the spherical barotropic QG model. |
-| `SphericalSWM` | class | Shallow water on a sphere, vector-invariant form. |
+| `SphericalSWM` | class | Shallow water on a sphere, in vector-invariant form, on a C-grid. |
 | `SphericalSWMDiagnostics` | class | Diagnostics for the spherical shallow water model. |
 | `SphericalSWMParams` | class | Differentiable parameters for the spherical shallow water model. |
-| `SphericalSWMPhysConsts` | class | Frozen physical constants for the spherical shallow water model. |
+| `SphericalSWMPhysConsts` | class | Physical constants for the spherical shallow water model. |
 | `SphericalSWMState` | class | State for the spherical shallow water model. |
 
 ### `sesmax_ocean.swm`
@@ -823,14 +881,22 @@ Simple ocean models: shallow water and quasi-geostrophic.
 |---|---|---|
 | `MultilayerSW2DDiagnostics` | class | Diagnostics for the multilayer 2D shallow water model. |
 | `MultilayerSW2DParams` | class | Differentiable parameters for the multilayer 2D shallow water model. |
-| `MultilayerSW2DPhysConsts` | class | Frozen physical constants for the multilayer 2D shallow water model. |
+| `MultilayerSW2DPhysConsts` | class | Physical constants for the multilayer 2D shallow water model. |
 | `MultilayerSW2DState` | class | State for the multilayer 2D nonlinear shallow water model. |
-| `MultilayerShallowWater2D` | class | Multilayer 2D nonlinear shallow water model (vector-invariant form). |
+| `MultilayerShallowWater2D` | class | Multilayer 2D nonlinear shallow water model in vector-invariant form. |
 | `NonlinearSW2DDiagnostics` | class | Diagnostics for the 2D nonlinear shallow water model. |
 | `NonlinearSW2DParams` | class | Differentiable parameters for the 2D nonlinear shallow water model. |
-| `NonlinearSW2DPhysConsts` | class | Frozen physical constants for the 2D nonlinear shallow water model. |
+| `NonlinearSW2DPhysConsts` | class | Physical constants for the 2D nonlinear shallow water model. |
 | `NonlinearSW2DState` | class | State for the 2D nonlinear shallow water model. |
-| `NonlinearShallowWater2D` | class | 2D nonlinear shallow water model (vector-invariant form). |
+| `NonlinearShallowWater2D` | class | 2D nonlinear shallow water model in vector-invariant form, on a C-grid. |
+
+### `sesmax_ocean.terms`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BottomDrag` | class | Linear drag on each named field, on every layer or one. |
+| `LateralViscosity` | class | Harmonic viscosity with the model's own Laplacian. |
+| `VorticityDrag` | class | Bottom drag on a potential vorticity. |
 
 ## Upstream: `sesmax-experiment`
 
@@ -842,35 +908,10 @@ What is done with a model: runs, monitors, checkpoints.
 |---|---|---|
 | `SimulationCheckpointer` | class | Manages periodic checkpointing during long simulations. |
 
-### `sesmax_experiment.monitor`
+### `sesmax_experiment.components`
 
 | Name | Kind | What it does |
 |---|---|---|
-| `BaseMonitor` | class | Inert base monitor — override only the hooks you care about. |
-| `ChunkInfo` | class | Context handed to a monitor at a diagnostic-chunk boundary. |
-| `ConservationDriftMonitor` | class | MONITOR (optionally FAIL-HARD): track drift of conserved invariants. |
-| `EnergyGrowthMonitor` | class | MONITOR (optionally FAIL-HARD): flag large energy jumps between chunks. |
-| `Monitor` | class | Structural protocol for a simulation monitor. |
-| `MonitorVerdict` | class | A monitor's response to a chunk. |
-| `NonFiniteMonitor` | class | FAIL-HARD: terminate the run if any state field holds NaN/Inf. |
-| `SolverHealthMonitor` | class | MONITOR: surface diffrax per-chunk solver statistics. |
-| `ThroughputMonitor` | class | MONITOR: report simulated seconds per wallclock second per chunk. |
-| `WatchdogMonitor` | class | Stop the run, resumably, if cumulative wallclock exceeds a ceiling. |
-| `default_monitors` | function | The runner's default monitor set — preserves legacy behavior. |
-
-### `sesmax_experiment.run`
-
-| Name | Kind | What it does |
-|---|---|---|
-| `AdvanceChunk` | class | Integrate a model from one edge of a timeline to the next. |
-| `ChunkFrame` | class | The state after a chunk, with what is known about the chunk. |
-| `ChunkedRun` | class | What a run returns. |
-| `Due` | class | A predicate on a :class:`ChunkFrame` that combines with ``\|`` and ``&``. |
-| `RunMonitors` | class | Ask every monitor about a frame, and stop the run if one wants to. |
-| `RunStopped` | class | A monitor stopped the run. |
-| `Timeline` | class | When the chunks of a run end, and which ends are snapshots. |
-| `at_snapshots` | function | Due at the snapshots of the run's timeline. |
-| `every_chunks` | function | Due after every ``n``-th chunk. |
-| `every_sim_seconds` | function | Due after the chunk in which a multiple of ``interval`` is reached. |
-| `every_wall_seconds` | function | Due after the first chunk that ends ``interval`` seconds of wall time later. |
-| `run_chunks` | function | Run a model in chunks, looking at the state between them. |
+| `GROUP` | constant | `'sesmax.components'` |
+| `components` | function | Every installed component, by name. |
+| `find_model` | function | The component that offers a model, and its builder. |
