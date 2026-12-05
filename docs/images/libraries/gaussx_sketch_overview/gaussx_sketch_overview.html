@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gaussx-sketch — one sketch, five factorisations</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1560px; }
+  #diagram .katex { font-size: 1.12em; }
+
+  /* the one object */
+  .gs-obj { width: 1020px; margin: 0 auto; }
+  .gs-central { text-align: center; margin: 2px 0 4px; color: var(--ink-accent); }
+  #diagram .gs-central .katex { font-size: 1.6em; }
+  .gs-lead { text-align: center; font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+  .gs-terms { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .gs-term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .gs-term .eq {
+    color: var(--ink-accent); background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 8px 10px; min-height: 42px; text-align: center;
+  }
+  #diagram .gs-term .eq .katex { font-size: 1.12em; }
+  .gs-term .eq code { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink); }
+
+  /* one card per factorisation */
+  .gs-ops {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: 20px; margin-top: 104px;
+  }
+  .gs-op { display: flex; flex-direction: column; }
+  .gs-op .lane-head { margin-bottom: 8px; }
+  .gs-op .lane-head .verb { font-size: 13px; }
+  .gs-area { font-size: 12.5px; font-weight: 600; color: var(--ink-accent); }
+  .gs-eq {
+    color: var(--ink-accent); background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 8px 10px; min-height: 112px; line-height: 1.9;
+  }
+  #diagram .gs-eq .katex { font-size: 1.02em; white-space: nowrap; }
+  .gs-eq .k { font-size: 12px; color: var(--muted); margin-right: 4px; }
+  .gs-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 10px 2px 0; }
+  .gs-desc code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  .gs-names { margin-top: auto; padding-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .gs-names code {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--ink);
+    background: var(--card); border: 1px solid #cbd5e1; border-radius: 6px; padding: 3px 6px;
+  }
+
+  /* the floor: the package's own sketches, then what it builds on */
+  .gs-floor { margin-top: 30px; display: grid; gap: 12px; }
+  .gs-slab {
+    display: grid; grid-template-columns: 170px 330px 1fr; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .gs-slab .lib { font-weight: 700; font-size: 14px; color: var(--cut-ink); }
+  .gs-slab .what { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .gs-slab .list { font-size: 12.5px; color: var(--ink); line-height: 1.6; }
+  .gs-slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+  .gs-deps { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 12px; }
+  .gs-dep {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 14px; padding: 12px 16px; background: #fff; border: 1.5px dashed #cbd5e1;
+  }
+  .gs-dep .lib { font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .gs-dep .what { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .gs-dep code { font-family: var(--mono); font-size: 12px; color: var(--ink); }
+
+  /* connector labels hold maths, so they use the sans face, not the chip's mono */
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gaussx-sketch — one sketch, five factorisations</div>
+  <div class="subtitle">A matrix that is only ever multiplied, never stored, is sketched with a random test matrix. A few dozen random directions carry most of a decaying spectrum, and every factorisation here starts from them.</div>
+
+  <div class="lane compute gs-obj" id="obj">
+    <div class="lane-head"><span class="verb">one sketch</span><span class="pkg">a matrix <span class="m">\mathbf{A} \in \mathbb{R}^{M \times N}</span> reached only through products</span></div>
+    <div class="gs-central"><span class="m">\mathbf{A} \approx \mathbf{Q} \mathbf{Q}^\top \mathbf{A}, \quad \mathbf{Q} = \mathrm{orth}\big((\mathbf{A} \mathbf{A}^\top)^q \mathbf{A} \boldsymbol{\Omega}\big)</span></div>
+    <div class="gs-lead">randomized methods target the top of the spectrum; <span class="m">q</span> power iterations sharpen a slowly decaying one at the cost of <span class="m">2q</span> more passes</div>
+    <div class="gs-terms">
+      <div class="gs-term">
+        <div class="lbl">a test matrix: Gaussian, or a sketch</div>
+        <div class="eq"><span class="m">\boldsymbol{\Omega} \in \mathbb{R}^{N \times \ell}</span></div>
+      </div>
+      <div class="gs-term">
+        <div class="lbl">the rank, with oversampling</div>
+        <div class="eq"><span class="m">\ell = k + p</span></div>
+      </div>
+      <div class="gs-term">
+        <div class="lbl">the only access to the matrix</div>
+        <div class="eq"><span class="m">\mathbf{A} \mathbf{v}, \ \mathbf{A}^\top \mathbf{u}</span></div>
+      </div>
+      <div class="gs-term">
+        <div class="lbl">or, for pivoted Cholesky</div>
+        <div class="eq"><span class="m">\mathrm{diag}(\mathbf{A}), \ \mathbf{A}_{:,s}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gs-ops">
+    <div class="lane cut gs-op" id="op-range">
+      <div class="lane-head"><span class="verb">range basis</span><span class="gs-area">any A</span></div>
+      <div class="gs-eq"><span class="m">\mathbf{Q} = \mathrm{orth}(\mathbf{A} \boldsymbol{\Omega})</span><br><span class="k">then</span> <span class="m">\mathbf{A} \approx \mathbf{Q} \mathbf{B}</span><br><span class="k">with</span> <span class="m">\mathbf{B} = \mathbf{Q}^\top \mathbf{A} = (\mathbf{A}^\top \mathbf{Q})^\top</span></div>
+      <div class="gs-desc">The dominant subspace, from <span class="m">\ell</span> products and a thin QR; <code>qb</code> adds the projection with <span class="m">\ell</span> transpose products, so <span class="m">\mathbf{A}</span> is never formed. <code>sketch=</code> swaps the Gaussian draw for any sketch below.</div>
+      <div class="gs-names"><code>range_finder</code><code>qb</code></div>
+    </div>
+
+    <div class="lane cut gs-op" id="op-svd">
+      <div class="lane-head"><span class="verb">SVD, eigh</span><span class="gs-area">any or symmetric A</span></div>
+      <div class="gs-eq"><span class="m">\mathbf{B} = \mathbf{U}_B \mathrm{diag}(\mathbf{s}) \mathbf{V}^\top, \ \mathbf{U} = \mathbf{Q} \mathbf{U}_B</span><br><span class="k">symmetric</span> <span class="m">\mathbf{Q}^\top \mathbf{A} \mathbf{Q} = \mathbf{W} \mathrm{diag}(\boldsymbol{\gamma}) \mathbf{W}^\top</span><br><span class="m">\mathbf{A} \approx (\mathbf{Q} \mathbf{W}) \mathrm{diag}(\boldsymbol{\gamma}) (\mathbf{Q} \mathbf{W})^\top</span></div>
+      <div class="gs-desc">A truncated SVD from the small SVD of <span class="m">\mathbf{B}</span>, and a partial eigendecomposition of a symmetric, possibly indefinite, matrix by Rayleigh–Ritz; the leading triplets are accurate, the trailing ones are not.</div>
+      <div class="gs-names"><code>randomized_svd</code><code>randomized_eigh</code></div>
+    </div>
+
+    <div class="lane cut gs-op" id="op-nystrom">
+      <div class="lane-head"><span class="verb">Nyström</span><span class="gs-area">PSD A</span></div>
+      <div class="gs-eq"><span class="m">\hat{\mathbf{A}} = (\mathbf{A} \boldsymbol{\Omega}) (\boldsymbol{\Omega}^\top \mathbf{A} \boldsymbol{\Omega})^{+} (\mathbf{A} \boldsymbol{\Omega})^\top</span><br><span class="m">\hat{\mathbf{A}} = \mathbf{U} \mathrm{diag}(\hat{\boldsymbol{\gamma}}) \mathbf{U}^\top, \quad \mathbf{0} \preceq \hat{\mathbf{A}} \preceq \mathbf{A}</span></div>
+      <div class="gs-desc">One pass of <span class="m">\ell</span> products for a positive semidefinite matrix, a kernel or a covariance; for the same <span class="m">\ell</span> it is more accurate than the Rayleigh–Ritz eigenpairs. gaussx-linalg builds its Nyström preconditioner from it.</div>
+      <div class="gs-names"><code>nystrom_factors</code></div>
+    </div>
+
+    <div class="lane cut gs-op" id="op-columns">
+      <div class="lane-head"><span class="verb">keep columns</span><span class="gs-area">any A</span></div>
+      <div class="gs-eq"><span class="m">\mathbf{A} \approx \mathbf{A}_{:,J} \mathbf{X}, \quad \mathbf{X}_{:,J} = \mathbf{I}_k</span><br><span class="m">\mathbf{A} \approx \mathbf{C} \mathbf{U} \mathbf{R}</span><br><span class="k">with</span> <span class="m">\mathbf{C} = \mathbf{A}_{:,J}, \ \mathbf{R} = \mathbf{A}_{I,:}</span></div>
+      <div class="gs-desc">The interpolative and CUR decompositions, from the column-pivoted QR of <span class="m">\mathbf{B}</span>; the factors are actual columns and rows of <span class="m">\mathbf{A}</span>, so they keep its sparsity, its signs and its units.</div>
+      <div class="gs-names"><code>column_id</code><code>cur</code><code>ColumnID</code><code>CUR</code></div>
+    </div>
+
+    <div class="lane cut gs-op" id="op-rpc">
+      <div class="lane-head"><span class="verb">RP Cholesky</span><span class="gs-area">PSD A</span></div>
+      <div class="gs-eq"><span class="m">\mathbf{A} \approx \mathbf{L}_k \mathbf{L}_k^\top</span><br><span class="k">pivot</span> <span class="m">s \sim \max(\mathbf{d}, 0)</span><br><span class="m">\mathbf{d} = \mathrm{diag}(\mathbf{A} - \mathbf{L}_k \mathbf{L}_k^\top)</span></div>
+      <div class="gs-desc">Reads the diagonal and <span class="m">k</span> columns, so a kernel evaluated on the fly is never formed; the pivots it returns double as landmark or inducing points.</div>
+      <div class="gs-names"><code>rp_cholesky</code></div>
+    </div>
+  </div>
+
+  <div class="gs-floor">
+    <div class="gs-slab">
+      <div class="lib">sketching matrices</div>
+      <div class="what"><span class="m">\mathbf{S} \in \mathbb{R}^{d \times M}</span>, sampled once; an <span class="m">\varepsilon</span>-subspace embedding keeps <span class="m">(1 - \varepsilon) \lVert \mathbf{A} \mathbf{x} \rVert \le \lVert \mathbf{S} \mathbf{A} \mathbf{x} \rVert \le (1 + \varepsilon) \lVert \mathbf{A} \mathbf{x} \rVert</span></div>
+      <div class="list"><code>AbstractSketch</code> · <code>GaussianSketch</code> · <code>OrthonormalSketch</code> · <code>SparseSignSketch</code> · <code>RowSamplingSketch</code> · <code>SRHTSketch</code> · <code>hadamard_transform</code></div>
+    </div>
+    <div class="gs-deps">
+      <div class="gs-dep">
+        <div class="lib">lineax · equinox</div>
+        <div class="what">Every routine takes a lineax operator and calls only its products; every sketch is a module.</div>
+      </div>
+      <div class="gs-dep">
+        <div class="lib">JAX</div>
+        <div class="what">The random draws, and the products vmapped over the <span class="m">\ell</span> columns.</div>
+      </div>
+      <div class="gs-dep">
+        <div class="lib">einx · jaxtyping</div>
+        <div class="what">Named contractions and shape-checked signatures.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  const AMBER = "#cf9418";
+  const down = (id, shift, label) =>
+    wire("obj", id, { from: "bottom", to: "top", fromShift: shift, label, color: AMBER, at: 0.55, bend: 60 });
+
+  typeset(document);
+  document.fonts.ready.then(() => {
+    down("op-range", -400, "<span class='m'>\\mathbf{A} \\boldsymbol{\\Omega}, \\ \\mathbf{A}^\\top \\mathbf{Q}</span>");
+    down("op-svd", -200, "<span class='m'>\\mathbf{Q}, \\ \\mathbf{B}</span>");
+    down("op-nystrom", 0, "<span class='m'>\\mathbf{A} \\boldsymbol{\\Omega}</span>, one pass");
+    down("op-columns", 200, "<span class='m'>\\mathbf{Q}, \\ \\mathbf{B}</span>");
+    down("op-rpc", 400, "<span class='m'>\\mathrm{diag}(\\mathbf{A}), \\ \\mathbf{A}_{:,s}</span>");
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>
