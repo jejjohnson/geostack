@@ -16,6 +16,7 @@ Read the repository's `AGENTS.md`, its `## Review guidelines` first, then the pl
 ## Procedure
 
 Check only what ruff and the type checker cannot see; never report a finding they would raise.
+Test files get the same checks as source code; what a test asserts and how heavy it is belongs to the tests reviewer.
 
 1. **Naming.** Names say the role, follow the repository's vocabulary (`style-math` roles where a name stands for a symbol), and match the names its neighbours use for the same thing.
 2. **Typing.** Public signatures are annotated with the repository's array types (jaxtyping shapes where it uses them), `X | None` rather than `Optional`, and no `Any` where a type is known.
