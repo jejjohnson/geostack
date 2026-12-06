@@ -915,3 +915,77 @@ What is done with a model: runs, monitors, checkpoints.
 | `GROUP` | constant | `'sesmax.components'` |
 | `components` | function | Every installed component, by name. |
 | `find_model` | function | The component that offers a model, and its builder. |
+
+### `sesmax_experiment.monitor`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BaseMonitor` | class | Inert base monitor — override only the hooks you care about. |
+| `ChunkInfo` | class | Context handed to a monitor at a diagnostic-chunk boundary. |
+| `ConservationDriftMonitor` | class | MONITOR (optionally FAIL-HARD): track drift of conserved invariants. |
+| `CostMonitor` | class | Watches a fit move: the cost ``J(w_i)`` and the gradient norm of each iteration. |
+| `EnergyGrowthMonitor` | class | MONITOR (optionally FAIL-HARD): flag large energy jumps between chunks. |
+| `ExpectedCostMonitor` | class | Compares the cost of a fit with its expectation at the minimum, ``N_y / 2``. |
+| `InnovationMonitor` | class | The chi-squared of the innovations of a fit at each iteration. |
+| `Monitor` | class | Structural protocol for a simulation monitor. |
+| `MonitorVerdict` | class | A monitor's response to a chunk. |
+| `NonFiniteMonitor` | class | FAIL-HARD: terminate the run if any state field holds NaN/Inf. |
+| `SignalMonitor` | class | Stop the run, resumably, at the next edge after a signal. |
+| `SolverHealthMonitor` | class | MONITOR: surface diffrax per-chunk solver statistics. |
+| `SpectralTailMonitor` | class | MONITOR: record the share of each field's variance in its highest wavenumbers. |
+| `SteadyStateMonitor` | class | End the run, as complete, once a diagnostic has stopped changing. |
+| `TendencyMonitor` | class | MONITOR: record the largest local tendency of each state field. |
+| `ThroughputMonitor` | class | MONITOR: report simulated seconds per wallclock second per chunk. |
+| `WatchdogMonitor` | class | Stop the run, resumably, if cumulative wallclock exceeds a ceiling. |
+| `default_monitors` | function | The runner's default monitor set — preserves legacy behavior. |
+
+### `sesmax_experiment.problem`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BilevelResult` | class | The learned scales, the path that led to them, and the problem at them. |
+| `ControlMap` | class | A map from the numbers a method moves to an unknown, with its penalty. |
+| `Ensemble` | class | An ensemble Kalman process of filterax over the whitened control. |
+| `FitCheckpointing` | class | Writes ``(w_i, s_i)`` of a fit when ``due`` says, under ``directory``. |
+| `Iterate` | class | One iteration of a fit: the control, the minimiser's memory, the cost. |
+| `LeastSquares` | class | Minimise ``J(w) = 1/2 \|\|(w, r(w))\|\|^2`` with a least-squares solver, from 0. |
+| `Method` | class | How a problem is solved. |
+| `Minimise` | class | Minimise ``J(w)`` with an optimistix minimiser, from ``w = 0``. |
+| `Observations` | class | ``y_t`` at every saved state of the window, with a diagonal error. |
+| `PointObservations` | class | ``y_i`` at ``(s_i, t_i)``: observations scattered in space and time. |
+| `Problem` | class | What is known, what is unknown and how well. |
+| `Result` | class | An estimate, with what is needed to judge it. |
+| `TwinResult` | class | An estimate next to the truth it was made from. |
+| `Variational` | class | vardax's 4D-Var on a problem whose one unknown is the initial state. |
+| `Window` | class | The assimilation window: ``T`` steps of ``dt`` from ``t0``, or ``T`` given times. |
+| `bilevel` | function | ``nu_hat = argmin_nu L(z_hat(nu))``, by the implicit gradient. |
+| `estimate` | function | ``z_hat = argmin J(z)``: the unknowns of a problem, by a method. |
+| `misfit` | function | The mean of (y_t - h(x_t(z_hat)))² over the observations that ``mask`` selects. |
+| `observation_operator` | function | ``h = m ∘ L ∘ o`` on a saved window: ``(T, ...)`` in each field to ``(N_y,)``. |
+| `priors` | function | All the priors the packages below declare for a model and a background. |
+| `simulate` | function | ``x_t(mu_z)``, or ``x_t(z)`` at a whitened control, over the window. |
+| `twin` | function | Truth from a model, observations from the truth, an estimate, its error. |
+| `with_prior_std` | function | The problem with sigma of one Gaussian unknown replaced, and nothing else. |
+
+### `sesmax_experiment.run`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AdvanceChunk` | class | Integrate a model from one edge of a timeline to the next. |
+| `AtSnapshots` | class | Due at the snapshots of the run's timeline. |
+| `ChunkFrame` | class | The state after a chunk, with what is known about the chunk. |
+| `ChunkedRun` | class | What a run returns. |
+| `EveryChunks` | class | Due after every ``n``-th chunk of a run, by the frame's index. |
+| `EverySimSeconds` | class | Due after the chunk in which a multiple of ``interval`` is reached. |
+| `FrameSchedule` | class | A schedule that reads a frame; ``\|`` and ``&`` are refused. |
+| `RunMonitors` | class | Ask every monitor about a frame, and stop the run if one wants to. |
+| `RunStopped` | class | A monitor stopped the run. |
+| `Survival` | class | How many members of an ensemble ran to the end, and when the others failed. |
+| `Timeline` | class | When the chunks of a run end, and which ends are snapshots. |
+| `at_snapshots` | function | Due at the snapshots of the run's timeline. |
+| `every_chunks` | function | Due after every ``n``-th chunk. |
+| `every_sim_seconds` | function | Due after the chunk in which a multiple of ``interval`` is reached. |
+| `every_wall_seconds` | function | Due after the first chunk that ends ``interval`` seconds of wall time later. |
+| `is_finite` | function | Whether every number of a state is finite. |
+| `run_chunks` | function | Run a model in chunks, looking at the state between them. |
+| `survival_fraction` | function | Run an ensemble of initial states and count the members that stay healthy. |

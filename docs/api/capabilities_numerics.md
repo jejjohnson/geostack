@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.0, gaussx-infer 0.11.0, gridax 0.4.5, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.1, integrix 0.0.18, geophysix 0.0.12, radiomax 0.0.16, tracerax 0.2.0.
+Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.0, gaussx-infer 0.11.0, gridax 0.4.5, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.1, integrix 0.0.18, geophysix 0.0.12, radiomax 0.0.18, tracerax 0.2.0.
 
 ## Upstream: `gaussx-sketch`
 
@@ -1468,11 +1468,22 @@ Observation geometry and radiometry, on any array library.
 
 | Name | Kind | What it does |
 |---|---|---|
+| `active_layover` | function | Whether a facet is in active layover, by the slope rule. |
 | `beta0_to_sigma0` | function | Backscatter coefficient σ⁰ from the radar brightness β⁰. |
 | `dn_to_backscatter` | function | Backscatter from a SAR image's digital numbers. |
+| `facet_area` | function | The area and the normal of each cell of a DEM given by its vertices. |
 | `gamma0_to_sigma0` | function | Backscatter coefficient σ⁰ from γ⁰. |
+| `gamma_area` | function | A facet's area projected onto the plane normal to the line of sight. |
+| `ground_range` | function | The ground range of a slant range, by an annotation's polynomial. |
+| `layover_shadow_mask` | function | One band of layover and shadow in ISCE3's convention, as OPERA gives it. |
+| `local_angles` | function | The local incidence and projection angles of the terrain under a SAR. |
+| `orbit_state` | function | A satellite's position, velocity and acceleration at any time. |
+| `profile_masks` | function | Layover and shadow along range lines, from their look angles and ranges. |
+| `radar_coordinates` | function | The line and column at which a SAR image shows a point on the ground. |
 | `sigma0_to_beta0` | function | Radar brightness β⁰ from the backscatter coefficient σ⁰. |
 | `sigma0_to_gamma0` | function | Backscatter γ⁰ from the backscatter coefficient σ⁰. |
+| `slant_range` | function | The distance from a sensor to a target. |
+| `zero_doppler_time` | function | The azimuth time at which a target is at zero Doppler. |
 
 ### `radiomax.thermal`
 
