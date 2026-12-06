@@ -2,7 +2,7 @@
 """Prototype measurements for the GeoStack SAR geocoding design (NumPy, float64).
 
 Each block prints one group of rows of the design's numerics table (section 5).
-Given a path, it also writes those numbers there as a flat JSON dict of scalars:
+Every setting comes from `configs/sar_geocoding.yaml`. Given a path, it also writes those numbers there as a flat JSON dict of scalars:
 the `sar_geocoding_prototype` stage of `dvc.yaml` writes
 `results/metrics/sar_geocoding.json` this way.
 Everything is synthetic: a circular sun-synchronous orbit seen from a rotating
@@ -15,6 +15,12 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import yaml
+
+
+CFG = yaml.safe_load(
+    (Path(__file__).resolve().parents[3] / "configs" / "sar_geocoding.yaml").read_text()
+)
 
 
 METRICS = {}
@@ -34,12 +40,12 @@ E2 = 1.0 - (B / A) ** 2
 OMEGA_E = 7.2921150e-5
 GM = 3.986004418e14
 
-RADIUS = A + 693e3
-INCLINATION = np.deg2rad(98.18)
-NODE = np.deg2rad(40.0)
+RADIUS = A + CFG["orbit"]["altitude_m"]
+INCLINATION = np.deg2rad(CFG["orbit"]["inclination_deg"])
+NODE = np.deg2rad(CFG["orbit"]["node_deg"])
 MEAN_MOTION = np.sqrt(GM / RADIUS**3)
-SPACING = 10.0
-NODES = np.arange(17) * SPACING  # 17 state vectors over 160 s
+SPACING = CFG["orbit"]["spacing_s"]
+NODES = np.arange(CFG["orbit"]["n_state_vectors"]) * SPACING
 
 
 def orbit(t):
@@ -99,7 +105,7 @@ def hermite(t, nodes, pos, vel):
     return position, velocity, accel
 
 
-def lagrange(t, nodes, values, order=8):
+def lagrange(t, nodes, values, order=CFG["orbit"]["lagrange_order"]):
     """Lagrange interpolation of `values` on the `order` nodes around each t."""
     t = np.atleast_1d(t)
     out = np.empty((len(t), values.shape[1]))
@@ -117,11 +123,14 @@ def lagrange(t, nodes, values, order=8):
 
 
 pos_nodes, vel_nodes, _ = orbit(NODES)
-dense = np.linspace(NODES[0], NODES[-1], 4001)
+dense = np.linspace(NODES[0], NODES[-1], CFG["orbit"]["dense_samples"])
 true_r, true_v, _ = orbit(dense)
-inner = (dense >= NODES[3]) & (dense <= NODES[-4])
+margin = CFG["orbit"]["inner_margin"]
+inner = (dense >= NODES[margin]) & (dense <= NODES[-1 - margin])
 
-print("== Orbit interpolation (max error over the inner 100 s; 10 s spacing)")
+print(
+    f"== Orbit interpolation (max error over the inner {NODES[-1 - margin] - NODES[margin]:.0f} s; {SPACING:.0f} s spacing)"
+)
 i = np.clip(np.searchsorted(NODES, dense) - 1, 0, len(NODES) - 2)
 w = ((dense - NODES[i]) / SPACING)[:, None]
 chord = (1 - w) * pos_nodes[i] + w * pos_nodes[i + 1]
@@ -196,7 +205,10 @@ def doppler(t, p):
     return d, d_exact, d_approx
 
 
-def newton(p, derivative, tol=1e-9, t0=None, max_iter=50):
+TOL = CFG["zero_doppler"]["tolerance_s"]
+
+
+def newton(p, derivative, tol=TOL, t0=None, max_iter=50):
     t = np.array([NODES[len(NODES) // 2] if t0 is None else t0])
     for k in range(1, max_iter + 1):
         d, d_exact, d_approx = doppler(t, p)
@@ -207,7 +219,7 @@ def newton(p, derivative, tol=1e-9, t0=None, max_iter=50):
     return t[0], max_iter
 
 
-def bisection(p, tol=1e-9):
+def bisection(p, tol=TOL):
     lo, hi = NODES[0], NODES[-1]
     f_lo = doppler(np.array([lo]), p)[0][0]
     k = 0
@@ -222,8 +234,11 @@ def bisection(p, tol=1e-9):
     return 0.5 * (lo + hi), k
 
 
-print("== Zero-Doppler solve (tolerance 1e-9 s, start at the table's middle)")
-targets = [target(t, look) for t in (35.0, 80.0, 125.0) for look in (29.0, 35.0, 41.0)]
+print(f"== Zero-Doppler solve (tolerance {TOL:g} s, start at the table's middle)")
+zd = CFG["zero_doppler"]
+targets = [
+    target(t, look) for t in zd["azimuth_times_s"] for look in zd["look_angles_deg"]
+]
 incidences = [inc for _, inc in targets]
 print(f"incidence range of targets: {min(incidences):.1f} to {max(incidences):.1f} deg")
 results = {"exact": [], "approx": [], "bisection": []}
@@ -246,19 +261,21 @@ record(max_newton_bisection_gap_s=float(f"{gap:.2g}"))
 
 
 print("== Sensitivities at zero Doppler")
-for look in (29.0, 41.0):
-    p, inc = target(80.0, look)
+sens = CFG["sensitivity"]
+dh = sens["height_error_m"]
+for look in sens["look_angles_deg"]:
+    p, inc = target(sens["azimuth_time_s"], look)
     n_hat = geodetic_normal(p)
     t0, _ = newton(p, "exact")
     s0 = hermite(np.array([t0]), NODES, pos_nodes, vel_nodes)[0][0]
     r0 = np.linalg.norm(s0 - p)
-    p_up = p + 47.0 * n_hat
+    p_up = p + dh * n_hat
     t1, _ = newton(p_up, "exact")
     s1 = hermite(np.array([t1]), NODES, pos_nodes, vel_nodes)[0][0]
     r1 = np.linalg.norm(s1 - p_up)
     shift = (r0 - r1) / np.sin(np.deg2rad(inc))
     print(
-        f"47 m height error at incidence {inc:.1f} deg: slant {r0 - r1:.1f} m, ground {shift:.1f} m = {shift / 10:.1f} GRD pixels; azimuth {abs(t1 - t0) * 1e3:.3f} ms"
+        f"{dh:.0f} m height error at incidence {inc:.1f} deg: slant {r0 - r1:.1f} m, ground {shift:.1f} m = {shift / sens['grd_pixel_m']:.1f} GRD pixels; azimuth {abs(t1 - t0) * 1e3:.3f} ms"
     )
     key = f"incidence_{inc:.1f}".replace(".", "p")
     record(
@@ -269,7 +286,7 @@ for look in (29.0, 41.0):
         }
     )
 
-p, _ = target(80.0, 35.0)
+p, _ = target(sens["azimuth_time_s"], sens["derivative_look_deg"])
 n_hat = geodetic_normal(p)
 t0, _ = newton(p, "exact")
 s0, v0, a0 = (x[0] for x in hermite(np.array([t0]), NODES, pos_nodes, vel_nodes))
@@ -277,9 +294,10 @@ r0 = np.linalg.norm(s0 - p)
 # implicit function theorem: ∂t/∂h = −(∂D/∂P · n̂)/(∂D/∂t) = (V · n̂)/D'(t); ∂r/∂h = −(S − P)/r · n̂ (∂r/∂t = 0)
 dt_dh = (v0 @ n_hat) / (v0 @ v0 + (s0 - p) @ a0)
 dr_dh = -((s0 - p) / r0) @ n_hat
-step = 1e-2
-t_plus, _ = newton(p + step * n_hat, "exact", tol=1e-13)
-t_minus, _ = newton(p - step * n_hat, "exact", tol=1e-13)
+step = sens["derivative_step_m"]
+fd_tol = sens["derivative_tolerance_s"]
+t_plus, _ = newton(p + step * n_hat, "exact", tol=fd_tol)
+t_minus, _ = newton(p - step * n_hat, "exact", tol=fd_tol)
 fd_dt = (t_plus - t_minus) / (2 * step)
 
 
@@ -308,9 +326,10 @@ record(
 # height H, the ground at horizontal distance x from nadir, terrain z(x).
 
 print("== Layover and shadow on a Gaussian hill (one range line)")
-H = 693e3
-ds = 5.0
-x = np.arange(-15e3, 15e3, ds)
+H = CFG["orbit"]["altitude_m"]
+ds = CFG["hill"]["profile_step_m"]
+half = CFG["hill"]["profile_half_width_m"]
+x = np.arange(-half, half, ds)
 
 
 def hill_line(height, width, incidence_deg):
@@ -322,12 +341,7 @@ def hill_line(height, width, incidence_deg):
     return gx, z, slant, look
 
 
-for height, width, incidence in (
-    (1500.0, 1000.0, 35.0),
-    (1500.0, 1000.0, 41.0),
-    (800.0, 1500.0, 35.0),
-    (2500.0, 1000.0, 41.0),
-):
+for height, width, incidence in CFG["hill"]["cases"]:
     gx, z, slant, look = hill_line(height, width, incidence)
     hill = z > 1.0
     dr = np.gradient(slant, ds)
@@ -359,11 +373,12 @@ for height, width, incidence in (
     )
 
 print("== Ellipsoid gamma0 on a hill (true gamma0 = 1 everywhere, area model)")
-# a finer profile, so each 10 m slant bin holds ~35 facets and the
-# quantisation of facets into bins stays below 0.1 dB
-ds_fine = 0.25
-x = np.arange(-6e3, 6e3, ds_fine)
-gx, z, slant, look = hill_line(1500.0, 1000.0, 35.0)
+# a finer profile, so each slant bin holds many facets and the
+# quantisation of facets into bins stays small
+gam = CFG["gamma"]
+ds_fine = gam["profile_step_m"]
+x = np.arange(-gam["profile_half_width_m"], gam["profile_half_width_m"], ds_fine)
+gx, z, slant, look = hill_line(*gam["hill"])
 dz = np.gradient(z, ds_fine)
 normal = np.stack([-dz, np.ones_like(dz)], -1) / np.hypot(dz, 1)[:, None]
 to_sensor = np.stack([-gx, H - z], -1) / slant[:, None]
@@ -372,7 +387,7 @@ visible = look >= np.maximum.accumulate(look) - 1e-12
 # A_γ: a facet's area projected onto the plane normal to the look direction
 cos_local = np.einsum("ij,ij->i", normal, to_sensor)
 area_gamma = np.where(visible & (cos_local > 0), facet * cos_local, 0.0)
-bin_size = 10.0
+bin_size = gam["slant_bin_m"]
 bins = np.floor((slant - slant.min()) / bin_size).astype(int)
 counts = np.bincount(bins)
 power = np.bincount(bins, weights=area_gamma)

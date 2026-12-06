@@ -1,17 +1,72 @@
 schema: '2.0'
 stages:
   sar_geocoding_prototype:
-    cmd: python docs/design/prototypes/sar_geocoding.py 
+    cmd: python docs/design/prototypes/sar_geocoding.py
       results/metrics/sar_geocoding.json
     deps:
     - path: docs/design/prototypes/sar_geocoding.py
       hash: md5
-      md5: 539981782db8aa4d4249a9364ef38718
-      size: 15171
+      md5: fd91a55727c2730dfb2682ca20d42f03
+      size: 15964
     - path: pixi.lock
       hash: md5
       md5: 873bc09ae7a6d58982cf36c1a10aef5c
       size: 1867554
+    params:
+      configs/sar_geocoding.yaml:
+        gamma:
+          hill:
+          - 1500.0
+          - 1000.0
+          - 35.0
+          profile_half_width_m: 6000.0
+          profile_step_m: 0.25
+          slant_bin_m: 10.0
+        hill:
+          profile_half_width_m: 15000.0
+          profile_step_m: 5.0
+          cases:
+          - - 1500.0
+            - 1000.0
+            - 35.0
+          - - 1500.0
+            - 1000.0
+            - 41.0
+          - - 800.0
+            - 1500.0
+            - 35.0
+          - - 2500.0
+            - 1000.0
+            - 41.0
+        orbit:
+          altitude_m: 693000.0
+          inclination_deg: 98.18
+          node_deg: 40.0
+          spacing_s: 10.0
+          n_state_vectors: 17
+          dense_samples: 4001
+          inner_margin: 3
+          lagrange_order: 8
+        sensitivity:
+          azimuth_time_s: 80.0
+          look_angles_deg:
+          - 29.0
+          - 41.0
+          height_error_m: 47.0
+          grd_pixel_m: 10.0
+          derivative_look_deg: 35.0
+          derivative_step_m: 0.01
+          derivative_tolerance_s: 1e-13
+        zero_doppler:
+          tolerance_s: 1e-09
+          azimuth_times_s:
+          - 35.0
+          - 80.0
+          - 125.0
+          look_angles_deg:
+          - 29.0
+          - 35.0
+          - 41.0
     outs:
     - path: results/metrics/sar_geocoding.json
       hash: md5
