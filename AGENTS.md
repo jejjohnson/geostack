@@ -280,7 +280,7 @@ agent can read and follow them), and two read-only review checklists in
 | Write or review a stack library's design docs, a boundary or a decision record | `repo-design-docs`, in `plugins/geostack/skills/` |
 | Place data, a method or a next step on the stack's three axes | `data-levels`, `modeling-cycle`, `six-step-cycle`, in `plugins/geostack/skills/` |
 | Write or review Python, maths notation or pseudocode in a stack library | `style-python`, `style-math`, `style-code-sketch`, in `plugins/geostack/skills/` |
-| Open or link GitHub issues | `create-gh-issue`, `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
+| Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
 A research project is not a library other projects build on, so the
 template ships no downstream plugin or `llms.txt`; the skills above are for
