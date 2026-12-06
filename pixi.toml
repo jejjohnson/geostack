@@ -23,6 +23,9 @@ pyproj = "*"
 rasterio = "*"
 geopandas = "*"
 shapely = "*"
+# Script output and arguments (scripts/fetch_sar_terrain_correction.py).
+loguru = "*"
+cyclopts = "*"
 
 [pypi-dependencies]
 hydra-zen = ">=0.13"
@@ -119,8 +122,8 @@ sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", edi
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # diagnostix is a dependency of xrtoolz-ops, plumax and vardax and not a submodule yet (#310):
-# the tag on the pipekit-evaluate 0.4.1 set, as geotoolz and vardax pin it.
-diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.11" }
+# v0.0.12, the lowest tag geotoolz d66f306 (xrtoolz-ops) accepts.
+diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.12" }
 
 [feature.dev.dependencies]
 pytest = ">=8"

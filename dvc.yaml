@@ -17,3 +17,41 @@ stages:
     metrics:
       - results/metrics/sar_geocoding.json:
           cache: false
+  # The inputs of notebooks/sar_terrain_correction.py: a window of one
+  # Sentinel-1 GRD scene as a minimal SAFE folder, a Copernicus GLO-30 DEM
+  # and two OPERA RTC-S1 bursts. ASF needs an Earthdata login in a netrc file
+  # (~/.netrc, or the file EARTHDATA_NETRC names).
+  sar_terrain_correction_data:
+    cmd: python scripts/fetch_sar_terrain_correction.py
+    deps:
+      - scripts/fetch_sar_terrain_correction.py
+    params:
+      - configs/sar_terrain_correction.yaml:
+          - scene
+          - window
+          - dem
+          - opera
+    outs:
+      - data/raw/sar_terrain_correction
+  # The measurements and figures of the notebook: TerrainCorrect's γ⁰ against
+  # OPERA RTC-S1. TerrainCorrect needs functax with JAX, so it runs in the
+  # numerics environment.
+  sar_terrain_correction:
+    cmd: pixi run -e numerics python notebooks/sar_terrain_correction.py
+    deps:
+      - notebooks/sar_terrain_correction.py
+      - data/raw/sar_terrain_correction
+      - references/geostack/geotoolz/packages/geotoolz-ops/src
+      - references/geostack/geotoolz/packages/geotoolz-products/src
+      - references/geostack/geotoolz/packages/geotoolz-array/src
+      - references/numerics/radiomax/src
+    params:
+      - configs/sar_terrain_correction.yaml:
+          - correct
+          - compare
+    outs:
+      - docs/images/sar_terrain_correction:
+          cache: false
+    metrics:
+      - results/metrics/sar_terrain_correction.json:
+          cache: false

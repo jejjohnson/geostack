@@ -17,7 +17,7 @@ This page is the GeoStack layer. It may import GeoNumerics.
 
 <!-- upstream -->
 
-Listed at pipekit-ops 0.4.0, pipekit 0.3.1, pipekit-array 0.3.2, pipekit-cycle 0.3.1, pipekit-evaluate 0.4.1, pipekit-experiment 0.2.1, pipekit-jax 0.4.1, pipekit-train 0.3.2, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.8.0, xrtoolz-products 0.5.1.
+Listed at pipekit-ops 0.4.2, pipekit 0.3.1, pipekit-array 0.3.4, pipekit-cycle 0.3.2, pipekit-evaluate 0.4.1, pipekit-experiment 0.2.3, pipekit-jax 0.4.2, pipekit-train 0.5.0, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.9.0, xrtoolz-products 0.5.1.
 
 ## Upstream: `pipekit-ops`
 
@@ -27,6 +27,8 @@ The core: Operator, Graph and the ready-made operators.
 
 | Name | Kind | What it does |
 |---|---|---|
+| `AllOf` | class | True if every child is; every child is called on every call. |
+| `AnyOf` | class | True if any child is; every child is called on every call. |
 | `AssertCallable` | class | Pass-through; raise `QCError` if ``predicate(x)`` is falsy. |
 | `AssertDType` | class | Pass-through; raise `QCError` if ``getattr(x, 'dtype')`` mismatches. |
 | `AssertHasAttribute` | class | Pass-through; raise `QCError` if attribute missing (or value mismatches). |
@@ -49,8 +51,12 @@ The core: Operator, Graph and the ready-made operators.
 | `ConvertingAdapter` | class | An adapter that moves a whole carrier between NumPy and JAX (optional). |
 | `Count` | class | The number of items (toolz ``count``). |
 | `CountBy` | class | Count items per key, in first-seen order (toolz ``countby``). |
+| `Deadline` | class | Pass ``x`` through; end the run at the first call after ``seconds``. |
 | `DirectoryStore` | class | One file per key under ``root``, written atomically. |
 | `Dissoc` | class | Drop some keys; missing keys are ignored (toolz ``dissoc``). |
+| `EveryInterval` | class | Due on the call in which ``key(x)`` passes a multiple of ``interval``. |
+| `EveryN` | class | Due on every ``n``-th call. |
+| `EveryWallSeconds` | class | Due on the first call at least ``seconds`` after it was made or was last due. |
 | `Failed` | class | The slot of an item that failed under ``on_error="collect"``. |
 | `Fanout` | class | Apply each named operator to the same input; return a dict of outputs. |
 | `Filter` | class | Keep the items a predicate accepts (builtin ``filter``). |
@@ -98,6 +104,8 @@ The core: Operator, Graph and the ready-made operators.
 | `Snapshot` | class | Controller that captures intermediate carriers by name. |
 | `SortBy` | class | A stable sort by key (builtin ``sorted``). |
 | `StatefulOperator` | class | Marker base for operators whose ``_apply`` threads carry-state. |
+| `Stop` | class | Ends the loop around the operator that raises it. |
+| `StopOnSignal` | class | Pass ``x`` through; end the run at the first call after a signal. |
 | `Store` | class | What `Cache` needs from a store: membership, load and save by key. |
 | `Switch` | class | Multi-way dispatch on ``key(carrier)``. |
 | `Take` | class | The first ``n`` items (toolz ``take``), for dry runs. |
@@ -109,6 +117,7 @@ The core: Operator, Graph and the ready-made operators.
 | `Until` | class | Apply ``op`` until ``pred`` holds, at most ``max_iter`` times. |
 | `UpdateIn` | class | Replace the value at a key path by ``op(value)`` (toolz ``update_in``). |
 | `ValMap` | class | Apply an operator to every value, keeping the keys (toolz ``valmap``). |
+| `When` | class | Binary conditional on an `Operator` predicate; it round-trips. |
 | `Zip` | class | Align several iterables into tuples (builtin ``zip``), strict by default. |
 | `allowed` | function | Return the registered class names (``"module.Class"`` keys). |
 | `backend_name` | function | ``"jax"``, ``"dask"`` or ``"numpy"`` for raw data (tracers count as JAX). |
@@ -132,6 +141,7 @@ The core: Operator, Graph and the ready-made operators.
 | `loads` | function | Decode an operator from its JSON state record. |
 | `loads_sandboxed` | function | Like `loads`, but reject any class, at any depth, not in the allowlist. |
 | `on_import` | function | Call ``callback(module)`` once ``name`` is imported, without importing it. |
+| `opened` | function | Open ``op`` and every operator inside it; close them when the block ends. |
 | `pipe` | function | Apply ``operators`` left-to-right to ``value``. |
 | `pipeline_hash` | function | Content hash of a pipeline's whole configuration, and optional weights. |
 | `register` | function | Register ``cls`` as loadable via `loads_sandboxed`. |
@@ -314,15 +324,20 @@ Experiment tracking adapters and a model registry.
 | Name | Kind | What it does |
 |---|---|---|
 | `ExperimentTracker` | class | Log metrics, parameters, and artifacts from a training run. |
+| `FanoutWriter` | class | Hands each step to several writers, in order; ``close()`` closes each. |
 | `HashMismatchError` | class | Stored content does not match the hash it is stored under. |
 | `InferenceArtifact` | class | Reproducibility snapshot for an inference pipeline. |
+| `JSONLWriter` | class | Append-only JSON Lines metric writer. |
 | `LocalModelRegistry` | class | Local-filesystem model registry. |
+| `MetricWriter` | class | Where the numbers of a loop's steps go: a file, a tracker, a list. |
 | `ModelRegistry` | class | Store and retrieve trained models by content hash. |
 | `Run` | class | A single execution of a pipeline (training or inference). |
 | `RunArtifacts` | class | Named artifacts (files, models, plots) attached to a `Run`. |
 | `RunMetrics` | class | Per-step metric series. |
 | `S3ModelRegistry` | class | fsspec-backed model registry. |
+| `StepStore` | class | Numbered artifacts of a run: ``<directory>/<step:08d><suffix>``. |
 | `TrainingArtifact` | class | Reproducibility snapshot for a training run. |
+| `provenance` | function | What code a run used, as a mapping JSON can hold. |
 
 ## Upstream: `pipekit-jax`
 
@@ -348,19 +363,19 @@ Training pipelines for emulators and amortized inference.
 
 | Name | Kind | What it does |
 |---|---|---|
+| `ArrayDataset` | class | In-memory samples as a dataset: row n of ``inputs`` and of ``targets``. |
 | `CachedDataset` | class | Disk- or cloud-backed cache around any `TrainingDataset`. |
 | `Callback` | class | Per-step / per-epoch / per-eval hooks. |
 | `Checkpoint` | class | Save (model_op, optimizer_state) every N steps; final to a registry. |
 | `Composite` | class | Weighted sum of `Loss` components. |
 | `EarlyStopping` | class | Signal stop when a monitored metric hasn't improved for N evals. |
+| `History` | class | Every metric of a run, kept in memory: the training metrics of each step and the validation metrics of each evaluation. |
 | `HyperSweep` | class | Orchestrate N independent `TrainingLoop` runs. |
 | `IterableDataset` | class | Generic escape hatch — wrap any iterable as a `TrainingDataset`. |
-| `JSONLWriter` | class | Append-only JSON Lines metric writer. |
 | `KL` | class | Kullback-Leibler divergence between two distributions. |
 | `LogToExperiment` | class | Forward metrics / params / artifacts to a pipekit-experiment tracker. |
 | `Loss` | class | Loss function — per-batch scalar called by the adapter. |
 | `MSE` | class | Mean squared error loss. |
-| `MetricWriter` | class | Where per-step metrics go when no tracker is attached. |
 | `NLL` | class | Negative log-likelihood for distribution-shaped predictions. |
 | `ParameterGrid` | class | Cartesian product over named parameter axes. |
 | `SimulationDataset` | class | Yields ``(parameters, simulator_output)`` pairs. |
@@ -435,14 +450,11 @@ Composable remote-sensing operators on GeoTensor.
 | Name | Kind | What it does |
 |---|---|---|
 | `ARVI` | class | Atmospherically Resistant Vegetation Index — Kaufman & Tanre 1992. |
-| `AdaptiveWindowBackground` | class | Per-pixel local mean and diagonal variance over a square window. |
 | `AltitudeMask` | class | Build a boolean mask from DEM elevation bounds. |
 | `AnnotatePoints` | class | Draw circular point markers into a display GeoArray. |
 | `AnnotatePolygons` | class | Rasterize polygon outlines into a display GeoArray. |
 | `AntimeridianSplit` | class | Split a geographic swath at a longitude wrap. |
 | `AppendIndex` | class | Run an index operator and concatenate its output back as a new band. |
-| `ApplyAdaptiveMF` | class | Apply a matched filter against per-pixel local window statistics. |
-| `ApplyClusterMF` | class | Apply a matched filter dispatched by per-pixel cluster label. |
 | `ApplyColormap` | class | Map a single-band raster to a four-band RGBA GeoArray. |
 | `ApplyDiscreteColormap` | class | Map integer categories to a four-band RGBA GeoArray. |
 | `ApplyMask` | class | Apply a boolean mask to the carrier, filling True pixels. |
@@ -476,8 +488,6 @@ Composable remote-sensing operators on GeoTensor.
 | `CloseMask` | class | Close (dilate then erode) a boolean mask. |
 | `CloudFreeComposite` | class | Per-pixel mean over frames where the cloud mask is false. |
 | `CloudSEN12` | class | Placeholder for the optional ML-based CloudSEN12 detector. |
-| `ColumnEnhancement` | class | Convenience trace-gas column-enhancement matched-filter composite. |
-| `ColumnToMass` | class | Convert column enhancement units (ppm m / mol m^-2 / kg m^-2). |
 | `CombineMasks` | class | Combine boolean masks on one pixel grid with ``or``, ``and`` or ``xor``. |
 | `Composite` | class | Build a multi-band composite by arbitrary band reference. |
 | `ComputeSZA` | class | Compute the solar zenith angle (degrees) for a location and UTC datetime. |
@@ -487,7 +497,6 @@ Composable remote-sensing operators on GeoTensor.
 | `CountryMask` | class | Rasterize Natural Earth country polygons selected by ISO A3 code. |
 | `CropTo` | class | Crop a `GeoArray` to a target spatial shape. |
 | `CropToBounds` | class | Crop a `GeoArray` to a geographic bounding box. |
-| `CrossSectionalFlux` | class | Estimate cross-sectional flux at downwind transects. |
 | `Curl2D` | class | Curl (relative vorticity) of a gridded 2-D vector field in map axes. |
 | `Curl3D` | class | Curl (vorticity vector) of a gridded 3-D vector field on vertical levels. |
 | `CutMix` | class | Paste a random rectangle from a pool donor on the input's pixel grid. |
@@ -500,7 +509,6 @@ Composable remote-sensing operators on GeoTensor.
 | `DespeckleLee` | class | Lee (1980) local-statistics speckle filter. |
 | `DespeckleRefinedLee` | class | Refined-Lee speckle filter approximation. |
 | `DestripeColumn` | class | Subtract per-column (or per-row) offsets from striped imagery. |
-| `DetectionThreshold` | class | Gaussian false-alarm score threshold. |
 | `DilateMask` | class | Dilate a boolean mask over its trailing spatial axes. |
 | `DistanceMask` | class | Mask pixels by their distance from a geometry (True = drop). |
 | `Divergence1D` | class | Divergence of a flux along one dim, :math:`\partial u / \partial s`. |
@@ -513,16 +521,11 @@ Composable remote-sensing operators on GeoTensor.
 | `EarthSunDistanceCorrection` | class | Compute the Earth–Sun distance ``d`` (in AU) for an acquisition date. |
 | `Einx` | class | Apply any einx operation to the carrier, geo-aware. |
 | `ErodeMask` | class | Erode a boolean mask over its trailing spatial axes. |
-| `EstimateCovEmpirical` | class | Estimate an empirical covariance operator. |
-| `EstimateCovLowRank` | class | Estimate a low-rank-plus-Tikhonov covariance operator. |
-| `EstimateCovShrunk` | class | Estimate a diagonal-target shrinkage covariance operator. |
-| `EstimateMean` | class | Estimate a spectral background mean vector from a cube. |
 | `ExpandLabels` | class | Grow label regions by a fixed pixel distance without overlap. |
 | `FalseColor` | class | Build a NIR-red-green false-colour composite. |
 | `Felzenszwalb` | class | Graph-based segmentation via :func:`skimage.segmentation.felzenszwalb`. |
 | `FindContours` | class | Extract iso-value contours as LineString geometries. |
 | `GCI` | class | Green Chlorophyll Index — Gitelson et al. 2003. |
-| `GMMClusterBackground` | class | Estimate clustered background statistics with a NumPy GMM backend. |
 | `Gamma` | class | Power-law gamma correction. |
 | `GammaCorrect` | class | Apply display gamma correction. |
 | `GapFillIDW` | class | Fill NaNs with inverse-distance weighted finite neighbours. |
@@ -544,7 +547,6 @@ Composable remote-sensing operators on GeoTensor.
 | `HistogramStretch` | class | Per-band percentile stretch into ``out_range`` for visualisation. |
 | `HoughCircles` | class | Detect circles with the circular Hough transform. |
 | `HoughLines` | class | Detect prominent straight lines with the Hough transform. |
-| `IMEEstimate` | class | Integrated Mass Enhancement (IME) flux estimator. |
 | `IntegratedIrradiance` | class | Compute band-integrated TOA solar irradiance from an SRF table. |
 | `InterpAt` | class | H(x): a grid read at the positions of points, as an operator. |
 | `InvertMask` | class | Invert a boolean mask element-wise. |
@@ -555,7 +557,6 @@ Composable remote-sensing operators on GeoTensor.
 | `Laplacian1D` | class | Second derivative of a gridded field along one dim, NaN- and mask-aware. |
 | `Laplacian2D` | class | Laplacian of a gridded field in 2-D map axes, NaN- and mask-aware. |
 | `Laplacian3D` | class | Laplacian of a gridded field on vertical levels, NaN- and mask-aware. |
-| `LinearTargetFromObs` | class | Finite-difference tangent-linear target from an observation model. |
 | `LoadFromEE` | class | Load an Earth Engine image into a `GeoArray`. |
 | `LoadFromSTAC` | class | Load a raster asset from a STAC item by asset key. |
 | `LogScale` | class | Logarithmic scaling with an epsilon offset for zeros. |
@@ -572,9 +573,6 @@ Composable remote-sensing operators on GeoTensor.
 | `MaskSaturated` | class | Return True where pixels are at or above a saturation value. |
 | `MaskSnow` | class | Return True where a QA band marks snow or ice pixels. |
 | `MaskWater` | class | Return True where a QA band marks water pixels. |
-| `MatchedFilter` | class | Per-pixel matched-filter score map. |
-| `MatchedFilterPixel` | class | Single-pixel matched-filter score. |
-| `MatchedFilterSNR` | class | Theoretical detection SNR ``amplitude * sqrt(t^T Sigma^-1 t)``. |
 | `MaxNDVIComposite` | class | Pick the frame with maximum NDVI per pixel and return its band values. |
 | `MedianComposite` | class | Per-pixel median across a stack of co-registered GeoArrays. |
 | `MedianDenoise` | class | Median filter over the trailing two spatial axes. |
@@ -594,7 +592,6 @@ Composable remote-sensing operators on GeoTensor.
 | `NDVI` | class | Normalized Difference Vegetation Index — Rouse et al. 1974. |
 | `NDWI` | class | Normalized Difference Water Index — McFeeters 1996. |
 | `NLMeans` | class | Lightweight non-local-means-style denoiser. |
-| `NonlinearTargetFromObs` | class | Finite-amplitude target from a callable observation model. |
 | `Normalize` | class | Fixed-stats per-band z-score normaliser. |
 | `NormalizedDifference` | class | Generic normalized-difference index ``(a - b) / (a + b + eps)``. |
 | `OceanMask` | class | Rasterize Natural Earth ocean polygons into a boolean mask. |
@@ -621,12 +618,6 @@ Composable remote-sensing operators on GeoTensor.
 | `PixelwiseNMF` | class | Pixel-wise NMF convenience operator. |
 | `PixelwiseOneClassSVM` | class | Pixel-wise OneClassSVM anomaly-score convenience operator. |
 | `PixelwisePCA` | class | Pixel-wise PCA convenience operator. |
-| `PlumeColumnStats` | class | Per-instance in-mask vs background statistics of a column field. |
-| `PlumeContours` | class | Connected-component labelling of a plume mask. |
-| `PlumeFootprint` | class | Vectorize a plume mask into polygons with per-plume metadata. |
-| `PlumeMask` | class | Binary plume mask from a single-band score or enhancement map. |
-| `PlumeQNDFeatures` | class | Per-instance Quantile-Normality-Deviation features for plume QA. |
-| `PlumeShapeFilter` | class | Drop instance labels that fail a fiber-shape morphology gate. |
 | `PointCloudToRaster` | class | Rasterize a point cloud onto a target grid. |
 | `PointsToRaster` | class | Bin a vector cube of point measurements onto a target raster grid. |
 | `PolygonMask` | class | Rasterize a shapely geometry or GeoDataFrame into a boolean mask. |
@@ -672,7 +663,6 @@ Composable remote-sensing operators on GeoTensor.
 | `S2QA60` | class | Sentinel-2 L1C QA60 cloud + cirrus mask preset. |
 | `S2SCL` | class | Sentinel-2 L2A SCL preset that masks the requested ``targets`` classes. |
 | `SAVI` | class | Soil-Adjusted Vegetation Index — Huete 1988. |
-| `SBMP` | class | Single-band multi-pass Sentinel-2 SWIR ratio retrieval. |
 | `SCL` | class | Sentinel-2 L2A Scene Classification Layer class IDs. |
 | `SCL_CLOUDS` | constant | `frozenset({<SCL.CLOUD_HIGH_PROBABILITY: 9>, <SCL.CLOUD_ME...` |
 | `SCL_CLOUDS_AND_INVALID` | constant | `frozenset({<SCL.CLOUD_HIGH_PROBABILITY: 9>, <SCL.CLOUD_ME...` |
@@ -701,20 +691,19 @@ Composable remote-sensing operators on GeoTensor.
 | `StackMatched` | class | Concatenate aligned tensors along the band axis. |
 | `StandardScaler` | class | Per-band z-score normalisation. |
 | `Stitch` | class | Stitch georeferenced tiles back into one `GeoArray`. |
-| `StreamingBackground` | class | Aggregate mean/covariance across an iterable of cubes. |
 | `StretchToUint8` | class | Percentile-stretch display data to ``uint8``. |
 | `StructureTensor` | class | Local structure-tensor eigenvalue stack. |
 | `SunAngleJitter` | class | Rescale TOA reflectance for a simulated solar-zenith change. |
 | `SwathToGrid` | class | Grid a swath onto a target grid by inverse-distance weighting. |
+| `TerrainCorrect` | class | A Sentinel-1 GRD scene in radar geometry to γ⁰ on a DEM's grid. |
 | `Threshold` | class | Binary mask of the pixels strictly above a global threshold. |
 | `Tile` | class | Split a `GeoArray` into spatial tiles. |
+| `ToEllipsoidal` | class | Orthometric heights to heights above the WGS84 ellipsoid: h = H + N_g. |
 | `ToFloat32` | class | Cast the carrier's values to ``float32``. |
 | `TrueColor` | class | Build an RGB composite from explicit red, green, and blue band refs. |
-| `ValidateMFInputs` | class | Fail-fast pass-through validator for matched-filter inputs. |
 | `VectorToRasterAgg` | class | Rasterize a vector layer with an aggregation policy for overlaps. |
 | `Vectorize` | class | Vectorize non-zero regions of a mask `GeoArray` into polygons. |
 | `Watershed` | class | Watershed segmentation via :func:`skimage.segmentation.watershed`. |
-| `WindAdvectionCone` | class | Mask likely downwind plume extent from a source and wind vector. |
 | `WriteCOG` | class | Write a `GeoArray` as a validated Cloud-Optimized GeoTIFF. |
 | `WriteGeoTIFF` | class | Write a `GeoArray` as a tiled GeoTIFF (no overviews). |
 | `WriteZarr` | class | Write a `GeoArray` to a Zarr store with spatial metadata. |

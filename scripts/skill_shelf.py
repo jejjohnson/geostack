@@ -207,12 +207,6 @@ SHELVES: dict[str, Shelf] = {
                 ),
             ),
             Unit(
-                "Detection and plumes",
-                "⑤",
-                "geoscience",
-                ("geoops.matched_filter", "geoops.plume"),
-            ),
-            Unit(
                 "Display and composites",
                 "⑤",
                 "geoscience",
