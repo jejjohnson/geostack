@@ -65,7 +65,7 @@ Fix: <the concrete change, with the symbol or path to use>.
 ```
 
 Then one line: which reviewers ran, and how many findings each raised and how many survived.
-Check the PR body last: its before-and-after and "What stays the same" must be true of the diff; a false claim is a P2 finding.
+For a PR, the docs reviewer also checks the body's claims against the diff, so run it even when no docs changed; a false claim is a P2 finding.
 
 ## 6. Learn from misses
 

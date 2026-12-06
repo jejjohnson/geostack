@@ -28,6 +28,6 @@ Read the repository's `AGENTS.md`, its test sections and its `## Review guidelin
 ## Report
 
 For each finding: `file:line` (the test, or the code that has no test), what is missing or weak, and the test to write or the change to make, in a few lines of code when that is clearer.
-For a test you claim cannot fail, show it when you can: break the code under test locally (in a scratch copy, never the working tree) and run the test.
+For a test you claim cannot fail, say which wrong answer would still pass it, read from the code; do not run anything, and mark the finding **unrun**.
 Say "tests are adequate" when that is the case.
 Leave reuse, behaviour, numerics, docs and style of the source code to the other reviewers.
