@@ -29,7 +29,8 @@ Read the repository's `AGENTS.md`, its `## Review guidelines` first.
 ## Report
 
 For each finding: `file:line`, what was added, the existing name to use (its full import path and the file that defines it), and the change.
-A match must be read, not guessed from the name: quote the line that shows the existing code does the same thing, and say where the two differ (a shape, a default, an edge case).
+A match must be read, not guessed from the name: quote the line that shows the existing code does the same thing.
+Report close matches too, marked **close**, with where the two differ (a shape, a default, an edge case) and which fix fits: call the existing name with other arguments, or extend it upstream so both uses share it.
 If the existing code lives in a layer this repository may not import, say so and suggest moving it down instead.
 Say "no re-implementation found" when that is the case.
 Leave correctness, numerics, tests, docs and style to the other reviewers.
