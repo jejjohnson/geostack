@@ -371,4 +371,11 @@ print(json.dumps({k: round(v, 4) for k, v in metrics.items()}, indent=2))
 # %% [markdown]
 # ## What the run shows
 #
-# The text below is filled in from the metrics printed above, which the DVC stage writes to `results/metrics/sar_terrain_correction.json`.
+# Every number here is a key of `results/metrics/sar_terrain_correction.json`, printed above.
+#
+# - **The SAFE window is sound.** The 8 geolocation tie points inside the window land within 0.163 lines and 0.0031 columns of where the annotation puts them, so the rewritten annotation describes the window it holds.
+# - **γ⁰ agrees with OPERA to +0.38 dB in the median** (the issue's acceptance number), over 366,027 pixels that neither product masks, 82 % of the window. The spread is a standard deviation of 1.36 dB and a robust σ of 1.13 dB; 90 % of the differences lie between −1.57 and +2.73 dB, and the two maps in dB correlate at 0.936.
+# - **Facets as small as the radar grid matter.** With one facet per DEM cell (`upsample=1`) the median is +0.24 dB but the spread grows to a standard deviation of 1.79 dB and a robust σ of 1.61 dB, and the correlation falls to 0.885. The default facets, nine per DEM cell here, give the closer product.
+# - **The bias is not uniform.** The difference map is redder where γ⁰ is low, on the dark slopes facing away from the sensor. OPERA removes thermal noise and `TerrainCorrect` does not, which would raise the stack's γ⁰ most where the signal is weakest; this run does not test that explanation.
+# - **The masks agree on 96.8 % of the pixels.** The stack flags layover on 16.9 % of the window and OPERA on 15.0 %; the stack finds 95.8 % of OPERA's layover pixels, and OPERA confirms 85.2 % of the stack's, so the stack's layover is slightly wider, mostly at the edges of OPERA's patches. Shadow is rare on this pass (0.11 % in each), and the two agree on 74.0 % of OPERA's shadow pixels. With one facet per cell the layover shrinks to 14.6 % and the agreement is 97.7 %.
+# - **No range offset is measurable.** The shift that moves the stack's map onto OPERA's is −1.5 m in ground range and +0.3 m in azimuth, at or below `PhaseAlign`'s step of 1.5 m (30 m cells, 20 times upsampled). The static troposphere delay, 3 to 4 m of one-way range (SG-O5), is below what this comparison at 30 m posting resolves.

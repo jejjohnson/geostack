@@ -42,6 +42,7 @@ from pyproj import Transformer
 from rasterio.merge import merge
 from scipy.interpolate import LinearNDInterpolator
 
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "configs" / "sar_terrain_correction.yaml"
 
@@ -79,7 +80,10 @@ def _window_bounds(cfg: dict[str, Any]) -> tuple[float, float, float, float]:
     to_utm = Transformer.from_crs("EPSG:4326", window["crs"], always_xy=True)
     x, y = to_utm.transform(window["centre_lon"], window["centre_lat"])
     half, step = window["half_size_m"], window["pixel_m"]
-    left, bottom = np.floor((x - half) / step) * step, np.floor((y - half) / step) * step
+    left, bottom = (
+        np.floor((x - half) / step) * step,
+        np.floor((y - half) / step) * step,
+    )
     right, top = np.ceil((x + half) / step) * step, np.ceil((y + half) / step) * step
     return float(left), float(bottom), float(right), float(top)
 
@@ -87,12 +91,29 @@ def _window_bounds(cfg: dict[str, Any]) -> tuple[float, float, float, float]:
 def _lonlat_box(bounds: tuple[float, ...], crs: str, margin: float) -> np.ndarray:
     """Points along the edge of ``bounds`` grown by ``margin``, in lon and lat."""
     left, bottom, right, top = bounds
-    left, bottom, right, top = left - margin, bottom - margin, right + margin, top + margin
+    left, bottom, right, top = (
+        left - margin,
+        bottom - margin,
+        right + margin,
+        top + margin,
+    )
     t = np.linspace(0.0, 1.0, 41)
-    x = np.concatenate([left + (right - left) * t, np.full_like(t, right),
-                        right - (right - left) * t, np.full_like(t, left)])
-    y = np.concatenate([np.full_like(t, bottom), bottom + (top - bottom) * t,
-                        np.full_like(t, top), top - (top - bottom) * t])
+    x = np.concatenate(
+        [
+            left + (right - left) * t,
+            np.full_like(t, right),
+            right - (right - left) * t,
+            np.full_like(t, left),
+        ]
+    )
+    y = np.concatenate(
+        [
+            np.full_like(t, bottom),
+            bottom + (top - bottom) * t,
+            np.full_like(t, top),
+            top - (top - bottom) * t,
+        ]
+    )
     lon, lat = Transformer.from_crs(crs, "EPSG:4326", always_xy=True).transform(x, y)
     return np.stack([lon, lat], axis=-1)
 
@@ -112,14 +133,16 @@ def _iso(time: np.datetime64) -> str:
     return str(time.astype("datetime64[us]"))
 
 
-def _window_annotation(xml: bytes, line0: int, col0: int, shape: tuple[int, int]) -> bytes:
+def _window_annotation(
+    xml: bytes, line0: int, col0: int, shape: tuple[int, int]
+) -> bytes:
     """The product annotation rewritten for the window that starts at (line0, col0).
 
     Rewritten: ``numberOfLines``, ``numberOfSamples``, ``productFirstLineUtcTime``
     and ``productLastLineUtcTime`` (t₀ + line0 Δt), ``slantRangeTime`` (the
     two-way delay of the window's first column, interpolated along the
     geolocation grid's nearest line), the constant term of every
-    ``srgrCoefficients`` set (g − col0 Δg, so a column is still g/Δg) and
+    ``srgrCoefficients`` set (g - col0 Δg, so a column is still g/Δg) and
     every ``gr0`` (the same shift), and the line and pixel of every
     geolocation grid point. Fields ``read_grd`` does not read (bursts,
     antenna patterns, swath merging) are left as they are.
@@ -138,7 +161,9 @@ def _window_annotation(xml: bytes, line0: int, col0: int, shape: tuple[int, int]
     _set(image, "numberOfLines", str(shape[0]))
     _set(image, "numberOfSamples", str(shape[1]))
 
-    points = root.findall("geolocationGrid/geolocationGridPointList/geolocationGridPoint")
+    points = root.findall(
+        "geolocationGrid/geolocationGridPointList/geolocationGridPoint"
+    )
     lines = np.array([float(p.findtext("line") or "nan") for p in points])
     pixels = np.array([float(p.findtext("pixel") or "nan") for p in points])
     delays = np.array([float(p.findtext("slantRangeTime") or "nan") for p in points])
@@ -206,10 +231,17 @@ def _radar_window(
     terrain's displacement towards the sensor.
     """
     root = ET.fromstring(annotation)
-    points = root.findall("geolocationGrid/geolocationGridPointList/geolocationGridPoint")
+    points = root.findall(
+        "geolocationGrid/geolocationGridPointList/geolocationGridPoint"
+    )
     grid = np.array(
-        [[float(p.findtext(k) or "nan") for k in ("longitude", "latitude", "line", "pixel")]
-         for p in points]
+        [
+            [
+                float(p.findtext(k) or "nan")
+                for k in ("longitude", "latitude", "line", "pixel")
+            ]
+            for p in points
+        ]
     )
     image = root.find("imageAnnotation/imageInformation")
     assert image is not None
@@ -225,7 +257,9 @@ def _radar_window(
     return line0, col0, line1 - line0, col1 - col0
 
 
-def _fetch_grd(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[str, Any]:
+def _fetch_grd(
+    cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray
+) -> dict[str, Any]:
     scene = cfg["scene"]
     pol = scene["pol"].lower()
     item = _stac_item(scene["stac_api"], "sentinel-1-grd", scene["item"])
@@ -265,9 +299,18 @@ def _fetch_grd(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
         full_shape = (src.height, src.width)
         dn = src.read(1, window=window)
         dtype = src.dtypes[0]
-    profile = {"driver": "GTiff", "height": n_lines, "width": n_cols, "count": 1,
-               "dtype": dtype, "compress": "deflate", "tiled": True}
-    with rasterio.open(safe / "measurement" / name["measurement"], "w", **profile) as dst:
+    profile = {
+        "driver": "GTiff",
+        "height": n_lines,
+        "width": n_cols,
+        "count": 1,
+        "dtype": dtype,
+        "compress": "deflate",
+        "tiled": True,
+    }
+    with rasterio.open(
+        safe / "measurement" / name["measurement"], "w", **profile
+    ) as dst:
         dst.write(dn, 1)
     return {
         "item": scene["item"],
@@ -277,7 +320,9 @@ def _fetch_grd(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
     }
 
 
-def _fetch_dem(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[str, Any]:
+def _fetch_dem(
+    cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray
+) -> dict[str, Any]:
     scene, dem = cfg["scene"], cfg["dem"]
     west, south = lonlat.min(axis=0)
     east, north = lonlat.max(axis=0)
@@ -306,9 +351,16 @@ def _fetch_dem(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
     finally:
         for src in sources:
             src.close()
-    profile.update(driver="GTiff", height=heights.shape[1], width=heights.shape[2],
-                   transform=transform, compress="deflate", tiled=True,
-                   blockxsize=256, blockysize=256)
+    profile.update(
+        driver="GTiff",
+        height=heights.shape[1],
+        width=heights.shape[2],
+        transform=transform,
+        compress="deflate",
+        tiled=True,
+        blockxsize=256,
+        blockysize=256,
+    )
     with rasterio.open(out_dir / "dem.tif", "w", **profile) as dst:
         dst.write(heights)
         dst.update_tags(vertical_datum=dem["datum"], units="m")
@@ -345,19 +397,34 @@ def _fetch_opera(
                 url = f"/vsicurl/{opera['url']}/{granule}_{layer}.tif"
                 with rasterio.open(url) as src:
                     if str(src.crs) != cfg["window"]["crs"]:
-                        raise ValueError(f"{granule} is in {src.crs}, not the window's CRS")
+                        raise ValueError(
+                            f"{granule} is in {src.crs}, not the window's CRS"
+                        )
                     step = cfg["window"]["pixel_m"]
                     if (src.transform.c % step, src.transform.f % step) != (0.0, 0.0):
-                        raise ValueError(f"{granule}'s grid is not on {step} m multiples")
-                    window = rasterio.windows.from_bounds(*bounds, transform=src.transform)
+                        raise ValueError(
+                            f"{granule}'s grid is not on {step} m multiples"
+                        )
+                    window = rasterio.windows.from_bounds(
+                        *bounds, transform=src.transform
+                    )
                     window = window.round_offsets().round_lengths()
-                    data = src.read(1, window=window, boundless=True,
-                                    fill_value=src.nodata if src.nodata is not None else 0)
+                    data = src.read(
+                        1,
+                        window=window,
+                        boundless=True,
+                        fill_value=src.nodata if src.nodata is not None else 0,
+                    )
                     profile = src.profile
-                    profile.update(height=data.shape[0], width=data.shape[1],
-                                   transform=src.window_transform(window),
-                                   compress="deflate", tiled=True,
-                                   blockxsize=256, blockysize=256)
+                    profile.update(
+                        height=data.shape[0],
+                        width=data.shape[1],
+                        transform=src.window_transform(window),
+                        compress="deflate",
+                        tiled=True,
+                        blockxsize=256,
+                        blockysize=256,
+                    )
                 path = out_dir / "opera" / f"{granule}_{layer}.tif"
                 with rasterio.open(path, "w", **profile) as dst:
                     dst.write(data, 1)
@@ -388,8 +455,12 @@ def main(
     grd = _fetch_grd(cfg, out_dir, around)
     dem = _fetch_dem(cfg, out_dir, around)
     opera = _fetch_opera(cfg, out_dir, bounds, netrc.expanduser())
-    provenance = {"grd": grd, "dem": dem, "opera": opera,
-                  "rewritten": _window_annotation.__doc__}
+    provenance = {
+        "grd": grd,
+        "dem": dem,
+        "opera": opera,
+        "rewritten": _window_annotation.__doc__,
+    }
     (out_dir / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     logger.info("inputs written to {}", out_dir)
 
