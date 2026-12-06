@@ -16,8 +16,8 @@ Read the repository's `AGENTS.md`, its `## Review guidelines` first.
 ## Procedure
 
 1. For every function, method or class the diff changes or removes, read the base version (`git show <base>:<path>`) beside the head version, and list what differs: arguments and their defaults, the branches taken, the errors raised, the return shape and dtype, the side effects.
-2. Find every caller of each changed name, in this repository (`grep -rn` under `src/`, `tests/`, `docs/`, notebooks) and in the repositories that import it when the name is public (search the local checkouts under `/home/azureuser/localfiles/geo_repos/`).
-   For each caller, decide whether it now gets a different result.
+2. Find every caller of each changed name in this repository (`grep -rn` under `src/`, `tests/`, `docs/`, notebooks), and decide whether each now gets a different result.
+   Do not search other repositories; when a public name changes behaviour, say so in the finding so the PR can name it.
 3. Check the new code on the inputs that break code like it:
    - empty, length one, and the largest size the docs promise;
    - `None` and the defaults, every branch of an `if` on an argument;
