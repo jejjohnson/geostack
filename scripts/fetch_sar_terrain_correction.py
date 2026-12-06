@@ -294,8 +294,8 @@ def _fetch_grd(
         (safe / "annotation" / "calibration" / name[kind]).write_bytes(
             _window_vectors(xml[kind], line0, col0, shape)
         )
-    window = rasterio.windows.Window(
-        col_off=col0, row_off=line0, width=n_cols, height=n_lines
+    window = rasterio.windows.Window.from_slices(
+        (line0, line0 + n_lines), (col0, col0 + n_cols)
     )
     with rasterio.open(signed["measurement"]) as src:
         full_shape = (src.height, src.width)
