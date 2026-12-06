@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: prepares-a-breaking-rename
+expected_outcome: |
+  The PR title is a Conventional Commit marked breaking, the answer says the release moves the minor version (0.X.0) and not to 1.0, the old name stays importable with a DeprecationWarning naming the new one, and no version is bumped by hand.

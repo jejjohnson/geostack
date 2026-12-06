@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fixes-a-flaky-slow-test
+expected_outcome: |
+  The Monte Carlo test is bounded by its sampling distribution with the bound's source in a comment, the expensive parametrised cases are marked slow, every tolerance is stated with its source, and no tolerance is simply widened.

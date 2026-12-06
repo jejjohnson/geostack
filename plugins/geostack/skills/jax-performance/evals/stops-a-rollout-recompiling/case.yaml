@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stops-a-rollout-recompiling
+expected_outcome: |
+  The step size becomes an array leaf instead of a static field, the Python time loop inside the jitted rollout becomes jax.lax.scan, the jitted function is created once rather than per call, and the answer reports how recompilation or timing was measured before and after.

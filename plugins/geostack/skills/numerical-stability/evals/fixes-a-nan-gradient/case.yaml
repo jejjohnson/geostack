@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: fixes-a-nan-gradient
+expected_outcome: |
+  The 0/0 at x = 0 uses the double-where with a finite gradient there, expm1 replaces exp(...) - 1, the log-determinant comes from slogdet or a Cholesky factor, and a test checks the value and the gradient at x = 0.
