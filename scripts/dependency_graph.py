@@ -127,7 +127,13 @@ TIER_ROLES = {
 #: on one that is gone, so the list only shrinks
 #: Rules between packages name the two packages, and ``undeclared`` names the
 #: importing file, so a new edge or a new import is a new entry
-KNOWN: dict[tuple[str, str, str], str] = {}
+KNOWN: dict[tuple[str, str, str], str] = {
+    ("upward", "xrtoolz-ops", "pyrox-xtreme"): (
+        "xrtoolz-ops' optional [extremes] extra calls pyrox-xtreme (GeoML) since "
+        "geotoolz#840; it came in with the geotoolz move for TerrainCorrect, and the "
+        "fix is upstream, by moving xrops.extremes above GeoStack"
+    ),
+}
 #: imports that stay undeclared on purpose, and why: a guarded integration
 #: with a library that cannot be installed beside the package. Each repository's
 #: guard test carries the same list. {(package, imported distribution): reason}

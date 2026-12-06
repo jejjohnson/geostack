@@ -24,7 +24,7 @@ lazy, `try`-guarded and type-checking-only imports). It then states eight
 rules that keep the graph free of cycles.
 
 <!-- violation-summary:begin -->
-Today the graph breaks none of them.
+Today it has **one edge up a layer**. [](#tbl-dg-violations) lists each one with its fix.
 <!-- violation-summary:end -->
 
 +++
@@ -107,6 +107,7 @@ flowchart TB
   geotoolz --> functax
   geotoolz --> georeader
   geotoolz --> gridax
+  geotoolz -.-> pyrox
   geotoolz --> radiomax
   gridax --> geophysix
   gridax -.-> integrix
@@ -119,7 +120,6 @@ flowchart TB
   manipy --> kernellib
   plumax --> gridax
   plumax --> kernellib
-  plumax -.-> pyrox
   plumax --> radtrax
   plumax --> tracerax
   plumax -.-> vardax
@@ -151,7 +151,7 @@ flowchart TB
 ```
 :::
 
-22 repositories, 54 packages and 83 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 54 packages and 84 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -261,7 +261,7 @@ the shared vocabulary belongs in filterax, and vardax reuses it
 <!-- violation-table:begin -->
 | Rule | From | To | Where | Why, and the fix |
 |---|---|---|---|---|
-| none | | | | |
+| upward | xrtoolz-ops | pyrox-xtreme | `extra` | xrtoolz-ops' optional [extremes] extra calls pyrox-xtreme (GeoML) since geotoolz#840; it came in with the geotoolz move for TerrainCorrect, and the fix is upstream, by moving xrops.extremes above GeoStack |
 <!-- violation-table:end -->
 :::
 
@@ -374,6 +374,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | geotoolz | georeader | base | `geotoolz-cloud → georeader-spaceml` |
 | geotoolz | gridax | base | `xrtoolz-ops → gridax` |
 | geotoolz | pipekit | base | `geotoolz-array → pipekit-array` |
+| geotoolz | pyrox | extra | `xrtoolz-ops → pyrox-xtreme` |
 | geotoolz | radiomax | base | `geotoolz-ops → radiomax` |
 | geophysix | pipekit | base | `geophysix → pipekit-array` |
 | gridax | gaussx | extra | `gridax → gaussx-linalg` |
