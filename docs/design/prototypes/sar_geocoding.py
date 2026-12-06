@@ -2,12 +2,27 @@
 """Prototype measurements for the GeoStack SAR geocoding design (NumPy, float64).
 
 Each block prints one group of rows of the design's numerics table (section 5).
+Given a path, it also writes those numbers there as a flat JSON dict of scalars:
+the `sar_geocoding_prototype` stage of `dvc.yaml` writes
+`results/metrics/sar_geocoding.json` this way.
 Everything is synthetic: a circular sun-synchronous orbit seen from a rotating
 WGS84 Earth, sampled every 10 s as Sentinel-1 annotations are, and a Gaussian
 hill seen in the zero-Doppler plane. Nothing is downloaded.
 """
 
+import json
+import sys
+from pathlib import Path
+
 import numpy as np
+
+
+METRICS = {}
+
+
+def record(**values):
+    """Keep the numbers a printed row shows, rounded as it shows them."""
+    METRICS.update(values)
 
 
 # --- WGS84 and the orbit -----------------------------------------------------
@@ -110,23 +125,29 @@ print("== Orbit interpolation (max error over the inner 100 s; 10 s spacing)")
 i = np.clip(np.searchsorted(NODES, dense) - 1, 0, len(NODES) - 2)
 w = ((dense - NODES[i]) / SPACING)[:, None]
 chord = (1 - w) * pos_nodes[i] + w * pos_nodes[i + 1]
-print(
-    f"chord position error: {np.linalg.norm(chord - true_r, axis=1)[inner].max():.3g} m"
-)
+chord_err = np.linalg.norm(chord - true_r, axis=1)[inner].max()
+print(f"chord position error: {chord_err:.3g} m")
 h_r, h_v, _ = hermite(dense, NODES, pos_nodes, vel_nodes)
-print(
-    f"hermite position error: {np.linalg.norm(h_r - true_r, axis=1)[inner].max():.3g} m"
-)
-print(
-    f"hermite velocity error: {np.linalg.norm(h_v - true_v, axis=1)[inner].max():.3g} m/s"
-)
+h_r_err = np.linalg.norm(h_r - true_r, axis=1)[inner].max()
+h_v_err = np.linalg.norm(h_v - true_v, axis=1)[inner].max()
+print(f"hermite position error: {h_r_err:.3g} m")
+print(f"hermite velocity error: {h_v_err:.3g} m/s")
 l_r = lagrange(dense, NODES, pos_nodes)
 l_v = lagrange(dense, NODES, vel_nodes)
-print(
-    f"lagrange8 position error: {np.linalg.norm(l_r - true_r, axis=1)[inner].max():.3g} m"
-)
-print(
-    f"lagrange8 velocity error: {np.linalg.norm(l_v - true_v, axis=1)[inner].max():.3g} m/s"
+# Lagrange's errors are float64 round-off, which differs between platforms
+# (4.6 nm on Linux, 4.8 nm on macOS), so the row states the bound they sit below.
+l_r_err = np.linalg.norm(l_r - true_r, axis=1)[inner].max()
+l_v_err = np.linalg.norm(l_v - true_v, axis=1)[inner].max()
+assert l_r_err < 1e-8
+assert l_v_err < 1e-10
+print("lagrange8 position error: below 1e-08 m (round-off)")
+print("lagrange8 velocity error: below 1e-10 m/s (round-off)")
+record(
+    chord_position_error_m=float(f"{chord_err:.3g}"),
+    hermite_position_error_m=float(f"{h_r_err:.3g}"),
+    hermite_velocity_error_m_s=float(f"{h_v_err:.2g}"),
+    lagrange8_position_error_below_m=1e-8,
+    lagrange8_velocity_error_below_m_s=1e-10,
 )
 
 
@@ -213,11 +234,15 @@ for p, _ in targets:
 for name in results:
     iters = [k for _, k in results[name]]
     print(f"{name} iterations: {min(iters)} to {max(iters)}")
+    record(
+        **{f"{name}_iterations_min": min(iters), f"{name}_iterations_max": max(iters)}
+    )
 gap = max(
     abs(a[0] - b[0])
     for a, b in zip(results["exact"], results["bisection"], strict=True)
 )
 print(f"max |t_newton - t_bisection|: {gap:.2g} s")
+record(max_newton_bisection_gap_s=float(f"{gap:.2g}"))
 
 
 print("== Sensitivities at zero Doppler")
@@ -234,6 +259,14 @@ for look in (29.0, 41.0):
     shift = (r0 - r1) / np.sin(np.deg2rad(inc))
     print(
         f"47 m height error at incidence {inc:.1f} deg: slant {r0 - r1:.1f} m, ground {shift:.1f} m = {shift / 10:.1f} GRD pixels; azimuth {abs(t1 - t0) * 1e3:.3f} ms"
+    )
+    key = f"incidence_{inc:.1f}".replace(".", "p")
+    record(
+        **{
+            f"{key}_slant_shift_m": round(r0 - r1, 1),
+            f"{key}_ground_shift_m": round(shift, 1),
+            f"{key}_azimuth_shift_ms": round(abs(t1 - t0) * 1e3, 3),
+        }
     )
 
 p, _ = target(80.0, 35.0)
@@ -263,6 +296,11 @@ print(
     f"dr/dh implicit {dr_dh:.6f}, finite difference {fd_dr:.6f}, relative gap {abs(dr_dh - fd_dr) / abs(fd_dr):.1g}"
 )
 print(f"dt/dh implicit {dt_dh:.4g} s/m, finite difference {fd_dt:.4g} s/m")
+record(
+    dr_dh=round(dr_dh, 6),
+    dr_dh_relative_gap=float(f"{abs(dr_dh - fd_dr) / abs(fd_dr):.1g}"),
+    dt_dh_s_m=float(f"{dt_dh:.4g}"),
+)
 
 
 # --- layover, shadow and the radiometry of a hill ------------------------------
@@ -310,6 +348,15 @@ for height, width, incidence in (
         f"active layover {100 * active[hill].mean():.1f}%, passive {100 * passive[hill].mean():.1f}%, "
         f"shadow {100 * shadow[hill].mean():.1f}% of hill cells; slope rule agrees on {100 * agree:.1f}%"
     )
+    key = f"hill_{height:.0f}_{width:.0f}_{incidence:.0f}"
+    record(
+        **{
+            f"{key}_active_layover_pct": round(100 * active[hill].mean(), 1),
+            f"{key}_passive_layover_pct": round(100 * passive[hill].mean(), 1),
+            f"{key}_shadow_pct": round(100 * shadow[hill].mean(), 1),
+            f"{key}_slope_rule_agrees_pct": round(100 * agree, 1),
+        }
+    )
 
 print("== Ellipsoid gamma0 on a hill (true gamma0 = 1 everywhere, area model)")
 # a finer profile, so each 10 m slant bin holds ~35 facets and the
@@ -349,3 +396,17 @@ print(
 print(
     f"layover bins: ellipsoid gamma0 from {layover_db.min():.1f} to {layover_db.max():.1f} dB (truth 0 dB)"
 )
+record(
+    flat_bins_max_error_db=round(flat_err.max(), 2),
+    slope_bins_min_db=round(slope_db.min(), 1),
+    slope_bins_max_db=round(slope_db.max(), 1),
+    layover_bins_min_db=round(layover_db.min(), 1),
+    layover_bins_max_db=round(layover_db.max(), 1),
+)
+
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps({k: float(v) for k, v in METRICS.items()}, indent=2) + "\n"
+    )

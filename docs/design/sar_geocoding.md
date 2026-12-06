@@ -28,7 +28,7 @@ numbering:
 
 - **Status:** proposed. Decisions SG-D1 to SG-D9 (§11) are recommendations awaiting the owner; open questions SG-O1 to SG-O6 (§12) are unanswered. No issue is filed yet.
 - **Repositories:** radiomax (the geometry and the radiometry), geotoolz (geoops for the read-out and the masks' application, geoproducts for the reader, geoarray for the vertical datum), pipekit-array (one helper); functax and integrix are untouched.
-- **Prototype:** every number on this page comes from [`prototypes/sar_geocoding.py`](./prototypes/sar_geocoding.py) (NumPy, float64, about a second), on a synthetic circular orbit seen from a rotating WGS84 Earth and a Gaussian hill. It downloads nothing. §5 lists what it measured.
+- **Prototype:** every number on this page comes from [`prototypes/sar_geocoding.py`](./prototypes/sar_geocoding.py) (NumPy, float64, about a second), on a synthetic circular orbit seen from a rotating WGS84 Earth and a Gaussian hill. It downloads nothing. §5 lists what it measured, and the `sar_geocoding_prototype` stage of `dvc.yaml` writes the same numbers to `results/metrics/sar_geocoding.json`.
 - **Starting point:** a blog post that terrain-corrects one Sentinel-1 GRD scene from scratch in NumPy, rasterio and pyproj [@raphi2026sar]. It covers the geometry only: its output is uncalibrated digital numbers on the DEM grid, with no terrain flattening, no layover or shadow handling and no numerical comparison against SNAP. This page takes its pipeline as the skeleton and adds what it leaves out, from the literature and from the processors named in §6.
 - **Related:** the [radiomax](./libraries/radiomax.md) design and its [details](./libraries/radiomax_details.md), whose `radiomax.sar` module this page extends; the [geophysix](./libraries/geophysix.md) design for the ellipsoid; [Missing operators](./missing_operators.md), whose layout this page follows.
 
@@ -222,8 +222,8 @@ The prototype measures the choices the design makes. Its orbit is circular, at 6
 | --- | --- |
 | Orbit read-out, maximum position error over the inner 100 s: straight chord between state vectors | 102 m |
 | the same, cubic Hermite with velocities | 0.25 mm |
-| the same, 8-point Lagrange | 4.6 nm |
-| Velocity error: Hermite; 8-point Lagrange | 7.7 × 10⁻⁵ m s⁻¹; 4.9 × 10⁻¹² m s⁻¹ |
+| the same, 8-point Lagrange | below 10 nm (float64 round-off) |
+| Velocity error: Hermite; 8-point Lagrange | 7.7 × 10⁻⁵ m s⁻¹; below 10⁻¹⁰ m s⁻¹ (round-off) |
 | Zero-Doppler iterations to 10⁻⁹ s from the table's middle: Newton with D′ exact | 1 to 4 |
 | the same, Newton with D′ ≈ ‖V‖² | 1 to 12 |
 | the same, bisection over the table | 38 |

@@ -1,0 +1,19 @@
+schema: '2.0'
+stages:
+  sar_geocoding_prototype:
+    cmd: python docs/design/prototypes/sar_geocoding.py 
+      results/metrics/sar_geocoding.json
+    deps:
+    - path: docs/design/prototypes/sar_geocoding.py
+      hash: md5
+      md5: 539981782db8aa4d4249a9364ef38718
+      size: 15171
+    - path: pixi.lock
+      hash: md5
+      md5: 873bc09ae7a6d58982cf36c1a10aef5c
+      size: 1867554
+    outs:
+    - path: results/metrics/sar_geocoding.json
+      hash: md5
+      md5: e00bdd347a0760ef7cb6bfd605147967
+      size: 1677

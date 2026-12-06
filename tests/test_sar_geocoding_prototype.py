@@ -3,11 +3,14 @@
 
 `docs/design/prototypes/sar_geocoding.py` prints every measurement in §5 of
 `docs/design/sar_geocoding.md`. This test reruns it and checks that each value
-the page quotes is what the prototype prints, so a change to either shows up.
+the page quotes is what the prototype prints, and that the metrics file the
+`sar_geocoding_prototype` DVC stage committed is what it writes now, so a
+change to any of the three shows up.
 """
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -18,14 +21,15 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PROTOTYPE = ROOT / "docs" / "design" / "prototypes" / "sar_geocoding.py"
 PAGE = ROOT / "docs" / "design" / "sar_geocoding.md"
+METRICS = ROOT / "results" / "metrics" / "sar_geocoding.json"
 
 # (text the prototype prints, text the page's §5 table prints)
 PAIRS = [
     ("chord position error: 102 m", "| 102 m |"),
     ("hermite position error: 0.00025 m", "| 0.25 mm |"),
-    ("lagrange8 position error: 4.61e-09 m", "| 4.6 nm |"),
+    ("lagrange8 position error: below 1e-08 m", "| below 10 nm (float64 round-off) |"),
     ("hermite velocity error: 7.7e-05 m/s", "7.7 × 10⁻⁵ m s⁻¹"),
-    ("lagrange8 velocity error: 4.9e-12 m/s", "4.9 × 10⁻¹² m s⁻¹"),
+    ("lagrange8 velocity error: below 1e-10 m/s", "below 10⁻¹⁰ m s⁻¹ (round-off)"),
     ("incidence range of targets: 32.5 to 46.7 deg", "from 32.5° to 46.7°"),
     ("exact iterations: 1 to 4", "| 1 to 4 |"),
     ("approx iterations: 1 to 12", "| 1 to 12 |"),
@@ -75,3 +79,14 @@ def test_page_quotes_prototype(
 
 def test_slope_rule_agrees_everywhere(output: str) -> None:
     assert output.count("slope rule agrees on 100.0%") == 4
+
+
+def test_committed_metrics_match_prototype(tmp_path: Path) -> None:
+    fresh = tmp_path / "sar_geocoding.json"
+    subprocess.run(
+        [sys.executable, str(PROTOTYPE), str(fresh)],
+        capture_output=True,
+        check=True,
+        timeout=120,
+    )
+    assert json.loads(METRICS.read_text()) == json.loads(fresh.read_text())
