@@ -16,7 +16,7 @@ declares it as its output):
   geographic grid.
 - ``opera/<granule>_<layer>.tif``: the OPERA RTC-S1 γ⁰ and layover and
   shadow mask layers of each burst, read from ASF over the window on OPERA's
-  own UTM grid (Earthdata credentials from ``~/.netrc``, through GDAL).
+  own UTM grid (Earthdata credentials from a netrc file, through GDAL).
 - ``provenance.json``: the source URLs (without tokens), the windows and the
   annotation fields that were rewritten.
 """
@@ -307,24 +307,31 @@ def _fetch_dem(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
     return {"hrefs": hrefs, "bbox": bbox, "shape": list(heights.shape[1:])}
 
 
-def _opera_env() -> dict[str, str]:
-    jar = Path(tempfile.gettempdir()) / "opera_cookies.txt"
+def _opera_env(netrc: Path, cookies: Path) -> dict[str, str]:
+    """GDAL's settings for ASF: Earthdata credentials from ``netrc``, a new jar."""
     return {
         "GDAL_HTTP_NETRC": "YES",
-        "GDAL_HTTP_COOKIEFILE": str(jar),
-        "GDAL_HTTP_COOKIEJAR": str(jar),
+        "GDAL_HTTP_NETRC_FILE": str(netrc),
+        "GDAL_HTTP_COOKIEFILE": str(cookies),
+        "GDAL_HTTP_COOKIEJAR": str(cookies),
         "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
+        # ASF's signed download URLs refuse HEAD requests (403); read with GET only
+        "CPL_VSIL_CURL_USE_HEAD": "NO",
         "GDAL_HTTP_MAX_RETRY": "3",
     }
 
 
 def _fetch_opera(
-    cfg: dict[str, Any], out_dir: Path, bounds: tuple[float, float, float, float]
+    cfg: dict[str, Any],
+    out_dir: Path,
+    bounds: tuple[float, float, float, float],
+    netrc: Path,
 ) -> dict[str, Any]:
     opera = cfg["opera"]
     (out_dir / "opera").mkdir(parents=True, exist_ok=True)
     files = []
-    with rasterio.Env(**_opera_env()):
+    cookies = Path(tempfile.mkdtemp(prefix="opera-")) / "cookies.txt"
+    with rasterio.Env(**_opera_env(netrc, cookies)):
         for granule in opera["granules"]:
             for layer in opera["layers"]:
                 url = f"/vsicurl/{opera['url']}/{granule}_{layer}.tif"
@@ -346,25 +353,33 @@ def _fetch_opera(
                 path = out_dir / "opera" / f"{granule}_{layer}.tif"
                 with rasterio.open(path, "w", **profile) as dst:
                     dst.write(data, 1)
-                logger.info("OPERA {} {}: {} pixels", granule[16:35], layer, data.shape)
+                logger.info("OPERA {} {}: {} pixels", granule[16:31], layer, data.shape)
                 files.append(f"{opera['url']}/{granule}_{layer}.tif")
     return {"files": files, "bounds": list(bounds)}
 
 
 @app.default
-def main(out_dir: Path = ROOT / "data" / "raw" / "sar_terrain_correction") -> None:
+def main(
+    out_dir: Path = ROOT / "data" / "raw" / "sar_terrain_correction",
+    netrc: Path | None = None,
+) -> None:
     """Fetch the GRD window, the DEM and the OPERA layers into ``out_dir``.
 
     Args:
         out_dir: Where the inputs are written; the DVC stage's output.
+        netrc: The netrc file with the Earthdata login for ASF; the
+            ``EARTHDATA_NETRC`` environment variable if not given, else
+            ``~/.netrc``.
     """
+    if netrc is None:
+        netrc = Path(os.environ.get("EARTHDATA_NETRC", Path.home() / ".netrc"))
     cfg = yaml.safe_load(CONFIG.read_text())
     out_dir.mkdir(parents=True, exist_ok=True)
     bounds = _window_bounds(cfg)
     around = _lonlat_box(bounds, cfg["window"]["crs"], cfg["dem"]["margin_m"])
     grd = _fetch_grd(cfg, out_dir, around)
     dem = _fetch_dem(cfg, out_dir, around)
-    opera = _fetch_opera(cfg, out_dir, bounds)
+    opera = _fetch_opera(cfg, out_dir, bounds, netrc.expanduser())
     provenance = {"grd": grd, "dem": dem, "opera": opera,
                   "rewritten": _window_annotation.__doc__}
     (out_dir / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
@@ -372,5 +387,4 @@ def main(out_dir: Path = ROOT / "data" / "raw" / "sar_terrain_correction") -> No
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("GDAL_HTTP_MAX_RETRY", "3")
     app()
