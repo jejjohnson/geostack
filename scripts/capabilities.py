@@ -594,10 +594,6 @@ _SAME_NAME = "different objects under one name in several GeoML and GeoStack lib
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
 _PLUME_PUFF = "the same name in plumax's plume and puff models"
-_RADTRAX_MF = (
-    "the matched-filter operators moved from geoops to radtrax.geo; geoops keeps"
-    " its copy until geotoolz#482 removes it"
-)
 _SESMAX_PROBLEM = (
     "sesmax_experiment.problem's name beside another library's; the module failed"
     " to import before pipekit-array 0.3.4, so the index never listed it"
@@ -679,24 +675,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "where": "gridax.fields' on fields beside pipekit_array's on named carriers",
     },
     "geomodels": {
-        "AdaptiveWindowBackground": _RADTRAX_MF,
-        "ApplyAdaptiveMF": _RADTRAX_MF,
-        "ApplyClusterMF": _RADTRAX_MF,
-        "ColumnEnhancement": _RADTRAX_MF,
-        "DetectionThreshold": _RADTRAX_MF,
-        "EstimateCovEmpirical": _RADTRAX_MF,
-        "EstimateCovLowRank": _RADTRAX_MF,
-        "EstimateCovShrunk": _RADTRAX_MF,
-        "EstimateMean": _RADTRAX_MF,
-        "GMMClusterBackground": _RADTRAX_MF,
-        "LinearTargetFromObs": _RADTRAX_MF,
-        "MatchedFilter": _RADTRAX_MF,
-        "MatchedFilterPixel": _RADTRAX_MF,
-        "MatchedFilterSNR": _RADTRAX_MF,
-        "NonlinearTargetFromObs": _RADTRAX_MF,
-        "SBMP": _RADTRAX_MF,
-        "StreamingBackground": _RADTRAX_MF,
-        "ValidateMFInputs": _RADTRAX_MF,
         "ConfigurationError": _SESMAX_ERRORS,
         "Constants": (
             "geophysix.constants' physical constants beside"
