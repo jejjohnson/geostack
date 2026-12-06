@@ -1,0 +1,38 @@
+# Settings of the SAR geocoding prototype (docs/design/prototypes/sar_geocoding.py),
+# whose measurements §5 of docs/design/sar_geocoding.md quotes. The DVC stage
+# sar_geocoding_prototype declares every key below as a param.
+orbit:
+  altitude_m: 693000.0
+  inclination_deg: 98.18
+  node_deg: 40.0
+  spacing_s: 10.0  # Sentinel-1 annotation state vectors
+  n_state_vectors: 17
+  dense_samples: 4001  # read-out times over the table
+  inner_margin: 3  # state vectors left out at each end of the error window
+  lagrange_order: 8
+zero_doppler:
+  tolerance_s: 1.0e-9
+  azimuth_times_s: [35.0, 80.0, 125.0]
+  look_angles_deg: [29.0, 35.0, 41.0]
+sensitivity:
+  azimuth_time_s: 80.0
+  look_angles_deg: [29.0, 41.0]
+  height_error_m: 47.0
+  grd_pixel_m: 10.0
+  derivative_look_deg: 35.0
+  derivative_step_m: 0.01
+  derivative_tolerance_s: 1.0e-13
+hill:
+  profile_half_width_m: 15000.0
+  profile_step_m: 5.0
+  # height (m), width (m), incidence (deg)
+  cases:
+    - [1500.0, 1000.0, 35.0]
+    - [1500.0, 1000.0, 41.0]
+    - [800.0, 1500.0, 35.0]
+    - [2500.0, 1000.0, 41.0]
+gamma:
+  hill: [1500.0, 1000.0, 35.0]
+  profile_half_width_m: 6000.0
+  profile_step_m: 0.25  # ~35 facets per slant bin keeps the binning error below 0.1 dB
+  slant_bin_m: 10.0

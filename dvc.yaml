@@ -1,2 +1,19 @@
-# Pipeline stages go here (the add-experiment skill); none yet.
-stages: {}
+# Pipeline stages (the add-experiment skill adds more).
+stages:
+  # The measurements quoted in §5 of docs/design/sar_geocoding.md: a NumPy
+  # prototype on a synthetic orbit and hill, with no data.
+  sar_geocoding_prototype:
+    cmd: python docs/design/prototypes/sar_geocoding.py results/metrics/sar_geocoding.json
+    deps:
+      - docs/design/prototypes/sar_geocoding.py
+      - pixi.lock
+    params:
+      - configs/sar_geocoding.yaml:
+          - orbit
+          - zero_doppler
+          - sensitivity
+          - hill
+          - gamma
+    metrics:
+      - results/metrics/sar_geocoding.json:
+          cache: false
