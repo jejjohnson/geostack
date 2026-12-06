@@ -37,7 +37,7 @@ make typecheck
 
 This template uses a small label taxonomy for issue planning and PR routing.
 
-- `type:*` identifies the work item kind: `feature`, `bug`, `design`, `research`, `docs`, `chore`, `epic-wave`, `epic-theme`
+- `type:*` identifies the work item kind: `epic`, `feature`, `design`, `refactor`, `chore`, `docs`, `bug`, `research`; a docs or research issue also carries a kind label: `docs:fix`, `docs:tutorial`, `research:survey`, `research:experiment`
 - `area:*` identifies the repo surface: `engineering`, `testing`, `docs`, `data`, `models`, `experiments`, `code`
 - `wave:*` identifies the release wave: `wave:0`, `wave:1`, ...
 - `priority:*` identifies urgency: `p0`, `p1`, `p2`
@@ -50,22 +50,18 @@ make gh-labels
 
 ## Epic Model
 
-The template supports a two-layer epic model:
+An epic (`type:epic`) groups issues that ship together. Its children are native sub-issues, and an epic can sit under another epic, so a roadmap is an epic whose children are epics. The body says why the issues ship together, why they run in the order they do, and the gates between steps; it does not list the children, because the Sub-issues panel already does.
 
-1. Wave epic: a release-scoped container
-2. Theme epic: a parallel-safe slice within that wave
-3. Concrete issues: feature, bug, design, research, docs, or chores
-
-Use consistent issue bodies to keep the structure predictable.
+The issue templates in `.github/ISSUE_TEMPLATE/` are bug, feature, design, refactor, chore, docs-fix, docs-tutorial, research-survey, research-experiment and epic. Use them to keep issue bodies predictable.
 
 ## Relationships
 
-Record relationships in the issue body and also apply the matching native GitHub relationship:
+Parents, children and blockers are GitHub's native links, applied after the issue is opened; the body does not repeat them as lists. The body keeps one `## Related` block at the bottom, for issues that give context but are not part of the work.
 
-- `Parent:` use a sub-issue link
-- `Blocked by:` use a typed dependency
-- `Blocks:` apply the inverse typed dependency on the other issue
-- `Related:` prose only
+- Parent / child: use a sub-issue link
+- Blocked by: use a typed dependency
+- Blocks: apply the same link on the blocked issue
+- Related: the `## Related` block only
 
 Helper commands:
 
@@ -77,9 +73,7 @@ make gh-show ISSUE=<issue#>
 
 The underlying helper is [.github/scripts/link-issues.sh](.github/scripts/link-issues.sh).
 
-From Claude Code, the `create-gh-issue` and `link-gh-issues` skills
-(`.claude/skills/`) walk through the same steps: picking the template and
-labels, drafting the body, and applying the native links.
+From Claude Code, the maintainer's personal `report` skill writes the issue body, following these templates, and the `gh-issue` skill files it over REST and applies the native sub-issue and blocked-by links. The `link-gh-issues` skill in this repo (`.claude/skills/`) applies links in bulk.
 
 ## Docs And Examples
 

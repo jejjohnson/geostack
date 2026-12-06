@@ -40,7 +40,7 @@ specific to Claude Code.
   - research workflow: `add-experiment`, `add-dataset`, `add-model`,
     `add-notebook`, `reproduce-results`, `write-up-results`;
   - shipping: `pre-pr-check`, `geostack-review`, `squash-commit`;
-  - GitHub housekeeping: `create-gh-issue`, `link-gh-issues`;
+  - GitHub housekeeping: `link-gh-issues`;
   - the README, docs figures and mathematical reference of a stack
     library: `repo-readme`, `repo-docs-figures` and
     `repo-math-reference`, with `repo-design-docs` for its design docs,
