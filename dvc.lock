@@ -77,8 +77,8 @@ stages:
     deps:
     - path: scripts/fetch_sar_terrain_correction.py
       hash: md5
-      md5: 77715d4bfd263ff65e5926c99d92309c
-      size: 19359
+      md5: 405ed68618b2122e8d388df75a52439e
+      size: 19402
     params:
       configs/sar_terrain_correction.yaml:
         dem:
