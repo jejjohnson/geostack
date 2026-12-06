@@ -23,6 +23,9 @@ pyproj = "*"
 rasterio = "*"
 geopandas = "*"
 shapely = "*"
+# Script output and arguments (scripts/fetch_sar_terrain_correction.py).
+loguru = "*"
+cyclopts = "*"
 
 [pypi-dependencies]
 hydra-zen = ">=0.13"
