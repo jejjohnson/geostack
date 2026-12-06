@@ -598,6 +598,10 @@ _RADTRAX_MF = (
     "the matched-filter operators moved from geoops to radtrax.geo; geoops keeps"
     " its copy until geotoolz#482 removes it"
 )
+_SESMAX_PROBLEM = (
+    "sesmax_experiment.problem's name beside another library's; the module failed"
+    " to import before pipekit-array 0.3.4, so the index never listed it"
+)
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
@@ -719,6 +723,11 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "number_density": (
             "radtrax's in atm and cm⁻³, around geophysix.thermo's in Pa and m⁻³"
         ),
+        "Method": _SESMAX_PROBLEM,
+        "Result": _SESMAX_PROBLEM,
+        "Variational": _SESMAX_PROBLEM,
+        "Window": _SESMAX_PROBLEM,
+        "priors": _SESMAX_PROBLEM,
     },
 }
 
