@@ -49,7 +49,9 @@ specific to Claude Code.
   - the stack's three organising axes: `data-levels`, `modeling-cycle` and
     `six-step-cycle`, in the same place;
   - the house styles for Python, maths notation and pseudocode:
-    `style-python`, `style-math` and `style-code-sketch`, in the same place.
+    `style-python`, `style-math` and `style-code-sketch`, in the same place;
+  - reviewing a change in any stack repository: `review`, in the same
+    place, with its seven reviewers in `plugins/geostack/agents/`.
 - **Subagents** (`.claude/agents/`), both read-only, both used by
   `geostack-review`; run them on any diff that adds code, configs
   or pipeline stages, before committing:

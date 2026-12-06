@@ -37,7 +37,7 @@ not into a local package.
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
-| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards and the three `style-*` house styles), and the contract cards geostack holds for libraries that ship none |
+| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers
 
@@ -272,7 +272,7 @@ agent can read and follow them), and two read-only review checklists in
 | Reproduce the results, or debug a pipeline that does not reproduce | `reproduce-results` |
 | Write up methods and results in the MyST docs, cite, update `CITATION.cff` | `write-up-results` |
 | Verify before a PR | `pre-pr-check` |
-| Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`) |
+| Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`); in any stack repository, `review`, in `plugins/geostack/skills/`, with its seven reviewers in `plugins/geostack/agents/` |
 | Write a squash commit message | `squash-commit` |
 | Write, rebuild or review the README of a stack library (vardax, argminax, …) | `repo-readme`, in `plugins/geostack/skills/` |
 | Draw, place or update the figures of a stack library's docs | `repo-docs-figures`, in `plugins/geostack/skills/` |
@@ -292,7 +292,8 @@ each with the plugins of the libraries it builds on, and geostack's own
 plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
 `modeling-cycle`, `six-step-cycle`), the `repo-readme`,
 `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, and the
-`style-python`, `style-math` and `style-code-sketch` house styles). It is generated
+`style-python`, `style-math` and `style-code-sketch` house styles, and the
+`review` skill with its seven reviewers). It is generated
 (`make skill-tree`); the design is
 [`docs/design/skill_tree.md`](docs/design/skill_tree.md).
 
