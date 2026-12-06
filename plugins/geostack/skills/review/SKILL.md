@@ -38,6 +38,7 @@ Skip a reviewer whose row is not touched; say which ran in the report.
 Each is a plugin agent, named `geostack:<kind>-reviewer`, with its model set in its definition: the strongest model for reuse, behaviour, numerics and api; Sonnet for tests, docs and style.
 Give each the base, the file list and, for a PR, its number.
 Each reads its own checklist and the repo's `## Review guidelines`.
+A repository's own reviewers in `.claude/agents/` (grid numerics, spectral numerics, distributions and the like) run alongside these, with the same inputs, whenever their description fits the diff; their findings go through the same verify pass.
 
 ## 4. Verify every finding
 
