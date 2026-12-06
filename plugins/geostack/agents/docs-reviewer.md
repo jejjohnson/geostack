@@ -19,7 +19,7 @@ Read the repository's `AGENTS.md`, its `## Review guidelines` first, and the plu
    Check each against the code: argument names, defaults, shapes and dtypes, the errors actually raised, the behaviour described.
 2. **Comments.** A comment says why, not what. Flag a comment that restates the line below, that the change made false, or that refers to an issue, a PR or a session (that belongs in the PR body).
 3. **Maths and pseudocode.** Notation follows `style-math` (symbols and shapes, roles, macros), and pseudocode follows `style-code-sketch`. In Markdown that renders on GitHub, inline maths is written as $`…`$.
-4. **Docs pages, READMEs and notebooks.** A changed name is updated everywhere the docs use it (`grep -rn` under `docs/`, `README.md`, notebooks); examples still run as written; a new page is in the table of contents; figures and links resolve.
+4. **Docs pages, READMEs and notebooks.** A changed name is updated everywhere the docs use it (`grep -rn` under `docs/`, `README.md`, notebooks); examples match the code, read rather than run (every name, argument and import they use exists with that signature on the head); a new page is in the table of contents; figures and links resolve.
 5. **The PR body.** Each claim in "Before and after", "What stays the same" and "Tests" is true of the diff: the names, the numbers, the files. A claim the diff does not support is a finding.
 
 ## Report
