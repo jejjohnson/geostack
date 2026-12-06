@@ -412,18 +412,21 @@ where $\eta_\text{int}$, $u_\text{int}$ and $v_\text{int}$ each have shape $N_\t
 
 `jax.vmap` over 32 members returns `CField`s whose data gained a leading axis. gridax names it for you: pipekit's vmap rule (gridax#569) drops the mapped dim inside the trace and brings it back as `"batch"`, so the dims always match the data. What it cannot know is that the axis means members; sesmax-core's writer skips `batch` dims when it records a field's dims. Rename it at rest.
 
+A candidate carrier keeps the name inside the trace: in a pytree of coordax `Field`s the member axis stays named `member`, and `cx.cmap` maps over it by name, so it never becomes `batch` ([carrier arrays](#bg-carrier-arrays-coordax); not pinned). `jax.vmap` itself maps only the unnamed axes of a `Field`.
+
 (fig-bg-carrier-trees-ensemble)=
 ::::{div}
 :class: gs-figure
 
-<div class="gs-ctr-pans" aria-label="After vmap the new axis is named batch; at rest, rename it member">
+<div class="gs-ctr-pans gs-ctr-pans-3" aria-label="After vmap the new axis is named batch; at rest, rename it member; with coordax Fields it stays member throughout">
 <div class="gs-ctr-pan"><div class="gs-ctr-pan-t">after vmap (today)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("batch","y","x")</span></div>
 <div class="gs-ctr-pan gs-ctr-pan-sea"><div class="gs-ctr-pan-t">at rest (recommended)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("member","y","x")</span></div>
+<div class="gs-ctr-pan gs-ctr-pan-cand"><div class="gs-ctr-pan-t">coordax Field (candidate)</div><span class="gs-car-stk"><span></span><span></span></span><span class="gs-mono">data (32, 122, 162)</span><span class="gs-mono">dims ("member","y","x")</span><span>kept through cmap</span></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-gridax operators take leading batch axes, so either name costs nothing inside the trace; `member` is for whoever reads the file.
+gridax operators take leading batch axes, so either name costs nothing inside the trace; `member` is for whoever reads the file. Dashed: coordax, a candidate that is not pinned, where `cmap` maps over `member` by name and the name never changes.
 :::
 ::::
 
@@ -551,6 +554,8 @@ $\mat{H}\vect{x}$ and the innovation sit next to the observation they belong to,
 
 Every hop is a named call. Only one crosses into the trace, `Dataset` to `State` and back; the vector is a view of the state for the DA libraries.
 
+With coordax's `Field` as the carrier of each variable ([carrier arrays](#bg-carrier-arrays-coordax); a candidate, not pinned), this hop would keep each coordinate as a static axis object, since `cx.from_xarray` and `to_xarray` round-trip the index coordinates exactly (attrs and non-index coordinates such as `spatial_ref` are dropped on coordax 0.2.9). It would not keep the stagger, which coordax has no notion of; that stays `CField`'s job.
+
 (fig-bg-carrier-trees-conversions)=
 ::::::{div}
 :class: gs-figure
@@ -592,6 +597,7 @@ Above the line: xarray, lazy, labelled, any size. Below it: device arrays with s
 | `Dataset` → `State` | `sesmax_core.io.dataset_to_state(ds, SWState)` | today: dims by rank, the point from `cfield_loc` |
 | `State` → `Dataset` | `state_to_dataset`, `snapshots_to_dataset` | today with the point as an attr; xgcm dims proposed |
 | `State` ↔ vector | `ravel_pytree`, `sesmax_core.da.state_to_vector` | today with ghosts; interior proposed |
+| `Dataset` variable ↔ `coordax.Field` | `cx.from_xarray(ds[name])`, `field.to_xarray()`; coordinates kept, no stagger | candidate, not pinned |
 :::
 
 (bg-carrier-trees-steps)=
