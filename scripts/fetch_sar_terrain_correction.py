@@ -293,7 +293,15 @@ def _fetch_dem(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
     logger.info("reading {} DEM tile(s) over {}", len(hrefs), bbox)
     sources = [rasterio.open(f"{h}?{token}") for h in hrefs]
     try:
-        heights, transform = merge(sources, bounds=tuple(bbox))
+        # the box snapped outwards to the tiles' own cell edges, so no cell moves
+        t = sources[0].transform
+        snapped = (
+            t.c + np.floor((west - t.c) / t.a) * t.a,
+            t.f + np.ceil((south - t.f) / t.e) * t.e,
+            t.c + np.ceil((east - t.c) / t.a) * t.a,
+            t.f + np.floor((north - t.f) / t.e) * t.e,
+        )
+        heights, transform = merge(sources, bounds=snapped)
         profile = sources[0].profile
     finally:
         for src in sources:
@@ -304,7 +312,7 @@ def _fetch_dem(cfg: dict[str, Any], out_dir: Path, lonlat: np.ndarray) -> dict[s
     with rasterio.open(out_dir / "dem.tif", "w", **profile) as dst:
         dst.write(heights)
         dst.update_tags(vertical_datum=dem["datum"], units="m")
-    return {"hrefs": hrefs, "bbox": bbox, "shape": list(heights.shape[1:])}
+    return {"hrefs": hrefs, "bounds": list(snapped), "shape": list(heights.shape[1:])}
 
 
 def _opera_env(netrc: Path, cookies: Path) -> dict[str, str]:

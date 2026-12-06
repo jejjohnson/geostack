@@ -208,7 +208,7 @@ with a and θ\_loc the per-cell vectors. The terrain-flattened, geocoded image i
 
 Along one range line (fixed azimuth time), let x be the ground distance from the sensor's nadir, z(x) the terrain, r(x) the slant range and α(x) the look angle from the sensor's vertical. Then:
 
-- **Active layover** where r decreases as x increases, ∂r/∂x ≤ 0. Locally this is the slope rule: the terrain's slope towards the sensor is at least the look angle. It needs no neighbours.
+- **Active layover** where r decreases as x increases, ∂r/∂x ≤ 0. Locally this is the slope rule: the terrain's slope towards the sensor is at least the ellipsoid incidence θ at the facet, the angle between the line of sight and the ellipsoid's normal there. A step along the facet changes the slant range by sin(θ − β) per metre, with β the slope, so the slant range stops growing where β ≥ θ. The look angle α at the sensor is smaller than θ on a curved Earth (by about 4° at 35° of incidence from 693 km), so comparing the slope with α flags slopes between the two that are not in layover. It needs no neighbours.
 - **Passive layover** at points whose slant range falls inside the range interval of an active-layover point: they are imaged on top of it. This needs the whole line.
 - **Shadow** where the look angle is below the running maximum of the look angles nearer the sensor, α(x) < max\_{x′ < x} α(x′): something nearer hides the point. This needs a cumulative maximum along the line, which the array API does not have (G9).
 
@@ -413,7 +413,7 @@ local_incidence, projection = rmx.sar.local_angles(
 projected_area = rmx.sar.gamma_area(facet_area, local_incidence)
 
 # proposed (G5)
-# active layover: slope towards the sensor ≥ look angle (elementwise)
+# active layover: slope towards the sensor ≥ ellipsoid incidence at the facet (elementwise)
 # (N_Ω,), (N_Ω,) → (N_Ω,) bool
 active_layover = rmx.sar.active_layover(local_incidence, look_angle)
 

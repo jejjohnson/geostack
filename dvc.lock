@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   sar_geocoding_prototype:
-    cmd: python docs/design/prototypes/sar_geocoding.py
+    cmd: python docs/design/prototypes/sar_geocoding.py 
       results/metrics/sar_geocoding.json
     deps:
     - path: docs/design/prototypes/sar_geocoding.py
@@ -72,3 +72,101 @@ stages:
       hash: md5
       md5: e00bdd347a0760ef7cb6bfd605147967
       size: 1677
+  sar_terrain_correction_data:
+    cmd: python scripts/fetch_sar_terrain_correction.py
+    deps:
+    - path: scripts/fetch_sar_terrain_correction.py
+      hash: md5
+      md5: 810e2f7ca23b8924062ad9640410b967
+      size: 18640
+    params:
+      configs/sar_terrain_correction.yaml:
+        dem:
+          collection: cop-dem-glo-30
+          margin_m: 3000.0
+          datum: EGM2008
+        opera:
+          granules:
+          - OPERA_L2_RTC-S1_T064-135596-IW1_20240806T015418Z_20240806T104030Z_S1A_30_v1.0
+          - OPERA_L2_RTC-S1_T064-135597-IW1_20240806T015421Z_20240806T104030Z_S1A_30_v1.0
+          url: https://datapool.asf.alaska.edu/RTC/OPERA-S1
+          layers:
+          - VV
+          - mask
+        scene:
+          item: S1A_IW_GRDH_1SDV_20240806T015404_20240806T015429_055086_06B638
+          pol: VV
+          stac_api: https://planetarycomputer.microsoft.com/api/stac/v1
+          sas_api: https://planetarycomputer.microsoft.com/api/sas/v1/token
+          margin_lines: 300
+          margin_columns: 1000
+        window:
+          centre_lon: -121.7604
+          centre_lat: 46.8529
+          half_size_m: 10000.0
+          pixel_m: 30.0
+          crs: EPSG:32610
+    outs:
+    - path: data/raw/sar_terrain_correction
+      hash: md5
+      md5: a16c5d0ee6335e49352080f227218e58.dir
+      size: 32412260
+      nfiles: 10
+  sar_terrain_correction:
+    cmd: pixi run -e numerics python notebooks/sar_terrain_correction.py
+    deps:
+    - path: data/raw/sar_terrain_correction
+      hash: md5
+      md5: a16c5d0ee6335e49352080f227218e58.dir
+      size: 32412260
+      nfiles: 10
+    - path: notebooks/sar_terrain_correction.py
+      hash: md5
+      md5: 54ed00c91180940e656128bdf3919d0c
+      size: 19939
+    - path: references/geostack/geotoolz/packages/geotoolz-array/src
+      hash: md5
+      md5: 1b69e2f9fd51b5cbc52ae7966a8df98e.dir
+      size: 281046
+      nfiles: 22
+    - path: references/geostack/geotoolz/packages/geotoolz-ops/src
+      hash: md5
+      md5: c52a28a80785443ab6168c7e473bf218.dir
+      size: 1523883
+      nfiles: 108
+    - path: references/geostack/geotoolz/packages/geotoolz-products/src
+      hash: md5
+      md5: c4afe9cf4d735a01b57c60ad60a9905c.dir
+      size: 492511
+      nfiles: 59
+    - path: references/numerics/radiomax/src
+      hash: md5
+      md5: 6eb3c52be7f9aa50d7ad047261f2302a.dir
+      size: 227124
+      nfiles: 47
+    params:
+      configs/sar_terrain_correction.yaml:
+        compare:
+          gamma0_floor: 1e-06
+          histogram_range_db:
+          - -6.0
+          - 6.0
+          histogram_bins: 120
+          map_range_db:
+          - -25.0
+          - 5.0
+          shift_upsample: 20
+        correct:
+          scheme: linear
+          upsample_default:
+          upsample_coarse: 1
+    outs:
+    - path: docs/images/sar_terrain_correction
+      hash: md5
+      md5: 3c7d20b61199afaaf46fee0ebc0bfdb6.dir
+      size: 648529
+      nfiles: 3
+    - path: results/metrics/sar_terrain_correction.json
+      hash: md5
+      md5: 0a23d0cd966842f032c8925dc196c3a2
+      size: 1863
