@@ -41,20 +41,18 @@ import json
 import warnings
 from pathlib import Path
 
+import geoops as gz
+import geoproducts
 import matplotlib
-
-matplotlib.use("Agg")
-import geoops as gz  # noqa: E402
-import geoproducts  # noqa: E402
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-import radiomax.sar as rsar  # noqa: E402
-import rasterio  # noqa: E402
-import yaml  # noqa: E402
-from geoarray import Grid  # noqa: E402
-from geoarray.coords import Vertical  # noqa: E402
-from geophysix.earth import geodetic_to_ecef  # noqa: E402
-from pyproj import Transformer  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+import radiomax.sar as rsar
+import rasterio
+import yaml
+from geoarray import Grid
+from geoarray.coords import Vertical
+from geophysix.earth import geodetic_to_ecef
+from pyproj import Transformer
 
 # the measurement GeoTIFF of the SAFE window carries no georeferencing, by design
 warnings.filterwarnings("ignore", category=rasterio.errors.NotGeoreferencedWarning)
@@ -112,7 +110,7 @@ print(
 # %% [markdown]
 # ## 2 The DEM on OPERA's grid
 #
-# Both products are compared on OPERA's grid: 30 m UTM zone 10N cells, whose edges sit on multiples of 30 m. `TerrainCorrect` returns its products on the DEM's grid, so the DEM is resampled onto OPERA's grid first, grown by a margin on every side so that terrain nearer the sensor can cast shadow into the window; the products are then cropped back to the window, where they line up with OPERA's cells one for one. The resampling is bilinear, through `geoops.geom.Reproject` onto a `geoarray.Grid`. The heights stay above EGM2008, labelled as such, and `TerrainCorrect` converts them to ellipsoidal heights itself (`ToEllipsoidal`).
+# Both products are compared on OPERA's grid: 30 m UTM zone 10N cells, whose edges sit on multiples of 30 m. `TerrainCorrect` returns its products on the DEM's grid, so the DEM is resampled onto OPERA's grid first, grown by a margin on every side so that terrain nearer the sensor can cast shadow into the window; the products are then cropped back to the window, where they line up with OPERA's cells one for one. The resampling is bilinear, through `geoops.geom.Reproject` onto a `geoarray.Grid`. The heights stay above EGM2008, labelled as such, and `TerrainCorrect` converts them to ellipsoidal heights itself (`ToEllipsoidal`). That needs PROJ's EGM2008 grid; the pixi environment turns on PROJ's network access (`PROJ_NETWORK=ON`), so PROJ fetches the part of the grid it reads.
 
 # %%
 dem_path = RAW / "dem.tif"

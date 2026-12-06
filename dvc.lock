@@ -77,8 +77,8 @@ stages:
     deps:
     - path: scripts/fetch_sar_terrain_correction.py
       hash: md5
-      md5: 810e2f7ca23b8924062ad9640410b967
-      size: 18640
+      md5: 77715d4bfd263ff65e5926c99d92309c
+      size: 19359
     params:
       configs/sar_terrain_correction.yaml:
         dem:
@@ -109,21 +109,21 @@ stages:
     outs:
     - path: data/raw/sar_terrain_correction
       hash: md5
-      md5: a16c5d0ee6335e49352080f227218e58.dir
-      size: 32412260
+      md5: 838c8689f0c62a7ce76bd34dce369bad.dir
+      size: 32412255
       nfiles: 10
   sar_terrain_correction:
     cmd: pixi run -e numerics python notebooks/sar_terrain_correction.py
     deps:
     - path: data/raw/sar_terrain_correction
       hash: md5
-      md5: a16c5d0ee6335e49352080f227218e58.dir
-      size: 32412260
+      md5: 838c8689f0c62a7ce76bd34dce369bad.dir
+      size: 32412255
       nfiles: 10
     - path: notebooks/sar_terrain_correction.py
       hash: md5
-      md5: 54ed00c91180940e656128bdf3919d0c
-      size: 19939
+      md5: 15aa5df979453de30395b16852a1ce70
+      size: 21839
     - path: references/geostack/geotoolz/packages/geotoolz-array/src
       hash: md5
       md5: 1b69e2f9fd51b5cbc52ae7966a8df98e.dir
