@@ -18,8 +18,8 @@ The status table at the end is the single record of progress: every pull request
 :::{important} TL;DR
 - **21 pages and a glossary:** the courses hub, 13 courses, the capstone bank, 3 campaigns, the tech stack, and 2 geoapps design docs, plus one glossary page for their shared vocabulary. Nothing else from the hub's "Docs and notes" list moves in this round.
 - **Native MyST, like the lenses:** frontmatter, an abstract, dollar maths, code sketches, and a "Sources and status" dropdown. No embedded original HTML page.
-- **Figures at artifact quality, drawn once:** every figure is a numbered `{figure}` holding an `{anywidget}` that renders the artifact's own HTML, interaction included. A figure has one home page; every other page links to it or embeds it, and never redraws it ([](#cm-figures)).
-- **As much MyST as the content allows:** a MyST element wherever one carries the meaning (definitions, algorithms, exercises, glossary terms, labelled equations, tabs, cards, includes), and raw HTML only inside figures ([](#cm-myst)).
+- **Figures at artifact quality, drawn once:** live figures in HTML, as the lenses have, as detailed as the artifact's. A figure has one home page; every other page links to it or embeds it, and never redraws it ([](#cm-figures)).
+- **As much MyST as the content allows:** a MyST element wherever one carries the meaning (definitions, algorithms, exercises, glossary terms, labelled equations, tabs, cards, includes), and raw HTML only inside live figures ([](#cm-myst)).
 - **One page per course**, its chapters as sections of that page.
 - **Campaigns live under Applications**, as children of the application they work through; the capstone bank stays under Courses and links to them.
 - **Six pull requests:** the hub and one course first as the pattern check, then one per course layer, then the campaigns, then the design pages.
@@ -73,8 +73,6 @@ Courses                                 new section, after Lenses
 │   └─ 13 · Geo-apps and serving        course_geo_apps.md
 ├─ Capstone bank                        course_capstone_bank.md
 └─ Glossary                             course_glossary.md, new
-                                        (shared/ and figures/ hold
-                                         includes and widgets, not pages)
 Applications
 ├─ Application stack
 │   ├─ Sources
@@ -98,7 +96,7 @@ Design
 ```
 
 Course pages live in `docs/courses/`, campaigns in `docs/applications/`, and the three design pages in `docs/design/`.
-Text that several course pages share word for word lives in `docs/courses/shared/`, and every figure widget in `docs/figures/<home page>/`; neither folder is in the toc.
+Text that several course pages share word for word lives in `docs/courses/shared/`, which is not in the toc.
 The glossary is the one page with no artifact behind it: it holds the course vocabulary, defined once (see [](#cm-myst)).
 
 **Every file name is unique across the whole site.**
@@ -142,7 +140,7 @@ The ids are written as code, not as links, for the reason in [](#cm-links).
 (cm-format)=
 ## The page format
 
-The format is the one the lenses set, with two changes: figures are widgets ([](#cm-figures)), and MyST elements replace the raw HTML the lenses still use ([](#cm-myst)).
+The format is the one the lenses set, with one change: MyST elements replace raw HTML everywhere but inside figures ([](#cm-myst)).
 [Data levels](#lens-data-levels) and [Storage formats](#bg-storage-formats) are the models for everything else.
 
 ### Frontmatter
@@ -186,7 +184,7 @@ The date is the date the source was last changed, as the source shows it; the nu
 - One sentence per line; no hard wrapping.
 - Maths in dollar maths, display equations one per block; the role colours use the site macros (`\rIn`, `\rExt`, `\rPar`, `\rCon`, `\rSta`, `\rEst`, `\rOut` in `myst.yml`).
 - None of the macros that break on a phone: `\!`, `\,`, `\;`, `\quad`, `\qquad`, `\boxed`, `\big`, `\tfrac`, `\cdots`.
-- No Unicode maths in prose or figures: prose uses dollar maths, figures MathML, and Unicode equations belong only in the comments of code sketches.
+- No Unicode maths in prose or figures: both use dollar maths, and Unicode equations belong only in the comments of code sketches.
 - Code follows the `style-code-sketch` standard, with the status markers and shape comments it asks for.
 - Never mark a name `today` without finding it in the capability indexes at the current pins; a name that was not checked is `not pinned`.
 - Citations go into `references.bib` and are cited with `[@key]`.
@@ -195,50 +193,50 @@ The date is the date the source was last changed, as the source shows it; the nu
 ## Figures
 
 The artifacts' figures are their strongest part, and the migration must not lose them.
+They are rebuilt the way the lenses rebuilt theirs: as live figures in the page, written in HTML and styled by `docs/assets/geostack.css`, so they are part of the page itself and readable by search, print and readers without JavaScript.
 Five rules hold for every figure on a migrated page.
 
-1. **Numbered and captioned.** Every figure is a `{figure}` with a label `fig-<page label>-<name>`, named rather than numbered so that it survives reordering, and a caption that says what to look at.
-   The page's frontmatter turns figure numbering on, so cross-references read "Figure 3" and show a preview on hover.
-2. **Artifact quality.** Inside the `{figure}` sits an `{anywidget}` whose module renders the figure's HTML and SVG as the artifact drew it: the same layout, colours and interaction.
-   A phase switcher, a slider or the ocean campaign's experiment card keeps working.
+1. **Artifact quality.** A figure keeps the artifact's layout, colours and detail; a figure that comes out simpler than its source is not finished.
+2. **Labelled and captioned.** Every figure is a `{div}` of class `gs-figure` with a label `fig-<page label>-<name>`, named rather than numbered so that it survives reordering, and a caption in a nested `{div}` of class `gs-figcap` that says what to look at.
+   Live figures are not numbered, so a cross-reference to one writes its own text: `[the six phases](#fig-campaign-methane-phases)`.
 3. **Drawn once.** A figure has one home: the page that owns its idea.
-   Every other page links to it, `[](#fig-…)`, or shows it inline with `![](#fig-…)`, which embeds the figure from its home; no page copies or redraws a figure.
+   Every other page links to it, or shows it inline with `{embed}`, which copies the figure from its home at build time; no page redraws a figure.
    A figure already on the site, such as the data-levels ladder of the [data levels lens](#lens-data-levels), is embedded as it is.
 4. **Registered.** The figure register in [](#cm-figure-register) lists each shared figure, its home and the pages that use it; a pull request that adds a figure checks the register first and adds its row.
-5. **Readable without the figure.** A widget is drawn by JavaScript in the reader's browser, so search engines, printing and readers without JavaScript do not see it; the caption and the text around it must carry the point on their own.
+5. **Static.** A live figure has no script; what the artifact made interactive becomes static, by the rules in [](#cm-convert).
 
 ### How a figure is built
 
-```text
-docs/figures/
-├─ gs-widgets.css                  the shared kit, passed to every widget with :css:
-└─ <home page>/
-    └─ <name>.mjs                  one module per figure: its HTML, its own rules, its script
+```markdown
+(fig-campaign-methane-phases)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow gs-cp-phases" aria-label="The six phases of the methane campaign">
+<div class="gs-step gs-step-data"><span class="gs-name">Explore</span> …</div>
+<div class="gs-arrow"><span class="gs-arrow-label">labelled scenes</span></div>
+…
+</div>
+
+:::{div}
+:class: gs-figcap
+The six phases of the methane campaign, each with its data, model, pipeline and app.
+:::
+::::
 ```
 
 ```markdown
-:::{figure}
-:label: fig-campaign-methane-phases
-
-::::{anywidget} ../figures/campaign_methane/phases.mjs
-:css: ../figures/gs-widgets.css
-{"start": "reference"}
-::::
-
-The six phases of the methane campaign; choose a phase to see its data, model, pipeline and app.
+:::{embed} #fig-campaign-methane-phases
 :::
 ```
 
-- **The module** exports `render({ model, el })`, writes the figure into `el`, and wires any interaction; the JSON body passes the figure its settings.
-  It is self-contained: the build copies the module and the stylesheet, but nothing either of them imports.
-- **Styles** come from `gs-widgets.css`, the widget counterpart of `geostack.css`; rules used by one figure only go inside its module.
-- **Colours** are the site's tokens (`--gs-*` from `geostack.css`, `--myst-color-*` from the theme), set on the page root for light and dark; custom properties pass into the widget's shadow DOM, so a figure follows the theme without code of its own.
-- **Maths** inside a figure is MathML, rendered once when the figure is written (KaTeX's MathML output does this); browsers draw MathML natively, so the figure loads no maths library.
-- **Width:** a figure fits a 390 px phone; one too wide to fit scrolls sideways inside itself, never the page.
-- **Shadow DOM:** the theme mounts each widget in its own shadow root, so page styles do not reach in and the figure's styles do not leak out.
+- **Raw HTML cannot hold maths**, so a figure with maths is written as nested `{div}`s whose text sits in paragraphs of `{span}` roles, as the lens figures do; `display: contents` on `.gs-figure p` lets those spans lay out as if the paragraph were not there.
+- **Reuse the shared kit first:** `gs-flow`, `gs-step`, `gs-arrow`, `gs-join`, `gs-split`, `gs-pair`, `gs-badge`, `gs-chip`, the legend and the shelf colours.
+- **New classes** get one prefix per family, in their own commented section of `geostack.css`: `gs-co-` for the courses (hub layers, chapter lists, ownership tables), `gs-cp-` for the campaigns (phase grid, course rows), `gs-ts-` for the tech stack, `gs-ga-` for the geoapps pages.
+- **Colours** are the tokens of `geostack.css`, which are redefined under `html.dark`, so every figure reads in both themes.
+- **Width:** a figure fits a 390 px phone; one that cannot scrolls sideways inside a `gs-scroll` wrapper, never the page.
 
-What was checked, with mystmd 1.15 and myst-theme 2.1: a `{figure}` holding an `{anywidget}` builds, is numbered, resolves as a cross-reference and embeds on another page; the build copies the module and the `:css:` file; the theme renders widgets in a shadow root and links the `:css:` file inside it.
-What was not: how the figures look in the book theme, which could not be downloaded here; pull request 1 settles that with the first figures.
+Checked with mystmd 1.15: a labelled live figure resolves as a cross-reference and `{embed}` copies it onto another page with its HTML and maths intact.
 
 (cm-figure-register)=
 ### Figure register
@@ -261,7 +259,7 @@ Shared figures expected from a first reading of the sources; each pull request c
 (cm-myst)=
 ## Using MyST to the full
 
-Each page uses the MyST element that carries its meaning, and raw HTML appears only inside figure modules.
+Each page uses the MyST element that carries its meaning, and raw HTML appears only inside live figures.
 Every element below was checked to build with mystmd 1.15.
 
 | Element | Used for |
@@ -271,7 +269,7 @@ Every element below was checked to build with mystmd 1.15.
 | `abbreviations` in `myst.yml` | acronyms used across pages (IME, CSF, STAC, COG, GSD, SSH), expanded on hover; a page's own go in its frontmatter |
 | `+++ {"part": "abstract"}` | the abstract |
 | Cross-references `[](#label)` | every link inside the site, with numbered text and a hover preview |
-| `![](#label)` and `{embed}` | showing a figure, table or block from its home page |
+| `{embed}` | showing a figure, table or block from its home page |
 | `{include}` | text several pages share word for word, kept in `docs/courses/shared/`; text that differs per course is written per page |
 | Labelled equations, `$$ … $$ (eq-…)` | every display equation another sentence refers to |
 | `{prf:definition}`, `{prf:theorem}`, `{prf:algorithm}`, `{prf:example}` | definitions, results, algorithms and worked examples, labelled and numbered |
@@ -285,11 +283,12 @@ Every element below was checked to build with mystmd 1.15.
 | `{button}` | a call to action, such as "start the course" |
 | Admonitions: `important`, `seealso`, `note`, `warning`, `{dropdown}` | the TL;DR, the running example, side notes, pitfalls, long detail |
 | `{aside}` | a margin note that the main text does not depend on |
-| `{figure}` with `{anywidget}` | every figure ([](#cm-figures)) |
+| `{div}` of class `gs-figure` | every figure drawn in HTML ([](#cm-figures)) |
+| `{figure}` | an image or a plot saved as a file, numbered and captioned |
 | `{mermaid}` | a small flow nobody would style, inside a `{figure}` |
 | Roles `{abbr}`, `{kbd}`, `{sub}`, `{sup}`, `{si}`, `{cite:t}`, `{cite:p}` | inline abbreviations, keys, sub- and superscripts, units, citations |
 
-Not used: `{iframe}`, since nothing is embedded from another site; `{code-cell}` and execution, since notebooks are not rendered into the site; and PDF or Typst exports, whose templates come from a server this build cannot always reach.
+Not used: `{anywidget}`, since figures stay in the page and need no script; `{iframe}`, since nothing is embedded from another site; `{code-cell}` and execution, since notebooks are not rendered into the site; and PDF or Typst exports, whose templates come from a server this build cannot always reach.
 
 (cm-convert)=
 ## Converting each kind of source element
@@ -304,13 +303,13 @@ Not used: `{iframe}`, since nothing is embedded from another site; `{code-cell}`
 | A term used across courses | a `{term}` that links to the glossary |
 | "How to read a chapter card", code conventions and other sections every course repeats | one `{include}` from `docs/courses/shared/`, if the text is the same in every course |
 | A diagram drawn in HTML or SVG | a figure ([](#cm-figures)) |
-| A diagram another page already draws | an embed of that page's figure, `![](#fig-…)` |
+| A diagram another page already draws | an `{embed}` of that page's figure |
 | A table | a `{list-table}` or `{table}` with a caption and a label; one wider than a phone is split, or its last columns go into a dropdown |
 | A tile grid of links | a `{grid}` of `{card}`s |
-| A phase switcher (campaigns) | part of the phase figure's widget if it switches a diagram; a `{tab-set}` if it switches text and tables |
+| A phase switcher (campaigns) | a `{tab-set}` with one `{tab-item}` per phase; a diagram that changed with the switch is drawn once per phase or once with every phase in it |
 | The same operation in several tools | a `{tab-set}`, one tab per tool |
 | A filter or toggle on a list of courses | dropped; the list is a grid and shows everything |
-| The ocean campaign's "Build an experiment" card | a widget figure, interactive as in the source |
+| The ocean campaign's "Build an experiment" card | a static table of its axes (variables, retrievals, sensors, physics) and its preset experiments, one `{tab-item}` per preset |
 | A link to another migrated page | a cross-reference by label, `[text](#label)` |
 | A link to this site (`jejjohnson.github.io/geostack/…`) | a cross-reference by label |
 | A link to an artifact not migrated | removed from the text; named in the Sources dropdown |
@@ -332,7 +331,7 @@ When it moves later, its new page gets the cross-references.
 3. Check the figure register: which of the source's figures already have a home, and which this page will be home to.
 4. Write the frontmatter, the abstract and the section headings with their labels, mirroring the source's order.
 5. Convert the prose, then the tables, then the maths, then the code sketches, using the MyST elements in [](#cm-myst).
-6. Build the figures this page is home to as widget modules, and embed or link the rest; add their rows to the register.
+6. Build the figures this page is home to, adding CSS only under the family's prefix, and embed or link the rest; add their rows to the register.
 7. Add new terms to the glossary and mark their uses with `{term}`.
 8. Turn the links into cross-references by label, by the rules in [](#cm-links).
 9. Add the page to the `toc` in `myst.yml` at its place in [](#cm-toc).
@@ -352,25 +351,22 @@ grep -nE '\\(!|,|;|quad|qquad|boxed|big|tfrac|cdots)' docs/courses/*.md docs/app
 # no claude.ai links on the new pages
 grep -n 'claude\.ai' docs/courses/*.md docs/applications/campaign_*.md
 
-# no raw HTML on the pages themselves: it belongs in figure modules
+# raw HTML lines: each must sit inside a gs-figure div
 grep -nE '^\s*<(div|span|svg|table)' docs/courses/*.md docs/applications/campaign_*.md
-
-# every figure module parses
-for f in docs/figures/*/*.mjs; do node --check "$f" || echo "broken: $f"; done
 ```
 
-Then look at each new page in `make docs-serve`, light and dark, at desktop width and at 390 px, against the source side by side: every section, figure and table of the source is there or is listed as left out in the Sources dropdown, every figure is numbered and works in both themes, and nothing is wider than the phone.
+Then look at each new page in `make docs-serve`, light and dark, at desktop width and at 390 px, against the source side by side: every section, figure and table of the source is there or is listed as left out in the Sources dropdown, every figure is as detailed as its source and reads in both themes, and nothing is wider than the phone.
 
 (cm-prs)=
 ## Pull requests
 
 Each pull request has its own branch from `main`, a title that passes the Conventional Commits check, and a description that lists its pages as a checklist.
-The first is a pattern check: review it before the rest start, since every later page copies its decisions, its widget kit and its first figures.
+The first is a pattern check: review it before the rest start, since every later page copies its decisions, its styles and its first figures.
 
 | PR | Branch | Pages | Title |
 | --- | --- | --- | --- |
 | 0 | `docs/courses-migration-plan` | this page | `docs(design): plan the courses migration` |
-| 1 | `docs/courses-hub` | hub, 2 · Geospatial foundations, the glossary, `gs-widgets.css`, the Courses section in the toc | `docs(courses): add the courses hub and the geospatial course` |
+| 1 | `docs/courses-hub` | hub, 2 · Geospatial foundations, the glossary, the `gs-co-` styles, the Courses section in the toc | `docs(courses): add the courses hub and the geospatial course` |
 | 2 | `docs/courses-foundations-theory` | 1 · Maths, 3 · Operators, 4 · Numerical methods, 5 · Mathematical modelling, 6 · Scientific ML | `docs(courses): add the foundations and theory courses` |
 | 3 | `docs/courses-computing` | 7 to 11 | `docs(courses): add the computing courses` |
 | 4 | `docs/courses-delivery` | 12, 13, the capstone bank | `docs(courses): add the delivery courses and the capstone bank` |
@@ -388,14 +384,14 @@ A cross-reference to a page that lands in a later pull request is written as pla
 | CM-D1 | One page per course; chapters are sections of it, not pages, since a chapter is a card, not a text | decided 7 Dec 2026 |
 | CM-D2 | Campaigns live under Applications, each a child of the application it works through; the capstone bank stays under Courses | decided 7 Dec 2026 |
 | CM-D3 | The existing Sources, Land extremes and Ocean surface pages stay as they are in this round, beside their campaigns | decided 7 Dec 2026 |
-| CM-D4 | Interactive parts are kept, inside figure widgets; a switch between blocks of text becomes a `{tab-set}`; filters on lists are dropped; the original HTML page is not kept | decided 7 Dec 2026 (revised: first written as "interactive parts become static") |
+| CM-D4 | Interactive parts become static; a switch between views becomes a `{tab-set}`; filters on lists are dropped; the original HTML page is not kept | decided 7 Dec 2026 |
 | CM-D5 | Lenses and courses that share a subject are cross-linked, not merged: numerical methods, mathematical modelling and scientific ML each have both, and the data-engineering lens is split across the five computing courses | decided 7 Dec 2026 |
 | CM-D6 | Only the 21 pages in [](#cm-inventory) move in this round, plus a glossary page for their vocabulary | decided 7 Dec 2026 |
 | CM-D7 | No page links to a claude.ai artifact | decided 7 Dec 2026 |
 | CM-D8 | Course and campaign files carry a `course_` or `campaign_` prefix so that no address collides | forced: MyST addresses come from file names |
-| CM-D9 | Every figure is a numbered `{figure}` holding an `{anywidget}` that renders the artifact's HTML | decided 7 Dec 2026 |
+| CM-D9 | Figures are live figures in the page, as the lenses have, at the artifact's level of detail; not widgets, which search, print and readers without JavaScript would miss | decided 7 Dec 2026 |
 | CM-D10 | A figure is drawn once, on its home page; other pages link to it or embed it | decided 7 Dec 2026 |
-| CM-D11 | Pages use the MyST element that carries the meaning; raw HTML appears only inside figure modules | decided 7 Dec 2026 |
+| CM-D11 | Pages use the MyST element that carries the meaning; raw HTML appears only inside live figures | decided 7 Dec 2026 |
 
 (cm-open)=
 ## Open questions
@@ -405,9 +401,8 @@ A cross-reference to a page that lands in a later pull request is written as pla
 | CM-Q1 | Merge the Sources, Land extremes and Ocean surface pages into their campaigns, or trim them to the parts the campaigns do not cover | trim, after pull request 5: the application pages keep the method ladders, the campaigns the phases |
 | CM-Q2 | Generate the tech stack page from the submodules, as the capability indexes are, rather than converting it by hand | yes, once the page format is settled: its table of libraries, versions and imports goes stale with every pin |
 | CM-Q3 | Commit the methane schema's SQL files and test that they load, so the design page cannot drift from working SQL | yes, but in the repository that will own geoapps, not here: geostack has no package |
-| CM-Q4 | Keep an "Open the full page" link to the original HTML for the interactive parts, as some design pages do | no: CM-D4 keeps the interaction inside figure widgets |
-| CM-Q5 | Move the lenses' live figures (raw HTML in `{div}`s) to widget figures, so the whole site has one kind of figure | yes, but after the migration, one lens per pull request |
-| CM-Q6 | A figure that has no interaction is drawn by JavaScript all the same, so it is missing from search, print and readers without JavaScript | accept for now; if it matters, a build step can also write each widget's HTML into the page as a fallback |
+| CM-Q4 | Keep an "Open the full page" link to the original HTML for the interactive parts, as some design pages do | no, unless the static version of the ocean experiment card loses something a reader needs |
+| CM-Q5 | Number live figures, which MyST numbers only inside `{figure}`, by a caption convention or a build step | not yet: named labels and written link text are enough until a page needs "Figure n" |
 
 (cm-status)=
 ## Status
