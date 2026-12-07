@@ -435,11 +435,11 @@ Update this table in every pull request of the migration: the pull request numbe
 | 4 · Numerical methods | #387 | merged |
 | 5 · Mathematical modelling | #387 | merged |
 | 6 · Scientific ML | #387 | merged |
-| 7 · Data structures | PR3 | in review |
-| 8 · Algorithms | PR3 | in review |
-| 9 · Databases | PR3 | in review |
-| 10 · Orchestration | PR3 | in review |
-| 11 · Engineering | PR3 | in review |
+| 7 · Data structures | #389 | in review |
+| 8 · Algorithms | #389 | in review |
+| 9 · Databases | #389 | in review |
+| 10 · Orchestration | #389 | in review |
+| 11 · Engineering | #389 | in review |
 | 12 · Visualisation and communication | 4 | not started |
 | 13 · Geo-apps and serving | 4 | not started |
 | Capstone bank | 4 | not started |
