@@ -284,7 +284,7 @@ Every element below was checked to build with mystmd 1.15.
 | `{list-table}`, `{csv-table}`, `{table}` | tables with a caption and a label; a long generated table can be a CSV file |
 | `{code-block}` with `:caption:`, `:label:`, `:emphasize-lines:` | code sketches that the text refers to |
 | `{tab-set}` with `{tab-item}` | one thing in several forms: pandas, DuckDB and SQL side by side; a synthetic twin and the real data |
-| `{grid}` with `{card}` and `:link:` | tiles: the hub's course map, a campaign's phases, a course's companions |
+| `{grid}` with `{card}` and `:link:` | a few short tiles, such as a course's companions; a list of courses or of anything with more than a line to say is a run of `###` sections instead, each heading linking to its page, as on the [hub](#course-hub-courses) |
 | `{toc}` | the hub's lists of pages, drawn from the toc instead of written by hand |
 | `{button}` | a call to action, such as "start the course" |
 | Admonitions: `important`, `seealso`, `note`, `warning`, `{dropdown}` | the TL;DR, the running example, side notes, pitfalls, long detail |
@@ -311,7 +311,7 @@ Not used: `{anywidget}`, since figures stay in the page and need no script; `{if
 | A diagram drawn in HTML or SVG | a figure ([](#cm-figures)) |
 | A diagram another page already draws | an `{embed}` of that page's figure |
 | A table | a `{list-table}` or `{table}` with a caption and a label; one wider than a phone is split, or its last columns go into a dropdown |
-| A tile grid of links | a `{grid}` of `{card}`s |
+| A tile grid of links | a `###` section per tile, its heading linking to the page; a `{grid}` of `{card}`s only for a few one-line tiles |
 | A phase switcher (campaigns) | a `{tab-set}` with one `{tab-item}` per phase; a diagram that changed with the switch is drawn once per phase or once with every phase in it |
 | The same operation in several tools | a `{tab-set}`, one tab per tool |
 | A filter or toggle on a list of courses | dropped; the list is a grid and shows everything |

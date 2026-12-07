@@ -3001,7 +3001,3 @@ a.gs-co-tile:hover .gs-co-tname { text-decoration: underline; }
   .gs-co-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .gs-co-set .gs-arrow { margin-left: 0; }
 }
-
-/* A course card on the hub: a native MyST card in a {div} that names its family, which colours the left edge. */
-.gs-co-card { display: flex; }
-.gs-co-card > * { flex: 1; margin: 0 !important; border-left: 4px solid var(--c) !important; }

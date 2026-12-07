@@ -32,34 +32,34 @@ Every course has the same shape: a running example, a contents strata, chapters 
 
 <div class="gs-co-set" aria-label="The thirteen courses in four layers, foundations first">
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths</span></div><div class="gs-co-tiles">
-<div class="gs-co-tile gs-co-dom"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></div>
+<a class="gs-co-tile gs-co-dom" href="#course-hub-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
 <a class="gs-co-tile gs-co-clo" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Theory</span><span class="gs-co-rowsub">the objects and methods</span></div><div class="gs-co-tiles">
-<div class="gs-co-tile gs-co-sol"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></div>
-<div class="gs-co-tile gs-co-tra"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></div>
-<div class="gs-co-tile gs-co-int"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></div>
-<div class="gs-co-tile gs-co-lrn"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></div>
+<a class="gs-co-tile gs-co-sol" href="#course-hub-operators"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></a>
+<a class="gs-co-tile gs-co-tra" href="#course-hub-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
+<a class="gs-co-tile gs-co-int" href="#course-hub-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
+<a class="gs-co-tile gs-co-lrn" href="#course-hub-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
-<div class="gs-co-tile gs-co-dif"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></div>
-<div class="gs-co-tile gs-co-lin"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></div>
-<div class="gs-co-tile gs-co-cov"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></div>
-<div class="gs-co-tile gs-co-par"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></div>
-<div class="gs-co-tile gs-co-int"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></div>
+<a class="gs-co-tile gs-co-dif" href="#course-hub-data-structures"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></a>
+<a class="gs-co-tile gs-co-lin" href="#course-hub-algorithms"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></a>
+<a class="gs-co-tile gs-co-cov" href="#course-hub-databases"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></a>
+<a class="gs-co-tile gs-co-par" href="#course-hub-orchestration"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></a>
+<a class="gs-co-tile gs-co-int" href="#course-hub-engineering"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Delivery</span><span class="gs-co-rowsub">to people</span></div><div class="gs-co-tiles">
-<div class="gs-co-tile gs-co-comp"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></div>
-<div class="gs-co-tile gs-co-per"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></div>
+<a class="gs-co-tile gs-co-comp" href="#course-hub-visualisation"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></a>
+<a class="gs-co-tile gs-co-per" href="#course-hub-geo-apps"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></a>
 </div></div>
 </div>
 
 :::{div}
 :class: gs-figcap
-The thirteen courses in their four layers, read top to bottom; each layer feeds the ones below it.
+The thirteen courses in their four layers, read top to bottom; each layer feeds the ones below it. Choose a course to read about it.
 :::
 ::::
 
@@ -129,17 +129,13 @@ Every project is scored against a [GeoBench](#lens-geobench) card, and can be cl
 (course-hub-courses)=
 ## All courses
 
-In the order of the layers, foundations first.
+In the order of the layers, foundations first: for each course, the question it answers, its size, its parts and where to start.
 
-::::::{grid} 1 1 2 2
+(course-hub-maths)=
+### 1 · Maths for Earth Scientists
 
-:::::{div}
-:class: gs-co-card gs-co-dom
-::::{card} 1 · Maths for Earth Scientists
-:footer: Start with Module 0, the computational lab.
 **Which mathematics does the Permian methane problem need, from algebra to PDEs and inverse problems?**
-
-<span class="gs-art">16 modules · capstone · foundations</span>
+16 modules · capstone · foundations.
 
 - Algebra, functions, scales
 - Geometry, waves and map projections
@@ -147,48 +143,41 @@ In the order of the layers, foundations first.
 - Vectors, matrices and networks
 - Differential equations
 - Probability, statistics and inverse problems
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-clo
-::::{card} 2 · Geospatial foundations
-:link: #course-geospatial
-:footer: Start with chapter 4, coordinate reference systems in practice.
+Start with Module 0, the computational lab.
+
+(course-hub-geospatial)=
+### [2 · Geospatial foundations](#course-geospatial)
+
 **Where and when, exactly: the Earth's shape, coordinates, sensor geometry and time that every other course leans on.**
-
-<span class="gs-art">17 chapters · 14 core · 5 parts · foundations</span>
+17 chapters · 14 core · 5 parts · foundations.
 
 - The Earth's shape: ellipsoid, geoid, heights, datums
 - Coordinates: CRSs and axis order, projections, geodesics, local frames
 - Rasters and sensors: georeferencing, viewing geometry, terrain, resampling
 - Time: UTC, TAI and GPS time, the Sun's position
 - Describing and checking: CF metadata, global grids, position error
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-sol
-::::{card} 3 · Operators
-:footer: Start with chapter 0, operator properties.
+Start with [chapter 4, coordinate reference systems in practice](#course-geospatial-ch4).
+
+(course-hub-operators)=
+### 3 · Operators
+
 **What are forward models, learned models and inversions made of?**
-
-<span class="gs-art">16 chapters · 14 core · 4 parts · theory</span>
+16 chapters · 14 core · 4 parts · theory.
 
 - Core operators: properties, linear, local, non-local, transforms, change of domain, nonlinear
 - Composite operators: solution operators, covariance and point processes, composition, closures
 - Approximating and learning: reduced-order, neural operators, emulators
 - Inverting: inverse operators, optimisation as an operator
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-tra
-::::{card} 4 · Numerical methods
-:footer: Start with chapter 1, calculus and changes of variables.
+Start with chapter 0, operator properties.
+
+(course-hub-numerical-methods)=
+### 4 · Numerical methods
+
 **How are operators discretised, stepped and solved, and how is the forward model run backwards?**
-
-<span class="gs-art">30 chapters · 25 core · 6 parts · theory</span>
+30 chapters · 25 core · 6 parts · theory.
 
 - Foundations: autodiff, linear algebra, approximation, quadrature, transforms, probability, random fields
 - The equation and its geometry
@@ -196,16 +185,14 @@ In the order of the layers, foundations first.
 - Time: sampling, frequency, steppers, splitting, stochastic stepping
 - Solve and verify
 - Inverse problems: optimisation, adjoints, variational and sequential DA, UQ, calibration
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-int
-::::{card} 5 · Mathematical modelling
-:footer: Start with chapter 1, the modelling cycle.
+Start with chapter 1, calculus and changes of variables.
+
+(course-hub-modelling)=
+### 5 · Mathematical modelling
+
 **How do you go from a question to a model you can defend, and know which part to revise when it fails?**
-
-<span class="gs-art">21 chapters · all core · 6 parts · theory</span>
+21 chapters · all core · 6 parts · theory.
 
 - What a model is for: the question, the cycle, scaling
 - The first model: budgets, a simple plume, the sensor, error models
@@ -213,16 +200,14 @@ In the order of the layers, foundations first.
 - Trust: twins, the oracle, validation designs
 - Fast without wrong: emulator, emulator inference, amortized inference, improve
 - Three worked cycles: retrieval, quantification, persistency
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-lrn
-::::{card} 6 · Scientific ML
-:footer: Start with chapter 16, validation without leakage, if you already train models.
+Start with chapter 1, the modelling cycle.
+
+(course-hub-scientific-ml)=
+### 6 · Scientific ML
+
 **How do we learn from geoscience data honestly: which model, which inference, and how do we know it worked?**
-
-<span class="gs-art">21 chapters · 19 core · 7 parts · theory</span>
+21 chapters · 19 core · 7 parts · theory.
 
 - Foundations: data, physics, uncertainty; probability as a language
 - Representation: bases, kernels, networks
@@ -231,16 +216,14 @@ In the order of the layers, foundations first.
 - Physics in the loop: differentiable physics, hybrids
 - Methodology: labels and validation without leakage, shift, calibration
 - Evaluate and decide: scores, value of information
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-dif
-::::{card} 7 · Data structures
-:footer: Start with chapter 0, the data levels, and chapter 4, the carriers.
+Start with chapter 16, validation without leakage, if you already train models.
+
+(course-hub-data-structures)=
+### 7 · Data structures
+
 **What does the pipeline hold, and what does each operation on it cost?**
-
-<span class="gs-art">22 chapters · 18 core · 6 parts · computing</span>
+22 chapters · 18 core · 6 parts · computing.
 
 - Foundations: data levels, memory, linear structures
 - Arrays and the six carriers
@@ -248,16 +231,14 @@ In the order of the layers, foundations first.
 - Lookup and order
 - Time and hierarchy
 - On disk, across devices, inside solvers
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-lin
-::::{card} 8 · Algorithms
-:footer: Start with chapter 2, scale and resolution, which every axis needs.
+Start with chapter 0, the data levels, and chapter 4, the carriers.
+
+(course-hub-algorithms)=
+### 8 · Algorithms
+
 **What does the pipeline compute, and how fast?**
-
-<span class="gs-art">25 chapters · 17 core · 7 parts · computing</span>
+25 chapters · 17 core · 7 parts · computing.
 
 - Foundations: cost, quantities, scale, strings
 - Space
@@ -266,16 +247,14 @@ In the order of the layers, foundations first.
 - Couplings of space and time
 - Fields and distributions
 - Parallel and streaming algorithms
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-cov
-::::{card} 9 · Databases
-:footer: Start with chapter 1, the operations side by side in SQL and pandas.
+Start with chapter 2, scale and resolution, which every axis needs.
+
+(course-hub-databases)=
+### 9 · Databases
+
 **Where is data kept, how is it found, and how does it stay correct while it changes?**
-
-<span class="gs-art">26 chapters · 20 core · 6 parts · computing</span>
+26 chapters · 20 core · 6 parts · computing.
 
 - Foundations: tables, operations, schemas
 - Spatiotemporal data models
@@ -283,16 +262,14 @@ In the order of the layers, foundations first.
 - Storage and indexing
 - Change and correctness
 - Storage containers, catalogues and serving
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-par
-::::{card} 10 · Orchestration
-:footer: Start with chapter 2, the jit boundary.
+Start with chapter 1, the operations side by side in SQL and pandas.
+
+(course-hub-orchestration)=
+### 10 · Orchestration
+
 **How does the computation run many times, on many machines, reliably?**
-
-<span class="gs-art">21 chapters · 15 core · 6 parts · computing</span>
+21 chapters · 15 core · 6 parts · computing.
 
 - Foundations: many runs, the machine, the jit boundary
 - The Process steps
@@ -300,16 +277,14 @@ In the order of the layers, foundations first.
 - Pipelines
 - Reliability
 - Evaluation and serving
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-int
-::::{card} 11 · Engineering
-:footer: Start with chapter 5, testing numerical code.
+Start with chapter 2, the jit boundary.
+
+(course-hub-engineering)=
+### 11 · Engineering
+
 **How is the code that does all this tested, packaged, shipped and kept working?**
-
-<span class="gs-art">22 chapters · 17 core · 6 parts · computing</span>
+22 chapters · 17 core · 6 parts · computing.
 
 - Foundations: version control, packaging, environments
 - Correctness: numerical, property and stochastic tests
@@ -317,32 +292,28 @@ In the order of the layers, foundations first.
 - Automation: CI, releases, benchmarks
 - Deployment: images, infrastructure, canaries, supply chain
 - Many packages and open source
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-comp
-::::{card} 12 · Visualisation and communication
-:footer: Start with chapter 2, colour.
+Start with chapter 5, testing numerical code.
+
+(course-hub-visualisation)=
+### 12 · Visualisation and communication
+
 **A figure is a measurement instrument: how do you show results, and how sure you are, honestly?**
-
-<span class="gs-art">15 chapters · all core · 5 parts · for everyone</span>
+15 chapters · all core · 5 parts · for everyone.
 
 - Seeing: channels, colour, honest maps
 - Uncertainty: two kinds; fields, series, extremes
 - Figures as code, rebuilt by the pipeline
 - Static web reports with no server
 - Three readers; accessibility
-::::
-:::::
 
-:::::{div}
-:class: gs-co-card gs-co-per
-::::{card} 13 · Geo-apps and serving
-:footer: Start with chapter 0, the seam.
+Start with chapter 2, colour.
+
+(course-hub-geo-apps)=
+### 13 · Geo-apps and serving
+
 **Where does the compute live, and how do people safely read, decide and write?**
-
-<span class="gs-art">19 chapters · all core · 6 parts · for builders</span>
+19 chapters · all core · 6 parts · for builders.
 
 - The seam: browser or thin server; HTTP for geo
 - Direct reads: browser layouts, DuckDB-Wasm, GPU maps
@@ -350,10 +321,8 @@ In the order of the layers, foundations first.
 - Identity, signed URLs, licences
 - The apps that write: validation, concurrent writes, attribution, research
 - Watchlists, the loop back down, running it
-::::
-:::::
 
-::::::
+Start with chapter 0, the seam.
 
 (course-hub-shared)=
 ## What every course shares
