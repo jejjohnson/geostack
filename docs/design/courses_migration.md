@@ -256,7 +256,9 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
 | The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
 | The six campaign phases, one row per course | the capstone bank | the three campaigns, every course's capstone section |
-| The methane scene: plume, facility, overpasses | the methane campaign | Data structures, Orchestration, Operators, Mathematical modelling |
+| The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign |
+| The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
+| SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
 | The methane data model | Data structures | Databases, the PostgreSQL schema page |
 | The land extremes scene | the land extremes campaign | Databases, Visualisation |
 | The ocean surface scene | the ocean surface campaign | Geospatial foundations, Scientific ML, Algorithms |
@@ -401,6 +403,7 @@ A cross-reference to a page that lands in a later pull request is written as pla
 | CM-D9 | Figures are live figures in the page, as the lenses have, at the artifact's level of detail; not widgets, which search, print and readers without JavaScript would miss | decided 7 Dec 2026 |
 | CM-D10 | A figure is drawn once, on its home page; other pages link to it or embed it | decided 7 Dec 2026 |
 | CM-D11 | Pages use the MyST element that carries the meaning; raw HTML appears only inside live figures | decided 7 Dec 2026 |
+| CM-D12 | Where two sources drew the same scene, the first course in reading order is its home and the others embed it: Operators and Mathematical modelling embed the methane scene of Maths for Earth scientists | decided 8 Dec 2026 |
 
 (cm-open)=
 ## Open questions
@@ -424,11 +427,11 @@ Update this table in every pull request of the migration: the pull request numbe
 | GeoStack courses (hub) | #386 | in review |
 | Glossary | #386 | in review |
 | 2 · Geospatial foundations | #386 | in review |
-| 1 · Maths for Earth scientists | 2 | not started |
-| 3 · Operators | 2 | not started |
-| 4 · Numerical methods | 2 | not started |
-| 5 · Mathematical modelling | 2 | not started |
-| 6 · Scientific ML | 2 | not started |
+| 1 · Maths for Earth scientists | PR2 | in review |
+| 3 · Operators | PR2 | in review |
+| 4 · Numerical methods | PR2 | in review |
+| 5 · Mathematical modelling | PR2 | in review |
+| 6 · Scientific ML | PR2 | in review |
 | 7 · Data structures | 3 | not started |
 | 8 · Algorithms | 3 | not started |
 | 9 · Databases | 3 | not started |
