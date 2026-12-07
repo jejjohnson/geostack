@@ -335,6 +335,7 @@ Moving the courses, the campaigns and two geoapps pages from artifacts into the 
 | CM-D9 | Figures are live figures in the page, as the lenses have, at the artifact's level of detail | decided 7 Dec 2026 |
 | CM-D10 | A figure is drawn once, on its home page, and linked or embedded elsewhere | decided 7 Dec 2026 |
 | CM-D11 | Raw HTML only inside live figures; MyST elements everywhere else | decided 7 Dec 2026 |
+| CM-D12 | A scene two sources drew is drawn once, in the first course in reading order, and embedded by the others | decided 8 Dec 2026 |
 | CM-Q1 | Merge or trim the application pages the campaigns overlap | open: trim after the campaigns land |
 | CM-Q2 | Generate the tech stack page from the submodules | open: yes, once the format is settled |
 | CM-Q3 | Commit and test the methane schema's SQL | open: yes, in the repository that will own geoapps |

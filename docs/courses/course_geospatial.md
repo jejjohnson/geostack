@@ -356,7 +356,7 @@ In GeoStack
 : georeader and geotoolz carry CRSs and transforms on their carriers; this course explains what those fields mean.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 4 · Carriers
@@ -430,7 +430,7 @@ In GeoStack
 : `functax.geometry` has `lonlat_to_unit` and `lonlat_to_ecef`; the ellipsoid parameters come from PROJ.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry; 10 · Forces and Fields
+: [4 · Navigation and Crustal Geometry](#course-maths-m4); [10 · Forces and Fields](#course-maths-m10)
 
 Data structures
 : 9 · Grids and swaths
@@ -504,7 +504,7 @@ In GeoStack
 : Not yet described in GeoStack; DEM handling appears in the georeader readers.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry; 7 · Accumulation and Subsurface
+: [4 · Navigation and Crustal Geometry](#course-maths-m4); [7 · Accumulation and Subsurface](#course-maths-m7)
 
 Data structures
 : 4 · Carriers
@@ -578,7 +578,7 @@ In GeoStack
 : Not yet described in GeoStack; transformations are delegated to PROJ.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : none
@@ -658,7 +658,7 @@ In GeoStack
 : georeader and geotoolz carriers hold a CRS; xarray needs rioxarray or CF `grid_mapping` to carry one.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 4 · Carriers; 8 · Vector geometry
@@ -732,7 +732,7 @@ In GeoStack
 : Projections are delegated to PROJ through pyproj; carriers record which one is in use.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 9 · Grids and swaths
@@ -805,7 +805,7 @@ In GeoStack
 : `functax.geometry` gives unit vectors and ECEF; geodesic distances come from pyproj.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 8 · Vector geometry
@@ -878,7 +878,7 @@ In GeoStack
 : `functax.geometry` has `enu_basis` and `lonlat_to_ecef`.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry; 10 · Forces and Fields
+: [4 · Navigation and Crustal Geometry](#course-maths-m4); [10 · Forces and Fields](#course-maths-m10)
 
 Data structures
 : 9 · Grids and swaths
@@ -959,7 +959,7 @@ In GeoStack
 : georeader and geotoolz carriers hold the transform; data structures chapter 9 stores it.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 9 · Grids and swaths
@@ -1033,7 +1033,7 @@ In GeoStack
 : Angles are read by georeader; the radiative-transfer models in GeoModels use them.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 9 · Grids and swaths
@@ -1107,7 +1107,7 @@ In GeoStack
 : Not yet described in GeoStack.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry
+: [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
 : 9 · Grids and swaths
@@ -1178,7 +1178,7 @@ In GeoStack
 : `functax.interp` has conservative and 16 other schemes; the interpolation package design covers the rest.
 
 Maths for Earth Scientists
-: 7 · Accumulation and Subsurface
+: [7 · Accumulation and Subsurface](#course-maths-m7)
 
 Data structures
 : 9 · Grids and swaths
@@ -1258,7 +1258,7 @@ In GeoStack
 : GeoStack uses numpy datetime64 and xarray time coordinates.
 
 Maths for Earth Scientists
-: 3 · Earth's Scales; 9 · Cyclicity and Climate
+: [3 · Earth's Scales](#course-maths-m3); [9 · Cyclicity and Climate](#course-maths-m9)
 
 Data structures
 : 17 · Time structures
@@ -1330,7 +1330,7 @@ In GeoStack
 : Not yet in GeoStack; sensors' L1B products supply angles directly.
 
 Maths for Earth Scientists
-: 4 · Navigation and Crustal Geometry; 9 · Cyclicity and Climate
+: [4 · Navigation and Crustal Geometry](#course-maths-m4); [9 · Cyclicity and Climate](#course-maths-m9)
 
 Data structures
 : none
@@ -1409,7 +1409,7 @@ In GeoStack
 : xarray carriers in GeoStack follow CF where they write NetCDF or Zarr.
 
 Maths for Earth Scientists
-: 1 · Planetary Conditions
+: [1 · Planetary Conditions](#course-maths-m1)
 
 Data structures
 : 4 · Carriers; 5 · Masks and flags
@@ -1484,7 +1484,7 @@ In GeoStack
 : Data structures chapter 10 stores these grids; this chapter says what they are.
 
 Maths for Earth Scientists
-: 12 · Networks, Grids and Meshes
+: [12 · Networks, Grids and Meshes](#course-maths-m12)
 
 Data structures
 : 10 · Meshes and global grids
@@ -1555,7 +1555,7 @@ In GeoStack
 : Not yet described in GeoStack.
 
 Maths for Earth Scientists
-: 8 · Measurement and Error
+: [8 · Measurement and Error](#course-maths-m8)
 
 Data structures
 : none

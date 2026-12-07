@@ -14,7 +14,7 @@ numbering:
 +++ {"part": "abstract"}
 
 Thirteen courses, each with a {term}`running example` of its own from one of the GeoStack applications: methane from the Permian Basin (maths, operators, modelling, data structures, orchestration, geo-apps), the ocean surface over the Gulf Stream and the Mediterranean (geospatial, numerical methods, scientific ML, algorithms), land heat extremes in Spain (databases, visualisation and communication) and sensor fusion (engineering).
-Two are foundations (Maths for Earth Scientists and [geospatial foundations](#course-geospatial)); four are theory (operators, numerical methods, scientific ML and mathematical modelling); five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering); and two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
+Two are foundations ([Maths for Earth Scientists](#course-maths) and [geospatial foundations](#course-geospatial)); four are theory (operators, numerical methods, scientific ML and mathematical modelling); five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering); and two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
 The first four computing courses map onto the ten steps of the [data-engineering lens](#lens-data-engineering); the orchestration course draws that map.
 The {term}`capstone bank` gives every course a project in each of the GeoStack applications.
 
@@ -32,15 +32,15 @@ Every course has the same shape: a running example, a contents strata, chapters 
 
 <div class="gs-co-set" aria-label="The thirteen courses in four layers, foundations first">
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Foundations</span><span class="gs-co-rowsub">the maths</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-dom" href="#course-hub-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
+<a class="gs-co-tile gs-co-dom" href="#course-maths"><span class="gs-co-tkind">course 1</span><span class="gs-co-tname">Maths for Earth Scientists</span><span class="gs-co-tgloss">undergraduate maths from real problems; source of the anchor methane example</span></a>
 <a class="gs-co-tile gs-co-clo" href="#course-geospatial"><span class="gs-co-tkind">course 2</span><span class="gs-co-tname">Geospatial foundations</span><span class="gs-co-tgloss">the Earth's shape, datums, CRSs, georeferencing, sensor geometry, time</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Theory</span><span class="gs-co-rowsub">the objects and methods</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-sol" href="#course-hub-operators"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></a>
-<a class="gs-co-tile gs-co-tra" href="#course-hub-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-hub-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
-<a class="gs-co-tile gs-co-lrn" href="#course-hub-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
+<a class="gs-co-tile gs-co-sol" href="#course-operators"><span class="gs-co-tkind">course 3</span><span class="gs-co-tname">Operators</span><span class="gs-co-tgloss">the parts every model and inversion is built from</span></a>
+<a class="gs-co-tile gs-co-tra" href="#course-numerical-methods"><span class="gs-co-tkind">course 4</span><span class="gs-co-tname">Numerical methods</span><span class="gs-co-tgloss">discretising and stepping: uncertainty on the computation</span></a>
+<a class="gs-co-tile gs-co-int" href="#course-modelling"><span class="gs-co-tkind">course 5</span><span class="gs-co-tname">Mathematical modelling</span><span class="gs-co-tgloss">the modelling cycle: from a question to a model you can defend, and when to revise it</span></a>
+<a class="gs-co-tile gs-co-lrn" href="#course-scientific-ml"><span class="gs-co-tkind">course 6</span><span class="gs-co-tname">Scientific ML</span><span class="gs-co-tgloss">inference and learning, validated and calibrated: uncertainty on the world</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
@@ -67,12 +67,12 @@ The thirteen courses in their four layers, read top to bottom; each layer feeds 
 :label: tbl-course-hub-owns
 | Layer | Course | Owns | Hands on to |
 | --- | --- | --- | --- |
-| Foundations | Maths for Earth Scientists | algebra to PDEs, probability and inverse problems, each from a real problem | every course; the anchor methane example and the Permian Methane Budget capstone |
+| Foundations | [Maths for Earth Scientists](#course-maths) | algebra to PDEs, probability and inverse problems, each from a real problem | every course; the anchor methane example and the Permian Methane Budget capstone |
 | Foundations | [Geospatial foundations](#course-geospatial) | the concepts and their traps: ellipsoid and geoid, datums and frames, CRSs and axis order, projections for computing, georeferencing, sensor geometry, resampling, time, metadata conventions | data structures (storing CRSs and grids), algorithms (reprojection, spatial search), databases (spatial indexes and queries) |
-| Theory | Operators | what a forward model is made of; adjoints, solution operators, learned operators, inversion | numerical methods (how to apply them), algorithms (how fast), scientific ML (what to learn) |
-| Theory | Numerical methods | discretisation, time stepping, adaptive refinement, optimisation algorithms | algorithms (cost), orchestration (running them) |
-| Theory | Mathematical modelling | the modelling cycle: question, hypothesis ladder, the six steps, twins and references, model choice | operators and numerical methods (what to build), scientific ML (how to fit it), GeoBench (how to score it) |
-| Theory | Scientific ML | representation, models, inference, physics in the loop, evaluation, decisions, ML methodology | orchestration (training, serving, evaluation runs), GeoBench |
+| Theory | [Operators](#course-operators) | what a forward model is made of; adjoints, solution operators, learned operators, inversion | numerical methods (how to apply them), algorithms (how fast), scientific ML (what to learn) |
+| Theory | [Numerical methods](#course-numerical-methods) | discretisation, time stepping, adaptive refinement, optimisation algorithms | algorithms (cost), orchestration (running them) |
+| Theory | [Mathematical modelling](#course-modelling) | the modelling cycle: question, hypothesis ladder, the six steps, twins and references, model choice | operators and numerical methods (what to build), scientific ML (how to fit it), GeoBench (how to score it) |
+| Theory | [Scientific ML](#course-scientific-ml) | representation, models, inference, physics in the loop, evaluation, decisions, ML methodology | orchestration (training, serving, evaluation runs), GeoBench |
 | Computing | Data structures, algorithms, databases, orchestration, engineering | held, computed, kept, run, and the code that does it | each other, by the boundaries tables on each page |
 | Delivery | Visualisation and communication | perception and colour, honest maps, uncertainty on display, figures rebuilt by the pipeline, static web reports | geo-apps and serving (encodings), reviewers and decision-makers |
 | Delivery | Geo-apps and serving | the read/write web boundary: direct reads, browser compute, thin APIs, dynamic tiling, identity, signed URLs, licences, validation and concurrent writes, watchlists, the feedback loop | the geoapps platform; vetted labels back to databases, orchestration, scientific ML and GeoBench |
@@ -132,7 +132,7 @@ Every project is scored against a [GeoBench](#lens-geobench) card, and can be cl
 In the order of the layers, foundations first: for each course, the question it answers, its size, each of its parts with the topics it covers, and where to start.
 
 (course-hub-maths)=
-### 1 · Maths for Earth Scientists
+### [1 · Maths for Earth Scientists](#course-maths)
 
 ::::{div}
 :class: gs-co-course gs-co-dom
@@ -180,7 +180,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-operators)=
-### 3 · Operators
+### [3 · Operators](#course-operators)
 
 ::::{div}
 :class: gs-co-course gs-co-sol
@@ -201,7 +201,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-numerical-methods)=
-### 4 · Numerical methods
+### [4 · Numerical methods](#course-numerical-methods)
 
 ::::{div}
 :class: gs-co-course gs-co-tra
@@ -226,7 +226,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-modelling)=
-### 5 · Mathematical modelling
+### [5 · Mathematical modelling](#course-modelling)
 
 ::::{div}
 :class: gs-co-course gs-co-int
@@ -251,7 +251,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-scientific-ml)=
-### 6 · Scientific ML
+### [6 · Scientific ML](#course-scientific-ml)
 
 ::::{div}
 :class: gs-co-course gs-co-lrn
@@ -524,7 +524,7 @@ Analyst and tool builder
 (course-hub-docs)=
 ## The courses and the rest of the docs
 
-- Maths for Earth Scientists: the mathematics every course assumes, and the source of the anchor methane example and of the Permian Methane Budget.
+- [Maths for Earth Scientists](#course-maths): the mathematics every course assumes, and the source of the anchor methane example and of the Permian Methane Budget.
 - [Geospatial foundations](#course-geospatial): where and when, exactly; every computing course leans on it.
 - Operators: the objects every forward model, learned model and inversion is built from. Numerical methods applies them, algorithms costs them, scientific ML learns and fits them, orchestration runs them.
 - Numerical methods: discretisation, stepping, solving and classical inverse problems, with probabilistic-numerics counterparts; the course form of the [numerical methods lens](#lens-numerical-methods).
