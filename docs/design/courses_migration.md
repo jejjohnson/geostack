@@ -421,9 +421,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | Page | PR | Status |
 | --- | --- | --- |
 | This plan | #385 | in review |
-| GeoStack courses (hub) | 1 | in review |
-| Glossary | 1 | in review |
-| 2 · Geospatial foundations | 1 | in review |
+| GeoStack courses (hub) | #386 | in review |
+| Glossary | #386 | in review |
+| 2 · Geospatial foundations | #386 | in review |
 | 1 · Maths for Earth scientists | 2 | not started |
 | 3 · Operators | 2 | not started |
 | 4 · Numerical methods | 2 | not started |
