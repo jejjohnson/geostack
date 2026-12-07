@@ -427,11 +427,11 @@ Update this table in every pull request of the migration: the pull request numbe
 | GeoStack courses (hub) | #386 | in review |
 | Glossary | #386 | in review |
 | 2 · Geospatial foundations | #386 | in review |
-| 1 · Maths for Earth scientists | PR2 | in review |
-| 3 · Operators | PR2 | in review |
-| 4 · Numerical methods | PR2 | in review |
-| 5 · Mathematical modelling | PR2 | in review |
-| 6 · Scientific ML | PR2 | in review |
+| 1 · Maths for Earth scientists | #387 | in review |
+| 3 · Operators | #387 | in review |
+| 4 · Numerical methods | #387 | in review |
+| 5 · Mathematical modelling | #387 | in review |
+| 6 · Scientific ML | #387 | in review |
 | 7 · Data structures | 3 | not started |
 | 8 · Algorithms | 3 | not started |
 | 9 · Databases | 3 | not started |
