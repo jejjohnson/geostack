@@ -452,6 +452,6 @@ Update this table in every pull request of the migration: the pull request numbe
 | Methane campaign | #392 | in review |
 | Land extremes campaign | #392 | in review |
 | Ocean surface campaign | #392 | in review |
-| Tech stack | PR6 | in review |
-| geoapps: what to own, what to borrow | PR6 | in review |
-| Methane campaign: PostgreSQL schema | PR6 | in review |
+| Tech stack | #393 | in review |
+| geoapps: what to own, what to borrow | #393 | in review |
+| Methane campaign: PostgreSQL schema | #393 | in review |
