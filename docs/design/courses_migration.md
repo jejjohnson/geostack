@@ -441,9 +441,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | 9 · Databases | #389 | in review |
 | 10 · Orchestration | #389 | in review |
 | 11 · Engineering | #389 | in review |
-| 12 · Visualisation and communication | PR4 | in review |
-| 13 · Geo-apps and serving | PR4 | in review |
-| Capstone bank | PR4 | in review |
+| 12 · Visualisation and communication | #390 | in review |
+| 13 · Geo-apps and serving | #390 | in review |
+| Capstone bank | #390 | in review |
 | Methane campaign | 5 | not started |
 | Land extremes campaign | 5 | not started |
 | Ocean surface campaign | 5 | not started |
