@@ -292,7 +292,7 @@ Update this table in every pull request of the migration: the pull request numbe
 
 | Page | PR | Status |
 | --- | --- | --- |
-| This plan | 0 | in review |
+| This plan | #385 | in review |
 | GeoStack courses (hub) | 1 | not started |
 | 2 · Geospatial foundations | 1 | not started |
 | 1 · Maths for Earth scientists | 2 | not started |
