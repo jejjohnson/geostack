@@ -21,7 +21,7 @@ The second Delivery course, for geo-engineers, applied ML engineers and scientif
 (course-geo-apps-running-example)=
 ## The running example: geoapps
 
-geoapps is a platform for events extracted from intermittent remote sensing, with methane plumes as the running example: bring your own data, public or private, one codebase from a lone researcher to a small team. It has six apps, one for each phase of the methane campaign. The explorer browses scenes, enhancement maps and candidates straight from storage. In labelling and validation, a person has the final say on every predicted plume, and nothing unvalidated is published. The model lab puts two detector versions side by side and maps their errors. Watchlists and alerts tell people when something they care about happens. Attribution links plumes to sources, facilities, assets and operators, with evidence. Research passes data between notebooks and the app and reruns pipelines on what-ifs. Most of what people look at can be read straight from storage by the browser; the rest needs a thin, typed server, identity, safe concurrent writes and a loop that sends vetted truth back down the stack.
+geoapps is a platform for events extracted from intermittent remote sensing, with methane plumes as the running example: bring your own data, public or private, one codebase from a lone researcher to a small team. It has six apps, one for each phase of the [methane campaign](#campaign-methane). The explorer browses scenes, enhancement maps and candidates straight from storage. In labelling and validation, a person has the final say on every predicted plume, and nothing unvalidated is published. The model lab puts two detector versions side by side and maps their errors. Watchlists and alerts tell people when something they care about happens. Attribution links plumes to sources, facilities, assets and operators, with evidence. Research passes data between notebooks and the app and reruns pipelines on what-ifs. Most of what people look at can be read straight from storage by the browser; the rest needs a thin, typed server, identity, safe concurrent writes and a loop that sends vetted truth back down the stack.
 
 :::{figure} ../images/course_geo_apps/scene.svg
 :label: fig-course-geo-apps-scene
@@ -1904,7 +1904,7 @@ Databases keeps and finds data; this course serves it to people and takes their 
 (course-geo-apps-capstone)=
 ## Capstone: the validation and watchlist apps of geoapps
 
-Your {term}`capstone` is this course's row in the methane campaign: six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the land-extremes campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the methane {term}`campaign`(#campaign-methane): six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the [land-extremes campaign](#campaign-land-extremes) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} the validation and watchlist apps of geoapps
 :label: course-geo-apps-capstone-project
@@ -1931,6 +1931,6 @@ Deliverable: the running app with its API contract, an end-to-end smoke test, an
 From the artifact "Geo-Apps & Serving: the read/write web boundary", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

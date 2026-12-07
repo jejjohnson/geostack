@@ -25,9 +25,9 @@ One page per application, so none of them clutters the others.
 :label: tbl-course-capstone-bank-apps
 | Application | What it is | Campaign |
 | --- | --- | --- |
-| **[Sources](#app-sources)** | the Permian methane: explore the archive, build a reference, learn a detector, monitor, attribute to operators, analyse persistence | Methane campaign |
-| **[Land extremes](#app-land-extremes)** | Spanish summer heat: station archive, quality reference, extreme-value models, municipal alerts, event attribution, return-level change per °C | Land extremes campaign |
-| **[Ocean surface](#app-ocean-surface)** | the surface state (SSH, SST, currents; salinity and colour optional) in eight regions, from the Gulf Stream to the Equatorial Pacific and four upwelling systems, then global; QG and shallow-water twins; an interactive experiment card | Ocean surface campaign |
+| **[Sources](#app-sources)** | the Permian methane: explore the archive, build a reference, learn a detector, monitor, attribute to operators, analyse persistence | [Methane campaign](#campaign-methane) |
+| **[Land extremes](#app-land-extremes)** | Spanish summer heat: station archive, quality reference, extreme-value models, municipal alerts, event attribution, return-level change per °C | [Land extremes campaign](#campaign-land-extremes) |
+| **[Ocean surface](#app-ocean-surface)** | the surface state (SSH, SST, currents; salinity and colour optional) in eight regions, from the Gulf Stream to the Equatorial Pacific and four upwelling systems, then global; QG and shallow-water twins; an interactive experiment card | [Ocean surface campaign](#campaign-ocean-surface) |
 | **[Sensor fusion](#app-sensor-fusion)** | not a campaign: a band inside the others (MSI with HSI for methane, geostationary with polar SST for the ocean, satellite land-surface temperature with stations) | a band, not a page |
 | **[Calibration](#app-calibration)** | not a campaign: the referee under every phase, built from the simplest model that is still the real physics | the referee, not a page |
 :::
@@ -66,19 +66,19 @@ Each course follows one example of its own; its capstone is its row in the campa
 :label: tbl-course-capstone-bank-examples
 | Layer | Course | Running example | Home campaign |
 | --- | --- | --- | --- |
-| Foundations | [Maths for Earth Scientists](#course-maths) | Permian methane: the anchor example, told at the top of the methane campaign | Methane: your row |
-| Foundations | [Geospatial foundations](#course-geospatial) | Ocean altimetry: sea-surface height above the ellipsoid and the geoid, along satellite tracks | Ocean surface: your row |
-| Theory | [Operators](#course-operators) | The Permian plume retrieval as a chain of operators | Methane: your row |
-| Theory | [Numerical methods](#course-numerical-methods) | A quasi-geostrophic ocean model forecasting sea-surface height | Ocean surface: your row |
-| Theory | [Mathematical modelling](#course-modelling) | Methane retrieval, quantification and persistency, round both cycles | Methane: your row |
-| Theory | [Scientific ML](#course-scientific-ml) | Sea-surface height mapping: OI, 4D-Var and neural mapping, validated and calibrated | Ocean surface: your row |
-| Computing | [Data structures](#course-data-structures) | The whole methane data model: polar and geostationary scenes, retrievals, plumes, sources, facilities and assets, persistency, model versions, attribution to operators and owners, mitigation and notifications | Methane: your row |
-| Computing | [Algorithms](#course-algorithms) | Sea-surface temperature and marine heatwaves: cloud gaps, spectra, event detection and tracking | Ocean surface: your row |
-| Computing | [Databases](#course-databases) | A Spanish weather-station archive for heat extremes, corrected with full history and served as return levels | Land extremes: your row |
-| Computing | [Orchestration](#course-orchestration) | The methane pipeline end to end: discovery, monitoring, attribution, analysis | Methane: your row |
-| Computing | [Engineering](#course-engineering) | A sensor-fusion operator library: point-spread, spectral-response and sampling operators with adjoints, tested and shipped | Methane: your row |
-| Delivery | [Visualisation & Communication](#course-visualisation) | Spanish heat extremes: return levels, heatwave days and their uncertainty, for a reviewer, a planner and the public | Land extremes: your row |
-| Delivery | [Geo-Apps & Serving](#course-geo-apps) | geoapps on PlumeViewer's data: validation, attribution, analysis and watchlists, with the loop back to GeoBench | Methane: your row |
+| Foundations | [Maths for Earth Scientists](#course-maths) | Permian methane: the anchor example, told at the top of the methane campaign | [Methane: your row](#campaign-methane) |
+| Foundations | [Geospatial foundations](#course-geospatial) | Ocean altimetry: sea-surface height above the ellipsoid and the geoid, along satellite tracks | [Ocean surface: your row](#campaign-ocean-surface) |
+| Theory | [Operators](#course-operators) | The Permian plume retrieval as a chain of operators | [Methane: your row](#campaign-methane) |
+| Theory | [Numerical methods](#course-numerical-methods) | A quasi-geostrophic ocean model forecasting sea-surface height | [Ocean surface: your row](#campaign-ocean-surface) |
+| Theory | [Mathematical modelling](#course-modelling) | Methane retrieval, quantification and persistency, round both cycles | [Methane: your row](#campaign-methane) |
+| Theory | [Scientific ML](#course-scientific-ml) | Sea-surface height mapping: OI, 4D-Var and neural mapping, validated and calibrated | [Ocean surface: your row](#campaign-ocean-surface) |
+| Computing | [Data structures](#course-data-structures) | The whole methane data model: polar and geostationary scenes, retrievals, plumes, sources, facilities and assets, persistency, model versions, attribution to operators and owners, mitigation and notifications | [Methane: your row](#campaign-methane) |
+| Computing | [Algorithms](#course-algorithms) | Sea-surface temperature and marine heatwaves: cloud gaps, spectra, event detection and tracking | [Ocean surface: your row](#campaign-ocean-surface) |
+| Computing | [Databases](#course-databases) | A Spanish weather-station archive for heat extremes, corrected with full history and served as return levels | [Land extremes: your row](#campaign-land-extremes) |
+| Computing | [Orchestration](#course-orchestration) | The methane pipeline end to end: discovery, monitoring, attribution, analysis | [Methane: your row](#campaign-methane) |
+| Computing | [Engineering](#course-engineering) | A sensor-fusion operator library: point-spread, spectral-response and sampling operators with adjoints, tested and shipped | [Methane: your row](#campaign-methane) |
+| Delivery | [Visualisation & Communication](#course-visualisation) | Spanish heat extremes: return levels, heatwave days and their uncertainty, for a reviewer, a planner and the public | [Land extremes: your row](#campaign-land-extremes) |
+| Delivery | [Geo-Apps & Serving](#course-geo-apps) | geoapps on PlumeViewer's data: validation, attribution, analysis and watchlists, with the loop back to GeoBench | [Methane: your row](#campaign-methane) |
 :::
 
 (course-capstone-bank-ladder)=
@@ -205,5 +205,5 @@ The earlier grid, one project per course and application. It stays until each ap
 :class: dropdown
 From the artifact "Capstone bank: one campaign per application", 5 December 2026, converted on 8 December 2026. Capstone bank for the GeoStack courses, 5 December 2026. Campaigns and card descriptions follow the application and GeoBench pages of the GeoStack docs as read on this date.
 Every section and table of the artifact is here, in its order; the section links at its top became this page's contents.
-Not linked, because their pages are not on this site yet: Land extremes campaign, Land extremes: your row, Methane campaign, Methane: your row, Ocean surface campaign, Ocean surface: your row, tech stack.
+Not linked, because their pages are not on this site yet: tech stack.
 :::

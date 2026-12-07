@@ -44,7 +44,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | 6 · Shipped | CI, releases, containers and the supply chain | [13](#course-engineering-ch13), [14](#course-engineering-ch14), [15](#course-engineering-ch15), [16](#course-engineering-ch16), [17](#course-engineering-ch17), [18](#course-engineering-ch18), [19](#course-engineering-ch19), [20](#course-engineering-ch20), [21](#course-engineering-ch21) |
 :::
 
-Running-example data: NASA EMIT L1B and L2A; Sentinel-2 L1C and L2A with published spectral responses; GOES ABI for temporal fusion. GeoBench cards: obs.fusion.spatial, obs.fusion.spectral, obs.fusion.spatiospectral. The methane story that began the set is told at the top of the methane campaign.
+Running-example data: NASA EMIT L1B and L2A; Sentinel-2 L1C and L2A with published spectral responses; GOES ABI for temporal fusion. GeoBench cards: obs.fusion.spatial, obs.fusion.spectral, obs.fusion.spatiospectral. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 (course-engineering-contents)=
 ## Twenty-two chapters and a capstone
@@ -1030,7 +1030,7 @@ Toolbox
 : Equinox, dataclasses.
 
 In GeoStack
-: The GeoStack \<a href="https://jejjohnson.github.io/geostack/role-ladder" target="_blank" rel="noopener">role ladder\</a> places every public name: gaussx solve (①), CGSolver (②), LGSSM (③), `kalman_filter` (④), geoops MatchedFilter (⑤), pipekit Sequential (⑥). The jit boundary in the orchestration course is the line between ④ and ⑤.
+: The GeoStack [role ladder](#bg-role-ladder) places every public name: gaussx solve (①), CGSolver (②), LGSSM (③), `kalman_filter` (④), geoops MatchedFilter (⑤), pipekit Sequential (⑥). The jit boundary in the orchestration course is the line between ④ and ⑤.
 
 Data structures
 : [4 · Carriers](#course-data-structures-ch4)
@@ -2073,7 +2073,7 @@ The other courses own the data and the runs; this one owns the code. Environment
 (course-engineering-capstone)=
 ## Capstone: fusionops 1.0
 
-Your {term}`capstone` is this course's row in the methane campaign: six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the land-extremes campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the methane {term}`campaign`(#campaign-methane): six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the [land-extremes campaign](#campaign-land-extremes) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} fusionops 1.0
 :label: course-engineering-capstone-project
@@ -2100,6 +2100,6 @@ Deliverable: the repository at 1.0, its CI history, a release with SBOM and sign
 From the artifact "Engineering: writing, testing, shipping and keeping scientific code that others depend on", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

@@ -44,7 +44,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | 6 · Decide | Where to sample next | [20](#course-scientific-ml-ch20) |
 :::
 
-Running-example data: the [2020a](https://github.com/ocean-data-challenges/2020a_SSH_mapping_NATL60) and [2021a](https://github.com/ocean-data-challenges/2021a_SSH_mapping_OSE) SSH mapping data challenges; CMEMS along-track L3 and DUACS L4; SWOT L2. GeoBench card: ocn.ssh.map. The methane story that began the set is told at the top of the methane campaign; methane appears here as a second example in the bank's Sources column.
+Running-example data: the [2020a](https://github.com/ocean-data-challenges/2020a_SSH_mapping_NATL60) and [2021a](https://github.com/ocean-data-challenges/2021a_SSH_mapping_OSE) SSH mapping data challenges; CMEMS along-track L3 and DUACS L4; SWOT L2. GeoBench card: ocn.ssh.map. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane); methane appears here as a second example in the bank's Sources column.
 
 (course-scientific-ml-contents)=
 ## Twenty-one chapters and a capstone
@@ -1845,7 +1845,7 @@ Toolbox
 : scikit-learn metrics, kernel two-sample tests.
 
 In GeoStack
-: pipekit-evaluate (framework), diagnostix (scores), kernellib MMD; \<a href="https://jejjohnson.github.io/geostack/geobench" target="_blank" rel="noopener">GeoBench\</a> cards, 41 across five applications; the \<a href="https://claude.ai/artifact/KQ1oZ1ZKCgSDbh3tLroZ8B" target="_blank" rel="noopener">capstone bank\</a> ties a project to each.
+: pipekit-evaluate (framework), diagnostix (scores), kernellib MMD; [GeoBench](#lens-geobench) cards, 41 across five applications; the [capstone bank](#course-capstone-bank) ties a project to each.
 
 Maths for Earth Scientists
 : [8 · Measurement and Error](#course-maths-m8)
@@ -2030,7 +2030,7 @@ This course owns models, inference, validation and decisions; the maths course o
 (course-scientific-ml-capstone)=
 ## Capstone: an SSH map you can defend
 
-Your {term}`capstone` is this course's row in the ocean-surface campaign: six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the land-extremes campaign.
+Your {term}`capstone` is this course's row in the [ocean-surface campaign](#campaign-ocean-surface): six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane {term}`campaign`(#campaign-methane) and the [land-extremes campaign](#campaign-land-extremes).
 
 ::::{exercise} an SSH map you can defend
 :label: course-scientific-ml-capstone-project
@@ -2057,6 +2057,6 @@ Deliverable: three maps of one year with their spreads, a score table on the dat
 From the artifact "Scientific ML: learning from geoscience data, with physics and honest uncertainty", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign, scientific-ML lens.
+Not linked, because their pages are not on this site yet: scientific-ML lens.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

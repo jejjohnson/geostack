@@ -44,7 +44,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | 6 · Served | Maps, tiles and an API for planners and health services | [0](#course-databases-ch0), [23](#course-databases-ch23), [24](#course-databases-ch24), [25](#course-databases-ch25) |
 :::
 
-Running-example data: [AEMET OpenData](https://opendata.aemet.es/) stations; [ECA&D](https://www.ecad.eu/) blended series and E-OBS; ERA5-Land on the Copernicus Climate Data Store. GeoBench cards: lnd.tx.extremes, lnd.tx.derive. The methane story that began the set is told at the top of the methane campaign.
+Running-example data: [AEMET OpenData](https://opendata.aemet.es/) stations; [ECA&D](https://www.ecad.eu/) blended series and E-OBS; ERA5-Land on the Copernicus Climate Data Store. GeoBench cards: lnd.tx.extremes, lnd.tx.derive. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 (course-databases-contents)=
 ## Twenty-six chapters and a capstone
@@ -2353,7 +2353,7 @@ Data structures: how one program lays out data and what each operation costs. Da
 (course-databases-capstone)=
 ## Capstone: a Spanish heat archive you can trust
 
-Your {term}`capstone` is this course's row in the land-extremes campaign: six pieces, one per phase, from the station archive to return-level change per degree, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the [land-extremes campaign](#campaign-land-extremes): six pieces, one per phase, from the station archive to return-level change per degree, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane {term}`campaign`(#campaign-methane) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} a Spanish heat archive you can trust
 :label: course-databases-capstone-project
@@ -2383,6 +2383,6 @@ From the artifact "Databases for geoscience: how many people and jobs ask questi
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
-Not linked, because their pages are not on this site yet: Databases and Catalogs, GeoStack product catalog, Level 2 collections, Storage formats, Versions and identity, land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: Databases and Catalogs, GeoStack product catalog, Level 2 collections, Storage formats, Versions and identity.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

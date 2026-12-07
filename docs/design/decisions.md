@@ -339,5 +339,5 @@ Moving the courses, the campaigns and two geoapps pages from artifacts into the 
 | CM-Q1 | Merge or trim the application pages the campaigns overlap | open: trim after the campaigns land |
 | CM-Q2 | Generate the tech stack page from the submodules | open: yes, once the format is settled |
 | CM-Q3 | Commit and test the methane schema's SQL | open: yes, in the repository that will own geoapps |
-| CM-Q4 | Keep a link to the original HTML for interactive parts | open: no, unless the ocean experiment card loses something |
+| CM-Q4 | Keep a link to the original HTML for interactive parts | resolved 8 Dec 2026: no; the experiment card is written out as its rules |
 | CM-Q5 | Number live figures by a caption convention or a build step | open: not yet |

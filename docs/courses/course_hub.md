@@ -123,7 +123,7 @@ The lenses' [trivium](#lens-five-lenses-trivium) is a second way to group the sa
 
 Every course ends in a {term}`capstone`: its row in a {term}`campaign`.
 A campaign works one GeoStack application through six {term}`phases <phase>` (explore, reference, learn, monitor, attribute, analyse), with its own data, model, pipeline and app at each phase.
-The [capstone bank](#course-capstone-bank) is the entry point; the methane, land-extremes and ocean-surface campaigns are written out, and the tech stack page lists the libraries behind them and which course meets which.
+The [capstone bank](#course-capstone-bank) is the entry point; the [methane](#campaign-methane), [land-extremes](#campaign-land-extremes) and [ocean-surface](#campaign-ocean-surface) campaigns are written out, and the tech stack page lists the libraries behind them and which course meets which.
 Every project is scored against a [GeoBench](#lens-geobench) card, and can be climbed from an identical twin to real data with an independent reference.
 
 (course-hub-courses)=
@@ -456,7 +456,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ## What every course shares
 
 A running example per course
-: Each course follows one example from a GeoStack application, drawn as a scene at the top with six numbered {term}`stages <stage>`; every chapter names the stages it serves, every {term}`build step` works on that example's data, and the capstone is the course's cell in the capstone bank. The methane story from Maths for Earth Scientists is the anchor, told at the top of the methane campaign.
+: Each course follows one example from a GeoStack application, drawn as a scene at the top with six numbered {term}`stages <stage>`; every chapter names the stages it serves, every {term}`build step` works on that example's data, and the capstone is the course's cell in the capstone bank. The methane story from Maths for Earth Scientists is the anchor, told at the top of the [methane campaign](#campaign-methane).
 
 One data-level ladder
 : Data levels are the first GeoStack lens; every chapter is tagged with the transitions it serves: retrieve, grid, map, forecast, derive. Raster carriers hold L0 to L2, and xarray holds L3 to L5.
@@ -540,6 +540,6 @@ Analyst and tool builder
 From the artifact "Computing for geoscience: thirteen courses, five applications", the course overview of 5 December 2026, converted on 7 December 2026.
 Kept: the whole set as a figure and a table, the data-level transitions, the trivium, the capstones, every course card, what the courses share, who owns what, and the reading orders.
 Changed in conversion: the course cards are in course order rather than the artifact's; the "Status" column of the layer table, which said "course" on every row, is dropped; the processing-levels section embeds the data levels lens's figure in place of a one-line ladder; and the "Docs and notes" list keeps only the pages that are on this site.
-Not linked yet, because their pages have not moved: the three campaigns and the tech stack.
+Not linked yet, because its page has not moved: the tech stack.
 Left as artifacts, so not listed: the geoapps design doc, the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
 :::

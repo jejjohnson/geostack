@@ -2100,7 +2100,7 @@ This course owns the decisions: which model, which loop, which referee. The othe
 (course-modelling-capstone)=
 ## Capstone: a Permian year, round both cycles
 
-Your {term}`capstone` is this course's row in the methane campaign: six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the land-extremes campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the methane {term}`campaign`(#campaign-methane): six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the [land-extremes campaign](#campaign-land-extremes) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} a Permian year, round both cycles
 :label: course-modelling-capstone-project
@@ -2127,6 +2127,6 @@ Deliverable: a model log (one row per lap: what compare found, what changed, the
 From the artifact "Mathematical modelling: from a question to a model you can defend", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

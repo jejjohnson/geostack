@@ -1484,7 +1484,7 @@ Builds on
 : [6 · Nonlinear operators and linearisation](#course-operators-ch6); [8 · Covariance, probability and point-process operators](#course-operators-ch8)
 
 Concepts
-: exact and pseudo-inverses; Tikhonov $\mathbf{A}^+_\alpha = (\mathbf{A}^\top\mathbf{A} + \alpha\mathbf{I})^{-1}\mathbf{A}^\top$ and other regularisers; the variational cost $\tfrac{1}{2}\lVert y - \mathcal{H}(x) \rVert^2_{\mathbf{R}^{-1}} + \tfrac{1}{2}\lVert x - x_b \rVert^2_{\mathbf{B}^{-1}}$; first-kind integral equations and tomography; variational and sequential assimilation; ensemble and particle filters; sampling and amortized posteriors.
+: exact and pseudo-inverses; Tikhonov $\mathbf{A}^+_\alpha = (\mathbf{A}^\top\mathbf{A} + \alpha\mathbf{I})^{-1}\mathbf{A}^\top$ and other regularisers; the variational cost $\frac{1}{2}\lVert y - \mathcal{H}(x) \rVert^2_{\mathbf{R}^{-1}} + \frac{1}{2}\lVert x - x_b \rVert^2_{\mathbf{B}^{-1}}$; first-kind integral equations and tomography; variational and sequential assimilation; ensemble and particle filters; sampling and amortized posteriors.
 
 Trade-offs
 : Strong regularisation gives stable, biased answers; weak regularisation gives unbiased, noisy ones.
@@ -1800,7 +1800,7 @@ This course owns the objects: what each operator is, its properties and its adjo
 (course-operators-capstone)=
 ## Capstone: the plume as one composition
 
-Your {term}`capstone` is this course's row in the methane campaign: six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the land-extremes campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the methane {term}`campaign`(#campaign-methane): six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the [land-extremes campaign](#campaign-land-extremes) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} the plume as one composition
 :label: course-operators-capstone-project
@@ -1827,6 +1827,6 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 From the artifact "Operators: the parts every forward model, learned model and inversion is built from", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing, land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::
