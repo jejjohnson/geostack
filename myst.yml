@@ -68,6 +68,13 @@ project:
                 - file: docs/background/geo_pipeline.md
                 - file: docs/background/parallelism.md
                 - file: docs/background/backends_apis.md
+    - title: Courses
+      children:
+        - file: docs/courses/course_hub.md
+        - title: Foundations
+          children:
+            - file: docs/courses/course_geospatial.md
+        - file: docs/courses/course_glossary.md
     - title: Applications
       children:
         - file: docs/applications/application_stack.md

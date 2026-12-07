@@ -205,6 +205,11 @@ Five rules hold for every figure on a migrated page.
 4. **Registered.** The figure register in [](#cm-figure-register) lists each shared figure, its home and the pages that use it; a pull request that adds a figure checks the register first and adds its row.
 5. **Static.** A live figure has no script; what the artifact made interactive becomes static, by the rules in [](#cm-convert).
 
+Raw HTML in a page keeps only `div`, `span`, `a` and `img` with their classes (and a few plain tags such as `table`, lists and `details`); `svg`, `math` and `foreignObject` are dropped without a warning.
+So a figure the artifact drew in SVG, such as a running-example scene, is not a live figure: it becomes an SVG file in `docs/images/<page file name>/`, shown with a numbered `{figure}`.
+The file is standalone (its own fonts and colours, light and dark under `prefers-color-scheme`), its maths labels are SVG text with `tspan` sub- and superscripts, and it is home to itself like any other figure.
+The first example is the [altimetry scene](#fig-course-geospatial-scene).
+
 ### How a figure is built
 
 ```markdown
@@ -245,10 +250,11 @@ Shared figures expected from a first reading of the sources; each pull request c
 
 | Figure | Home | Used by |
 | --- | --- | --- |
-| The data levels, L0 to L5 | [Data levels](#lens-data-levels) (exists) | the hub, every course's "where it acts" section |
+| The data levels, L0 to L5 | [Data levels](#lens-data-levels) (exists) | the hub (embeds `fig-lens-data-levels-3`), every course's "where it acts" section |
 | The role ladder | [The role ladder](#bg-role-ladder) (exists) | Engineering, the hub |
 | The ten GeoStack steps, each owned by a course | the hub | the computing courses |
-| The course map: four layers, thirteen courses | the hub | the capstone bank |
+| The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
+| The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
 | The six campaign phases, one row per course | the capstone bank | the three campaigns, every course's capstone section |
 | The methane scene: plume, facility, overpasses | the methane campaign | Data structures, Orchestration, Operators, Mathematical modelling |
 | The methane data model | Data structures | Databases, the PostgreSQL schema page |
@@ -278,7 +284,7 @@ Every element below was checked to build with mystmd 1.15.
 | `{list-table}`, `{csv-table}`, `{table}` | tables with a caption and a label; a long generated table can be a CSV file |
 | `{code-block}` with `:caption:`, `:label:`, `:emphasize-lines:` | code sketches that the text refers to |
 | `{tab-set}` with `{tab-item}` | one thing in several forms: pandas, DuckDB and SQL side by side; a synthetic twin and the real data |
-| `{grid}` with `{card}` and `:link:` | tiles: the hub's course map, a campaign's phases, a course's companions |
+| `{grid}` with `{card}` and `:link:` | a few short tiles, such as a course's companions; a list of courses or of anything with more than a line to say is a run of `###` sections instead, each heading linking to its page, as on the [hub](#course-hub-courses) |
 | `{toc}` | the hub's lists of pages, drawn from the toc instead of written by hand |
 | `{button}` | a call to action, such as "start the course" |
 | Admonitions: `important`, `seealso`, `note`, `warning`, `{dropdown}` | the TL;DR, the running example, side notes, pitfalls, long detail |
@@ -296,7 +302,7 @@ Not used: `{anywidget}`, since figures stay in the page and need no script; `{if
 | Source element | Becomes |
 | --- | --- |
 | A section heading | a `##` with a label |
-| A chapter card (courses) | a `###` per chapter, labelled `<page label>-ch<n>`, with the card's fields in a fixed order: the question, the topics, the maths, the code, the GeoStack link, the capstone row |
+| A chapter card (courses) | a `###` per chapter, labelled `<page label>-ch<n>`, in the order the [geospatial course](#course-geospatial-how-to-read) set: a heading line (core or elective, the gist, the stages it serves), the lead, a definition list (builds on, concepts, trade-offs, geoscience, ML), a `{dropdown}` (toolbox, GeoStack, the other courses' chapters, across scales), the pitfall as a `{caution}`, and the build step as an `{exercise}` with its sketch as a folded `{solution}` |
 | A definition, result or algorithm in a card | a `{prf:…}` block |
 | A chapter's exercises and its capstone task | `{exercise}` blocks, solutions in `{solution}` dropdowns |
 | A long card body | the first two fields in the open, the rest in a `{dropdown}` |
@@ -305,7 +311,7 @@ Not used: `{anywidget}`, since figures stay in the page and need no script; `{if
 | A diagram drawn in HTML or SVG | a figure ([](#cm-figures)) |
 | A diagram another page already draws | an `{embed}` of that page's figure |
 | A table | a `{list-table}` or `{table}` with a caption and a label; one wider than a phone is split, or its last columns go into a dropdown |
-| A tile grid of links | a `{grid}` of `{card}`s |
+| A tile grid of links | a `###` section per tile, its heading linking to the page; a `{grid}` of `{card}`s only for a few one-line tiles |
 | A phase switcher (campaigns) | a `{tab-set}` with one `{tab-item}` per phase; a diagram that changed with the switch is drawn once per phase or once with every phase in it |
 | The same operation in several tools | a `{tab-set}`, one tab per tool |
 | A filter or toggle on a list of courses | dropped; the list is a grid and shows everything |
@@ -356,6 +362,9 @@ grep -nE '^\s*<(div|span|svg|table)' docs/courses/*.md docs/applications/campaig
 ```
 
 Then look at each new page in `make docs-serve`, light and dark, at desktop width and at 390 px, against the source side by side: every section, figure and table of the source is there or is listed as left out in the Sources dropdown, every figure is as detailed as its source and reads in both themes, and nothing is wider than the phone.
+
+Where the theme cannot be downloaded (`myst build --html` fetches it from `api.mystmd.org`), clone `myst-templates/book-theme` next to the repository, point `site.template` in `myst.yml` at it for the build only (`template: ../book-theme`, never committed), run `uv run --group docs myst build --html`, and serve `_build/html` with `python -m http.server`.
+The theme loads KaTeX's stylesheet from a CDN; a headless browser without network shows every formula twice unless that request is served from a local copy of `katex@0.15.2`.
 
 (cm-prs)=
 ## Pull requests
@@ -412,9 +421,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | Page | PR | Status |
 | --- | --- | --- |
 | This plan | #385 | in review |
-| GeoStack courses (hub) | 1 | not started |
-| Glossary | 1 | not started |
-| 2 · Geospatial foundations | 1 | not started |
+| GeoStack courses (hub) | #386 | in review |
+| Glossary | #386 | in review |
+| 2 · Geospatial foundations | #386 | in review |
 | 1 · Maths for Earth scientists | 2 | not started |
 | 3 · Operators | 2 | not started |
 | 4 · Numerical methods | 2 | not started |
