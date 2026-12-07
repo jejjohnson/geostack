@@ -205,7 +205,7 @@ Builds on
 Concepts, trade-offs, geoscience, ML
 : What the chapter teaches, what each choice costs, and where it is used on real data and in machine learning.
 
-Toolbox, GeoStack and the other courses
+Toolbox, GeoStack, the other courses and scales
 : Folded: the libraries to use, where the topic stands in GeoStack today, the chapters of the other courses it touches, and how it changes across scales.
 
 Pitfall
@@ -361,7 +361,7 @@ Geoscience
 ML
 : Backpropagation is reverse-mode autodiff; normalising flows are changes of variables of densities.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -378,7 +378,7 @@ Scientific ML
 : [1 · Probability as a language](#course-scientific-ml-ch1)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Across scales
 : Autodiff cost is a small multiple of the model's.
@@ -439,7 +439,7 @@ Geoscience
 ML
 : GP training is log-determinants and solves; second-order optimisers solve with Hessian products.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : lineax, gaussx.
 
@@ -456,7 +456,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [13 · Probabilistic numerics](#course-scientific-ml-ch13)
 
 Algorithms
-: 19 · Iterative solvers
+: [19 · Iterative solvers](#course-algorithms-ch19)
 
 Across scales
 : Structure is what makes solves scale.
@@ -515,7 +515,7 @@ Geoscience
 ML
 : Every regression model is an approximation; kernel methods and GPs are this chapter's probabilistic side.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : functax, kernellib.
 
@@ -532,7 +532,7 @@ Scientific ML
 : [2 · Bases](#course-scientific-ml-ch2); [3 · Kernels and GPs](#course-scientific-ml-ch3)
 
 Algorithms
-: 21 · Interpolation
+: [21 · Interpolation](#course-algorithms-ch21)
 
 Across scales
 : Kernel interpolation needs features or sparsity beyond thousands of points.
@@ -588,7 +588,7 @@ Geoscience
 ML
 : Expectations in a loss are integrals; ELBOs are estimated by Monte Carlo quadrature.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `functax.quad`, integrix.
 
@@ -605,7 +605,7 @@ Scientific ML
 : [13 · Probabilistic numerics](#course-scientific-ml-ch13)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Dimension decides between quadrature and Monte Carlo.
@@ -665,7 +665,7 @@ Geoscience
 ML
 : Spectral neural operators and positional encodings live in these bases.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `jnp.fft`, `functax.transform`.
 
@@ -682,7 +682,7 @@ Scientific ML
 : [2 · Bases](#course-scientific-ml-ch2)
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Across scales
 : FFTs are O(N log N); spherical transforms cost more with degree.
@@ -740,7 +740,7 @@ Geoscience
 ML
 : Every probabilistic model; flows are changes of variables of densities.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro, gaussx.
 
@@ -757,7 +757,7 @@ Scientific ML
 : [1 · Probability as a language](#course-scientific-ml-ch1); [5 · One Gaussian, four forms](#course-scientific-ml-ch5)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Gaussian arithmetic scales through structure.
@@ -813,7 +813,7 @@ Geoscience
 ML
 : Gaussian processes; the prior of data assimilation is a random field in space and time.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : kernellib, NumPyro.
 
@@ -830,7 +830,7 @@ Scientific ML
 : [3 · Kernels and GPs](#course-scientific-ml-ch3); [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [7 · Model families](#course-scientific-ml-ch7)
 
 Algorithms
-: 21 · Interpolation
+: [21 · Interpolation](#course-algorithms-ch21)
 
 Across scales
 : Sparse, spectral and state-space forms take random fields to millions.
@@ -892,7 +892,7 @@ Geoscience
 ML
 : Physics-informed losses use these terms; learned closures replace one of them.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : gridax, geophysix.
 
@@ -909,7 +909,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 14 · Collocation
+: [14 · Collocation](#course-algorithms-ch14)
 
 Across scales
 : The dominant term changes with scale.
@@ -966,7 +966,7 @@ Geoscience
 ML
 : Normalised inputs are scaled variables; constraint layers keep positivity.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : pint, JAX.
 
@@ -983,7 +983,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 1 · Quantities; 2 · Scale and resolution
+: [1 · Quantities](#course-algorithms-ch1); [2 · Scale and resolution](#course-algorithms-ch2)
 
 Across scales
 : Dimensionless numbers say what matters at each scale.
@@ -1042,7 +1042,7 @@ Geoscience
 ML
 : Graph networks work on meshes and points; CNNs need a grid.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : geoarray, gridax.
 
@@ -1059,7 +1059,7 @@ Scientific ML
 : [16 · Validation without leakage](#course-scientific-ml-ch16)
 
 Algorithms
-: 5 · Spatial search; 7 · Graphs
+: [5 · Spatial search](#course-algorithms-ch5); [7 · Graphs](#course-algorithms-ch7)
 
 Across scales
 : Each grid level is a scale.
@@ -1118,7 +1118,7 @@ Geoscience
 ML
 : Mesh networks must decide where features live too.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : gridax, functax.
 
@@ -1135,7 +1135,7 @@ Scientific ML
 : none
 
 Algorithms
-: 6 · Rasters
+: [6 · Rasters](#course-algorithms-ch6)
 
 Across scales
 : Staggering is per cell, so it scales with the grid.
@@ -1196,7 +1196,7 @@ Geoscience
 ML
 : Convolutions are finite-difference stencils with learned weights.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1213,7 +1213,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 14 · Collocation
+: [14 · Collocation](#course-algorithms-ch14)
 
 Across scales
 : Stencils parallelise by domain with halos.
@@ -1278,7 +1278,7 @@ Geoscience
 ML
 : Conservation layers in learned models copy this idea.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1295,7 +1295,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 14 · Collocation
+: [14 · Collocation](#course-algorithms-ch14)
 
 Across scales
 : Fluxes are local, so FV parallelises well.
@@ -1352,7 +1352,7 @@ Geoscience
 ML
 : Fourier neural operators are learned spectral methods.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `jnp.fft`.
 
@@ -1369,7 +1369,7 @@ Scientific ML
 : none
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Across scales
 : Spectral methods need global communication.
@@ -1429,7 +1429,7 @@ Geoscience
 ML
 : Graph networks on meshes resemble FE assembly.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : external (FEniCS, Firedrake).
 
@@ -1446,7 +1446,7 @@ Scientific ML
 : none
 
 Algorithms
-: 14 · Collocation
+: [14 · Collocation](#course-algorithms-ch14)
 
 Across scales
 : FE scales with mesh partitioning.
@@ -1500,7 +1500,7 @@ Geoscience
 ML
 : Particle footprints train emulators.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1517,7 +1517,7 @@ Scientific ML
 : [15 · Hybrid models](#course-scientific-ml-ch15)
 
 Algorithms
-: 22 · Monte Carlo; 15 · Tracking
+: [22 · Monte Carlo](#course-algorithms-ch22); [15 · Tracking](#course-algorithms-ch15)
 
 Across scales
 : Drifter statistics converge as $N^{-1/2}$.
@@ -1578,7 +1578,7 @@ Geoscience
 ML
 : Spectral emulators learn along the wavenumber axis.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1595,7 +1595,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Across scales
 : Each vertical mode has its own deformation radius.
@@ -1657,7 +1657,7 @@ Geoscience
 ML
 : Sequence models assume regular steps; event models do not.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : pandas, JAX.
 
@@ -1674,7 +1674,7 @@ Scientific ML
 : [7 · Model families](#course-scientific-ml-ch7)
 
 Algorithms
-: 10 · Irregular time; 11 · Sequences
+: [10 · Irregular time](#course-algorithms-ch10); [11 · Sequences](#course-algorithms-ch11)
 
 Across scales
 : Windows set the time scale of every summary.
@@ -1729,7 +1729,7 @@ Geoscience
 ML
 : Cyclic encodings feed time into networks.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `scipy.signal`.
 
@@ -1746,7 +1746,7 @@ Scientific ML
 : none
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Across scales
 : The record length sets the lowest frequency.
@@ -1803,7 +1803,7 @@ Geoscience
 ML
 : Neural ODEs and learned steppers inherit these stability limits.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : diffrax, JAX.
 
@@ -1820,7 +1820,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 12 · Recursions over time
+: [12 · Recursions over time](#course-algorithms-ch12)
 
 Across scales
 : CFL ties the time step to the grid scale.
@@ -1882,7 +1882,7 @@ Geoscience
 ML
 : Hybrid models split physics and learned terms.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1899,7 +1899,7 @@ Scientific ML
 : [15 · Hybrid models](#course-scientific-ml-ch15)
 
 Algorithms
-: 12 · Recursions over time
+: [12 · Recursions over time](#course-algorithms-ch12)
 
 Across scales
 : Multirate gives each scale its own step.
@@ -1958,7 +1958,7 @@ Geoscience
 ML
 : Diffusion models are SDEs stepped backwards.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : diffrax, gaussx.
 
@@ -1975,7 +1975,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [6 · Beyond the Gaussian](#course-scientific-ml-ch6)
 
 Algorithms
-: 12 · Recursions over time; 22 · Monte Carlo
+: [12 · Recursions over time](#course-algorithms-ch12); [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Ensembles of SDE paths scale with the number of members.
@@ -2038,7 +2038,7 @@ Geoscience
 ML
 : Implicit layers solve such systems in a forward pass.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : lineax, `jnp.fft`.
 
@@ -2055,7 +2055,7 @@ Scientific ML
 : none
 
 Algorithms
-: 19 · Iterative solvers
+: [19 · Iterative solvers](#course-algorithms-ch19)
 
 Across scales
 : Multigrid solves in O(N).
@@ -2110,7 +2110,7 @@ Geoscience
 ML
 : Verification of an emulator is its error against the simulator.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : sympy, sympy2jax, pytest.
 
@@ -2194,7 +2194,7 @@ Geoscience
 ML
 : Training is optimisation; Laplace approximations put error bars on networks.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : optimistix, optax.
 
@@ -2211,7 +2211,7 @@ Scientific ML
 : [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Across scales
 : Optimisation scales with gradient cost.
@@ -2269,7 +2269,7 @@ Geoscience
 ML
 : Backpropagation through time is a discrete adjoint.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, diffrax.
 
@@ -2286,7 +2286,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Across scales
 : One adjoint run regardless of the number of parameters.
@@ -2346,7 +2346,7 @@ Geoscience
 ML
 : Learned DA (4DVarNet) amortizes this minimisation.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, optax.
 
@@ -2363,7 +2363,7 @@ Scientific ML
 : [8 · Estimation](#course-scientific-ml-ch8); [10 · Bilevel](#course-scientific-ml-ch10)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Across scales
 : Incremental 4D-Var at coarse resolution scales to the basin.
@@ -2423,7 +2423,7 @@ Geoscience
 ML
 : Deep state-space models are learned filters.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : gaussx, JAX.
 
@@ -2440,7 +2440,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [8 · Estimation](#course-scientific-ml-ch8); [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 12 · Recursions over time
+: [12 · Recursions over time](#course-algorithms-ch12)
 
 Across scales
 : Ensemble filters scale with members, not state size.
@@ -2497,7 +2497,7 @@ Geoscience
 ML
 : Sensitivity analysis is feature importance with a model behind it.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : SALib, `integrix.expect`.
 
@@ -2514,7 +2514,7 @@ Scientific ML
 : [13 · Probabilistic numerics](#course-scientific-ml-ch13)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Emulators make UQ affordable for expensive models.
@@ -2570,7 +2570,7 @@ Geoscience
 ML
 : Hyperparameter fitting is calibration; simulation-based inference calibrates simulators.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro, optimistix.
 
@@ -2587,7 +2587,7 @@ Scientific ML
 : [9 · Learning](#course-scientific-ml-ch9); [11 · Inference](#course-scientific-ml-ch11); [12 · Amortized inference](#course-scientific-ml-ch12)
 
 Algorithms
-: 20 · Optimisation; 22 · Monte Carlo
+: [20 · Optimisation](#course-algorithms-ch20); [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Calibration scales with simulator cost.
@@ -2725,13 +2725,13 @@ Deliverable: a convergence plot at the scheme's order, energy and enstrophy cons
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), data structures, algorithms, databases, orchestration, engineering, visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Numerical methods: the forward model, built and run backwards", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack numerical methods, algorithms, capstone bank, data structures, databases, engineering, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, orchestration, their own page, visualisation & communication.
+Not linked, because their pages are not on this site yet: GeoStack numerical methods, capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, their own page, visualisation & communication.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

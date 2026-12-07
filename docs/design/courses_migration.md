@@ -251,7 +251,7 @@ Shared figures expected from a first reading of the sources; each pull request c
 | Figure | Home | Used by |
 | --- | --- | --- |
 | The data levels, L0 to L5 | [Data levels](#lens-data-levels) (exists) | the hub (embeds `fig-lens-data-levels-3`), every course's "where it acts" section |
-| The role ladder | [The role ladder](#bg-role-ladder) (exists) | Engineering, the hub |
+| The role ladder | [The role ladder](#bg-role-ladder) (exists) | the hub; Engineering links it, and its table adds a Permian example per rung |
 | The ten GeoStack steps, each owned by a course | the hub | the computing courses |
 | The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
 | The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
@@ -259,8 +259,11 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign |
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
-| The methane data model | Data structures | Databases, the PostgreSQL schema page |
-| The land extremes scene | the land extremes campaign | Databases, Visualisation |
+| The methane data model: scenes to retrievals, plumes, sources, facilities, owners | Data structures, [`fig-course-data-structures-scene`](#fig-course-data-structures-scene) (exists) | Databases, the PostgreSQL schema page |
+| Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign, if its scene is the same; Visualisation |
+| Mediterranean marine heatwaves: SST with clouds, one cell against its climatology, tracked events | Algorithms, [`fig-course-algorithms-scene`](#fig-course-algorithms-scene) (exists) | the ocean surface campaign |
+| The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign |
+| A sensor-fusion library: EMIT and Sentinel-2, operators with adjoints, the package | Engineering, [`fig-course-engineering-scene`](#fig-course-engineering-scene) (exists) | none yet |
 | The ocean surface scene | the ocean surface campaign | Geospatial foundations, Scientific ML, Algorithms |
 | The geoapps platform: six kinds of app over one schema | geoapps: what to own, what to borrow | Geo-apps and serving |
 
@@ -423,20 +426,20 @@ Update this table in every pull request of the migration: the pull request numbe
 
 | Page | PR | Status |
 | --- | --- | --- |
-| This plan | #385 | in review |
-| GeoStack courses (hub) | #386 | in review |
-| Glossary | #386 | in review |
-| 2 · Geospatial foundations | #386 | in review |
-| 1 · Maths for Earth scientists | #387 | in review |
-| 3 · Operators | #387 | in review |
-| 4 · Numerical methods | #387 | in review |
-| 5 · Mathematical modelling | #387 | in review |
-| 6 · Scientific ML | #387 | in review |
-| 7 · Data structures | 3 | not started |
-| 8 · Algorithms | 3 | not started |
-| 9 · Databases | 3 | not started |
-| 10 · Orchestration | 3 | not started |
-| 11 · Engineering | 3 | not started |
+| This plan | #385 | merged |
+| GeoStack courses (hub) | #386 | merged |
+| Glossary | #386 | merged |
+| 2 · Geospatial foundations | #386 | merged |
+| 1 · Maths for Earth scientists | #387 | merged |
+| 3 · Operators | #387 | merged |
+| 4 · Numerical methods | #387 | merged |
+| 5 · Mathematical modelling | #387 | merged |
+| 6 · Scientific ML | #387 | merged |
+| 7 · Data structures | #389 | in review |
+| 8 · Algorithms | #389 | in review |
+| 9 · Databases | #389 | in review |
+| 10 · Orchestration | #389 | in review |
+| 11 · Engineering | #389 | in review |
 | 12 · Visualisation and communication | 4 | not started |
 | 13 · Geo-apps and serving | 4 | not started |
 | Capstone bank | 4 | not started |

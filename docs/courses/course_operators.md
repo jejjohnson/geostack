@@ -186,7 +186,7 @@ Builds on
 Concepts, trade-offs, geoscience, ML
 : What the chapter teaches, what each choice costs, and where it is used on real data and in machine learning.
 
-Toolbox, GeoStack and the other courses
+Toolbox, GeoStack, the other courses and scales
 : Folded: the libraries to use, where the topic stands in GeoStack today, the chapters of the other courses it touches, and how it changes across scales.
 
 Pitfall
@@ -319,7 +319,7 @@ Geoscience
 ML
 : Equivariant networks build a symmetry in; conditioning decides whether a learned inverse can be stable.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, lineax, `numpy.linalg`.
 
@@ -333,7 +333,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 19 · Iterative solvers
+: [19 · Iterative solvers](#course-algorithms-ch19)
 
 Mathematical modelling
 : [10 · Identifiability](#course-modelling-ch10)
@@ -401,7 +401,7 @@ Geoscience
 ML
 : Every layer's weights are a linear operator; low-rank and structured layers are this chapter applied to networks.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : lineax, JAX, `scipy.sparse`.
 
@@ -415,7 +415,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 19 · Iterative solvers; 23 · Sketching
+: [19 · Iterative solvers](#course-algorithms-ch19); [23 · Sketching](#course-algorithms-ch23)
 
 Mathematical modelling
 : [5 · The sensor in the model](#course-modelling-ch5)
@@ -483,7 +483,7 @@ Geoscience
 ML
 : Physics-informed losses apply these operators by autodiff; graph networks apply the graph Laplacian with learned weights.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX autodiff, finite-difference stencils.
 
@@ -497,7 +497,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 7 · Graphs; 14 · Collocation
+: [7 · Graphs](#course-algorithms-ch7); [14 · Collocation](#course-algorithms-ch14)
 
 Mathematical modelling
 : [3 · Budgets and conservation](#course-modelling-ch3)
@@ -569,7 +569,7 @@ Geoscience
 ML
 : Attention and kernel layers are learned integral operators; a Fourier neural operator layer is one applied in Fourier space.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, integrix-style rules.
 
@@ -583,7 +583,7 @@ Scientific ML
 : [3 · Kernels and GPs](#course-scientific-ml-ch3); [13 · Probabilistic numerics](#course-scientific-ml-ch13)
 
 Algorithms
-: 22 · Monte Carlo; 13 · Spectral algorithms
+: [22 · Monte Carlo](#course-algorithms-ch22); [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Mathematical modelling
 : [5 · The sensor in the model](#course-modelling-ch5)
@@ -649,7 +649,7 @@ Geoscience
 ML
 : Fourier and spherical neural operators work in these bases; positional encodings are truncated Fourier bases.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `jnp.fft`, jax-finufft-style NUFFT.
 
@@ -663,7 +663,7 @@ Scientific ML
 : [2 · Bases](#course-scientific-ml-ch2); [3 · Kernels and GPs](#course-scientific-ml-ch3)
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Mathematical modelling
 : none
@@ -728,7 +728,7 @@ Geoscience
 ML
 : Resolution-invariant networks need consistent sampling operators; up- and downsampling layers are restriction and prolongation.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `functax.interp`, pyproj.
 
@@ -742,7 +742,7 @@ Scientific ML
 : [7 · Model families](#course-scientific-ml-ch7); [8 · Estimation](#course-scientific-ml-ch8)
 
 Algorithms
-: 21 · Interpolation; 6 · Rasters; 8 · Geometry
+: [21 · Interpolation](#course-algorithms-ch21); [6 · Rasters](#course-algorithms-ch6); [8 · Geometry](#course-algorithms-ch8)
 
 Mathematical modelling
 : [5 · The sensor in the model](#course-modelling-ch5)
@@ -815,7 +815,7 @@ Geoscience
 ML
 : Backpropagation is the adjoint of the network's composition; deep equilibrium models are fixed points.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX (jvp, vjp, checkpoint), optimistix.
 
@@ -829,7 +829,7 @@ Scientific ML
 : [11 · Inference](#course-scientific-ml-ch11); [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Mathematical modelling
 : [5 · The sensor in the model](#course-modelling-ch5)
@@ -907,7 +907,7 @@ Geoscience
 ML
 : Operator learning learns this object; Koopman methods make nonlinear dynamics linear in a lifted space.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : diffrax, JAX.
 
@@ -921,7 +921,7 @@ Scientific ML
 : [7 · Model families](#course-scientific-ml-ch7); [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 12 · Recursions over time
+: [12 · Recursions over time](#course-algorithms-ch12)
 
 Mathematical modelling
 : [4 · Start simple](#course-modelling-ch4)
@@ -993,7 +993,7 @@ Geoscience
 ML
 : Gaussian processes are covariance operators; diffusion models learn the score of a probability.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : kernellib-style kernels, NumPyro.
 
@@ -1007,7 +1007,7 @@ Scientific ML
 : [3 · Kernels and GPs](#course-scientific-ml-ch3); [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [7 · Model families](#course-scientific-ml-ch7)
 
 Algorithms
-: 22 · Monte Carlo; 12 · Recursions over time
+: [22 · Monte Carlo](#course-algorithms-ch22); [12 · Recursions over time](#course-algorithms-ch12)
 
 Mathematical modelling
 : [20 · Cycle: persistency](#course-modelling-ch20)
@@ -1074,7 +1074,7 @@ Geoscience
 ML
 : A network is a composition of layers; a hybrid model is a splitting of physics and learned parts.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, diffrax.
 
@@ -1088,7 +1088,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14)
 
 Algorithms
-: 12 · Recursions over time; 24 · Parallel and streaming algorithms
+: [12 · Recursions over time](#course-algorithms-ch12); [24 · Parallel and streaming algorithms](#course-algorithms-ch24)
 
 Mathematical modelling
 : [4 · Start simple](#course-modelling-ch4)
@@ -1160,7 +1160,7 @@ Geoscience
 ML
 : Learned closures are where hybrid geoscience models live.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1174,7 +1174,7 @@ Scientific ML
 : [15 · Hybrid models](#course-scientific-ml-ch15)
 
 Algorithms
-: 18 · Multiscale II
+: [18 · Multiscale II](#course-algorithms-ch18)
 
 Mathematical modelling
 : [2 · Dimensional analysis](#course-modelling-ch2)
@@ -1244,7 +1244,7 @@ Geoscience
 ML
 : Autoencoders are nonlinear POD; DMD is the linear ancestor of Koopman networks.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : `numpy.linalg.svd`, JAX.
 
@@ -1258,7 +1258,7 @@ Scientific ML
 : [2 · Bases](#course-scientific-ml-ch2); [12 · Amortized inference](#course-scientific-ml-ch12)
 
 Algorithms
-: 23 · Sketching
+: [23 · Sketching](#course-algorithms-ch23)
 
 Mathematical modelling
 : [14 · Emulators](#course-modelling-ch14)
@@ -1324,7 +1324,7 @@ Geoscience
 ML
 : This is operator learning proper; the scientific-ML course says how to validate and calibrate it.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : Equinox, optax.
 
@@ -1338,7 +1338,7 @@ Scientific ML
 : [4 · Networks](#course-scientific-ml-ch4)
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Mathematical modelling
 : [14 · Emulators](#course-modelling-ch14); [16 · Amortized inference](#course-modelling-ch16)
@@ -1406,7 +1406,7 @@ Geoscience
 ML
 : Hybrid modelling; the modelling course's six-step cycle says how to referee an emulator.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : Equinox, optax, diffrax.
 
@@ -1495,7 +1495,7 @@ Geoscience
 ML
 : Amortized inference trains a network to be the inverse operator; it inherits the ill-posedness.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : lineax, optimistix, NumPyro.
 
@@ -1509,7 +1509,7 @@ Scientific ML
 : [8 · Estimation](#course-scientific-ml-ch8); [11 · Inference](#course-scientific-ml-ch11); [12 · Amortized inference](#course-scientific-ml-ch12)
 
 Algorithms
-: 19 · Iterative solvers; 20 · Optimisation
+: [19 · Iterative solvers](#course-algorithms-ch19); [20 · Optimisation](#course-algorithms-ch20)
 
 Mathematical modelling
 : [8 · The inner loop](#course-modelling-ch8); [12 · The oracle](#course-modelling-ch12)
@@ -1577,7 +1577,7 @@ Geoscience
 ML
 : Meta-learning, hyperparameter tuning and deep equilibrium models are argmin maps.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : optimistix, JAX.
 
@@ -1591,7 +1591,7 @@ Scientific ML
 : [10 · Bilevel](#course-scientific-ml-ch10); [20 · Decisions](#course-scientific-ml-ch20)
 
 Algorithms
-: 20 · Optimisation; 16 · Choosing what to observe
+: [20 · Optimisation](#course-algorithms-ch20); [16 · Choosing what to observe](#course-algorithms-ch16)
 
 Mathematical modelling
 : [10 · Identifiability](#course-modelling-ch10)
@@ -1820,13 +1820,13 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), data structures, algorithms, databases, orchestration, engineering, visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Operators: the parts every forward model, learned model and inversion is built from", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing, algorithms, capstone bank, data structures, databases, engineering, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, orchestration, visualisation & communication.
+Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing, capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::
