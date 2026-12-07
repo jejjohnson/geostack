@@ -3001,3 +3001,14 @@ a.gs-co-tile:hover .gs-co-tname { text-decoration: underline; }
   .gs-co-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .gs-co-set .gs-arrow { margin-left: 0; }
 }
+
+/* A course on the hub: its question as a quote in the course's colours, a small line of facts,
+   its parts as paragraphs with their topics set apart, and where to start. */
+.gs-co-course blockquote { margin: 0.4rem 0 0.6rem; padding: 0.75rem 1.1rem; border-left: 4px solid var(--c); border-radius: 0 6px 6px 0; background: var(--cb); font-size: 1.1rem; font-weight: 500; font-style: normal; line-height: 1.45; quotes: none; }
+.gs-co-course blockquote p { margin: 0; }
+.gs-co-course blockquote p::before, .gs-co-course blockquote p::after { content: none !important; }
+.gs-co-course { margin-bottom: 2.5rem; }
+.gs-co-course > p { margin: 0.55rem 0; }
+.gs-co-meta { display: inline-block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
+.gs-co-topics { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--gs-muted); }
+.gs-co-start { display: inline-block; margin-right: 0.5em; padding: 1px 8px; border: 1px solid var(--c); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--c); }

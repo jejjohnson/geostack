@@ -134,258 +134,323 @@ In the order of the layers, foundations first: for each course, the question it 
 (course-hub-maths)=
 ### 1 · Maths for Earth Scientists
 
-**Which mathematics does the Permian methane problem need, from algebra to PDEs and inverse problems?**
-16 modules · capstone · foundations.
+::::{div}
+:class: gs-co-course gs-co-dom
 
-**Algebra and functions.** Modules 1 to 3: the physics of planetary conditions, fluid dynamics and particle settling, and modelling Earth's scales. Algebra, functions, scales.
+> Which mathematics does the Permian methane problem need, from algebra to PDEs and inverse problems?
 
-**Geometry and waves.** Modules 4 and 5: navigation and crustal geometry, and waves and oscillations. Geometry, waves and map projections.
+{span .gs-co-meta}`16 modules · capstone · foundations`
 
-**Calculus.** Modules 6, 7 and 9: rates of change, accumulation and the subsurface, and cyclicity and climate. Derivatives, integration, series, Fourier analysis.
+**Algebra and functions.** Modules 1 to 3: the physics of planetary conditions, fluid dynamics and particle settling, and modelling Earth's scales. {span .gs-co-topics}`Algebra, functions, scales.`
 
-**Vectors, matrices and networks.** Modules 10 to 12: forces and fields, systems and vibrations, and networks, grids and meshes. Vectors, matrices and networks.
+**Geometry and waves.** Modules 4 and 5: navigation and crustal geometry, and waves and oscillations. {span .gs-co-topics}`Geometry, waves and map projections.`
 
-**Differential equations.** Modules 13 and 14: dynamic processes, and heat and diffusion. Ordinary and partial differential equations.
+**Calculus.** Modules 6, 7 and 9: rates of change, accumulation and the subsurface, and cyclicity and climate. {span .gs-co-topics}`Derivatives, integration, series, Fourier analysis.`
 
-**Data and computation.** Modules 0, 8 and 15: the computational lab, measurement and error, and randomness, hazard and space. Probability, statistics and inverse problems.
+**Vectors, matrices and networks.** Modules 10 to 12: forces and fields, systems and vibrations, and networks, grids and meshes. {span .gs-co-topics}`Vectors, matrices and networks.`
 
-Start with Module 0, the computational lab.
+**Differential equations.** Modules 13 and 14: dynamic processes, and heat and diffusion. {span .gs-co-topics}`Ordinary and partial differential equations.`
+
+**Data and computation.** Modules 0, 8 and 15: the computational lab, measurement and error, and randomness, hazard and space. {span .gs-co-topics}`Probability, statistics and inverse problems.`
+
+{span .gs-co-start}`Start here` Module 0, the computational lab.
+::::
 
 (course-hub-geospatial)=
 ### [2 · Geospatial foundations](#course-geospatial)
 
-**Where and when, exactly: the Earth's shape, coordinates, sensor geometry and time that every other course leans on.**
-17 chapters · 14 core · 5 parts · foundations.
+::::{div}
+:class: gs-co-course gs-co-clo
 
-**The Earth's shape.** What the Earth's surface is, mathematically: a sphere, an ellipsoid, a geoid, and the datums and frames that pin coordinates to it. Ellipsoid, geoid, heights, datums.
+> Where and when, exactly: the Earth's shape, coordinates, sensor geometry and time that every other course leans on.
 
-**Coordinates.** How a position is written down and computed with: coordinate reference systems, projections, distances and local frames. CRSs and axis order, projections, geodesics, local frames.
+{span .gs-co-meta}`17 chapters · 14 core · 5 parts · foundations`
 
-**Rasters and sensors.** How an image gets its place on the ground: georeferencing, viewing geometry, terrain, and moving pixels from one grid to another. Georeferencing, viewing geometry, terrain, resampling.
+**The Earth's shape.** What the Earth's surface is, mathematically: a sphere, an ellipsoid, a geoid, and the datums and frames that pin coordinates to it. {span .gs-co-topics}`Ellipsoid, geoid, heights, datums.`
 
-**Time.** When, exactly: the time scales instruments use, and the Sun's position that every optical measurement depends on. UTC, TAI and GPS time, the Sun's position.
+**Coordinates.** How a position is written down and computed with: coordinate reference systems, projections, distances and local frames. {span .gs-co-topics}`CRSs and axis order, projections, geodesics, local frames.`
 
-**Describing and checking.** How a file says where and when its values are, the global grids that tile the Earth, and how wrong a position may be. CF metadata, global grids, position error.
+**Rasters and sensors.** How an image gets its place on the ground: georeferencing, viewing geometry, terrain, and moving pixels from one grid to another. {span .gs-co-topics}`Georeferencing, viewing geometry, terrain, resampling.`
 
-Start with [chapter 4, coordinate reference systems in practice](#course-geospatial-ch4).
+**Time.** When, exactly: the time scales instruments use, and the Sun's position that every optical measurement depends on. {span .gs-co-topics}`UTC, TAI and GPS time, the Sun's position.`
+
+**Describing and checking.** How a file says where and when its values are, the global grids that tile the Earth, and how wrong a position may be. {span .gs-co-topics}`CF metadata, global grids, position error.`
+
+{span .gs-co-start}`Start here` [Chapter 4, coordinate reference systems in practice](#course-geospatial-ch4).
+::::
 
 (course-hub-operators)=
 ### 3 · Operators
 
-**What are forward models, learned models and inversions made of?**
-16 chapters · 14 core · 4 parts · theory.
+::::{div}
+:class: gs-co-course gs-co-sol
 
-**Core operators.** The operators everything else is made of, sorted by what they do to a function: give it linear structure, act locally or non-locally, change its basis or its domain, or break linearity. Properties, linear, local, non-local, transforms, change of domain, nonlinear.
+> What are forward models, learned models and inversions made of?
 
-**Composite operators.** The operators built from Part I that applications use, and what is lost when a model cannot resolve every scale. Solution operators, covariance and point processes, composition, closures.
+{span .gs-co-meta}`16 chapters · 14 core · 4 parts · theory`
 
-**Approximating and learning operators.** Cheaper stand-ins for the composites of Part II: compressed by projection, learned from data, or built as hybrids that keep the physics where it is trusted. Reduced-order, neural operators, emulators.
+**Core operators.** The operators everything else is made of, sorted by what they do to a function: give it linear structure, act locally or non-locally, change its basis or its domain, or break linearity. {span .gs-co-topics}`Properties, linear, local, non-local, transforms, change of domain, nonlinear.`
 
-**Inverting operators.** The forward model run backwards, from observations to states and parameters, and the argmin map that every estimate is. Inverse operators, optimisation as an operator.
+**Composite operators.** The operators built from Part I that applications use, and what is lost when a model cannot resolve every scale. {span .gs-co-topics}`Solution operators, covariance and point processes, composition, closures.`
 
-Start with chapter 0, operator properties.
+**Approximating and learning operators.** Cheaper stand-ins for the composites of Part II: compressed by projection, learned from data, or built as hybrids that keep the physics where it is trusted. {span .gs-co-topics}`Reduced-order, neural operators, emulators.`
+
+**Inverting operators.** The forward model run backwards, from observations to states and parameters, and the argmin map that every estimate is. {span .gs-co-topics}`Inverse operators, optimisation as an operator.`
+
+{span .gs-co-start}`Start here` Chapter 0, operator properties.
+::::
 
 (course-hub-numerical-methods)=
 ### 4 · Numerical methods
 
-**How are operators discretised, stepped and solved, and how is the forward model run backwards?**
-30 chapters · 25 core · 6 parts · theory.
+::::{div}
+:class: gs-co-course gs-co-tra
 
-**Foundations.** The operations every later chapter calls: differentiate and change variables, solve, approximate, integrate, transform, and describe uncertainty, each with one library that does it. Autodiff, linear algebra, approximation, quadrature, transforms, probability, random fields.
+> How are operators discretised, stepped and solved, and how is the forward model run backwards?
 
-**The equation and its geometry.** The equation and its variables decide the method; the geometry decides what structure the method can use and where each value lives. Advection, diffusion, waves, sources, boundary conditions, which terms matter, which variables, what to keep, points, meshes, structured grids, groupings, what lives on nodes, edges, faces and cells.
+{span .gs-co-meta}`30 chapters · 25 core · 6 parts · theory`
 
-**Discretising space and other coordinates.** Point values, cell averages, modes, weak forms and moving points; then the coordinates that are neither space nor time: wavenumber, angle and particle size. FD, FV, spectral, FE, particles, spectral and angular axes.
+**Foundations.** The operations every later chapter calls: differentiate and change variables, solve, approximate, integrate, transform, and describe uncertainty, each with one library that does it. {span .gs-co-topics}`Autodiff, linear algebra, approximation, quadrature, transforms, probability, random fields.`
 
-**Time.** Sampling and frequency on the time axis, then stepping: stability, splitting, and steps with a random increment. Sampling, frequency, steppers, splitting, stochastic stepping.
+**The equation and its geometry.** The equation and its variables decide the method; the geometry decides what structure the method can use and where each value lives. {span .gs-co-topics}`Advection, diffusion, waves, sources, boundary conditions, which terms matter, which variables, what to keep, points, meshes, structured grids, groupings, what lives on nodes, edges, faces and cells.`
 
-**Solve and verify.** The operator the discretisation produces, the structure a solver uses, and the checks that the code computes what the equation says. The operator the discretisation produces, observed order, conservation, manufactured solutions.
+**Discretising space and other coordinates.** Point values, cell averages, modes, weak forms and moving points; then the coordinates that are neither space nor time: wavenumber, angle and particle size. {span .gs-co-topics}`FD, FV, spectral, FE, particles, spectral and angular axes.`
 
-**Inverse problems.** Run the forward model backwards: optimisation and adjoints, then the state (variational and sequential assimilation), then the parameters (forward UQ, then calibration). Optimisation, adjoints, variational and sequential DA, UQ, calibration.
+**Time.** Sampling and frequency on the time axis, then stepping: stability, splitting, and steps with a random increment. {span .gs-co-topics}`Sampling, frequency, steppers, splitting, stochastic stepping.`
 
-Start with chapter 1, calculus and changes of variables.
+**Solve and verify.** The operator the discretisation produces, the structure a solver uses, and the checks that the code computes what the equation says. {span .gs-co-topics}`The operator the discretisation produces, observed order, conservation, manufactured solutions.`
+
+**Inverse problems.** Run the forward model backwards: optimisation and adjoints, then the state (variational and sequential assimilation), then the parameters (forward UQ, then calibration). {span .gs-co-topics}`Optimisation, adjoints, variational and sequential DA, UQ, calibration.`
+
+{span .gs-co-start}`Start here` Chapter 1, calculus and changes of variables.
+::::
 
 (course-hub-modelling)=
 ### 5 · Mathematical modelling
 
-**How do you go from a question to a model you can defend, and know which part to revise when it fails?**
-21 chapters · all core · 6 parts · theory.
+::::{div}
+:class: gs-co-course gs-co-int
 
-**What a model is for.** A model answers a question; the question decides how big it must be, and dimensional analysis decides what it can leave out. The question, the cycle, scaling.
+> How do you go from a question to a model you can defend, and know which part to revise when it fails?
 
-**The first model.** Write the simplest model that could answer the question: a budget, a plume, the sensor that sees it, and the errors on what it sees. Budgets, a simple plume, the sensor, error models.
+{span .gs-co-meta}`21 chapters · all core · 6 parts · theory`
 
-**Comparing with data.** Is the misfit noise or structure? Estimate with the model fixed, or change the model; and know what the data can tell you at all. Random or systematic, inner and outer loops, the hypothesis ladder, identifiability.
+**What a model is for.** A model answers a question; the question decides how big it must be, and dimensional analysis decides what it can leave out. {span .gs-co-topics}`The question, the cycle, scaling.`
 
-**Trust.** A result is trusted only against a reference: a twin whose truth is known, a slow method that referees, a test designed not to leak. Twins, the oracle, validation designs.
+**The first model.** Write the simplest model that could answer the question: a budget, a plume, the sensor that sees it, and the errors on what it sees. {span .gs-co-topics}`Budgets, a simple plume, the sensor, error models.`
 
-**Fast without wrong.** The six-step cycle: from a trusted slow method to an emulator and an amortized network, each step scored against the one before. Emulator, emulator inference, amortized inference, improve.
+**Comparing with data.** Is the misfit noise or structure? Estimate with the model fixed, or change the model; and know what the data can tell you at all. {span .gs-co-topics}`Random or systematic, inner and outer loops, the hypothesis ladder, identifiability.`
 
-**Three worked cycles.** Retrieval, quantification and persistency, each taken round both cycles; the last is the capstone. Retrieval, quantification, persistency.
+**Trust.** A result is trusted only against a reference: a twin whose truth is known, a slow method that referees, a test designed not to leak. {span .gs-co-topics}`Twins, the oracle, validation designs.`
 
-Start with chapter 1, the modelling cycle.
+**Fast without wrong.** The six-step cycle: from a trusted slow method to an emulator and an amortized network, each step scored against the one before. {span .gs-co-topics}`Emulator, emulator inference, amortized inference, improve.`
+
+**Three worked cycles.** Retrieval, quantification and persistency, each taken round both cycles; the last is the capstone. {span .gs-co-topics}`Retrieval, quantification, persistency.`
+
+{span .gs-co-start}`Start here` Chapter 1, the modelling cycle.
+::::
 
 (course-hub-scientific-ml)=
 ### 6 · Scientific ML
 
-**How do we learn from geoscience data honestly: which model, which inference, and how do we know it worked?**
-21 chapters · 19 core · 7 parts · theory.
+::::{div}
+:class: gs-co-course gs-co-lrn
 
-**Foundations.** Why learning from geoscience data needs physics and uncertainty, and probability as the language for both. Data, physics, uncertainty; probability as a language.
+> How do we learn from geoscience data honestly: which model, which inference, and how do we know it worked?
 
-**Representation.** How a function is written down before anything is learned: fixed bases, kernels, networks. Bases, kernels, networks.
+{span .gs-co-meta}`21 chapters · 19 core · 7 parts · theory`
 
-**The model.** What you believe before the data arrive: how the uncertainty is held, and which family holds it. One Gaussian in four forms, beyond, families.
+**Foundations.** Why learning from geoscience data needs physics and uncertainty, and probability as the language for both. {span .gs-co-topics}`Data, physics, uncertainty; probability as a language.`
 
-**The problem.** What you compute once the data arrive: the target (a state, a parameter, both, or the computation itself) and the method, exact, approximate or amortized. Estimation, learning, bilevel; exact, approximate, amortized inference; probabilistic numerics.
+**Representation.** How a function is written down before anything is learned: fixed bases, kernels, networks. {span .gs-co-topics}`Bases, kernels, networks.`
 
-**Physics in the loop.** Differentiable physics as layers, and hybrids that learn only what the physics misses. Differentiable physics, hybrids.
+**The model.** What you believe before the data arrive: how the uncertainty is held, and which family holds it. {span .gs-co-topics}`One Gaussian in four forms, beyond, families.`
 
-**Methodology.** How to know it worked on geoscience data: labels, validation without leakage, shift, calibration. Labels and validation without leakage, shift, calibration.
+**The problem.** What you compute once the data arrive: the target (a state, a parameter, both, or the computation itself) and the method, exact, approximate or amortized. {span .gs-co-topics}`Estimation, learning, bilevel; exact, approximate, amortized inference; probabilistic numerics.`
 
-**Evaluate and decide.** Scores against baselines, and turning a posterior into an action. Scores, value of information.
+**Physics in the loop.** Differentiable physics as layers, and hybrids that learn only what the physics misses. {span .gs-co-topics}`Differentiable physics, hybrids.`
 
-Start with chapter 16, validation without leakage, if you already train models.
+**Methodology.** How to know it worked on geoscience data: labels, validation without leakage, shift, calibration. {span .gs-co-topics}`Labels and validation without leakage, shift, calibration.`
+
+**Evaluate and decide.** Scores against baselines, and turning a posterior into an action. {span .gs-co-topics}`Scores, value of information.`
+
+{span .gs-co-start}`Start here` Chapter 16, validation without leakage, if you already train models.
+::::
 
 (course-hub-data-structures)=
 ### 7 · Data structures
 
-**What does the pipeline hold, and what does each operation on it cost?**
-22 chapters · 18 core · 6 parts · computing.
+::::{div}
+:class: gs-co-course gs-co-dif
 
-**Foundations.** What geoscience data is for and how it moves through processing levels, then the bits and layouts that hold it, then the linear structures (dynamic arrays, stacks, queues, ring buffers) that every later chapter is built from. Data levels, memory, linear structures.
+> What does the pipeline hold, and what does each operation on it cost?
 
-**Arrays.** Most geoscience computation runs on arrays. Shape, strides, views, broadcasting, contractions, the six carriers, affine transforms, CRS, conversions, NaN, masked arrays, bit-packed flags, valid counts, offsets and values, segment ids, padding with masks, COO and CSR, matrix-free, Kronecker, low rank plus diagonal.
+{span .gs-co-meta}`22 chapters · 18 core · 6 parts · computing`
 
-**Geometry and discretisation.** How the Earth is cut into pieces a computer can hold: shapes as vertices, grids and swaths, meshes and global grids, and clouds of points with no grid at all. Simple features, rings and holes, columnar coordinate buffers, regular, curvilinear and staggered grids; swath geometry, connectivity tables, half-edges, H3, S2, HEALPix, struct-of-arrays points, alive masks, cell lists.
+**Foundations.** What geoscience data is for and how it moves through processing levels, then the bits and layouts that hold it, then the linear structures (dynamic arrays, stacks, queues, ring buffers) that every later chapter is built from. {span .gs-co-topics}`Data levels, memory, linear structures.`
 
-**Lookup and order.** The classic structures of a data-structures course, each with its geoscience job: hash tables for identity, search trees for order and ranges, heaps for urgency, spatial trees for nearness, graphs and union-find for connection. Hashing, collisions, load factor, Bloom filters, sketches, balanced trees, B-trees, tries, interval, segment and Fenwick trees, binary heaps, decrease-key, bounded top-k, event queues, quadtrees, k-d and ball trees, R-trees, BVHs, Morton keys, adjacency, CSR, DAGs, disjoint sets.
+**Arrays.** Most geoscience computation runs on arrays. {span .gs-co-topics}`Shape, strides, views, broadcasting, contractions, the six carriers, affine transforms, CRS, conversions, NaN, masked arrays, bit-packed flags, valid counts, offsets and values, segment ids, padding with masks, COO and CSR, matrix-free, Kronecker, low rank plus diagonal.`
 
-**Time and hierarchy.** Structures for the two axes that run through everything else: time, as indexes, intervals and event tables, and scale, as pyramids, trees of levels and hierarchical grids. Datetimes, sorted time indexes, intervals, track tables, pyramids, adaptive trees, level hierarchies, hierarchical grids.
+**Geometry and discretisation.** How the Earth is cut into pieces a computer can hold: shapes as vertices, grids and swaths, meshes and global grids, and clouds of points with no grid at all. {span .gs-co-topics}`Simple features, rings and holes, columnar coordinate buffers, regular, curvilinear and staggered grids; swath geometry, connectivity tables, half-edges, H3, S2, HEALPix, struct-of-arrays points, alive masks, cell lists.`
 
-**On disk, across devices, inside solvers.** The same arrays once they no longer fit in one memory: chunked on disk, sharded across devices, and laid out for the solvers of a physical model. Chunk grids, codecs, shards, HDF5, NetCDF, Zarr, COG, sharding, device meshes, halos, lazy chunked arrays, stencils, staggered state, connectivity, assembly, matrix-free.
+**Lookup and order.** The classic structures of a data-structures course, each with its geoscience job: hash tables for identity, search trees for order and ranges, heaps for urgency, spatial trees for nearness, graphs and union-find for connection. {span .gs-co-topics}`Hashing, collisions, load factor, Bloom filters, sketches, balanced trees, B-trees, tries, interval, segment and Fenwick trees, binary heaps, decrease-key, bounded top-k, event queues, quadtrees, k-d and ball trees, R-trees, BVHs, Morton keys, adjacency, CSR, DAGs, disjoint sets.`
 
-Start with chapter 0, the data levels, and chapter 4, the carriers.
+**Time and hierarchy.** Structures for the two axes that run through everything else: time, as indexes, intervals and event tables, and scale, as pyramids, trees of levels and hierarchical grids. {span .gs-co-topics}`Datetimes, sorted time indexes, intervals, track tables, pyramids, adaptive trees, level hierarchies, hierarchical grids.`
+
+**On disk, across devices, inside solvers.** The same arrays once they no longer fit in one memory: chunked on disk, sharded across devices, and laid out for the solvers of a physical model. {span .gs-co-topics}`Chunk grids, codecs, shards, HDF5, NetCDF, Zarr, COG, sharding, device meshes, halos, lazy chunked arrays, stencils, staggered state, connectivity, assembly, matrix-free.`
+
+{span .gs-co-start}`Start here` Chapter 0, the data levels, and chapter 4, the carriers.
+::::
 
 (course-hub-algorithms)=
 ### 8 · Algorithms
 
-**What does the pipeline compute, and how fast?**
-25 chapters · 17 core · 7 parts · computing.
+::::{div}
+:class: gs-co-course gs-co-lin
 
-**Foundations.** What comes before any axis: cost on real hardware, the numbers themselves, scale, and the strings that name every granule. Cost, quantities, scale, strings.
+> What does the pipeline compute, and how fast?
 
-**Space.** Algorithms over where things are: ordering cells and keys, finding neighbours, working on rasters, connecting pixels into objects and measuring shapes. Sorting, quantiles, top-k, space-filling curves, cell lists, k-d and ball trees, R-trees, global grids, opening and closing, distance to features, rank filters, integral images, traversal, components, paths, flow, partition, hulls, triangulations, Voronoi, polygons, k-means, DBSCAN and HDBSCAN, hierarchical, spectral.
+{span .gs-co-meta}`25 chapters · 17 core · 7 parts · computing`
 
-**Time.** Algorithms over when things happen: irregular sampling, windows, joins and calendars first, then comparing whole sequences, then recursions that carry a state forward through time. Resampling, rolling windows, as-of joins, Lomb–Scargle, calendars, DTW, change points, motifs, codecs, Bellman, Viterbi, Kalman smoothing, memoised models.
+**Foundations.** What comes before any axis: cost on real hardware, the numbers themselves, scale, and the strings that name every granule. {span .gs-co-topics}`Cost, quantities, scale, strings.`
 
-**Spectra and variables.** The third axis of remote-sensing data: bands and variables at one place and time. Spectral angle, NNLS unmixing, continuum removal, band reduction.
+**Space.** Algorithms over where things are: ordering cells and keys, finding neighbours, working on rasters, connecting pixels into objects and measuring shapes. {span .gs-co-topics}`Sorting, quantiles, top-k, space-filling curves, cell lists, k-d and ball trees, R-trees, global grids, opening and closing, distance to features, rank filters, integral images, traversal, components, paths, flow, partition, hulls, triangulations, Voronoi, polygons, k-means, DBSCAN and HDBSCAN, hierarchical, spectral.`
 
-**Couplings.** Algorithms that only exist on combined axes of space and time. Matchups, swath to grid, reprojection, point location, space–time labelling, linking, gated assignment, NMS, greedy tasking, submodular placement, set cover, batching, P and NP, reductions, LP and duality, branch and bound, local search.
+**Time.** Algorithms over when things happen: irregular sampling, windows, joins and calendars first, then comparing whole sequences, then recursions that carry a state forward through time. {span .gs-co-topics}`Resampling, rolling windows, as-of joins, Lomb–Scargle, calendars, DTW, change points, motifs, codecs, Bellman, Viterbi, Kalman smoothing, memoised models.`
 
-**Fields and distributions.** The bridge to continuous fields and probability, where the hierarchy itself becomes the algorithm. FFT, wavelets, multigrid, fast multipole, U-Nets, downscaling, fixed points, Krylov, preconditioning, Newton, gradient, quasi-Newton, Gauss–Newton, proximal, polynomials, splines, scattered data, least squares, sampling, importance, quasi-random, HMC, SMC, randomised SVD, random projections, Bloom filters, reservoirs.
+**Spectra and variables.** The third axis of remote-sensing data: bands and variables at one place and time. {span .gs-co-topics}`Spectral angle, NNLS unmixing, continuum removal, band reduction.`
 
-**Parallel and streaming.** What makes the other twenty-four chapters run on an archive instead of a scene. Reductions, scans, mergeable summaries, one-pass algorithms.
+**Couplings.** Algorithms that only exist on combined axes of space and time. {span .gs-co-topics}`Matchups, swath to grid, reprojection, point location, space–time labelling, linking, gated assignment, NMS, greedy tasking, submodular placement, set cover, batching, P and NP, reductions, LP and duality, branch and bound, local search.`
 
-Start with chapter 2, scale and resolution, which every axis needs.
+**Fields and distributions.** The bridge to continuous fields and probability, where the hierarchy itself becomes the algorithm. {span .gs-co-topics}`FFT, wavelets, multigrid, fast multipole, U-Nets, downscaling, fixed points, Krylov, preconditioning, Newton, gradient, quasi-Newton, Gauss–Newton, proximal, polynomials, splines, scattered data, least squares, sampling, importance, quasi-random, HMC, SMC, randomised SVD, random projections, Bloom filters, reservoirs.`
+
+**Parallel and streaming.** What makes the other twenty-four chapters run on an archive instead of a scene. {span .gs-co-topics}`Reductions, scans, mergeable summaries, one-pass algorithms.`
+
+{span .gs-co-start}`Start here` Chapter 2, scale and resolution, which every axis needs.
+::::
 
 (course-hub-databases)=
 ### 9 · Databases
 
-**Where is data kept, how is it found, and how does it stay correct while it changes?**
-26 chapters · 20 core · 6 parts · computing.
+::::{div}
+:class: gs-co-course gs-co-cov
 
-**Foundations.** Why a database at all, the handful of table operations that answer almost every question (in SQL and in pandas side by side), and how to design tables so each fact lives once. Tables, operations, schemas.
+> Where is data kept, how is it found, and how does it stay correct while it changes?
 
-**Spatiotemporal data models.** One chapter per pattern of how space and time behave, each with one schema and one query: static reference data, fixed sites, gridded fields, moving platforms, events, hierarchies and networks. Static space, static time; exchange formats, static space, dynamic time; buckets and retention, gridded data, extraction, metadata plus arrays, runs, members, lead times, model–observation pairs, dynamic space, dynamic time; space–time boxes, append-only events, sources, provenance keys, nested regions, hierarchical keys, ROLLUP, node and edge tables, recursive queries.
+{span .gs-co-meta}`26 chapters · 20 core · 6 parts · computing`
 
-**Querying.** How an engine turns a declarative question into a plan, then the two kinds of query geoscience asks most: spatial and temporal joins, and analytical windows and roll-ups. Push-down, join algorithms, EXPLAIN, filter and refine, spatial joins, as-of joins, ranks, lags, roll-ups, approximate answers.
+**Foundations.** Why a database at all, the handful of table operations that answer almost every question (in SQL and in pandas side by side), and how to design tables so each fact lives once. {span .gs-co-topics}`Tables, operations, schemas.`
 
-**Storage and indexing.** What is underneath: row and column stores, the indexes that let a query jump, and the partitioning and sorting that decide which files a query never opens. Row vs column stores, WAL, LSM vs B-tree, B+-tree, hash, GiST, BRIN, composite, partial, time and space partitions, Hilbert sorting, file sizes.
+**Spatiotemporal data models.** One chapter per pattern of how space and time behave, each with one schema and one query: static reference data, fixed sites, gridded fields, moving platforms, events, hierarchies and networks. {span .gs-co-topics}`Static space, static time; exchange formats, static space, dynamic time; buckets and retention, gridded data, extraction, metadata plus arrays, runs, members, lead times, model–observation pairs, dynamic space, dynamic time; space–time boxes, append-only events, sources, provenance keys, nested regions, hierarchical keys, ROLLUP, node and edge tables, recursive queries.`
 
-**Change and correctness.** Data that many jobs write and that gets reprocessed: transactions, versions in valid and transaction time, and the constraints that keep bad rows out. ACID, isolation levels, MVCC, idempotent writes, valid vs transaction time, snapshots, provenance, CHECK and keys, QC as rows, migrations.
+**Querying.** How an engine turns a declarative question into a plan, then the two kinds of query geoscience asks most: spatial and temporal joins, and analytical windows and roll-ups. {span .gs-co-topics}`Push-down, join algorithms, EXPLAIN, filter and refine, spatial joins, as-of joins, ranks, lags, roll-ups, approximate answers.`
 
-**Storage containers, catalogues and serving.** The containers geoscience data actually lives in, treated as the databases they are, and the catalogues that make them findable. The key–value store under everything, arrays as a database: commits, branches, time travel, Parquet and GeoParquet, table formats, metadata plus files, STAC, source and product catalogues, search, replication, sharding, consistency, query engines, what the database owes Geo-Apps & Serving.
+**Storage and indexing.** What is underneath: row and column stores, the indexes that let a query jump, and the partitioning and sorting that decide which files a query never opens. {span .gs-co-topics}`Row vs column stores, WAL, LSM vs B-tree, B+-tree, hash, GiST, BRIN, composite, partial, time and space partitions, Hilbert sorting, file sizes.`
 
-Start with chapter 1, the operations side by side in SQL and pandas.
+**Change and correctness.** Data that many jobs write and that gets reprocessed: transactions, versions in valid and transaction time, and the constraints that keep bad rows out. {span .gs-co-topics}`ACID, isolation levels, MVCC, idempotent writes, valid vs transaction time, snapshots, provenance, CHECK and keys, QC as rows, migrations.`
+
+**Storage containers, catalogues and serving.** The containers geoscience data actually lives in, treated as the databases they are, and the catalogues that make them findable. {span .gs-co-topics}`The key–value store under everything, arrays as a database: commits, branches, time travel, Parquet and GeoParquet, table formats, metadata plus files, STAC, source and product catalogues, search, replication, sharding, consistency, query engines, what the database owes Geo-Apps & Serving.`
+
+{span .gs-co-start}`Start here` Chapter 1, the operations side by side in SQL and pandas.
+::::
 
 (course-hub-orchestration)=
 ### 10 · Orchestration
 
-**How does the computation run many times, on many machines, reliably?**
-21 chapters · 15 core · 6 parts · computing.
+::::{div}
+:class: gs-co-course gs-co-par
 
-**Foundations.** Why one run becomes many, what the machine underneath costs, and the boundary between host code and compiled code that every later chapter has to respect. Many runs, the machine, the jit boundary.
+> How does the computation run many times, on many machines, reliably?
 
-**The Process steps.** The four steps of the Process group in the data-engineering lens, modelled on split, apply and combine. Range reads, concurrency, prefetch, back-pressure, patchers, samplers, halo overhead, map, executors, Amdahl, overlap-add, halos cropped, mergeable reductions.
+{span .gs-co-meta}`21 chapters · 15 core · 6 parts · computing`
 
-**Parallel runtimes.** The ways Apply actually runs in parallel: threads, processes and async on one machine, accelerators, task graphs across machines, and the places those machines live. The GIL, pools, event loops, batching, device meshes, collectives, futures, lazy graphs, schedulers, queues, containers, cost per node-hour.
+**Foundations.** Why one run becomes many, what the machine underneath costs, and the boundary between host code and compiled code that every later chapter has to respect. {span .gs-co-topics}`Many runs, the machine, the jit boundary.`
 
-**Pipelines.** The orchestrate shelf: composing operators into pipelines, scheduling and backfilling them, caching what does not need to run again, and cycling models that feed their own output back in. One signature, configs, registries, partitions, triggers, backfills, content-addressed results, invalidation, cycles, late data, restarts.
+**The Process steps.** The four steps of the Process group in the data-engineering lens, modelled on split, apply and combine. {span .gs-co-topics}`Range reads, concurrency, prefetch, back-pressure, patchers, samplers, halo overhead, map, executors, Amdahl, overlap-add, halos cropped, mergeable reductions.`
 
-**Reliability.** What makes thousands of runs trustworthy: surviving failure without double counting, recording enough to rerun anything, and watching throughput, errors and cost. Backoff, dead letters, atomic outputs, run records, seeds, provenance, logs, metrics, traces, cost per product.
+**Parallel runtimes.** The ways Apply actually runs in parallel: threads, processes and async on one machine, accelerators, task graphs across machines, and the places those machines live. {span .gs-co-topics}`The GIL, pools, event loops, batching, device meshes, collectives, futures, lazy graphs, schedulers, queues, containers, cost per node-hour.`
 
-**Evaluation and serving.** The runs that decide and deliver: scoring every method on the same benchmark cards, training at scale, and serving answers in batch or online. Methods × cards, floors and bars, loaders, checkpoints, data parallelism, latency budgets, APIs, endpoints.
+**Pipelines.** The orchestrate shelf: composing operators into pipelines, scheduling and backfilling them, caching what does not need to run again, and cycling models that feed their own output back in. {span .gs-co-topics}`One signature, configs, registries, partitions, triggers, backfills, content-addressed results, invalidation, cycles, late data, restarts.`
 
-Start with chapter 2, the jit boundary.
+**Reliability.** What makes thousands of runs trustworthy: surviving failure without double counting, recording enough to rerun anything, and watching throughput, errors and cost. {span .gs-co-topics}`Backoff, dead letters, atomic outputs, run records, seeds, provenance, logs, metrics, traces, cost per product.`
+
+**Evaluation and serving.** The runs that decide and deliver: scoring every method on the same benchmark cards, training at scale, and serving answers in batch or online. {span .gs-co-topics}`Methods × cards, floors and bars, loaders, checkpoints, data parallelism, latency budgets, APIs, endpoints.`
+
+{span .gs-co-start}`Start here` Chapter 2, the jit boundary.
+::::
 
 (course-hub-engineering)=
 ### 11 · Engineering
 
-**How is the code that does all this tested, packaged, shipped and kept working?**
-22 chapters · 17 core · 6 parts · computing.
+::::{div}
+:class: gs-co-course gs-co-int
 
-**Foundations.** From a notebook to a package with a history and an environment that anyone can rebuild. Version control, packaging, environments.
+> How is the code that does all this tested, packaged, shipped and kept working?
 
-**Correctness.** How to know the code computes what it claims: tests for ordinary code, for floating point, for invariants, for randomness, and for shapes. Numerical, property and stochastic tests.
+{span .gs-co-meta}`22 chapters · 17 core · 6 parts · computing`
 
-**Design.** Code that others can call, change and read: interfaces, versions, errors, configuration and documentation. Interfaces, versions, docs.
+**Foundations.** From a notebook to a package with a history and an environment that anyone can rebuild. {span .gs-co-topics}`Version control, packaging, environments.`
 
-**Automation.** Let machines run the checks and the releases, so every change is tested the same way and every version is built the same way. CI, releases, benchmarks.
+**Correctness.** How to know the code computes what it claims: tests for ordinary code, for floating point, for invariants, for randomness, and for shapes. {span .gs-co-topics}`Numerical, property and stochastic tests.`
 
-**Deployment.** The DevOps part: images, infrastructure as code, promoting versions safely, and keeping the supply chain honest. Images, infrastructure, canaries, supply chain.
+**Design.** Code that others can call, change and read: interfaces, versions, errors, configuration and documentation. {span .gs-co-topics}`Interfaces, versions, docs.`
 
-**Many people, many packages.** What changes when the code is a stack of packages with many contributors. Monorepo or many repos, CI across repos, compatibility matrices, licences, contribution guides, triage, governance.
+**Automation.** Let machines run the checks and the releases, so every change is tested the same way and every version is built the same way. {span .gs-co-topics}`CI, releases, benchmarks.`
 
-Start with chapter 5, testing numerical code.
+**Deployment.** The DevOps part: images, infrastructure as code, promoting versions safely, and keeping the supply chain honest. {span .gs-co-topics}`Images, infrastructure, canaries, supply chain.`
+
+**Many people, many packages.** What changes when the code is a stack of packages with many contributors. {span .gs-co-topics}`Monorepo or many repos, CI across repos, compatibility matrices, licences, contribution guides, triage, governance.`
+
+{span .gs-co-start}`Start here` Chapter 5, testing numerical code.
+::::
 
 (course-hub-visualisation)=
 ### 12 · Visualisation and communication
 
-**A figure is a measurement instrument: how do you show results, and how sure you are, honestly?**
-15 chapters · all core · 5 parts · for everyone.
+::::{div}
+:class: gs-co-course gs-co-comp
 
-**Seeing.** What the eye reads well and badly; colour as a measurement; maps that do not lie about area. Channels, colour, honest maps.
+> A figure is a measurement instrument: how do you show results, and how sure you are, honestly?
 
-**Uncertainty on display.** Two kinds of uncertainty, and how to show each on fields, series and extremes without hiding the signal. Two kinds; fields, series, extremes.
+{span .gs-co-meta}`15 chapters · all core · 5 parts · for everyone`
 
-**Figures as code.** Every figure regenerated from the pipeline's outputs, never edited by hand. Grammar of graphics, rasters inside crisp vectors, figures as build products.
+**Seeing.** What the eye reads well and badly; colour as a measurement; maps that do not lie about area. {span .gs-co-topics}`Channels, colour, honest maps.`
 
-**Exploring without a backend.** Interaction only where it adds insight, shipped as static pages that read cloud files directly. Linked views, sliders, hover, no backend: COG, Zarr, PMTiles read directly.
+**Uncertainty on display.** Two kinds of uncertainty, and how to show each on fields, series and extremes without hiding the signal. {span .gs-co-topics}`Two kinds; fields, series, extremes.`
 
-**Audience.** The same numbers drawn for a reviewer, a planner and the public, readable by everyone. A reviewer, a planner, the public, colour, contrast, text alternatives.
+**Figures as code.** Every figure regenerated from the pipeline's outputs, never edited by hand. {span .gs-co-topics}`Grammar of graphics, rasters inside crisp vectors, figures as build products.`
 
-Start with chapter 2, colour.
+**Exploring without a backend.** Interaction only where it adds insight, shipped as static pages that read cloud files directly. {span .gs-co-topics}`Linked views, sliders, hover, no backend: COG, Zarr, PMTiles read directly.`
+
+**Audience.** The same numbers drawn for a reviewer, a planner and the public, readable by everyone. {span .gs-co-topics}`A reviewer, a planner, the public, colour, contrast, text alternatives.`
+
+{span .gs-co-start}`Start here` Chapter 2, colour.
+::::
 
 (course-hub-geo-apps)=
 ### 13 · Geo-apps and serving
 
-**Where does the compute live, and how do people safely read, decide and write?**
-19 chapters · all core · 6 parts · for builders.
+::::{div}
+:class: gs-co-course gs-co-per
 
-**Where does the compute live?.** The seam between what a browser can do alone and what needs a thin server, and the HTTP that both stand on. Browser or thin server; HTTP for geo.
+> Where does the compute live, and how do people safely read, decide and write?
 
-**Reading directly from storage.** Files laid out for browsers, spatial SQL and GPU rendering in the page, and measuring where the browser breaks. Browser layouts, DuckDB-Wasm, GPU maps.
+{span .gs-co-meta}`19 chapters · all core · 6 parts · for builders`
 
-**A thin server.** Strict contracts, dynamic tiles and a STAC API, kept stateless and testable. Contracts, tiling, stateless.
+**Where does the compute live?.** The seam between what a browser can do alone and what needs a thin server, and the HTTP that both stand on. {span .gs-co-topics}`Browser or thin server; HTTP for geo.`
 
-**Who may see and do what.** Identity, roles, signed URLs and licences, without rolling your own crypto. OIDC, JWT, roles, authorise on the server, read from storage, who may see, reuse and redistribute what.
+**Reading directly from storage.** Files laid out for browsers, spatial SQL and GPU rendering in the page, and measuring where the browser breaks. {span .gs-co-topics}`Browser layouts, DuckDB-Wasm, GPU maps.`
 
-**State: the apps that write.** Labelling and validation, concurrent writes, attribution, analysis and research: where people change the data. Validation, concurrent writes, attribution, research.
+**A thin server.** Strict contracts, dynamic tiles and a STAC API, kept stateless and testable. {span .gs-co-topics}`Contracts, tiling, stateless.`
 
-**Loops and operations.** Watchlists and alerts, the loop back to the rest of the stack, and running it for one person or a small team. Push: webhooks, email, websockets, vetted truth back down the stack, containers, logs, dashboards, smoke tests.
+**Who may see and do what.** Identity, roles, signed URLs and licences, without rolling your own crypto. {span .gs-co-topics}`OIDC, JWT, roles, authorise on the server, read from storage, who may see, reuse and redistribute what.`
 
-Start with chapter 0, the seam.
+**State: the apps that write.** Labelling and validation, concurrent writes, attribution, analysis and research: where people change the data. {span .gs-co-topics}`Validation, concurrent writes, attribution, research.`
+
+**Loops and operations.** Watchlists and alerts, the loop back to the rest of the stack, and running it for one person or a small team. {span .gs-co-topics}`Push: webhooks, email, websockets, vetted truth back down the stack, containers, logs, dashboards, smoke tests.`
+
+{span .gs-co-start}`Start here` Chapter 0, the seam.
+::::
 
 (course-hub-shared)=
 ## What every course shares
