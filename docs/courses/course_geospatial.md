@@ -359,13 +359,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 4 · Carriers
+: [4 · Carriers](#course-data-structures-ch4)
 
 Algorithms
-: 5 · Spatial search; 14 · Collocation
+: [5 · Spatial search](#course-algorithms-ch5); [14 · Collocation](#course-algorithms-ch14)
 
 Databases
-: 3 · Snapshots; 7 · Moving objects
+: [3 · Snapshots](#course-databases-ch3); [7 · Moving objects](#course-databases-ch7)
 
 Across scales
 : Errors that vanish at 1 km pixels dominate at 3 m pixels: the finer the data, the more this course matters.
@@ -433,10 +433,10 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4); [10 · Forces and Fields](#course-maths-m10)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 8 · Geometry
+: [8 · Geometry](#course-algorithms-ch8)
 
 Databases
 : none
@@ -507,13 +507,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4); [7 · Accumulation and Subsurface](#course-maths-m7)
 
 Data structures
-: 4 · Carriers
+: [4 · Carriers](#course-data-structures-ch4)
 
 Algorithms
 : none
 
 Databases
-: 3 · Snapshots
+: [3 · Snapshots](#course-databases-ch3)
 
 Across scales
 : Geoid undulation varies slowly, over hundreds of kilometres; DEM errors vary pixel to pixel.
@@ -587,7 +587,7 @@ Algorithms
 : none
 
 Databases
-: 3 · Snapshots
+: [3 · Snapshots](#course-databases-ch3)
 
 Across scales
 : Plate motion accumulates: a few centimetres a year becomes a metre over decades.
@@ -661,13 +661,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 4 · Carriers; 8 · Vector geometry
+: [4 · Carriers](#course-data-structures-ch4); [8 · Vector geometry](#course-data-structures-ch8)
 
 Algorithms
 : none
 
 Databases
-: 3 · Snapshots; 22 · Lakehouse tables
+: [3 · Snapshots](#course-databases-ch3); [22 · Lakehouse tables](#course-databases-ch22)
 
 Across scales
 : One CRS for a scene, one for a region, one for the globe: each change is a transformation to record.
@@ -735,13 +735,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 8 · Geometry; 14 · Collocation
+: [8 · Geometry](#course-algorithms-ch8); [14 · Collocation](#course-algorithms-ch14)
 
 Databases
-: 12 · Spatial queries
+: [12 · Spatial queries](#course-databases-ch12)
 
 Across scales
 : Distortion grows with distance from a projection's centre line: pick by region size.
@@ -808,13 +808,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 8 · Vector geometry
+: [8 · Vector geometry](#course-data-structures-ch8)
 
 Algorithms
-: 5 · Spatial search; 8 · Geometry
+: [5 · Spatial search](#course-algorithms-ch5); [8 · Geometry](#course-algorithms-ch8)
 
 Databases
-: 12 · Spatial queries
+: [12 · Spatial queries](#course-databases-ch12)
 
 Across scales
 : Sphere and ellipsoid agree within 0.5 %; the gap matters only at fine scales or long baselines.
@@ -881,10 +881,10 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4); [10 · Forces and Fields](#course-maths-m10)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 14 · Collocation
+: [14 · Collocation](#course-algorithms-ch14)
 
 Databases
 : none
@@ -962,13 +962,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 6 · Rasters
+: [6 · Rasters](#course-algorithms-ch6)
 
 Databases
-: 5 · Fields over time; 20 · Object storage
+: [5 · Fields over time](#course-databases-ch5); [20 · Object storage](#course-databases-ch20)
 
 Across scales
 : An affine transform covers a tile; a lookup table covers a swath; both scale to an archive.
@@ -1036,13 +1036,13 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 13 · Spectral algorithms; 14 · Collocation
+: [13 · Spectral algorithms](#course-algorithms-ch13); [14 · Collocation](#course-algorithms-ch14)
 
 Databases
-: 7 · Moving objects
+: [7 · Moving objects](#course-databases-ch7)
 
 Across scales
 : Pixel size grows towards the swath edge; angles vary across every scene.
@@ -1110,10 +1110,10 @@ Maths for Earth Scientists
 : [4 · Navigation and Crustal Geometry](#course-maths-m4)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 6 · Rasters
+: [6 · Rasters](#course-algorithms-ch6)
 
 Databases
 : none
@@ -1181,13 +1181,13 @@ Maths for Earth Scientists
 : [7 · Accumulation and Subsurface](#course-maths-m7)
 
 Data structures
-: 9 · Grids and swaths
+: [9 · Grids and swaths](#course-data-structures-ch9)
 
 Algorithms
-: 14 · Collocation; 21 · Interpolation
+: [14 · Collocation](#course-algorithms-ch14); [21 · Interpolation](#course-algorithms-ch21)
 
 Databases
-: 5 · Fields over time
+: [5 · Fields over time](#course-databases-ch5)
 
 Across scales
 : Resampling error grows with the ratio of pixel sizes; conservative remapping keeps totals at every scale.
@@ -1261,13 +1261,13 @@ Maths for Earth Scientists
 : [3 · Earth's Scales](#course-maths-m3); [9 · Cyclicity and Climate](#course-maths-m9)
 
 Data structures
-: 17 · Time structures
+: [17 · Time structures](#course-data-structures-ch17)
 
 Algorithms
-: 10 · Irregular time
+: [10 · Irregular time](#course-algorithms-ch10)
 
 Databases
-: 4 · Time series
+: [4 · Time series](#course-databases-ch4)
 
 Across scales
 : Seconds matter for orbits, minutes for winds, days for inventories.
@@ -1336,7 +1336,7 @@ Data structures
 : none
 
 Algorithms
-: 10 · Irregular time; 13 · Spectral algorithms
+: [10 · Irregular time](#course-algorithms-ch10); [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Databases
 : none
@@ -1412,13 +1412,13 @@ Maths for Earth Scientists
 : [1 · Planetary Conditions](#course-maths-m1)
 
 Data structures
-: 4 · Carriers; 5 · Masks and flags
+: [4 · Carriers](#course-data-structures-ch4); [5 · Masks and flags](#course-data-structures-ch5)
 
 Algorithms
-: 1 · Quantities
+: [1 · Quantities](#course-algorithms-ch1)
 
 Databases
-: 23 · Catalogues
+: [23 · Catalogues](#course-databases-ch23)
 
 Across scales
 : Conventions cost the same for one file as for a million, and only pay off at the million.
@@ -1487,13 +1487,13 @@ Maths for Earth Scientists
 : [12 · Networks, Grids and Meshes](#course-maths-m12)
 
 Data structures
-: 10 · Meshes and global grids
+: [10 · Meshes and global grids](#course-data-structures-ch10)
 
 Algorithms
-: 5 · Spatial search
+: [5 · Spatial search](#course-algorithms-ch5)
 
 Databases
-: 9 · Hierarchies; 25 · Hand-off to serving
+: [9 · Hierarchies](#course-databases-ch9); [25 · Hand-off to serving](#course-databases-ch25)
 
 Across scales
 : Every global grid is hierarchical: one index, many resolutions.
@@ -1561,10 +1561,10 @@ Data structures
 : none
 
 Algorithms
-: 14 · Collocation; 15 · Tracking
+: [14 · Collocation](#course-algorithms-ch14); [15 · Tracking](#course-algorithms-ch15)
 
 Databases
-: 19 · Data quality
+: [19 · Data quality](#course-databases-ch19)
 
 Across scales
 : Relative errors shrink when images are co-registered; absolute ones do not.

@@ -207,7 +207,7 @@ Builds on
 Concepts, trade-offs, geoscience, ML
 : What the chapter teaches, what each choice costs, and where it is used on real data and in machine learning.
 
-Toolbox, GeoStack and the other courses
+Toolbox, GeoStack, the other courses and scales
 : Folded: the libraries to use, where the topic stands in GeoStack today, the chapters of the other courses it touches, and how it changes across scales.
 
 Pitfall
@@ -357,7 +357,7 @@ Geoscience
 ML
 : An ML model's question is its loss and its test set; writing the question first stops the loss from choosing it.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : Pen and paper; a one-page model specification.
 
@@ -374,7 +374,7 @@ Scientific ML
 : [0 · Why scientific ML](#course-scientific-ml-ch0)
 
 Algorithms
-: 0 · Cost models
+: [0 · Cost models](#course-algorithms-ch0)
 
 Across scales
 : Pixel, plume, source, basin, year: each question sits at one of them.
@@ -440,7 +440,7 @@ Geoscience
 ML
 : Train, evaluate, change the architecture, retrain: the same loop with its stops unnamed.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : A diagram and a notebook per lap.
 
@@ -521,7 +521,7 @@ Geoscience
 ML
 : Normalising inputs is nondimensionalisation without the physics; dimensionless inputs make an emulator transfer across scales.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : pint for units; numpy.
 
@@ -538,7 +538,7 @@ Scientific ML
 : [0 · Why scientific ML](#course-scientific-ml-ch0)
 
 Algorithms
-: 1 · Quantities; 2 · Scale and resolution
+: [1 · Quantities](#course-algorithms-ch1); [2 · Scale and resolution](#course-algorithms-ch2)
 
 Across scales
 : Dimensionless numbers say which effects matter at which scale.
@@ -606,7 +606,7 @@ Geoscience
 ML
 : Conservation laws are constraints an emulator should keep; a learned flux that breaks the budget is wrong however well it fits.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : numpy, `scipy.integrate`.
 
@@ -684,7 +684,7 @@ Geoscience
 ML
 : A linear baseline before the network: if the network cannot beat it, the network is not the answer.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -767,7 +767,7 @@ Geoscience
 ML
 : Learning from retrieved products learns the retrieval's artefacts too; the forward chain is what a physics-informed loss uses.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -846,7 +846,7 @@ Geoscience
 ML
 : The loss function is an error model: mean squared error assumes independent Gaussian noise of fixed size.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro.
 
@@ -929,7 +929,7 @@ Geoscience
 ML
 : Look at residuals, not only the loss; structured residuals say the architecture is missing something.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : numpy, ArviZ for posterior predictive checks.
 
@@ -1008,7 +1008,7 @@ Geoscience
 ML
 : Training is the inner loop; hyperparameter search is a slow inner loop; neither changes the question.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro, BlackJAX.
 
@@ -1025,7 +1025,7 @@ Scientific ML
 : [8 · Estimation](#course-scientific-ml-ch8); [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 20 · Optimisation; 22 · Monte Carlo
+: [20 · Optimisation](#course-algorithms-ch20); [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : One instance at a time; its cost scales with simulator calls.
@@ -1088,7 +1088,7 @@ Geoscience
 ML
 : Ablation studies and architecture search are ladders without the discipline of one change per rung.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro, ArviZ (LOO, WAIC).
 
@@ -1168,7 +1168,7 @@ Geoscience
 ML
 : Unidentified directions in a network are flat directions of the loss; they show up as instability across seeds.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX for derivatives; SALib for Sobol indices.
 
@@ -1185,7 +1185,7 @@ Scientific ML
 : [5 · One Gaussian, four forms](#course-scientific-ml-ch5); [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 20 · Optimisation
+: [20 · Optimisation](#course-algorithms-ch20)
 
 Across scales
 : More scenes and an independent wind identify what one scene cannot.
@@ -1253,7 +1253,7 @@ Geoscience
 ML
 : Synthetic benchmarks are identical twins; sim-to-real transfer is the climb from rung I to III.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, plume simulators.
 
@@ -1270,7 +1270,7 @@ Scientific ML
 : [16 · Validation without leakage](#course-scientific-ml-ch16); [17 · Shift](#course-scientific-ml-ch17)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Each rung adds realism at a scale the one below ignored.
@@ -1335,7 +1335,7 @@ Geoscience
 ML
 : Exact inference on a small problem is the test for a big amortized network.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro (NUTS), BlackJAX.
 
@@ -1352,7 +1352,7 @@ Scientific ML
 : [11 · Inference](#course-scientific-ml-ch11)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : The oracle's cost scales with dimension; it stays the referee on a subset.
@@ -1413,7 +1413,7 @@ Geoscience
 ML
 : The same as cross-validation for structured data; the modelling view adds that the test must match the question.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : scikit-learn (GroupKFold).
 
@@ -1497,7 +1497,7 @@ Geoscience
 ML
 : Surrogate modelling; the emulator is a regression network, judged as a model of the simulator, not of the world.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : Equinox, optax.
 
@@ -1575,7 +1575,7 @@ Geoscience
 ML
 : Using a learned surrogate inside MCMC is common; checking it against the exact posterior is not.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro.
 
@@ -1592,7 +1592,7 @@ Scientific ML
 : [11 · Inference](#course-scientific-ml-ch11); [12 · Amortized inference](#course-scientific-ml-ch12)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Speed-up scales with how slow the simulator is.
@@ -1655,7 +1655,7 @@ Geoscience
 ML
 : Neural posterior estimation; the same networks as any regression, judged by calibration instead of accuracy.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : Equinox, optax, NumPyro for the simulations.
 
@@ -1672,7 +1672,7 @@ Scientific ML
 : [12 · Amortized inference](#course-scientific-ml-ch12); [18 · Calibration](#course-scientific-ml-ch18)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : Amortized cost per scene is constant: it scales to an archive.
@@ -1734,7 +1734,7 @@ Geoscience
 ML
 : MLOps without the referee is retraining; with it, every change has a score against a trusted method.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : The course's notebooks; a results table per change.
 
@@ -1822,7 +1822,7 @@ Geoscience
 ML
 : Learned retrievals are emulators of the referee; this cycle says what to check them against.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX.
 
@@ -1839,7 +1839,7 @@ Scientific ML
 : [14 · Differentiable physics](#course-scientific-ml-ch14); [15 · Hybrid models](#course-scientific-ml-ch15)
 
 Algorithms
-: 13 · Spectral algorithms
+: [13 · Spectral algorithms](#course-algorithms-ch13)
 
 Across scales
 : From one scene to the archive of a sensor.
@@ -1902,7 +1902,7 @@ Geoscience
 ML
 : Amortized rate networks are fast; this cycle is how they earn trust.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : JAX, NumPyro.
 
@@ -1919,7 +1919,7 @@ Scientific ML
 : [8 · Estimation](#course-scientific-ml-ch8); [11 · Inference](#course-scientific-ml-ch11); [12 · Amortized inference](#course-scientific-ml-ch12)
 
 Algorithms
-: 22 · Monte Carlo
+: [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : From one plume to every detection of a year.
@@ -1980,7 +1980,7 @@ Geoscience
 ML
 : Event models of the same shape appear in recommender and reliability work; here detection probability thins them.
 
-:::{dropdown} Toolbox, GeoStack and the other courses
+:::{dropdown} Toolbox, GeoStack, the other courses and scales
 Toolbox
 : NumPyro.
 
@@ -1997,7 +1997,7 @@ Scientific ML
 : [7 · Model families](#course-scientific-ml-ch7); [20 · Decisions](#course-scientific-ml-ch20)
 
 Algorithms
-: 10 · Irregular time; 22 · Monte Carlo
+: [10 · Irregular time](#course-algorithms-ch10); [22 · Monte Carlo](#course-algorithms-ch22)
 
 Across scales
 : From one source to the basin's inventory.
@@ -2120,13 +2120,13 @@ Deliverable: a model log (one row per lap: what compare found, what changed, the
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), data structures, algorithms, databases, orchestration, engineering, visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Mathematical modelling: from a question to a model you can defend", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: algorithms, capstone bank, data structures, databases, engineering, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, orchestration, visualisation & communication.
+Not linked, because their pages are not on this site yet: capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

@@ -1,0 +1,2388 @@
+---
+title: "Databases for geoscience: how many people and jobs ask questions of data that keeps changing, and get the right answer"
+subtitle: "GeoStack · course 9 of 13 · 5 December 2026"
+short_title: "9 · Databases for geoscience"
+description: "The third course after data structures and algorithms. Data structures asked how one program lays out data and what an operation costs; this course asks how data is shared, queried, changed and found. It is taught with the tools most engineers actually meet: pandas and GeoPandas, DuckDB and SQL, PostgreSQL with PostGIS when many writers share one store, object storage, Zarr and Icechunk for arrays, and STAC for catalogues, with the formats they read and write. Chapters marked core make up a standard databases course with a geoscience tinge. Every card is tagged with the stages of the running example it serves, and its sketch builds the table, store or catalogue that stage needs. The running example is a Spanish weather-station archive for heat extremes."
+label: "course-databases"
+date: "2026-12-05"
+keywords: ["databases", "SQL", "DuckDB", "formats", "heat extremes"]
+numbering:
+  figure: true
+  table: true
+  equation: true
+---
+
++++ {"part": "abstract"}
+
+The third course after data structures and algorithms. Data structures asked how one program lays out data and what an operation costs; this course asks how data is shared, queried, changed and found. It is taught with the tools most engineers actually meet: pandas and GeoPandas, DuckDB and SQL, PostgreSQL with PostGIS when many writers share one store, object storage, Zarr and Icechunk for arrays, and STAC for catalogues, with the formats they read and write. Chapters marked core make up a standard databases course with a geoscience tinge. Every card is tagged with the stages of the running example it serves, and its sketch builds the table, store or catalogue that stage needs. The running example is a Spanish weather-station archive for heat extremes.
+
++++
+
+(course-databases-running-example)=
+## The running example: heat extremes across Spain
+
+Spain keeps about 800 stations measuring the day's maximum temperature, some since the 1950s. Stations move, instruments change, and corrections arrive years after the reading. Beside them sit gridded products (E-OBS, ERA5-Land), and on top of them the questions that matter in a summer like 2022: how many heatwave days did each province have, how hot is a 50-year day now, and how much hotter per degree of global warming? This course keeps every reading with where it came from, so that a planner, a health service and a scientist asking the same question get the same answer, today and five years from now.
+
+:::{figure} ../images/course_databases/scene.svg
+:label: fig-course-databases-scene
+:alt: Spain with its weather stations on a gridded temperature field, one station that moved, a summer of daily maximum temperature with heatwave events, the database tables, return-level curves now and at +1 °C, and served tiles
+:width: 100%
+
+Spain with its weather stations on a gridded temperature field, one station that moved, a summer of daily maximum temperature with heatwave events, the database tables, return-level curves now and at +1 °C, and served tiles.
+The numbered markers are the six {term}`stages <stage>` of the running example, listed below.
+:::
+
+:::{table} The six stages of the running example, and the chapters that serve each.
+:label: tbl-course-databases-stages
+| Stage | What has to be right | Chapters |
+| --- | --- | --- |
+| 1 · Stations | About 800 thermometers across Spain, some moved, some replaced | [1](#course-databases-ch1), [2](#course-databases-ch2), [3](#course-databases-ch3), [7](#course-databases-ch7), [10](#course-databases-ch10), [12](#course-databases-ch12) |
+| 2 · Records | Daily Tmax since 1950, with corrections arriving years later | [0](#course-databases-ch0), [1](#course-databases-ch1), [2](#course-databases-ch2), [4](#course-databases-ch4), [14](#course-databases-ch14), [15](#course-databases-ch15), [16](#course-databases-ch16), [17](#course-databases-ch17), [18](#course-databases-ch18), [19](#course-databases-ch19), [22](#course-databases-ch22) |
+| 3 · Grids | E-OBS and ERA5-Land cubes beside the stations | [5](#course-databases-ch5), [6](#course-databases-ch6), [7](#course-databases-ch7), [12](#course-databases-ch12), [20](#course-databases-ch20), [21](#course-databases-ch21), [23](#course-databases-ch23) |
+| 4 · Events | Heatwave days and the annual maximum at every station | [8](#course-databases-ch8), [9](#course-databases-ch9), [11](#course-databases-ch11), [13](#course-databases-ch13) |
+| 5 · Return levels | How hot a 50-year day is now, and per °C of warming | [9](#course-databases-ch9), [13](#course-databases-ch13), [18](#course-databases-ch18) |
+| 6 · Served | Maps, tiles and an API for planners and health services | [0](#course-databases-ch0), [23](#course-databases-ch23), [24](#course-databases-ch24), [25](#course-databases-ch25) |
+:::
+
+Running-example data: [AEMET OpenData](https://opendata.aemet.es/) stations; [ECA&D](https://www.ecad.eu/) blended series and E-OBS; ERA5-Land on the Copernicus Climate Data Store. GeoBench cards: lnd.tx.extremes, lnd.tx.derive. The methane story that began the set is told at the top of the methane campaign.
+
+(course-databases-contents)=
+## Twenty-six chapters and a capstone
+
+Read top to bottom: each chapter builds on the ones above it; choose a row to go to its chapter.
+
+(fig-course-databases-contents)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-co-strata" aria-label="Chapters in order">
+<a class="gs-co-layer gs-co-pro" href="#course-databases-ch0"><span class="gs-co-n">0</span><span class="gs-co-lt"><span class="gs-co-lname">Why databases: from files to shared, changing data</span><span class="gs-co-lshort">the toolbox ladder</span></span><span class="gs-co-lneeds">start here</span></a>
+<a class="gs-co-layer gs-co-pro" href="#course-databases-ch1"><span class="gs-co-n">1</span><span class="gs-co-lt"><span class="gs-co-lname">Tables and the core operations: SQL and pandas side by side</span><span class="gs-co-lshort">select, filter, join, group, window</span></span><span class="gs-co-lneeds">builds on 0</span></a>
+<a class="gs-co-layer gs-co-pro" href="#course-databases-ch2"><span class="gs-co-n">2</span><span class="gs-co-lt"><span class="gs-co-lname">Schema design: keys, normalisation and star schemas</span><span class="gs-co-lshort">facts, dimensions, units and CRS</span></span><span class="gs-co-lneeds">builds on 1</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch3"><span class="gs-co-n">3</span><span class="gs-co-lt"><span class="gs-co-lname">Snapshots: reference data</span><span class="gs-co-lshort">static space, static time; exchange formats</span></span><span class="gs-co-lneeds">builds on 2</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch4"><span class="gs-co-n">4</span><span class="gs-co-lt"><span class="gs-co-lname">Fixed sites, changing values: time series</span><span class="gs-co-lshort">static space, dynamic time; buckets and retention</span></span><span class="gs-co-lneeds">builds on 2</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch5"><span class="gs-co-n">5</span><span class="gs-co-lt"><span class="gs-co-lname">Fields over time: datacubes and arrays behind queries</span><span class="gs-co-lshort">gridded data, extraction, metadata plus arrays</span></span><span class="gs-co-lneeds">builds on 2</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch6"><span class="gs-co-n">6</span><span class="gs-co-lt"><span class="gs-co-lname">Model runs and states: forecasts, ensembles, analyses and matchups</span><span class="gs-co-lshort">runs, members, lead times, model–observation pairs</span></span><span class="gs-co-lneeds">builds on 4, 5</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch7"><span class="gs-co-n">7</span><span class="gs-co-lt"><span class="gs-co-lname">Moving objects: trajectories, swaths and footprints</span><span class="gs-co-lshort">dynamic space, dynamic time; space–time boxes</span></span><span class="gs-co-lneeds">builds on 3, 4</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch8"><span class="gs-co-n">8</span><span class="gs-co-lt"><span class="gs-co-lname">Events and detections: marked events and lineage</span><span class="gs-co-lshort">append-only events, sources, provenance keys</span></span><span class="gs-co-lneeds">builds on 2, 7</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch9"><span class="gs-co-n">9</span><span class="gs-co-lt"><span class="gs-co-lname">Hierarchies: roll-up, drill-down and multiscale keys</span><span class="gs-co-lshort">nested regions, hierarchical keys, ROLLUP</span></span><span class="gs-co-lneeds">builds on 2, 3</span></a>
+<a class="gs-co-layer gs-co-dif" href="#course-databases-ch10"><span class="gs-co-n">10</span><span class="gs-co-lt"><span class="gs-co-lname">Networks: rivers, pipelines and ownership</span><span class="gs-co-lshort">node and edge tables, recursive queries</span></span><span class="gs-co-lneeds">builds on 2</span></a>
+<a class="gs-co-layer gs-co-cov" href="#course-databases-ch11"><span class="gs-co-n">11</span><span class="gs-co-lt"><span class="gs-co-lname">Query processing: algebra, joins and plans</span><span class="gs-co-lshort">push-down, join algorithms, EXPLAIN</span></span><span class="gs-co-lneeds">builds on 1</span></a>
+<a class="gs-co-layer gs-co-cov" href="#course-databases-ch12"><span class="gs-co-n">12</span><span class="gs-co-lt"><span class="gs-co-lname">Spatial and spatiotemporal queries</span><span class="gs-co-lshort">filter and refine, spatial joins, as-of joins</span></span><span class="gs-co-lneeds">builds on 3, 11</span></a>
+<a class="gs-co-layer gs-co-cov" href="#course-databases-ch13"><span class="gs-co-n">13</span><span class="gs-co-lt"><span class="gs-co-lname">Analytical queries: windows, cubes and materialised views</span><span class="gs-co-lshort">ranks, lags, roll-ups, approximate answers</span></span><span class="gs-co-lneeds">builds on 1, 11</span></a>
+<a class="gs-co-layer gs-co-lin" href="#course-databases-ch14"><span class="gs-co-n">14</span><span class="gs-co-lt"><span class="gs-co-lname">Storage engines: pages, rows, columns and logs</span><span class="gs-co-lshort">row vs column stores, WAL, LSM vs B-tree</span></span><span class="gs-co-lneeds">builds on 1</span></a>
+<a class="gs-co-layer gs-co-lin" href="#course-databases-ch15"><span class="gs-co-n">15</span><span class="gs-co-lt"><span class="gs-co-lname">Indexes in practice</span><span class="gs-co-lshort">B+-tree, hash, GiST, BRIN, composite, partial</span></span><span class="gs-co-lneeds">builds on 14</span></a>
+<a class="gs-co-layer gs-co-lin" href="#course-databases-ch16"><span class="gs-co-n">16</span><span class="gs-co-lt"><span class="gs-co-lname">Partitioning and physical layout</span><span class="gs-co-lshort">time and space partitions, Hilbert sorting, file sizes</span></span><span class="gs-co-lneeds">builds on 14, 15</span></a>
+<a class="gs-co-layer gs-co-int" href="#course-databases-ch17"><span class="gs-co-n">17</span><span class="gs-co-lt"><span class="gs-co-lname">Transactions and concurrency</span><span class="gs-co-lshort">ACID, isolation levels, MVCC, idempotent writes</span></span><span class="gs-co-lneeds">builds on 1, 14</span></a>
+<a class="gs-co-layer gs-co-int" href="#course-databases-ch18"><span class="gs-co-n">18</span><span class="gs-co-lt"><span class="gs-co-lname">Versioning, time travel and lineage</span><span class="gs-co-lshort">valid vs transaction time, snapshots, provenance</span></span><span class="gs-co-lneeds">builds on 8, 17</span></a>
+<a class="gs-co-layer gs-co-int" href="#course-databases-ch19"><span class="gs-co-n">19</span><span class="gs-co-lt"><span class="gs-co-lname">Data quality, constraints and schema evolution</span><span class="gs-co-lshort">CHECK and keys, QC as rows, migrations</span></span><span class="gs-co-lneeds">builds on 2</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch20"><span class="gs-co-n">20</span><span class="gs-co-lt"><span class="gs-co-lname">Object storage: buckets, keys and range requests</span><span class="gs-co-lshort">the key–value store under everything</span></span><span class="gs-co-lneeds">builds on 14</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch21"><span class="gs-co-n">21</span><span class="gs-co-lt"><span class="gs-co-lname">Array stores: Zarr, virtual references and Icechunk</span><span class="gs-co-lshort">arrays as a database: commits, branches, time travel</span></span><span class="gs-co-lneeds">builds on 17, 20</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch22"><span class="gs-co-n">22</span><span class="gs-co-lt"><span class="gs-co-lname">Lakehouse: columnar tables on object storage</span><span class="gs-co-lshort">Parquet and GeoParquet, table formats, metadata plus files</span></span><span class="gs-co-lneeds">builds on 14, 16, 20</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch23"><span class="gs-co-n">23</span><span class="gs-co-lt"><span class="gs-co-lname">Catalogues and discovery</span><span class="gs-co-lshort">STAC, source and product catalogues, search</span></span><span class="gs-co-lneeds">builds on 7, 22</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch24"><span class="gs-co-n">24</span><span class="gs-co-lt"><span class="gs-co-lname">Distributed and cloud-native databases</span><span class="gs-co-lshort">replication, sharding, consistency, query engines</span></span><span class="gs-co-lneeds">builds on 17, 22</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-databases-ch25"><span class="gs-co-n">25</span><span class="gs-co-lt"><span class="gs-co-lname">Hand-off to serving: query targets and write sinks</span><span class="gs-co-lshort">what the database owes Geo-Apps &amp; Serving</span></span><span class="gs-co-lneeds">builds on 20, 23</span></a>
+<a class="gs-co-layer gs-co-cap" href="#course-databases-capstone"><span class="gs-co-n">C</span><span class="gs-co-lt"><span class="gs-co-lname">a Spanish heat archive you can trust</span><span class="gs-co-lshort">The capstone</span></span><span class="gs-co-lneeds">builds on every chapter</span></a>
+</div>
+
+<div class="gs-legend" aria-label="Parts">
+<div><span class="gs-chip gs-co-pro"></span><span class="gs-who">Part I · Foundations</span></div>
+<div><span class="gs-chip gs-co-dif"></span><span class="gs-who">Part II · Spatiotemporal data models</span></div>
+<div><span class="gs-chip gs-co-cov"></span><span class="gs-who">Part III · Querying</span></div>
+<div><span class="gs-chip gs-co-lin"></span><span class="gs-who">Part IV · Storage and indexing</span></div>
+<div><span class="gs-chip gs-co-int"></span><span class="gs-who">Part V · Change and correctness</span></div>
+<div><span class="gs-chip gs-co-par"></span><span class="gs-who">Part VI · Storage containers, catalogues and serving</span></div>
+<div><span class="gs-chip gs-co-cap"></span><span class="gs-who">Capstone</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+The chapters and the capstone in reading order, coloured by part; the right-hand column names the chapters each one builds on.
+:::
+::::
+
+(course-databases-chain)=
+## The chain
+
+(fig-course-databases-chain)=
+:::::{div}
+:class: gs-figure
+
+::::{div}
+:class: gs-flow gs-co-chain
+
+:::{div}
+:class: gs-step gs-co-step gs-co-par
+{span .gs-name}`Station metadata` {span .gs-lvl}`ch. 3, 7` {span .gs-q}`sites, elevations, validity intervals`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-dif
+{span .gs-name}`Provinces and comunidades` {span .gs-lvl}`ch. 3` {span .gs-q}`GeoPackage → GeoParquet`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-pro
+{span .gs-name}`Daily Tmax: the fact table` {span .gs-lvl}`ch. 2, 4` {span .gs-q}`observation ⋈ station, date, provider`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-dif
+{span .gs-name}`Grids beside stations` {span .gs-lvl}`ch. 5` {span .gs-q}`E-OBS and ERA5-Land extracted at each site`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-dif
+{span .gs-name}`Forecast matchups` {span .gs-lvl}`ch. 6` {span .gs-q}`valid time = run time + lead`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-cov
+{span .gs-name}`Neighbours and cells` {span .gs-lvl}`ch. 10, 12` {span .gs-q}`within 25 km; k nearest`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-dif
+{span .gs-name}`Heatwave events` {span .gs-lvl}`ch. 8` {span .gs-q}`runs above the 95th percentile, with their definition`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-dif
+{span .gs-name}`Roll-ups` {span .gs-lvl}`ch. 9, 13` {span .gs-q}`station → province → comunidad`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-lin
+{span .gs-name}`Partitioned observations` {span .gs-lvl}`ch. 14, 16, 22` {span .gs-q}`decade / station-sorted files`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-int
+{span .gs-name}`Feeds and corrections` {span .gs-lvl}`ch. 17` {span .gs-q}`concurrent, idempotent`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-int
+{span .gs-name}`Corrections years later` {span .gs-lvl}`ch. 18, 19` {span .gs-q}`valid time and recorded time`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-par
+{span .gs-name}`Grids committed` {span .gs-lvl}`ch. 20, 21` {span .gs-q}`one snapshot per update`
+:::
+
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-par
+{span .gs-name}`Catalogued and served` {span .gs-lvl}`ch. 23, 25` {span .gs-q}`STAC, tiles, EDR`
+:::
+
+<div class="gs-arrow"></div>
+<div class="gs-co-handover">and once others depend on it</div>
+<div class="gs-arrow"></div>
+
+:::{div}
+:class: gs-step gs-co-step gs-co-comp gs-step-dashed
+{span .gs-name}`Serve many users` {span .gs-lvl}`ch. 24` {span .gs-q}`a replica for the heat dashboard`
+:::
+::::
+
+:::{div}
+:class: gs-figcap
+Each box is one table, query or policy of the station archive, coloured by its part and labelled with the chapter that teaches it.
+The dashed box is where this course hands over.
+:::
+:::::
+
+(course-databases-how-to-read)=
+## How to read a chapter
+
+The chain above is the Spanish station archive, from station metadata to served return levels. Each box names the chapter that teaches it.
+
+Every chapter below has the same parts.
+
+Heading line
+: Whether the chapter is **core** or *elective*, its one-line gist, and the {term}`stages <stage>` of the running example it serves.
+
+Lead
+: One plain paragraph on what the chapter is for.
+
+Builds on
+: The chapters to read first.
+
+Concepts, trade-offs, geoscience, ML
+: What the chapter teaches, what each choice costs, and where it is used on real data and in machine learning.
+
+Toolbox, the other courses, transitions and scales
+: Folded: the libraries to use, the chapters of the other courses it touches, the data-level transitions it serves, and how it changes across scales.
+
+Pitfall
+: What goes wrong on real data.
+
+Build and sketch
+: The {term}`build step` that adds the chapter's piece to the running example, and its {term}`sketch` in code, folded until you open it: a sentence defining the symbols, then a shapes header and, above each line, its equation in Unicode with its units in brackets, then its shape.
+This is where the maths lives.
+
+**core** chapters form a standard databases course; the rest are electives.
+
+Every card carries concepts, trade-offs, the toolbox, the data-structures and algorithms chapters it builds on, how scale shows up in it, pitfalls and a build step.
+
+(course-databases-toolbox)=
+## The reference toolbox
+
+The engines and libraries every chapter is taught with. Anything else (TimescaleDB, Neo4j, Iceberg, Trino and the rest) is named where it fits, never toured.
+
+:::{table} The reference toolbox.
+:label: tbl-course-databases-toolbox
+| Tool | Model | Use when | Reads and writes |
+| --- | --- | --- | --- |
+| **pandas and GeoPandas** | Dataframes in memory | Data fits in memory; exploration; glue between steps. Polars is the faster alternative with the same model. | CSV, Parquet and GeoParquet, GeoJSON, GeoPackage, Shapefile |
+| **DuckDB with spatial** | Embedded analytical SQL, columnar | Analytics over files, larger than memory, one writer; the default engine of the course. | Parquet and GeoParquet, CSV, JSON, GeoPackage and GeoJSON through ST_Read, .duckdb files, object storage |
+| **SQLite and GeoPackage** | Embedded transactional SQL, row store | Small apps and portable GIS layers in one file, one writer. | .sqlite, .gpkg |
+| **PostgreSQL with PostGIS** | Client–server transactional SQL | Many concurrent users and writers; shared catalogues and reference layers. | A server; .sql dumps; imports from every format above |
+| **xarray with Zarr and Icechunk** | Labelled arrays over an array store | Gridded fields and datacubes; Icechunk when writes must be atomic and versioned. | .zarr, Icechunk repositories, .nc, COG through rioxarray |
+| **Object storage through fsspec or obstore** | Key–value store of immutable objects | Where every file above actually lives; range reads for COG and Zarr. | Any object: s3://, az://, gs://, https:// |
+| **STAC and the GeoStack catalogues** | Catalogue records as tables | Finding granules (search) and publishing products; geocatalog for the working catalogue. | STAC JSON, stac-geoparquet, pgstac in PostgreSQL |
+:::
+
+(course-databases-formats)=
+## The formats they read and write
+
+The files and stores that cover almost every case an engineer meets, and when each is the wrong choice.
+
+:::{table} The formats they read and write.
+:label: tbl-course-databases-formats
+| Format | What it is | Best for | Avoid when |
+| --- | --- | --- | --- |
+| **CSV** | Rows, as text | Small exchanges, people | Types matter; more than ~100 MB; geometry |
+| **GeoJSON** | Nested features, text, WGS 84 only | Web maps, small vector sets, APIs | Large data; any other CRS |
+| **GeoPackage (.gpkg)** | One SQLite file: vector layers, tiles, spatial index | Portable GIS layers | Analytics at scale; many writers |
+| **Shapefile** | Legacy set of files | Reading old data | Anything new: ten-character names, 2 GB limit |
+| **Parquet and GeoParquet** | Columnar, typed, compressed | Analytics, lakehouse tables, large exports | Frequent small updates |
+| **FlatGeobuf** | Streamable vector with an index | Streaming vector over HTTP | Analytics |
+| **.duckdb and .sqlite files** | A whole database in one file | Single-user databases you can copy | Many writers |
+| **SQL dump (.sql)** | Schema and data as statements | Moving a server database; schemas under version control | Analytics |
+| **NetCDF, Zarr, COG** | Arrays (data-structures course) | Gridded fields | Tables |
+| **Icechunk repository** | Zarr chunks plus versioned manifests and snapshots | Arrays written by several jobs, with history | Data that is never rewritten |
+| **Virtual references (Kerchunk, VirtualiZarr)** | An index of chunks inside existing files | Reading archives of NetCDF or HDF5 as one store without copying | Files that move or change |
+| **STAC (JSON or GeoParquet)** | Catalogue items with asset links | Finding granules and products | Holding the data itself |
+:::
+
+(course-databases-ops)=
+## The core operations, side by side
+
+A dozen operations answer almost every question. Each is written once in relational algebra, once in SQL as DuckDB speaks it, and once in pandas.
+
+:::{table} The core operations, side by side.
+:label: tbl-course-databases-ops
+| Operation | Algebra | SQL (DuckDB) | pandas |
+| --- | --- | --- | --- |
+| **Filter rows** | $\sigma_p$ | `WHERE p` | `df[mask], df.query(...)` |
+| **Pick columns** | $\pi_a$ | `SELECT a, b` | `df[["a", "b"]]` |
+| **Join** | $\bowtie_k$ | `JOIN … USING (k)` | `df.merge(other, on="k")` |
+| **Anti-join** | $\triangleright$ | `ANTI JOIN, or WHERE NOT EXISTS` | `merge(indicator=True), keep "left_only"` |
+| **Group and aggregate** | $\gamma_{g; \text{agg}}$ | `GROUP BY g` | `df.groupby("g").agg(...)` |
+| **Window** | — | `agg() OVER (PARTITION BY … ORDER BY …)` | `groupby().rank(), .shift(), .rolling()` |
+| **Sort and top-k** | $\tau$ | `ORDER BY … LIMIT k` | `sort_values, nlargest` |
+| **Union** | $\cup$ | `UNION ALL` | `pd.concat` |
+| **Pivot** | — | `PIVOT` | `pivot_table` |
+| **Time bucket** | — | `time_bucket, date_trunc` | `resample, pd.Grouper` |
+| **As-of join** | — | `ASOF JOIN` | `pd.merge_asof` |
+| **Spatial join** | $\bowtie_{\cap}$ | `JOIN … ON ST_Intersects(a, b)` | `gpd.sjoin` |
+| **Roll-up** | — | `GROUP BY ROLLUP (…)` | `several groupby calls, concatenated` |
+:::
+
+(course-databases-steps)=
+## Where the GeoStack data-engineering steps meet this course
+
+The ten steps of the [data-engineering lens](#lens-data-engineering) (Find, Process, Deliver), with the chapters that teach the storage and database side of each.
+
+:::{table} Where the GeoStack data-engineering steps meet this course.
+:label: tbl-course-databases-steps
+| Group | Step | Chapters | What this course adds |
+| --- | --- | --- | --- |
+| I · Find | **1 Search** | [23](#course-databases-ch23) | STAC search and other source APIs return items, not pixels. |
+| I · Find | **2 Catalog** | [23](#course-databases-ch23), [6](#course-databases-ch6), [16](#course-databases-ch16), [14](#course-databases-ch14) | geocatalog: a GeoParquet table sorted by time and Hilbert key, queried by DuckDB; state catalogues and model–observation matchups. |
+| I · Find | **3 Save** | [20](#course-databases-ch20) | Staging only the data needed into object storage, and syncing local copies; keys, prefixes and costs. |
+| II · Process | **4 Stream** | [20](#course-databases-ch20), [21](#course-databases-ch21) | Range reads of COG and Zarr chunks; virtual references. |
+| II · Process | **5–7 Split, Apply, Combine** | — | Taught in the orchestration course, with the operators in algorithms and the carriers in data structures. |
+| III · Deliver | **8 Write** | [21](#course-databases-ch21), [22](#course-databases-ch22) | COG, Zarr and GeoParquet written with sensible chunks and partitions. |
+| III · Deliver | **9 Commit** | [17](#course-databases-ch17), [21](#course-databases-ch21), [18](#course-databases-ch18) | Icechunk commits and table transactions: all or nothing, with history. |
+| III · Deliver | **10 Publish** | [23](#course-databases-ch23), [18](#course-databases-ch18) | The product catalogue: one record as STAC item, SQL row and Parquet row, with lineage. |
+:::
+
+(course-databases-trad)=
+## From a traditional course to our chapters
+
+Where each topic of a standard databases course lands here, with a free resource to read alongside. The last row lists the chapters with no counterpart in a traditional course: they are what geoscience data adds.
+
+:::{table} From a traditional course to our chapters.
+:label: tbl-course-databases-trad
+| Traditional topic | Here | Free resource |
+| --- | --- | --- |
+| The relational model and SQL | [1](#course-databases-ch1) | [CMU 15-445 Database Systems](https://15445.courses.cs.cmu.edu/) |
+| Schema design and normalisation | [2](#course-databases-ch2) | [CMU 15-445 Database Systems](https://15445.courses.cs.cmu.edu/) |
+| Query processing and optimisation | [11](#course-databases-ch11) | [CMU 15-445 Database Systems](https://15445.courses.cs.cmu.edu/) |
+| Spatial queries | [12](#course-databases-ch12) | [PostGIS introduction workshop](https://postgis.net/workshops/postgis-intro/) |
+| Window functions and analytical queries | [13](#course-databases-ch13) | [Winand, Use The Index, Luke](https://use-the-index-luke.com/) |
+| Storage engines, row and column stores | [14](#course-databases-ch14), [22](#course-databases-ch22) | [CMU 15-721 Advanced Database Systems](https://15721.courses.cs.cmu.edu/) |
+| Indexes | [15](#course-databases-ch15) | [Winand, Use The Index, Luke](https://use-the-index-luke.com/) |
+| Transactions and concurrency | [17](#course-databases-ch17) | [CMU 15-445 Database Systems](https://15445.courses.cs.cmu.edu/) |
+| Distributed databases and replication | [24](#course-databases-ch24) | [MIT 6.5840 Distributed Systems](https://pdos.csail.mit.edu/6.824/) |
+| Catalogues and metadata | [23](#course-databases-ch23) | [The STAC specification](https://stacspec.org/) |
+| Snapshots, time series, datacubes, model runs, trajectories, events, hierarchies, networks, versioning, quality, object storage, array stores | none: geoscience-specific |  |
+:::
+
+(course-databases-code-conventions)=
+## Code conventions
+
+Each card's sketch is its build step on the Spanish station archive, in Python with SQL in DuckDB's dialect (spatial extension loaded) inside `duckdb.sql` calls, unless it says PostgreSQL. A paragraph defines every symbol; then a shapes header, then above each line the relational-algebra or plain equation it computes with its units in brackets, as in `# Σ_k = Σ Q [kg h⁻¹]`, and how the rows change. Library calls use the public APIs of the packages imported below, unchecked against any version; helpers the sketches name but do not define are left for the student to write. No GeoStack name is used and nothing has been run. `[–]` marks a dimensionless quantity.
+
+```{code-block} python
+:caption: The imports every sketch assumes.
+import hashlib
+import os
+import sqlite3
+
+import boto3
+import duckdb
+import geopandas as gpd
+import icechunk
+import numpy as np
+import pandas as pd
+import psycopg
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pystac
+import rasterio
+import xarray as xr
+from pystac_client import Client
+from rasterio.windows import Window
+from shapely.geometry import mapping
+
+duckdb.sql("INSTALL spatial; LOAD spatial;")
+s3 = boto3.client("s3")
+sqlite = sqlite3.connect("tmax.sqlite")
+postgres = psycopg.connect(postgres_dsn)
+```
+
+(course-databases-part-1)=
+## Part I · Foundations
+
+Why a database at all, the handful of table operations that answer almost every question (in SQL and in pandas side by side), and how to design tables so each fact lives once.
+
+(course-databases-ch0)=
+### 0 · Why databases: from files to shared, changing data
+
+**Core** · the toolbox ladder · stages 2 · Records, 6 · Served
+
+A field notebook works for one scientist. When a whole team writes in it, asks it questions and corrects old entries, it needs rules: where things go, who may change what, and how to find anything fast. A database is a notebook with those rules.
+
+Builds on
+: nothing: start here
+
+Concepts
+: files versus databases; declarative versus imperative access; data independence; the toolbox ladder: files (CSV, GeoJSON, GeoParquet), dataframes (pandas, GeoPandas), embedded SQL (DuckDB, SQLite), server SQL (PostgreSQL with PostGIS), lakehouse tables over object storage; transactional versus analytical workloads.
+
+Trade-offs
+: Files are simple until two people edit them; a server is robust and one more thing to run. Most geoscience work is analytical, read-heavy and append-mostly, which is why embedded columnar engines fit so often.
+
+Geoscience
+: Station series arrive as one CSV per station from AEMET OpenData and ECA&D. They need a database when several jobs load them, corrections arrive years later, and analysts ask questions across all of Spain.
+
+ML
+: Feature stores, experiment trackers and label stores are databases; a training set is a query.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: The whole toolbox, introduced as the ladder; see the toolbox table below the chapters.
+
+Data structures
+: [0 · Geoscience data](#course-data-structures-ch0); [19 · Chunked formats](#course-data-structures-ch19)
+
+Algorithms
+: [0 · Cost models](#course-algorithms-ch0)
+
+Transitions
+: all five
+
+Across scales
+: Each rung of the ladder handles more volume; the right rung depends on size and on how many writers there are.
+:::
+
+:::{caution} Pitfall
+Building a server before the questions need one; a CSV file as the system of record.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-0
+:nonumber:
+Load ten stations' CSVs into one GeoParquet file, answer three questions with DuckDB, and list what breaks when corrections arrive.
+::::
+
+::::{solution} course-databases-build-0
+:class: dropdown
+Ten stations' CSV files into one table. Tmax is the daily maximum temperature in °C.
+
+```python
+# Shapes: N_s = 10 stations; N_d daily rows each
+
+# one table from ten files: ⋃ᵢ station_i   [°C]
+# (N_s files) → (N_s · N_d rows)
+daily = pd.concat(
+    [pd.read_csv(f, parse_dates=["date"]).assign(station_id=f.stem) for f in files]
+)
+daily.to_parquet("tmax.parquet")
+
+# three questions without a server
+hottest = duckdb.sql("SELECT station_id, max(tmax) FROM 'tmax.parquet' GROUP BY 1").df()
+days_40 = duckdb.sql("SELECT count(*) FROM 'tmax.parquet' WHERE tmax >= 40").df()
+august = duckdb.sql(
+    "SELECT station_id, avg(tmax) FROM 'tmax.parquet' WHERE month(date) = 8 GROUP BY 1"
+).df()
+```
+::::
+
+(course-databases-ch1)=
+### 1 · Tables and the core operations: SQL and pandas side by side
+
+**Core** · select, filter, join, group, window · stages 1 · Stations, 2 · Records
+
+A table is a spreadsheet with rules: every row is one thing, every column one property, and a handful of operations (pick rows, pick columns, join, group, sort) answer almost every question.
+
+Builds on
+: [0 · Why databases: from files to shared, changing data](#course-databases-ch0)
+
+Concepts
+: relations, rows, columns and types; primary, foreign and candidate keys; NULL and three-valued logic; select, filter, project; inner, left, semi and anti joins; group and aggregate; sort; union; distinct; window functions; pivot. The operations table below the chapters lines up each one in algebra, SQL and pandas.
+
+Trade-offs
+: pandas is eager and in memory, convenient up to a few gigabytes; DuckDB plans the whole query and streams it, often faster and beyond memory; SQL carries over between engines, pandas code does not.
+
+Geoscience
+: Stations joined to provinces; days above 40 °C filtered; heatwave days grouped by month; a rolling three-day mean by window; an anti-join finds stations that never reported in August.
+
+ML
+: Feature engineering is projections, joins and window aggregates; a label table joined to a feature table is a training set.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: pandas, DuckDB and SQL, with the same question in each.
+
+Data structures
+: [1 · Memory and layout](#course-data-structures-ch1); [17 · Time structures](#course-data-structures-ch17)
+
+Algorithms
+: [4 · Ordering and selection](#course-algorithms-ch4)
+
+Transitions
+: derive
+
+Across scales
+: GROUP BY on a coarser key is a coarser scale: the same query rolls up by changing one column.
+:::
+
+:::{caution} Pitfall
+Comparing with NULL by = instead of IS NULL; a join that silently multiplies rows on duplicate keys; pandas index alignment surprises.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-1
+:nonumber:
+Answer the same five questions about Spanish Tmax (filter, join, group, rank, anti-join) in SQL and in pandas.
+::::
+
+::::{solution} course-databases-build-1
+:class: dropdown
+The core operations on Spanish Tmax. O is the observation table, S stations.
+
+```python
+# Shapes: N_o observations; N_s stations
+
+# σ_{tmax ≥ 40}(O): filter   [°C]
+hot_sql = duckdb.sql("SELECT * FROM obs WHERE tmax >= 40").df()
+hot_pandas = obs[obs.tmax >= 40]
+
+# γ_{province, month; count}(σ(O) ⋈ S): group and aggregate   [days]
+by_month = duckdb.sql("""
+    SELECT province, date_trunc('month', date) AS month, count(*) AS hot_days
+    FROM obs JOIN stations USING (station_id) WHERE tmax >= 40 GROUP BY ALL
+""").df()
+
+# rolling three-day mean:
+# avg() OVER (PARTITION BY station ORDER BY date ROWS 2 PRECEDING)   [°C]
+rolling = obs.sort_values("date").groupby("station_id").tmax.rolling(3).mean()
+
+# S ▷ σ_{August}(O): stations that never reported in August (anti-join)
+silent = duckdb.sql("""
+    SELECT * FROM stations ANTI JOIN (SELECT * FROM obs WHERE month(date) = 8)
+    USING (station_id)
+""").df()
+```
+::::
+
+(course-databases-ch2)=
+### 2 · Schema design: keys, normalisation and star schemas
+
+**Core** · facts, dimensions, units and CRS · stages 1 · Stations, 2 · Records
+
+If a facility's name is typed into every detection row, renaming it means editing a thousand rows and missing one. Normalisation stores each fact once; a star schema then arranges the facts around the questions people ask.
+
+Builds on
+: [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1)
+
+Concepts
+: entities and relationships; primary and foreign keys; surrogate versus natural keys; functional dependencies and the first three normal forms; denormalisation for reads; star and snowflake schemas; metadata columns for units, CRS and provenance; naming conventions.
+
+Trade-offs
+: Normalised schemas are safe to change and slower to read; wide denormalised tables are fast to scan and easy to corrupt; analytical stores usually settle on a star.
+
+Geoscience
+: A star: daily observations as the fact table; station, date, variable, provider and province as dimensions; units (°C) and flags on every row.
+
+ML
+: Label, feature and prediction tables form a star around the sample id.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DDL in DuckDB and PostgreSQL; pandas categoricals for dimension columns.
+
+Data structures
+: [0 · Geoscience data](#course-data-structures-ch0); [1 · Memory and layout](#course-data-structures-ch1)
+
+Algorithms
+: —
+
+Transitions
+: all five
+
+Across scales
+: Dimension tables carry the hierarchy (station, province, comunidad) that roll-ups climb.
+:::
+
+:::{caution} Pitfall
+Station names as keys (they change); units in nobody's schema; one wide table per station.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-2
+:nonumber:
+Design the observation star schema with units, flags and provider, and draw it.
+::::
+
+::::{solution} course-databases-build-2
+:class: dropdown
+The observation star schema: one fact row per station, date and variable.
+
+```python
+# Shapes: one fact table, five dimensions
+
+# fact: one row per (station, date, variable); dimensions by key   [–]
+# → DDL
+duckdb.sql("""
+CREATE TABLE station  (station_id VARCHAR PRIMARY KEY, name VARCHAR, province_id INT);
+CREATE TABLE provider (provider_id INT PRIMARY KEY, name VARCHAR, licence VARCHAR);
+CREATE TABLE variable (variable_id INT PRIMARY KEY, name VARCHAR, unit VARCHAR);
+CREATE TABLE obs (
+    station_id VARCHAR REFERENCES station, date DATE,
+    variable_id INT REFERENCES variable, provider_id INT REFERENCES provider,
+    value DOUBLE, flag VARCHAR,
+    PRIMARY KEY (station_id, date, variable_id)
+)""")
+```
+::::
+
+(course-databases-part-2)=
+## Part II · Spatiotemporal data models
+
+One chapter per pattern of how space and time behave, each with one schema and one query: static reference data, fixed sites, gridded fields, moving platforms, events, hierarchies and networks.
+
+(course-databases-ch3)=
+### 3 · Snapshots: reference data
+
+**Core** · static space, static time; exchange formats · stages 1 · Stations
+
+Coastlines, basins, facility locations and elevation change slowly. Reference data is looked up and joined against far more often than it is changed, so it is stored to be read.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
+
+Concepts
+: feature tables of geometry plus attributes; rasters referenced by path rather than stored in tables; versioned releases; simplified copies for coarse queries; exchange formats compared: GeoJSON, GeoPackage, GeoParquet, FlatGeobuf, and Shapefile as legacy.
+
+Trade-offs
+: GeoJSON is readable, slow and only in WGS 84; a GeoPackage is one portable SQLite file with a spatial index; GeoParquet is columnar and fast for analytics; Shapefile cuts names to ten characters and should be retired.
+
+Geoscience
+: Station metadata, province and comunidad polygons, and a DEM as COG tiles for station elevation.
+
+ML
+: Static covariates (land cover, elevation) joined to every sample.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: GeoPandas `read_file` and `to_parquet`; DuckDB spatial ST_Read; GeoPackage through SQLite; PostGIS for shared layers.
+
+Data structures
+: [8 · Vector geometry](#course-data-structures-ch8); [15 · Spatial trees](#course-data-structures-ch15)
+
+Algorithms
+: [8 · Geometry](#course-algorithms-ch8)
+
+Transitions
+: derive
+
+Across scales
+: Reference layers come at several resolutions, such as simplified coastlines; join at the one the question needs.
+:::
+
+:::{caution} Pitfall
+GeoJSON written in a CRS other than WGS 84; Shapefile names cut to ten characters; reference data with no version.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-3
+:nonumber:
+Load stations and provinces from GeoPackage, convert to GeoParquet, and add each station's DEM elevation.
+::::
+
+::::{solution} course-databases-build-3
+:class: dropdown
+Reference data: station locations, province polygons and DEM elevations.
+
+```python
+# Shapes: N_s stations; N_p provinces
+
+# GeoPackage → GeoParquet, both in EPSG:4326   [°]
+stations = gpd.read_file("aemet_stations.gpkg").to_crs(4326)
+provinces = gpd.read_file("provinces.gpkg").to_crs(4326)
+
+# elevation from the DEM at each station   [m]
+# (N_s, 2) → (N_s,)
+with rasterio.open("copernicus_dem.tif") as dem:
+    coords = list(zip(stations.geometry.x, stations.geometry.y))
+    stations["dem_elev_m"] = [v[0] for v in dem.sample(coords)]
+
+# province by spatial join, then one portable file
+stations = gpd.sjoin(stations, provinces[["province_id", "geometry"]])
+stations.to_parquet("stations.parquet")
+```
+::::
+
+(course-databases-ch4)=
+### 4 · Fixed sites, changing values: time series
+
+**Core** · static space, dynamic time; buckets and retention · stages 2 · Records
+
+A tide gauge stays put and reports every few minutes for decades. Time-series data is a few places and very many times, so the table is long, narrow and almost always read by place and time range.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
+
+Concepts
+: long (tidy) versus wide layouts; composite keys of site and time; time buckets and downsampling; retention and roll-up policies; gaps and QC flags as columns; time-series engines named only (TimescaleDB, InfluxDB).
+
+Trade-offs
+: Long tables are flexible and verbose; wide tables are compact and break when a variable is added; keeping raw data forever is expensive, rolling it up loses detail.
+
+Geoscience
+: Daily Tmax keyed by (station, date), bucketed into months and summers, with a retention policy for raw feeds.
+
+ML
+: Forecasting datasets are windowed queries over long tables.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: pandas resample and groupby with Grouper; DuckDB `time_bucket` and `date_trunc`; PostgreSQL range partitions.
+
+Data structures
+: [17 · Time structures](#course-data-structures-ch17); [2 · Linear structures](#course-data-structures-ch2)
+
+Algorithms
+: [10 · Irregular time](#course-algorithms-ch10)
+
+Transitions
+: forecast, derive
+
+Across scales
+: Retention keeps fine time steps briefly and coarse aggregates for ever: a time pyramid made of tables.
+:::
+
+:::{caution} Pitfall
+Wide tables that break when a variable is added; time zones dropped on import; averages over gaps reported without counts.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-4
+:nonumber:
+Build the daily Tmax table keyed by (station, date), with monthly buckets and summer means.
+::::
+
+::::{solution} course-databases-build-4
+:class: dropdown
+A time-series table keyed by (station, date), with monthly and summer (June–August) summaries.
+
+```python
+# Shapes: N_o rows keyed by (station, date)
+
+# daily Tmax as a long table with a composite key   [°C]
+duckdb.sql("""
+CREATE TABLE tmax (station_id VARCHAR, date DATE, tmax DOUBLE, flag VARCHAR,
+                   PRIMARY KEY (station_id, date))""")
+
+# monthly buckets and summer (JJA) means per station   [°C]
+monthly = duckdb.sql("""
+    SELECT station_id, date_trunc('month', date) AS month, avg(tmax) AS tmax_mean
+    FROM tmax GROUP BY ALL
+""").df()
+summer = duckdb.sql("""
+    SELECT station_id, year(date) AS year, avg(tmax) AS jja_mean
+    FROM tmax WHERE month(date) IN (6, 7, 8) GROUP BY ALL
+""").df()
+```
+::::
+
+(course-databases-ch5)=
+### 5 · Fields over time: datacubes and arrays behind queries
+
+**Core** · gridded data, extraction, metadata plus arrays · stages 3 · Grids
+
+A wind reanalysis is not rows: it is a block of numbers over latitude, longitude, height and time. Datacubes keep that block as an array and answer questions about slices of it; only the small extracts become tables.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
+
+Concepts
+: arrays as the storage and coordinates as the index; slicing by coordinate ranges; extracting values at points, the join between a table and a cube; reductions along axes; array databases named only (TileDB, rasdaman); Zarr and NetCDF behind xarray, with the stores themselves in chapter 21; metadata in tables, arrays in object storage.
+
+Trade-offs
+: Flattening a cube makes every query a scan of billions of rows; keeping it as an array makes slicing cheap and joins awkward; extract to a table at the boundary and join there.
+
+Geoscience
+: E-OBS and ERA5-Land Tmax cubes in Zarr, extracted at every station's location and date.
+
+ML
+: Training patches are cube slices; datacubes feed loaders, tables feed evaluation.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: xarray with Zarr and NetCDF; pandas for the extract; DuckDB to join the extract back.
+
+Data structures
+: [3 · Arrays](#course-data-structures-ch3); [4 · Labelled arrays](#course-data-structures-ch4); [19 · Chunked formats](#course-data-structures-ch19)
+
+Algorithms
+: [14 · Collocation](#course-algorithms-ch14); [21 · Interpolation](#course-algorithms-ch21)
+
+Transitions
+: grid, map, forecast
+
+Across scales
+: Cubes are read at the pyramid level the question needs; extracts are made at native resolution.
+:::
+
+:::{caution} Pitfall
+Flattening a cube into a table; extracting at the wrong time step; longitudes in 0 to 360 joined to −180 to 180.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-5
+:nonumber:
+Extract E-OBS Tmax at every station and date from a Zarr cube, and join it back as a column.
+::::
+
+::::{solution} course-databases-build-5
+:class: dropdown
+Extracting a gridded cube at station locations. tx is the E-OBS daily maximum temperature.
+
+```python
+# Shapes: E-OBS cube (time, lat, lon); N_o station-days
+
+# nearest cell at each station and date: Tmax_grid(t, φ, λ)   [°C]
+# (T, N_lat, N_lon) → (N_o,)
+cube = xr.open_zarr("eobs_tmax.zarr")
+grid_at_obs = cube.tx.sel(
+    time=xr.DataArray(obs.date.values, dims="obs"),
+    latitude=xr.DataArray(obs.lat.values, dims="obs"),
+    longitude=xr.DataArray(obs.lon.values, dims="obs"),
+    method="nearest",
+).values
+
+# joined back as a column; station minus grid   [°C]
+obs = obs.assign(tmax_eobs=grid_at_obs, diff=obs.tmax - grid_at_obs)
+```
+::::
+
+(course-databases-ch6)=
+### 6 · Model runs and states: forecasts, ensembles, analyses and matchups
+
+**Core** · runs, members, lead times, model–observation pairs · stages 3 · Grids
+
+A forecast is not one map but a family: every run, every ensemble member, every lead time. And a model is only checked by pairing its states with what was observed at the same place and time.
+
+Builds on
+: [4 · Fixed sites, changing values: time series](#course-databases-ch4); [5 · Fields over time: datacubes and arrays behind queries](#course-databases-ch5)
+
+Concepts
+: run, member and lead-time dimensions; initialisation versus valid time; analyses, reanalyses and forecasts as kinds of run; state catalogues with one row per run and variable and the arrays kept elsewhere; matchup tables of model–observation pairs with their windows; runs on several grids; verification queries.
+
+Trade-offs
+: Indexing by initialisation time suits archiving, indexing by valid time suits verification; wider matchup windows give more pairs and more representativeness error.
+
+Geoscience
+: Seasonal and medium-range forecasts by run, member and lead, and matchups of forecast Tmax against stations.
+
+ML
+: Training pairs for emulators and bias correction are matchup tables.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: xarray for the states; DuckDB tables for the state catalogue and the matchups.
+
+Data structures
+: [3 · Arrays](#course-data-structures-ch3); [4 · Labelled arrays](#course-data-structures-ch4); [17 · Time structures](#course-data-structures-ch17)
+
+Algorithms
+: [12 · Recursions over time](#course-algorithms-ch12); [14 · Collocation](#course-algorithms-ch14)
+
+Transitions
+: forecast
+
+Across scales
+: Lead time is a scale of its own: skill falls with it, and verification is done lead by lead.
+:::
+
+:::{caution} Pitfall
+Confusing initialisation and valid time; averaging ensemble members before verifying; matchup windows chosen after seeing the scores.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-6
+:nonumber:
+Build a forecast-run catalogue and a matchup table of forecast against observed Tmax.
+::::
+
+::::{solution} course-databases-build-6
+:class: dropdown
+Forecast runs and matchups. Each run has members and leads; valid time is run time plus lead.
+
+```python
+# Shapes: N_r runs × M members × L leads; N_s stations
+
+# valid time = run time + lead   [–]
+# → table
+duckdb.sql("""
+CREATE TABLE forecast AS
+SELECT run_time, member, lead_hours, run_time + to_hours(lead_hours) AS valid_time,
+       station_id, tmax_fc
+FROM read_parquet('forecasts/*.parquet')""")
+
+# matchup: forecast ⋈ observation on (station, valid date); error e = f − o   [°C]
+matchup = duckdb.sql("""
+    SELECT f.*, o.tmax, f.tmax_fc - o.tmax AS error
+    FROM forecast f JOIN tmax o
+      ON f.station_id = o.station_id AND CAST(f.valid_time AS DATE) = o.date
+""").df()
+```
+::::
+
+(course-databases-ch7)=
+### 7 · Moving objects: trajectories, swaths and footprints
+
+**Core** · dynamic space, dynamic time; space–time boxes · stages 1 · Stations, 3 · Grids
+
+A drifter, an aircraft and a satellite all move while they measure. Their data is a path through space and time, and the first question is nearly always: which of them passed here, and when?
+
+Builds on
+: [3 · Snapshots: reference data](#course-databases-ch3); [4 · Fixed sites, changing values: time series](#course-databases-ch4)
+
+Concepts
+: one row per point versus one line per segment; granule footprints as polygons with start and end times; space–time boxes and their indexes; profile tables keyed to trajectory points (Argo); moving-object types named only (MobilityDB).
+
+Trade-offs
+: One row per point is easy to append and large; one geometry per segment is compact and needs interpolation; footprints answer coverage questions, and pixels never belong in a table.
+
+Geoscience
+: Stations that moved: positions valid over intervals, so a 1990 reading joins the 1990 site; satellite land-surface temperature footprints matched to stations.
+
+ML
+: Choosing training scenes by coverage and time; trajectory datasets for movement models.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: GeoParquet footprints queried by DuckDB spatial; PostGIS for a shared catalogue; GeoPandas for small sets.
+
+Data structures
+: [8 · Vector geometry](#course-data-structures-ch8); [6 · Ragged data](#course-data-structures-ch6); [17 · Time structures](#course-data-structures-ch17)
+
+Algorithms
+: [14 · Collocation](#course-algorithms-ch14); [15 · Tracking](#course-algorithms-ch15)
+
+Transitions
+: retrieve, grid
+
+Across scales
+: A footprint is the coarse summary of a swath; its pixels stay in the files.
+:::
+
+:::{caution} Pitfall
+Footprints that cross the antimeridian; pixels stored as rows; trajectories without time order.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-7
+:nonumber:
+Store station positions with validity intervals, and join every observation to the site it was taken at.
+::::
+
+::::{solution} course-databases-build-7
+:class: dropdown
+Stations that moved, as sites valid over date intervals.
+
+```python
+# Shapes: N_v site versions per station; N_o observations
+
+# a station's site valid on [valid_from, valid_to)   [–]
+duckdb.sql("""
+CREATE TABLE station_site (station_id VARCHAR, geom GEOMETRY, elev_m DOUBLE,
+                           valid_from DATE, valid_to DATE)""")
+
+# each observation joined to the site it was taken at
+obs_sited = duckdb.sql("""
+    SELECT o.*, s.geom, s.elev_m FROM tmax o JOIN station_site s
+      ON o.station_id = s.station_id
+     AND o.date >= s.valid_from AND o.date < s.valid_to
+""").df()
+```
+::::
+
+(course-databases-ch8)=
+### 8 · Events and detections: marked events and lineage
+
+**Core** · append-only events, sources, provenance keys · stages 4 · Events
+
+An earthquake, a lightning strike and a heatwave are events: a place, a time and a size. Event data is mostly appended, and every event should say where it came from.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2); [7 · Moving objects: trajectories, swaths and footprints](#course-databases-ch7)
+
+Concepts
+: event tables with marks; foreign keys to the granule, the algorithm version and the processing run; tables that map events to entities (detections to sources); append-only design; verdicts as new rows.
+
+Trade-offs
+: Keeping every event, false positives included with a flag, preserves the evidence a reviewer needs; deleting rows is cheaper and loses it.
+
+Geoscience
+: Heatwave events: runs of days above a station's 95th percentile, marked by peak and duration, with the definition version that produced them.
+
+ML
+: Labels are events with provenance; a reviewer's verdict is a new row, not an edit.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB or PostgreSQL tables; pandas for review exports.
+
+Data structures
+: [17 · Time structures](#course-data-structures-ch17); [6 · Ragged data](#course-data-structures-ch6)
+
+Algorithms
+: [9 · Clustering](#course-algorithms-ch9); [15 · Tracking](#course-algorithms-ch15)
+
+Transitions
+: derive
+
+Across scales
+: Hot days cluster into events and events into seasons: events at three scales.
+:::
+
+:::{caution} Pitfall
+Deleting flagged days instead of flagging them; events stored without the threshold and definition that made them.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-8
+:nonumber:
+Detect heatwave events per station and store them with the definition version that made them.
+::::
+
+::::{solution} course-databases-build-8
+:class: dropdown
+Heatwave events by gaps and islands. $p_{95}$ is each station's 95th percentile of summer Tmax over 1981–2010.
+
+```python
+# Shapes: N_o station-days; N_e events
+
+# hot day: Tmax > p₉₅(station, JJA 1981–2010)   [°C]
+# events: runs of ≥ 3 consecutive hot days, by gaps-and-islands
+events = duckdb.sql("""
+WITH hot AS (
+  SELECT t.*, date - CAST(row_number() OVER (PARTITION BY station_id ORDER BY date)
+                          AS INT) AS run_key
+  FROM tmax t JOIN p95 USING (station_id) WHERE tmax > p95)
+SELECT station_id, min(date) AS start, max(date) AS stop,
+       count(*) AS duration_days, max(tmax) AS peak, 'hw-def-v2' AS definition
+FROM hot GROUP BY station_id, run_key HAVING count(*) >= 3
+""").df()
+```
+::::
+
+(course-databases-ch9)=
+### 9 · Hierarchies: roll-up, drill-down and multiscale keys
+
+**Core** · nested regions, hierarchical keys, ROLLUP · stages 4 · Events, 5 · Return levels
+
+Facilities sit in basins, basins in countries, and a country's emissions are the sum of its facilities'. Hierarchies make rolling up and drilling down a query instead of a spreadsheet exercise.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2); [3 · Snapshots: reference data](#course-databases-ch3)
+
+Concepts
+: parent–child tables and path columns; hierarchical keys (H3, geohash, administrative codes); roll-up and drill-down; GROUPING SETS, ROLLUP and CUBE; materialised aggregates per level; additive versus non-additive measures.
+
+Trade-offs
+: Pre-aggregating each level is fast and must be refreshed; computing on the fly is always current and slower; non-additive measures (medians, rates per area) cannot be summed from children.
+
+Geoscience
+: Station → province → comunidad → Spain: heatwave days rolled up, with drill-down back to the station.
+
+ML
+: Grouped splits (by basin, not by row) to avoid leakage; hierarchical labels.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB ROLLUP; an H3 extension, named only; pandas groupby over several levels.
+
+Data structures
+: [18 · Multiscale structures](#course-data-structures-ch18); [10 · Meshes and global grids](#course-data-structures-ch10); [13 · Search trees](#course-data-structures-ch13)
+
+Algorithms
+: [2 · Scale and resolution](#course-algorithms-ch2)
+
+Transitions
+: map, derive
+
+Across scales
+: The theme itself, in tables: roll-up and drill-down across levels.
+:::
+
+:::{caution} Pitfall
+Summing percentiles or means across stations; roll-ups left stale after a correction.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-9
+:nonumber:
+Roll heatwave days up from station to province to comunidad with ROLLUP, and drill back down.
+::::
+
+::::{solution} course-databases-build-9
+:class: dropdown
+Roll-up and drill-down over the station → province → comunidad hierarchy.
+
+```python
+# Shapes: station → province → comunidad → Spain
+
+# heatwave days rolled up at every level: GROUP BY ROLLUP   [days]
+rollup = duckdb.sql("""
+    SELECT comunidad, province, count(*) AS heatwave_days
+    FROM event_days JOIN stations USING (station_id)
+    GROUP BY ROLLUP (comunidad, province)
+""").df()
+
+# drill down: the stations behind one province's total
+drill = duckdb.sql("""
+    SELECT station_id, count(*) FROM event_days JOIN stations USING (station_id)
+    WHERE province = 'Sevilla' GROUP BY 1 ORDER BY 2 DESC
+""").df()
+```
+::::
+
+(course-databases-ch10)=
+### 10 · Networks: rivers, pipelines and ownership
+
+*Elective* · node and edge tables, recursive queries · stages 1 · Stations
+
+Water flows downstream, gas flows through pipelines, and a facility belongs to an operator that belongs to a parent company. Networks are tables of nodes and edges, queried by following the edges.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
+
+Concepts
+: node and edge tables; recursive common table expressions; depth limits and cycle guards; graph extensions and graph databases named only (pgRouting, Neo4j); exporting to a graph library for heavy analysis.
+
+Trade-offs
+: Recursive SQL handles reachability and short paths well and centrality badly; export to NetworkX or a graph engine for analytics.
+
+Geoscience
+: Station networks (AEMET, regional networks such as Meteocat) and the neighbour graph used to homogenise series.
+
+ML
+: Graph datasets for graph neural networks are node and edge tables.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: Recursive CTEs in DuckDB and PostgreSQL; pandas with NetworkX for analysis.
+
+Data structures
+: [16 · Graphs and union-find](#course-data-structures-ch16)
+
+Algorithms
+: [7 · Graphs](#course-algorithms-ch7)
+
+Transitions
+: derive
+
+Across scales
+: Networks coarsen too: stations into networks into providers.
+:::
+
+:::{caution} Pitfall
+Recursive queries with no depth limit on graphs with cycles; ownership that changes over time stored as if fixed.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-10
+:nonumber:
+Load the homogenisation neighbour graph and list every neighbour of one station within two hops.
+::::
+
+::::{solution} course-databases-build-10
+:class: dropdown
+The homogenisation neighbour graph, walked by recursion.
+
+```python
+# Shapes: N_s stations; N_e neighbour edges
+
+# neighbours within two hops of one station, by recursion   [–]
+two_hops = duckdb.sql("""
+WITH RECURSIVE hop(station_id, depth) AS (
+    SELECT '8416Y', 0
+    UNION
+    SELECT n.neighbour_id, h.depth + 1 FROM hop h
+    JOIN neighbours n ON n.station_id = h.station_id WHERE h.depth < 2)
+SELECT DISTINCT station_id, min(depth) AS depth FROM hop GROUP BY 1
+""").df()
+```
+::::
+
+(course-databases-part-3)=
+## Part III · Querying
+
+How an engine turns a declarative question into a plan, then the two kinds of query geoscience asks most: spatial and temporal joins, and analytical windows and roll-ups.
+
+(course-databases-ch11)=
+### 11 · Query processing: algebra, joins and plans
+
+**Core** · push-down, join algorithms, EXPLAIN · stages 4 · Events
+
+You say what you want; the database decides how to get it, the way a taxi driver picks the route. Reading the route it chose, the plan, is how you find out why a query is slow.
+
+Builds on
+: [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1)
+
+Concepts
+: parsing, planning and execution; equivalence rules (predicate and projection push-down); join algorithms (nested loop, hash, sort-merge, index); statistics and cardinality estimates; vectorised and pipelined execution; EXPLAIN and EXPLAIN ANALYZE.
+
+Trade-offs
+: Planners guess from statistics, and stale statistics or correlated columns give bad plans. In pandas you are the planner: operations run exactly in the order written.
+
+Geoscience
+: "Stations in Andalucía above 44 °C during a heatwave event": the same question filter-first and join-first, with its plans.
+
+ML
+: Feature pipelines that join before filtering are the usual reason a training-set build takes hours.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: EXPLAIN ANALYZE in DuckDB and PostgreSQL; pandas, where the written order is the plan.
+
+Data structures
+: [12 · Hash tables](#course-data-structures-ch12); [13 · Search trees](#course-data-structures-ch13)
+
+Algorithms
+: [0 · Cost models](#course-algorithms-ch0); [4 · Ordering and selection](#course-algorithms-ch4)
+
+Transitions
+: all five
+
+Across scales
+: Cardinality estimates are scale estimates; a plan that is right at a thousand rows can be wrong at a billion.
+:::
+
+:::{caution} Pitfall
+Stale statistics; functions on indexed columns that disable the index; trusting a plan without EXPLAIN ANALYZE.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-11
+:nonumber:
+Write the Andalucía question filter-first and join-first and compare plans.
+::::
+
+::::{solution} course-databases-build-11
+:class: dropdown
+One question, two plans. E is the events table.
+
+```python
+# Shapes: N_o observations; N_e events; N_s stations
+
+# σ_{Andalucía}(S) ⋈ σ_{tmax > 44}(O) ⋈ E, two ways; compare plans   [–]
+filter_first = """
+    SELECT o.* FROM (SELECT * FROM stations WHERE comunidad = 'Andalucía') s
+    JOIN (SELECT * FROM tmax WHERE tmax > 44) o USING (station_id)
+    JOIN events e ON o.station_id = e.station_id AND o.date BETWEEN e.start AND e.stop
+"""
+join_first = """
+    SELECT o.* FROM tmax o JOIN stations s USING (station_id)
+    JOIN events e ON o.station_id = e.station_id AND o.date BETWEEN e.start AND e.stop
+    WHERE s.comunidad = 'Andalucía' AND o.tmax > 44
+"""
+plans = [duckdb.sql("EXPLAIN ANALYZE " + q).df() for q in (filter_first, join_first)]
+```
+::::
+
+(course-databases-ch12)=
+### 12 · Spatial and spatiotemporal queries
+
+**Core** · filter and refine, spatial joins, as-of joins · stages 1 · Stations, 3 · Grids
+
+To find stations near a grid cell you do not measure the exact distance to every station; you first keep the ones whose boxes come close, then measure only those. Spatial queries are filter, then refine.
+
+Builds on
+: [3 · Snapshots: reference data](#course-databases-ch3); [11 · Query processing: algebra, joins and plans](#course-databases-ch11)
+
+Concepts
+: spatial predicates (intersects, within, contains, within a distance); spatial joins; k-nearest-neighbour queries; geography versus geometry, and units; space–time windows; as-of and interval joins.
+
+Trade-offs
+: Geography types are right on the sphere and slower; projected geometry is fast and right only near its projection centre; distances in degrees are the classic bug.
+
+Geoscience
+: Stations within 25 km of each ERA5-Land cell; nearest neighbours for gap-filling; stations inside a comunidad.
+
+ML
+: Spatially aware splits; matchups that build training pairs.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB spatial (ST_Intersects, ST_DWithin) and ASOF JOIN; PostGIS with GiST; GeoPandas sjoin and `sjoin_nearest`; pandas `merge_asof`.
+
+Data structures
+: [8 · Vector geometry](#course-data-structures-ch8); [15 · Spatial trees](#course-data-structures-ch15); [17 · Time structures](#course-data-structures-ch17)
+
+Algorithms
+: [5 · Spatial search](#course-algorithms-ch5); [8 · Geometry](#course-algorithms-ch8); [14 · Collocation](#course-algorithms-ch14)
+
+Transitions
+: grid, derive
+
+Across scales
+: A bounding box is the coarse test before the exact one: filter and refine is two scales.
+:::
+
+:::{caution} Pitfall
+Distances in degrees; geometry where geography is needed; spatial joins with no index on either side.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-12
+:nonumber:
+Find stations within 25 km of each grid cell with a spatial index, and each station's three nearest neighbours.
+::::
+
+::::{solution} course-databases-build-12
+:class: dropdown
+Spatial joins with distances on the spheroid.
+
+```python
+# Shapes: N_c grid cells; N_s stations
+
+# stations within 25 km of each cell centre: d(s, c) ≤ 25 km   [m]
+near = duckdb.sql("""
+    SELECT c.cell_id, s.station_id
+    FROM cells c JOIN stations s
+      ON ST_DWithin_Spheroid(c.centre, s.geom, 25000)
+""").df()
+
+# three nearest neighbours of every station (for gap-filling)   [m]
+knn = duckdb.sql("""
+    SELECT a.station_id, b.station_id AS neighbour,
+           ST_Distance_Spheroid(a.geom, b.geom) AS dist_m,
+           row_number() OVER (PARTITION BY a.station_id ORDER BY dist_m) AS k
+    FROM stations a JOIN stations b ON a.station_id <> b.station_id
+    QUALIFY k <= 3
+""").df()
+```
+::::
+
+(course-databases-ch13)=
+### 13 · Analytical queries: windows, cubes and materialised views
+
+*Elective* · ranks, lags, roll-ups, approximate answers · stages 4 · Events, 5 · Return levels
+
+A running total, the rank of a source within its basin, the change since last month: analytical questions look at a row together with its neighbours, and window functions let one query see them.
+
+Builds on
+: [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1); [11 · Query processing: algebra, joins and plans](#course-databases-ch11)
+
+Concepts
+: window functions (`row_number`, rank, lag, moving averages over frames); GROUPING SETS and CUBE; pivot and unpivot; materialised views and incremental refresh; approximate aggregates (`approx_count_distinct`, `approx_quantile`); sampling.
+
+Trade-offs
+: A materialised view answers instantly and goes stale; approximate answers are fast and must state their error.
+
+Geoscience
+: The hottest day per station per summer, 30-year rolling percentiles, a cube of heatwave days by province and decade, and a materialised view of annual maxima.
+
+ML
+: Lag features and rolling statistics for forecasting are window functions.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: Window functions in DuckDB and PostgreSQL; pandas rank, shift and rolling.
+
+Data structures
+: [17 · Time structures](#course-data-structures-ch17); [12 · Hash tables](#course-data-structures-ch12)
+
+Algorithms
+: [10 · Irregular time](#course-algorithms-ch10); [23 · Sketching](#course-algorithms-ch23)
+
+Transitions
+: derive
+
+Across scales
+: Materialised views are precomputed coarse levels; approximate aggregates trade resolution for speed.
+:::
+
+:::{caution} Pitfall
+Window frames left at their defaults; approximate answers reported without their error; views refreshed while data is half written.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-13
+:nonumber:
+Rank the hottest summers per province, compute 30-year rolling percentiles, and materialise annual maxima.
+::::
+
+::::{solution} course-databases-build-13
+:class: dropdown
+Annual maxima (TXx), ranks and rolling windows.
+
+```python
+# Shapes: N_s stations × 70 summers
+
+# annual maximum per station, as a materialised table   [°C]
+duckdb.sql("""
+CREATE TABLE annual_max AS
+SELECT station_id, year(date) AS year, max(tmax) AS txx FROM tmax GROUP BY ALL""")
+
+# rank summers within each province; 30-year rolling mean of TXx   [°C]
+ranked = duckdb.sql("""
+    SELECT province, year, avg(txx) AS txx,
+           rank() OVER (PARTITION BY province ORDER BY avg(txx) DESC) AS rank,
+           avg(avg(txx)) OVER (PARTITION BY province ORDER BY year
+                               ROWS BETWEEN 29 PRECEDING AND CURRENT ROW) AS txx_30y
+    FROM annual_max JOIN stations USING (station_id) GROUP BY province, year
+""").df()
+```
+::::
+
+(course-databases-part-4)=
+## Part IV · Storage and indexing
+
+What is underneath: row and column stores, the indexes that let a query jump, and the partitioning and sorting that decide which files a query never opens.
+
+(course-databases-ch14)=
+### 14 · Storage engines: pages, rows, columns and logs
+
+**Core** · row vs column stores, WAL, LSM vs B-tree · stages 2 · Records
+
+A library can shelve whole books together, or put every first chapter together, every second chapter together. One is quick for reading a book, the other for comparing chapters across all of them: row stores and column stores.
+
+Builds on
+: [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1)
+
+Concepts
+: pages and the buffer pool; row versus column stores; per-column compression (dictionary, run-length, delta); the write-ahead log and crash recovery; B-tree versus log-structured merge engines; row groups and column statistics in Parquet; embedded versus client–server engines.
+
+Trade-offs
+: Row stores suit many small reads and writes; column stores suit scans and aggregates; log-structured engines write fast and do more work on reads.
+
+Geoscience
+: Seventy years × 800 stations × daily is about 20 million rows: the same summary on a row store and a column store.
+
+ML
+: Parquet as the training-set format: columns projected, row groups skipped.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB (columnar, embedded); SQLite and PostgreSQL (row stores); Parquet as column storage on disk.
+
+Data structures
+: [1 · Memory and layout](#course-data-structures-ch1); [13 · Search trees](#course-data-structures-ch13); [19 · Chunked formats](#course-data-structures-ch19)
+
+Algorithms
+: [0 · Cost models](#course-algorithms-ch0); [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: all five
+
+Across scales
+: Row groups and pages are the storage scales a query skips by.
+:::
+
+:::{caution} Pitfall
+Row stores for analytics and column stores for many tiny writes; forgetting that DuckDB and SQLite files allow one writer.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-14
+:nonumber:
+Run the same decade-mean query on SQLite and DuckDB and compare time and bytes read.
+::::
+
+::::{solution} course-databases-build-14
+:class: dropdown
+Row store against column store on about 20 million rows; `tmax_dec` carries a decade column.
+
+```python
+# Shapes: ≈ 20 million rows (800 stations × 70 years × 365 days)
+
+# the same decade mean on a row store and a column store   [°C]
+query = "SELECT decade, avg(tmax) FROM tmax_dec GROUP BY decade"
+t0 = time.perf_counter()
+sqlite.execute(query).fetchall()
+row_store_s = time.perf_counter() - t0
+
+t0 = time.perf_counter()
+duckdb.sql(query).fetchall()
+column_store_s = time.perf_counter() - t0
+```
+::::
+
+(course-databases-ch15)=
+### 15 · Indexes in practice
+
+**Core** · B+-tree, hash, GiST, BRIN, composite, partial · stages 2 · Records
+
+An index is a second, smaller copy of the data, sorted so that a question can jump straight to its answer. Every index speeds some reads and slows every write.
+
+Builds on
+: [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
+
+Concepts
+: B+-tree and hash indexes; GiST and R-trees for geometry; SP-GiST and quadtrees; BRIN block-range indexes for naturally ordered data such as time; composite, partial and covering indexes; zone maps and min–max statistics in columnar files; choosing and dropping indexes.
+
+Trade-offs
+: Indexes cost space and slow inserts; low-selectivity predicates ignore them; columnar engines lean on sorted data and zone maps more than on B-trees.
+
+Geoscience
+: A B-tree on (station, date), BRIN on date, and a spatial index on station locations.
+
+ML
+: Vector indexes for embedding search (HNSW) are the same idea for similarity.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: PostgreSQL and PostGIS (B-tree, GiST, BRIN); the R-tree inside SQLite and GeoPackage; DuckDB's ART indexes and zone maps.
+
+Data structures
+: [13 · Search trees](#course-data-structures-ch13); [15 · Spatial trees](#course-data-structures-ch15); [12 · Hash tables](#course-data-structures-ch12)
+
+Algorithms
+: [4 · Ordering and selection](#course-algorithms-ch4); [5 · Spatial search](#course-algorithms-ch5)
+
+Transitions
+: all five
+
+Across scales
+: A B+-tree's levels are scales: the root splits the keys coarsely, the leaves finely.
+:::
+
+:::{caution} Pitfall
+An index on every column; indexes no query uses; BRIN on data that is not ordered by its key.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-15
+:nonumber:
+Add B-tree, BRIN and GiST indexes in PostgreSQL and time three queries with and without them.
+::::
+
+::::{solution} course-databases-build-15
+:class: dropdown
+Indexes in PostgreSQL. 8416Y is one station's identifier (Valencia, as an example).
+
+```python
+# Shapes: N_o rows in PostgreSQL
+
+# B-tree for one station's record; BRIN for date ranges; GiST for location
+with postgres.cursor() as cur:
+    cur.execute("CREATE INDEX ON tmax (station_id, date)")
+    cur.execute("CREATE INDEX ON tmax USING brin (date)")
+    cur.execute("CREATE INDEX ON stations USING gist (geom)")
+    cur.execute(
+        "EXPLAIN ANALYZE SELECT * FROM tmax "
+        "WHERE station_id = '8416Y' AND date >= '2022-06-01'"
+    )
+    plan = cur.fetchall()
+```
+::::
+
+(course-databases-ch16)=
+### 16 · Partitioning and physical layout
+
+*Elective* · time and space partitions, Hilbert sorting, file sizes · stages 2 · Records
+
+An archive sorts its boxes by year so a question about 2023 opens one shelf. Partitioning and sorting decide which files a query never has to open.
+
+Builds on
+: [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14); [15 · Indexes in practice](#course-databases-ch15)
+
+Concepts
+: range partitions by time; list and hash partitions; Hive-style partitioned folders; sorting and clustering by Hilbert or Z-order keys; file and row-group sizes (roughly 100 MB to 1 GB per file); the small-file problem; compaction.
+
+Trade-offs
+: Too many partitions mean tiny files and slow planning; too few mean no pruning; partition on what queries filter by, usually time first and space second.
+
+Geoscience
+: Observations partitioned by decade and sorted by station, so one station's record is a few contiguous reads.
+
+ML
+: Training sets sharded into files sized for parallel loading.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB COPY with PARTITION_BY, and `hive_partitioning` when reading; PostgreSQL declarative partitions; GeoPandas `to_parquet`.
+
+Data structures
+: [19 · Chunked formats](#course-data-structures-ch19); [18 · Multiscale structures](#course-data-structures-ch18)
+
+Algorithms
+: [4 · Ordering and selection](#course-algorithms-ch4); [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: all five
+
+Across scales
+: Partition, file, row group, page: the physical hierarchy that pruning walks down.
+:::
+
+:::{caution} Pitfall
+Partitioning by a column no query filters on; millions of tiny files; sorting by latitude alone.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-16
+:nonumber:
+Partition observations by decade, sort by station, and count files read for one station's record.
+::::
+
+::::{solution} course-databases-build-16
+:class: dropdown
+Partitioning by decade and sorting by station.
+
+```python
+# Shapes: N_o rows → files by decade, sorted by station
+
+# hive partitions decade=1950/…/2020, rows sorted by (station_id, date)
+duckdb.sql("""
+COPY (SELECT *, 10 * (year(date) // 10) AS decade FROM tmax
+      ORDER BY station_id, date)
+TO 'obs' (FORMAT parquet, PARTITION_BY (decade), ROW_GROUP_SIZE 100000)""")
+
+# files and row groups read for one station's record   [–]
+profile = duckdb.sql("""
+    EXPLAIN ANALYZE SELECT * FROM read_parquet('obs/*/*.parquet', hive_partitioning=1)
+    WHERE station_id = '8416Y'
+""").df()
+```
+::::
+
+(course-databases-part-5)=
+## Part V · Change and correctness
+
+Data that many jobs write and that gets reprocessed: transactions, versions in valid and transaction time, and the constraints that keep bad rows out.
+
+(course-databases-ch17)=
+### 17 · Transactions and concurrency
+
+**Core** · ACID, isolation levels, MVCC, idempotent writes · stages 2 · Records
+
+Two people booking the last seat must not both get it. Transactions make each change all-or-nothing and stop changes made at the same moment from trampling each other.
+
+Builds on
+: [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1); [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
+
+Concepts
+: transactions, commit and rollback; isolation levels and their anomalies; locking versus multiversion concurrency control; single-writer files (SQLite, DuckDB) versus multi-writer servers (PostgreSQL); idempotent writes and upserts; optimistic concurrency on object storage.
+
+Trade-offs
+: Stronger isolation is safer and slower; single-writer files are simple and serialise every write; idempotent upserts make retries safe.
+
+Geoscience
+: The daily feed and a batch of corrections loading at once, without losing or doubling a day.
+
+ML
+: Concurrent label annotation; experiment trackers written by many workers.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: PostgreSQL transactions and isolation levels; single-writer DuckDB and SQLite files; INSERT … ON CONFLICT upserts in both.
+
+Data structures
+: [1 · Memory and layout](#course-data-structures-ch1); [20 · Distributed arrays](#course-data-structures-ch20)
+
+Algorithms
+: [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: all five
+
+Across scales
+: Transactions have a size: one reading, one day's feed, one correction batch.
+:::
+
+:::{caution} Pitfall
+Retries that insert duplicates; long transactions that block ingestion; assuming serialisable when the default is read committed.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-17
+:nonumber:
+Load the daily feed and a correction batch concurrently and show the result is the same as loading them in turn.
+::::
+
+::::{solution} course-databases-build-17
+:class: dropdown
+Concurrent loads made safe by an idempotent upsert keyed by (station, date).
+
+```python
+# Shapes: one day's feed; one correction batch; overlapping keys
+
+# idempotent upsert: insert, or replace if the key exists and the row is newer
+upsert = """
+    INSERT INTO tmax SELECT * FROM {batch}
+    ON CONFLICT (station_id, date) DO UPDATE
+    SET tmax = excluded.tmax, flag = excluded.flag
+    WHERE excluded.loaded_at > tmax.loaded_at
+"""
+with ThreadPoolExecutor(2) as pool:
+    list(
+        pool.map(
+            lambda b: postgres.execute(upsert.format(batch=b)),
+            ["feed_2026_07_14", "corrections_2026_q2"],
+        )
+    )
+
+# same result as loading them in turn   [–]
+assert snapshot("tmax") == snapshot_sequential("tmax")
+```
+::::
+
+(course-databases-ch18)=
+### 18 · Versioning, time travel and lineage
+
+**Core** · valid vs transaction time, snapshots, provenance · stages 2 · Records, 5 · Return levels
+
+A rate estimated in 2024 may be re-estimated in 2026 with a better algorithm. You need both answers: what is believed now, and what was believed then. Versioning keeps both.
+
+Builds on
+: [8 · Events and detections: marked events and lineage](#course-databases-ch8); [17 · Transactions and concurrency](#course-databases-ch17)
+
+Concepts
+: append-only history tables; slowly changing dimensions; valid time and transaction time, bitemporal tables; snapshots and time travel in table formats (Iceberg, Delta, chapter 22) and array stores (Icechunk, chapter 21); releases and DOIs; lineage from product to granule, code version and parameters.
+
+Trade-offs
+: Keeping every version costs storage and query complexity; overwriting is cheap and destroys reproducibility.
+
+Geoscience
+: Corrections and homogenisation adjustments arrive years later: valid time and recorded time, so last year's report can be reproduced exactly.
+
+ML
+: Reproducible training sets are snapshots; model cards cite data versions.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: History tables in DuckDB and PostgreSQL; Icechunk snapshots for arrays (chapter 21); table-format time travel, named only.
+
+Data structures
+: [17 · Time structures](#course-data-structures-ch17); [19 · Chunked formats](#course-data-structures-ch19)
+
+Algorithms
+: —
+
+Transitions
+: all five
+
+Across scales
+: Versions come at several scales: a row, a table snapshot, a release.
+:::
+
+:::{caution} Pitfall
+Overwriting readings in place; confusing valid time with recorded time; no way to rebuild last year's report.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-18
+:nonumber:
+Apply a homogenisation adjustment as a bitemporal update and reproduce the pre-adjustment report.
+::::
+
+::::{solution} course-databases-build-18
+:class: dropdown
+Bitemporal history: valid time $t$ and recorded time $\tau$.
+
+```python
+# Shapes: rows valid in t, recorded in τ
+
+# bitemporal: valid [t₀, t₁) and recorded [τ₀, τ₁)   [–]
+duckdb.sql("""
+CREATE TABLE tmax_history (station_id VARCHAR, date DATE, tmax DOUBLE,
+    version VARCHAR, recorded_from TIMESTAMPTZ,
+    recorded_to TIMESTAMPTZ DEFAULT 'infinity')""")
+
+# a homogenisation adjustment: close old rows, insert adjusted ones
+duckdb.sql("""
+    UPDATE tmax_history SET recorded_to = now()
+    WHERE station_id = '8416Y' AND recorded_to = 'infinity';
+    INSERT INTO tmax_history SELECT *, now(), 'infinity' FROM adjusted_8416Y;
+""")
+
+# last year's report, reproduced: rows as recorded on 2025-12-31   [°C]
+as_of = duckdb.sql("""
+    SELECT * FROM tmax_history
+    WHERE recorded_from <= '2025-12-31' AND recorded_to > '2025-12-31'
+""").df()
+```
+::::
+
+(course-databases-ch19)=
+### 19 · Data quality, constraints and schema evolution
+
+*Elective* · CHECK and keys, QC as rows, migrations · stages 2 · Records
+
+A negative emission rate, a detection dated 1970 and a facility in the middle of the ocean are all bugs that a database can refuse at the door, if it has been told the rules.
+
+Builds on
+: [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
+
+Concepts
+: NOT NULL, CHECK, UNIQUE and foreign keys; QC flags as columns versus QC tables; validating dataframes in pipelines; schema evolution and migrations; NULL versus sentinel values; data contracts between producers and consumers.
+
+Trade-offs
+: Constraints in the database catch every writer but are rigid; checks in code are flexible and every writer must run them; additive changes are safe, renames and type changes are not.
+
+Geoscience
+: Constraints $T_{\max} \geq T_{\min}$ and plausible ranges; quality flags kept, not deleted; a Tmean column added without breaking readers.
+
+ML
+: Label noise is a data-quality problem; validation schemas catch skew between training and serving.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: CHECK and foreign keys in DuckDB and PostgreSQL; dataframe validation libraries, named only; Parquet schema evolution.
+
+Data structures
+: [5 · Masks and flags](#course-data-structures-ch5)
+
+Algorithms
+: [1 · Quantities](#course-algorithms-ch1)
+
+Transitions
+: all five
+
+Across scales
+: Constraints at the row, table and dataset level catch different errors.
+:::
+
+:::{caution} Pitfall
+Sentinels such as −999 that pass a CHECK; renaming a column a dashboard reads; QC verdicts that overwrite the original value.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-19
+:nonumber:
+Add range and $T_{\max} \geq T_{\min}$ constraints, flag violations, and add Tmean as a nullable column.
+::::
+
+::::{solution} course-databases-build-19
+:class: dropdown
+Constraints, flags and schema evolution.
+
+```python
+# Shapes: N_o rows
+
+# constraints: −30 ≤ Tmax ≤ 50 °C and Tmax ≥ Tmin   [°C]
+with postgres.cursor() as cur:
+    cur.execute("""ALTER TABLE obs_daily
+        ADD CONSTRAINT tmax_range CHECK (tmax BETWEEN -30 AND 50),
+        ADD CONSTRAINT tmax_ge_tmin CHECK (tmax >= tmin) NOT VALID""")
+    # flag, do not delete, the rows that break them
+    cur.execute("UPDATE obs_daily SET flag = 'suspect' WHERE tmax < tmin")
+    # schema evolution: a nullable column readers can ignore
+    cur.execute("ALTER TABLE obs_daily ADD COLUMN tmean DOUBLE PRECISION")
+```
+::::
+
+(course-databases-part-6)=
+## Part VI · Storage containers, catalogues and serving
+
+The containers geoscience data actually lives in, treated as the databases they are: object storage as a key–value store, array stores with transactions and versions (Zarr, Icechunk), columnar tables on buckets, the catalogues that make all of it findable (STAC, the working and product catalogues), and what changes when one machine is no longer enough.
+
+(course-databases-ch20)=
+### 20 · Object storage: buckets, keys and range requests
+
+**Core** · the key–value store under everything · stages 3 · Grids
+
+A cloud bucket is an enormous cloakroom: hand over a file, get a key, ask for the key later. It holds anything, at any size, for little money, but it cannot rename, cannot change part of a file, and cannot make two hand-overs happen together.
+
+Builds on
+: [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
+
+Concepts
+: buckets, keys and prefixes; PUT, GET, LIST and DELETE; staging only the data a run needs and syncing local copies, the Save step; immutable objects, rewritten to change; range requests; read-after-write consistency on the major clouds; conditional writes (if-match, if-none-match) as the building block of every transaction layered on top; the cost of listing; lifecycle rules and storage tiers; access through fsspec or obstore.
+
+Trade-offs
+: Cheap, durable and close to limitless, with no rename, no partial update and no transaction across objects; latency, not bandwidth, limits small reads.
+
+Geoscience
+: E-OBS and ERA5-Land files in a bucket, read one window by range request.
+
+ML
+: Training data streamed from buckets; checkpoints written as many objects.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: S3, Azure Blob and Google Cloud Storage through fsspec or obstore; DuckDB httpfs reading objects directly; geocatalog staging and geocloud download and sync.
+
+Data structures
+: [19 · Chunked formats](#course-data-structures-ch19)
+
+Algorithms
+: [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: all five
+
+Across scales
+: Bucket, prefix, object, byte range: a hierarchy of storage scales, with a latency paid per request at every one.
+:::
+
+:::{caution} Pitfall
+Millions of tiny objects; renaming by copy-then-delete; listing a whole bucket to find one product; assuming a write of several objects is atomic.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-20
+:nonumber:
+Upload a year of E-OBS to a bucket and read one window of Andalucía by range request.
+::::
+
+::::{solution} course-databases-build-20
+:class: dropdown
+Object storage and range requests over E-OBS files.
+
+```python
+# Shapes: one NetCDF per year; one window over Andalucía
+
+# upload, then read one window by HTTP range requests   [bytes]
+s3.upload_file("tx_ens_mean_2022.nc", "climate-grids", "eobs/tx/2022.nc")
+with rasterio.open("/vsis3/climate-grids/eobs/tx/2022.tif") as src:
+    window = rasterio.windows.from_bounds(-7.5, 36.0, -1.6, 38.7, src.transform)
+    andalucia = src.read(window=window)
+
+# bytes read against the whole file   [–]
+fraction = (
+    andalucia.nbytes
+    / s3.head_object(Bucket="climate-grids", Key="eobs/tx/2022.tif")["ContentLength"]
+)
+```
+::::
+
+(course-databases-ch21)=
+### 21 · Array stores: Zarr, virtual references and Icechunk
+
+**Core** · arrays as a database: commits, branches, time travel · stages 3 · Grids
+
+A Zarr store is a datacube cut into chunks, one object per chunk, with a little metadata saying how they fit. Icechunk adds a ledger: each change to the cube is a commit, readers see a whole version or nothing, and old versions stay readable.
+
+Builds on
+: [17 · Transactions and concurrency](#course-databases-ch17); [20 · Object storage: buckets, keys and range requests](#course-databases-ch20)
+
+Concepts
+: Zarr stores and their metadata (Zarr v3, consolidated metadata); why writes to plain Zarr on object storage are not transactional; virtual references (Kerchunk, VirtualiZarr) that index existing NetCDF, HDF5 or GRIB files as one store without copying; Icechunk repositories: sessions, commits, branches, tags, time travel and conflict detection between writers; manifests, snapshot expiry and garbage collection.
+
+Trade-offs
+: Plain Zarr is simple, and readers can catch an update half written; Icechunk adds atomic commits and history for a manifest layer; virtual references avoid copying and tie you to the original files' layout and location.
+
+Geoscience
+: ERA5-Land Tmax in an Icechunk repository, one commit per monthly update.
+
+ML
+: Versioned training cubes; data loaders that pin a snapshot id for reproducibility.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: xarray with Zarr; Icechunk; VirtualiZarr and Kerchunk, named only.
+
+Data structures
+: [19 · Chunked formats](#course-data-structures-ch19); [3 · Arrays](#course-data-structures-ch3); [4 · Labelled arrays](#course-data-structures-ch4)
+
+Algorithms
+: [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: grid, map
+
+Across scales
+: Chunks are the unit of reading and of change; pyramid levels can live as separate arrays in one repository.
+:::
+
+:::{caution} Pitfall
+Two writers on plain Zarr with no coordination; chunk shapes that fight the access pattern (data-structures chapter 19); virtual references to files that later move; snapshots never expired.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-21
+:nonumber:
+Commit monthly ERA5-Land updates to Icechunk and read the cube as it was before a reprocessing.
+::::
+
+::::{solution} course-databases-build-21
+:class: dropdown
+An Icechunk repository of ERA5-Land Tmax.
+
+```python
+# Shapes: ERA5-Land Tmax (time, lat, lon), one commit per month
+
+# commit each monthly update as a snapshot
+repo = icechunk.Repository.open(icechunk.s3_storage(bucket="climate", prefix="era5l"))
+session = repo.writable_session("main")
+monthly.to_zarr(session.store, append_dim="time")
+snapshot_id = session.commit("ERA5-Land 2026-06")
+
+# the cube as it was before a reprocessing commit
+before = xr.open_zarr(repo.readonly_session(snapshot_id=old_snapshot).store)
+```
+::::
+
+(course-databases-ch22)=
+### 22 · Lakehouse: columnar tables on object storage
+
+**Core** · Parquet and GeoParquet, table formats, metadata plus files · stages 2 · Records
+
+Put the data in cheap cloud buckets as well-organised files, keep a small record of which files make up the table right now, and query it with whatever engine you like. That is a lakehouse.
+
+Builds on
+: [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14); [16 · Partitioning and physical layout](#course-databases-ch16); [20 · Object storage: buckets, keys and range requests](#course-databases-ch20)
+
+Concepts
+: Parquet and GeoParquet as storage; table formats (Iceberg, Delta) as the metadata layer with snapshots and schema evolution, named only; engines over object storage (chapter 20); metadata in a database and bulk data in files; Icechunk as the array counterpart (chapter 21); reading remote files by HTTP range requests.
+
+Trade-offs
+: Files plus a catalogue scale cheaply and stay open to many engines; small updates and many concurrent writers are harder than in a server database.
+
+Geoscience
+: The observation table as partitioned GeoParquet (or Iceberg) on object storage, queried in place.
+
+ML
+: Training data lakes read by many jobs; feature tables as Parquet.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: DuckDB with httpfs and spatial; GeoParquet through GeoPandas; Iceberg and Delta, named only.
+
+Data structures
+: [19 · Chunked formats](#course-data-structures-ch19); [20 · Distributed arrays](#course-data-structures-ch20)
+
+Algorithms
+: [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: derive
+
+Across scales
+: Metadata is the coarse layer an engine reads first; files are read only when it cannot rule them out.
+:::
+
+:::{caution} Pitfall
+Too many small files; listing millions of objects to plan one query; one table written by two engines with different format versions.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-22
+:nonumber:
+Move observations to partitioned GeoParquet on object storage and query them in place with DuckDB.
+::::
+
+::::{solution} course-databases-build-22
+:class: dropdown
+A lakehouse table queried in place.
+
+```python
+# Shapes: N_o rows on object storage
+
+# observations as partitioned GeoParquet in a bucket, queried in place
+duckdb.sql("""
+COPY (SELECT o.*, s.geom FROM tmax o JOIN stations s USING (station_id))
+TO 's3://climate-obs/tmax' (FORMAT parquet, PARTITION_BY (decade))""")
+summer_2022 = duckdb.sql("""
+    SELECT station_id, max(tmax) FROM read_parquet('s3://climate-obs/tmax/*/*.parquet')
+    WHERE date BETWEEN '2022-06-01' AND '2022-08-31' GROUP BY 1
+""").df()
+```
+::::
+
+(course-databases-ch23)=
+### 23 · Catalogues and discovery
+
+**Core** · STAC, source and product catalogues, search · stages 3 · Grids, 6 · Served
+
+A library catalogue tells you a book exists, where it is and what it is about, before you fetch it. Data catalogues do the same for granules and products, so searches run on metadata, not on data.
+
+Builds on
+: [7 · Moving objects: trajectories, swaths and footprints](#course-databases-ch7); [22 · Lakehouse: columnar tables on object storage](#course-databases-ch22)
+
+Concepts
+: STAC items, collections and catalogues; static catalogues versus search APIs; searching across source APIs beyond STAC (CMR, earthaccess, Earth Engine, CMEMS, CDS), as geocatalog's sources do; a working catalogue built once and queried fast (geocatalog: GeoParquet sorted by start time and Hilbert key) versus a published product catalogue; metadata standards (CF, ISO 19115), named only; one product record with three encodings (STAC item, SQL row, Parquet row); links for discovery, access and lineage; catalogues kept in PostgreSQL (pgstac, written through its functions) or GeoParquet (stac-geoparquet); licences, DOIs and access rules recorded in the catalogue beside each product (serving them is chapter 25).
+
+Trade-offs
+: A static catalogue is free to host and hard to search; an API searches well and must be run; keep the catalogue small and leave the assets where they are.
+
+Geoscience
+: A STAC catalogue of the station dataset and the gridded products, so one search finds both.
+
+ML
+: Dataset cards and catalogues for finding training data.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: STAC clients, named only; STAC as GeoParquet queried by DuckDB; PostgreSQL for a searchable catalogue.
+
+Data structures
+: [4 · Labelled arrays](#course-data-structures-ch4); [0 · Geoscience data](#course-data-structures-ch0); [15 · Spatial trees](#course-data-structures-ch15)
+
+Algorithms
+: [3 · Strings and hashing](#course-algorithms-ch3)
+
+Transitions
+: all five
+
+Across scales
+: Collections, items and assets are three levels of a catalogue.
+:::
+
+:::{caution} Pitfall
+Asset links that rot; products with no link back to their inputs; searching data that should be searched by metadata.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-23
+:nonumber:
+Publish the station dataset and the grids as STAC collections and find both with one search.
+::::
+
+::::{solution} course-databases-build-23
+:class: dropdown
+STAC collections for stations and grids.
+
+```python
+# Shapes: two collections: stations, grids
+
+# STAC collections for the station dataset and the gridded products
+stations_col = pystac.Collection(
+    id="es-tmax-stations",
+    description="Daily Tmax, Spanish stations",
+    extent=spain_extent,
+    license="other",
+)
+grids_col = pystac.Collection(
+    id="es-tmax-grids",
+    description="E-OBS and ERA5-Land Tmax",
+    extent=spain_extent,
+    license="other",
+)
+
+# one search finds both   [–]
+found = (
+    Client.open(catalogue_url)
+    .search(bbox=[-9.5, 36.0, 3.3, 43.8], datetime="2022-07-01/2022-07-31")
+    .item_collection()
+)
+```
+::::
+
+(course-databases-ch24)=
+### 24 · Distributed and cloud-native databases
+
+*Elective* · replication, sharding, consistency, query engines · stages 6 · Served
+
+When one librarian cannot keep up, you hire more and give each a section (sharding) or a copy of the whole library (replication). Then they have to agree on what the books say.
+
+Builds on
+: [17 · Transactions and concurrency](#course-databases-ch17); [22 · Lakehouse: columnar tables on object storage](#course-databases-ch22)
+
+Concepts
+: primary–replica and multi-primary replication; sharding by hash, range or region; strong and eventual consistency; distributed query engines over object storage; serverless query services; streaming ingestion through message logs; caches and read replicas. Engines named only: Trino, Spark, BigQuery, Athena.
+
+Trade-offs
+: Distribution buys capacity and availability with complexity; most geoscience teams need a read replica and a lakehouse long before a distributed database.
+
+Geoscience
+: A read replica behind the heat-alert dashboard, so a summer of traffic does not slow ingestion.
+
+ML
+: Online feature stores need low-latency replicas; offline feature stores are lakehouses.
+
+:::{dropdown} Toolbox, the other courses, transitions and scales
+Toolbox
+: PostgreSQL replicas; DuckDB on one machine for most analytics; distributed engines named only.
+
+Data structures
+: [20 · Distributed arrays](#course-data-structures-ch20); [12 · Hash tables](#course-data-structures-ch12)
+
+Algorithms
+: [24 · Parallel and streaming](#course-algorithms-ch24)
+
+Transitions
+: all five
+
+Across scales
+: Shards and replicas are the coarsest layer of the physical hierarchy.
+:::
+
+:::{caution} Pitfall
+Distributing before measuring; eventual consistency where alerts need the latest value; hash sharding that breaks range queries.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-24
+:nonumber:
+Add a read replica for the dashboard and show ingestion latency unchanged under load.
+::::
+
+::::{solution} course-databases-build-24
+:class: dropdown
+A read replica for the dashboard.
+
+```python
+# Shapes: one primary, one replica
+
+# reads to the replica, writes to the primary   [–]
+primary = psycopg.connect(primary_dsn)
+replica = psycopg.connect(replica_dsn)
+
+
+def dashboard_query(province):
+    with replica.cursor() as cur:
+        cur.execute("SELECT * FROM heatwave_today WHERE province = %s", (province,))
+        return cur.fetchall()
+
+
+# replication lag, the price of the split   [s]
+lag_s = replica.execute("SELECT now() - pg_last_xact_replay_timestamp()").fetchone()[0]
+```
+::::
+
+(course-databases-ch25)=
+### 25 · Hand-off to serving: query targets and write sinks
+
+*Elective* · what the database owes Geo-Apps & Serving · stages 6 · Served
+
+A web app needs two things from the database: fast answers to the questions people ask on a map, and a safe place to write what people decide. This chapter builds those; serving them is the next course.
+
+Builds on
+: [20 · Object storage: buckets, keys and range requests](#course-databases-ch20); [23 · Catalogues and discovery](#course-databases-ch23)
+
+Concepts
+: views and materialised views shaped for the app's queries; tables for decisions and an append-only audit log; version columns for optimistic locking; row-level security as a backstop; what moves to Geo-Apps & Serving (HTTP, tiles, APIs, identity, licences).
+
+Trade-offs
+: Shaping the schema for the app makes it fast and couples the two; a generic schema stays clean and makes the app do more work.
+
+Geoscience
+: For the heat archive: a materialised view of return levels by station and province for maps, and tables for a planner's annotations with an audit log. Tiles, the API, identity and licences are taught in Geo-Apps & Serving.
+
+ML
+: Model predictions served as tiles over a map are how most users meet a model.
+
+:::{dropdown} Toolbox, the other courses and scales
+Toolbox
+: PostgreSQL views, DuckDB.
+
+Data structures
+: [18 · Multiscale structures](#course-data-structures-ch18)
+
+Algorithms
+: [2 · Scale and resolution](#course-algorithms-ch2)
+
+Across scales
+: Materialised views keep app queries fast as the archive grows; refresh them on update.
+:::
+
+:::{caution} Pitfall
+An app writing straight into analysis tables; no audit log; no version column, so concurrent edits overwrite each other.
+:::
+
+::::{exercise} Build
+:label: course-databases-build-25
+:nonumber:
+Create the views the app will query and the tables it will write to, with version columns and an audit log, and hand them to Geo-Apps & Serving.
+::::
+
+::::{solution} course-databases-build-25
+:class: dropdown
+What the database hands to Geo-Apps & Serving: views to read, tables to write, an audit log.
+
+```python
+# Shapes: views for reads; tables for writes
+
+# a materialised view shaped for the map: one row per station, ready to draw   [°C]
+postgres.execute("""
+CREATE MATERIALIZED VIEW station_return_levels AS
+SELECT s.station_id, s.geom, s.province, r.z50_now, r.z50_plus1c, r.z50_sd
+FROM stations s JOIN return_levels r USING (station_id)""")
+
+# where people write: annotations with a version column, and an audit log
+postgres.execute("""
+CREATE TABLE annotation (id UUID PRIMARY KEY, station_id TEXT, note TEXT,
+                         author TEXT, version INT NOT NULL DEFAULT 1);
+CREATE TABLE audit (at TIMESTAMPTZ, author TEXT, action TEXT, row_id UUID,
+                    before JSONB, after JSONB)""")
+```
+::::
+
+(course-databases-paths)=
+## Connections and paths
+
+The table lists what each chapter builds on; nothing depends on a later chapter, so reading in order always works. The first route is the standard course; the others serve particular readers, one of them following the GeoStack storage series.
+
+Standard databases, geoscience tinge
+: The core chapters in order. [0](#course-databases-ch0) → [1](#course-databases-ch1) → [2](#course-databases-ch2) → [3](#course-databases-ch3) → [4](#course-databases-ch4) → [5](#course-databases-ch5) → [6](#course-databases-ch6) → [7](#course-databases-ch7) → [8](#course-databases-ch8) → [9](#course-databases-ch9) → [11](#course-databases-ch11) → [12](#course-databases-ch12) → [14](#course-databases-ch14) → [15](#course-databases-ch15) → [17](#course-databases-ch17) → [18](#course-databases-ch18) → [20](#course-databases-ch20) → [21](#course-databases-ch21) → [22](#course-databases-ch22) → [23](#course-databases-ch23)
+
+Analyst with pandas and DuckDB
+: From files to fast analytical answers, no server needed. [0](#course-databases-ch0) → [1](#course-databases-ch1) → [2](#course-databases-ch2) → [3](#course-databases-ch3) → [4](#course-databases-ch4) → [9](#course-databases-ch9) → [12](#course-databases-ch12) → [13](#course-databases-ch13) → [14](#course-databases-ch14) → [16](#course-databases-ch16) → [22](#course-databases-ch22)
+
+Data engineer
+: Ingestion, correctness and storage for a shared product system. [0](#course-databases-ch0) → [1](#course-databases-ch1) → [2](#course-databases-ch2) → [8](#course-databases-ch8) → [11](#course-databases-ch11) → [15](#course-databases-ch15) → [17](#course-databases-ch17) → [18](#course-databases-ch18) → [19](#course-databases-ch19) → [20](#course-databases-ch20) → [21](#course-databases-ch21) → [22](#course-databases-ch22) → [23](#course-databases-ch23)
+
+Storage containers
+: The GeoStack storage series as a route: bucket, arrays, tables, catalogue. [14](#course-databases-ch14) → [17](#course-databases-ch17) → [18](#course-databases-ch18) → [20](#course-databases-ch20) → [21](#course-databases-ch21) → [22](#course-databases-ch22) → [23](#course-databases-ch23)
+
+Platform and scale
+: Serving many users and many jobs. [14](#course-databases-ch14) → [15](#course-databases-ch15) → [16](#course-databases-ch16) → [17](#course-databases-ch17) → [20](#course-databases-ch20) → [22](#course-databases-ch22) → [24](#course-databases-ch24)
+
+:::{table} What each chapter builds on and what builds on it.
+:label: tbl-course-databases-dependencies
+| Chapter | Builds on | Feeds |
+| --- | --- | --- |
+| [0 · Why databases: from files to shared, changing data](#course-databases-ch0) | — | 1 |
+| [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1) | 0 | 2, 11, 13, 14, 17 |
+| [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2) | 1 | 3, 4, 5, 8, 9, 10, 19 |
+| [3 · Snapshots: reference data](#course-databases-ch3) | 2 | 7, 9, 12 |
+| [4 · Fixed sites, changing values: time series](#course-databases-ch4) | 2 | 6, 7 |
+| [5 · Fields over time: datacubes and arrays behind queries](#course-databases-ch5) | 2 | 6 |
+| [6 · Model runs and states: forecasts, ensembles, analyses and matchups](#course-databases-ch6) | 4, 5 | — |
+| [7 · Moving objects: trajectories, swaths and footprints](#course-databases-ch7) | 3, 4 | 8, 23 |
+| [8 · Events and detections: marked events and lineage](#course-databases-ch8) | 2, 7 | 18 |
+| [9 · Hierarchies: roll-up, drill-down and multiscale keys](#course-databases-ch9) | 2, 3 | — |
+| [10 · Networks: rivers, pipelines and ownership](#course-databases-ch10) | 2 | — |
+| [11 · Query processing: algebra, joins and plans](#course-databases-ch11) | 1 | 12, 13 |
+| [12 · Spatial and spatiotemporal queries](#course-databases-ch12) | 3, 11 | — |
+| [13 · Analytical queries: windows, cubes and materialised views](#course-databases-ch13) | 1, 11 | — |
+| [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14) | 1 | 15, 16, 17, 20, 22 |
+| [15 · Indexes in practice](#course-databases-ch15) | 14 | 16 |
+| [16 · Partitioning and physical layout](#course-databases-ch16) | 14, 15 | 22 |
+| [17 · Transactions and concurrency](#course-databases-ch17) | 1, 14 | 18, 21, 24 |
+| [18 · Versioning, time travel and lineage](#course-databases-ch18) | 8, 17 | — |
+| [19 · Data quality, constraints and schema evolution](#course-databases-ch19) | 2 | — |
+| [20 · Object storage: buckets, keys and range requests](#course-databases-ch20) | 14 | 21, 22, 25 |
+| [21 · Array stores: Zarr, virtual references and Icechunk](#course-databases-ch21) | 17, 20 | — |
+| [22 · Lakehouse: columnar tables on object storage](#course-databases-ch22) | 14, 16, 20 | 23, 24 |
+| [23 · Catalogues and discovery](#course-databases-ch23) | 7, 22 | 25 |
+| [24 · Distributed and cloud-native databases](#course-databases-ch24) | 17, 22 | — |
+| [25 · Hand-off to serving: query targets and write sinks](#course-databases-ch25) | 20, 23 | — |
+:::
+
+(course-databases-boundary)=
+## Where data structures stop and databases start
+
+Data structures: how one program lays out data and what each operation costs. Databases: how many users and jobs ask questions of data that keeps changing, and how the answer stays correct and findable. The one deliberate overlap is the B-tree, taught as a tree there and as an index on disk pages here; chunked formats are the other seam, with their layout there and their containers here.
+
+:::{table} Where data structures stop and databases start.
+:label: tbl-course-databases-boundary
+| Topic | Data structures (built) | Databases (this course) |
+| --- | --- | --- |
+| **Tables** | struct of arrays and event tables in one program (ch. 1, 17) | relations, keys, schemas and SQL (ch. 1, 2) |
+| **Indexes** | hash tables, search trees and spatial trees, and what each operation costs (ch. 12, 13, 15) | indexes on disk pages, under writes, chosen by a planner (ch. 15) |
+| **Files and stores** | chunked array formats and their layout: HDF5, NetCDF, Zarr, COG (ch. 19) | the containers they live in and their guarantees: object storage, Zarr stores, Icechunk commits and versions, Parquet tables (ch. 14, 20, 21, 22) |
+| **Arrays** | arrays in memory and on disk (ch. 3 to 7) | arrays as queryable datacubes, joined to tables (ch. 5) |
+| **Time** | time indexes, intervals and event tables (ch. 17) | time-series stores, retention, valid and transaction time (ch. 4, 18) |
+| **Hierarchy** | pyramids and global grids (ch. 18, 10) | roll-ups and materialised aggregates (ch. 9, 13) |
+| **Graphs** | adjacency and union-find (ch. 16) | recursive queries and graph stores (ch. 10) |
+| **Geometry** | layouts in memory and validity (ch. 8) | spatial predicates and spatial joins (ch. 12) |
+| **Metadata** | attributes and CRS on an array (ch. 4) | catalogues, search and lineage: STAC, the working and product catalogues (ch. 23) |
+| **Change** | immutable arrays and pytrees (ch. 1) | transactions, MVCC and versioning, for tables and arrays (ch. 17, 18, 21) |
+| **Distribution** | sharded arrays across devices for computing (ch. 20) | sharding and replication of stored data for many clients (ch. 24) |
+:::
+
+(course-databases-capstone)=
+## Capstone: a Spanish heat archive you can trust
+
+Your {term}`capstone` is this course's row in the land-extremes campaign: six pieces, one per phase, from the station archive to return-level change per degree, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the ocean-surface campaign.
+
+::::{exercise} a Spanish heat archive you can trust
+:label: course-databases-capstone-project
+:nonumber:
+Build the database behind seventy years of Spanish daily maximum temperature, from station metadata to served return levels, and show that a report made last year can be reproduced exactly after this year's corrections. It is this course's cell in the capstone bank (card lnd.tx.extremes).
+
+- **Stations.** The observation star schema (2), stations that moved as sites valid over time (3, 7), the neighbour graph (10), spatial joins to grids (12).
+- **Records.** Daily Tmax keyed by (station, date) (4), partitioned and indexed (14–16, 22), loaded concurrently and idempotently (17), constrained and flagged (19).
+- **Grids.** E-OBS and ERA5-Land extracted at stations (5), committed by update in Icechunk (20, 21), catalogued beside the stations (23).
+- **Events and return levels.** Heatwave events with their definition (8), roll-ups to province and comunidad (9, 13), corrections as bitemporal history (18).
+- **Served.** Return-level maps as tiles and station series behind OGC API EDR, each with a licence and DOI (25).
+
+Deliverable: the database, its schema diagram, the plans and timings of five questions, and last year's report reproduced from the bitemporal history. Data: AEMET OpenData, ECA&D and E-OBS, ERA5-Land.
+::::
+
+(course-databases-further-reading)=
+## Further reading in GeoStack
+
+- **The storage series:** Storage formats, Databases and Catalogs (measured indexes, row and column stores, STAC and pgstac) and Versions and identity.
+- **Designs:** the GeoStack product catalog and Level 2 collections.
+- **The docs:** the [data-engineering lens](#lens-data-engineering) of the GeoStack site.
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), **databases**, [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+
+:::{admonition} Sources and status
+:class: dropdown
+From the artifact "Databases for geoscience: how many people and jobs ask questions of data that keeps changing, and get the right answer", draft of 5 December 2026, converted on 8 December 2026.
+Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
+Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
+Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
+Not linked, because their pages are not on this site yet: Databases and Catalogs, GeoStack product catalog, Level 2 collections, Storage formats, Versions and identity, capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
+The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
+:::

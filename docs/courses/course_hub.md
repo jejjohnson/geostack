@@ -44,11 +44,11 @@ Every course has the same shape: a running example, a contents strata, chapters 
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Computing</span><span class="gs-co-rowsub">the code and the data</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-dif" href="#course-hub-data-structures"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></a>
-<a class="gs-co-tile gs-co-lin" href="#course-hub-algorithms"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></a>
-<a class="gs-co-tile gs-co-cov" href="#course-hub-databases"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></a>
-<a class="gs-co-tile gs-co-par" href="#course-hub-orchestration"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></a>
-<a class="gs-co-tile gs-co-int" href="#course-hub-engineering"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></a>
+<a class="gs-co-tile gs-co-dif" href="#course-data-structures"><span class="gs-co-tkind">course 7</span><span class="gs-co-tname">Data structures</span><span class="gs-co-tgloss">what the pipeline holds</span></a>
+<a class="gs-co-tile gs-co-lin" href="#course-algorithms"><span class="gs-co-tkind">course 8</span><span class="gs-co-tname">Algorithms</span><span class="gs-co-tgloss">what it computes and how fast</span></a>
+<a class="gs-co-tile gs-co-cov" href="#course-databases"><span class="gs-co-tkind">course 9</span><span class="gs-co-tname">Databases</span><span class="gs-co-tgloss">where data is kept, found and served</span></a>
+<a class="gs-co-tile gs-co-par" href="#course-orchestration"><span class="gs-co-tkind">course 10</span><span class="gs-co-tname">Orchestration</span><span class="gs-co-tgloss">running it many times, reliably</span></a>
+<a class="gs-co-tile gs-co-int" href="#course-engineering"><span class="gs-co-tkind">course 11</span><span class="gs-co-tname">Engineering</span><span class="gs-co-tgloss">the code: tested, packaged, shipped</span></a>
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Delivery</span><span class="gs-co-rowsub">to people</span></div><div class="gs-co-tiles">
@@ -278,7 +278,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-data-structures)=
-### 7 · Data structures
+### [7 · Data structures](#course-data-structures)
 
 ::::{div}
 :class: gs-co-course gs-co-dif
@@ -303,7 +303,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-algorithms)=
-### 8 · Algorithms
+### [8 · Algorithms](#course-algorithms)
 
 ::::{div}
 :class: gs-co-course gs-co-lin
@@ -330,7 +330,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-databases)=
-### 9 · Databases
+### [9 · Databases](#course-databases)
 
 ::::{div}
 :class: gs-co-course gs-co-cov
@@ -355,7 +355,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-orchestration)=
-### 10 · Orchestration
+### [10 · Orchestration](#course-orchestration)
 
 ::::{div}
 :class: gs-co-course gs-co-par
@@ -380,7 +380,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-engineering)=
-### 11 · Engineering
+### [11 · Engineering](#course-engineering)
 
 ::::{div}
 :class: gs-co-course gs-co-int
