@@ -88,6 +88,11 @@ project:
             - file: docs/courses/course_databases.md
             - file: docs/courses/course_orchestration.md
             - file: docs/courses/course_engineering.md
+        - title: Delivery
+          children:
+            - file: docs/courses/course_visualisation.md
+            - file: docs/courses/course_geo_apps.md
+        - file: docs/courses/course_capstone_bank.md
         - file: docs/courses/course_glossary.md
     - title: Applications
       children:

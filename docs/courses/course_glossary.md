@@ -48,7 +48,7 @@ Phase
 : One of a campaign's six steps: explore, reference, learn, monitor, attribute, analyse.
 
 Capstone bank
-: The entry point to the campaigns, listing every course's project in each application.
+: The entry point to the campaigns, listing every course's project in each application: [the capstone bank](#course-capstone-bank).
 :::
 
 (course-glossary-geoscience)=

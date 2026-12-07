@@ -2105,7 +2105,7 @@ Your {term}`capstone` is this course's row in the methane campaign: six pieces, 
 ::::{exercise} a Permian year, round both cycles
 :label: course-modelling-capstone-project
 :nonumber:
-Take one Permian source from a question to an annual total you can defend: every model choice written down, every structural change justified by a systematic misfit, every fast method scored against a slow one you trust. It is the modelling part of the maths course's capstone, [The Permian Methane Budget](#course-maths-capstone), and the cycle every GeoBench card's method goes through. The capstone bank has four more, one per GeoStack application.
+Take one Permian source from a question to an annual total you can defend: every model choice written down, every structural change justified by a systematic misfit, every fast method scored against a slow one you trust. It is the modelling part of the maths course's capstone, [The Permian Methane Budget](#course-maths-capstone), and the cycle every GeoBench card's method goes through. The [capstone bank](#course-capstone-bank) has four more, one per GeoStack application.
 
 - **Question.** The three Permian questions written as specifications (0), with the scales and dimensionless numbers that bound the first model (2).
 - **First model.** A budget and a steady plume with the sensor and an error model (3–6), taken round the modelling cycle until the misfit is noise (7–10).
@@ -2120,13 +2120,13 @@ Deliverable: a model log (one row per lap: what compare found, what changed, the
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), **mathematical modelling**, [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Mathematical modelling: from a question to a model you can defend", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
+Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::
