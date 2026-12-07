@@ -260,6 +260,9 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign (embedded) |
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
+| The seam: what geoapps owns and what it borrows | geoapps: what to own, what to borrow, [`fig-design-geoapps-seam`](#fig-design-geoapps-seam) (exists) | none yet |
+| The eight Postgres schemas of the methane campaign | the methane schema page, [`fig-design-geoapps-schema-schemas`](#fig-design-geoapps-schema-schemas) (exists) | none yet |
+| The stack's six layers, each library coloured by status | the tech stack, [`fig-design-tech-stack-layers`](#fig-design-tech-stack-layers) (exists, a live figure) | none yet |
 | The methane data model: scenes to retrievals, plumes, sources, facilities, owners | Data structures, [`fig-course-data-structures-scene`](#fig-course-data-structures-scene) (exists) | Databases, the PostgreSQL schema page |
 | Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign (embedded); Visualisation |
 | Mediterranean marine heatwaves: SST with clouds, one cell against its climatology, tracked events | Algorithms, [`fig-course-algorithms-scene`](#fig-course-algorithms-scene) (exists) | the ocean surface campaign |
@@ -268,7 +271,7 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The ocean surface state: mixed layer, fronts, eddies, the sensors above | the ocean surface campaign, [`fig-campaign-ocean-surface-physics`](#fig-campaign-ocean-surface-physics) (exists) | none yet; the campaign embeds the Geospatial, Numerical methods, Scientific ML, Algorithms and Engineering scenes |
 | Each campaign at a glance: six phases left to right | each campaign, `fig-campaign-<name>-runex` (exists) | the capstone bank links them |
 | How a Spanish heatwave forms | the land extremes campaign, [`fig-campaign-land-extremes-physics`](#fig-campaign-land-extremes-physics) (exists) | none yet |
-| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | the three campaigns (embedded); geoapps: what to own, what to borrow (embed it, if its own figure is the same) |
+| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | the three campaigns (embedded); not the geoapps design page, whose figure is a different one: the seam between what we own and what we borrow |
 
 (cm-myst)=
 ## Using MyST to the full
@@ -449,6 +452,6 @@ Update this table in every pull request of the migration: the pull request numbe
 | Methane campaign | #392 | in review |
 | Land extremes campaign | #392 | in review |
 | Ocean surface campaign | #392 | in review |
-| Tech stack | 6 | not started |
-| geoapps: what to own, what to borrow | 6 | not started |
-| Methane campaign: PostgreSQL schema | 6 | not started |
+| Tech stack | PR6 | in review |
+| geoapps: what to own, what to borrow | PR6 | in review |
+| Methane campaign: PostgreSQL schema | PR6 | in review |

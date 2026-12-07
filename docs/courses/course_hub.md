@@ -123,7 +123,7 @@ The lenses' [trivium](#lens-five-lenses-trivium) is a second way to group the sa
 
 Every course ends in a {term}`capstone`: its row in a {term}`campaign`.
 A campaign works one GeoStack application through six {term}`phases <phase>` (explore, reference, learn, monitor, attribute, analyse), with its own data, model, pipeline and app at each phase.
-The [capstone bank](#course-capstone-bank) is the entry point; the [methane](#campaign-methane), [land-extremes](#campaign-land-extremes) and [ocean-surface](#campaign-ocean-surface) campaigns are written out, and the tech stack page lists the libraries behind them and which course meets which.
+The [capstone bank](#course-capstone-bank) is the entry point; the [methane](#campaign-methane), [land-extremes](#campaign-land-extremes) and [ocean-surface](#campaign-ocean-surface) campaigns are written out, and the [tech stack](#design-tech-stack) page lists the libraries behind them and which course meets which.
 Every project is scored against a [GeoBench](#lens-geobench) card, and can be climbed from an identical twin to real data with an independent reference.
 
 (course-hub-courses)=
@@ -526,13 +526,13 @@ Analyst and tool builder
 
 - [Maths for Earth Scientists](#course-maths): the mathematics every course assumes, and the source of the anchor methane example and of the Permian Methane Budget.
 - [Geospatial foundations](#course-geospatial): where and when, exactly; every computing course leans on it.
-- Operators: the objects every forward model, learned model and inversion is built from. Numerical methods applies them, algorithms costs them, scientific ML learns and fits them, orchestration runs them.
-- Numerical methods: discretisation, stepping, solving and classical inverse problems, with probabilistic-numerics counterparts; the course form of the [numerical methods lens](#lens-numerical-methods).
-- Mathematical modelling: the course form of the [mathematical modelling lens](#lens-mathematical-modelling) and its [modelling cycle](#bg-modeling-cycle): which model, which loop, which referee.
-- Scientific ML: the course form of the [scientific ML lens](#lens-scientific-ml).
+- [Operators](#course-operators): the objects every forward model, learned model and inversion is built from. Numerical methods applies them, algorithms costs them, scientific ML learns and fits them, orchestration runs them.
+- [Numerical methods](#course-numerical-methods): discretisation, stepping, solving and classical inverse problems, with probabilistic-numerics counterparts; the course form of the [numerical methods lens](#lens-numerical-methods).
+- [Mathematical modelling](#course-modelling): the course form of the [mathematical modelling lens](#lens-mathematical-modelling) and its [modelling cycle](#bg-modeling-cycle): which model, which loop, which referee.
+- [Scientific ML](#course-scientific-ml): the course form of the [scientific ML lens](#lens-scientific-ml).
 - The [five lenses](#lens-five-lenses) and the [data-engineering lens](#lens-data-engineering): the design these courses teach towards; [GeoBench](#lens-geobench) for the benchmark cards the courses score against.
 - Background pages the chapters lean on: the [geo pipeline](#bg-geo-pipeline), [object storage](#bg-object-storage), [databases and catalogs](#bg-databases-catalogs), [backends and APIs](#bg-backends-apis), [one Jacobian, five ways to use it](#bg-jacobian-products), [kinds and roles](#bg-kinds-and-roles) and the [role ladder](#bg-role-ladder).
-- Design pages: the [product catalog](../design/product_catalog.md), [missing operators](../design/missing_operators.md) and [probabilistic numerics](../design/probabilistic_numerics.md).
+- Design pages: the [tech stack](#design-tech-stack), what [geoapps owns and borrows](#design-geoapps) and its [methane schema](#design-geoapps-schema), the [product catalog](../design/product_catalog.md), [missing operators](../design/missing_operators.md) and [probabilistic numerics](../design/probabilistic_numerics.md).
 - The words the courses share: the [course glossary](#course-glossary).
 
 :::{admonition} Sources and status
@@ -540,6 +540,5 @@ Analyst and tool builder
 From the artifact "Computing for geoscience: thirteen courses, five applications", the course overview of 5 December 2026, converted on 7 December 2026.
 Kept: the whole set as a figure and a table, the data-level transitions, the trivium, the capstones, every course card, what the courses share, who owns what, and the reading orders.
 Changed in conversion: the course cards are in course order rather than the artifact's; the "Status" column of the layer table, which said "course" on every row, is dropped; the processing-levels section embeds the data levels lens's figure in place of a one-line ladder; and the "Docs and notes" list keeps only the pages that are on this site.
-Not linked yet, because its page has not moved: the tech stack.
-Left as artifacts, so not listed: the geoapps design doc, the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
+Left as artifacts, so not listed: the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
 :::

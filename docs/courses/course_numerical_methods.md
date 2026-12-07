@@ -2631,7 +2631,7 @@ mcmc.run(key, track_ssh)
 - **Finite elements have no home (chapter 15).** meshax as drawn is an unstructured finite-volume cell (ICON, MPAS), not FE. None of the five applications needs FE; ice-sheet and solid-earth models would. Proposed: say on the layer map that FE is out of scope, and revisit if such a model joins GeoModels.
 - **Probabilistic numerics is mostly missing.** Of the six chapters with a counterpart, two have one today: GP interpolation (pyrox-gp) and the Laplace posterior (argminax). ODE filters have every piece in gaussx but no solver; BayesCG, Bayesian quadrature, probabilistic stencils and Bayesian optimisation have no home. Proposed in [geostack#353](https://github.com/jejjohnson/geostack/pull/353), each beside its classical method.
 
-The equations, code and placement of every piece, with each gap and its proposal, are in the doc *GeoStack numerical methods*; the applications have their own page.
+The equations, code and placement of every piece, with each gap and its proposal, are in the doc [*GeoStack numerical methods*](#lens-numerical-methods); the applications have [their own page](#app-application-stack).
 
 (course-numerical-methods-paths)=
 ## Connections and paths
@@ -2732,6 +2732,6 @@ Deliverable: a convergence plot at the scheme's order, energy and enstrophy cons
 From the artifact "Numerical methods: the forward model, built and run backwards", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack numerical methods, their own page.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::
