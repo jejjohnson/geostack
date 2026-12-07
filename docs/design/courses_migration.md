@@ -446,9 +446,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | 12 · Visualisation and communication | #390 | in review |
 | 13 · Geo-apps and serving | #390 | in review |
 | Capstone bank | #390 | in review |
-| Methane campaign | PR5 | in review |
-| Land extremes campaign | PR5 | in review |
-| Ocean surface campaign | PR5 | in review |
+| Methane campaign | #392 | in review |
+| Land extremes campaign | #392 | in review |
+| Ocean surface campaign | #392 | in review |
 | Tech stack | 6 | not started |
 | geoapps: what to own, what to borrow | 6 | not started |
 | Methane campaign: PostgreSQL schema | 6 | not started |
