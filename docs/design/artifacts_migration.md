@@ -57,17 +57,60 @@ The seven chapters the first page lists after these six (data model, storage, ca
 
 ### C. The knowledge base
 
-The knowledge-base doc (`P1RWVTf9RAvkvRjGkevkX7`), the four theory pages (semantic layer `TnEG2MK7W2y6uLHRyGzCVe`, knowledge graph `1nBj6Sh2baCehWksf6uaUk`, taxonomy `MBkeWkFNaDnJZpLYyG1Ybk`, ontology `5PAnTkB5Wj7z1S7GLYqvaK`) and the four Role Ladder docs that apply them (`XFKGGCmcq9QBgmCkzLFLRe`, `Q8g5oUHXafaJRBbgZ3VCy8`, `M7q5zgVdu9DozyFDZVxf6Z`, `L3tuxK9TActSe7a78WNqkZ`).
+The knowledge-base doc (`P1RWVTf9RAvkvRjGkevkX7`), the four theory pages (semantic layer `TnEG2MK7W2y6uLHRyGzCVe`, knowledge graph `1nBj6Sh2baCehWksf6uaUk`, taxonomy `MBkeWkFNaDnJZpLYyG1Ybk`, ontology `5PAnTkB5Wj7z1S7GLYqvaK`) and the four Role Ladder docs that apply them (`XFKGGCmcq9QBgmCkzLFLRe`, `Q8g5oUHXafaJRBbgZ3VCy8`, `M7q5zgVdu9DozyFDZVxf6Z`, `L3tuxK9TActSe7a78WNqkZ`), with Reading the notation (`QBaBJZCftnATT2QEmsKo2i`), page 0 of the theory series.
 The Dynamic Pedagogical Architecture docs (DPA 0 to 5, the specification, and R2, R3 and R8) may join it; [](#am-open) AM-Q1 decides.
 
 ### D. Methane explainers
 
-Quadratic Forms Field Guide (`SwtktBxqFg21yAyVpZZ9Gi`), Averaging Kernel vs KISS-GP (`TZ8e1GTC22y16hUuUt7kp6`), AutoMCU for Methane (`7jYJ2RDaufFXtEEnpKuj6X`), Retrieval SNR Budget (`MTLUQdicRVfbhuX1c6UJG2`), the non-detection case study (`FoS6g8RkdiMwC9w8Yobczh`, a Doc) and the learned-background whiteboard (`A6rgrgvXcoVSo4RWLmbBMJ`).
-Before converting the Beer–Lambert derivation (`7DTyZtY5vNNhA7MTrTXzUH`), compare it with [the column retrieval page](../geomodels/radtrax/01_column_retrieval.md): if that page already holds it, it stays behind.
+Each explainer goes to the section it explains ([](#am-decisions) AM-D5): a derivation that a GeoModels library implements becomes a page of that library, and a primer on a method becomes a child of the lens it belongs to.
+
+| Page | Source | File | Label |
+| --- | --- | --- | --- |
+| Beer–Lambert | `7DTyZtY5vNNhA7MTrTXzUH` | `docs/geomodels/radtrax/00_beer_lambert.md` | `radtrax-beer-lambert` |
+| AutoMCU | `7jYJ2RDaufFXtEEnpKuj6X` | `docs/geomodels/radtrax/04_automcu.md` | `radtrax-automcu` |
+| Retrieval SNR budget | `MTLUQdicRVfbhuX1c6UJG2` | `docs/geomodels/radtrax/05_snr_budget.md` | `radtrax-snr-budget` |
+| Persistency as a marked, thinned point process | `9xP5LjkrrhxRANsuWthq5B` | `docs/geomodels/plumax/02_persistency.md` | `plumax-persistency` |
+| Quadratic forms | `SwtktBxqFg21yAyVpZZ9Gi` | `docs/background/quadratic_forms.md`, under the numerical-methods lens | `bg-quadratic-forms` |
+| Averaging kernel vs KISS-GP | `TZ8e1GTC22y16hUuUt7kp6` | `docs/background/ak_kissgp.md`, under the scientific ML lens | `bg-ak-kissgp` |
+
+The Beer–Lambert derivation moved: [the column retrieval page](../geomodels/radtrax/01_column_retrieval.md) starts from its result but does not derive it, so it is radtrax page 0.
+The persistency derivation, listed under the maths explainers before, is a plumax page; [the modeling cycle's persistency example](#bg-cycle-persistency) is its short version.
+Two items of the group stay behind ([](#am-left)): the non-detection case study and the learned-background whiteboard.
 
 ### E. Maths explainers
 
-Reading the notation (`QBaBJZCftnATT2QEmsKo2i`), Kernels to Attention (`NGq4ut3hKDXdxQEaSwxvpt`), Navier–Stokes, Nine Ways (`22aDXBVUSNYirdxJCBq3gr`), Dimensionality Reduction via Regression (`NvDjVH9P4oFQK5ys4iUDhx`), Manifold learning (`Kq8DxFDzfHpNXQZHqzzufj`) and Persistency as a Marked, Thinned Point Process (`9xP5LjkrrhxRANsuWthq5B`).
+| Page | Source | File | Label |
+| --- | --- | --- | --- |
+| Kernels to attention | `NGq4ut3hKDXdxQEaSwxvpt` | `docs/background/kernels_attention.md`, under the scientific ML lens | `bg-kernels-attention` |
+| Dimensionality reduction via regression | `NvDjVH9P4oFQK5ys4iUDhx` | `docs/background/drr.md`, under the scientific ML lens | `bg-drr` |
+| Manifold learning | `Kq8DxFDzfHpNXQZHqzzufj` | `docs/background/manifold_learning.md`, under the scientific ML lens | `bg-manifold-learning` |
+| Navier–Stokes, nine ways | `22aDXBVUSNYirdxJCBq3gr` | `docs/background/navier_stokes.md`, under the mathematical modelling lens | `bg-navier-stokes` |
+
+Reading the notation (`QBaBJZCftnATT2QEmsKo2i`) moved to group C: it is page 0 of the knowledge base's theory series, and every example on it points at the four theory pages, so it goes with them.
+
+(am-explainers)=
+### How an explainer converts
+
+The explainer and derivation kits map onto MyST one element at a time, so any agent converting another explainer gets the same page:
+
+| Source element | MyST |
+| --- | --- |
+| TL;DR | `{important}` |
+| ELI5 | `{tip}` |
+| Running example, worked example, "try it" | `{note}` |
+| "Watch out" | `{caution}` |
+| Concept | `{prf:definition}`, with a "Where" table of symbol, meaning, space and unit |
+| Model, with its numbered steps | `{admonition}` of class `tip`; its assumptions are labelled `{prf:assumption}` blocks |
+| Derivation part, step | a section; a step is a labelled heading that links the assumptions it uses |
+| Result | `{important}` |
+| Units or numbers check | `{admonition}` with a table of expression and check |
+| Operator box | the box's equations, numbered within the box with `\tag`, then a signature table of role, symbol, shape, unit and note, with the role badges and the role colour macros |
+| Two cases side by side | `{tab-set}` |
+| A static SVG figure | an SVG file under `docs/images/<label>/`, with the page's colours for light and dark |
+| A figure drawn by the page's scripts | the same, taken from the page after its scripts ran, at the default settings, with the readout in the caption |
+| A canvas lab | a screenshot at its first preset, its controls left out and its numbers in the caption |
+
+Pages made this way set `numbering: equation: false`, so the only equation numbers are the boxes' own.
 
 ### F. Design docs
 
@@ -85,6 +128,8 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 - **Already on this site in another form:** Threads, Processes, Async (the parallelism page), the carrier docs (the carrier background pages), the neural-fields research (the neural fields design page), the geo data stack and pipekit reports (the reports), and the radtrax, pipekit and benchmarks drafts (their pages under GeoModels and Reports).
 - **Superseded:** the October geo-apps design plan (replaced by "geoapps: what to own, what to borrow").
 - **Not about GeoStack:** recipes, household projects, and hiring documents. They are never migrated.
+- **Internal data:** the non-detection case study (`FoS6g8RkdiMwC9w8Yobczh`) is built on a snapshot of the MARS production database, with its table names and queries; it does not go on a public site.
+- **A whiteboard:** the learned-background whiteboard (`A6rgrgvXcoVSo4RWLmbBMJ`) keeps its notes in the artifact's database, not on a page; it stays where it is.
 
 (am-differs)=
 ## What differs from the courses migration
@@ -111,6 +156,7 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | AM-D2 | An interactive filter over a list becomes the list, grouped by its first filter, with the other filters as labels on each item | decided 8 Dec 2026 |
 | AM-D3 | The extreme events framework is a Design group in its own folder, in the source's page order | decided 8 Dec 2026 |
 | AM-D4 | An artifact is left behind when a site page already says what it says; the site page's Sources note names it | decided 8 Dec 2026 |
+| AM-D5 | An explainer goes to the section it explains: a derivation a GeoModels library implements becomes that library's page, a primer becomes a child of its lens | decided 8 Dec 2026, closes AM-Q2 |
 
 (am-open)=
 ## Open questions
@@ -118,7 +164,6 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | Id | Question | Recommendation |
 | --- | --- | --- |
 | AM-Q1 | Do the DPA and R-series docs join the knowledge base, or stay behind? | decide when group C starts |
-| AM-Q2 | Do the explainers (groups D and E) go under Background, or a new "Explainers" section? | Background, beside the JVP and VJP page, which is one |
 
 (am-status)=
 ## Status
@@ -130,7 +175,7 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | Operator gap list | #396 | in review |
 | Extreme events framework (6 pages) | #397 | in review |
 | Knowledge base | | waiting for a go-ahead |
-| Methane explainers | | waiting for a go-ahead |
-| Maths explainers | | waiting for a go-ahead |
+| Methane explainers (6 pages) | #398 | in review |
+| Maths explainers (4 pages) | #399 | in review |
 | Design docs | | waiting for a go-ahead |
 | pipekit rollouts | | waiting for a go-ahead |

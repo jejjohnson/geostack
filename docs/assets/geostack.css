@@ -3063,3 +3063,8 @@ a.gs-pb-row:hover { text-decoration: underline !important; }
 .gs-pb-v4 { background: var(--sfc); color: #fff; }
 .gs-pb-total { font-weight: 600; border-top: 1px solid var(--gs-muted); }
 @media (max-width: 560px) { .gs-pb-matrix { grid-template-columns: 6.5rem repeat(9, minmax(1.4rem, 1fr)); font-size: 0.75rem; } }
+
+/* KaTeX's hidden MathML copy of a \tag'd equation is as wide as the line and,
+   absolutely positioned, widens the page on a phone; fixed, it stays out of the
+   scroll width and screen readers still read it. */
+.katex .katex-mathml { position: fixed; }

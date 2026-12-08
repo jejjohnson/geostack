@@ -35,6 +35,7 @@ project:
         - file: docs/lenses/numerical_methods.md
           children:
             - file: docs/background/jacobian_products.md
+            - file: docs/background/quadratic_forms.md
         - file: docs/lenses/mathematical_modelling.md
           children:
             - file: docs/background/modeling_cycle.md
@@ -43,6 +44,8 @@ project:
                 - file: docs/background/cycle_quantification.md
                 - file: docs/background/cycle_persistency.md
         - file: docs/lenses/scientific_ml.md
+          children:
+            - file: docs/background/ak_kissgp.md
         - file: docs/lenses/data_engineering.md
           children:
             - title: Code organisation
@@ -116,9 +119,12 @@ project:
         - file: docs/geomodels/package_boundaries.md
         - title: radtrax
           children:
+            - file: docs/geomodels/radtrax/00_beer_lambert.md
             - file: docs/geomodels/radtrax/01_column_retrieval.md
             - file: docs/geomodels/radtrax/02_mbmp.md
             - file: docs/geomodels/radtrax/03_design.md
+            - file: docs/geomodels/radtrax/04_automcu.md
+            - file: docs/geomodels/radtrax/05_snr_budget.md
         - title: esmax
           children:
             - title: ocean
@@ -137,6 +143,7 @@ project:
         - title: plumax
           children:
             - file: docs/geomodels/plumax/01_emission_rate.md
+            - file: docs/geomodels/plumax/02_persistency.md
     - title: Design
       children:
         - file: docs/design/tech_stack.md
