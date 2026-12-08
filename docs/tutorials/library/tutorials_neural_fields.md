@@ -35,36 +35,130 @@ Ownership notes.
 (tutorials-nf-geonnax)=
 ## geonnax: neural fields (17 notebooks)
 
-**Part 0 · Fields as functions**
-- 00 An MLP as a continuous function approximator, in 1-D and 2-D [A.1] new (a plain Equinox MLP is not a geonnax name; the notebook uses geonnax fields for the second half)
-- 01 Spectral bias: why a ReLU MLP cannot fit high frequencies [A.2] new
+(tutorials-nf-geonnax-0)=
+### Part 0 · Fields as functions (geonnax)
 
-**Part 1 · Encodings**
-- 00 Positional and Fourier-feature encodings [A.3] new, on `GaussianFourierEncoder` (the dyadic NeRF form is `functax.fourier_features`)
-- 01 Choosing the encoding bandwidth [A.5] new
-- 02 Encoding periodic and spherical inputs: the torus and the sphere [B.6] new, on `CyclicEncoder`, `Cartesian3DEncoder`, `SphericalHarmonicEncoder`
+A network that maps coordinates to values is a continuous field, and a plain ReLU network fits its low frequencies first, which is the problem every later part solves.
 
-**Part 2 · The SIREN family**
-- 00 SIREN: sinusoidal representation networks [B.1] port P `siren_inr` (its Bayesian section goes to pyrox-nn)
-- 01 SIREN initialisation and the choice of ω₀ [A.6] new, on `siren_W_limit`, `build_siren_specs`
-- 02 MultiScaleSIREN: frequency-banded networks [B.2] new
-- 03 Derivative supervision: fitting a field through ∇f and Δf [B.3] new, on `functax.diffops`
+**Key equations**
+- MLP field: $f_\theta(\vect{x}) = \mat{W}_L \sigma(\mat{W}_{L-1} \sigma(\ldots \sigma(\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_{L-1}) + \vect{b}_L$
+- Spectral bias: a ReLU MLP fits the low-frequency components of the target before the high-frequency ones (Rahaman et al. 2019)
+- Approximation against learnability: universal approximation does not mean a high-frequency target can be learned without an encoding
 
-**Part 3 · Multiplicative filter networks**
-- 00 FourierNet and GaborNet [B.4] new
-- 01 Encoding against SIREN against MFN on one image [H.2] new (a comparison of the three families)
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | An MLP as a continuous function approximator, in 1-D and 2-D | A.1 | new | field as a function of coordinates; plain Equinox MLP, then geonnax fields |
+| 01 | Spectral bias: why a ReLU MLP cannot fit high frequencies | A.2 | new | low frequencies first, high-frequency targets fail |
 
-**Part 4 · Conditioning**
-- 00 Conditional fields: FiLM and Hyper-RFF [D.1] port P `conditioning` (the Hyper-RFF half uses `pyrox_nn.HyperFourierFeatures`; the Bayesian-conditioning section goes to pyrox-nn)
-- 01 Hypernetworks for implicit representations [D.2] new, on `HyperSIREN`, `GeneratedSiren`
-- 02 Latent-modulated fields and auto-decoder training [D.6, D.7] new, on `ConditionedINR` (the auto-decoder loop, with one trainable code per signal, is not a named feature: unverified)
+**Note on 00.** A plain Equinox MLP is not a geonnax name; the notebook uses geonnax fields for the second half.
 
-**Part 5 · Factorised fields**
-- 00 Separable fields and tensor factorisations [E.6] new, on `SeparableINR`, `CPTensor`, `TuckerTensor`, `TTTensor` (the three tensor classes appear in the operator-layer docs as factorised weights, so their use for encodings is unverified)
+(tutorials-nf-geonnax-1)=
+### Part 1 · Encodings (geonnax)
 
-**Part 6 · Space, time and vector fields**
-- 00 Spatiotemporal fields in (x, y, t) [H.8] new, on `NeuralFieldMLP`, `SIREN`
-- 01 Divergence-free and curl-free vector-field networks [G.5] new, on `functax.diffops` and a network that outputs a potential (no dedicated geonnax name: unverified)
+Lifting coordinates into sines and cosines lets the same network fit high frequencies, and the bandwidth of the lift plays the role of a kernel lengthscale.
+
+**Key equations**
+- Dyadic encoding (NeRF): $\gamma(\vect{x}) = [\sin(2^k \pi \vect{x}), \cos(2^k \pi \vect{x})]_{k=0}^{L-1}$
+- Gaussian Fourier features (Tancik 2020): $\gamma(\vect{x}) = [\cos(2\pi \mat{B} \vect{x}), \sin(2\pi \mat{B} \vect{x})]$, $\mat{B}_{ij} \sim \mathcal{N}(0, \sigma^2)$
+- Random-feature equivalence: the inner product $\gamma(\vect{x})^\top \gamma(\vect{x}')$ approximates a stationary kernel (Rahimi and Recht)
+- Circle encoding: $\gamma(\phi) = [\cos(k\phi), \sin(k\phi)]_{k=1}^{K}$ for a periodic coordinate
+- Sphere encoding: a field on $S^2$ is expanded in spherical harmonics $Y_{\ell}^{m}(\theta, \phi)$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Positional and Fourier-feature encodings | A.3 | new, on `GaussianFourierEncoder` | sin and cos lift, B ~ N(0, σ²); dyadic form is `functax.fourier_features` |
+| 01 | Choosing the encoding bandwidth | A.5 | new | σ against kernel lengthscale ℓ, under- and over-fitting |
+| 02 | Encoding periodic and spherical inputs: the torus and the sphere | B.6 | new, on `CyclicEncoder`, `Cartesian3DEncoder`, `SphericalHarmonicEncoder` | periodic wrap-around, 3-D Cartesian points, spherical harmonics |
+
+(tutorials-nf-geonnax-2)=
+### Part 2 · The SIREN family (geonnax)
+
+Replacing the activation by a scaled sine, with an initialisation that preserves the activation distribution, makes the network fit detail and makes its derivatives networks of the same kind.
+
+**Key equations**
+- SIREN (Sitzmann 2020): $f(\vect{x}) = \mat{W}_L \sin(\omega_0 (\mat{W}_{L-1} \sin(\ldots \omega_0 (\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_{L-1})) + \vect{b}_L$
+- Frequency scale: $\omega_0 \approx 30$ controls the frequency content
+- Initialisation: weights drawn uniformly from $[-\sqrt{6 / n_{\mathrm{in}}} / \omega_0, \sqrt{6 / n_{\mathrm{in}}} / \omega_0]$ in hidden layers
+- Derivatives of a SIREN are SIRENs, so $\nabla f$ and $\Delta f$ can be supervised directly
+- Derivative loss: $\mathcal{L} = \Vert \nabla f_\theta - \vect{g} \Vert^2$ over samples of a target gradient $\vect{g}$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | SIREN: sinusoidal representation networks | B.1 | port P `siren_inr` | sine activation, ω₀; Bayesian section goes to pyrox-nn |
+| 01 | SIREN initialisation and the choice of ω₀ | A.6 | new, on `siren_W_limit`, `build_siren_specs` | √(6/fan_in) bound, activation distribution preserved |
+| 02 | MultiScaleSIREN: frequency-banded networks | B.2 | new | one ω₀ per band, coarse to fine |
+| 03 | Derivative supervision: fitting a field through ∇f and Δf | B.3 | new, on `functax.diffops` | gradient and Laplacian targets, fit from derivatives alone |
+
+(tutorials-nf-geonnax-3)=
+### Part 3 · Multiplicative filter networks (geonnax)
+
+A multiplicative filter network applies a Fourier or Gabor filter of the input at every layer, so it reaches high frequencies without a deep stack of nonlinearities.
+
+**Key equations**
+- Multiplicative filter network (Fathony 2021): $\vect{z}_l = (\mat{W}_l \vect{z}_{l-1} + \vect{b}_l) \odot g_l(\vect{x})$
+- FourierNet filter: $g_l(\vect{x}) = \sin(\omega_l \vect{x} + \phi_l)$
+- GaborNet filter: $g_l(\vect{x}) = e^{-\gamma \Vert \vect{x} - \gvect{\mu}_l \Vert^2} \sin(\omega_l (\vect{x} - \gvect{\mu}_l))$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | FourierNet and GaborNet | B.4 | new | filter on x at each layer, Fourier against Gabor |
+| 01 | Encoding against SIREN against MFN on one image | H.2 | new | image fit, three families compared |
+
+**Note on 01.** This is a comparison of the three families.
+
+(tutorials-nf-geonnax-4)=
+### Part 4 · Conditioning (geonnax)
+
+One network can represent many signals when a condition or a latent code sets its modulation or its weights, and the code can itself be trained.
+
+**Key equations**
+- FiLM (Perez 2018): $\vect{y} = \gamma(\vect{c}) \odot \vect{h} + \beta(\vect{c})$ injects the condition $\vect{c}$ by a per-channel affine map
+- Hyper-RFF: the frequencies are $\omega = h(\vect{c})$, so the condition predicts the random-feature frequencies
+- Hypernetwork: weights $\theta = h_\psi(\vect{c})$ generated by a second network, then $f_\theta(\vect{x})$
+- Latent-modulated field: $f_\theta(\vect{x}; \vect{z})$ with one code $\vect{z}$ shared by all points of a signal
+- Auto-decoder: $\min_{\theta, \{\vect{z}_i\}} \sum_i \sum_j \Vert f_\theta(\vect{x}_{ij}; \vect{z}_i) - y_{ij} \Vert^2 + \lambda \Vert \vect{z}_i \Vert^2$, one trainable code per signal
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Conditional fields: FiLM and Hyper-RFF | D.1 | port P `conditioning` | per-channel scale and shift, condition predicts frequencies; Bayesian conditioning goes to pyrox-nn |
+| 01 | Hypernetworks for implicit representations | D.2 | new, on `HyperSIREN`, `GeneratedSiren` | a network that outputs the weights of a SIREN |
+| 02 | Latent-modulated fields and auto-decoder training | D.6, D.7 | new, on `ConditionedINR` | one code per signal, trained with the weights; unverified |
+
+**Note on 02.** The `pyrox_nn.HyperFourierFeatures` class serves the Hyper-RFF half of 00.
+The auto-decoder loop, with one trainable code per signal, is not a named feature: unverified.
+
+(tutorials-nf-geonnax-5)=
+### Part 5 · Factorised fields (geonnax)
+
+A field on a grid of coordinates can be written as a sum of products of one-dimensional functions, which cuts the cost from the product of the axis sizes to their sum.
+
+**Key equations**
+- Separable field: $f(x, y, t) = \sum_{r=1}^{R} a_r(x) b_r(y) c_r(t)$, the CP form
+- Tucker form: $f(x, y, t) = \sum_{p, q, s} G_{pqs} a_p(x) b_q(y) c_s(t)$ with a core tensor $G$
+- Tensor-train form: a chain of small core tensors, one per axis
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Separable fields and tensor factorisations | E.6 | new, on `SeparableINR`, `CPTensor`, `TuckerTensor`, `TTTensor` | CP, Tucker and tensor-train forms; unverified for encodings |
+
+**Note on 00.** The three tensor classes appear in the operator-layer docs as factorised weights, so their use for encodings is unverified.
+
+(tutorials-nf-geonnax-6)=
+### Part 6 · Space, time and vector fields (geonnax)
+
+Time is one more input coordinate, and a vector field with a built-in constraint is the derivative of a scalar or vector potential.
+
+**Key equations**
+- Spatiotemporal field: $u = f_\theta(x, y, t)$ with time as a coordinate
+- Divergence-free field in 2-D from a stream function: $\vect{u} = (\frac{\partial \psi}{\partial y}, -\frac{\partial \psi}{\partial x})$, so $\nabla \cdot \vect{u} = 0$
+- Curl-free field from a potential: $\vect{u} = \nabla \phi$, so $\nabla \times \vect{u} = 0$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Spatiotemporal fields in (x, y, t) | H.8 | new, on `NeuralFieldMLP`, `SIREN` | time as a coordinate, space-time frequencies |
+| 01 | Divergence-free and curl-free vector-field networks | G.5 | new, on `functax.diffops` | network outputs a potential, derivative gives the field; unverified |
+
+**Note on 01.** There is no dedicated geonnax name for a network that outputs a potential: unverified.
 
 **Links out (geonnax)**
 - kernellib Part 2.00 Random Fourier and orthogonal random features, for why a Gaussian Fourier feature map is a stationary kernel.
@@ -82,10 +176,26 @@ Ownership notes.
 
 The rest of vardax's series is on the variational page; these three form its Part 17.
 
-**Part 17 · Physics penalties on a continuous field**
-- 17.00 PDE residuals at collocation points [G.1] new, on `ResidualPenalty`, `SpaceTimeFieldVar`; builds on the existing chapter `22_neural_field_4dvar` (its residual is quasi-geostrophic; Burgers, heat and shallow water are not in the docs: unverified)
-- 17.01 Conservation laws as soft penalties [G.6] new, as `ResidualPenalty` with a conservation residual
-- 17.02 Boundary and initial conditions as penalties [G.9] new, as residuals at boundary and initial collocation points (unverified that `ResidualPenalty` samplers cover them)
+(tutorials-nf-vardax-17)=
+### Part 17 · Physics penalties on a continuous field (vardax)
+
+A continuous field can be fitted to a physical law by penalising the law's residual at collocation points, so the equations, the conservation laws and the boundary data all enter as soft terms of one loss.
+
+**Key equations**
+- PDE residual: $r_\theta(\vect{x}, t) = \mathcal{N}[u_\theta](\vect{x}, t)$ for a differential operator $\mathcal{N}$
+- Collocation loss: $\mathcal{L}_{\mathrm{PDE}} = \frac{1}{N} \sum_{i=1}^{N} r_\theta(\vect{x}_i, t_i)^2$ over sampled points
+- Conservation penalty: $\mathcal{L}_{\mathrm{cons}} = (\frac{\mathrm{d}}{\mathrm{d}t} \int_\Omega \rho_\theta \mathrm{d}V)^2$ for a conserved density $\rho$
+- Boundary and initial penalties: $\mathcal{L}_{\mathrm{BC}} = \frac{1}{N_b} \sum_i (\mathcal{B}[u_\theta](\vect{x}_i) - g_i)^2$ and $\mathcal{L}_{\mathrm{IC}} = \frac{1}{N_0} \sum_i (u_\theta(\vect{x}_i, 0) - u_{0,i})^2$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 17.00 | PDE residuals at collocation points | G.1 | new, on `ResidualPenalty`, `SpaceTimeFieldVar` | residual loss; builds on `22_neural_field_4dvar`; unverified for Burgers, heat, shallow water |
+| 17.01 | Conservation laws as soft penalties | G.6 | new, as `ResidualPenalty` with a conservation residual | mass, momentum, energy as residuals |
+| 17.02 | Boundary and initial conditions as penalties | G.9 | new, as residuals at boundary and initial collocation points | boundary and initial samplers; unverified |
+
+**Note on 17.00.** Its existing residual is quasi-geostrophic; Burgers, heat and shallow water are not in the docs: unverified.
+
+**Note on 17.02.** It is unverified that `ResidualPenalty` samplers cover boundary and initial points.
 
 **Links out (vardax)**
 - geonnax Part 2.00 SIREN and Part 2.03 Derivative supervision, for the network and for the derivatives the residuals use.
@@ -97,9 +207,26 @@ The rest of vardax's series is on the variational page; these three form its Par
 
 The rest of integrix's series (Part 0, scans and checkpoints) is on the variational page; these two form its Part 1.
 
-**Part 1 · Neural differential equations**
-- 1.00 Neural ODEs: the adjoint method and augmentation [F.1, F.2] new, on `to_diffrax_adjoint`, `DiffraxForwardModel` (no neural-ODE class exists in the stack; the vector field is a plain Equinox network. Related notebooks exist: gauss_flows `06_continuous_time/*`, `09_latent_ode_spirals`, and pyrox-xtreme `evt_nonstat_neural_ode`)
-- 1.01 Neural CDEs on irregular series [F.3] new, on `SampledPath` (its docstring cites Morrill et al., neural controlled differential equations; no CDE model class: unverified)
+(tutorials-nf-integrix-1)=
+### Part 1 · Neural differential equations (integrix)
+
+A network can be the vector field of a differential equation, trained through the solver by the adjoint method, and a control path in place of the state turns it into a model of irregular series.
+
+**Key equations**
+- Neural ODE (Chen 2018): $\frac{\mathrm{d}\vect{h}}{\mathrm{d}t} = f_\theta(\vect{h}, t)$
+- Adjoint method: the backward solve gives gradients with $O(1)$ memory in the number of solver steps
+- Augmented neural ODE: the state is extended to $[\vect{h}, \vect{a}]$ with $\vect{a}(0) = \vect{0}$, so the flow need not be a homeomorphism of the data space
+- Neural CDE: $d\vect{z}_t = f_\theta(\vect{z}_t)  dX_t$, driven by an interpolated path $X$ through the observations
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 1.00 | Neural ODEs: the adjoint method and augmentation | F.1, F.2 | new, on `to_diffrax_adjoint`, `DiffraxForwardModel` | vector field is a network, adjoint backprop, augmented state |
+| 1.01 | Neural CDEs on irregular series | F.3 | new, on `SampledPath` | controlled path through irregular samples; no CDE class, unverified |
+
+**Note on 1.00.** No neural-ODE class exists in the stack; the vector field is a plain Equinox network.
+Related notebooks exist: gauss_flows `06_continuous_time/*`, `09_latent_ode_spirals`, and pyrox-xtreme `evt_nonstat_neural_ode`.
+
+**Note on 1.01.** The docstring of `SampledPath` cites Morrill et al., neural controlled differential equations; no CDE model class exists: unverified.
 
 **Links out (integrix)**
 - geonnax Part 0.00 An MLP as a continuous function approximator, for the network that is the vector field.
