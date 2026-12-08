@@ -1,0 +1,53 @@
+# union_find
+
+Also called: disjoint sets.
+
+Taught in: data structures (chapter 16).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `classification`.
+Rung: algorithm.
+Layer: general.
+
+Keep track of which elements belong together as pairs are joined one at a time, and say whether two are in the same group.
+
+## What the name hides
+
+That groups can only merge: there is no way to cut one.
+And that the label of a group is whichever member happens to be its root, which means nothing and changes as groups merge.
+
+## In maths
+
+```text
+find(a) = find(b) exactly when a and b have been joined, directly or through others
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `pairs` | ({pair}, end) | `1` |
+| output | `group` | ({element}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `assignment` | `same_group` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `5*n + 5*M` | illustrative |
+| memory | `2*n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```scipy
+count, group = sparse.csgraph.connected_components(graph_of_pairs, directed=False)
+```

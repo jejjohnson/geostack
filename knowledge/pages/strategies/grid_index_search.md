@@ -1,0 +1,54 @@
+# grid_index_search
+
+Taught in: algorithms (chapter 5).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `matching`.
+Rung: algorithm.
+Layer: general.
+
+Find the stored points near each query by looking only in the query's grid cell and the cells around it.
+
+## What the name hides
+
+The cell size: too small and most cells are empty, too large and each cell is a full scan.
+Points crowded into a few cells bring the full scan back there.
+
+## In maths
+
+```text
+candidates(q) = the points in the cells within r of cell(q)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `points` | ({stored}, coord) | `{length}` |
+| input | `queries` | ({query}, coord) | `{length}` |
+| output | `neighbours` | ({query}, {candidate}) | `1` |
+
+Settings: `cell_size` = `1000.0`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `element_set` | `within_radius` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `2*n + 30*m` | illustrative |
+| memory | `2*n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```numpy
+cell = np.floor(points / cell_size).astype(np.int64)
+```

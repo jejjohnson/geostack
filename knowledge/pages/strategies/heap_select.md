@@ -1,0 +1,53 @@
+# heap_select
+
+Also called: priority queue.
+
+Taught in: data structures (chapter 14).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `ordering`.
+Rung: primitive.
+Layer: general.
+
+Keep a collection so that its smallest element can always be taken next, while new elements keep arriving.
+
+## What the name hides
+
+That only the smallest is cheap to reach: the rest are in no order.
+And that elements of equal priority come out in no promised order unless a counter is added to the key.
+
+## In maths
+
+```text
+pop returns min_i k_i; push and pop each move one element along one path of the tree
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `priority` | ({element}) | `{value}` |
+| output | `next` | scalar | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `ordered_list` | `smallest_next` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `20*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```python
+heapq.heappush(heap, (priority, item)); priority, item = heapq.heappop(heap)
+```

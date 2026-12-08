@@ -1,0 +1,57 @@
+# quickselect
+
+Taught in: algorithms (chapter 4).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `ordering`.
+Rung: algorithm.
+Layer: general.
+
+Find the k-th smallest value of a collection without sorting the rest.
+
+## What the name hides
+
+That the pivot is drawn at random, so the linear time is an average and an unlucky run is quadratic.
+And that it leaves the values on either side of the answer in no order.
+
+## In maths
+
+```text
+x_(k) = the value with k − 1 values at or below it
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `values` | ({element}) | `{value}` |
+| output | `kth` | scalar | `{value}` |
+
+Settings: `k` = `1`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `order_statistic` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `4*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['x_{(k)} = \\min \\{ x : \\vert \\{ i : x_i \\le x \\} \\vert \\ge k \\}']
+```
+
+```numpy
+np.partition(values, k - 1)[k - 1]
+```

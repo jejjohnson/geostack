@@ -1,0 +1,56 @@
+# space_filling_key
+
+Also called: Morton code, Z-order, geohash.
+
+Taught in: data structures (chapter 15).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `transformation`.
+Rung: primitive.
+Layer: general.
+
+Turn a position in two or more dimensions into one number, so that places close together mostly get numbers close together.
+
+## What the name hides
+
+The word mostly: neighbours across some cell edges get numbers far apart, so a range of keys is not a region.
+The resolution is fixed when the key is made.
+And nearness in the key is nearness in the grid's coordinates, not on the Earth.
+
+## In maths
+
+```text
+key = the bits of the cell indices i_x and i_y, interleaved
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `position` | ({element}, coord) | `{length}` |
+| output | `key` | ({element}) | `1` |
+
+Settings: `bits_per_axis` = `16`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `mostly_order_keeping` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `40*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```numpy
+key = sum(((ix >> b) & 1) << (2 * b) | ((iy >> b) & 1) << (2 * b + 1) for b in range(16))
+```

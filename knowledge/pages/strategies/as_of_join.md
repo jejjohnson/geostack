@@ -1,0 +1,62 @@
+# as_of_join
+
+Taught in: databases (chapter 4).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory, at rest.
+
+Verb: `matching`.
+Rung: algorithm.
+Layer: general.
+
+Pair each row with the latest row of another table at or before its time.
+
+## What the name hides
+
+The tolerance: without one, a reading is paired with a value from any time before, however stale.
+And that it looks backwards only, so pairing a to b is not pairing b to a.
+
+## In maths
+
+```text
+j(i) = argmax_j { t_j : t_j ≤ t_i }
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `left_time` | ({left}) | `{time}` |
+| input | `right_time` | ({right}) | `{time}` |
+| output | `partner` | ({left}) | `1` |
+
+Settings: `tolerance` = `30min`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `assignment` | `latest_at_or_before` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `20*nl + 20*nr` | illustrative |
+| memory | `nl + nr` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['j(i) = \\mathrm{argmax}_j \\{ t_j : t_j \\le t_i \\}']
+```
+
+```pandas
+pd.merge_asof(left, right, on='time', tolerance=pd.Timedelta('30min'))
+```
+
+```sql
+SELECT * FROM a ASOF JOIN b ON a.site = b.site AND a.t >= b.t
+```

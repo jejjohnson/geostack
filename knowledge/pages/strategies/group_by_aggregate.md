@@ -1,0 +1,71 @@
+# group_by_aggregate
+
+Also called: roll-up.
+
+Taught in: databases (chapter 1), databases (chapter 9).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory, at rest.
+
+Verb: `accumulation`.
+Rung: primitive.
+Layer: general.
+
+Split rows by a key and reduce each group to one row.
+
+## What the name hides
+
+What happens to missing keys and missing values, which differs between engines and libraries.
+And that the number of groups, not the number of rows, decides the memory.
+Rolled up a hierarchy, only some measures add: counts and masses do, means and ratios must be rebuilt from their parts, and distinct counts cannot be rolled up at all.
+
+## In maths
+
+```text
+y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `key` | ({element}) | `1` |
+| input | `values` | ({element}) | `{value}` |
+| output | `reduced` | ({group}) | `{value}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `one_value_per_group` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `3*n` | illustrative |
+| memory | `2*G` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['y_g = \\bigoplus_{i : k_i = g} x_i']
+```
+
+```sql
+SELECT key, sum(value) FROM t GROUP BY key
+```
+
+```pandas
+t.groupby('key')['value'].sum()
+```
+
+```sql_rollup
+SELECT region, basin, sum(volume) FROM stations GROUP BY ROLLUP (region, basin)
+```
+
+## Concepts it rests on
+
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

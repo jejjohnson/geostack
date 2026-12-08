@@ -1,0 +1,58 @@
+# exponential_smoothing
+
+Taught in: algorithms (chapter 12).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `estimation`.
+Rung: primitive.
+Layer: general.
+
+Follow a series with an average that gives each older value a fixed fraction less weight.
+
+## What the name hides
+
+The fraction, which sets a memory of about one over it in steps.
+That it lags any trend by that length.
+And the start value, which is remembered for as long.
+
+## In maths
+
+```text
+s_t = α x_t + (1 − α) s_{t−1}
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `series` | (time) | `{value}` |
+| output | `smoothed` | (time) | `{value}` |
+
+Settings: `alpha` = `0.1`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `recency_weighted_mean` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `2*T` | illustrative |
+| memory | `T` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+['s_t = \\alpha x_t + (1 - \\alpha) s_{t-1}']
+```
+
+```pandas
+series.ewm(alpha=alpha, adjust=False).mean()
+```

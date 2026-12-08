@@ -36,6 +36,24 @@ PARTS = (
     "implementation",
 )
 RUNGS = ("primitive", "algorithm", "model", "step", "recipe")
+# The courses a strategy can say it is taught in, by the name of their page.
+COURSES = (
+    "algorithms",
+    "data_structures",
+    "databases",
+    "engineering",
+    "geospatial",
+    "maths",
+    "modelling",
+    "numerical_methods",
+    "operators",
+    "orchestration",
+    "scientific_ml",
+    "visualisation",
+)
+# Where one word can live: one entry serves every scale it names.
+SCALES = ("in_memory", "at_rest", "distributed")
+SEED = "seed"
 
 
 def validate(knowledge_base: KnowledgeBase) -> list[str]:
@@ -50,6 +68,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         4. Every binding matches its strategy's contract in names, dims and units.
         5. Every accepted parse passes the join check, and every rejected parse still
            fails it.
+        6. A strategy marked as a seed names the course that teaches it, and is not
+           bound by any clause.
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -67,7 +87,38 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_bindings(knowledge_base, clause)
     for sentence in by_part(knowledge_base, "sentence"):
         problems += _check_sentence(knowledge_base, sentence)
+    used = bound_strategies(knowledge_base)
+    for strategy in by_part(knowledge_base, "strategy"):
+        if strategy.get("status") == SEED and strategy["id"] in used:
+            problems.append(
+                f"{strategy['id']}: a clause uses it, so it is no longer a seed"
+            )
     return problems
+
+
+def bound_strategies(knowledge_base: KnowledgeBase) -> set[str]:
+    """Ids of the strategies a clause binds, with the steps they stand for.
+
+    Examples:
+        >>> clause = {"id": "c", "part": "clause", "bindings": {"a": {}}}
+        >>> method = {"id": "a", "part": "strategy", "steps": ["b"]}
+        >>> step = {"id": "b", "part": "strategy"}
+        >>> sorted(bound_strategies({"c": clause, "a": method, "b": step}))
+        ['a', 'b']
+    """
+    pending = [
+        name
+        for clause in by_part(knowledge_base, "clause")
+        for name in clause.get("bindings", {})
+    ]
+    used: set[str] = set()
+    while pending:
+        name = pending.pop()
+        if name in used:
+            continue
+        used.add(name)
+        pending += knowledge_base.get(name, {}).get("steps", [])
+    return used
 
 
 def check_parse(
@@ -194,6 +245,19 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
                 problems.append(f"{name}: measured plan names {step!r}")
         if not record.get("plan"):
             problems.append(f"{name}: a measurement must name the plan it was run on")
+    status = strategy.get("status")
+    if status is not None and status != SEED:
+        problems.append(f"{name}: unknown status {status!r}")
+    if status == SEED and not strategy.get("courses"):
+        problems.append(f"{name}: a seed must name the course that teaches it")
+    for course in strategy.get("courses", []):
+        if course.get("name") not in COURSES:
+            problems.append(f"{name}: unknown course {course.get('name')!r}")
+        if not isinstance(course.get("chapter"), int) or not course.get("family"):
+            problems.append(f"{name}: a course needs a chapter number and a family")
+    for scale in strategy.get("scales", []):
+        if scale not in SCALES:
+            problems.append(f"{name}: unknown scale {scale!r}")
     if strategy.get("rung") not in ("primitive", "algorithm", "model"):
         problems.append(
             f"{name}: a strategy sits on rung primitive, algorithm or model"

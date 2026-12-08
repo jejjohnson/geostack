@@ -1,0 +1,60 @@
+# incremental_recompute
+
+Taught in: orchestration (chapter 13).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: at rest.
+
+Verb: `traversal`.
+Rung: algorithm.
+Layer: general.
+
+After a change, rerun only the steps that depend on what changed, and reuse everything else.
+
+## What the name hides
+
+That every dependency is declared.
+A step that reads a file or a setting it did not declare is not rerun when that changes, and its old output is kept as current.
+
+## In maths
+
+```text
+stale = the changed nodes and every node a path leads to from one of them
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `depends_on` | ({edge}, end) | `1` |
+| input | `changed` | ({node}) | `1` |
+| output | `stale` | ({node}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `element_set` | `downstream_of_a_change` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `4*N + 4*M` | illustrative |
+| memory | `2*N` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['\\text{stale} = \\{ v : \\text{a path joins a changed node to } v \\}']
+```
+
+```networkx
+stale = nx.descendants(graph, changed) | {changed}
+```
+
+```dvc
+dvc repro
+```
