@@ -42,15 +42,59 @@ app = cyclopts.App(help=__doc__)
 DEFAULT_STACK = r"gauss_flows\w*|pyrox\w*|gaussx\w*|kernellib|pipekit\w*|functax"
 #: dimension names every tutorial may use: style-python's and the tutorial extras
 VOCAB = frozenset(
-    "sample test member batch patch tile time cell obs channel var level inducing "
-    "state latent param train held_out component bin knot quantile step epoch "
-    "feature output input".split()
+    [
+        "sample",
+        "test",
+        "member",
+        "batch",
+        "patch",
+        "tile",
+        "time",
+        "cell",
+        "obs",
+        "channel",
+        "var",
+        "level",
+        "inducing",
+        "state",
+        "latent",
+        "param",
+        "train",
+        "held_out",
+        "component",
+        "bin",
+        "knot",
+        "quantile",
+        "step",
+        "epoch",
+        "feature",
+        "output",
+        "input",
+    ]
 )
 #: names the vocabulary replaces; a Shapes header cannot bring them back
 SYNONYMS = frozenset(
-    "grid fine_grid latent_grid point points check check_point plot_point "
-    "inside_point outside tau loop_level cdf_knot spline_knot mode_sample "
-    "mixture_size random coord dim".split()
+    [
+        "grid",
+        "fine_grid",
+        "latent_grid",
+        "point",
+        "points",
+        "check",
+        "check_point",
+        "plot_point",
+        "inside_point",
+        "outside",
+        "tau",
+        "loop_level",
+        "cdf_knot",
+        "spline_knot",
+        "mode_sample",
+        "mixture_size",
+        "random",
+        "coord",
+        "dim",
+    ]
 )
 #: largest number of code lines in one cell
 MAX_CODE_LINES = 15
