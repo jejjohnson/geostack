@@ -48,3 +48,24 @@ def test_pages_on_disk_are_up_to_date(knowledge_base):
     directory = REPOSITORY / "pages" / "strategies"
     for file_name, text in render.pages(knowledge_base).items():
         assert (directory / file_name).read_text(encoding="utf-8") == text, file_name
+
+
+def test_course_fragments_on_disk_are_up_to_date(knowledge_base):
+    """What a course page includes is what the entries say today."""
+    directory = REPOSITORY.parent / "docs" / "courses" / "shared" / "kb"
+    fragments = sorted(directory.glob("*.md"))
+    assert fragments, "no fragment found: run python -m geokb fragment <strategy>"
+    for path in fragments:
+        expected = render.strategy_fragment(knowledge_base, path.stem)
+        assert path.read_text(encoding="utf-8") == expected, path.name
+
+
+def test_a_fragment_shows_what_every_step_hides_and_where_it_is_coded(knowledge_base):
+    fragment = render.strategy_fragment(knowledge_base, "matched_filter")
+    assert fragment.startswith(render.FRAGMENT_NOTE)
+    assert "**`linear_amplitude_fit`.** That the signature is one vector" in fragment
+    assert "| 1 | `sample_mean_covariance` | `estimate_statistics` |" in fragment
+    assert "radtrax: [`apply_image`]" in fragment
+    # equations use the site's macros, one span each, with no spacing macro
+    assert r"$\gmat{\Sigma}_y \vect{w} = \vect{t}$" in fragment
+    assert r"\quad" not in fragment

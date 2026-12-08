@@ -8,6 +8,11 @@ Layer: general.
 
 Amount of a known signature in each sample, by least squares weighted with a given background covariance.
 
+## What the name hides
+
+That the signature is one vector for every sample.
+Where a sample's signal grows with its own background level, as an absorption does with brightness, the amount comes out scaled by that level over the mean one.
+
 ## In maths
 
 ```text
@@ -59,6 +64,10 @@ A step of [`matched_filter`](matched_filter.md).
 Run by the bench on `permian_point_source_v1`: the column and its noise; the retrieved field agrees with the NumPy notation to 0.1 % of the noise.
 
 ## Other notations
+
+```tex
+['\\gmat{\\Sigma}_y \\vect{w} = \\vect{t}', '\\hat{\\alpha} = \\frac{\\vect{w}^\\top (\\vect{y} - \\gvect{\\mu}_y)}{\\vect{w}^\\top \\vect{t}}']
+```
 
 ```numpy
 ((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))

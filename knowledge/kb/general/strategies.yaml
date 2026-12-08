@@ -18,8 +18,10 @@
   # What the name does not say. A named method is a word to translate, not a basic word.
   hides: >-
     Where the background statistics come from. Here they come from the same samples that
-    hold the signal, so most samples must be free of it, and a strong signal left in the
-    statistics shrinks every estimate.
+    hold the signal, so most samples must be free of it. Signal left in the mean is
+    subtracted from every estimate. Signal left in the covariance costs nothing if it is
+    unrelated to the background, and a fixed fraction of every estimate, weak or strong,
+    if the signal sits over one kind of background more than another.
   math: "μ_y, Σ_y = mean and covariance of the samples;  α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
   steps: [sample_mean_covariance, linear_amplitude_fit]
   connective: given
@@ -45,6 +47,8 @@
   requires: [background_statistics, linearisation]
   notations:
     numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
+    tex:
+      - '\hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}'
   sources:
     - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"
 
@@ -74,6 +78,10 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [background_statistics]
   notations:
+    # One equation per item: a page shows each on its own line.
+    tex:
+      - '\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i'
+      - '\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top'
     numpy: "mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False)"
 
 - id: linear_amplitude_fit
@@ -84,6 +92,10 @@
   aliases: [generalised least squares amplitude]
   summary: Amount of a known signature in each sample, by least squares weighted with a given background covariance.
   math: "α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
+  hides: >-
+    That the signature is one vector for every sample. Where a sample's signal grows with
+    its own background level, as an absorption does with brightness, the amount comes out
+    scaled by that level over the mean one.
   contract:
     inputs:
       samples: {dims: [cell, channel], units: "{signal}"}
@@ -107,6 +119,9 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [linearisation]
   notations:
+    tex:
+      - '\gmat{\Sigma}_y \vect{w} = \vect{t}'
+      - '\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}'
     numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
 
 - id: band_ratio_index

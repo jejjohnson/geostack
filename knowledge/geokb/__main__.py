@@ -78,6 +78,22 @@ def render(out: Path = DEFAULT_ROOT.parent / "pages" / "strategies") -> None:
     logger.info(f"{len(written)} pages under {out}")
 
 
+FRAGMENTS = DEFAULT_ROOT.parent.parent / "docs" / "courses" / "shared" / "kb"
+
+
+@app.command
+def fragment(*names: str, out: Path = FRAGMENTS) -> None:
+    """Write MyST fragments of strategies, for course pages to include.
+
+    Without a name, every fragment already under ``out`` is written again.
+    """
+    knowledge_base = entries.load(DEFAULT_ROOT)
+    chosen = names or tuple(sorted(path.stem for path in out.glob("*.md")))
+    for name in chosen:
+        path = rendering.write_fragment(knowledge_base, name, out)
+        logger.info(f"{path}")
+
+
 @app.command
 def reuse(root: Path = DEFAULT_ROOT) -> None:
     """Say, for each sentence, how much of what it reaches was already general."""

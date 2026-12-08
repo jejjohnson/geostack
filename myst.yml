@@ -85,6 +85,8 @@ project:
         - title: Theory
           children:
             - file: docs/courses/course_operators.md
+              children:
+                - file: docs/courses/course_operators_ch1.md
             - file: docs/courses/course_numerical_methods.md
             - file: docs/courses/course_modelling.md
             - file: docs/courses/course_scientific_ml.md

@@ -1,6 +1,10 @@
+---
+label: design-knowledge-base
+---
+
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 8 Dec 2026 after four sentences were run end to end
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 8 Dec 2026 after seven sentences were written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -896,8 +900,9 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
+| Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; one so far, in the first built chapter of the [Operators](#course-operators-ch1-built) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 62: 42 read, 12 searched and not found, and eight that the bench in geobench runs |
-| Tests | `pytest` | 72 |
+| Tests | `pytest` | 74 |
 
 ## Gaps
 
