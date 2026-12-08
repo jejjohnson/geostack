@@ -125,9 +125,9 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 
 | Page | PR | Status |
 | --- | --- | --- |
-| This plan | PR1 | in review |
-| Problem bank | PR1 | in review |
-| Operator gap list | PR1 | in review |
+| This plan | #396 | in review |
+| Problem bank | #396 | in review |
+| Operator gap list | #396 | in review |
 | Extreme events framework (6 pages) | PR2 | not started |
 | Knowledge base | | waiting for a go-ahead |
 | Methane explainers | | waiting for a go-ahead |
