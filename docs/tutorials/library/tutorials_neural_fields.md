@@ -27,7 +27,7 @@ Ownership notes.
 - geonnax owns the network cores and coordinate encoders (`SIREN`, `MultiScaleSIREN`, `FourierNet`, `GaborNet`, `GaussianFourierEncoder`, `CyclicEncoder`, `SphericalHarmonicEncoder`, `ConditionedINR`, `HyperSIREN`, `SeparableINR`).
 - `pyrox_nn` re-exports several of these (`SIREN`, MFN, encoders), so the pyrox notebooks that import them are ports into geonnax.
 - pyrox-nn owns the Bayesian variants (`BayesianSIREN`, `BayesianFourierNet`, `BayesianNeuralField`, `BayesianSlepianEncoder`).
-- None of this list's IDs is a Bayesian tutorial: those are Part G of the Bayesian-NN master list, taught as pyrox Part 19 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
+- None of this list's IDs is a Bayesian tutorial: those are Part G of the Bayesian-NN master list, taught as pyrox Part 22 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
 - The Bayesian sections of two existing pyrox notebooks go there when those are split.
 - kernellib owns RFF as a feature map, so the RFF-as-encoding item is cross-listed (🔁) and goes under "Owned elsewhere".
 - Master-list Part H (case studies) stays in the research notebook, except H.2 and H.8, which teach geonnax names and are scoped below.
@@ -161,12 +161,12 @@ Time is one more input coordinate, and a vector field with a built-in constraint
 **Note on 01.** There is no dedicated geonnax name for a network that outputs a potential: unverified.
 
 **Links out (geonnax)**
-- kernellib Part 2.00 Random Fourier and orthogonal random features, for why a Gaussian Fourier feature map is a stationary kernel.
-- kernellib Part 3.00 Bochner's theorem and spectral densities, for the bandwidth–lengthscale link used in Part 1.01.
+- kernellib Part 3.00 Random Fourier and orthogonal random features, for why a Gaussian Fourier feature map is a stationary kernel.
+- kernellib Part 1.00 Bochner's theorem and spectral densities, for the bandwidth–lengthscale link used in Part 1.01.
 - kernellib Part 0.04 Lengthscale heuristics, for choosing the encoding bandwidth from data.
-- kernellib Part 3.03 Kernels on the sphere (spherical harmonics, Slepian features), for the sphere encoders of Part 1.02.
+- kernellib Part 1.03 Kernels on the sphere (spherical harmonics, Slepian features), for the sphere encoders of Part 1.02.
 - kernellib Part 9.01 Curl-free, divergence-free and Helmholtz kernels, for the Gaussian-process view of Part 6.01.
-- pyrox Part 4.01 Random-feature GPs, for RFF as a model rather than an encoding.
+- pyrox Part 8.00 Random-feature GPs, for RFF as a model rather than an encoding.
 - gauss_flows `07_conditional/00_three_ways_to_condition`, which teaches the conditioners (`AffineModulation`, `HyperLinear`) that `ConditionedINR` takes.
 - pipekit-train (no numbered series yet), for the training loop every fitting notebook uses.
 - vardax Part 17, for fitting a field to observations with a physics penalty instead of a plain loss.
@@ -236,12 +236,12 @@ Related notebooks exist: gauss_flows `06_continuous_time/*`, `09_latent_ode_spir
 (tutorials-nf-elsewhere)=
 ## Owned elsewhere
 
-- **RFF as a positional encoding** [A.4] 🔁: pyrox Part 4.01 Random-feature GPs [GP 7.7, 7.8, 7.17] (exists P `random_fourier_features`, P `rff_as_neural_networks`), kernellib Part 2.00 Random Fourier and orthogonal random features [GP 7.11], and the Bayesian-NN master list [BNN A.8], on [the Bayesian-NN page](#tutorials-bnn). The neural-field reading of the same map is a link from geonnax Part 1.00, not a second tutorial.
-- **Slepian positional encodings** [E.1] 🔁: pyrox Part 4.04 Spherical-harmonic and Slepian inducing features [GP 7.18, 7.19] and kernellib Part 3.03 Kernels on the sphere [GP 7.19–7.21]. geonnax's `SlepianEncoder` and `HybridSphericalSlepianEncoder` are linked from geonnax Part 1.02.
-- **Spherical-harmonic INRs on S²** [E.2] 🔁: kernellib Part 3.03 [GP 7.19–7.21] and pyrox Part 4.04 [GP 7.18]. The master list cites GP 7.21 here and GP 7.18 in its summary table; both are covered by those two parts.
+- **RFF as a positional encoding** [A.4] 🔁: pyrox Part 8.00 Random-feature GPs [GP 7.7, 7.8, 7.17] (exists P `random_fourier_features`, P `rff_as_neural_networks`), kernellib Part 3.00 Random Fourier and orthogonal random features [GP 7.11], and the Bayesian-NN master list [BNN A.8], on [the Bayesian-NN page](#tutorials-bnn). The neural-field reading of the same map is a link from geonnax Part 1.00, not a second tutorial.
+- **Slepian positional encodings** [E.1] 🔁: pyrox Part 8.03 Spherical-harmonic and Slepian inducing features [GP 7.18, 7.19] and kernellib Part 1.03 Kernels on the sphere [GP 7.19–7.21]. geonnax's `SlepianEncoder` and `HybridSphericalSlepianEncoder` are linked from geonnax Part 1.02.
+- **Spherical-harmonic INRs on S²** [E.2] 🔁: kernellib Part 1.03 [GP 7.19–7.21] and pyrox Part 8.03 [GP 7.18]. The master list cites GP 7.21 here and GP 7.18 in its summary table; both are covered by those two parts.
 - **Neural SDE** [F.4] 🔁: not placed on [the Gaussianization page](#tutorials-gauss) either, and listed as missing there (`gauss_flows` has continuous-time flows but no SDE class was found).
 - **Research notebook** (case studies, Part H): H.1 SIREN on real images and signed-distance fields (the port of P `siren_inr` is geonnax Part 2.00; the extension stays), H.3 audio fitting, H.6 climate and SST reconstruction with INRs, H.7 spherical INRs for global atmospheric variables.
-- **pyrox-nn** has no tutorial from this list. Bayesian SIREN, Bayesian conditioning and the Bayesian Neural Field are Part G of the Bayesian-NN master list, taught as pyrox Part 19 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
+- **pyrox-nn** has no tutorial from this list. Bayesian SIREN, Bayesian conditioning and the Bayesian Neural Field are Part G of the Bayesian-NN master list, taught as pyrox Part 22 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
 
 (tutorials-nf-missing)=
 ## Missing

@@ -28,7 +28,7 @@ The master list marks every tutorial as a gap, but several now exist as code or 
 
 filterax's primitives (`kalman_gain`, `inflate_rtps`, `ledoit_wolf_shrinkage`, `ensemble_covariance`, and so on) are thin wrappers that import `gaussx_infer` and `gaussx_linalg`, which export functions of the same names.
 The filterax tutorials teach the filterax names, and each links to the gaussx part for the algebra underneath.
-The GP page already places the gaussx Kalman machinery (gaussx Part 3) and names filterax as owner of the ensemble Kalman filters [8.23, 8.24] and the existing G `ensemble_kalman` notebook; master-list items that repeat gaussx's parts sit under [owned elsewhere](#tutorials-filter-elsewhere).
+The GP page already places the gaussx Kalman machinery (gaussx Part 4) and names filterax as owner of the ensemble Kalman filters [8.23, 8.24] and the existing G `ensemble_kalman` notebook; master-list items that repeat gaussx's parts sit under [owned elsewhere](#tutorials-filter-elsewhere).
 
 (tutorials-filter-filterax-0)=
 ### Part 0 · The filtering problem and the cycle (filterax)
@@ -316,16 +316,16 @@ The standard benchmarks show where each filter wins on a chaotic system and on a
 - gaussx Part 0.06 Covariance updates and the Joseph form: the update every filter here uses, and why the symmetric form is not enough.
 - gaussx Part 0.03 Bayesian updates, sequential and batch: the conjugate update that Part 0 and Part 1 build on.
 - gaussx Part 0.02 Parameterisations: information against covariance form, for the filters that carry a precision.
-- gaussx Part 1.07 Woodbury: the solve behind the ensemble gain with a diagonal R.
-- gaussx Part 1.03 Toeplitz and Part 1.02 Kronecker sums: structured R in Part 1.03.
-- gaussx Part 2.00 Integrators: the unscented transform behind UKI and its sigma points.
-- gaussx Part 3.00 Kalman filter and RTS smoother, Part 3.03 Parallel and square-root filters, Part 3.04 Nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
+- gaussx Part 1.04 Woodbury: the solve behind the ensemble gain with a diagonal R.
+- gaussx Part 3.00 Toeplitz and Part 1.02 Kronecker sums: structured R in Part 1.03.
+- gaussx Part 6.00 Integrators: the unscented transform behind UKI and its sigma points.
+- gaussx Part 4.00 Kalman filter and RTS smoother, Part 4.04 Parallel and square-root filters, Part 4.06 Nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
 - kernellib Part 8.01 Great-circle and sphere kernels, tapering and localisation: the taper functions that filterax's localisation imports from `kernellib`.
 - diagnostix Part 0 Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.09.
 - vardax Part 4.03 3D-Var and the Kalman filter and Part 5.04 4D-Var against differentiable EnKF: 3D-Var as a Kalman update and 4D-Var against differentiable EnKF.
 - pipekit-cycle Part 0.05 Composing a cycle: the cycle that runs a filterax filter in Part 11.
-- pyrox Part 6.01 Markov GPs with Kalman filtering and Part 6.07 State-space models beyond GPs (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
-- pyrox Part 9.03 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
+- pyrox Part 6.01 Markov GPs with Kalman filtering and Part 6.06 State-space models beyond GPs (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
+- pyrox Part 12.03 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
 - integrix (no numbered series yet): `effective_sample_size` and the `resample_*` functions, the same quantities as `smc.ESSTrigger` and the resamplers in Part 10.
 - pipekit-train (no numbered series for this yet): the training loops that Part 8's learning patterns plug into.
 - geonnax (no numbered series for this yet): the encoders and MLP decoders used in Part 3.02, Part 8.05 and Part 10.05.
@@ -367,7 +367,7 @@ These two come from the filter master list; the rest of vardax's series is on [t
 **Links out**
 - filterax Part 2.01 ETKF and Part 8.00 Why differentiable: the ensemble side of the comparison.
 - gaussx Part 0.03 Bayesian updates: why the Kalman update and the 3D-Var minimum are the same number.
-- gaussx Part 3.00 Kalman filter and RTS smoother: the sequential form that 3D-Var reproduces.
+- gaussx Part 4.00 Kalman filter and RTS smoother: the sequential form that 3D-Var reproduces.
 
 (tutorials-filter-pipekit-cycle)=
 ## pipekit-cycle: assimilation cycles (1 notebook)
@@ -414,12 +414,12 @@ Ensemble forecasts are scored on reliability, sharpness and distribution, and th
 **Links out**
 - filterax Part 7.00 Ensemble spread and RMSE and Part 7.01 Innovation chi-squared: the filter-side diagnostics (innovations, Desroziers) that diagnostix does not hold.
 - filterax Part 8.09 NLL, MSE, CRPS and spread–skill as losses: the same scores used as training signals.
-- pyrox Part 10.00 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
+- pyrox Part 13.00 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
 
 (tutorials-filter-elsewhere)=
 ## Owned elsewhere
 
-- **gaussx** (placed by the GP list, not placed again): sequential Bayesian inference as natural-form addition [0.2] is gaussx Part 0.03; Kalman filter from scratch [0.3] is gaussx Part 3.00; Joseph-form update [0.4] is gaussx Part 0.06; information against covariance form [0.9] is gaussx Part 0.02; low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx Part 1.07.
+- **gaussx** (placed by the GP list, not placed again): sequential Bayesian inference as natural-form addition [0.2] is gaussx Part 0.03; Kalman filter from scratch [0.3] is gaussx Part 4.00; Joseph-form update [0.4] is gaussx Part 0.06; information against covariance form [0.9] is gaussx Part 0.02; low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx Part 1.04.
 - **Research notebook** (applied case studies): plume dispersion DA with a matched filter feeding an EnKF [12.4], TROPOMI/EMIT/GHGSat-style multi-instrument retrieval [12.5], inverse heat conduction by EKI [12.6], subsurface history matching with IES [12.7].
 
 (tutorials-filter-missing)=

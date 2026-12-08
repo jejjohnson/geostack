@@ -126,13 +126,13 @@ OI is the closed-form linear-Gaussian update, 3DVar is the same problem as a cos
 | --- | --- | --- | --- | --- |
 | 00 | BLUE: the closed-form update, derived | 5.1 | new | Kalman update derivation, covariance ellipses |
 | 01 | The `OptimalInterpolation` API | 5.2 | port R `01_optimal_interpolation` | `lineax.CG` inner solve, `mask_aware` dispatch |
-| 02 | OI with a Matérn B | 5.3 | new | observed to unobserved coupling, needs gaussx Part 5.00 |
+| 02 | OI with a Matérn B | 5.3 | new | observed to unobserved coupling, needs gaussx Part 8.00 |
 | 03 | The 3DVar cost and its equivalence with BLUE | 6.1, filter 0.7 | new | cost against BLUE, Kalman as sequential 3DVar with B = Pᶠ |
 | 04 | `ThreeDVar` and the choice of minimiser | 6.2 | port R `02_threedvar` | BFGS, nonlinear CG, Gauss–Newton via optimistix |
 | 05 | 3DVar with a nonlinear H | 6.3 | new | `AveragingKernel`, when iterating pays off |
 
 (tutorials-var-vardax-5)=
-### Part 5 · Strong-constraint 4DVar (vardax)
+### Part 8 · Strong-constraint 4DVar (vardax)
 
 With a perfect model the control is the initial state, and the cost is minimised through the adjoint of a rollout.
 
@@ -336,15 +336,15 @@ Already in vardax's docs with no master-list entry (not scoped here, for the own
 - gaussx Part 0.04 Conditionals and the Schur complement: the Kalman gain in BLUE (Part 4.00).
 - gaussx Part 0.06 Covariance updates and the Joseph form: the posterior covariance of the analysis.
 - gaussx Part 1.00 Operators, tags and dispatch: why a diagonal B must be tagged (Part 2.01).
-- gaussx Part 1.07 Woodbury: the observation-space solve behind OI and the dual 3DVar.
-- gaussx Part 1.10 Solver strategies, and Part 1.11 Preconditioned CG and BBMM: the inner CG of incremental 4DVar (Part 7).
-- gaussx Part 5.00 Structured covariances for assimilation (new, below): Matérn and Kronecker B and its square root, for Parts 4.02 and 7.02.
+- gaussx Part 1.04 Woodbury: the observation-space solve behind OI and the dual 3DVar.
+- gaussx Part 5.00 Solver strategies, and Part 5.01 Preconditioned CG and BBMM: the inner CG of incremental 4DVar (Part 7).
+- gaussx Part 8.00 Structured covariances for assimilation (new, below): Matérn and Kronecker B and its square root, for Parts 4.02 and 7.02.
 - gaussx Part 0.08 Differentiating through a solve: gradients through the inner solve (Parts 5.02 and 8.03).
 - vardax Part 4.03 3D-Var against Kalman [filter 0.7] and Part 5.04 4D-Var against differentiable EnKF [filter 0.8]: the contrast for Parts 4 and 5, with the filterax side on [the filter page](#tutorials-filter).
 - pipekit-cycle Part 0.03 The adjoint of a forward model (new, below): VJP against a hand-coded adjoint, for Part 5.02.
 - argminax Part 1.00 Adjoint variants of a minimiser (new, below): the background for Part 8.03.
 - pipekit-train Part 0.00 Training a vardax model in a `TrainingLoop` (new, below): the loop around Part 13.
-- diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.03; pyrox Part 10.00 Scoring a GP's predictions covers the same scores.
+- diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.03; pyrox Part 13.00 Scoring a GP's predictions covers the same scores.
 - geonnax (existing docs, unnumbered): the ConvLSTM and encoder layers under `RecurrentRule` and the AE priors in Part 3.
 - gauss_flows (existing docs, unnumbered): the flow primitives the conditional-flow head would need (Part 9, Missing).
 - sesmax Part 0.00 and 0.01 (new, below) and plumax Part 0.00 (new, below): the models to assimilate into, for Parts 5 to 7 and Part 16.
@@ -435,12 +435,12 @@ An unrolled loop, a `lax.scan` and a checkpointed scan trade compile time, memor
 (tutorials-var-gaussx)=
 ## gaussx: covariances for assimilation (1 notebook)
 
-(tutorials-var-gaussx-5)=
-### Part 5 · Covariances for assimilation (gaussx-linalg)
+(tutorials-var-gaussx-8)=
+### Part 8 · Covariances for assimilation (gaussx-linalg)
 
 A background covariance with structure, Matérn through a sparse SPDE precision or Kronecker in space and time, comes with a square root that preconditions the variational problem.
 
-Parts 0 to 3 are on [the GP page](#tutorials-gp) and Part 4 on [the Bayesian-NN page](#tutorials-bnn).
+Parts 0 to 6 are on [the GP page](#tutorials-gp) and Part 7 on [the Bayesian-NN page](#tutorials-bnn).
 
 **Key equations**
 - Matérn-ν covariance with length-scale ℓ: $k_\nu(r) = \sigma^2 \frac{2^{1-\nu}}{\Gamma(\nu)} (\sqrt{2\nu} r / \ell)^\nu K_\nu(\sqrt{2\nu} r / \ell)$, taken through the SPDE precision on a grid
@@ -455,9 +455,9 @@ Parts 0 to 3 are on [the GP page](#tutorials-gp) and Part 4 on [the Bayesian-NN 
 
 **Links out**
 
-- gaussx Part 1.06 Kronecker eigendecompositions, and Part 1.03 Toeplitz: the factors under the structured B.
-- pyrox Part 2.04 SPDE Matérn on a mesh, as a GMRF: the same precision used as a GP prior.
-- kernellib Part 1.00 Kernel operators: the dense and implicit covariance the SPDE form replaces.
+- gaussx Part 1.03 Kronecker eigendecompositions, and Part 3.00 Toeplitz: the factors under the structured B.
+- pyrox Part 4.01 SPDE Matérn on a mesh, as a GMRF: the same precision used as a GP prior.
+- kernellib Part 2.00 Kernel operators: the dense and implicit covariance the SPDE form replaces.
 - vardax Part 4.02 OI with a Matérn B, and Part 7.02 the control-variable transform: the users of this part.
 
 (tutorials-var-sesmax)=
@@ -541,7 +541,7 @@ The vardax training tasks run under a `TrainingLoop` that adds checkpoints and e
 
 - **gaussx (GP list)**: the Bayesian update in prior, likelihood and posterior form [0.1] is gaussx Part 0.03 (filter 0.2 duplicates it).
 - **gaussx (GP list)**: the Gaussian–Gaussian closure in covariance and information form [0.2] is gaussx Part 0.02 Parameterisations (filter 0.9 duplicates it).
-- **gaussx (GP list) and filterax**: the Kalman update derived from scratch [0.3] is gaussx Part 3.00 Kalman filter and RTS smoother, with [filter 0.3]. vardax keeps its own derivation of BLUE for OI (5.1).
+- **gaussx (GP list) and filterax**: the Kalman update derived from scratch [0.3] is gaussx Part 4.00 Kalman filter and RTS smoother, with [filter 0.3]. vardax keeps its own derivation of BLUE for OI (5.1).
 - **research notebook**: SSH satellite interpolation with `FourDVarNet2D` [20.2], methane single-overpass retrieval [20.3] (the model side is plumax's `solve_coupled`), and multi-instrument fusion of TROPOMI, EMIT and GHGSat [20.4]. They are applied case studies.
 
 (tutorials-var-missing)=

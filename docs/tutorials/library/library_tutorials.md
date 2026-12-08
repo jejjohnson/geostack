@@ -12,7 +12,7 @@ keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
 
 The research notebook holds six tutorial master lists, one per subject.
 Each of their sections now has an owner: the library whose public names it teaches, which writes it into its own tutorial series under the [`repo-tutorials`](#library-tutorials-skill) standard.
-Sixteen libraries own about 480 tutorials between them, from pyrox with 130 to plumax with one.
+Sixteen libraries own about 490 tutorials between them, from pyrox with 136 to plumax with one.
 Applied case studies stay in the research notebook, and sections that need a feature the stack lacks are listed as missing and reported to the library's owner, not written.
 A tutorial that needs background from another library links to that library's tutorial instead of repeating it.
 
@@ -74,11 +74,11 @@ Part numbers are provisional until the order of work is decided; a library's `do
 
 | Library | Parts | Notebooks | From |
 | --- | --- | --- | --- |
-| pyrox | 0–20 | 130 | GP, BNN, Gaussianization |
+| pyrox | 0–23 | 136 | GP, BNN, Gaussianization |
 | gauss_flows | 0–20 | 76 | Gaussianization |
 | filterax | 0–12 | 82 | filtering DA |
 | vardax | 0–17 | 62 | variational DA, filtering DA, neural fields |
-| gaussx | 0–5 | 44 | GP, BNN, variational DA |
+| gaussx | 0–8 | 48 | GP, BNN, variational DA |
 | kernellib | 0–10 | 34 | GP, BNN, Gaussianization |
 | geonnax | 0–7 | 20 | neural fields, BNN |
 | rbig | 0–1 | 11 | Gaussianization |
@@ -93,11 +93,11 @@ Part numbers are provisional until the order of work is decided; a library's `do
 
 gauss_flows keeps the part and section codes of its curriculum page, whose Parts 0 to 8 are merged; its count is of master-list lines, and one merged notebook can cover two.
 
-**pyrox.** Parts 0 to 10 are the GP list ([priors and kernels to applications](#tutorials-gp-pyrox)), Parts 11 to 19 the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 20 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
+**pyrox.** Parts 0 to 13 are the GP list ([one Gaussian in four forms to applications](#tutorials-gp-pyrox)), ordered by the [four forms of the Gaussian](#tutorials-gp-four-forms): moment, precision, spectral and state space, then the approximations and the axes that cut across them. Parts 14 to 22 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 23 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
 
-**gaussx.** Parts 0 to 3 are the GP list (foundations, operators, inference mechanics, Kalman machinery), Part 4 is Bayesian linear models from the Bayesian-NN list, and Part 5 is Covariances for assimilation from the variational list.
+**gaussx.** Parts 0 to 6 are the GP list: foundations, then the operators of each of the four forms (Parts 1 to 4), iterative solvers and inference mechanics. Part 7 is Bayesian linear models from the Bayesian-NN list, and Part 8 is Covariances for assimilation from the variational list.
 
-**kernellib.** Parts 0 to 10 are the GP list. The Bayesian-NN list adds 4.04 (KRR, MAP linear regression and the GP mean), and the Gaussianization list adds 5.05 (MMD and energy distance as sample-quality metrics) and merges its CKA baseline into 5.03.
+**kernellib.** Parts 0 to 10 are the GP list, with the spectral view (Part 1) ahead of operators (Part 2) and feature maps (Part 3). The Bayesian-NN list adds 4.04 (KRR, MAP linear regression and the GP mean), and the Gaussianization list adds 5.05 (MMD and energy distance as sample-quality metrics) and merges its CKA baseline into 5.03.
 
 **vardax.** Parts 0 to 16 are the variational list and Part 17 (physics penalties on a continuous field) is the neural-field list. The filter list's 3D-Var-against-Kalman section merges into 4.03, and its 4D-Var-against-differentiable-EnKF section is 5.04.
 
@@ -107,7 +107,7 @@ gauss_flows keeps the part and section codes of its curriculum page, whose Parts
 
 **integrix.** Part 0 (scans and checkpoints) is the variational list, and Part 1 (neural differential equations) the neural-field list.
 
-**diagnostix.** One Part 0 of probabilistic skill scores: 00 to 02 from the filter list (rank histograms, spread–skill, CRPS), 03 from the Gaussianization list (PIT and coverage for flows), 04 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 10.00 on scoring a GP is a candidate to join it.
+**diagnostix.** One Part 0 of probabilistic skill scores: 00 to 02 from the filter list (rank histograms, spread–skill, CRPS), 03 from the Gaussianization list (PIT and coverage for flows), 04 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 13.00 on scoring a GP is a candidate to join it.
 
 **pipekit-cycle.** One Part 0 of protocols and adjoints; the filter list's cycle-composition section merges into 0.05, which the existing pipekit docs tutorials partly cover.
 
