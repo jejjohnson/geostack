@@ -226,6 +226,14 @@ project:
           children:
             - file: docs/design/geoapps_own_or_borrow.md
             - file: docs/design/geoapps_methane_schema.md
+        - title: Extreme events framework
+          children:
+            - file: docs/design/extremes/extremes_point.md
+            - file: docs/design/extremes/extremes_classes.md
+            - file: docs/design/extremes/extremes_discovery.md
+            - file: docs/design/extremes/extremes_monitoring.md
+            - file: docs/design/extremes/extremes_attribution.md
+            - file: docs/design/extremes/extremes_analysis.md
         - file: docs/design/courses_migration.md
         - file: docs/design/artifacts_migration.md
         - file: docs/design/decisions.md
