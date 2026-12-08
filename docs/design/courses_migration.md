@@ -256,17 +256,19 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
 | The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
 | The six campaign phases, one row per course | the capstone bank, [`tbl-course-capstone-bank-format`](#tbl-course-capstone-bank-format) (exists, a table) | the three campaigns, every course's capstone section |
-| A heat report: return-level map, return-level plot, fan chart, three readers | Visualisation, [`fig-course-visualisation-scene`](#fig-course-visualisation-scene) (exists) | the land extremes campaign |
-| The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign |
+| A heat report: return-level map, return-level plot, fan chart, three readers | Visualisation, [`fig-course-visualisation-scene`](#fig-course-visualisation-scene) (exists) | the land extremes campaign (embedded) |
+| The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign (embedded) |
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
 | The methane data model: scenes to retrievals, plumes, sources, facilities, owners | Data structures, [`fig-course-data-structures-scene`](#fig-course-data-structures-scene) (exists) | Databases, the PostgreSQL schema page |
-| Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign, if its scene is the same; Visualisation |
+| Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign (embedded); Visualisation |
 | Mediterranean marine heatwaves: SST with clouds, one cell against its climatology, tracked events | Algorithms, [`fig-course-algorithms-scene`](#fig-course-algorithms-scene) (exists) | the ocean surface campaign |
-| The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign |
+| The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign (embedded) |
 | A sensor-fusion library: EMIT and Sentinel-2, operators with adjoints, the package | Engineering, [`fig-course-engineering-scene`](#fig-course-engineering-scene) (exists) | none yet |
-| The ocean surface scene | the ocean surface campaign | Geospatial foundations, Scientific ML, Algorithms |
-| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | geoapps: what to own, what to borrow (embed it, if its own figure is the same) |
+| The ocean surface state: mixed layer, fronts, eddies, the sensors above | the ocean surface campaign, [`fig-campaign-ocean-surface-physics`](#fig-campaign-ocean-surface-physics) (exists) | none yet; the campaign embeds the Geospatial, Numerical methods, Scientific ML, Algorithms and Engineering scenes |
+| Each campaign at a glance: six phases left to right | each campaign, `fig-campaign-<name>-runex` (exists) | the capstone bank links them |
+| How a Spanish heatwave forms | the land extremes campaign, [`fig-campaign-land-extremes-physics`](#fig-campaign-land-extremes-physics) (exists) | none yet |
+| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | the three campaigns (embedded); geoapps: what to own, what to borrow (embed it, if its own figure is the same) |
 
 (cm-myst)=
 ## Using MyST to the full
@@ -417,7 +419,7 @@ A cross-reference to a page that lands in a later pull request is written as pla
 | CM-Q1 | Merge the Sources, Land extremes and Ocean surface pages into their campaigns, or trim them to the parts the campaigns do not cover | trim, after pull request 5: the application pages keep the method ladders, the campaigns the phases |
 | CM-Q2 | Generate the tech stack page from the submodules, as the capability indexes are, rather than converting it by hand | yes, once the page format is settled: its table of libraries, versions and imports goes stale with every pin |
 | CM-Q3 | Commit the methane schema's SQL files and test that they load, so the design page cannot drift from working SQL | yes, but in the repository that will own geoapps, not here: geostack has no package |
-| CM-Q4 | Keep an "Open the full page" link to the original HTML for the interactive parts, as some design pages do | no, unless the static version of the ocean experiment card loses something a reader needs |
+| CM-Q4 | Keep an "Open the full page" link to the original HTML for the interactive parts, as some design pages do | resolved 8 Dec 2026: no; the ocean campaign's experiment card is written out as the rules it applies, with the card for its starting choices |
 | CM-Q5 | Number live figures, which MyST numbers only inside `{figure}`, by a caption convention or a build step | not yet: named labels and written link text are enough until a page needs "Figure n" |
 
 (cm-status)=
@@ -444,9 +446,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | 12 · Visualisation and communication | #390 | in review |
 | 13 · Geo-apps and serving | #390 | in review |
 | Capstone bank | #390 | in review |
-| Methane campaign | 5 | not started |
-| Land extremes campaign | 5 | not started |
-| Ocean surface campaign | 5 | not started |
+| Methane campaign | #392 | in review |
+| Land extremes campaign | #392 | in review |
+| Ocean surface campaign | #392 | in review |
 | Tech stack | 6 | not started |
 | geoapps: what to own, what to borrow | 6 | not started |
 | Methane campaign: PostgreSQL schema | 6 | not started |

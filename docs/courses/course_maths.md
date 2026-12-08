@@ -368,7 +368,7 @@ Numerical: Floating Point
 
 **Problem bank.**
 
-- *Worked example.* **Hydrology (Manning's Equation).** Estimating river flow velocity with fractional powers, $v = \tfrac{1}{n} R^{2/3} S^{1/2}$, and checking what units $n$ must carry.
+- *Worked example.* **Hydrology (Manning's Equation).** Estimating river flow velocity with fractional powers, $v = \frac{1}{n} R^{2/3} S^{1/2}$, and checking what units $n$ must carry.
 - *Exercise.* **Planetary Science (Craters).** Meteor Crater is about 1.2 km across and Chicxulub about 180 km. Dimensional analysis gives $d_c \propto (E_k/\rho g)^{1/4}$, so the larger one needed about $150^4 \approx 5 \times 10^8$ times the energy.
 - *Exercise.* **Glaciology (Glacier Flow).** Modeling the deformation of ice using Glen's Flow Law, $\dot{\varepsilon} = A\tau^n$, where strain rate is a power function of stress.
 - *Exercise.* **Iceland (Eruption Plumes).** Using $H \propto Q^{1/4}$ to compare the plumes of Eyjafjallajökull (2010) and Grímsvötn (2011): how much more heat did the taller one need?
@@ -440,9 +440,9 @@ Numerical: Root Finding
 
 **Problem bank.**
 
-- *Worked example.* **Hydraulics (Critical Depth).** Solving the specific-energy cubic $y^3 - Ey^2 + \tfrac{q^2}{2g} = 0$ for river depth; Descartes' rule gives two positive roots, the slow (subcritical) and fast (supercritical) flow states.
+- *Worked example.* **Hydraulics (Critical Depth).** Solving the specific-energy cubic $y^3 - Ey^2 + \frac{q^2}{2g} = 0$ for river depth; Descartes' rule gives two positive roots, the slow (subcritical) and fast (supercritical) flow states.
 - *Exercise.* **Carbon Storage (Sleipner).** Since 1996, Norway's Sleipner project has pumped CO₂ about 1 km under the North Sea; the Van der Waals cubic shows it is a dense supercritical fluid there, not a buoyant gas.
-- *Exercise.* **Glaciology (Ice-Sheet Profile).** Using Nye's parabolic profile $h^2 = \tfrac{2\tau_0}{\rho g}(L - x)$ to predict ice thickness from distance to the margin.
+- *Exercise.* **Glaciology (Ice-Sheet Profile).** Using Nye's parabolic profile $h^2 = \frac{2\tau_0}{\rho g}(L - x)$ to predict ice thickness from distance to the margin.
 - *Exercise.* **Remote Sensing (Spectral Baselines).** Fitting the smooth background of a measured spectrum with a low-order Chebyshev polynomial, a basis that stays well-behaved at the ends of the range where plain powers $x, x^2, x^3$ wobble.
 
 Numerical method: Bisection
@@ -505,14 +505,14 @@ Logarithms and Exponentials
 : Linearizing power-law data, handling orders of magnitude, and the number $e$ as the limit of compounding, $(1 + 1/n)^n$.
 
 Sequences, Recurrences, Counting and Probability
-: Geometric terms and sums; the series $e^x = 1 + x + \tfrac{x^2}{2!} + \cdots$; recurrences $x_{n+1} = f(x_n)$; counting with $\tbinom{n}{k}$; probability and the binomial distribution.
+: Geometric terms and sums; the series $e^x = 1 + x + \frac{x^2}{2!} + \dots$; recurrences $x_{n+1} = f(x_n)$; counting with $\tbinom{n}{k}$; probability and the binomial distribution.
 
 Numerical: Truncation and Simulation
 : Cutting a series off after $N$ terms, and estimating a probability by simulating many random trials (Monte Carlo).
 
 **Problem bank.**
 
-- *Worked example.* **Seismology (Moment Magnitude).** Converting seismic moment to magnitude, $M_w = \tfrac{2}{3}(\log_{10} M_0 - 9.1)$, to handle energy release ranging from $10^{12}$ to $10^{22}$ J.
+- *Worked example.* **Seismology (Moment Magnitude).** Converting seismic moment to magnitude, $M_w = \frac{2}{3}(\log_{10} M_0 - 9.1)$, to handle energy release ranging from $10^{12}$ to $10^{22}$ J.
 - *Exercise.* **Remote Sensing (Atmospheric Absorption).** Using the Beer-Lambert law, $I = I_0 e^{-\tau}$, and logarithms to turn the dimming of sunlight through the air into the amount of gas along its path.
 - *Exercise.* **Climate (When Does the Excess CO₂ Double?).** Stepping the recurrence $C_{n+1} = (1 + r) C_n$ for excess CO₂ above the pre-industrial 280 ppm, and solving $n = \log 2 / \log(1 + r)$.
 - *Exercise.* **Iceland (Swarm b-values).** Measuring the b-value of the Reykjanes Peninsula earthquake swarms before the 2021–2024 eruptions. Is it higher than for ordinary tectonic quakes?
@@ -711,7 +711,7 @@ Labels: [Derivatives](https://openstax.org/details/books/calculus-volume-1), [Se
 
 ::::{solution} course-maths-m6-c2
 :class: dropdown
-**Solution.** Differentiating $g = GM/r^2$ gives $\tfrac{dg}{dr} = -\tfrac{2g}{r} \approx -0.3086$ mGal/m. The Taylor approximation $g(R + h) \approx g(R) - 0.3086 h$ then shows that a 3 m altitude error is about 1 mGal, the whole ore signal.
+**Solution.** Differentiating $g = GM/r^2$ gives $\frac{dg}{dr} = -\frac{2g}{r} \approx -0.3086$ mGal/m. The Taylor approximation $g(R + h) \approx g(R) - 0.3086 h$ then shows that a 3 m altitude error is about 1 mGal, the whole ore signal.
 
 **By computer.** Estimate the gradient by finite differences and watch the error as the step shrinks.
 ::::
@@ -722,7 +722,7 @@ Derivatives
 : The rate of change $dy/dx$, the rules for powers, exponentials and trig functions, and stationary points where the derivative is zero.
 
 Taylor Series and Optimisation
-: $f(x + h) \approx f(x) + h f'(x) + \tfrac{h^2}{2} f''(x)$; when to keep a term; and walking downhill on a misfit to find the best model (gradient descent).
+: $f(x + h) \approx f(x) + h f'(x) + \frac{h^2}{2} f''(x)$; when to keep a term; and walking downhill on a misfit to find the best model (gradient descent).
 
 Numerical: Finite Differences, Dual Numbers and Newton-Raphson
 : Approximating a derivative from nearby values; dual numbers $a + b\varepsilon$ with $\varepsilon^2 = 0$, which carry a value and its exact derivative through any calculation (forward-mode automatic differentiation); and finding roots by repeated linearisation.
@@ -732,7 +732,7 @@ Numerical: Finite Differences, Dual Numbers and Newton-Raphson
 - *Worked example.* **Volcanology (Bomb Range at Reykjanes).** Setting $dR/d\theta = 0$ for $R = v^2 \sin 2\theta / g$ gives the farthest-reaching angle, $45^\circ$; compare the resulting range with the zones closed to hikers around the Reykjanes eruptions.
 - *Exercise.* **Oceanography (Reading the Swell Forecast).** Solving the dispersion relation $\omega^2 = gk\tanh(kh)$ for the wavelength of 12-second swell with Newton-Raphson, because no algebra can.
 - *Exercise.* **Inverse Problems (Gradient Descent).** Finding the depth of a buried dense body that best fits a gravity profile by walking downhill on the misfit between data and model.
-- *Exercise.* **Hydrology (Peak Discharge).** Finding when a storm hydrograph $Q(t) = Q_p \tfrac{t}{t_p} e^{1 - t/t_p}$ peaks by setting $dQ/dt = 0$.
+- *Exercise.* **Hydrology (Peak Discharge).** Finding when a storm hydrograph $Q(t) = Q_p \frac{t}{t_p} e^{1 - t/t_p}$ peaks by setting $dQ/dt = 0$.
 
 Numerical method: Finite differences and Newton-Raphson
 : **Lesson:** Truncation error falls as the step shrinks, until round-off error takes over: there is a best step size. **In code:** Plot finite-difference error against step size on log-log axes and find the minimum.
@@ -803,7 +803,7 @@ Numerical: Quadrature
 
 - *Worked example.* **Oceanography (Hydrostatic Pressure).** Integrating the density function $\rho(z)$ from the surface to the bottom of a trench to find total pressure where density changes with depth.
 - *Exercise.* **Geophysics (Earth's Interior).** A triple integral of density in spherical coordinates gives Earth's mass and moment of inertia, whose value ($\approx 0.33 MR^2$, below $0.4 MR^2$ for a uniform sphere) shows a dense core.
-- *Exercise.* **Hydrology (Will the Reservoir Hold?).** Integrating a storm hydrograph $Q(t) = Q_p \tfrac{t}{t_p} e^{1 - t/t_p}$ by parts to get the total runoff volume, $e Q_p t_p$.
+- *Exercise.* **Hydrology (Will the Reservoir Hold?).** Integrating a storm hydrograph $Q(t) = Q_p \frac{t}{t_p} e^{1 - t/t_p}$ by parts to get the total runoff volume, $e Q_p t_p$.
 - *Exercise.* **Iceland (Jökulhlaup Volume).** Eruptions under Vatnajökull melt ice into a subglacial lake that bursts out as a glacial outburst flood; integrate its hydrograph to get the volume released.
 
 Numerical method: Quadrature
@@ -855,7 +855,7 @@ Labels: [Statistics & Data Analysis](https://openstax.org/details/books/introduc
 
 ::::{solution} course-maths-m8-c2
 :class: dropdown
-**Solution.** Minimising the sum of squared residuals $\sum_i (y_i - a - b t_i)^2$ by setting its derivatives to zero, which gives the slope $b = \tfrac{\sum (t_i - \bar t)(y_i - \bar y)}{\sum (t_i - \bar t)^2}$, then its standard error from the scatter of the residuals. Decades of data shrink the error on the rate well below the noise on any one reading.
+**Solution.** Minimising the sum of squared residuals $\sum_i (y_i - a - b t_i)^2$ by setting its derivatives to zero, which gives the slope $b = \frac{\sum (t_i - \bar t)(y_i - \bar y)}{\sum (t_i - \bar t)^2}$, then its standard error from the scatter of the residuals. Decades of data shrink the error on the rate well below the noise on any one reading.
 
 **By computer.** Resample the record thousands of times (the bootstrap) and compare the spread of slopes with the formula.
 ::::
@@ -873,7 +873,7 @@ Numerical: Monte Carlo and Bootstrap
 
 **Problem bank.**
 
-- *Worked example.* **Geochronology (How Old Is This Rock?).** Propagating a 1% isotope-ratio error into a radiometric age, $\sigma_t \approx \tfrac{\sigma_R}{\lambda(1 + R)}$ from $t = \tfrac{1}{\lambda}\ln(1 + R)$, and asking whether two lavas could be one eruption.
+- *Worked example.* **Geochronology (How Old Is This Rock?).** Propagating a 1% isotope-ratio error into a radiometric age, $\sigma_t \approx \frac{\sigma_R}{\lambda(1 + R)}$ from $t = \frac{1}{\lambda}\ln(1 + R)$, and asking whether two lavas could be one eruption.
 - *Exercise.* **Seismology (Revisiting the b-value).** Fitting the Gutenberg-Richter line of Module 3 properly, with an uncertainty on $b$.
 - *Exercise.* **Hydrology (Rating Curves).** Fitting the power law $Q = a h^{c}$ between river stage and discharge as a straight line in log-log space.
 - *Exercise.* **Iceland (Inflation at Svartsengi).** GNSS stations recorded the ground inflating between the Reykjanes eruptions; fit a line to one inflation phase and give the uplift rate with its uncertainty.
@@ -892,7 +892,7 @@ Assessed by
 
 **Theme:** Fourier Transforms · **Builds on:** [4](#course-maths-m4), [5](#course-maths-m5), [7](#course-maths-m7)
 
-Labels: [Fourier Analysis & Signals](https://see.stanford.edu/Course/EE261), [Modular Arithmetic & Periodicity](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/), [Algorithms & Complexity](https://claude.ai/artifact/EXGawGw882oJEVJFxX2qC1), [Numerical: FFT](https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/).
+Labels: [Fourier Analysis & Signals](https://see.stanford.edu/Course/EE261), [Modular Arithmetic & Periodicity](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/), [Algorithms & Complexity](#course-algorithms), [Numerical: FFT](https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/).
 
 :::{tip} In plain words
 **Geoscience.** The Earth is full of rhythms: ice ages paced by Earth's orbit, tides driven by the Moon and Sun, seasons, eleven-year sunspot cycles in tree rings. Instruments add rhythms of their own, such as electrical hum in seismometers or stripes in satellite images. Separating the real cycles from each other and from the noise is a basic skill.
@@ -1060,7 +1060,7 @@ Labels: [Matrices & Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-alg
 
 ::::{solution} course-maths-m11-c1
 :class: dropdown
-**Solution.** Using a matched filter: estimate the mean $\boldsymbol{\mu}$ and covariance $\Sigma$ of background spectra, then score each pixel by $\alpha = \tfrac{(\mathbf{x} - \boldsymbol{\mu})^\top \Sigma^{-1}\mathbf{t}}{\mathbf{t}^\top \Sigma^{-1}\mathbf{t}}$, where $\mathbf{t}$ is methane's spectral signature. Neighbouring wavelengths are strongly correlated, so $\Sigma$ is ill-conditioned; shrinking it toward a diagonal matrix (regularisation) steadies the inverse. The eigenvectors of $\Sigma$ are the background's EOFs, its main patterns.
+**Solution.** Using a matched filter: estimate the mean $\boldsymbol{\mu}$ and covariance $\Sigma$ of background spectra, then score each pixel by $\alpha = \frac{(\mathbf{x} - \boldsymbol{\mu})^\top \Sigma^{-1}\mathbf{t}}{\mathbf{t}^\top \Sigma^{-1}\mathbf{t}}$, where $\mathbf{t}$ is methane's spectral signature. Neighbouring wavelengths are strongly correlated, so $\Sigma$ is ill-conditioned; shrinking it toward a diagonal matrix (regularisation) steadies the inverse. The eigenvectors of $\Sigma$ are the background's EOFs, its main patterns.
 
 **By computer.** Build $\Sigma$ from a real scene, report its condition number, and compare filter maps with and without regularisation.
 ::::
@@ -1110,7 +1110,7 @@ Assessed by
 
 **Theme:** Discrete Mathematics: Graphs, Grids and Meshes · **Builds on:** [3](#course-maths-m3), [10](#course-maths-m10), [11](#course-maths-m11) · Conservation
 
-Labels: [Networks & Graphs](https://networksciencebook.com/), [Matrices & Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/), [Sets & Boolean Logic](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/), [Algorithms & Complexity](https://claude.ai/artifact/EXGawGw882oJEVJFxX2qC1), [Numerical: Graph Search & Meshing](https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/).
+Labels: [Networks & Graphs](https://networksciencebook.com/), [Matrices & Linear Algebra](https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/), [Sets & Boolean Logic](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/), [Algorithms & Complexity](#course-algorithms), [Numerical: Graph Search & Meshing](https://ocw.mit.edu/courses/18-330-introduction-to-numerical-analysis-spring-2012/).
 
 :::{tip} In plain words
 **Geoscience.** Rain runs downhill into streams that join into rivers; pipelines connect wells to compressors; fractures cross to form paths through rock. Deciding where a raindrop ends up, whether stored CO₂ has an escape route, or which facility a plume came from are all questions about connections. Scattered rain gauges or facilities also need a fair way to split a map into the areas each one represents.
@@ -1204,7 +1204,7 @@ Labels: [Ordinary Differential Equations](https://ocw.mit.edu/courses/18-03-diff
 
 ::::{solution} course-maths-m13-c1
 :class: dropdown
-**Solution.** Modelling the source as a two-state process that switches on at rate $k_{\text{on}}$ and off at rate $k_{\text{off}}$. The chance it is on obeys $\tfrac{dp}{dt} = k_{\text{on}}(1 - p) - k_{\text{off}} p$, solved with an integrating factor: $p$ relaxes exponentially to the persistence $\pi = \tfrac{k_{\text{on}}}{k_{\text{on}} + k_{\text{off}}}$ with timescale $1/(k_{\text{on}} + k_{\text{off}})$.
+**Solution.** Modelling the source as a two-state process that switches on at rate $k_{\text{on}}$ and off at rate $k_{\text{off}}$. The chance it is on obeys $\frac{dp}{dt} = k_{\text{on}}(1 - p) - k_{\text{off}} p$, solved with an integrating factor: $p$ relaxes exponentially to the persistence $\pi = \frac{k_{\text{on}}}{k_{\text{on}} + k_{\text{off}}}$ with timescale $1/(k_{\text{on}} + k_{\text{off}})$.
 
 **By computer.** Simulate many flickering sources, step the ODE with Euler and RK4, and compare both with the exact solution.
 ::::
@@ -1217,7 +1217,7 @@ Labels: [Ordinary Differential Equations](https://ocw.mit.edu/courses/18-03-diff
 
 ::::{solution} course-maths-m13-c2
 :class: dropdown
-**Solution.** Separating variables in the relaxation equation $\tfrac{dh}{dt} = \tfrac{h_0 - h}{\tau}$ to find the exponential uplift path $h(t) = h_0\left(1 - e^{-t/\tau}\right)$. One time constant is a first model; the real curve needs more than one.
+**Solution.** Separating variables in the relaxation equation $\frac{dh}{dt} = \frac{h_0 - h}{\tau}$ to find the exponential uplift path $h(t) = h_0\left(1 - e^{-t/\tau}\right)$. One time constant is a first model; the real curve needs more than one.
 
 **By computer.** Step the same ODE with Euler and with RK4 and compare with the exact curve.
 ::::
@@ -1238,7 +1238,7 @@ Numerical: Time-Stepping
 - *Worked example.* **Volcanology (When Can You Walk on Lava?).** A new lava flow is about 1,100 °C and radiates heat ($\propto T^4$), so step the cooling ODE with Runge-Kutta; then add water cooling, as Heimaey's residents did in 1973 to save their harbour.
 - *Exercise.* **Seismology (Ray Tracing).** Stepping a seismic ray through a velocity model by solving the ray equations as ODEs.
 - *Exercise.* **Weather (Chaos and the Forecast Limit).** Running the Lorenz equations from two almost identical starts to see why weather forecasts lose skill after about two weeks.
-- *Exercise.* **Climate (Warming in the Pipeline).** Solving $C\tfrac{dT}{dt} = F(t) - \lambda T$ for a ramp in forcing with an integrating factor, showing warming lags equilibrium by $C/\lambda$.
+- *Exercise.* **Climate (Warming in the Pipeline).** Solving $C\frac{dT}{dt} = F(t) - \lambda T$ for a ramp in forcing with an integrating factor, showing warming lags equilibrium by $C/\lambda$.
 
 Numerical method: Euler and Runge-Kutta
 : **Lesson:** Stability: too big a step makes a correct method blow up, and stiff problems force tiny steps. **In code:** Plot error against step size for Euler and RK4 on log-log axes, and find where Euler goes unstable.
@@ -1276,7 +1276,7 @@ Labels: [Partial Differential Equations](https://ocw.mit.edu/courses/18-303-line
 
 ::::{solution} course-maths-m14-c1
 :class: dropdown
-**Solution.** Writing methane conservation with the divergence theorem gives the advection-diffusion equation. For steady wind $u$ and cross-wind mixing $D$, the column downwind of a source is $$\Omega(x,y) = \frac{Q}{u\sqrt{4\pi D x/u}}\exp\!\left(-\frac{u y^2}{4Dx}\right),$$ a Gaussian that widens as $\sqrt{x}$. The Péclet number $uL/D$ says whether wind or mixing wins.
+**Solution.** Writing methane conservation with the divergence theorem gives the advection-diffusion equation. For steady wind $u$ and cross-wind mixing $D$, the column downwind of a source is $$\Omega(x,y) = \frac{Q}{u\sqrt{4\pi D x/u}}\exp\left(-\frac{u y^2}{4Dx}\right),$$ a Gaussian that widens as $\sqrt{x}$. The Péclet number $uL/D$ says whether wind or mixing wins.
 
 **By computer.** Solve the 2-D advection-diffusion equation on a grid, check it against the Gaussian, and fit $Q$ to a real plume.
 ::::
@@ -1289,7 +1289,7 @@ Labels: [Partial Differential Equations](https://ocw.mit.edu/courses/18-303-line
 
 ::::{solution} course-maths-m14-c2
 :class: dropdown
-**Solution.** Deriving the error-function solution $$T(z,t) = T_s + (T_m - T_s) \operatorname{erf}\!\left(\frac{z}{2\sqrt{\kappa t}}\right)$$ to predict the temperature at any depth and time; the plate thickens as $\sqrt{\kappa t}$.
+**Solution.** Deriving the error-function solution $$T(z,t) = T_s + (T_m - T_s) \operatorname{erf}\left(\frac{z}{2\sqrt{\kappa t}}\right)$$ to predict the temperature at any depth and time; the plate thickens as $\sqrt{\kappa t}$.
 
 **By computer.** Solve the same problem with an explicit finite-difference scheme and check it against erf.
 ::::
@@ -1369,7 +1369,7 @@ Labels: [Probability](https://openstax.org/details/books/introductory-statistics
 **Toolkit.**
 
 Probability Distributions and Bayes' Theorem
-: Poisson and exponential waiting times, memorylessness, extreme values, and $P(A \mid B) = \tfrac{P(B \mid A) P(A)}{P(B)}$ for updating beliefs.
+: Poisson and exponential waiting times, memorylessness, extreme values, and $P(A \mid B) = \frac{P(B \mid A) P(A)}{P(B)}$ for updating beliefs.
 
 Random Processes and Spatial Statistics
 : Random walks, cellular automata, correlation, covariance, and the variogram that measures how similarity fades with distance.
@@ -1400,7 +1400,7 @@ Builds on: every module · Strands: inverse problems, conservation
 
 The running example ends where real monitoring ends: from raw satellite light over one Permian sub-basin to an annual methane total with an error bar, checked against an independent estimate. Every step is one students have already taken.
 
-This course's row in the methane {term}`campaign` gives the same capstone phase by phase: the maths each of the six phases stands on, from Beer–Lambert in the first look to Poisson processes in the persistence analysis.
+**This course's row in the [methane campaign](#campaign-methane)** gives the same capstone phase by phase: the maths each of the six phases stands on, from Beer–Lambert in the first look to Poisson processes in the persistence analysis.
 
 ::::{exercise} The Permian's methane budget, from one plume to one number
 :label: course-maths-capstone-project
@@ -1423,5 +1423,5 @@ Data: [UNEP Eye on Methane (MARS)](https://methanedata.unep.org), [Carbon Mapper
 From the artifact "Maths for Earth Scientists" ("Introductory Mathematics for Earth Scientists"), draft of 5 December 2026, converted on 8 December 2026.
 Every section, module, challenge and problem of the artifact is here, in the artifact's order, with its wording.
 Changed in conversion: the module chips became the "Labels" line and links; the stage track of each running-example challenge became its subtitle; the challenges became exercises with their solutions folded; the running-example scene became an SVG file with its own light and dark colours.
-Not linked, because their pages are not on this site yet: Problem Bank, methane campaign.
+Not linked, because their pages are not on this site yet: Problem Bank.
 :::

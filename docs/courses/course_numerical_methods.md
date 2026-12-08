@@ -14,7 +14,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-Thirty chapters read as primitives, then the forward model, then the forward model run backwards. The starting point is X.-S. Yang's *Mathematical Modelling for Earth Sciences*, resplit for this stack: inverse problems become a part of their own, random fields join the foundations, and discretisation splits into the equation and its geometry, space and the other coordinates, time, and solve-and-verify. Six chapters carry a probabilistic-numerics counterpart (marked P), after Hennig, Osborne and Kersting. The [operators](#course-operators) course says what each operator is; this one says how to discretise, step and solve it. The running example is a quasi-geostrophic model of the Gulf Stream: built, verified against exact Rossby waves, stepped, and run backwards by 4D-Var and an ensemble filter against altimetry. The methane story that began the set is told at the top of the methane campaign.
+Thirty chapters read as primitives, then the forward model, then the forward model run backwards. The starting point is X.-S. Yang's *Mathematical Modelling for Earth Sciences*, resplit for this stack: inverse problems become a part of their own, random fields join the foundations, and discretisation splits into the equation and its geometry, space and the other coordinates, time, and solve-and-verify. Six chapters carry a probabilistic-numerics counterpart (marked P), after Hennig, Osborne and Kersting. The [operators](#course-operators) course says what each operator is; this one says how to discretise, step and solve it. The running example is a quasi-geostrophic model of the Gulf Stream: built, verified against exact Rossby waves, stepped, and run backwards by 4D-Var and an ensemble filter against altimetry. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 +++
 
@@ -583,7 +583,7 @@ Trade-offs
 : Gauss rules are exact for polynomials and need smooth integrands; Monte Carlo is dimension-free and slow.
 
 Geoscience
-: Kinetic energy $\tfrac12\int|\nabla\psi|^2$ and enstrophy $\tfrac12\int q^2$ over the Gulf Stream box, by quadrature on the grid.
+: Kinetic energy $\frac12\int|\nabla\psi|^2$ and enstrophy $\frac12\int q^2$ over the Gulf Stream box, by quadrature on the grid.
 
 ML
 : Expectations in a loss are integrals; ELBOs are estimated by Monte Carlo quadrature.
@@ -2705,7 +2705,7 @@ This course owns discretisation, stepping, solving and classical estimation. The
 (course-numerical-methods-capstone)=
 ## Capstone: a verified QG model, run backwards
 
-Your {term}`capstone` is this course's row in the ocean-surface campaign: six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the land-extremes campaign.
+Your {term}`capstone` is this course's row in the [ocean-surface campaign](#campaign-ocean-surface): six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane {term}`campaign`(#campaign-methane) and the [land-extremes campaign](#campaign-land-extremes).
 
 ::::{exercise} a verified QG model, run backwards
 :label: course-numerical-methods-capstone-project
@@ -2732,6 +2732,6 @@ Deliverable: a convergence plot at the scheme's order, energy and enstrophy cons
 From the artifact "Numerical methods: the forward model, built and run backwards", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack numerical methods, land-extremes campaign, methane campaign, ocean-surface campaign, their own page.
+Not linked, because their pages are not on this site yet: GeoStack numerical methods, their own page.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

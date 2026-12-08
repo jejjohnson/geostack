@@ -44,7 +44,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | 6 · Statistics | Frequency, intensity and trends, with uncertainty | [1](#course-algorithms-ch1), [20](#course-algorithms-ch20), [22](#course-algorithms-ch22) |
 :::
 
-Running-example data: Copernicus Marine (CMEMS) L3 and L4 SST, including the OSTIA analysis; Argo and surface drifters; CMEMS SSH for eddies. Heatwave definition after [Hobday et al. (2016)](https://doi.org/10.1016/j.pocean.2015.12.014). GeoBench cards: ocn.sst.map, ocn.sst.derive. The methane story that began the set is told at the top of the methane campaign.
+Running-example data: Copernicus Marine (CMEMS) L3 and L4 SST, including the OSTIA analysis; Argo and surface drifters; CMEMS SSH for eddies. Heatwave definition after [Hobday et al. (2016)](https://doi.org/10.1016/j.pocean.2015.12.014). GeoBench cards: ocn.sst.map, ocn.sst.derive. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 (course-algorithms-contents)=
 ## Twenty-five chapters and a capstone
@@ -2021,7 +2021,7 @@ The stack's rule is that JAX is the compiled step and pre- and post-processing s
 (course-algorithms-capstone)=
 ## Capstone: Mediterranean marine heatwaves, found and followed
 
-Your {term}`capstone` is this course's row in the ocean-surface campaign: six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the land-extremes campaign.
+Your {term}`capstone` is this course's row in the [ocean-surface campaign](#campaign-ocean-surface): six pieces, one per phase, from what each sensor sees to a reanalysis, region by region, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane {term}`campaign`(#campaign-methane) and the [land-extremes campaign](#campaign-land-extremes).
 
 ::::{exercise} Mediterranean marine heatwaves, found and followed
 :label: course-algorithms-capstone-project
@@ -2058,6 +2058,6 @@ From the artifact "Algorithms for scientific computing: what a geophysical pipel
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

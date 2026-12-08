@@ -99,9 +99,15 @@ project:
         - file: docs/applications/application_stack.md
           children:
             - file: docs/applications/sources.md
+              children:
+                - file: docs/applications/campaign_methane.md
             - file: docs/applications/ocean_surface.md
+              children:
+                - file: docs/applications/campaign_ocean_surface.md
             - file: docs/applications/sensor_fusion.md
             - file: docs/applications/land_extremes.md
+              children:
+                - file: docs/applications/campaign_land_extremes.md
             - file: docs/applications/calibration.md
         - file: docs/lenses/geobench.md
     - title: GeoModels

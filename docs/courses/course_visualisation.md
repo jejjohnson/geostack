@@ -1483,7 +1483,7 @@ This course owns perception, colour, uncertainty encodings, figures as code and 
 (course-visualisation-capstone)=
 ## Capstone: a Spanish heat report
 
-Your {term}`capstone` is this course's row in the land-extremes campaign: six pieces, one per phase, from the station archive to return-level change per degree, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the [land-extremes campaign](#campaign-land-extremes): six pieces, one per phase, from the station archive to return-level change per degree, each built on the phase before. The project below is where the row ends up. The course also has a row in the methane {term}`campaign`(#campaign-methane) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} a Spanish heat report
 :label: course-visualisation-capstone-project
@@ -1510,6 +1510,6 @@ Deliverable: the plates as SVG and PNG with provenance, the companion page, a th
 From the artifact "Visualisation & Communication: a figure is a measurement instrument", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

@@ -44,7 +44,7 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | 6 · Action | Attribution, notifications and mitigation, tracked to the end | [0](#course-data-structures-ch0), [2](#course-data-structures-ch2), [13](#course-data-structures-ch13), [14](#course-data-structures-ch14), [17](#course-data-structures-ch17) |
 :::
 
-Running-example data: [UNEP Eye on Methane (MARS)](https://methanedata.unep.org) plumes, sources and notifications; the [Carbon Mapper data portal](https://data.carbonmapper.org/); NASA EMIT; Sentinel-2 and TROPOMI on Copernicus; GOES-R ABI and MTG FCI. GeoBench cards: atm.ch4.\*, obs.fusion.temporal. The methane story that began the set is told at the top of the methane campaign.
+Running-example data: [UNEP Eye on Methane (MARS)](https://methanedata.unep.org) plumes, sources and notifications; the [Carbon Mapper data portal](https://data.carbonmapper.org/); NASA EMIT; Sentinel-2 and TROPOMI on Copernicus; GOES-R ABI and MTG FCI. GeoBench cards: atm.ch4.\*, obs.fusion.temporal. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
 (course-data-structures-contents)=
 ## Twenty-two chapters and a capstone
@@ -2047,7 +2047,7 @@ This course is about structures: what holds the data in memory, on disk as array
 (course-data-structures-capstone)=
 ## Capstone: the whole methane data model
 
-Your {term}`capstone` is this course's row in the methane campaign: six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the land-extremes campaign and the ocean-surface campaign.
+Your {term}`capstone` is this course's row in the methane {term}`campaign`(#campaign-methane): six pieces, one per phase, from a first look at the archive to persistence, each built on the phase before. The project below is where the row ends up. The course also has a row in the [land-extremes campaign](#campaign-land-extremes) and the [ocean-surface campaign](#campaign-ocean-surface).
 
 ::::{exercise} the whole methane data model
 :label: course-data-structures-capstone-project
@@ -2078,6 +2078,6 @@ From the artifact "Data structures for scientific computing: what a geophysical 
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
-Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

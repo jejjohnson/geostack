@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="A heat report: a map of Spain’s 50-year return levels in an equal-area projection with the Canaries inset and stippling; a return-level plot for Sevilla now and at +1 °C with its band; a fan chart of heatwave days; three readers; and the pipeline that rebuilds every plate"><style>
-svg{--sky1:#bfe0f5;--sky2:#eef6fb;--ink:#1a2328;--muted:#5b6b74;--bg:#f6f8f9;--surface:#ffffff;--line:#d5dde1;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+svg{--sky1:#bfe0f5;--sky2:#eef6fb;--ink:#1a2328;--muted:#5b6b74;--bg:#f6f8f9;--surface:#ffffff;--line:#d5dde1;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--display:"Barlow Condensed","Arial Narrow",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){svg{--sky1:#1c2a3c;--sky2:#2a3648;--ink:#e2e9ed;--muted:#94a4ac;--bg:#11171b;--surface:#172026;--line:#2a363d}}
 .sl{font:600 17px var(--body);fill:var(--ink)}
 .mk circle{fill:var(--ink);stroke:var(--bg);stroke-width:3}
