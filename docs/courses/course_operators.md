@@ -1805,7 +1805,7 @@ Your {term}`capstone` is this course's row in the methane campaign: six pieces, 
 ::::{exercise} the plume as one composition
 :label: course-operators-capstone-project
 :nonumber:
-Write one Permian retrieval as a chain of operators you can run forwards and backwards, swap one box for a learned one, and carry the result across a year of overpasses. It is the operator part of the maths course's capstone, [The Permian Methane Budget](#course-maths-capstone); the capstone bank has four more, one per GeoStack application.
+Write one Permian retrieval as a chain of operators you can run forwards and backwards, swap one box for a learned one, and carry the result across a year of overpasses. It is the operator part of the maths course's capstone, [The Permian Methane Budget](#course-maths-capstone); the [capstone bank](#course-capstone-bank) has four more, one per GeoStack application.
 
 - **Forward.** The chain $\mathcal{S} \circ \mathcal{B} \circ \mathcal{C}_{\mathrm{SRF}} \circ \mathcal{N}_{\mathrm{BL}} \circ \mathcal{G}$ as composed operators in JAX (chapters 2–7, 9), each with its adjoint passing a dot-product test.
 - **Properties.** The singular values of $\mathcal{G}$ for a source field and for one point source, and where the matched filter's linearisation breaks (0, 1, 6).
@@ -1820,13 +1820,13 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), **operators**, [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Operators: the parts every forward model, learned model and inversion is built from", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing, capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
+Not linked, because their pages are not on this site yet: GeoStack — missing operators, Operator curriculum: what GeoStack is missing, land-extremes campaign, methane campaign, ocean-surface campaign.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

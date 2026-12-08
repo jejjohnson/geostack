@@ -2052,7 +2052,7 @@ Your {term}`capstone` is this course's row in the methane campaign: six pieces, 
 ::::{exercise} the whole methane data model
 :label: course-data-structures-capstone-project
 :nonumber:
-Build the in-memory and on-disk structures for a year of methane monitoring over one basin, from scenes to mitigation, and show that every link can be followed both ways: from a plume to its parent company, and from a company to every plume and notification. It is this course's cell in the capstone bank.
+Build the in-memory and on-disk structures for a year of methane monitoring over one basin, from scenes to mitigation, and show that every link can be followed both ways: from a plume to its parent company, and from a company to every plume and notification. It is this course's cell in the [capstone bank](#course-capstone-bank).
 
 - **Scenes.** Polar swaths, UTM tiles and geostationary frames as carriers with CRS and time (3, 4, 9), masks kept (5), chunked on disk (19, 20).
 - **Retrieval and plumes.** Enhancement maps keyed by model version (7, 19); plumes labelled by union-find with pixels as offsets (6, 16); outlines as polygons (8).
@@ -2070,7 +2070,7 @@ Deliverable: the structures as a small package, a diagram of the data model, and
 - **Running computation many times** (runtimes, pipelines, reliability, serving): the companion [orchestration curriculum](#course-orchestration).
 - **Managing data over time** (tables, query engines, indexes in practice, catalogues, transactions and versioning): the companion [databases curriculum](#course-databases).
 - **The maths and the operators**: [Maths for Earth Scientists](#course-maths) and the [operator curriculum](#course-operators).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), **data structures**, [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), **data structures**, [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
@@ -2078,6 +2078,6 @@ From the artifact "Data structures for scientific computing: what a geophysical 
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
-Not linked, because their pages are not on this site yet: capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
+Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

@@ -255,7 +255,8 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The ten GeoStack steps, each owned by a course | the hub | the computing courses |
 | The course map: four layers, thirteen courses | the hub, [`fig-course-hub-set`](#fig-course-hub-set) (exists) | the capstone bank |
 | The altimetry scene: orbit, range, heights, swath, time, grid | Geospatial foundations, [`fig-course-geospatial-scene`](#fig-course-geospatial-scene) (exists) | the ocean surface campaign, if its own scene does not cover altimetry |
-| The six campaign phases, one row per course | the capstone bank | the three campaigns, every course's capstone section |
+| The six campaign phases, one row per course | the capstone bank, [`tbl-course-capstone-bank-format`](#tbl-course-capstone-bank-format) (exists, a table) | the three campaigns, every course's capstone section |
+| A heat report: return-level map, return-level plot, fan chart, three readers | Visualisation, [`fig-course-visualisation-scene`](#fig-course-visualisation-scene) (exists) | the land extremes campaign |
 | The methane scene in cross-section: reservoir, well, plume, sunlight, satellite, overpasses | Maths for Earth scientists, [`fig-course-maths-scene`](#fig-course-maths-scene) (exists) | Operators and Mathematical modelling (embedded: their sources drew the same scene); Data structures, Orchestration, the methane campaign |
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
@@ -265,7 +266,7 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The methane pipeline: triggers, a scheduler, four lanes | Orchestration, [`fig-course-orchestration-scene`](#fig-course-orchestration-scene) (exists) | the methane campaign |
 | A sensor-fusion library: EMIT and Sentinel-2, operators with adjoints, the package | Engineering, [`fig-course-engineering-scene`](#fig-course-engineering-scene) (exists) | none yet |
 | The ocean surface scene | the ocean surface campaign | Geospatial foundations, Scientific ML, Algorithms |
-| The geoapps platform: six kinds of app over one schema | geoapps: what to own, what to borrow | Geo-apps and serving |
+| The geoapps platform: a browser reading storage directly, a thin API, identity, PostGIS, six apps | Geo-apps and serving, [`fig-course-geo-apps-scene`](#fig-course-geo-apps-scene) (exists) | geoapps: what to own, what to borrow (embed it, if its own figure is the same) |
 
 (cm-myst)=
 ## Using MyST to the full
@@ -440,9 +441,9 @@ Update this table in every pull request of the migration: the pull request numbe
 | 9 · Databases | #389 | in review |
 | 10 · Orchestration | #389 | in review |
 | 11 · Engineering | #389 | in review |
-| 12 · Visualisation and communication | 4 | not started |
-| 13 · Geo-apps and serving | 4 | not started |
-| Capstone bank | 4 | not started |
+| 12 · Visualisation and communication | #390 | in review |
+| 13 · Geo-apps and serving | #390 | in review |
+| Capstone bank | #390 | in review |
 | Methane campaign | 5 | not started |
 | Land extremes campaign | 5 | not started |
 | Ocean surface campaign | 5 | not started |

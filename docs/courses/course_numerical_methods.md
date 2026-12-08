@@ -2710,7 +2710,7 @@ Your {term}`capstone` is this course's row in the ocean-surface campaign: six pi
 ::::{exercise} a verified QG model, run backwards
 :label: course-numerical-methods-capstone-project
 :nonumber:
-Build a QG model of the Gulf Stream you can trust, then run it backwards against altimetry and calibrate its two free parameters. It is this course's cell in the capstone bank (card ocn.ssh.forecast); the bank has a project in each other application too.
+Build a QG model of the Gulf Stream you can trust, then run it backwards against altimetry and calibrate its two free parameters. It is this course's cell in the [capstone bank](#course-capstone-bank) (card ocn.ssh.forecast); the bank has a project in each other application too.
 
 - **The equation.** QG potential vorticity with forcing, drag and hyperviscosity, scaled for the Gulf Stream (8, 9), on a C grid at half the deformation radius (10, 11).
 - **Discretised.** The Arakawa Jacobian and a flux-form PV scheme, checked against a spectral model (12–14), with vertical modes for the deformation radius (17).
@@ -2725,13 +2725,13 @@ Deliverable: a convergence plot at the scheme's order, energy and enstrophy cons
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), **numerical methods**, [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Numerical methods: the forward model, built and run backwards", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: GeoStack numerical methods, capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, their own page, visualisation & communication.
+Not linked, because their pages are not on this site yet: GeoStack numerical methods, land-extremes campaign, methane campaign, ocean-surface campaign, their own page.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

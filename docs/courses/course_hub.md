@@ -16,7 +16,7 @@ numbering:
 Thirteen courses, each with a {term}`running example` of its own from one of the GeoStack applications: methane from the Permian Basin (maths, operators, modelling, data structures, orchestration, geo-apps), the ocean surface over the Gulf Stream and the Mediterranean (geospatial, numerical methods, scientific ML, algorithms), land heat extremes in Spain (databases, visualisation and communication) and sensor fusion (engineering).
 Two are foundations ([Maths for Earth Scientists](#course-maths) and [geospatial foundations](#course-geospatial)); four are theory (operators, numerical methods, scientific ML and mathematical modelling); five are computing, each looking at the same pipeline from one side: what it holds (data structures), computes (algorithms), keeps and finds (databases), runs (orchestration), and the code that does it (engineering); and two are delivery: how results are shown (visualisation and communication) and served to people who act on them (geo-apps and serving).
 The first four computing courses map onto the ten steps of the [data-engineering lens](#lens-data-engineering); the orchestration course draws that map.
-The {term}`capstone bank` gives every course a project in each of the GeoStack applications.
+The [capstone bank](#course-capstone-bank) gives every course a project in each of the GeoStack applications.
 
 +++
 
@@ -52,8 +52,8 @@ Every course has the same shape: a running example, a contents strata, chapters 
 </div></div>
 <div class="gs-arrow"><span class="gs-arrow-label">feeds</span></div>
 <div class="gs-co-row"><div class="gs-co-rowlabel"><span>Delivery</span><span class="gs-co-rowsub">to people</span></div><div class="gs-co-tiles">
-<a class="gs-co-tile gs-co-comp" href="#course-hub-visualisation"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></a>
-<a class="gs-co-tile gs-co-per" href="#course-hub-geo-apps"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></a>
+<a class="gs-co-tile gs-co-comp" href="#course-visualisation"><span class="gs-co-tkind">course 12</span><span class="gs-co-tname">Visualisation and communication</span><span class="gs-co-tgloss">perception, colour, honest maps, uncertainty on display, figures as code, static reports</span></a>
+<a class="gs-co-tile gs-co-per" href="#course-geo-apps"><span class="gs-co-tkind">course 13</span><span class="gs-co-tname">Geo-apps and serving</span><span class="gs-co-tgloss">the read/write web boundary: direct reads, thin APIs, identity, validation and the loop back</span></a>
 </div></div>
 </div>
 
@@ -74,8 +74,8 @@ The thirteen courses in their four layers, read top to bottom; each layer feeds 
 | Theory | [Mathematical modelling](#course-modelling) | the modelling cycle: question, hypothesis ladder, the six steps, twins and references, model choice | operators and numerical methods (what to build), scientific ML (how to fit it), GeoBench (how to score it) |
 | Theory | [Scientific ML](#course-scientific-ml) | representation, models, inference, physics in the loop, evaluation, decisions, ML methodology | orchestration (training, serving, evaluation runs), GeoBench |
 | Computing | Data structures, algorithms, databases, orchestration, engineering | held, computed, kept, run, and the code that does it | each other, by the boundaries tables on each page |
-| Delivery | Visualisation and communication | perception and colour, honest maps, uncertainty on display, figures rebuilt by the pipeline, static web reports | geo-apps and serving (encodings), reviewers and decision-makers |
-| Delivery | Geo-apps and serving | the read/write web boundary: direct reads, browser compute, thin APIs, dynamic tiling, identity, signed URLs, licences, validation and concurrent writes, watchlists, the feedback loop | the geoapps platform; vetted labels back to databases, orchestration, scientific ML and GeoBench |
+| Delivery | [Visualisation and communication](#course-visualisation) | perception and colour, honest maps, uncertainty on display, figures rebuilt by the pipeline, static web reports | geo-apps and serving (encodings), reviewers and decision-makers |
+| Delivery | [Geo-apps and serving](#course-geo-apps) | the read/write web boundary: direct reads, browser compute, thin APIs, dynamic tiling, identity, signed URLs, licences, validation and concurrent writes, watchlists, the feedback loop | the geoapps platform; vetted labels back to databases, orchestration, scientific ML and GeoBench |
 :::
 
 No gap stays open between layers: geospatial practice has its own course, and decisions (the value of information) are scientific-ML chapter 20.
@@ -123,7 +123,7 @@ The lenses' [trivium](#lens-five-lenses-trivium) is a second way to group the sa
 
 Every course ends in a {term}`capstone`: its row in a {term}`campaign`.
 A campaign works one GeoStack application through six {term}`phases <phase>` (explore, reference, learn, monitor, attribute, analyse), with its own data, model, pipeline and app at each phase.
-The capstone bank is the entry point; the methane, land-extremes and ocean-surface campaigns are written out, and the tech stack page lists the libraries behind them and which course meets which.
+The [capstone bank](#course-capstone-bank) is the entry point; the methane, land-extremes and ocean-surface campaigns are written out, and the tech stack page lists the libraries behind them and which course meets which.
 Every project is scored against a [GeoBench](#lens-geobench) card, and can be climbed from an identical twin to real data with an independent reference.
 
 (course-hub-courses)=
@@ -405,7 +405,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-visualisation)=
-### 12 · Visualisation and communication
+### [12 · Visualisation and communication](#course-visualisation)
 
 ::::{div}
 :class: gs-co-course gs-co-comp
@@ -428,7 +428,7 @@ In the order of the layers, foundations first: for each course, the question it 
 ::::
 
 (course-hub-geo-apps)=
-### 13 · Geo-apps and serving
+### [13 · Geo-apps and serving](#course-geo-apps)
 
 ::::{div}
 :class: gs-co-course gs-co-per
@@ -540,6 +540,6 @@ Analyst and tool builder
 From the artifact "Computing for geoscience: thirteen courses, five applications", the course overview of 5 December 2026, converted on 7 December 2026.
 Kept: the whole set as a figure and a table, the data-level transitions, the trivium, the capstones, every course card, what the courses share, who owns what, and the reading orders.
 Changed in conversion: the course cards are in course order rather than the artifact's; the "Status" column of the layer table, which said "course" on every row, is dropped; the processing-levels section embeds the data levels lens's figure in place of a one-line ladder; and the "Docs and notes" list keeps only the pages that are on this site.
-Not linked yet, because their pages have not moved: the other twelve courses, the capstone bank, the three campaigns and the tech stack.
+Not linked yet, because their pages have not moved: the three campaigns and the tech stack.
 Left as artifacts, so not listed: the geoapps design doc, the knowledge base, the skill tree audit, meshax, the interpolation package, the filterax and vardax realignment, the numerical methods design doc, the operator curriculum's gap list, the maths curriculum notes, the notation guide, kernels to attention, Navier–Stokes nine ways, dimensionality reduction, the persistency point process, and the drafts the campaigns replaced.
 :::

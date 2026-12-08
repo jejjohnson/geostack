@@ -2035,7 +2035,7 @@ Your {term}`capstone` is this course's row in the ocean-surface campaign: six pi
 ::::{exercise} an SSH map you can defend
 :label: course-scientific-ml-capstone-project
 :nonumber:
-Map the Gulf Stream's sea-surface height from along-track altimetry with three methods, validated against a held-out satellite, calibrated, and scored against DUACS, with a decision about where to sample next. It is this course's cell in the capstone bank (card ocn.ssh.map).
+Map the Gulf Stream's sea-surface height from along-track altimetry with three methods, validated against a held-out satellite, calibrated, and scored against DUACS, with a decision about where to sample next. It is this course's cell in the [capstone bank](#course-capstone-bank) (card ocn.ssh.map).
 
 - **Prior.** A space–time covariance learned over many days (3, 5, 9), and a QG ensemble (6).
 - **Maps.** OI and 4D-Var with QG (8, 14), a 4DVarNet trained on the OSSE (10), an amortized network (12).
@@ -2050,13 +2050,13 @@ Deliverable: three maps of one year with their spreads, a score table on the dat
 ## Further reading in GeoStack
 
 - **The docs:** the [data-engineering lens](#lens-data-engineering), the [five lenses](#lens-five-lenses) and the [application stack](#app-application-stack).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), **scientific ML**, [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), **scientific ML**, [data structures](#course-data-structures), [algorithms](#course-algorithms), [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
 From the artifact "Scientific ML: learning from geoscience data, with physics and honest uncertainty", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, scientific-ML lens, visualisation & communication.
+Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign, scientific-ML lens.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

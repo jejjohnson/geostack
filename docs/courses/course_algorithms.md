@@ -2026,7 +2026,7 @@ Your {term}`capstone` is this course's row in the ocean-surface campaign: six pi
 ::::{exercise} Mediterranean marine heatwaves, found and followed
 :label: course-algorithms-capstone-project
 :nonumber:
-Build the algorithms that turn forty-two years of cloudy satellite SST into a catalogue of marine heatwaves with their tracks, eddies and trends, each step costed and each answer with an error bar. It is this course's cell in the capstone bank (card ocn.sst.derive).
+Build the algorithms that turn forty-two years of cloudy satellite SST into a catalogue of marine heatwaves with their tracks, eddies and trends, each step costed and each answer with an error bar. It is this course's cell in the [capstone bank](#course-capstone-bank) (card ocn.sst.derive).
 
 - **Archive.** Files parsed and deduplicated (3), the cost of a pass counted (0, 1).
 - **Daily maps.** Swaths binned (14), clouds filled by OI and SVD (19, 21), scored on withheld pixels.
@@ -2050,7 +2050,7 @@ Covered in the companion lenses instead:
 - **The maths prerequisites** (linear algebra, calculus, probability): [Maths for Earth Scientists](#course-maths).
 - **Data structures** (arrays and amortised growth, stacks and queues, hash tables, balanced trees, B-trees, heaps, tries, union-find, interval and Fenwick trees): the companion [data-structures curriculum](#course-data-structures). Each card here names the structures it needs, as a link to that course.
 - **Automatic differentiation**: an algorithm, but the operator lens owns it as Jacobian–vector and vector–Jacobian products (its chapter 6).
-- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), **algorithms**, [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), visualisation & communication and geo-apps & serving; all of them on the [course overview](#course-hub).
+- **The whole set:** [Maths for Earth Scientists](#course-maths), [geospatial foundations](#course-geospatial), [operators](#course-operators), [numerical methods](#course-numerical-methods), [mathematical modelling](#course-modelling), [scientific ML](#course-scientific-ml), [data structures](#course-data-structures), **algorithms**, [databases](#course-databases), [orchestration](#course-orchestration), [engineering](#course-engineering), [visualisation & communication](#course-visualisation) and [geo-apps & serving](#course-geo-apps); all of them on the [course overview](#course-hub).
 
 :::{admonition} Sources and status
 :class: dropdown
@@ -2058,6 +2058,6 @@ From the artifact "Algorithms for scientific computing: what a geophysical pipel
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
-Not linked, because their pages are not on this site yet: capstone bank, geo-apps & serving, land-extremes campaign, methane campaign, ocean-surface campaign, visualisation & communication.
+Not linked, because their pages are not on this site yet: land-extremes campaign, methane campaign, ocean-surface campaign.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::
