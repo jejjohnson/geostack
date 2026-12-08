@@ -196,6 +196,6 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | Knowledge base | | waiting for a go-ahead |
 | Methane explainers (6 pages) | #398 | in review |
 | Maths explainers (4 pages) | #399 | in review |
-| Plume vetting (radtrax 4 and 5), energy-based models, meshax, porting manifold_learning | this PR's | in review |
+| Plume vetting (radtrax 4 and 5), energy-based models, meshax, porting manifold_learning | #401 | in review |
 | Design docs: contracts, cell bases, ferreus_rbf | | waiting for a go-ahead |
 | pipekit rollouts | | waiting for a go-ahead |
