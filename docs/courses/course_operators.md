@@ -1733,7 +1733,7 @@ Kept from the operator lens: each topic against the libraries that hold it, as c
 (course-operators-missing)=
 ## What's missing
 
-The gaps that land in functax and integrix, with their maths, API and phases, are in the design [*GeoStack — missing operators*](../design/missing_operators.md); a longer list ranked by priority is in *Operator curriculum: what GeoStack is missing*. In short:
+The gaps that land in functax and integrix, with their maths, API and phases, are in the design [*GeoStack — missing operators*](../design/missing_operators.md); a longer list ranked by priority is in [*Operator curriculum: what GeoStack is missing*](#design-operator-gaps). In short:
 
 - **In the design:** filters with adjoints (F1), grid transfer (F2), the trace (F3), integral operators and spectral responses (I1, I2), Green's operators (I3), second-kind integral equations (I4); Laplace, Z and Radon reserved (F4).
 - **Persistence (chapters 5 and 8):** persistency for history-dependent sources (Hawkes, renewal), on–off duty-cycle models, an overpass schedule as a thinning operator, superposition across sources as one operator.
@@ -1827,6 +1827,6 @@ Deliverable: the chain as a small package of operators with adjoint tests, a one
 From the artifact "Operators: the parts every forward model, learned model and inversion is built from", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene, the same as Maths for Earth Scientists', is embedded from that page; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: Operator curriculum: what GeoStack is missing.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

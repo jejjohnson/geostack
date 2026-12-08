@@ -3038,3 +3038,28 @@ a.gs-ts-chip:hover { text-decoration: underline !important; }
 .gs-ts-down { text-align: center; font-size: 0.75rem; color: var(--gs-muted); }
 .gs-ts-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-size: 0.8125rem; }
 .gs-ts-key .gs-ts-chip { border: none; padding: 0; background: none; }
+
+/* ---------------------------------------------------------------------------
+   gs-pb-: the problem bank. Nine subfield colours (--sfc), subfield pills,
+   and the coverage matrix (a grid of divs: MyST keeps classes, not styles). */
+.gs-pb-sf0 { --sfc: #e07a2f; } .gs-pb-sf1 { --sfc: #5b8fd6; } .gs-pb-sf2 { --sfc: #1e7f9a; }
+.gs-pb-sf3 { --sfc: #6fa8cf; } .gs-pb-sf4 { --sfc: #3d9a6b; } .gs-pb-sf5 { --sfc: #8c6a42; }
+.gs-pb-sf6 { --sfc: #c0392b; } .gs-pb-sf7 { --sfc: #8a6a95; } .gs-pb-sf8 { --sfc: #55597a; }
+html.dark .gs-pb-sf5 { --sfc: #b8925f; } html.dark .gs-pb-sf6 { --sfc: #e0675a; }
+html.dark .gs-pb-sf7 { --sfc: #b493c0; } html.dark .gs-pb-sf8 { --sfc: #9a9ec4; }
+span.gs-pb-sf { display: inline-block; padding: 0 7px; border-radius: 999px; font-size: 0.8125rem; white-space: nowrap;
+  border: 1px solid var(--sfc); background: color-mix(in srgb, var(--sfc) 14%, transparent); }
+.gs-pb-matrix { display: grid; grid-template-columns: minmax(9rem, 14rem) repeat(9, minmax(1.6rem, 1fr)); gap: 2px; font-size: 0.8125rem; }
+.gs-pb-corner { min-height: 7.5rem; }
+.gs-pb-col { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; border-bottom: 3px solid var(--sfc); }
+.gs-pb-col span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; color: var(--gs-muted); }
+.gs-pb-row { display: block; min-width: 0; align-self: center; padding: 2px 6px 2px 0; color: inherit !important; text-decoration: none !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+a.gs-pb-row:hover { text-decoration: underline !important; }
+.gs-pb-cell { display: flex; align-items: center; justify-content: center; min-height: 1.6rem; border-radius: 3px; font-variant-numeric: tabular-nums; }
+.gs-pb-v0 { color: var(--gs-muted); }
+.gs-pb-v1 { background: color-mix(in srgb, var(--sfc) 25%, transparent); }
+.gs-pb-v2 { background: color-mix(in srgb, var(--sfc) 45%, transparent); }
+.gs-pb-v3 { background: color-mix(in srgb, var(--sfc) 68%, transparent); color: #fff; }
+.gs-pb-v4 { background: var(--sfc); color: #fff; }
+.gs-pb-total { font-weight: 600; border-top: 1px solid var(--gs-muted); }
+@media (max-width: 560px) { .gs-pb-matrix { grid-template-columns: 6.5rem repeat(9, minmax(1.4rem, 1fr)); font-size: 0.75rem; } }
