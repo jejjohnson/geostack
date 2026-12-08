@@ -1,0 +1,47 @@
+# Domain layer, geoscience, extremes: nouns. Each is a general noun plus fixed property
+# values (`declares`). Two state their own dims, because no general noun has them yet.
+- id: daily_temperature
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: Daily maximum air temperature near the surface, in every cell of a regional grid.
+  declares: {units: "K"}
+- id: calendar_day
+  layer: domain
+  part: noun
+  is: time_labels
+  summary: The day of the year of every time step, 1 to 366.
+  declares: {units: "1"}
+- id: heat_threshold
+  layer: domain
+  part: noun
+  kind: volume
+  summary: The temperature a day has to pass to count as hot, for every day of the year and every cell.
+  dims: [calendar_day, cell]
+  declares: {units: "K"}
+- id: hot_day_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day is above its threshold.
+  declares: {units: "1"}
+- id: heat_spell_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day is in a run of hot days that is long enough.
+  declares: {units: "1"}
+- id: heatwave_labels
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: The number of the heatwave each cell on each day belongs to, or zero.
+  declares: {units: "1"}
+# A table's fields each have their own units; the grammar can only say so in words.
+- id: heatwave_events
+  layer: domain
+  part: noun
+  is: record_table
+  summary: One record per heatwave, with its first day, its length in days, the cells it reached and its highest temperature.
+  dims: [event, field]
+  declares: {units: "one per field"}

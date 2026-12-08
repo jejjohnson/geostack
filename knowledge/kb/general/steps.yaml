@@ -221,13 +221,29 @@
   part: strategy
   rung: primitive
   verb: traversal
-  summary: Group the marked cells that touch each other, by visiting neighbours from each unvisited cell.
-  math: "labels = components of the graph whose nodes are marked cells and whose edges join neighbours"
+  summary: Group the marked elements that touch each other, by visiting neighbours from each unvisited element.
+  hides: >-
+    What "touch" means: along which dims two elements are neighbours, and whether diagonals
+    count. On a grid over time, a neighbour may be the same cell on the next day.
+  math: "labels = components of the graph whose nodes are marked elements and whose edges join neighbours"
+  # The dims are a symbol: a clause says what an element is (a cell; a cell on a day).
   contract:
     inputs:
-      above: {dims: [cell], units: "1"}
+      above: {dims: ["{element}"], units: "1"}
     outputs:
-      labels: {dims: [cell], units: "1"}
+      labels: {dims: ["{element}"], units: "1"}
+  # It answered only as a step of threshold_mask and connected_excess_test until the
+  # heatwave sentence asked for the groups themselves.
+  satisfies:
+    - {answer: assignment, criterion: one_group_per_connected_region}
+  costs:
+    time: {expr: "10*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    scipy: "labels, count = ndimage.label(above)"
 
 - id: binary_dilation
   layer: general

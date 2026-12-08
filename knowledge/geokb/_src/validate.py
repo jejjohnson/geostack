@@ -141,6 +141,8 @@ def references(entry: Entry) -> list[str]:
         names += [entry["input"], entry["output"], entry["answer"]["kind"]]
         names += entry.get("given", [])
         names += list(entry.get("bindings", {}))
+        grouped = [b.get("grouped", {}) for b in entry.get("bindings", {}).values()]
+        names += [group["by"] for group in grouped if "by" in group]
     if entry.get("part") == "implementation":
         names.append(entry["strategy"])
     if entry.get("part") == "sentence":
@@ -229,6 +231,48 @@ def _check_implementation(knowledge_base: KnowledgeBase, link: Entry) -> list[st
     return problems
 
 
+def bound_dims(template: list[str], binding: Entry) -> list[str] | None:
+    """The dims a noun must have to fill one argument of a contract.
+
+    A contract may name a dim as a free symbol, ``"{element}"``, and a binding says
+    what it stands for: ``dims: {element: [time, cell]}``. A binding may also apply
+    the strategy independently along dims the contract does not mention
+    (``lifted_over``), and inside groups of the elements along some dims
+    (``grouped``). An argument that holds the grouped dims is one group's members;
+    any other argument holds one value per group, so it gains the group dim.
+
+    Returns:
+        The dims, or ``None`` when the contract uses a symbol the binding leaves free.
+
+    Examples:
+        >>> bound_dims(["cell"], {})
+        ['cell']
+        >>> bound_dims(["{element}"], {"dims": {"element": ["time", "cell"]}})
+        ['time', 'cell']
+        >>> bound_dims(["{element}"], {}) is None
+        True
+        >>> grouped = {"dims": ["time"], "by": "calendar_day", "as": "calendar_day"}
+        >>> binding = {"dims": {"sample": ["time"]}, "lifted_over": ["cell"]}
+        >>> binding["grouped"] = grouped
+        >>> bound_dims(["{sample}"], binding)
+        ['time', 'cell']
+        >>> bound_dims([], binding)
+        ['calendar_day', 'cell']
+    """
+    symbols = binding.get("dims", {})
+    full: list[str] = []
+    for dim in template:
+        is_symbol = dim.startswith("{") and dim.endswith("}")
+        if is_symbol and dim[1:-1] not in symbols:
+            return None
+        full += symbols[dim[1:-1]] if is_symbol else [dim]
+    lifted = binding.get("lifted_over", [])
+    grouped = binding.get("grouped")
+    if grouped is not None and not set(grouped["dims"]) <= set(full):
+        return [grouped["as"], *full, *lifted]
+    return [*full, *lifted]
+
+
 def _bound_units(template: str, units: dict[str, str]) -> str:
     bound = template
     for symbol, value in units.items():
@@ -253,15 +297,41 @@ def _check_bindings(knowledge_base: KnowledgeBase, clause: Entry) -> list[str]:
                 continue
             for argument, noun in bound.items():
                 dims = noun_attribute(knowledge_base, noun, "dims")
-                if dims != contract[argument]["dims"]:
+                expected = bound_dims(contract[argument]["dims"], binding)
+                if expected is None:
+                    problems.append(f"{where}: {argument} has a dim left unbound")
+                elif dims != expected:
                     problems.append(f"{where}: {argument} dims differ from {noun}")
                 units = _bound_units(contract[argument]["units"], binding["units"])
                 if units != noun_attribute(knowledge_base, noun, "units"):
                     problems.append(f"{where}: {argument} units differ from {noun}")
+        key = binding.get("grouped", {}).get("by")
+        if key is not None and key not in (clause["input"], *clause.get("given", [])):
+            problems.append(f"{where}: groups by {key}, which the clause does not read")
         for target, source in binding.get("passes", {}).items():
             passed = resolve_noun(knowledge_base, target)["id"]
             if passed != resolve_noun(knowledge_base, source)["id"]:
                 problems.append(f"{where}: {target} is not a {source}")
+    return problems
+
+
+def _check_groups(
+    knowledge_base: KnowledgeBase, sentence: Entry, parse: Entry
+) -> list[str]:
+    """A binding groups its elements exactly when its clause sits in a ``group_by``."""
+    problems = []
+    where = f"{sentence['id']}/{parse['id']}"
+    for item in parse["clauses"]:
+        phrase = item if isinstance(item, dict) else {"clauses": [item]}
+        asked = phrase.get("group_by")
+        for name in phrase["clauses"]:
+            for strategy, binding in knowledge_base[name].get("bindings", {}).items():
+                found = binding.get("grouped", {}).get("as")
+                if found != asked:
+                    problems.append(
+                        f"{where}: {name}/{strategy} groups by {found}, "
+                        f"and the parse by {asked}"
+                    )
     return problems
 
 
@@ -274,6 +344,7 @@ def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]
         for _, count in flatten(parse):
             if count is not None and count not in sentence["sizes"]:
                 problems.append(f"{sentence['id']}: no size for repeat count {count!r}")
+        problems += _check_groups(knowledge_base, sentence, parse)
         found = check_parse(knowledge_base, sentence, parse)
         if parse["status"] == "accepted":
             problems += found

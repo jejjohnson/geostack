@@ -24,3 +24,9 @@
   symbol: fixed point
   summary: repeat a phrase until a condition holds
   joins: phrase_output_equals_its_input
+- id: group_by
+  layer: core
+  part: connective
+  symbol: "map over groups"
+  summary: run a phrase once per group of elements that share a key, and gather one result per group
+  joins: every_binding_in_the_phrase_groups_by_the_same_key

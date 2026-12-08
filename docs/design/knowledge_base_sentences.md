@@ -1,7 +1,7 @@
-# Four sentences, worked
+# Five sentences, worked
 
 This page is the evidence behind [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for four problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for five problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -18,6 +18,7 @@ How the design came to its present form is in the repository's history and in th
 | Map sea level | 2, in two readings | parses that compete, moods that rule a method in or out, calibration |
 | Detect a plume | 2, one shared with the first | a yes-or-no answer, a mood with a parameter, an accuracy nobody can declare |
 | Map a methane column | 2, the shape of the second | reuse: whether another application can use the general methods unchanged |
+| Find heatwaves | 5, two of them inside groups | time in the nouns, groups the data defines, an answer that is a table |
 
 ## 1. Estimating a methane flux
 
@@ -394,14 +395,111 @@ Three things did need changing, and none of them was a strategy:
 - Real soundings have errors that depend on surface brightness and aerosol, which a random field with white noise does not have.
 - No GeoStack code is run for this scenario yet, though the sea level backend would serve unchanged.
 
-## Across the four sentences
+## 5. Finding heatwaves
+
+> From 40 years of daily maximum temperature on a regional grid, find every heatwave: when it started, how long it lasted, how far it reached and how hot it got.
+
+The first sentence with time in it, from a third application, extremes.
+It was chosen to break things: its fields run over time, it loops over groups that the data defines, and its answer is a table.
+
+### The parse
+
+```text
+daily temperature, 14 610 days × 10 000 cells
+   │  group by day of the year (and cell):
+   │    estimate_heat_threshold (estimate statistics)
+   │    mark_hot_days (mask)
+   ▼
+hot days
+   │  keep_persistent_heat (select)
+   ▼
+runs of three days or more
+   │  join_into_heatwaves (traversal)
+   ▼
+labelled heatwaves
+   │  group by heatwave:
+   │    summarise_heatwave (accumulation)
+   ▼
+a table, one record per heatwave
+```
+
+### What the name hides
+
+"Heatwave" is a name for five steps, and each carries a choice.
+
+| Step | Method | The choice it hides |
+| --- | --- | --- |
+| threshold | `empirical_quantile` | the quantile (90 %), the window of days, and whether the baseline is the whole record |
+| comparison | `exceeds_reference` | where the reference comes from |
+| persistence | `minimum_run_length` | the least number of days (3), and whether a short gap ends a run |
+| joining | `connected_components` | what "touch" means: in space only, or from one day to the next as well |
+| summary | `region_summary` | which numbers, and their units |
+
+### What it changed in the grammar
+
+| Change | Why the sentence needed it |
+| --- | --- |
+| A contract's dims may be symbols, filled by the binding | every strategy was written for `[cell]` or `[obs]`; an element here is a cell on a day |
+| A binding may lift a strategy over dims its contract does not mention | a run of days is found in each cell alone |
+| `group by`, a fifth connective, with `grouped` in the binding | "for each day of the year" and "for each heatwave" loop over groups the data defines, not over a count the sentence gives |
+| Four general nouns: a field over time, labels over time, labels along time, a table | no noun had time in it, and no noun was a set of records |
+
+### What it reused, and what it had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| General strategies reached | 5 | the five above |
+| Of those, already there | 1 | `connected_components`, a step of the plume mask and of one detection test |
+| Edited | 1 | the same: its dims became a symbol, and it gained an answer of its own, having only ever been a step |
+| Added, general | 4 strategies, 4 nouns | none knows what a heatwave, a temperature or a calendar is |
+| Added, extremes | 7 nouns, 5 clauses, 1 sentence | |
+
+Two of the new general words are now offered to older clauses and found unbound there: `exceeds_reference` to the plume mask, and `minimum_run_length` wherever something is selected.
+No earlier sentence selects a different plan.
+
+### Selection
+
+One plan is feasible, and it is the only one: every clause has one method that fits.
+
+| Clause | Repeats | Time |
+| --- | --- | --- |
+| estimate the threshold | 3 660 000 groups | 91 s |
+| mark the hot days | 3 660 000 groups | under 1 s |
+| keep persistent heat | once | under 1 s |
+| join into heatwaves | once | 1 s |
+| summarise | 500 heatwaves | under 1 s |
+
+The whole plan is 93 s against a budget of an hour, all on illustrative costs.
+Its accuracy is left to be measured: how well a 90 % quantile is known from one group's days depends on the data.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| quantile | pyrox-xtreme `quantile_threshold` | read | over all of time in each cell; no grouping by day of the year |
+| run length | pyrox-xtreme `decluster_runs` | read | finds runs and reduces each to one value; no minimum length, and a gap setting the entry does not have |
+| joining | geotoolz `label_components` | read | a two-dimensional mask only, so it cannot join one day to the next |
+| summary | geotoolz `RegionProps` | read | a two-dimensional label map; no start and no duration |
+| comparison | none | searched, not found | pyrox-xtreme compares inside its block statistics and returns no marked field |
+
+No link is run.
+
+### Limits
+
+- Nothing has computed a heatwave: the sentence is checked for its joins, its dims and its selection only.
+- A lifted strategy's cost is not multiplied by the size of what it is lifted over; the binding supplies the total.
+- The table's fields have their own units, and the grammar can say so only in words.
+- The two comparisons inside the first group write their answer back to each day; the binding shows that by its dims and nothing names it.
+
+## Across the five sentences
 
 **What was shared.**
-The core lists, the cost axes, the chain rules and the tools served all four.
+The core lists, the cost axes and the chain rules served all five; the fifth added a connective and made dims bindable.
 One clause, `retrieve_column`, is used by two sentences.
 Three steps are used by more than one named method: `steady_mass_balance` (both flux methods), `observation_operator` (4D-Var and iterative least squares), and `threshold_above_background` with `connected_components` (the threshold mask and the group test).
 The fourth sentence reuses whole methods across applications, the mapping ones.
-Of the 36 general strategies, six now serve both methane and the ocean, 20 only methane, seven only the ocean and three no sentence.
+The fifth reuses one step from another application, and adds four general methods of its own.
+Of the 40 general strategies, seven now serve two applications, 19 only methane, seven only the ocean, four only extremes and three no sentence.
 
 **Where the code is.**
 Of 38 strategies, 33 have links to GeoStack code and five have a recorded search that found nothing.

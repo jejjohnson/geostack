@@ -8,6 +8,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`extent_along_direction`](extent_along_direction.md) | primitive | Length of a mask measured along one direction. |
 | [`masked_sum`](masked_sum.md) | primitive | Total of a field over the cells of a mask, times the cell area. |
+| [`region_summary`](region_summary.md) | primitive | A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value. |
 | [`transect_integrals`](transect_integrals.md) | primitive | Integral of a field along each of several lines drawn across a direction. |
 | [`weighted_misfit_cost`](weighted_misfit_cost.md) | primitive | One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance. |
 
@@ -16,6 +17,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`connected_excess_test`](connected_excess_test.md) | algorithm | A name for three steps: mark the cells above k background standard deviations, find the largest group of marked cells that touch, and say yes when it is larger than noise alone makes it in a share α of fields. |
+| [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |
 | [`learned_segmentation`](learned_segmentation.md) | model | A fitted network that labels each cell from its neighbourhood. |
 | [`peak_exceedance_test`](peak_exceedance_test.md) | algorithm | Say yes when the largest value of the field, in background standard deviations, is above a threshold set so that noise alone crosses it in a share α of fields. |
@@ -27,6 +29,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`empirical_null_quantile`](empirical_null_quantile.md) | primitive | The value a statistic exceeds with probability α when there is no signal, from simulated draws without one. |
+| [`empirical_quantile`](empirical_quantile.md) | primitive | The value that a fraction q of a sample lies below. |
 | [`ensemble_covariance`](ensemble_covariance.md) | primitive | Error covariance of an analysis, from the spread of an ensemble of analyses. |
 | [`inverse_distance_weighting`](inverse_distance_weighting.md) | primitive | Average of the observations, each weighted by a power of its inverse distance to the cell. |
 | [`laplace_covariance`](laplace_covariance.md) | primitive | Error covariance of an analysis, from the curvature of the misfit at its minimum. |
@@ -40,6 +43,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`flag_predicate`](flag_predicate.md) | primitive | Keep the elements whose quality flag passes. |
+| [`minimum_run_length`](minimum_run_length.md) | primitive | Keep the marked steps of a sequence that sit in a run of at least L marked steps in a row. |
 | [`nearest_observations`](nearest_observations.md) | primitive | The m points of a set that lie closest to a given location. |
 
 ## inversion
@@ -78,4 +82,4 @@ Every page here is written from the entries by `python -m geokb render`.
 
 | Strategy | Rung | What it does |
 | --- | --- | --- |
-| [`connected_components`](connected_components.md) | primitive | Group the marked cells that touch each other, by visiting neighbours from each unvisited cell. |
+| [`connected_components`](connected_components.md) | primitive | Group the marked elements that touch each other, by visiting neighbours from each unvisited element. |

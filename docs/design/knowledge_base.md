@@ -6,9 +6,9 @@ This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 
-Four sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column and mapping sea level.
+Five sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level and finding heatwaves.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the five run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
 Where something is planned and not built, the text says so.
 
@@ -166,7 +166,7 @@ The validator enforces the direction: an entry may build only on its own layer o
 
 ### Applications inside a domain
 
-The domain layer is split by application, each in its own folder: `domain/geoscience/methane/` and `domain/geoscience/ocean/` so far.
+The domain layer is split by application, each in its own folder: `domain/geoscience/methane/`, `domain/geoscience/ocean/` and `domain/geoscience/extremes/` so far.
 An application holds its nouns, its domain strategies, its clauses and its sentences.
 Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
 
@@ -180,15 +180,17 @@ map_xch4 (methane) builds on sla_field, which belongs to ocean      ← refused 
 `python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
 The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean.
 
-| Sentence | Entries it reaches | General strategies it reaches | Of those, also serving the other application |
+| Sentence | Entries it reaches | General strategies it reaches | Of those, also serving another application |
 | --- | --- | --- | --- |
-| estimate a methane flux | 63 | 17 | 1 |
-| detect a plume | 44 | 13 | 1 |
+| estimate a methane flux | 63 | 17 | 2 |
+| detect a plume | 45 | 13 | 2 |
 | map sea level | 49 | 13 | 6 |
 | map a methane column | 31 | 5 | 5 |
+| find heatwaves | 37 | 5 | 1 |
 
 The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
-Across the whole general layer, six of 36 strategies now serve both applications, 20 serve only methane, seven only the ocean and three no sentence.
+The heatwave sentence, from a third application, reaches 37 entries and five general strategies. One of the five already served methane: the step that joins marked cells that touch, written for plume detection.
+Across the whole general layer, seven of 40 strategies now serve two applications, 19 serve only methane, seven only the ocean, four only extremes and three no sentence.
 
 ### General verbs
 
@@ -352,6 +354,7 @@ A threshold has no meaning apart from the method it tunes, so settings are a fie
 | then | ∘ | the output noun of one clause is the input noun of the next | retrieve, then convert, then mask, then quantify |
 | given | \| | the noun is supplied by the sentence | quantify the flux given the wind |
 | for each | map | the phrase's input is one element of the collection | for each satellite, select the valid tracks |
+| group by | map over groups | every binding in the phrase groups by the same key, and the key is a noun the clause reads | for each day of the year, find the threshold; for each heatwave, summarise it |
 | until | fixed point | the phrase's output is its own input | iterate until the cost stops falling |
 
 Orchestration connectives (when new data arrives, retry, backfill) are named in the knowledge areas and not yet entries.
@@ -372,6 +375,30 @@ bindings:
     outputs: {amount: column_enhancement_field}
     units:   {signal: "uW cm-2 sr-1 nm-1", amount: "ppm m"}
 ```
+
+**A contract's dims may be symbols, and a binding says what they stand for.**
+Units already worked this way; dims did not, so every strategy was written for `[cell]` or `[obs]` and none could take a field over time.
+A binding has three ways to fit a strategy to a noun's dims.
+
+| Field of the binding | What it says | Example |
+| --- | --- | --- |
+| `dims` | what a symbol in the contract stands for here | an element is a cell on a day: `{element: [time, cell]}` |
+| `lifted_over` | dims the strategy is applied along independently, which its contract does not mention | a run of days is found in each cell alone: `[cell]` |
+| `grouped` | the elements along some dims are split into groups by a key; an argument that holds those dims is one group's members, and any other holds one value per group | the days are grouped by day of the year: `{dims: [time], by: calendar_day, as: calendar_day}` |
+
+```yaml
+# clause estimate_heat_threshold: a quantile knows nothing about calendars, the binding does
+bindings:
+  empirical_quantile:                 # contract: values [{sample}] → quantile []
+    inputs:  {values: daily_temperature}        # noun dims [time, cell]
+    outputs: {quantile: heat_threshold}         # noun dims [calendar_day, cell]
+    dims: {sample: [time]}
+    lifted_over: [cell]
+    grouped: {dims: [time], by: calendar_day, as: calendar_day}
+```
+
+The validator works out the dims each noun must have and compares: `values` is one group's days in one cell, so the noun is `[time, cell]`; `quantile` is one number per group, so the noun is `[calendar_day, cell]`.
+`group by` in a parse and `grouped` in a binding say the same thing at two levels, and the validator refuses one without the other.
 
 There are two kinds of leaf, on different axes.
 A primitive is where *computation* bottoms out.
@@ -831,13 +858,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 208, of twelve parts (scenarios are in geobench) |
+| Entries | `knowledge/kb/` | 234, of twelve parts (scenarios are in geobench) |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
-| Tests | `pytest` | 38 |
+| Tests | `pytest` | 48 |
 
 ## Gaps
 
@@ -849,9 +876,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one axis, or report ties |
 | Criteria | a criterion is free text, and two that mean the same thing do not match | a closed list, like verbs |
 | An answer in every cell | no kind of answer says "a value in every pixel"; a criterion stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
-| Gathering | after "for each satellite" the results are treated as one set, and nothing says so | a connective or a rule that collects |
+| Gathering | `group by` gathers one result per group; after "for each satellite" the results are still treated as one set, and nothing says so | make `for each` gather as `group by` does |
+| Lifting and cost | a binding that lifts a strategy over cells does not multiply its cost; the binding has to supply the total size | let `lifted_over` multiply time as a repeat count does |
+| Scattering back | marking the days above their group's threshold writes each group's answer back in place, and the binding says so only by its dims | name the two ways a grouped result returns: one value per group, or one per member |
+| A table's units | every field of a record has its own units, and a noun has one | units per field on a table noun |
+| Code tied to two dims | the linked code for joining and for summarising regions takes a two-dimensional map only | say in a link which dims the code accepts |
 | Shared contracts | three mapping strategies share one contract and one binding, by repetition | a named contract several strategies point to |
-| How general the general layer is | one sentence written to test reuse found it for mapping; 20 of 36 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
+| How general the general layer is | one sentence written to test reuse found it for mapping, and a third application reused one step; 19 of 40 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
 | Bindings repeated between applications | the column map's clauses copy the sea level ones with other nouns and units | the shared contract below would remove the copy |
 | Where general code lives | fourteen general strategies are implemented in radtrax and plumax, where only methane users will find them | the layering rule allows it; decide whether they should move to Core libraries |
 | Nested recipes | "a recipe of recipes is a recipe" has never been used | a sentence that contains another |
@@ -866,7 +897,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed four times over.
+The first milestone, one real problem end to end, is passed five times over.
 
 - [x] Fix the entry format and write the methane sentence's words as entries in it.
 - [x] Build the first bench scenario against a Gaussian plume of known rate.
@@ -881,7 +912,9 @@ The first milestone, one real problem end to end, is passed four times over.
 - [ ] Act on the code findings: plumax issues 484 and 485.
 - [x] Split the domain layer by application, and count reuse.
 - [x] A sentence written to test reuse: map a methane column with the sea level sentence's methods.
-- [ ] A sentence from the land-extremes campaign, to test events in time.
+- [x] A sentence with events in time: finding heatwaves.
+- [x] Dims as symbols in a contract, and grouping as a connective.
+- [ ] A sentence that asks how often heatwaves happen and whether that has changed, to reach the extreme-value methods in pyrox.
 - [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
@@ -931,4 +964,5 @@ The first milestone, one real problem end to end, is passed four times over.
 | 8 Dec 2026 | The knowledge base lives in the geostack repository, under `knowledge/`, with the design in `docs/design/` | it describes the whole stack, not one library |
 | 8 Dec 2026 | The wind is one noun with a speed and a direction as parts; both flux methods bind both | each method reads the direction, and a contract that omitted it hid an input |
 | 8 Dec 2026 | The bench leaves the knowledge base: runners, scenarios and results are parked in geobench (`dev`, `kb_bench/`), and the entries keep only the measurements | the bench is a separate task, and it was taking the effort the vocabulary needed |
+| 8 Dec 2026 | A contract's dims may be symbols that a binding fills, with lifting and grouping; `group by` is the fifth connective | no strategy could take a field over time, and no phrase could loop over groups the data defines |
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |

@@ -219,7 +219,9 @@
   status: read
   symbols:
     - {path: packages/geotoolz-ops/src/geoops/_src/labels.py, name: label_components, line: 99}
-  differs: It drops groups below a minimum area; choosing the largest group is left to the caller.
+  differs: >-
+    It drops groups below a minimum area; choosing the largest group is left to the caller.
+    It takes a two-dimensional mask only, so it cannot join cells from one day to the next.
 
 - id: geoops.inverse_distance_weighting
   layer: implementation
@@ -632,3 +634,59 @@
     The code finds the neighbours of every point of a set among the same set, to build a
     graph. The entry asks for the neighbours of another location, a grid cell, among the
     observations. geoops also builds a KDTree over pixel centres for co-registration.
+
+# --- the event strategies of the heatwave sentence ---
+- id: pyrox_xtreme.empirical_quantile
+  layer: implementation
+  part: implementation
+  strategy: empirical_quantile
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/threshold.py, name: quantile_threshold, line: 43}
+  differs: >-
+    It takes the quantile over named dims of the whole array, so over all of time in each
+    cell. It has no grouping: a threshold for each day of the year needs a group-by first.
+
+- id: pyrox_xtreme.minimum_run_length
+  layer: implementation
+  part: implementation
+  strategy: minimum_run_length
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py, name: decluster_runs, line: 17}
+  differs: >-
+    It finds the runs above a threshold and reduces each to one value at its last step. It
+    has no minimum length; its setting is the gap that separates two runs, which the
+    entry lists under what the name hides.
+
+- id: geoops.region_summary
+  layer: implementation
+  part: implementation
+  strategy: region_summary
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/measure/_src/operators.py, name: RegionProps, line: 87}
+  differs: >-
+    It summarises the regions of a two-dimensional label map, in pixel units unless asked
+    to scale. It has no time dim, so it gives no start or duration.
+
+- id: geostack.exceeds_reference
+  layer: implementation
+  part: implementation
+  strategy: exceeds_reference
+  status: not_found
+  searched: >-
+    The four capability indexes of the stack (docs/api/capabilities*.md) for "exceed",
+    "above" and "threshold", and pyrox-xtreme's extraction folder at ef0ce2b. pyrox-xtreme
+    counts and summarises the values above a threshold within blocks of time
+    (exceedance_counts, exceedance_rate, exceedance_statistic); the comparison is inside
+    them and nothing returns the marked field itself.

@@ -1,0 +1,46 @@
+# The fifth sentence, and the first with time in it. It stresses what the others did not:
+# fields over time, groups that the data defines, and an answer that is a table.
+id: find_heatwave_events
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 40 years of daily maximum temperature on a regional grid, find every heatwave:
+  when it started, how long it lasted, how far it reached and how hot it got.
+
+answer:
+  kind: element_set
+  criterion: records_with_attributes
+  needs: [calendar]
+
+declares:
+  trained_model_available: false
+
+given:
+  daily_temperature: {}
+  calendar_day: {}
+
+# What "heatwave" leaves out here: humidity, night-time temperature, and who was exposed.
+residue: [humidity, night_temperature, population]
+
+# T days, N cells, G groups of one calendar day in one cell, E heatwaves found.
+sizes: {T: 14610, N: 10000, G: 3660000, E: 500}
+
+budgets:
+  time_seconds: 3600
+context: workstation_16gb
+
+parses:
+  - id: threshold_persist_join_summarise
+    status: accepted
+    connective: then
+    clauses:
+      - {group_by: calendar_day, count: G, clauses: [estimate_heat_threshold, mark_hot_days]}
+      - keep_persistent_heat
+      - join_into_heatwaves
+      - {group_by: event, count: E, clauses: [summarise_heatwave]}
+
+alternatives:
+  - Take the threshold from a fixed baseline period, so that a warming trend shows as more heatwaves.
+  - Join two runs that a gap of one or two days separates, before the persistence rule.
+  - Label each cell's runs alone, with no joining in space, and get one record per cell and run.

@@ -82,3 +82,30 @@
   summary: One yes or no about a whole dataset.
   dims: []
   properties: [units]
+# --- nouns with time in them, and a table. Added for the heatwave sentence. ---
+- id: scalar_time_grid_field
+  layer: general
+  part: noun
+  kind: volume
+  summary: One value in every cell of a grid at every time step.
+  dims: [time, cell]
+  properties: [frame, grid, units]
+- id: label_time_grid_field
+  layer: general
+  part: noun
+  kind: volume
+  summary: One category in every cell of a grid at every time step.
+  dims: [time, cell]
+  properties: [frame, grid]
+- id: time_labels
+  layer: general
+  part: noun
+  kind: sequence
+  summary: One category for every time step, such as its day of the year.
+  dims: [time]
+- id: record_table
+  layer: general
+  part: noun
+  kind: set
+  summary: Records that all have the same named fields.
+  dims: [record, field]

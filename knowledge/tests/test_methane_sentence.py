@@ -56,6 +56,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "scale_by_constant": "admitted",
         "threshold_mask": "admitted",
         "learned_segmentation": "undetermined",
+        # a general word added for the heatwave sentence is offered here too
+        "exceeds_reference": "unbound",
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
         "cross_sectional_flux": "admitted",

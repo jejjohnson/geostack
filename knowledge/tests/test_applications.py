@@ -24,7 +24,7 @@ def test_every_domain_entry_is_filed_under_an_application_or_shared(knowledge_ba
         for entry in knowledge_base.values()
         if entry["layer"] == "domain"
     }
-    assert filed == {"methane", "ocean", None}
+    assert filed == {"extremes", "methane", "ocean", None}
 
 
 def test_one_application_may_not_build_on_another(knowledge_base):
@@ -56,10 +56,11 @@ def test_the_column_map_added_no_strategy(knowledge_base):
     assert row.only_here == row.own
 
 
-def test_the_earlier_methane_sentences_share_almost_nothing_with_the_ocean(
+def test_the_earlier_methane_sentences_share_little_with_other_applications(
     knowledge_base,
 ):
-    # The one shared step is the observation operator, inside the iterative retrieval.
+    # Two shared steps: the observation operator, inside the iterative retrieval
+    # (ocean), and the connected components, which the heatwave sentence joins with.
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    assert rows["estimate_methane_flux"].shared_strategies == 1
-    assert rows["detect_methane_plume"].shared_strategies == 1
+    assert rows["estimate_methane_flux"].shared_strategies == 2
+    assert rows["detect_methane_plume"].shared_strategies == 2

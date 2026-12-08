@@ -20,7 +20,7 @@ The name stands for these steps, joined by `then`.
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
 | 1 | [`threshold_above_background`](threshold_above_background.md) | `mask` | Mark the cells that stand more than k background standard deviations above the median. |
-| 2 | [`connected_components`](connected_components.md) | `traversal` | Group the marked cells that touch each other, by visiting neighbours from each unvisited cell. |
+| 2 | [`connected_components`](connected_components.md) | `traversal` | Group the marked elements that touch each other, by visiting neighbours from each unvisited element. |
 | 3 | [`empirical_null_quantile`](empirical_null_quantile.md) | `estimate_statistics` | The value a statistic exceeds with probability α when there is no signal, from simulated draws without one. |
 
 ## In maths

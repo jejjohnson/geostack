@@ -18,7 +18,7 @@ The name stands for these steps, joined by `then`.
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
 | 1 | [`threshold_above_background`](threshold_above_background.md) | `mask` | Mark the cells that stand more than k background standard deviations above the median. |
-| 2 | [`connected_components`](connected_components.md) | `traversal` | Group the marked cells that touch each other, by visiting neighbours from each unvisited cell. |
+| 2 | [`connected_components`](connected_components.md) | `traversal` | Group the marked elements that touch each other, by visiting neighbours from each unvisited element. |
 | 3 | [`binary_dilation`](binary_dilation.md) | `transformation` | Grow a mask by n cells in every direction. |
 
 ## In maths
@@ -53,6 +53,7 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 ## Where it is used
 
 - `estimate_methane_flux`, clause `mask_plume`: admitted. It is in the plan selection chose.
+- `find_heatwave_events`, clause `mark_hot_days`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 
