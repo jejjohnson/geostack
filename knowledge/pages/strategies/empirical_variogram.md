@@ -49,7 +49,7 @@ And that it is half the mean squared difference, a factor of two that goes missi
 ## Other notations
 
 ```tex
-['\\gamma(h) = \\frac{1}{2 \\vert N(h) \\vert} \\sum_{(i,j) \\in N(h)} (z_i - z_j)^2']
+\gamma(h) = \frac{1}{2 \vert N(h) \vert} \sum_{(i,j) \in N(h)} (z_i - z_j)^2
 ```
 
 ```numpy

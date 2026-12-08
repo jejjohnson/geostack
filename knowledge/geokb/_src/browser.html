@@ -105,7 +105,7 @@ dl { margin: 0; display: grid; grid-template-columns: minmax(84px, max-content) 
 dt { color: var(--soft); }
 dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); font-size: 13px; }
-pre { margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
 .math { overflow-x: auto; padding: 4px 0; }
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
@@ -280,7 +280,7 @@ function viewStrategy(entry) {
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
   if ((entry.measured_by || []).length) html += `<div class="card"><h3>Measured</h3>${entry.measured_by.map((record) => value(record)).join("")}</div>`;
   const code = Object.entries(entry.notations || {}).filter(([name]) => name !== "tex");
-  if (code.length) html += `<div class="card"><h3>In code</h3>${code.map(([name, text]) => `<span class="soft">${esc(name)}</span><pre>${esc(text)}</pre>`).join("")}</div>`;
+  if (code.length) html += `<div class="card"><h3>In code</h3>${code.map(([name, lines]) => `<span class="soft">${words(name)}</span><pre>${esc([].concat(lines).join("\n"))}</pre>`).join("")}</div>`;
   if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
   if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;

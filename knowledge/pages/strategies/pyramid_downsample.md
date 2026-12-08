@@ -47,7 +47,7 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 ## Other notations
 
 ```tex
-['c^{(\\ell+1)}_{i,j} = \\frac{1}{4} \\sum_{a, b \\in \\{0, 1\\}} c^{(\\ell)}_{2i+a, 2j+b}']
+c^{(\ell+1)}_{i,j} = \frac{1}{4} \sum_{a, b \in \{0, 1\}} c^{(\ell)}_{2i+a, 2j+b}
 ```
 
 ```xarray

@@ -49,7 +49,7 @@ cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination an
 ## Other notations
 
 ```tex
-['\\cos \\theta_s = \\sin \\varphi \\sin \\delta + \\cos \\varphi \\cos \\delta \\cos h']
+\cos \theta_s = \sin \varphi \sin \delta + \cos \varphi \cos \delta \cos h
 ```
 
 ```numpy

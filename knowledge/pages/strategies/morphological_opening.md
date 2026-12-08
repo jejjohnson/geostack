@@ -49,7 +49,7 @@ Settings: `shape` = `3x3`.
 ## Other notations
 
 ```tex
-['A \\circ B = (A \\ominus B) \\oplus B']
+A \circ B = (A \ominus B) \oplus B
 ```
 
 ```scipy

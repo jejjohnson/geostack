@@ -49,9 +49,10 @@ Settings: `nodes` = `8`.
 ## Other notations
 
 ```tex
-['\\int_{-1}^{1} f(x) \\mathrm{d}x \\approx \\sum_{i=1}^{n} w_i f(x_i)']
+\int_{-1}^{1} f(x) \mathrm{d}x \approx \sum_{i=1}^{n} w_i f(x_i)
 ```
 
 ```numpy
-nodes, weights = np.polynomial.legendre.leggauss(8); integral = weights @ f(nodes)
+nodes, weights = np.polynomial.legendre.leggauss(8)
+integral = weights @ f(nodes)
 ```

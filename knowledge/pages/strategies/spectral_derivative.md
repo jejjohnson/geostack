@@ -47,7 +47,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 ## Other notations
 
 ```tex
-['\\frac{\\partial f}{\\partial x} = \\mathfrak{F}^{-1} [ i k \\mathfrak{F}[f] ]']
+\frac{\partial f}{\partial x} = \mathfrak{F}^{-1} [ i k \mathfrak{F}[f] ]
 ```
 
 ```numpy

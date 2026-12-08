@@ -49,7 +49,7 @@ Settings: `k` = `1000`.
 ## Other notations
 
 ```tex
-['P(\\text{item } t \\text{ is kept}) = \\frac{k}{t}']
+P(\text{item } t \text{ is kept}) = \frac{k}{t}
 ```
 
 ```python

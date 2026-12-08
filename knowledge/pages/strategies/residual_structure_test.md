@@ -48,7 +48,7 @@ With many residuals a tiny, harmless pattern is found significant.
 ## Other notations
 
 ```tex
-['\\rho(k) = \\frac{\\sum_t r_t r_{t+k}}{\\sum_t r_t^2}']
+\rho(k) = \frac{\sum_t r_t r_{t+k}}{\sum_t r_t^2}
 ```
 
 ```numpy

@@ -50,7 +50,7 @@ And every index is paid for at every write.
 ## Other notations
 
 ```tex
-['\\{ r : \\text{lo} \\le r.k \\le \\text{hi} \\}']
+\{ r : \text{lo} \le r.k \le \text{hi} \}
 ```
 
 ```sql

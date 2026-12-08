@@ -52,7 +52,7 @@ Settings: `level` = `0.0`.
 ## Other notations
 
 ```tex
-['\\{ \\vect{s} : f(\\vect{s}) = c \\}']
+\{ \vect{s} : f(\vect{s}) = c \}
 ```
 
 ```skimage

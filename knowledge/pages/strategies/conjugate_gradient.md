@@ -50,7 +50,8 @@ Settings: `rtol` = `1e-06`.
 ## Other notations
 
 ```tex
-['\\mat{A} \\vect{x} = \\vect{b}', '\\vect{x}_{k+1} = \\vect{x}_k + \\alpha_k \\vect{p}_k']
+\mat{A} \vect{x} = \vect{b}
+\vect{x}_{k+1} = \vect{x}_k + \alpha_k \vect{p}_k
 ```
 
 ```lineax

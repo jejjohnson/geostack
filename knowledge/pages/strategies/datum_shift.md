@@ -50,7 +50,7 @@ x′ = t + (1 + s) R x, with R the rotation by the three small angles
 ## Other notations
 
 ```tex
-["\\vect{x}' = \\vect{t} + (1 + s) \\mat{R} \\vect{x}"]
+\vect{x}' = \vect{t} + (1 + s) \mat{R} \vect{x}
 ```
 
 ```pyproj

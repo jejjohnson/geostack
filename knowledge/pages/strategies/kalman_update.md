@@ -50,11 +50,14 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 ## Other notations
 
 ```tex
-['\\mat{G} = \\gmat{\\Sigma}_x \\mat{H}^\\top (\\mat{H} \\gmat{\\Sigma}_x \\mat{H}^\\top + \\gmat{\\Sigma}_\\varepsilon)^{-1}', '\\gvect{\\mu}_{x \\mid y} = \\gvect{\\mu}_x + \\mat{G} (\\vect{y} - \\mat{H} \\gvect{\\mu}_x)', '\\gmat{\\Sigma}_{x \\mid y} = (\\mat{I} - \\mat{G} \\mat{H}) \\gmat{\\Sigma}_x']
+\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
+\gvect{\mu}_{x \mid y} = \gvect{\mu}_x + \mat{G} (\vect{y} - \mat{H} \gvect{\mu}_x)
+\gmat{\Sigma}_{x \mid y} = (\mat{I} - \mat{G} \mat{H}) \gmat{\Sigma}_x
 ```
 
 ```numpy
-gain = np.linalg.solve(H @ P @ H.T + R, H @ P).T; analysis = forecast + gain @ (observed - H @ forecast)
+gain = np.linalg.solve(H @ P @ H.T + R, H @ P).T
+analysis = forecast + gain @ (observed - H @ forecast)
 ```
 
 ## Concepts it rests on

@@ -52,7 +52,7 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 ## Other notations
 
 ```tex
-['\\vert \\{ j : \\Vert \\vect{x}_i - \\vect{x}_j \\Vert_2 \\le \\varepsilon \\} \\vert \\ge m']
+\vert \{ j : \Vert \vect{x}_i - \vect{x}_j \Vert_2 \le \varepsilon \} \vert \ge m
 ```
 
 ```sklearn

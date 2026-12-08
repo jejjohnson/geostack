@@ -48,11 +48,13 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 ## Other notations
 
 ```tex
-['\\hat{I} = \\frac{\\sum_i w_i f(\\vect{x}_i)}{\\sum_i w_i}', 'w_i = \\frac{p(\\vect{x}_i)}{q(\\vect{x}_i)}']
+\hat{I} = \frac{\sum_i w_i f(\vect{x}_i)}{\sum_i w_i}
+w_i = \frac{p(\vect{x}_i)}{q(\vect{x}_i)}
 ```
 
 ```numpy
-weights = np.exp(log_weights - log_weights.max()); estimate = weights @ values / weights.sum()
+weights = np.exp(log_weights - log_weights.max())
+estimate = weights @ values / weights.sum()
 ```
 
 ## Concepts it rests on

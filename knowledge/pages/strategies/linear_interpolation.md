@@ -49,7 +49,7 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 ## Other notations
 
 ```tex
-['f(x) \\approx f_i + (f_{i+1} - f_i) \\frac{x - x_i}{x_{i+1} - x_i}']
+f(x) \approx f_i + (f_{i+1} - f_i) \frac{x - x_i}{x_{i+1} - x_i}
 ```
 
 ```numpy

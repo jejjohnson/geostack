@@ -49,7 +49,7 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 ## Other notations
 
 ```tex
-['\\vect{x}_{t+1} = e^{\\Delta t \\mat{A} / 2} e^{\\Delta t \\mat{B}} e^{\\Delta t \\mat{A} / 2} \\vect{x}_t']
+\vect{x}_{t+1} = e^{\Delta t \mat{A} / 2} e^{\Delta t \mat{B}} e^{\Delta t \mat{A} / 2} \vect{x}_t
 ```
 
 ```python

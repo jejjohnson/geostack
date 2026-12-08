@@ -50,7 +50,7 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 ## Other notations
 
 ```tex
-['\\gvect{\\nu}^\\star = \\mathrm{argmax}_{\\gvect{\\nu}} \\mathbb{E}_{q(\\vect{z}; \\gvect{\\nu})} [ \\log p(\\vect{y}, \\vect{z}) - \\log q(\\vect{z}; \\gvect{\\nu}) ]']
+\gvect{\nu}^\star = \mathrm{argmax}_{\gvect{\nu}} \mathbb{E}_{q(\vect{z}; \gvect{\nu})} [ \log p(\vect{y}, \vect{z}) - \log q(\vect{z}; \gvect{\nu}) ]
 ```
 
 ```numpyro

@@ -48,7 +48,7 @@ score = (1 / B) Σ_b L(model fitted without block b; block b)
 ## Other notations
 
 ```tex
-['\\text{score} = \\frac{1}{B} \\sum_{b=1}^{B} \\mathcal{L}(\\hat{\\gvect{\\theta}}_{-b}; \\mathcal{D}_b)']
+\text{score} = \frac{1}{B} \sum_{b=1}^{B} \mathcal{L}(\hat{\gvect{\theta}}_{-b}; \mathcal{D}_b)
 ```
 
 ```sklearn

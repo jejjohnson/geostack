@@ -50,7 +50,7 @@ Settings: `ramp` = `viridis`.
 ## Other notations
 
 ```tex
-['u_i = \\frac{x_i - x_\\text{min}}{x_\\text{max} - x_\\text{min}}']
+u_i = \frac{x_i - x_\text{min}}{x_\text{max} - x_\text{min}}
 ```
 
 ```matplotlib

@@ -47,7 +47,8 @@ TAI = UTC + ΔAT(date);  GPS = TAI − 19 s
 ## Other notations
 
 ```tex
-['t_\\text{TAI} = t_\\text{UTC} + \\Delta_\\text{AT}(\\text{date})', 't_\\text{GPS} = t_\\text{TAI} - 19']
+t_\text{TAI} = t_\text{UTC} + \Delta_\text{AT}(\text{date})
+t_\text{GPS} = t_\text{TAI} - 19
 ```
 
 ```astropy

@@ -49,7 +49,7 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 ## Other notations
 
 ```tex
-['I = \\cos \\theta_s \\cos \\beta + \\sin \\theta_s \\sin \\beta \\cos(\\phi_s - \\alpha)']
+I = \cos \theta_s \cos \beta + \sin \theta_s \sin \beta \cos(\phi_s - \alpha)
 ```
 
 ```matplotlib

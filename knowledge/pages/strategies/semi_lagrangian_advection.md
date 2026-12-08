@@ -49,7 +49,7 @@ c(x_i, t + Δt) = c(x_i − Δt u, t)
 ## Other notations
 
 ```tex
-['c(\\vect{x}_i, t + \\Delta t) = c(\\vect{x}_i - \\Delta t \\vect{u}, t)']
+c(\vect{x}_i, t + \Delta t) = c(\vect{x}_i - \Delta t \vect{u}, t)
 ```
 
 ```scipy

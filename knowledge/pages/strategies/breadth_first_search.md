@@ -50,7 +50,7 @@ d(v) = the fewest edges on a path from s to v
 ## Other notations
 
 ```tex
-['d(v) = \\min \\{ k : \\text{a path of } k \\text{ edges joins } s \\text{ to } v \\}']
+d(v) = \min \{ k : \text{a path of } k \text{ edges joins } s \text{ to } v \}
 ```
 
 ```scipy

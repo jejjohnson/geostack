@@ -50,7 +50,7 @@ S_i = Var(E[y | x_i]) / Var(y)
 ## Other notations
 
 ```tex
-['S_i = \\frac{\\mathbb{V}[\\mathbb{E}[y \\mid x_i]]}{\\mathbb{V}[y]}']
+S_i = \frac{\mathbb{V}[\mathbb{E}[y \mid x_i]]}{\mathbb{V}[y]}
 ```
 
 ```salib

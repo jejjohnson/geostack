@@ -48,7 +48,7 @@ And that noise is amplified by one over the spacing.
 ## Other notations
 
 ```tex
-['\\frac{\\partial f}{\\partial x} \\approx \\frac{f_{i+1} - f_{i-1}}{2h}']
+\frac{\partial f}{\partial x} \approx \frac{f_{i+1} - f_{i-1}}{2h}
 ```
 
 ```numpy

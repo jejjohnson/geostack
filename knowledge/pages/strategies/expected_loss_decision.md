@@ -48,7 +48,7 @@ a* = argmin_a Σ_s L(a, s) p(s | y)
 ## Other notations
 
 ```tex
-['a^\\star = \\mathrm{argmin}_a \\sum_s L(a, s) p(s \\mid \\vect{y})']
+a^\star = \mathrm{argmin}_a \sum_s L(a, s) p(s \mid \vect{y})
 ```
 
 ```numpy

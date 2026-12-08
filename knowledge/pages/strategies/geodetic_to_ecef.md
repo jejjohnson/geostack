@@ -48,7 +48,10 @@ x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) 
 ## Other notations
 
 ```tex
-['x = (N + h) \\cos \\varphi \\cos \\lambda', 'y = (N + h) \\cos \\varphi \\sin \\lambda', 'z = (N (1 - e^2) + h) \\sin \\varphi', 'N = \\frac{a}{\\sqrt{1 - e^2 \\sin^2 \\varphi}}']
+x = (N + h) \cos \varphi \cos \lambda
+y = (N + h) \cos \varphi \sin \lambda
+z = (N (1 - e^2) + h) \sin \varphi
+N = \frac{a}{\sqrt{1 - e^2 \sin^2 \varphi}}
 ```
 
 ```pyproj

@@ -50,7 +50,7 @@ Settings: `bins` = `50`.
 ## Other notations
 
 ```tex
-['c_b = \\vert \\{ i : e_b \\le x_i < e_{b+1} \\} \\vert']
+c_b = \vert \{ i : e_b \le x_i < e_{b+1} \} \vert
 ```
 
 ```numpy

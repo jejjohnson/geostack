@@ -48,7 +48,7 @@ e = R(λ₀, φ₀) (x − x₀), with R the rotation that takes the Earth's axe
 ## Other notations
 
 ```tex
-['\\vect{e} = \\mat{R}(\\lambda_0, \\varphi_0) (\\vect{x} - \\vect{x}_0)']
+\vect{e} = \mat{R}(\lambda_0, \varphi_0) (\vect{x} - \vect{x}_0)
 ```
 
 ```numpy

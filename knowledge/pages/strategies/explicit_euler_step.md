@@ -49,7 +49,7 @@ x_{t+1} = x_t + Δt f(x_t)
 ## Other notations
 
 ```tex
-['\\vect{x}_{t+1} = \\vect{x}_t + \\Delta t f(\\vect{x}_t)']
+\vect{x}_{t+1} = \vect{x}_t + \Delta t f(\vect{x}_t)
 ```
 
 ```numpy

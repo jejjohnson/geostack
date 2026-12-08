@@ -51,7 +51,7 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 ## Other notations
 
 ```tex
-['\\{ p : \\text{extent}(p) \\cap R \\ne \\emptyset \\}']
+\{ p : \text{extent}(p) \cap R \ne \emptyset \}
 ```
 
 ```xarray

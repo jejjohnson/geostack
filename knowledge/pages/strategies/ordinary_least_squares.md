@@ -51,7 +51,7 @@ And that the quoted error of the weights is right only if the model is.
 ## Other notations
 
 ```tex
-['\\hat{\\gvect{\\beta}} = \\mathrm{argmin}_{\\gvect{\\beta}} \\Vert \\vect{y} - \\mat{X} \\gvect{\\beta} \\Vert_2^2']
+\hat{\gvect{\beta}} = \mathrm{argmin}_{\gvect{\beta}} \Vert \vect{y} - \mat{X} \gvect{\beta} \Vert_2^2
 ```
 
 ```numpy

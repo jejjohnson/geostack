@@ -49,11 +49,12 @@ And that inputs with related errors need the whole covariance, not the variances
 ## Other notations
 
 ```tex
-['\\gmat{\\Sigma}_y \\approx \\mat{J} \\gmat{\\Sigma}_x \\mat{J}^\\top']
+\gmat{\Sigma}_y \approx \mat{J} \gmat{\Sigma}_x \mat{J}^\top
 ```
 
 ```jax
-jacobian = jax.jacfwd(function)(mean); output_covariance = jacobian @ input_covariance @ jacobian.T
+jacobian = jax.jacfwd(function)(mean)
+output_covariance = jacobian @ input_covariance @ jacobian.T
 ```
 
 ## Concepts it rests on

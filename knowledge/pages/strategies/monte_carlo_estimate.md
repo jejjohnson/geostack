@@ -49,11 +49,13 @@ And that rare events that matter are rarely drawn.
 ## Other notations
 
 ```tex
-['\\hat{I} = \\frac{1}{n} \\sum_{i=1}^{n} f(\\vect{x}_i)', '\\op{se}(\\hat{I}) = \\frac{s}{\\sqrt{n}}']
+\hat{I} = \frac{1}{n} \sum_{i=1}^{n} f(\vect{x}_i)
+\op{se}(\hat{I}) = \frac{s}{\sqrt{n}}
 ```
 
 ```numpy
-estimate = draws.mean(); standard_error = draws.std(ddof=1) / np.sqrt(draws.size)
+estimate = draws.mean()
+standard_error = draws.std(ddof=1) / np.sqrt(draws.size)
 ```
 
 ## Concepts it rests on

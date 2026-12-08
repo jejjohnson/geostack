@@ -47,7 +47,7 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 ## Other notations
 
 ```tex
-['y(\\vect{x}_i) = \\sum_j G(\\vect{x}_i, \\vect{s}_j) q_j']
+y(\vect{x}_i) = \sum_j G(\vect{x}_i, \vect{s}_j) q_j
 ```
 
 ```integrix

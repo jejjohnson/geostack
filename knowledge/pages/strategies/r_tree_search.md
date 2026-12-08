@@ -47,7 +47,7 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 ## Other notations
 
 ```tex
-['\\{ i : \\text{box}_i \\cap \\text{box}_q \\ne \\emptyset \\}']
+\{ i : \text{box}_i \cap \text{box}_q \ne \emptyset \}
 ```
 
 ```shapely

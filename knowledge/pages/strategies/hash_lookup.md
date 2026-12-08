@@ -52,7 +52,8 @@ slot(k) = h(k) mod m
 ## Other notations
 
 ```tex
-['i = h(k) \\bmod m', 'A \\bowtie B = \\{ (a, b) : a.k = b.k \\}']
+i = h(k) \bmod m
+A \bowtie B = \{ (a, b) : a.k = b.k \}
 ```
 
 ```python

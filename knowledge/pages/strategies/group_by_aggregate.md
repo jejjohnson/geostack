@@ -51,7 +51,7 @@ y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
 ## Other notations
 
 ```tex
-['y_g = \\bigoplus_{i : k_i = g} x_i']
+y_g = \bigoplus_{i : k_i = g} x_i
 ```
 
 ```sql

@@ -51,7 +51,7 @@ And the faces on the boundary.
 ## Other notations
 
 ```tex
-['\\frac{\\partial c_i}{\\partial t} = -\\frac{1}{V_i} \\sum_{f \\in \\partial i} F_f A_f']
+\frac{\partial c_i}{\partial t} = -\frac{1}{V_i} \sum_{f \in \partial i} F_f A_f
 ```
 
 ```gridax

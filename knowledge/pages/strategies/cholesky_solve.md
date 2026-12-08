@@ -47,7 +47,9 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 ## Other notations
 
 ```tex
-['\\mat{A} = \\mat{L} \\mat{L}^\\top', '\\mat{L} \\vect{z} = \\vect{b}', '\\mat{L}^\\top \\vect{x} = \\vect{z}']
+\mat{A} = \mat{L} \mat{L}^\top
+\mat{L} \vect{z} = \vect{b}
+\mat{L}^\top \vect{x} = \vect{z}
 ```
 
 ```lineax

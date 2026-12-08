@@ -52,7 +52,7 @@ Settings: `penalty` = `1.0`.
 ## Other notations
 
 ```tex
-['\\hat{\\vect{x}} = \\mathrm{argmin}_{\\vect{x}} \\Vert \\vect{y} - \\mat{A} \\vect{x} \\Vert_2^2 + \\lambda^2 \\Vert \\vect{x} \\Vert_2^2']
+\hat{\vect{x}} = \mathrm{argmin}_{\vect{x}} \Vert \vect{y} - \mat{A} \vect{x} \Vert_2^2 + \lambda^2 \Vert \vect{x} \Vert_2^2
 ```
 
 ```numpy

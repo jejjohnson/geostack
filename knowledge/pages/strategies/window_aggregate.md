@@ -49,7 +49,7 @@ Settings: `frame` = `7 days`.
 ## Other notations
 
 ```tex
-['y_i = \\bigoplus_{j \\in W(i)} x_j']
+y_i = \bigoplus_{j \in W(i)} x_j
 ```
 
 ```pandas

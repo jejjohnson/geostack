@@ -60,5 +60,5 @@ It steps any model that offers step(state, dt), with optional checkpointing to b
 ## Other notations
 
 ```tex
-['\\vect{x}_t = f(\\vect{x}_{t-1})']
+\vect{x}_t = f(\vect{x}_{t-1})
 ```

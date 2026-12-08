@@ -51,7 +51,7 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 ## Other notations
 
 ```tex
-['S_t = \\max(0, S_{t-1} + x_t - \\mu_0 - k)']
+S_t = \max(0, S_{t-1} + x_t - \mu_0 - k)
 ```
 
 ```numpy

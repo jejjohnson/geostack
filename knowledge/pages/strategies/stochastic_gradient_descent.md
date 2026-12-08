@@ -52,11 +52,12 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 ## Other notations
 
 ```tex
-['\\gvect{\\theta}^{(i+1)} = \\gvect{\\theta}^{(i)} - \\eta \\nabla_{\\gvect{\\theta}} \\mathcal{L}(\\gvect{\\theta}^{(i)}; \\mathcal{D}^{(i)})']
+\gvect{\theta}^{(i+1)} = \gvect{\theta}^{(i)} - \eta \nabla_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}^{(i)}; \mathcal{D}^{(i)})
 ```
 
 ```optax
-updates, opt_state = optimiser.update(grads, opt_state); params = optax.apply_updates(params, updates)
+updates, opt_state = optimiser.update(grads, opt_state)
+params = optax.apply_updates(params, updates)
 ```
 
 ## Concepts it rests on

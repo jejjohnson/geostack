@@ -49,7 +49,7 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 ## Other notations
 
 ```tex
-['\\vect{x}_{t+1} = \\vect{x}_t + \\frac{\\Delta t}{6} (\\vect{k}_1 + 2 \\vect{k}_2 + 2 \\vect{k}_3 + \\vect{k}_4)']
+\vect{x}_{t+1} = \vect{x}_t + \frac{\Delta t}{6} (\vect{k}_1 + 2 \vect{k}_2 + 2 \vect{k}_3 + \vect{k}_4)
 ```
 
 ```numpy

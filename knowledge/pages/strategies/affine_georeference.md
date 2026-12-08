@@ -50,7 +50,8 @@ x = a·col + b·row + c;  y = d·col + e·row + f
 ## Other notations
 
 ```tex
-['x = a c + b r + x_0', 'y = d c + e r + y_0']
+x = a c + b r + x_0
+y = d c + e r + y_0
 ```
 
 ```rasterio

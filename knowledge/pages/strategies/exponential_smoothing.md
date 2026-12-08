@@ -50,7 +50,7 @@ Settings: `alpha` = `0.1`.
 ## Other notations
 
 ```tex
-['s_t = \\alpha x_t + (1 - \\alpha) s_{t-1}']
+s_t = \alpha x_t + (1 - \alpha) s_{t-1}
 ```
 
 ```pandas

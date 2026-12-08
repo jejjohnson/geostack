@@ -50,7 +50,7 @@ Settings: `k` = `3`.
 ## Other notations
 
 ```tex
-['\\min_{z, \\gvect{\\mu}} \\sum_i \\Vert \\vect{x}_i - \\gvect{\\mu}_{z_i} \\Vert_2^2']
+\min_{z, \gvect{\mu}} \sum_i \Vert \vect{x}_i - \gvect{\mu}_{z_i} \Vert_2^2
 ```
 
 ```scipy

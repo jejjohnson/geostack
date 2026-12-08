@@ -49,7 +49,7 @@ x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_
 ## Other notations
 
 ```tex
-['(\\mat{I} - \\Delta t \\mat{L}) \\vect{x}_{t+1} = \\vect{x}_t']
+(\mat{I} - \Delta t \mat{L}) \vect{x}_{t+1} = \vect{x}_t
 ```
 
 ```lineax

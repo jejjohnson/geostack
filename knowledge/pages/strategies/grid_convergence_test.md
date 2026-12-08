@@ -50,7 +50,7 @@ p = log(e(h) / e(h / 2)) / log 2
 ## Other notations
 
 ```tex
-['p = \\log_2 \\frac{e(h)}{e(h / 2)}']
+p = \log_2 \frac{e(h)}{e(h / 2)}
 ```
 
 ```numpy

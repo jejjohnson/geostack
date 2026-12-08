@@ -50,11 +50,12 @@ X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)
 ## Other notations
 
 ```tex
-['X_k = \\sum_{n=0}^{N-1} x_n e^{-2 \\pi i k n / N}']
+X_k = \sum_{n=0}^{N-1} x_n e^{-2 \pi i k n / N}
 ```
 
 ```numpy
-coefficients = np.fft.rfft(samples); frequency = np.fft.rfftfreq(samples.size, d=step)
+coefficients = np.fft.rfft(samples)
+frequency = np.fft.rfftfreq(samples.size, d=step)
 ```
 
 ## Concepts it rests on

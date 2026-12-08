@@ -47,9 +47,10 @@ y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
 ## Other notations
 
 ```tex
-['y_i = \\frac{\\sum_p w_p(i) y_p(i)}{\\sum_p w_p(i)}']
+y_i = \frac{\sum_p w_p(i) y_p(i)}{\sum_p w_p(i)}
 ```
 
 ```numpy
-total[window] += weight * patch; norm[window] += weight
+total[window] += weight * patch
+norm[window] += weight
 ```

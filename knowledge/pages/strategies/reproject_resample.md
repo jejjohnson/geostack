@@ -51,7 +51,7 @@ Settings: `method` = `bilinear`.
 ## Other notations
 
 ```tex
-['y_i = \\sum_j w_{ij} x_j']
+y_i = \sum_j w_{ij} x_j
 ```
 
 ```rioxarray

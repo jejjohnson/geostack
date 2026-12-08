@@ -50,7 +50,7 @@ Settings: `rank` = `100`.
 ## Other notations
 
 ```tex
-['\\hat{\\vect{x}} = \\sum_{i=1}^{k} \\frac{\\vect{u}_i^\\top \\vect{y}}{\\sigma_i} \\vect{v}_i']
+\hat{\vect{x}} = \sum_{i=1}^{k} \frac{\vect{u}_i^\top \vect{y}}{\sigma_i} \vect{v}_i
 ```
 
 ```numpy

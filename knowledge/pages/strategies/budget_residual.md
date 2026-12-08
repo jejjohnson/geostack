@@ -51,7 +51,7 @@ r = dM/dt − (Σ sources − Σ sinks − net outflow)
 ## Other notations
 
 ```tex
-['r = \\frac{\\mathrm{d}M}{\\mathrm{d}t} - \\left( \\sum \\text{sources} - \\sum \\text{sinks} - \\oint \\vect{F} \\cdot \\mathrm{d}\\vect{n} \\right)']
+r = \frac{\mathrm{d}M}{\mathrm{d}t} - \left( \sum \text{sources} - \sum \text{sinks} - \oint \vect{F} \cdot \mathrm{d}\vect{n} \right)
 ```
 
 ```numpy

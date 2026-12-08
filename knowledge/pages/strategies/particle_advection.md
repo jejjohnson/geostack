@@ -51,7 +51,7 @@ dx_p/dt = u(x_p, t)
 ## Other notations
 
 ```tex
-['\\frac{\\mathrm{d}\\vect{x}_p}{\\mathrm{d}t} = \\vect{u}(\\vect{x}_p, t)']
+\frac{\mathrm{d}\vect{x}_p}{\mathrm{d}t} = \vect{u}(\vect{x}_p, t)
 ```
 
 ```numpy

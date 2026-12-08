@@ -50,7 +50,7 @@ P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments
 ## Other notations
 
 ```tex
-['\\hat{P}(f) = \\frac{1}{K} \\sum_{k=1}^{K} \\vert \\mathfrak{F}[w x^{(k)}](f) \\vert^2']
+\hat{P}(f) = \frac{1}{K} \sum_{k=1}^{K} \vert \mathfrak{F}[w x^{(k)}](f) \vert^2
 ```
 
 ```scipy

@@ -50,7 +50,7 @@ That for a plume or a cloud the height is not the terrain's, and is usually not 
 ## Other notations
 
 ```tex
-['\\Delta = h \\tan \\theta_v']
+\Delta = h \tan \theta_v
 ```
 
 ```numpy

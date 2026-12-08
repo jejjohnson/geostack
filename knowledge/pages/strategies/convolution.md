@@ -49,7 +49,7 @@ y_i = Σ_j k_j x_{i−j}
 ## Other notations
 
 ```tex
-['y_i = \\sum_j k_j x_{i-j}']
+y_i = \sum_j k_j x_{i-j}
 ```
 
 ```scipy

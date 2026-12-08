@@ -50,7 +50,7 @@ Settings: `z` = `4.0`.
 ## Other notations
 
 ```tex
-['\\vert \\hat{m} - m \\vert \\le z \\frac{s}{\\sqrt{n}}']
+\vert \hat{m} - m \vert \le z \frac{s}{\sqrt{n}}
 ```
 
 ```numpy

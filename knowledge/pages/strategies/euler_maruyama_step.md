@@ -48,7 +48,7 @@ x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ξ_t, with ξ_t standard normal
 ## Other notations
 
 ```tex
-['\\vect{x}_{t+1} = \\vect{x}_t + \\Delta t f(\\vect{x}_t) + \\sqrt{\\Delta t} g(\\vect{x}_t) \\gvect{\\xi}_t']
+\vect{x}_{t+1} = \vect{x}_t + \Delta t f(\vect{x}_t) + \sqrt{\Delta t} g(\vect{x}_t) \gvect{\xi}_t
 ```
 
 ```numpy

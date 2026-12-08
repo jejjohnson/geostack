@@ -48,7 +48,7 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 ## Other notations
 
 ```tex
-['\\int f \\mathrm{d}x \\approx \\sum_i \\frac{1}{2} (f_i + f_{i+1}) (x_{i+1} - x_i)']
+\int f \mathrm{d}x \approx \sum_i \frac{1}{2} (f_i + f_{i+1}) (x_{i+1} - x_i)
 ```
 
 ```numpy

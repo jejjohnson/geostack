@@ -50,11 +50,14 @@ And that the result covers everything seen so far, with no forgetting.
 ## Other notations
 
 ```tex
-['\\mu_n = \\mu_{n-1} + \\frac{x_n - \\mu_{n-1}}{n}', 'M_n = M_{n-1} + (x_n - \\mu_{n-1})(x_n - \\mu_n)']
+\mu_n = \mu_{n-1} + \frac{x_n - \mu_{n-1}}{n}
+M_n = M_{n-1} + (x_n - \mu_{n-1})(x_n - \mu_n)
 ```
 
 ```numpy
-delta = x - mean; mean += delta / n; m2 += delta * (x - mean)
+delta = x - mean
+mean += delta / n
+m2 += delta * (x - mean)
 ```
 
 ## Concepts it rests on

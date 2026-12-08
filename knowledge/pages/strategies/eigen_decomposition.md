@@ -48,7 +48,7 @@ A v_k = λ_k v_k, with the v_k orthonormal
 ## Other notations
 
 ```tex
-['\\mat{A} \\vect{v}_k = \\lambda_k \\vect{v}_k']
+\mat{A} \vect{v}_k = \lambda_k \vect{v}_k
 ```
 
 ```numpy

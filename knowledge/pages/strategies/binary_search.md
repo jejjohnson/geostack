@@ -48,7 +48,7 @@ i(q) = min{ i : a_i ≥ q }
 ## Other notations
 
 ```tex
-['i(q) = \\min \\{ i : a_i \\ge q \\}']
+i(q) = \min \{ i : a_i \ge q \}
 ```
 
 ```numpy

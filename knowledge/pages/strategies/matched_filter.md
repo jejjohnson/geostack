@@ -80,7 +80,7 @@ It also has two other answers to "where does the background come from": one back
 ```
 
 ```tex
-['\\hat{\\alpha} = \\frac{\\vect{t}^\\top \\gmat{\\Sigma}_y^{-1} (\\vect{y} - \\gvect{\\mu}_y)}{\\vect{t}^\\top \\gmat{\\Sigma}_y^{-1} \\vect{t}}']
+\hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
 ```
 
 ## Concepts it rests on

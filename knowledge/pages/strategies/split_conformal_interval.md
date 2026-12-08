@@ -54,7 +54,7 @@ Settings: `alpha` = `0.1`.
 ## Other notations
 
 ```tex
-['\\hat{y} \\pm q_{1 - \\alpha}']
+\hat{y} \pm q_{1 - \alpha}
 ```
 
 ```numpy

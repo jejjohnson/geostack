@@ -50,7 +50,7 @@ Settings: `tolerance` = `30min`.
 ## Other notations
 
 ```tex
-['j(i) = \\mathrm{argmax}_j \\{ t_j : t_j \\le t_i \\}']
+j(i) = \mathrm{argmax}_j \{ t_j : t_j \le t_i \}
 ```
 
 ```pandas

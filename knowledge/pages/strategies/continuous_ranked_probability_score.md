@@ -51,7 +51,7 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 ## Other notations
 
 ```tex
-["\\op{CRPS}(F, y) = \\mathbb{E} \\vert X - y \\vert - \\frac{1}{2} \\mathbb{E} \\vert X - X' \\vert"]
+\op{CRPS}(F, y) = \mathbb{E} \vert X - y \vert - \frac{1}{2} \mathbb{E} \vert X - X' \vert
 ```
 
 ```numpy

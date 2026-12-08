@@ -48,7 +48,7 @@ H = h − N(λ, φ)
 ## Other notations
 
 ```tex
-['H = h - N(\\lambda, \\varphi)']
+H = h - N(\lambda, \varphi)
 ```
 
 ```numpy

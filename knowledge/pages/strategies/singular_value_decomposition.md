@@ -50,7 +50,7 @@ A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … 
 ## Other notations
 
 ```tex
-['\\mat{A} = \\mat{U} \\mat{S} \\mat{V}^\\top']
+\mat{A} = \mat{U} \mat{S} \mat{V}^\top
 ```
 
 ```numpy

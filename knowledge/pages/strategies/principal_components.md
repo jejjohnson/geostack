@@ -52,7 +52,7 @@ Settings: `modes` = `10`.
 ## Other notations
 
 ```tex
-['\\mat{X} - \\bar{\\vect{x}} = \\mat{U} \\mat{S} \\mat{V}^\\top']
+\mat{X} - \bar{\vect{x}} = \mat{U} \mat{S} \mat{V}^\top
 ```
 
 ```numpy
