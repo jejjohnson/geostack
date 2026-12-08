@@ -191,7 +191,7 @@ The methane column map was written to test this, by asking of methane what the s
 | rank facilities | 43 | 7 | 1 |
 
 The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
-The heatwave sentence, from a third application, reaches 37 entries and five general strategies. One of the five already served methane: the step that joins marked cells that touch, written for plume detection.
+The heatwave sentence, from a third application, reaches 39 entries and five general strategies. One of the five already served methane: the step that joins marked cells that touch, written for plume detection.
 The return period sentence, also from extremes, takes two steps from the ocean's assimilation: the downhill update and the error from the curvature, which a likelihood fit uses unchanged once their dims are a symbol.
 It also reuses two methods of the heatwave sentence, the quantile and the comparison, which this count does not show because both sentences belong to one application.
 The facility ranking sentence has no field in it: its nouns are tables, written as compounds of columns that share a dim.
@@ -896,7 +896,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
-| Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 62: 42 read, 12 searched and not found, and eight that the bench in geobench runs |
 | Tests | `pytest` | 72 |
 
 ## Gaps
