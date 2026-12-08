@@ -43,9 +43,13 @@ project:
                 - file: docs/background/cycle_retrieval.md
                 - file: docs/background/cycle_quantification.md
                 - file: docs/background/cycle_persistency.md
+            - file: docs/background/navier_stokes.md
         - file: docs/lenses/scientific_ml.md
           children:
             - file: docs/background/ak_kissgp.md
+            - file: docs/background/kernels_attention.md
+            - file: docs/background/drr.md
+            - file: docs/background/manifold_learning.md
         - file: docs/lenses/data_engineering.md
           children:
             - title: Code organisation

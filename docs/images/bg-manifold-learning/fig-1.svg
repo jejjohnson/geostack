@@ -1,0 +1,17 @@
+<svg height="230" role="img" viewBox="0 0 430 230" width="430" xmlns="http://www.w3.org/2000/svg"><style>svg{--paper: #F1F5F6;--panel: #E4ECEF;--ink: #0E1E28;--muted: #4E616C;--rule: #C6D3D9;--sea: #0A6B68;--sea-soft: #D3E7E5;--oracle: #985710;--oracle-soft: #F3E4CF;--code-bg: #E9EFF1;--unit: #5B4A9A;--unit-soft: #E6E2F3;--ex: #2F5E8C;--ex-soft: #DCE7F2;--display: "Archivo", "Helvetica Neue", Arial, sans-serif;--body: "Source Serif 4", "Iowan Old Style", Georgia, serif;--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;--step: clamp(15.5px, 1.05vw + 12px, 17.5px);font-family:var(--display,system-ui,sans-serif)}@media (prefers-color-scheme:dark){svg{--paper: #0A141A;--panel: #12212A;--ink: #DAE5EA;--muted: #8DA1AB;--rule: #23353F;--sea: #52B9B1;--sea-soft: #12302F;--oracle: #E2A65C;--oracle-soft: #33240F;--code-bg: #0F1C23;--unit: #B3A6EC;--unit-soft: #221D3A;--ex: #86B4E2;--ex-soft: #132536;}}</style>
+<ellipse cx="80" cy="115" fill="none" rx="30" ry="80" stroke="var(--muted)" stroke-width="1.4"></ellipse>
+<path d="M80 35 L280 35 M80 195 L280 195" fill="none" stroke="var(--muted)" stroke-width="1.4"></path>
+<path d="M280 35 A30 80 0 0 1 280 195" fill="none" stroke="var(--muted)" stroke-width="1.4"></path>
+<path d="M280 195 A30 80 0 0 1 280 35" fill="none" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"></path>
+<path d="M180 35 A30 80 0 0 1 180 195" fill="none" stroke="var(--sea)" stroke-width="2.6"></path>
+<line stroke="var(--oracle)" stroke-dasharray="6 4" stroke-width="2" x1="180" x2="180" y1="35" y2="195"></line>
+<circle cx="180" cy="35" fill="var(--ink)" r="5"></circle><circle cx="180" cy="195" fill="var(--ink)" r="5"></circle>
+<path d="M212 115 L318 115" stroke="var(--sea)" stroke-dasharray="2 3" stroke-width="0.8"></path><text fill="var(--sea)" font-family="Archivo, sans-serif" font-size="12" x="322" y="111">along the surface</text>
+<text fill="var(--sea)" font-family="Archivo, sans-serif" font-size="12" x="322" y="126">51.3 m</text>
+<text fill="var(--oracle)" font-family="Archivo, sans-serif" font-size="12" x="128" y="111">chord</text>
+<text fill="var(--oracle)" font-family="Archivo, sans-serif" font-size="12" x="128" y="126">25.9 m</text>
+<path d="M90 218 L270 218" marker-end="url(#arr)" stroke="var(--ink)" stroke-width="1.2"></path>
+<text fill="var(--ink)" font-family="Archivo, sans-serif" font-size="12" x="140" y="214">front offset b</text>
+<text fill="var(--ink)" font-family="Archivo, sans-serif" font-size="12" x="18" y="24">meander phase φ, around</text>
+<defs><marker id="arr" markerHeight="7" markerWidth="7" orient="auto" refX="9" refY="5" viewBox="0 0 10 10"><path d="M0 0 L10 5 L0 10z" fill="var(--ink)"></path></marker></defs>
+</svg>
