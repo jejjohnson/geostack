@@ -37,7 +37,7 @@ not into a local package.
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
-| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
+| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, the three `style-*` house styles, the `repo-testing`, `jax-performance`, `numerical-stability` and `repo-release-ci` engineering standards, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers
 
@@ -281,6 +281,7 @@ agent can read and follow them), and two read-only review checklists in
 | Write or review a stack library's design docs, a boundary or a decision record | `repo-design-docs`, in `plugins/geostack/skills/` |
 | Place data, a method or a next step on the stack's three axes | `data-levels`, `modeling-cycle`, `six-step-cycle`, in `plugins/geostack/skills/` |
 | Write or review Python, maths notation or pseudocode in a stack library | `style-python`, `style-math`, `style-code-sketch`, in `plugins/geostack/skills/` |
+| Write, place or speed up a stack library's tests; make JAX code fast; fix a NaN or a loss of precision; release, move a pin or triage a red run | `repo-testing`, `jax-performance`, `numerical-stability`, `repo-release-ci`, in `plugins/geostack/skills/` |
 | Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
 A research project is not a library other projects build on, so the
@@ -293,8 +294,10 @@ each with the plugins of the libraries it builds on, and geostack's own
 plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
 `modeling-cycle`, `six-step-cycle`), the `repo-readme`,
 `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, and the
-`style-python`, `style-math` and `style-code-sketch` house styles, and the
-`review` skill with its seven reviewers). It is generated
+`style-python`, `style-math` and `style-code-sketch` house styles, the
+`repo-testing`, `jax-performance`, `numerical-stability` and
+`repo-release-ci` engineering standards, and the `review` skill with its
+seven reviewers). It is generated
 (`make skill-tree`); the design is
 [`docs/design/skill_tree.md`](docs/design/skill_tree.md). Inside the stack,
 where plugins from other repositories do not load, each repository carries

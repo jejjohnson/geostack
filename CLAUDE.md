@@ -50,6 +50,10 @@ specific to Claude Code.
     `six-step-cycle`, in the same place;
   - the house styles for Python, maths notation and pseudocode:
     `style-python`, `style-math` and `style-code-sketch`, in the same place;
+  - the engineering standards for a stack library's tests, JAX
+    performance, numerical stability and releases and CI:
+    `repo-testing`, `jax-performance`, `numerical-stability` and
+    `repo-release-ci`, in the same place;
   - reviewing a change in any stack repository: `review`, in the same
     place, with its seven reviewers in `plugins/geostack/agents/`.
 - **Subagents** (`.claude/agents/`), both read-only, both used by
