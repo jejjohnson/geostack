@@ -86,6 +86,7 @@ project:
           children:
             - file: docs/courses/course_operators.md
               children:
+                - file: docs/courses/course_operators_ch0.md
                 - file: docs/courses/course_operators_ch1.md
             - file: docs/courses/course_numerical_methods.md
             - file: docs/courses/course_modelling.md

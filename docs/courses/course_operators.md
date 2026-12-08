@@ -304,6 +304,10 @@ Chapter 0 gives the vocabulary for judging any operator. Chapters 1 to 5 sort op
 
 Before using a tool, read its label: does it bend, does it stretch, does it lose things you cannot get back? Operator properties are that label for every map a model is made of.
 
+:::{seealso}
+This chapter is built: [reading the label of the plume operator](#course-operators-ch0-built) has the six properties checked on one operator, a notebook that runs, and exercises.
+:::
+
 Builds on
 : nothing: start here
 
