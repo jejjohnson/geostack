@@ -451,7 +451,7 @@ A Gaussianization flow becomes a NumPyro distribution, and through it a likeliho
 - gauss_flows Part 4.A NLL training, and 5.A The coupling pattern: the flow that is being wrapped.
 - gauss_flows Part 7.A Three ways to condition a flow: the conditional flows that the bridges take as priors.
 - pyrox Part 8.04 Guide families: the other SVI guides that `FlowGuide` is compared with.
-- pyrox Part 0.01 Three ways to write a GP model, and 13.00 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
+- pyrox Part 1.01 Three ways to write the moment form, and 13.00 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
 
 (tutorials-gauss-kernellib)=
 ## kernellib: additions to Part 5 · Kernel statistics (2 notebooks)

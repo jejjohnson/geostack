@@ -2,7 +2,7 @@
 title: "Gaussian processes: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Gaussian processes"
-description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): 149 notebooks owned by pyrox, kernellib and gaussx, with the sections owned elsewhere and the features still missing."
+description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): 152 notebooks owned by pyrox, kernellib and gaussx, with the sections owned elsewhere and the features still missing."
 label: "tutorials-gp"
 date: "2026-12-08"
 keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "four forms", "state space", "GMRF", "spectral"]
@@ -11,7 +11,7 @@ keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "f
 +++ {"part": "abstract"}
 
 This page maps the Gaussian-process tutorial master list onto the libraries that will teach it, ordered around one idea: a Gaussian process is one Gaussian measure that can be written in four forms (moment, precision, spectral and state space).
-pyrox owns 73 notebooks on GP models, gaussx owns 44 on the Gaussian and each form's linear algebra, and kernellib owns 32 on kernels, the spectral view and kernel methods.
+pyrox owns 76 notebooks on GP models, gaussx owns 44 on the Gaussian and each form's linear algebra, and kernellib owns 32 on kernels, the spectral view and kernel methods.
 Approximations are grouped by the form they rescue when a bridge between forms breaks, and likelihoods, sampling and probabilistic programming come after the forms because they are orthogonal to them.
 Other sections belong to pyrox-gauss, integrix, filterax, pyrox-xtreme, the research notebook and the Bayesian linear models list, and eight features are missing and reported, not written.
 
@@ -46,28 +46,10 @@ The four forms describe the prior and a Gaussian posterior; likelihoods, hyperpa
 **How the three libraries share it.** gaussx teaches each form as linear algebra, and holds most of the bridges as code: `MaternSDE` and the other SDE kernels, `spde_precision`, `circulant_from_symbol`, `udl_from_ssm_params` and `selected_inverse`. kernellib teaches kernels and the kernel-to-spectrum bridge (every stationary kernel has a `spectral_density`). pyrox teaches GP models in each form, the approximations when a bridge breaks, and everything built on top.
 
 (tutorials-gp-pyrox)=
-## pyrox: Gaussian processes (73 notebooks)
+## pyrox: Gaussian processes (76 notebooks)
 
 (tutorials-gp-pyrox-0)=
-### Part 0 · Probabilistic programming: a GP as a NumPyro model (pyrox, pyrox-gp)
-
-Every pyrox tutorial writes its model as a NumPyro program, so the series starts there: a GP written as a generative story, in pyrox's three styles, with inference run on it by MAP and by NUTS.
-The maths and the code are learnt together from here on, and the Bayesian-NN parts start from this part too.
-
-**Key equations**
-- Generative story: $\theta \sim p(\theta)$, $\vect{f} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta)$, $\vect{y} \mid \vect{f} \sim \mathcal{N}(\vect{f}, \sigma^2 \mat{I})$
-- Collapsed model: $\vect{y} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta + \sigma^2 \mat{I})$, or the evidence as a factor, `numpyro.factor("gp", log_p)`
-- Hyperparameter posterior: $p(\theta \mid \vect{y}) \propto p(\vect{y} \mid \theta) p(\theta)$, summarised by its mode (MAP) or sampled by NUTS
-- pyrox's three styles: `eqx.tree_at(model, replace, sampled_values)`, `PyroxModule.pyrox_sample(name, dist)`, and `Parameterized` with `register_param` and `set_prior`
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The generative story: a GP as a NumPyro model | 11.1 | port G `numpyro_gp` | sample sites, prior predictive draws, the evidence as a factor |
-| 01 | Three ways to write a GP model | 11.3 | exists P `regression_masterclass_*` (3 notebooks) | tree_at, pyrox_sample, Parameterized; three styles |
-| 02 | MAP and NUTS over hyperparameters | 11.5 | new | the same model under two engines, HMC, hyperparameter posteriors |
-
-(tutorials-gp-pyrox-1)=
-### Part 1 · One Gaussian, four forms (pyrox-gp, pyrox-ssm, on gaussx)
+### Part 0 · One Gaussian, four forms (pyrox-gp, pyrox-ssm, on gaussx)
 
 One process in all four forms, checked to agree, then timed to show what each form makes cheap and where the symmetry breaks.
 
@@ -83,6 +65,32 @@ One process in all four forms, checked to agree, then timed to show what each fo
 | 00 | One Matérn-3/2 process in four forms | — | new, on pyrox-gp `GPPrior`, gaussx `MaternSDE`, `udl_from_ssm_params`, `circulant_from_symbol` | one log-likelihood computed four ways, agreement to round-off, the periodic-grid gap |
 | 01 | What each form makes cheap | — | new | marginalise, condition, invert and sample, timed against N in each form |
 | 02 | Where the symmetry breaks | — | new | RBF has no rational spectrum, irregular grids, 2-D; the map of approximations |
+
+(tutorials-gp-pyrox-1)=
+### Part 1 · Probabilistic programming: four forms, three ways (pyrox, pyrox-gp, pyrox-gauss, pyrox-ssm)
+
+Every later pyrox tutorial writes its model as a NumPyro program, so straight after the four forms each form is written as one, in each of pyrox's three styles, and its hyperparameters are then fitted by MAP and by NUTS.
+The maths and the code are learnt together from here on, and the Bayesian-NN parts start from this part too.
+
+**Key equations**
+- Generative story: $\theta \sim p(\theta)$, $\vect{f} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta)$, $\vect{y} \mid \vect{f} \sim \mathcal{N}(\vect{f}, \sigma^2 \mat{I})$
+- Moment form: $\vect{y} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta + \sigma^2 \mat{I})$, or the evidence as a factor, `numpyro.factor("gp", log_p)`
+- Precision form: $\vect{f} \mid \theta \sim \mathcal{N}(\vect{0}, \gmat{\Lambda}_\theta^{-1})$ with a sparse $\gmat{\Lambda}_\theta$, so $\log p(\vect{f} \mid \theta)$ needs no Cholesky of $\gmat{\Sigma}$
+- Spectral form on a periodic grid: $\vect{f} = \mathcal{F}^{-1} (\sqrt{\vect{s}_\theta} \odot \mathcal{F} \gvect{\varepsilon})$ with $\gvect{\varepsilon} \sim \mathcal{N}(\vect{0}, \mat{I})$ and $\vect{s}_\theta$ the kernel's spectral density on the grid
+- State-space form: $\log p(\vect{y} \mid \theta) = \sum_k \log \mathcal{N}(y_k; \mat{H} \vect{m}_k^-, \mat{H} \mat{P}_k^- \mat{H}^\top + \sigma^2)$ from one Kalman pass, as a factor
+- Hyperparameter posterior: $p(\theta \mid \vect{y}) \propto p(\vect{y} \mid \theta) p(\theta)$, summarised by its mode (MAP) or sampled by NUTS
+- pyrox's three styles: `eqx.tree_at(model, replace, sampled_values)`, `PyroxModule.pyrox_sample(name, prior)`, and `Parameterized` with `register_param` and `set_prior`
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | The generative story: a GP as a NumPyro model | 11.1 | port G `numpyro_gp` | sample sites, prior predictive draws, the evidence as a factor |
+| 01 | Three ways to write the moment form | 11.3 | exists P `regression_masterclass_*` (3 notebooks), on pyrox-gp `GPPrior` | tree_at, pyrox_sample, Parameterized; a dense covariance as a sample site |
+| 02 | Three ways to write the precision form | — | new, on pyrox-gauss `GMRFDistribution`, `MultivariateNormalPrecision` and pyrox-lgm `SPDE` | a sparse precision as a sample site, no Cholesky of Σ |
+| 03 | Three ways to write the spectral form | — | new, on gaussx `circulant_from_symbol` | a non-centred FFT draw from white noise, the spectral density as the parameter |
+| 04 | Three ways to write the state-space form | — | new, on pyrox-ssm `MarkovGPPrior` | the Kalman log-likelihood as a factor, linear in T |
+| 05 | MAP and NUTS over hyperparameters, in all four forms | 11.5 | new | one posterior over θ from four likelihoods and two engines, the periodic-grid gap |
+
+**Note on 03.** No NumPyro distribution wraps the spectral form, so the notebook writes the draw as a deterministic transform of a white-noise sample site; this is a choice of the notebook, not a missing feature.
 
 (tutorials-gp-pyrox-2)=
 ### Part 2 · Priors and kernels (pyrox-gp on kernellib)
@@ -309,7 +317,7 @@ A GP queried at a random input needs moments of the kernel, and the same moments
 (tutorials-gp-pyrox-13)=
 ### Part 13 · Hierarchical models and ensembles (pyrox, pyrox-gp)
 
-With the model written as a program (Part 0), hyperparameters can share priors across tasks, and ensembles run many fits at once.
+With the model written as a program (Part 1), hyperparameters can share priors across tasks, and ensembles run many fits at once.
 
 **Key equations**
 - Hierarchical model: $\theta_g \sim p(\theta_g)$, $\theta_l \sim p(\theta_l \mid \theta_g)$, $y \sim p(y \mid \theta_l)$

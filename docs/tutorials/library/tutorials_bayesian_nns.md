@@ -25,7 +25,7 @@ A pointer such as `pyrox Part 10.02` means that part of the merged series.
 (tutorials-bnn-pyrox)=
 ## pyrox: Bayesian neural networks and parametric Bayes (60 notebooks)
 
-These parts assume [pyrox Part 0](#tutorials-gp-pyrox-0) on the GP page, which writes a model as a NumPyro program and runs MAP and NUTS on it; every network below is written the same way.
+These parts assume [pyrox Part 1](#tutorials-gp-pyrox-1) on the GP page, which writes a model as a NumPyro program and runs MAP and NUTS on it; every network below is written the same way.
 
 (tutorials-bnn-pyrox-15)=
 ### Part 15 · Bayesian regression on features (pyrox-gauss, pyrox-nn)
@@ -250,7 +250,7 @@ A neural field is a network from coordinates to values, and putting a posterior 
 **Links out**
 - pyrox Part 10.02 Laplace, Part 10.03 Gauss–Newton: the mechanics behind Part 19.
 - pyrox Part 8.04 Guide families: the variational families used in Part 16.09 and Part 18.08.
-- pyrox Part 0.01 Three ways to write a GP model: the three model-writing patterns the masterclass reuses.
+- pyrox Part 1.01 Three ways to write the moment form: the three model-writing patterns the masterclass reuses.
 - pyrox Part 13.01 Ensemble primitives and Part 13.02 Ensemble MAP and VI runners: the substrate of Part 22.
 - pyrox Part 9.00 Random-feature GPs, Part 9.01 Hilbert-space GPs, Part 9.02 Variational Fourier features: the GP side of Part 15 and Part 18.
 - pyrox Part 2.03 Deep kernels: the NN-warped alternative to Model 7.
@@ -428,7 +428,7 @@ Items [the GP page](#tutorials-gp) already places (flagged 🔁 in the master li
 - [A.14] Orthogonal random features (not flagged, same as [GP 7.11]) → kernellib Part 3.00
 - [A.15] HSGP → pyrox Part 9.01 [GP 7.12]
 - [A.16] Whitened SVGP as Bayesian linear regression → gaussx Part 6.05 (port G `whitened_svgp`), with pyrox Part 8.01
-- [A.44] Three-pattern regression masterclass → pyrox Part 0.01
+- [A.44] Three-pattern regression masterclass → pyrox Part 1.01
 - [B.13] Expectation propagation for classification → pyrox Part 10.06
 - [C.4] Deep kernels → pyrox Part 2.03
 - [C.8] Pathwise sampling for BNNs → pyrox Part 11.00 and gaussx Part 6.06 (the BNN case, sampling from `LastLayerLaplace`, has no sampler yet; `predict` returns moments)
