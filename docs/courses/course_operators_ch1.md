@@ -67,43 +67,28 @@ Most of what makes one pixel's spectrum differ from the next is the ground: soil
 Methane changes a spectrum by a fraction of a percent, in a pattern that is known beforehand.
 The question for each pixel is how much of that known pattern its spectrum holds.
 
-:::{list-table} The symbols of this chapter, with their shapes.
-:label: tbl-course-operators-ch1-built-symbols
-:header-rows: 1
+The symbols of this chapter, each with its shape and units:
 
-* - Symbol
-  - Shape
-  - Meaning
-  - Units
-* - $\vect{y}$
-  - $\mathbb{R}^{N_b}$
-  - the spectrum of one pixel
-  - radiance
-* - $\gvect{\mu}_y$
-  - $\mathbb{R}^{N_b}$
-  - the mean spectrum of the background
-  - radiance
-* - $\gmat{\Sigma}_y$
-  - $N_b \times N_b$
-  - the covariance of the background's spectra
-  - radiance squared
-* - $\vect{s}$
-  - $\mathbb{R}^{N_b}$
-  - the unit absorption: the fraction of light each band loses per unit of methane
-  - $(\text{ppm m})^{-1}$
-* - $\vect{t}$
-  - $\mathbb{R}^{N_b}$
-  - the target: the change in radiance per unit of methane
-  - radiance per ppm m
-* - $\vect{w}$
-  - $\mathbb{R}^{N_b}$
-  - the whitened target
-  - $(\text{radiance} \cdot \text{ppm m})^{-1}$
-* - $\alpha$, $\hat{\alpha}$
-  - scalar
-  - the column enhancement of methane in the pixel, and its estimate
-  - ppm m
-:::
+$\vect{y} \in \mathbb{R}^{N_b}$
+: The spectrum of one pixel, in radiance.
+
+$\gvect{\mu}_y \in \mathbb{R}^{N_b}$
+: The mean spectrum of the background, in radiance.
+
+$\gmat{\Sigma}_y \in \mathbb{R}^{N_b \times N_b}$
+: The covariance of the background's spectra, in radiance squared.
+
+$\vect{s} \in \mathbb{R}^{N_b}$
+: The unit absorption: the fraction of light each band loses per unit of methane, per ppm m.
+
+$\vect{t} \in \mathbb{R}^{N_b}$
+: The target: the change in radiance per unit of methane, in radiance per ppm m.
+
+$\vect{w} \in \mathbb{R}^{N_b}$
+: The whitened target, in one over radiance times ppm m.
+
+$\alpha$ and $\hat{\alpha}$, scalars
+: The column enhancement of methane in the pixel and its estimate, in ppm m.
 
 (course-operators-ch1-built-derive)=
 ## Deriving the filter
@@ -244,20 +229,11 @@ Everything above uses $\gmat{\Sigma}_y^{-1}$ only through $\vect{w}$.
 So the inverse is never formed: the covariance is factorised once, as $\gmat{\Sigma}_y = \mat{L}\mat{L}^\top$ with $\mat{L}$ lower triangular (Cholesky), and two triangular solves give $\vect{w}$.
 After that each pixel costs one dot product.
 
-:::{list-table} What each way of applying the filter costs, for $N_y$ pixels and $N_b$ bands.
-:label: tbl-course-operators-ch1-built-cost
-:header-rows: 1
+(course-operators-ch1-built-cost)=
+What each way of applying the filter costs, for $N_y$ pixels and $N_b$ bands:
 
-* - Way
-  - Multiplications
-  - On this scene
-* - form $\gmat{\Sigma}_y^{-1}$ and carry every pixel through it
-  - $N_y N_b^2$
-  - $1.04 \times 10^{8}$
-* - solve once for $\vect{w}$, then one dot product per pixel
-  - $N_b^3 / 3 + N_y N_b$
-  - $1.43 \times 10^{6}$
-:::
+- **Form $\gmat{\Sigma}_y^{-1}$ and carry every pixel through it:** $N_y N_b^2$ multiplications, $1.04 \times 10^{8}$ on this scene.
+- **Solve once for $\vect{w}$, then one dot product per pixel:** $N_b^3 / 3 + N_y N_b$ multiplications, $1.43 \times 10^{6}$ on this scene.
 
 (course-operators-ch1-built-names)=
 ## The names, and what they hide
@@ -279,7 +255,7 @@ Write the matched filter as a whitened projection with lineax, check it against 
 
 ::::{solution} course-operators-ch1-built-build-step
 :class: dropdown
-The symbols are those of [](#tbl-course-operators-ch1-built-symbols).
+The symbols are those of [the problem](#course-operators-ch1-built-problem).
 The notebook runs these lines, with array conversions added, at the pins in the Sources box.
 
 ```{code-block} python
@@ -378,7 +354,7 @@ The whitened target is not the target: it gives weight to the bands that separat
 Two of these are less tidy than the theory.
 
 **The timing gap is smaller than the count.**
-[](#tbl-course-operators-ch1-built-cost) predicts 73 times fewer multiplications; the measured gap was between five and eight times over the runs that built this page.
+The [count above](#course-operators-ch1-built-cost) predicts 73 times fewer multiplications; the measured gap was between five and eight times over the runs that built this page.
 The count is right and the clock disagrees with it at this size, which is itself the lesson: an operation count orders methods, and only a measurement prices them.
 
 **An inverse was as accurate as a solve here.**
@@ -399,36 +375,36 @@ The rest of this section uses that correction.
 Nobody knows beforehand which pixels are free of plume.
 [](#tbl-course-operators-ch1-built-hidden) takes the mean, the covariance, or both from every pixel instead, plume included.
 
-:::{list-table} Retrieved mass over true mass in the plume's footprint, a tenth of the scene, averaged over eight draws of the noise.
+:::{list-table} Retrieved mass over true mass in the plume's footprint, a tenth of the scene, averaged over eight draws of the noise. Each column says which statistic was taken from every pixel, plume included; the last row has one kind of ground everywhere.
 :label: tbl-course-operators-ch1-built-hidden
 :header-rows: 1
 
-* - Source rate
-  - Neither contaminated
+* - Rate (kg/h)
+  - Neither
   - Mean
-  - Covariance
+  - Cov.
   - Both
-* - 100 kg/h
+* - 100
   - 1.01
   - 0.89
   - 0.84
   - 0.75
-* - 500 kg/h
+* - 500
   - 1.02
   - 0.89
   - 0.83
   - 0.74
-* - 2,000 kg/h
+* - 2,000
   - 1.00
   - 0.87
   - 0.81
   - 0.73
-* - 8,000 kg/h
+* - 8,000
   - 1.00
   - 0.87
   - 0.74
   - 0.70
-* - 500 kg/h, one kind of ground everywhere
+* - 500, one ground
   - 1.01
   - 0.88
   - 1.00
@@ -501,7 +477,7 @@ Then take the gradient of the plume's total mass with respect to the scene, and 
 ::::{exercise} A brighter pixel
 :label: ex-course-operators-ch1-built-bright
 Replace [](#asm-course-operators-ch1-built-target) by a target for each pixel, $\vect{t}_i = -\vect{y}_i \odot \vect{s}$.
-What does that do to the cost of [](#tbl-course-operators-ch1-built-cost), and why is the brightness correction of the previous section so much cheaper?
+What does that do to the [cost](#course-operators-ch1-built-cost), and why is the brightness correction of the previous section so much cheaper?
 ::::
 
 (course-operators-ch1-built-kb)=
@@ -509,23 +485,9 @@ What does that do to the cost of [](#tbl-course-operators-ch1-built-cost), and w
 
 Building the chapter changed the knowledge base it was built from.
 
-:::{list-table} Changes to the entries that came out of this chapter.
-:label: tbl-course-operators-ch1-built-kb
-:header-rows: 1
-
-* - Entry
-  - Change
-  - Why
-* - `matched_filter`
-  - what it hides, rewritten
-  - it said a strong signal in the statistics shrinks every estimate; the run shows a fixed fraction at every strength, and none from the covariance when the plume is unrelated to the ground
-* - `linear_amplitude_fit`
-  - what it hides, added
-  - one target for every pixel returned 1.22 times the true mass over bright ground
-* - the two above and `sample_mean_covariance`
-  - a TeX notation
-  - a course page shows equations, and the entries had them only in Unicode
-:::
+- **`matched_filter`: what it hides, rewritten.** It said a strong signal in the statistics shrinks every estimate. The run shows a fixed fraction at every strength, and none from the covariance when the plume is unrelated to the ground.
+- **`linear_amplitude_fit`: what it hides, added.** One target for every pixel returned 1.22 times the true mass over bright ground.
+- **Both, and `sample_mean_covariance`: a TeX notation.** A course page shows equations, and the entries had them only in Unicode.
 
 Three things the chapter needed and the knowledge base does not have.
 

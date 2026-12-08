@@ -64,8 +64,14 @@ def test_a_fragment_shows_what_every_step_hides_and_where_it_is_coded(knowledge_
     fragment = render.strategy_fragment(knowledge_base, "matched_filter")
     assert fragment.startswith(render.FRAGMENT_NOTE)
     assert "**`linear_amplitude_fit`.** That the signature is one vector" in fragment
-    assert "| 1 | `sample_mean_covariance` | `estimate_statistics` |" in fragment
-    assert "radtrax: [`apply_image`]" in fragment
-    # equations use the site's macros, one span each, with no spacing macro
-    assert r"$\gmat{\Sigma}_y \vect{w} = \vect{t}$" in fragment
-    assert r"\quad" not in fragment
+    assert "1. **`sample_mean_covariance`** (`estimate_statistics`)." in fragment
+    assert "**`linear_amplitude_fit`**, run in radtrax: [`apply_image`]" in fragment
+    # each equation is its own display block, in the site's macros
+    assert "   $$\n   \\gmat{\\Sigma}_y \\vect{w} = \\vect{t}\n   $$" in fragment
+    assert "\\quad" not in fragment
+
+
+def test_a_fragment_has_no_table(knowledge_base):
+    """Tables of long text and equations do not fit a phone; a fragment is lists."""
+    fragment = render.strategy_fragment(knowledge_base, "matched_filter")
+    assert "| --- |" not in fragment

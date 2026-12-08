@@ -287,19 +287,22 @@ FRAGMENT_NOTE = (
 )
 
 
-def _equations(strategy: Entry) -> str:
-    """The strategy's TeX notation, one dollar-maths span per equation."""
-    equations = strategy.get("notations", {}).get("tex", [])
-    return "; ".join(f"${equation}$" for equation in equations)
+def _equations(strategy: Entry, indent: str = "") -> list[str]:
+    """The strategy's TeX notation, one display equation per item."""
+    lines: list[str] = []
+    for equation in strategy.get("notations", {}).get("tex", []):
+        lines += [f"{indent}$$", f"{indent}{equation}", f"{indent}$$", ""]
+    return lines
 
 
-def _code_rows(knowledge_base: KnowledgeBase, name: str) -> list[list[str]]:
-    rows = []
+def _code_items(knowledge_base: KnowledgeBase, name: str) -> list[str]:
+    """One list item per link from a strategy to code. No table: it reads on a phone."""
+    items = []
     for link in by_part(knowledge_base, "implementation"):
         if link.get("strategy") != name:
             continue
         if link["status"] == "not_found":
-            rows.append([f"`{name}`", "none", "searched, not found", ""])
+            items.append(f"- **`{name}`**: searched for in the stack, and not found.")
             continue
         base = f"https://github.com/{link['repo']}/blob/{link['commit']}"
         names = ", ".join(
@@ -307,9 +310,12 @@ def _code_rows(knowledge_base: KnowledgeBase, name: str) -> list[list[str]]:
             for symbol in link.get("symbols", [])
         )
         library = link["repo"].rpartition("/")[2]
+        item = f"- **`{name}`**, {link['status']} in {library}: {names}."
         differs = " ".join(str(link.get("differs", "")).split())
-        rows.append([f"`{name}`", f"{library}: {names}", link["status"], differs])
-    return rows
+        if differs:
+            item += f"\n\n  How the code differs: {differs}"
+        items.append(item)
+    return items
 
 
 def strategy_fragment(knowledge_base: KnowledgeBase, name: str) -> str:
@@ -348,32 +354,26 @@ def strategy_fragment(knowledge_base: KnowledgeBase, name: str) -> str:
     ]
     hidden = [strategy, *members]
     if any("hides" in entry for entry in hidden):
-        lines += ["What the names hide", ""]
+        lines += ["**What the names hide**", ""]
         for entry in hidden:
             if "hides" in entry:
                 text = " ".join(str(entry["hides"]).split())
                 lines.append(f"- **`{entry['id']}`.** {text}")
         lines.append("")
     if members:
-        rows = [
-            [
-                str(number),
-                f"`{step['id']}`",
-                f"`{step['verb']}`",
-                " ".join(str(step.get("summary", "")).split()),
-                _equations(step),
-            ]
-            for number, step in enumerate(members, start=1)
-        ]
-        header = ["", "Step", "Verb", "What it does", "In maths"]
         joined = strategy.get("connective", "then")
-        lines += [f"Its steps, joined by `{joined}`:", "", _table(header, rows), ""]
-    elif _equations(strategy):
-        lines += [f"In maths: {_equations(strategy)}", ""]
-    code = [row for entry in hidden for row in _code_rows(knowledge_base, entry["id"])]
+        lines += [f"**Its steps, joined by `{joined}`**", ""]
+        for number, step in enumerate(members, start=1):
+            summary = " ".join(str(step.get("summary", "")).split())
+            lines += [f"{number}. **`{step['id']}`** (`{step['verb']}`). {summary}", ""]
+            lines += _equations(step, indent="   ")
+    else:
+        lines += _equations(strategy)
+    code = [
+        item for entry in hidden for item in _code_items(knowledge_base, entry["id"])
+    ]
     if code:
-        header = ["Strategy", "In GeoStack", "Status", "How the code differs"]
-        lines += ["Where the stack implements it:", "", _table(header, code), ""]
+        lines += ["**Where the stack implements it**", "", *code, ""]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 
