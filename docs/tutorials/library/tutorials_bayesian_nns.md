@@ -2,16 +2,16 @@
 title: "Bayesian neural networks: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Bayesian neural networks"
-description: "The tutorial map of the Bayesian linear models, basis functions, random features and Bayesian-NN master list: 72 notebooks owned by pyrox, gaussx, kernellib, functax, geonnax, argminax and diagnostix."
+description: "The tutorial map of the Bayesian linear models, basis functions, random features and Bayesian-NN master list: 71 notebooks owned by pyrox, gaussx, kernellib, geonnax, argminax and diagnostix."
 label: "tutorials-bnn"
 date: "2026-12-08"
-keywords: ["tutorials", "Bayesian neural networks", "pyrox", "gaussx", "kernellib", "functax", "geonnax", "argminax", "diagnostix"]
+keywords: ["tutorials", "Bayesian neural networks", "pyrox", "gaussx", "kernellib", "geonnax", "argminax", "diagnostix"]
 ---
 
 +++ {"part": "abstract"}
 
 This page maps the master list on Bayesian linear models, basis functions, random features and Bayesian neural networks (152 IDs) onto the libraries that will teach it.
-pyrox owns 60 notebooks, gaussx 3, geonnax 3, argminax 3, and kernellib, functax and diagnostix one each.
+pyrox owns 60 notebooks, gaussx 3, geonnax 3, argminax 3, and kernellib and diagnostix one each; the fixed feature maps of A.6 are functax's and sit on [the fields page](#tutorials-nf-functax-1).
 Many IDs are already placed on [the GP page](#tutorials-gp) and appear here only as pointers, and the applied case studies stay in the research notebook.
 Most of the missing features are Bayesian layers, samplers, post-hoc calibration and physics constraints.
 
@@ -19,7 +19,7 @@ Most of the missing features are Bayesian layers, samplers, post-hoc calibration
 
 The master list is `research_notebook/projects/bayesian_nns/TUTORIAL_MASTER_LIST.md`, and its owners were checked against the stack's capability indexes and each repo's `origin/main` on 8 December 2026.
 The status marks (port, new, exists, missing) and the source codes (R research notebook, P pyrox docs) are defined on [the map](#library-tutorials).
-Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.04, geonnax Part 7 and diagnostix Part 0.04.
+Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.04, geonnax Part 8 and diagnostix Part 0.04.
 A pointer such as `pyrox Part 10.02` means that part of the merged series.
 
 (tutorials-bnn-pyrox)=
@@ -261,7 +261,7 @@ A neural field is a network from coordinates to values, and putting a posterior 
 - kernellib Part 3.00 Random Fourier and orthogonal random features: the feature maps Part 15 builds on.
 - argminax Part 0.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.01 and Part 19.00.
 - diagnostix Part 0.04 Reliability diagrams and calibration error for regression and classification: how Part 18.09 and Part 22.02 are scored.
-- geonnax Part 7.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
+- geonnax Part 8.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
 - pipekit docs notebooks `pipekit_train_numpyro_svi`, `pipekit_train_numpyro_mcmc`, `pipekit_train_blackjax` (no numbered series): fitting the same Bayesian regression with three engines, for Part 18.00 and Part 18.03.
 - gauss_flows `gauss_flows_maps.bijections` (no numbered series): the bijections for Part 16.03 and Part 19.03.
 - integrix `pareto_smoothed_log_weights` (no numbered series): PSIS for Part 17.06.
@@ -315,33 +315,11 @@ Kernel ridge regression, MAP linear regression and the GP posterior mean are one
 - pyrox Part 3.00 Conditioning and the posterior: the GP view.
 - gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: the MAP linear model view.
 
-(tutorials-bnn-functax)=
-## functax: bases, grids and interpolation (1 notebook)
-
-(tutorials-bnn-functax-0)=
-### Part 0 · Basis expansions
-
-A fixed feature map turns a nonlinear regression into a linear one, and the choice of family is the modelling decision.
-
-**Key equations**
-- Generic linear model: $f(\vect{x}) = \gvect{\phi}(\vect{x})^\top \vect{w}$ with fixed $\gvect{\phi}: \mathbb{R}^d \to \mathbb{R}^D$
-- Basis families: polynomial, Legendre, Fourier, wavelet and Gaussian-bump features
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Fixed feature maps: polynomial, Fourier, wavelet and Gaussian-bump bases | A.6 | new, on `functax.basis` | polynomial, Fourier, wavelet, Gaussian-bump bases; Vandermonde unverified |
-
-**Note on 00.** The bases are `rff_forward`, `fourier_features`, `gaussian_window_features`, Legendre, Gabor, wavelet and RBF bases; a Vandermonde polynomial basis is unverified, Legendre is the polynomial family.
-
-**Links out**
-- pyrox Part 15.02 Random Fourier features as a shallow network: where a fixed map becomes a layer.
-- gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: fitting the coefficients with uncertainty.
-
 (tutorials-bnn-geonnax)=
 ## geonnax: deterministic network cores and encoders (3 notebooks)
 
-(tutorials-bnn-geonnax-7)=
-### Part 7 · Output heads and constraints
+(tutorials-bnn-geonnax-8)=
+### Part 8 · Output heads and constraints
 
 The deterministic output heads are the point-estimate side of the Bayesian ones: each is a likelihood or a regulariser that a prior can be read from.
 
@@ -358,7 +336,7 @@ The deterministic output heads are the point-estimate side of the Bayesian ones:
 
 **Links out**
 - pyrox Part 15.03 Heteroscedastic RFF with a mean and log-noise head: the Bayesian head.
-- pyrox Part 3.05 Heteroscedastic noise: the GP version of 7.00.
+- pyrox Part 3.05 Heteroscedastic noise: the GP version of 8.00.
 - pyrox Part 21.01 SNGP: the use of spectral normalisation in a distance-aware model.
 
 (tutorials-bnn-argminax)=
@@ -444,6 +422,10 @@ Items [the GP page](#tutorials-gp) already places (flagged 🔁 in the master li
 - [E.3] EnsembleMAP and EnsembleVI runners → pyrox Part 13.02
 - [E.4] Ensemble runner by vmap over PRNG keys (not flagged; it is the same code as the runners, shipped as `EnsembleMAP` and `EnsembleVI`) → pyrox Part 13.02
 - [F.3] NLPD, CRPS and coverage diagnostics → pyrox Part 14.00
+
+Items [the fields page](#tutorials-nf) places:
+
+- [A.6] Fixed feature maps: polynomial, Fourier, wavelet and Gaussian-bump bases → functax Part 1.00 on [the fields page](#tutorials-nf-functax-1), where the bases are taught as fields before they are features.
 
 Applied case studies, which stay in the research notebook (`projects/bayesian_nns`):
 

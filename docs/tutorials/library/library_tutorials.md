@@ -12,7 +12,7 @@ keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
 
 The research notebook holds six tutorial master lists, one per subject.
 Each of their sections now has an owner: the library whose public names it teaches, which writes it into its own tutorial series under the [`repo-tutorials`](#library-tutorials-skill) standard.
-Sixteen libraries own about 500 tutorials between them, from pyrox with 140 to plumax with one.
+Sixteen libraries own about 520 tutorials between them, from pyrox with 140 to plumax with one.
 Applied case studies stay in the research notebook, and sections that need a feature the stack lacks are listed as missing and reported to the library's owner, not written.
 A tutorial that needs background from another library links to that library's tutorial instead of repeating it.
 
@@ -27,7 +27,7 @@ Each subject has its own page, which lists every section of its master list unde
 | --- | --- | --- | --- |
 | Gaussian processes | `projects/gaussian_processes` | pyrox, kernellib, gaussx | [Gaussian processes](#tutorials-gp) |
 | Bayesian neural networks | `projects/bayesian_nns` | pyrox, argminax, geonnax | [Bayesian NNs](#tutorials-bnn) |
-| Neural fields | `projects/neural_fields` | geonnax, vardax, integrix | [Neural fields](#tutorials-nf) |
+| Fields, bases and operators | `projects/neural_fields` | functax, geonnax, vardax, integrix | [Fields and operators](#tutorials-nf) |
 | Filtering DA | `projects/assimilation` (filter) | filterax, diagnostix | [Filtering DA](#tutorials-filter) |
 | Variational DA | `projects/assimilation` (variational) | vardax, pipekit-cycle | [Variational DA](#tutorials-var) |
 | Gaussianization | `projects/gaussianization` | gauss_flows, rbig | [Gaussianization](#tutorials-gauss) |
@@ -77,18 +77,18 @@ Part numbers are provisional until the order of work is decided; a library's `do
 | pyrox | 0–24 | 140 | GP, BNN, Gaussianization |
 | gauss_flows | 0–20 | 76 | Gaussianization |
 | filterax | 0–12 | 82 | filtering DA |
-| vardax | 0–17 | 62 | variational DA, filtering DA, neural fields |
+| vardax | 0–17 | 62 | variational DA, filtering DA, fields |
 | gaussx | 0–8 | 48 | GP, BNN, variational DA |
 | kernellib | 0–10 | 34 | GP, BNN, Gaussianization |
-| geonnax | 0–7 | 20 | neural fields, BNN |
+| geonnax | 0–8 | 26 | fields, BNN |
+| functax | 0–2 | 13 | fields, BNN |
 | rbig | 0–1 | 11 | Gaussianization |
 | pipekit-cycle | 0 | 6 | variational DA, filtering DA |
 | argminax | 0–1 | 5 | BNN, variational DA |
 | diagnostix | 0 | 5 | filtering DA, Gaussianization, BNN |
-| integrix | 0–1 | 3 | variational DA, neural fields |
+| integrix | 0–1 | 3 | variational DA, fields |
 | pipekit-train | 0 | 2 | variational DA |
 | sesmax | 0 | 2 | variational DA |
-| functax | 0 | 1 | BNN |
 | plumax | 0 | 1 | variational DA |
 
 gauss_flows keeps the part and section codes of its curriculum page, whose Parts 0 to 8 are merged; its count is of master-list lines, and one merged notebook can cover two.
@@ -101,7 +101,7 @@ gauss_flows keeps the part and section codes of its curriculum page, whose Parts
 
 **vardax.** Parts 0 to 16 are the variational list and Part 17 (physics penalties on a continuous field) is the neural-field list. The filter list's 3D-Var-against-Kalman section merges into 4.03, and its 4D-Var-against-differentiable-EnKF section is 5.04.
 
-**geonnax.** Parts 0 to 6 are the neural-field list, and Part 7 (output heads and constraints) is the Bayesian-NN list.
+**functax and geonnax.** The [fields page](#tutorials-nf) reads the neural-field list as one expansion of a field, [from fixed bases to learned ones and to operators](#tutorials-nf-one-expansion). functax Parts 0 to 2 come first: a field as a function of its coordinates, fixed bases with their coefficients, and parametrised bases; they are new, apart from the Bayesian-NN list's fixed feature maps, which move into Part 1. geonnax Parts 0 to 7 follow: bases built by composition (the MLP, encodings, SIREN, multiplicative filter networks, factorised fields), functa as one code per field, neural operators, and space-time and vector fields; its operator part is new, because the master list has no operators. Part 8 (output heads and constraints) is the Bayesian-NN list.
 
 **argminax.** Part 0 (Gaussian posteriors at a minimum) is the Bayesian-NN list, and Part 1 (adjoint variants) the variational list.
 

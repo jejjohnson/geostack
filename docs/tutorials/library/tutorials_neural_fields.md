@@ -1,61 +1,160 @@
 ---
-title: "Neural fields: the tutorial map"
+title: "Fields, bases and operators: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
-short_title: "Neural fields"
-description: "The neural-field master list placed in the libraries that teach it: 22 notebooks across geonnax, vardax and integrix, with what is owned elsewhere and what is missing."
+short_title: "Fields and operators"
+description: "The neural-field master list rebuilt around one expansion of a field, from fixed bases to learned ones and to operators: 41 notebooks across functax, geonnax, vardax and integrix, with what is owned elsewhere and what is missing."
 label: "tutorials-nf"
 date: "2026-12-08"
-keywords: ["tutorials", "neural fields", "geonnax", "vardax", "integrix"]
+keywords: ["tutorials", "fields", "basis functions", "functa", "neural fields", "neural operators", "functax", "geonnax", "vardax", "integrix"]
 ---
 
 +++ {"part": "abstract"}
 
-This page maps the neural-field master list onto the libraries that will teach it.
-geonnax owns 17 notebooks (the network cores, encoders and conditioning), vardax owns 3 (physics penalties on a continuous field) and integrix owns 2 (neural differential equations).
-Six items are owned elsewhere (pyrox, kernellib, the Gaussianization list and the research notebook), and thirteen groups of items are missing from the stack.
+A geophysical field is a function of coordinates, and almost everything done with it reads one expansion, a sum of coefficients times basis functions.
+This page follows that expansion from fixed bases to learned ones and on to operators, and places each step in the library that owns it.
+functax owns 13 notebooks (a field as a function, fixed bases and parametrised bases), geonnax owns 23 (bases built by composition, functa, and neural operators), vardax owns 3 (physics penalties on a continuous field) and integrix owns 2 (neural differential equations).
+The neural-field master list covers the networks; the functax parts and the operator part are new, so their rows have no master-list ID.
+Six items are owned elsewhere and fourteen groups of items are missing from the stack.
 
 +++
 
 The master list is `research_notebook/projects/neural_fields/TUTORIAL_MASTER_LIST.md`, with IDs in brackets.
 Owners were checked against the capability indexes and each repo's `origin/main` on 8 December 2026.
 
-Status marks (port, new, exists, missing) and the source codes (R research notebook, P pyrox docs, G gauss_flows docs) are defined on [the map](#library-tutorials).
+Status marks (port, new, exists, missing) are defined on [the map](#library-tutorials).
+The source codes are R for the research notebook, P for the pyrox docs, G for the gauss_flows docs, F for the functax guides and N for the geonnax docs.
 IDs quoted from another list carry that list's prefix, such as `[GP 7.7]` and `[BNN A.8]`.
 
 Ownership notes.
 
-- geonnax owns the network cores and coordinate encoders (`SIREN`, `MultiScaleSIREN`, `FourierNet`, `GaborNet`, `GaussianFourierEncoder`, `CyclicEncoder`, `SphericalHarmonicEncoder`, `ConditionedINR`, `HyperSIREN`, `SeparableINR`).
-- `pyrox_nn` re-exports several of these (`SIREN`, MFN, encoders), so the pyrox notebooks that import them are ports into geonnax.
-- pyrox-nn owns the Bayesian variants (`BayesianSIREN`, `BayesianFourierNet`, `BayesianNeuralField`, `BayesianSlepianEncoder`).
-- None of this list's IDs is a Bayesian tutorial: those are Part G of the Bayesian-NN master list, taught as pyrox Part 23 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
-- The Bayesian sections of two existing pyrox notebooks go there when those are split.
-- kernellib owns RFF as a feature map, so the RFF-as-encoding item is cross-listed (🔁) and goes under "Owned elsewhere".
+- functax owns the field as a function and its five operations (interpolate, differentiate, integrate, project, transform), the coordinates and grids, and every fixed and parametrised basis (`functax.basis`). Its README names it after functa and says it takes the first half of that idea.
+- geonnax owns the other half: the coordinate networks and encoders (`SIREN`, `MultiScaleSIREN`, `FourierNet`, `GaborNet`, `GaussianFourierEncoder`, `CyclicEncoder`, `SphericalHarmonicEncoder`, `ConditionedINR`, `HyperSIREN`, `SeparableINR`) and the neural operators (`FNO`, `SFNO`, `WNO`, `CNO`, `LNO`, `GeoFNO`, `ManifoldNO`). Both families take their bases from functax.
+- `pyrox_nn` re-exports several geonnax cores (`SIREN`, MFN, encoders), so the pyrox notebooks that import them are ports into geonnax.
+- pyrox-nn owns the Bayesian variants (`BayesianSIREN`, `BayesianFourierNet`, `BayesianNeuralField`, `BayesianSlepianEncoder`). None of this list's IDs is a Bayesian tutorial: those are Part G of the Bayesian-NN master list, taught as pyrox Part 23 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).
+- kernellib and pyrox own the kernel and GP reading of a parametrised basis, so random features as a kernel are links out from functax Part 2, not tutorials here.
 - Master-list Part H (case studies) stays in the research notebook, except H.2 and H.8, which teach geonnax names and are scoped below.
 
-(tutorials-nf-geonnax)=
-## geonnax: neural fields (17 notebooks)
+(tutorials-nf-one-expansion)=
+## One expansion, from fixed to learned
 
-(tutorials-nf-geonnax-0)=
-### Part 0 · Fields as functions (geonnax)
+A field $x$ over coordinates $\vect{s} \in \Omega$ (a point on the plane or the sphere, with time if there is one) is written as one expansion,
 
-A network that maps coordinates to values is a continuous field, and a plain ReLU network fits its low frequencies first, which is the problem every later part solves.
+$$
+x(\vect{s}) \approx \sum_{d=1}^{D_z} z_d \phi_d(\vect{s}; \gvect{\theta})
+$$ (eq-nf-one-expansion)
+
+where the $\phi_d$ are basis functions with parameters $\gvect{\theta}$ and $\vect{z} \in \mathbb{R}^{D_z}$ are the coefficients.
+A vector field $\vect{u}(\vect{s})$ has one such expansion per component, or one built from a potential.
+Each step of the curriculum changes one thing in this expansion.
+
+| Step | What changes | Examples | Owner |
+| --- | --- | --- | --- |
+| A field is a function | the coordinates and what is sampled | grids, point sets, the sphere; scalar and vector fields | functax Part 0 |
+| Fixed basis | φ fixed, fit z | Fourier, Legendre, spherical harmonics, Slepian, wavelets, EOFs | functax Part 1 |
+| Parametrised basis | φ has parameters θ | random Fourier features, RBF and Gabor atoms | functax Part 2 |
+| Composed basis | φ built by composing layers | MLP, encodings, SIREN, multiplicative filter networks | geonnax Parts 0–4 |
+| Functa | one z per field | harmonic coefficients, latent codes, hypernetworks | geonnax Part 5 |
+| Operators | a map from one field's coefficients to another's | spectral derivative, FNO, SFNO, wavelet operators | geonnax Part 6 |
+
+**The machinery, read off the expansion.** A network's last layer is linear in its weights, so its hidden layers are a basis built by composition, and that basis starts smooth: this is spectral bias. An encoding puts a fixed basis from functax in front of the network to give the high frequencies back. A SIREN composes sines, and a multiplicative filter network multiplies Fourier or Gabor atoms, so both are bases that make their own high frequencies.
+
+**Functa.** Dupont et al. (2022) store each datum as the parameters of a field and call the data functa. The coefficient vector of a fixed basis already does this: the spherical-harmonic coefficients of a field are a compact, comparable representation of it. A latent-modulated network learns that code instead of fixing it.
+
+**Operators.** An operator maps a field to a field, and in a basis it acts on coefficients. A convolution is diagonal in Fourier and a rotation-invariant operator on the sphere is diagonal by harmonic degree, so differentiation and smoothing are multipliers there. A Fourier neural operator learns that multiplier and puts a pointwise nonlinearity between layers; geonnax's `BasisSpectralConv` does the same in any functax basis, which is the same choice of form as the GP page's [spectral form](#tutorials-gp-four-forms).
+
+(tutorials-nf-functax)=
+## functax: a field is a function (13 notebooks)
+
+(tutorials-nf-functax-0)=
+### Part 0 · A field is a function (functax)
+
+A field arrives as samples (pixels, grid nodes, stations), yet everything done with it treats it as a function, so the part separates the samples from the function, sets up coordinates for scalar and vector fields, and walks through the operations on a field.
 
 **Key equations**
-- MLP field: $f_\theta(\vect{x}) = \mat{W}_L \sigma(\mat{W}_{L-1} \sigma(\ldots \sigma(\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_{L-1}) + \vect{b}_L$
+- Scalar and vector fields: $x: \Omega \to \mathbb{R}$ and $\vect{u}: \Omega \to \mathbb{R}^{D_u}$, with $\Omega$ a region of the plane, the sphere, or either times an interval of time
+- Coordinates on the sphere: $\vect{s} = (\cos\varphi \cos\lambda, \cos\varphi \sin\lambda, \sin\varphi)$ for longitude $\lambda$ and latitude $\varphi$
+- Read-out and its adjoint: $\vect{y} = \mat{H} \vect{x}$ from the samples $\vect{x}$ to the targets, and $\mat{H}^\top \vect{r}$ from residuals back
+- Integral as quadrature: $\int_\Omega x(\vect{s}) \mathrm{d}\vect{s} \approx \sum_n w_n x(\vect{s}_n)$
+- Derivatives: $\nabla x$, $\nabla \cdot \vect{u}$, $\nabla^2 x$, and $\nabla_S x$, $\Delta_S x$ on the sphere
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Samples and the function behind them | — | exists F `quickstart`, on `AffineGrid`, `Points`, `fibonacci_sphere`, `lonlat_to_unit` | gridded against scattered samples, the plane and the sphere |
+| 01 | Scalar and vector fields: coordinates, local frames and the tangent plane | — | new, on `enu_basis`, `local_tangent_plane`, `tangent_to_cartesian` | x(s) against u(s), east-north-up frames, tangent vectors |
+| 02 | Reading a field anywhere: interpolation plans and their adjoints | — | exists F `interpolation` | Plan, H and Hᵀ, schemes from nearest to kriging |
+| 03 | Differentiating and integrating a field | — | exists F `quadrature`, on `functax.diffops` | gradient, divergence, Laplace–Beltrami, quadrature rules as data |
+| 04 | Moving a field between grids | — | exists F `gridding`, `regridding` | gridding scattered data, conservative and interpolating transfer |
+
+(tutorials-nf-functax-1)=
+### Part 1 · Fixed bases: fit the coefficients (functax)
+
+With the basis fixed, the field is linear in its coefficients, so fitting is least squares or a projection, and the coefficients are already a compact representation of the field.
+
+**Key equations**
+- Expansion on points: $\vect{x} = \gmat{\Phi} \vect{z}$ with $[\gmat{\Phi}]_{nd} = \phi_d(\vect{s}_n)$
+- Ridge fit: $\hat{\vect{z}} = (\gmat{\Phi}^\top \gmat{\Phi} + \alpha \mat{I})^{-1} \gmat{\Phi}^\top \vect{y}$
+- Galerkin projection with quadrature weights, for an orthonormal basis: $\hat{z}_d = \sum_n w_n \phi_d(\vect{s}_n) x(\vect{s}_n)$
+- Spherical harmonics: $x(\lambda, \varphi) = \sum_{\ell=0}^{L} \sum_{m=-\ell}^{\ell} z_{\ell m} Y_\ell^m(\lambda, \varphi)$
+- EOFs, a basis learnt from data: the leading left singular vectors $\mat{U}$ of the anomaly matrix $\mat{X} = \mat{U} \mat{S} \mat{V}^\top$
+- A vector field from potentials: $\vect{u} = \nabla \chi + \nabla^\perp \psi$, curl-free plus divergence-free, with $\chi$ and $\psi$ in a scalar basis
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Fixed feature maps: polynomial, Fourier, wavelet and Gaussian-bump bases | BNN A.6 | new, on `functax.basis` | a fixed feature map makes regression linear; Legendre, Fourier, wavelet and bump families |
+| 01 | Least squares, Galerkin projection and how many basis functions | — | new, on `least_squares`, `galerkin`, `Variational` | ridge, quadrature-weighted projection, ringing, the number of modes |
+| 02 | Fields on the sphere: spherical harmonics, needlets and Slepian functions | — | new, on `real_spherical_harmonics`, `needlet_basis`, `SlepianCapBasis` | global against local bases, concentration in a region |
+| 03 | Bases from data and from the domain: EOFs and Laplacian eigenpairs | — | new, on `eof_basis`, `graph_laplacian_eigpairs`, `cotangent_laplacian_eigpairs`, `fill_gaps` | a data-driven basis, eigenfunctions of a graph or a mesh, gap filling |
+| 04 | Vector fields in a basis: divergence-free and curl-free atoms | — | new, on `divfree_basis`, `curlfree_basis`, `vector_spherical_harmonics` | the Helmholtz split, a constraint built into the basis |
+| 05 | The coefficients as the field: transforms and truncation | — | new, on `SphericalHarmonicTransform`, `ChebyshevTransform1D`, `nonuniform_rfft` | analysis and synthesis, truncation as compression, the classical functa |
+
+**Note on 00.** This is the Bayesian-NN list's A.6, moved here from that page; the bases are `rff_forward`, `fourier_features`, `gaussian_window_features`, Legendre, Gabor, wavelet and RBF bases, and a Vandermonde polynomial basis is unverified.
+
+(tutorials-nf-functax-2)=
+### Part 2 · Parametrised bases (functax)
+
+Giving the basis functions parameters (frequencies, centres, widths) turns them into features, and when the parameters are drawn at random the inner product of the features is a kernel, which is where kernellib and pyrox take over.
+
+**Key equations**
+- Parametrised expansion: $x(\vect{s}) \approx \sum_d z_d \phi(\vect{s}; \gvect{\theta}_d)$
+- Random Fourier features: $\phi_d(\vect{s}) = \sqrt{2/D_z} \cos(\gvect{\omega}_d^\top \vect{s} + b_d)$ with $\gvect{\omega}_d \sim S(\gvect{\omega})$, so $\gvect{\phi}(\vect{s})^\top \gvect{\phi}(\vect{s}') \approx k(\vect{s} - \vect{s}')$
+- Seasonal features: $[\cos(2\pi k t / T), \sin(2\pi k t / T)]_{k=1}^{K}$ for a period $T$
+- RBF and Gabor atoms: $\phi(\vect{s}; \gvect{\mu}, \ell) = \exp(-\Vert \vect{s} - \gvect{\mu} \Vert^2 / 2\ell^2)$, times $\cos(\gvect{\omega}^\top (\vect{s} - \gvect{\mu}))$ for a Gabor atom
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Random Fourier and seasonal features | — | new, on `rff_forward`, `fourier_features`, `seasonal_features` | frequencies drawn from a spectral density, harmonics of a period |
+| 01 | Local atoms with parameters: RBF, Wendland and Gabor | — | new, on `rbf_basis`, `wendland_c2`, `gabor_frame` | centres and widths, compact support, atoms local in space and frequency |
+
+**Links out (functax)**
+- kernellib Part 1.00 Bochner's theorem and spectral densities, and Part 3.00 Random Fourier and orthogonal random features, for random features as a kernel.
+- pyrox Part 9.00 Random-feature GPs, for random features as a model with a prior on the coefficients.
+- gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update, for fitting the coefficients of Part 1 with uncertainty.
+- geonnax Part 0, where the basis is built by composition instead.
+
+(tutorials-nf-geonnax)=
+## geonnax: composed bases, functa and operators (23 notebooks)
+
+(tutorials-nf-geonnax-0)=
+### Part 0 · Composed bases: a network as a basis (geonnax)
+
+A network's last layer is linear in its weights, so its hidden layers are a basis built by composition; that basis starts smooth, which is spectral bias, and Parts 1 to 4 give it back its high frequencies.
+
+**Key equations**
+- Network as a basis: $f_\theta(\vect{s}) = \sum_d z_d \phi_d(\vect{s}; \theta)$, with $\gvect{\phi}(\vect{s}; \theta) = \sigma(\mat{W}_{L-1} \sigma(\ldots \sigma(\mat{W}_1 \vect{s} + \vect{b}_1) \ldots) + \vect{b}_{L-1})$ and $\vect{z}$ the last layer
 - Spectral bias: a ReLU MLP fits the low-frequency components of the target before the high-frequency ones (Rahaman et al. 2019)
 - Approximation against learnability: universal approximation does not mean a high-frequency target can be learned without an encoding
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | An MLP as a continuous function approximator, in 1-D and 2-D | A.1 | new | field as a function of coordinates; plain Equinox MLP, then geonnax fields |
+| 00 | An MLP as a basis that learns its functions | A.1 | new, on `NeuralFieldMLP` | last layer linear, hidden layers as basis functions; a fixed basis from functax Part 1 against a learned one |
 | 01 | Spectral bias: why a ReLU MLP cannot fit high frequencies | A.2 | new | low frequencies first, high-frequency targets fail |
 
-**Note on 00.** A plain Equinox MLP is not a geonnax name; the notebook uses geonnax fields for the second half.
+**Note on 00.** A plain Equinox MLP is not a geonnax name; the notebook compares it with functax's fixed basis on the same field, then uses geonnax fields. The bridge from a wide network to a kernel (the neural tangent kernel, A.7) is missing and named as a gap.
 
 (tutorials-nf-geonnax-1)=
-### Part 1 · Encodings (geonnax)
+### Part 1 · Encodings: a fixed basis in front (geonnax)
 
-Lifting coordinates into sines and cosines lets the same network fit high frequencies, and the bandwidth of the lift plays the role of a kernel lengthscale.
+An encoding puts a fixed or random basis from functax Parts 1 and 2 in front of the network, so the composed basis starts with the high frequencies it lacks, and the bandwidth of the lift plays the role of a kernel lengthscale.
 
 **Key equations**
 - Dyadic encoding (NeRF): $\gamma(\vect{x}) = [\sin(2^k \pi \vect{x}), \cos(2^k \pi \vect{x})]_{k=0}^{L-1}$
@@ -73,7 +172,7 @@ Lifting coordinates into sines and cosines lets the same network fit high freque
 (tutorials-nf-geonnax-2)=
 ### Part 2 · The SIREN family (geonnax)
 
-Replacing the activation by a scaled sine, with an initialisation that preserves the activation distribution, makes the network fit detail and makes its derivatives networks of the same kind.
+A SIREN composes sines, so the basis it builds has high frequencies from the start; with an initialisation that preserves the activation distribution it fits detail, and its derivatives are networks of the same kind.
 
 **Key equations**
 - SIREN (Sitzmann 2020): $f(\vect{x}) = \mat{W}_L \sin(\omega_0 (\mat{W}_{L-1} \sin(\ldots \omega_0 (\mat{W}_1 \vect{x} + \vect{b}_1) \ldots) + \vect{b}_{L-1})) + \vect{b}_L$
@@ -92,7 +191,7 @@ Replacing the activation by a scaled sine, with an initialisation that preserves
 (tutorials-nf-geonnax-3)=
 ### Part 3 · Multiplicative filter networks (geonnax)
 
-A multiplicative filter network applies a Fourier or Gabor filter of the input at every layer, so it reaches high frequencies without a deep stack of nonlinearities.
+A multiplicative filter network multiplies a Fourier or Gabor atom of the input into every layer, so its basis is a product of functax-style atoms and reaches high frequencies without a deep stack of nonlinearities.
 
 **Key equations**
 - Multiplicative filter network (Fathony 2021): $\vect{z}_l = (\mat{W}_l \vect{z}_{l-1} + \vect{b}_l) \odot g_l(\vect{x})$
@@ -107,30 +206,9 @@ A multiplicative filter network applies a Fourier or Gabor filter of the input a
 **Note on 01.** This is a comparison of the three families.
 
 (tutorials-nf-geonnax-4)=
-### Part 4 · Conditioning (geonnax)
+### Part 4 · Factorised fields (geonnax)
 
-One network can represent many signals when a condition or a latent code sets its modulation or its weights, and the code can itself be trained.
-
-**Key equations**
-- FiLM (Perez 2018): $\vect{y} = \gamma(\vect{c}) \odot \vect{h} + \beta(\vect{c})$ injects the condition $\vect{c}$ by a per-channel affine map
-- Hyper-RFF: the frequencies are $\omega = h(\vect{c})$, so the condition predicts the random-feature frequencies
-- Hypernetwork: weights $\theta = h_\psi(\vect{c})$ generated by a second network, then $f_\theta(\vect{x})$
-- Latent-modulated field: $f_\theta(\vect{x}; \vect{z})$ with one code $\vect{z}$ shared by all points of a signal
-- Auto-decoder: $\min_{\theta, \{\vect{z}_i\}} \sum_i \sum_j \Vert f_\theta(\vect{x}_{ij}; \vect{z}_i) - y_{ij} \Vert^2 + \lambda \Vert \vect{z}_i \Vert^2$, one trainable code per signal
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Conditional fields: FiLM and Hyper-RFF | D.1 | port P `conditioning` | per-channel scale and shift, condition predicts frequencies; Bayesian conditioning goes to pyrox-nn |
-| 01 | Hypernetworks for implicit representations | D.2 | new, on `HyperSIREN`, `GeneratedSiren` | a network that outputs the weights of a SIREN |
-| 02 | Latent-modulated fields and auto-decoder training | D.6, D.7 | new, on `ConditionedINR` | one code per signal, trained with the weights; unverified |
-
-**Note on 02.** The `pyrox_nn.HyperFourierFeatures` class serves the Hyper-RFF half of 00.
-The auto-decoder loop, with one trainable code per signal, is not a named feature: unverified.
-
-(tutorials-nf-geonnax-5)=
-### Part 5 · Factorised fields (geonnax)
-
-A field on a grid of coordinates can be written as a sum of products of one-dimensional functions, which cuts the cost from the product of the axis sizes to their sum.
+A field on a grid of coordinates can be written as a sum of products of one-dimensional functions, one basis per axis, which cuts the cost from the product of the axis sizes to their sum.
 
 **Key equations**
 - Separable field: $f(x, y, t) = \sum_{r=1}^{R} a_r(x) b_r(y) c_r(t)$, the CP form
@@ -143,10 +221,57 @@ A field on a grid of coordinates can be written as a sum of products of one-dime
 
 **Note on 00.** The three tensor classes appear in the operator-layer docs as factorised weights, so their use for encodings is unverified.
 
-(tutorials-nf-geonnax-6)=
-### Part 6 · Space, time and vector fields (geonnax)
+(tutorials-nf-geonnax-5)=
+### Part 5 · Functa: one code per field (geonnax)
 
-Time is one more input coordinate, and a vector field with a built-in constraint is the derivative of a scalar or vector potential.
+A dataset of fields can be stored as one code per field, as the coefficients of a fixed basis already are (functax Part 1.05); one network then represents every field when the code sets its modulation or its weights, and the code can itself be trained.
+
+**Key equations**
+- Functa (Dupont et al. 2022): each datum $i$ is stored as the parameters or the code $\vect{z}_i$ of a field $f(\vect{s}; \vect{z}_i)$, and learning is done on the $\vect{z}_i$
+- FiLM (Perez 2018): $\vect{y} = \gamma(\vect{c}) \odot \vect{h} + \beta(\vect{c})$ injects the condition $\vect{c}$ by a per-channel affine map
+- Hyper-RFF: the frequencies are $\omega = h(\vect{c})$, so the condition predicts the random-feature frequencies
+- Hypernetwork: weights $\theta = h_\psi(\vect{c})$ generated by a second network, then $f_\theta(\vect{x})$
+- Latent-modulated field: $f_\theta(\vect{x}; \vect{z})$ with one code $\vect{z}$ shared by all points of a signal
+- Auto-decoder: $\min_{\theta, \{\vect{z}_i\}} \sum_i \sum_j \Vert f_\theta(\vect{x}_{ij}; \vect{z}_i) - y_{ij} \Vert^2 + \lambda \Vert \vect{z}_i \Vert^2$, one trainable code per signal
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Functa: from harmonic coefficients to a learned code | — | new, on `ConditionedINR` and functax `SphericalHarmonicTransform` | a dataset of fields as codes, a fixed-basis code against a learned one |
+| 01 | Conditional fields: FiLM and Hyper-RFF | D.1 | port P `conditioning` | per-channel scale and shift, condition predicts frequencies; Bayesian conditioning goes to pyrox-nn |
+| 02 | Hypernetworks for implicit representations | D.2 | new, on `HyperSIREN`, `GeneratedSiren` | a network that outputs the weights of a SIREN |
+| 03 | Latent-modulated fields and auto-decoder training | D.6, D.7 | new, on `ConditionedINR` | one code per signal, trained with the weights; unverified |
+
+**Note on 03.** The `pyrox_nn.HyperFourierFeatures` class serves the Hyper-RFF half of 01.
+The auto-decoder loop, with one trainable code per signal, is not a named feature: unverified.
+Spatial functa (Bauer et al. 2023), with the codes arranged on a grid, has no named feature: unverified.
+
+(tutorials-nf-geonnax-6)=
+### Part 6 · Neural operators (geonnax)
+
+An operator maps a field to a field, and written in the basis where it is diagonal (Fourier for a convolution, spherical harmonics on the sphere, wavelets for local scales) it is a multiplier on coefficients; a neural operator learns that multiplier and puts a pointwise nonlinearity between layers.
+
+**Key equations**
+- An operator in a basis: $\vect{z}_{\mathrm{out}} = \mat{A} \vect{z}_{\mathrm{in}}$, diagonal for a stationary operator in Fourier, $\widehat{(\mathcal{K} x)}(\vect{k}) = \hat{\kappa}(\vect{k}) \hat{x}(\vect{k})$
+- Spectral derivative as a multiplier: $\widehat{\partial_{s} x}(k) = i k \hat{x}(k)$
+- Fourier layer: $v_{l+1}(\vect{s}) = \sigma(\mat{W} v_l(\vect{s}) + \mathcal{F}^{-1}(\mat{R}_\theta \cdot \mathcal{F} v_l)(\vect{s}))$, with $\mat{R}_\theta$ acting on the lowest modes only
+- Layer in any basis: $\vect{y} = \gmat{\Phi}_{\mathrm{out}} (\mat{W}_m (\mat{A} \vect{u})_m)_{m=1}^{M} + \vect{b}$ with analysis $\mat{A} = \gmat{\Phi}^\top \mathrm{diag}(\vect{w})$, one channel-mixing matrix $\mat{W}_m$ per mode
+- Spherical layer: the same with the spherical-harmonic transform, and $\mat{W}_m$ tied by degree $\ell$
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Operators in a basis: derivatives and filters as multipliers | — | new, on `functax.transform`, `fft_filter` and geonnax `BasisTransform` | diagonal in the right basis, spectral derivative, a filter as a multiplier |
+| 01 | Fourier neural operators | — | new, on `FNO`, `SpectralConv` | a learned multiplier on the lowest modes, evaluation at another resolution, factorised weights (CP, Tucker, TT) |
+| 02 | Operators in any functax basis, and on the sphere | — | new, on `BasisSpectralConv`, `SFNO`, `SphericalSpectralConv` | one weight per mode in a chosen basis; tying by degree gives the spherical layer |
+| 03 | Local and multiscale operators | — | new, on `WNO`, `CNO`, `LNO`, `UNet` | wavelet multipliers, band-limited convolutions, local kernels, the U-Net as a grid baseline |
+| 04 | Operators on irregular geometry | — | exists N `irregular_geometry`, on `GeoFNO`, `ManifoldNO` | a learned deformation to a latent grid, operators on a mesh |
+
+**Note on 02.** `BasisSpectralConv` is the neural operator on manifolds of Chen et al. (2024) in any precomputed basis, and tying its weights by spherical-harmonic degree recovers `SphericalSpectralConv` exactly (its docstring).
+Operator learning has no section in the neural-field master list, so none of these rows has an ID.
+
+(tutorials-nf-geonnax-7)=
+### Part 7 · Space, time and vector fields (geonnax)
+
+Time is one more input coordinate, and a vector field with a built-in constraint is the derivative of a potential, as with the divergence-free and curl-free atoms of functax Part 1.04, now with the potential a network.
 
 **Key equations**
 - Spatiotemporal field: $u = f_\theta(x, y, t)$ with time as a coordinate
@@ -163,12 +288,14 @@ Time is one more input coordinate, and a vector field with a built-in constraint
 **Links out (geonnax)**
 - kernellib Part 3.00 Random Fourier and orthogonal random features, for why a Gaussian Fourier feature map is a stationary kernel.
 - kernellib Part 1.00 Bochner's theorem and spectral densities, for the bandwidth–lengthscale link used in Part 1.01.
+- functax Parts 1 and 2 (above), for the fixed and parametrised bases that the encoders, the functa codes and the operators are built from.
 - kernellib Part 0.04 Lengthscale heuristics, for choosing the encoding bandwidth from data.
 - kernellib Part 1.03 Kernels on the sphere (spherical harmonics, Slepian features), for the sphere encoders of Part 1.02.
-- kernellib Part 9.01 Curl-free, divergence-free and Helmholtz kernels, for the Gaussian-process view of Part 6.01.
+- kernellib Part 9.01 Curl-free, divergence-free and Helmholtz kernels, for the Gaussian-process view of Part 7.01.
 - pyrox Part 9.00 Random-feature GPs, for RFF as a model rather than an encoding.
 - gauss_flows `07_conditional/00_three_ways_to_condition`, which teaches the conditioners (`AffineModulation`, `HyperLinear`) that `ConditionedINR` takes.
 - pipekit-train (no numbered series yet), for the training loop every fitting notebook uses.
+- gridax and spectraldiffx (no numbered series yet), for derivatives on grids, which functax leaves to them.
 - vardax Part 17, for fitting a field to observations with a physics penalty instead of a plain loss.
 
 (tutorials-nf-vardax)=
@@ -200,7 +327,8 @@ A continuous field can be fitted to a physical law by penalising the law's resid
 **Links out (vardax)**
 - geonnax Part 2.00 SIREN and Part 2.03 Derivative supervision, for the network and for the derivatives the residuals use.
 - geonnax Part 0.01 Spectral bias, which the neural-field cost relies on in place of a background covariance.
-- geonnax Part 6.00 Spatiotemporal fields in (x, y, t).
+- geonnax Part 7.00 Spatiotemporal fields in (x, y, t).
+- functax Part 0.03 Differentiating and integrating a field, for the derivatives and integrals inside the penalties.
 
 (tutorials-nf-integrix)=
 ## integrix: continuous-depth models (2 notebooks)
@@ -229,7 +357,7 @@ Related notebooks exist: gauss_flows `06_continuous_time/*`, `09_latent_ode_spir
 **Note on 1.01.** The docstring of `SampledPath` cites Morrill et al., neural controlled differential equations; no CDE model class exists: unverified.
 
 **Links out (integrix)**
-- geonnax Part 0.00 An MLP as a continuous function approximator, for the network that is the vector field.
+- geonnax Part 0.00 An MLP as a basis that learns its functions, for the network that is the vector field.
 - gauss_flows `06_continuous_time` (FFJORD, Hutchinson trace), for the continuous-depth flow built on the same adjoint.
 - pipekit-train (no numbered series yet), for the training loop.
 
@@ -261,3 +389,4 @@ Reported, not written. Nothing in the indexes or in the repos' docs implements t
 - Equivariant INRs [G.4].
 - Total-variation and smoothness penalties [G.7] (only the graph-smoothness `laplacian_penalty` in kernellib exists).
 - Sparsity-promoting regularisation: L1, group lasso [G.8].
+- DeepONet and other branch-and-trunk operators (not on the master list; geonnax's operators are all spectral, wavelet, convolutional or local).
