@@ -119,6 +119,12 @@ def detection_limit(record: Entry, share: float = 0.9) -> str:
     return f"never sees {share:.0%} of sources in the measured range"
 
 
+# The dim a sample of draws runs along, and the two moods lifting over it connects.
+DRAW = "draw"
+INTERVAL = ("distribution", "calibrated_interval")
+BEST_ESTIMATE = ("point_value", "best_estimate")
+
+
 def select_clause(
     knowledge_base: KnowledgeBase,
     sentence: Entry,
@@ -309,10 +315,16 @@ def _judge(
 ) -> Verdict:
     name = strategy["id"]
     asked = clause["answer"]
+    binding = clause.get("bindings", {}).get(name)
+    wanted = (asked["kind"], asked["criterion"])
+    # A point method applied to every draw of a sample answers with a distribution.
+    over_draws = binding is not None and DRAW in binding.get("lifted_over", [])
+    if over_draws and wanted == INTERVAL:
+        wanted = BEST_ESTIMATE
     moods = [
         mood
         for mood in strategy.get("satisfies", [])
-        if (mood["answer"], mood["criterion"]) == (asked["kind"], asked["criterion"])
+        if (mood["answer"], mood["criterion"]) == wanted
     ]
     if not moods:
         offered = ", ".join(mood["criterion"] for mood in strategy.get("satisfies", []))
@@ -327,19 +339,21 @@ def _judge(
         if not _holds(required, value):
             reason = f"needs {key} = {required}; declared {value}"
             return Verdict(clause["id"], name, "wrong_answer", reason)
-    binding = clause.get("bindings", {}).get(name)
     if binding is None:
         reason = "no binding from the clause's nouns to its contract"
         return Verdict(clause["id"], name, "unbound", reason)
     sizes = {**sentence["sizes"], **binding.get("sizes", {})}
     repeats = sizes[repeat] if repeat is not None else 1
-    declared_costs = strategy["costs"]
-    # seconds = n · flops / (flops per second)
+    # A strategy lifted over dims runs once for every element along them.
+    lifted = math.prod(sizes[dim] for dim in binding.get("lifted_over", []))
+    # A binding may state a cost of its own: the error of a factor it sets, say.
+    declared_costs = {**strategy["costs"], **binding.get("costs", {})}
+    # seconds = n · lifted · flops / (flops per second)
     flops = costs.evaluate(declared_costs["time"]["expr"], sizes)
-    time_seconds = repeats * flops / context["flops_per_second"]
-    # bytes = floats · (bytes per float)
+    time_seconds = repeats * lifted * flops / context["flops_per_second"]
+    # bytes = lifted · floats · (bytes per float): the lifted dims are held whole
     floats = costs.evaluate(declared_costs["memory"]["expr"], sizes)
-    memory_bytes = floats * context["bytes_per_float"]
+    memory_bytes = lifted * floats * context["bytes_per_float"]
     accuracy_expression = declared_costs["accuracy"]["expr"]
     accuracy = None
     if accuracy_expression != costs.DATA_DEPENDENT:

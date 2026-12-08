@@ -99,9 +99,10 @@
     log-likelihood until it stops falling, then read their error from its curvature.
   hides: >-
     The distribution family and how its parameters depend on a covariate, which are
-    settings. That the error is a large-sample formula. And that for a heavy-tailed family
-    the likelihood can have no maximum at all.
-  math: "θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹"
+    settings. That the error is a large-sample formula: the draws it returns come from
+    the Gaussian its curvature gives. And that for a heavy-tailed family the likelihood
+    can have no maximum at all.
+  math: "θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹;  θ_k ~ 𝒩(θ̂, Σ_θ)"
   steps: [negative_log_likelihood, descent_update, laplace_covariance]
   connective: until
   contract:
@@ -109,8 +110,7 @@
       sample: {dims: ["{sample}"], units: "{value}"}
       covariate: {dims: ["{sample}"], units: "{covariate}"}
     outputs:
-      mean: {dims: [param], units: "{parameter}"}
-      covariance: {dims: [param, param], units: "{parameter}"}
+      draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none}
   satisfies:
     - {answer: point_value, criterion: best_estimate}
@@ -139,7 +139,7 @@
   hides: >-
     That drawing members at random treats them as interchangeable. A sample with a trend
     is not, and needs its residuals resampled instead.
-  math: "θ̂*_b = fit(x*_b),  b = 1 … B;  Σ_θ = cov_b(θ̂*_b)"
+  math: "θ_b = fit(x*_b),  b = 1 … B"
   steps: [resample_with_replacement, maximum_likelihood]
   connective: for_each
   contract:
@@ -147,8 +147,7 @@
       sample: {dims: ["{sample}"], units: "{value}"}
       covariate: {dims: ["{sample}"], units: "{covariate}"}
     outputs:
-      mean: {dims: [param], units: "{parameter}"}
-      covariance: {dims: [param, param], units: "{parameter}"}
+      draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none, resamples: 1000}
   satisfies:
     - answer: distribution
@@ -174,8 +173,7 @@
     and how plausible it was beforehand; their spread is the error.
   hides: >-
     The priors, which matter most when the sample is small, the sampler and its tuning,
-    and whether the chains have converged. The result is a set of draws; a mean and a
-    covariance are a summary of it.
+    and whether the chains have converged.
   math: "θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i),  k = 1 … K"
   steps: [negative_log_likelihood]
   connective: until
@@ -184,8 +182,7 @@
       sample: {dims: ["{sample}"], units: "{value}"}
       covariate: {dims: ["{sample}"], units: "{covariate}"}
     outputs:
-      mean: {dims: [param], units: "{parameter}"}
-      covariance: {dims: [param, param], units: "{parameter}"}
+      draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none, draws: 4000}
   satisfies:
     - {answer: distribution, criterion: calibrated_interval}
@@ -238,26 +235,24 @@
   aliases: [return period, recurrence interval]
   summary: How many blocks pass on average between two block maxima above a level, from the parameters of a generalised extreme value distribution.
   hides: >-
-    That with a trend the answer is a different number for every block, and that its
-    error here is carried through from the parameters by a first-order formula.
-  math: "T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z − μ) / σ]^(−1/ξ));  σ_T² = ∇T ᵀ Σ_θ ∇T"
+    That with a trend the answer is a different number for every block. It reads one set
+    of parameters and gives one answer; its error comes from applying it to every draw.
+  math: "T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z − μ) / σ]^(−1/ξ))"
   contract:
     inputs:
       parameters: {dims: [param], units: "{parameter}"}
-      covariance: {dims: [param, param], units: "{parameter}"}
       level: {dims: [], units: "{value}"}
       covariate: {dims: ["{epoch}"], units: "{covariate}"}
     outputs:
       period: {dims: ["{epoch}"], units: "{time}"}
-      variance: {dims: ["{epoch}"], units: "{time}2"}
   satisfies:
-    - {answer: distribution, criterion: calibrated_interval}
+    - {answer: point_value, criterion: best_estimate}
   costs:
     time: {expr: "100*p", basis: illustrative}
-    memory: {expr: "p*p", basis: illustrative}
+    memory: {expr: "p", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
-  requires: [extreme_value_limit, error_propagation]
+  requires: [extreme_value_limit]
   notations:
     scipy: "1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)"
 
@@ -271,23 +266,21 @@
   hides: >-
     The threshold, which is a fixed entry of the parameters here and is a choice: too low
     and the family does not hold, too high and few peaks are left.
-  math: "T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u);  σ_T² = ∇T ᵀ Σ_θ ∇T"
+  math: "T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u)"
   contract:
     inputs:
       parameters: {dims: [param], units: "{parameter}"}
-      covariance: {dims: [param, param], units: "{parameter}"}
       level: {dims: [], units: "{value}"}
       covariate: {dims: ["{epoch}"], units: "{covariate}"}
     outputs:
       period: {dims: ["{epoch}"], units: "{time}"}
-      variance: {dims: ["{epoch}"], units: "{time}2"}
   satisfies:
-    - {answer: distribution, criterion: calibrated_interval}
+    - {answer: point_value, criterion: best_estimate}
   costs:
     time: {expr: "100*p", basis: illustrative}
-    memory: {expr: "p*p", basis: illustrative}
+    memory: {expr: "p", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
-  requires: [extreme_value_limit, independence_of_extremes, error_propagation]
+  requires: [extreme_value_limit, independence_of_extremes]
   notations:
     scipy: "1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))"

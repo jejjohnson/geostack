@@ -141,3 +141,16 @@ def test_the_flux_methods_read_the_wind_as_two_parts(knowledge_base):
         assert inputs["wind_speed"] == "wind_estimate.speed"
         assert inputs["wind_direction"] == "wind_estimate.direction"
         assert "wind_direction" in knowledge_base[strategy]["contract"]["inputs"]
+
+
+def test_the_conversion_error_belongs_to_the_factor(knowledge_base):
+    """Multiplying is exact; the 3 % is the air density's, stated by the binding."""
+    assert knowledge_base["scale_by_constant"]["costs"]["accuracy"]["expr"] == "0.0"
+    sentence = knowledge_base["estimate_methane_flux"]
+    column = knowledge_base["convert_column_units"]
+    verdict = selection.select_clause(knowledge_base, sentence, column)[0]
+    assert verdict.accuracy == pytest.approx(0.03)
+    ranking = knowledge_base["rank_facilities_by_unreported_methane"]
+    yearly = knowledge_base["convert_rate_to_annual"]
+    verdict = selection.select_clause(knowledge_base, ranking, yearly)[0]
+    assert verdict.accuracy == 0.0

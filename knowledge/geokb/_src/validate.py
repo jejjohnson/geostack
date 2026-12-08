@@ -273,6 +273,17 @@ def bound_dims(template: list[str], binding: Entry) -> list[str] | None:
     return [*full, *lifted]
 
 
+def _accepted_dims(expected: list[str], binding: Entry, side: str) -> list[list[str]]:
+    accepted = [sorted(expected)]
+    lifted = binding.get("lifted_over", [])
+    if side == "inputs" and lifted:
+        held_fixed = list(expected)
+        for dim in lifted:
+            held_fixed.remove(dim)
+        accepted.append(sorted(held_fixed))
+    return accepted
+
+
 def _bound_units(template: str, units: dict[str, str]) -> str:
     bound = template
     for symbol, value in units.items():
@@ -300,12 +311,22 @@ def _check_bindings(knowledge_base: KnowledgeBase, clause: Entry) -> list[str]:
                 expected = bound_dims(contract[argument]["dims"], binding)
                 if expected is None:
                     problems.append(f"{where}: {argument} has a dim left unbound")
-                elif dims != expected:
+                # Dims are names, so their order carries nothing. An input may also
+                # lack the lifted dims: it is then the same for every element there.
+                elif sorted(dims) not in _accepted_dims(expected, binding, side):
                     problems.append(f"{where}: {argument} dims differ from {noun}")
                 units = _bound_units(contract[argument]["units"], binding["units"])
                 if units != noun_attribute(knowledge_base, noun, "units"):
                     problems.append(f"{where}: {argument} units differ from {noun}")
         key = binding.get("grouped", {}).get("by")
+        for axis, cost in binding.get("costs", {}).items():
+            if knowledge_base.get(axis, {}).get("part") != "axis":
+                problems.append(f"{where}: cost on unknown axis {axis!r}")
+            elif cost["expr"] != costs.DATA_DEPENDENT:
+                try:
+                    costs.symbols(cost["expr"])
+                except (SyntaxError, KnowledgeBaseError) as error:
+                    problems.append(f"{where}: cost {axis} cannot be read ({error})")
         read = (clause["input"], *clause.get("given", []))
         # The key may be one part of a compound noun: `attributed_plumes.facility`.
         if key is not None and key.partition(".")[0] not in read:
@@ -337,6 +358,21 @@ def _check_groups(
     return problems
 
 
+def _check_lifted_sizes(
+    knowledge_base: KnowledgeBase, sentence: Entry, parse: Entry
+) -> list[str]:
+    """Every dim a binding lifts over has a size, since it multiplies the cost."""
+    problems = []
+    for name, _ in flatten(parse):
+        for strategy, binding in knowledge_base[name].get("bindings", {}).items():
+            sizes = {**sentence["sizes"], **binding.get("sizes", {})}
+            for dim in binding.get("lifted_over", []):
+                if dim not in sizes:
+                    where = f"{sentence['id']}: {name}/{strategy}"
+                    problems.append(f"{where} lifts over {dim}, which has no size")
+    return problems
+
+
 def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
     problems = []
     for key in sentence.get("declares", {}):
@@ -347,6 +383,7 @@ def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]
             if count is not None and count not in sentence["sizes"]:
                 problems.append(f"{sentence['id']}: no size for repeat count {count!r}")
         problems += _check_groups(knowledge_base, sentence, parse)
+        problems += _check_lifted_sizes(knowledge_base, sentence, parse)
         found = check_parse(knowledge_base, sentence, parse)
         if parse["status"] == "accepted":
             problems += found

@@ -22,7 +22,8 @@
       dims: {sample: [time]}
       lifted_over: [cell]
       grouped: {dims: [time], by: calendar_day, as: calendar_day}
-      # n: the days in one group, 40 years of a 31-day window.
+      # n: the days in one group, 40 years of a 31-day window. The group is one day of
+      # the year; lifting over cells multiplies the cost by their number.
       sizes: {n: 1240}
 
 - id: mark_hot_days
@@ -66,8 +67,8 @@
       settings: {min_length: 3}
       dims: {step: [time]}
       lifted_over: [cell]
-      # n: every cell on every day. Lifting over cells does not multiply a cost yet.
-      sizes: {n: 146100000}
+      # n: the days of the record, in one cell.
+      sizes: {n: 14610}
 
 - id: join_into_heatwaves
   layer: domain
@@ -103,8 +104,12 @@
   bindings:
     region_summary:
       inputs: {values: daily_temperature}
-      outputs: {summary: heatwave_events}
-      units: {value: "K", record: "one per field"}
+      outputs:
+        first_step: heatwave_events.start
+        steps: heatwave_events.duration
+        extent: heatwave_events.extent
+        peak: heatwave_events.peak
+      units: {value: "K"}
       # One group's members are the cells and days that carry one label.
       dims: {member: [time, cell]}
       grouped: {dims: [time, cell], by: heatwave_labels, as: event}

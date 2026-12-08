@@ -36,7 +36,7 @@
   bindings:
     maximum_likelihood: &gev_fit_binding
       inputs: {sample: annual_maxima.values, covariate: annual_maxima.covariate}
-      outputs: {mean: gev_fit.mean, covariance: gev_fit.covariance}
+      outputs: {draws: gev_fit}
       units: {value: "K", covariate: "yr", parameter: "one per parameter"}
       settings: {family: generalised_extreme_value, trend: linear_in_covariate}
       dims: {sample: [year]}
@@ -59,14 +59,16 @@
   bindings:
     gev_return_period:
       inputs:
-        parameters: gev_fit.mean
-        covariance: gev_fit.covariance
+        parameters: gev_fit
         level: reference_level
         covariate: epoch_years
-      outputs: {period: return_period_estimate.mean, variance: return_period_estimate.variance}
+      outputs: {period: return_period_estimate}
       units: {parameter: "one per parameter", value: "K", covariate: "yr", time: "yr"}
       dims: {epoch: [epoch]}
-      sizes: {p: 4}
+      # The method reads one set of parameters. Applied to every draw, it answers
+      # with a distribution, and nothing about its error has to be assumed.
+      lifted_over: [draw]
+      sizes: {p: 4, draw: 4000}
 
 - id: set_high_threshold
   layer: domain
@@ -143,7 +145,7 @@
   bindings:
     maximum_likelihood: &gpd_fit_binding
       inputs: {sample: cluster_peaks.values, covariate: cluster_peaks.covariate}
-      outputs: {mean: gpd_fit.mean, covariance: gpd_fit.covariance}
+      outputs: {draws: gpd_fit}
       units: {value: "K", covariate: "yr", parameter: "one per parameter"}
       settings: {family: poisson_rate_and_generalised_pareto, trend: linear_in_covariate}
       dims: {sample: [peak]}
@@ -166,11 +168,13 @@
   bindings:
     gpd_poisson_return_period:
       inputs:
-        parameters: gpd_fit.mean
-        covariance: gpd_fit.covariance
+        parameters: gpd_fit
         level: reference_level
         covariate: epoch_years
-      outputs: {period: return_period_estimate.mean, variance: return_period_estimate.variance}
+      outputs: {period: return_period_estimate}
       units: {parameter: "one per parameter", value: "K", covariate: "yr", time: "yr"}
       dims: {epoch: [epoch]}
-      sizes: {p: 4}
+      # The method reads one set of parameters. Applied to every draw, it answers
+      # with a distribution, and nothing about its error has to be assumed.
+      lifted_over: [draw]
+      sizes: {p: 4, draw: 4000}

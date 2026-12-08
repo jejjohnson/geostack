@@ -25,7 +25,7 @@ The name stands for these steps, joined by `for_each`.
 ## In maths
 
 ```text
-θ̂*_b = fit(x*_b),  b = 1 … B;  Σ_θ = cov_b(θ̂*_b)
+θ_b = fit(x*_b),  b = 1 … B
 ```
 
 ## Contract
@@ -34,8 +34,7 @@ The name stands for these steps, joined by `for_each`.
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |
 | input | `covariate` | ({sample}) | `{covariate}` |
-| output | `mean` | (param) | `{parameter}` |
-| output | `covariance` | (param, param) | `{parameter}` |
+| output | `draws` | (draw, param) | `{parameter}` |
 
 Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 

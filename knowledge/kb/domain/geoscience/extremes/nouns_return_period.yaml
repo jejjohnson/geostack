@@ -71,42 +71,18 @@
   summary: One hottest day from each run of days above the threshold, with when it was.
   parts: {values: cluster_peak_values, covariate: cluster_peak_times}
   main: values
-- id: gev_parameters
-  layer: domain
-  part: noun
-  is: parameter_vector
-  summary: Parameters of a generalised extreme value distribution of the annual maxima, with a location that moves with time.
-  declares: {units: "one per parameter"}
-- id: gev_parameter_covariance
-  layer: domain
-  part: noun
-  is: parameter_covariance
-  summary: Error covariance of those parameters.
-  declares: {units: "one per parameter"}
 - id: gev_fit
   layer: domain
   part: noun
-  summary: Fitted parameters of a generalised extreme value distribution of the annual maxima, with their error.
-  parts: {mean: gev_parameters, covariance: gev_parameter_covariance}
-  main: mean
-- id: gpd_parameters
-  layer: domain
-  part: noun
-  is: parameter_vector
-  summary: Parameters of the rate of peaks, moving with time, and a generalised Pareto distribution of their excess over the threshold.
-  declares: {units: "one per parameter"}
-- id: gpd_parameter_covariance
-  layer: domain
-  part: noun
-  is: parameter_covariance
-  summary: Error covariance of those parameters.
+  is: parameter_draws
+  summary: Draws of the parameters of a generalised extreme value distribution of the annual maxima, with a location that moves with time.
   declares: {units: "one per parameter"}
 - id: gpd_fit
   layer: domain
   part: noun
-  summary: Fitted parameters of the rate of peaks, with their error.
-  parts: {mean: gpd_parameters, covariance: gpd_parameter_covariance}
-  main: mean
+  is: parameter_draws
+  summary: Draws of the rate of peaks, moving with time, and of the parameters of a generalised Pareto distribution of their excess over the threshold.
+  declares: {units: "one per parameter"}
 - id: reference_level
   layer: domain
   part: noun
@@ -120,23 +96,10 @@
   dims: [epoch]
   summary: The times the answer is asked at, in years since the start of the record.
   declares: {units: "yr"}
-- id: return_periods
-  layer: domain
-  part: noun
-  kind: sequence
-  dims: [epoch]
-  summary: How many years pass on average between two years that reach the level, at each time asked.
-  declares: {units: "yr"}
-- id: return_period_variances
-  layer: domain
-  part: noun
-  kind: sequence
-  dims: [epoch]
-  summary: Error variance of each return period.
-  declares: {units: "yr2"}
 - id: return_period_estimate
   layer: domain
   part: noun
-  summary: The return period of a level at each time asked, with its error.
-  parts: {mean: return_periods, variance: return_period_variances}
-  main: mean
+  kind: set
+  summary: The return period of a level at each time asked, once for every draw of the parameters.
+  dims: [epoch, draw]
+  declares: {units: "yr"}

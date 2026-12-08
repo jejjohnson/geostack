@@ -23,8 +23,9 @@ given:
 # What "heatwave" leaves out here: humidity, night-time temperature, and who was exposed.
 residue: [humidity, night_temperature, population]
 
-# T days, N cells, G groups of one calendar day in one cell, E heatwaves found.
-sizes: {T: 14610, N: 10000, G: 3660000, E: 500}
+# T days, G days of the year, E heatwaves found; `cell` is the size of the dim of that
+# name, which a binding that lifts over cells multiplies its cost by.
+sizes: {T: 14610, G: 366, E: 500, cell: 10000}
 
 budgets:
   time_seconds: 3600

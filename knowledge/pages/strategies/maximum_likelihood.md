@@ -11,7 +11,7 @@ A name for a loop and one last step: move the parameters downhill on the negativ
 ## What the name hides
 
 The distribution family and how its parameters depend on a covariate, which are settings.
-That the error is a large-sample formula.
+That the error is a large-sample formula: the draws it returns come from the Gaussian its curvature gives.
 And that for a heavy-tailed family the likelihood can have no maximum at all.
 
 ## Steps
@@ -27,7 +27,7 @@ The name stands for these steps, joined by `until`.
 ## In maths
 
 ```text
-θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹
+θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹;  θ_k ~ 𝒩(θ̂, Σ_θ)
 ```
 
 ## Contract
@@ -36,8 +36,7 @@ The name stands for these steps, joined by `until`.
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |
 | input | `covariate` | ({sample}) | `{covariate}` |
-| output | `mean` | (param) | `{parameter}` |
-| output | `covariance` | (param, param) | `{parameter}` |
+| output | `draws` | (draw, param) | `{parameter}` |
 
 Settings: `family` = `gaussian`, `trend` = `none`.
 
@@ -70,7 +69,7 @@ A step of [`bootstrap_interval`](bootstrap_interval.md).
 
 How the code differs from this entry:
 It runs several optimisations of a NumPyro model from different starts and returns their best parameters.
-It was not checked whether it returns a covariance.
+It returns no draws; it was not checked whether it returns a covariance to draw from.
 
 ## Other notations
 

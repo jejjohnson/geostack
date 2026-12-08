@@ -89,7 +89,8 @@ def test_a_reading_cannot_be_read_with_the_other_readings_formula(knowledge_base
     found = {verdict.strategy: verdict.verdict for verdict in verdicts}
     assert found == {
         "gev_return_period": "admitted",
-        "gpd_poisson_return_period": "unbound",
+        # not bound here, so not applied to the draws: one answer, no interval
+        "gpd_poisson_return_period": "wrong_answer",
     }
 
 
@@ -118,3 +119,41 @@ def test_the_annual_maxima_carry_their_years_along(knowledge_base):
     maximum = validate.bound_dims(contract["outputs"]["maximum"]["dims"], binding)
     assert maximum == ["year"]
     assert binding["passes"] == {"annual_maxima.covariate": "year_index"}
+
+
+def test_a_point_method_applied_to_every_draw_answers_with_a_distribution(
+    knowledge_base,
+):
+    sentence = knowledge_base[SENTENCE]
+    clause = knowledge_base["read_block_return_period"]
+    moods = knowledge_base["gev_return_period"]["satisfies"]
+    assert [(mood["answer"], mood["criterion"]) for mood in moods] == [
+        ("point_value", "best_estimate")
+    ]
+    assert clause["answer"]["criterion"] == "calibrated_interval"
+    lifted = selection.select_clause(knowledge_base, sentence, clause)[0]
+    assert (lifted.strategy, lifted.verdict) == ("gev_return_period", "admitted")
+    # without the draws it is one answer, and the clause asked for an interval
+    unlifted = copy.deepcopy(clause)
+    del unlifted["bindings"]["gev_return_period"]["lifted_over"]
+    alone = selection.select_clause(knowledge_base, sentence, unlifted)
+    assert {verdict.verdict for verdict in alone} == {"wrong_answer"}
+
+
+def test_the_draws_multiply_the_cost(knowledge_base):
+    sentence = knowledge_base[SENTENCE]
+    clause = knowledge_base["read_block_return_period"]
+    verdict = selection.select_clause(knowledge_base, sentence, clause)[0]
+    # seconds = draws · 100 p / (flops per second)
+    assert verdict.time_seconds == pytest.approx(4000 * 100 * 4 / 1.0e9)
+
+
+def test_the_level_asked_is_the_same_for_every_draw(knowledge_base):
+    def per_draw(changed):
+        changed["reference_level"]["dims"] = ["epoch"]
+
+    changed = copy.deepcopy(knowledge_base)
+    per_draw(changed)
+    problems = validate.validate(changed)
+    assert any("level dims differ from reference_level" in p for p in problems)
+    assert validate.validate(knowledge_base) == []

@@ -11,7 +11,6 @@ Draw many sets of parameters, each in proportion to how well it explains the sam
 ## What the name hides
 
 The priors, which matter most when the sample is small, the sampler and its tuning, and whether the chains have converged.
-The result is a set of draws; a mean and a covariance are a summary of it.
 
 ## Steps
 
@@ -33,8 +32,7 @@ The name stands for these steps, joined by `until`.
 | --- | --- | --- | --- |
 | input | `sample` | ({sample}) | `{value}` |
 | input | `covariate` | ({sample}) | `{covariate}` |
-| output | `mean` | (param) | `{parameter}` |
-| output | `covariance` | (param, param) | `{parameter}` |
+| output | `draws` | (draw, param) | `{parameter}` |
 
 Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 

@@ -33,7 +33,7 @@ Settings: `factor` = `None`.
 | --- | --- | --- |
 | time | `P` | illustrative |
 | memory | `P` | illustrative |
-| accuracy | `0.03` | illustrative |
+| accuracy | `0.0` | illustrative |
 
 ## Where it is used
 

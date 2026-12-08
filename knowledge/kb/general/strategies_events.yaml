@@ -95,13 +95,18 @@
   hides: >-
     Which numbers, and their units: a count of elements is not an area or a duration until
     it is multiplied by a cell area or a time step.
-  math: "s = (min_i t_i,  max_i t_i − min_i t_i + 1,  |{cells}|,  max_i a_i)  over the members i"
+  math: "t₀ = min_i t_i;  n_t = max_i t_i − t₀ + 1;  n_c = |{c_i}|;  a_max = max_i a_i,  over the members i = (t_i, c_i)"
+  # Four outputs, one per column of the table they fill. The first three are counts
+  # along the members' own dims, so they have no units.
   contract:
     inputs:
       values: {dims: ["{member}"], units: "{value}"}
     outputs:
-      summary: {dims: [field], units: "{record}"}
-  settings: {fields: [start, duration, extent, peak]}
+      first_step: {dims: [], units: "1"}
+      steps: {dims: [], units: "1"}
+      extent: {dims: [], units: "1"}
+      peak: {dims: [], units: "{value}"}
+  settings: {along: time}
   satisfies:
     - {answer: element_set, criterion: records_with_attributes}
   costs:

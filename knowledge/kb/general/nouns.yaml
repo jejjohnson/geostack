@@ -82,7 +82,7 @@
   summary: One yes or no about a whole dataset.
   dims: []
   properties: [units]
-# --- nouns with time in them, and a table. Added for the heatwave sentence. ---
+# --- nouns with time in them. Added for the heatwave sentence. ---
 - id: scalar_time_grid_field
   layer: general
   part: noun
@@ -103,12 +103,6 @@
   kind: sequence
   summary: One category for every time step, such as its day of the year.
   dims: [time]
-- id: record_table
-  layer: general
-  part: noun
-  kind: set
-  summary: Records that all have the same named fields.
-  dims: [record, field]
 # --- nouns for a series and for a fitted distribution. Added for the return period sentence. ---
 - id: scalar_series
   layer: general
@@ -123,21 +117,11 @@
   kind: sequence
   summary: One category at every time step.
   dims: [time]
-- id: parameter_vector
+# A fitted model is kept as draws of its parameters, never as a mean and a covariance:
+# a method that reads one set of parameters is then applied to every draw.
+- id: parameter_draws
   layer: general
   part: noun
-  kind: sequence
-  summary: The parameters of a fitted model, in a fixed order.
-  dims: [param]
-# No core noun is a matrix, so this one names no kind.
-- id: parameter_covariance
-  layer: general
-  part: noun
-  summary: The error covariance of a parameter vector.
-  dims: [param, param]
-- id: parameter_estimate
-  layer: general
-  part: noun
-  summary: Fitted parameters that carry their own uncertainty, as a vector and its covariance.
-  parts: {mean: parameter_vector, covariance: parameter_covariance}
-  main: mean
+  kind: set
+  summary: Many plausible sets of a model's parameters, each a draw from what the data leave possible.
+  dims: [draw, param]

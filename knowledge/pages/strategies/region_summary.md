@@ -15,7 +15,7 @@ Which numbers, and their units: a count of elements is not an area or a duration
 ## In maths
 
 ```text
-s = (min_i t_i,  max_i t_i − min_i t_i + 1,  |{cells}|,  max_i a_i)  over the members i
+t₀ = min_i t_i;  n_t = max_i t_i − t₀ + 1;  n_c = |{c_i}|;  a_max = max_i a_i,  over the members i = (t_i, c_i)
 ```
 
 ## Contract
@@ -23,9 +23,12 @@ s = (min_i t_i,  max_i t_i − min_i t_i + 1,  |{cells}|,  max_i a_i)  over the 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `values` | ({member}) | `{value}` |
-| output | `summary` | (field) | `{record}` |
+| output | `first_step` | scalar | `1` |
+| output | `steps` | scalar | `1` |
+| output | `extent` | scalar | `1` |
+| output | `peak` | scalar | `{value}` |
 
-Settings: `fields` = `['start', 'duration', 'extent', 'peak']`.
+Settings: `along` = `time`.
 
 ## What it can answer
 

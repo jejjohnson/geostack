@@ -15,7 +15,7 @@ The threshold, which is a fixed entry of the parameters here and is a choice: to
 ## In maths
 
 ```text
-T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u);  σ_T² = ∇T ᵀ Σ_θ ∇T
+T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u)
 ```
 
 ## Contract
@@ -23,29 +23,27 @@ T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ +
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `parameters` | (param) | `{parameter}` |
-| input | `covariance` | (param, param) | `{parameter}` |
 | input | `level` | scalar | `{value}` |
 | input | `covariate` | ({epoch}) | `{covariate}` |
 | output | `period` | ({epoch}) | `{time}` |
-| output | `variance` | ({epoch}) | `{time}2` |
 
 ## What it can answer
 
 | Answer | Criterion | Needs the sentence to declare |
 | --- | --- | --- |
-| `distribution` | `calibrated_interval` | none |
+| `point_value` | `best_estimate` | none |
 
 ## Costs
 
 | Axis | Declared | Basis |
 | --- | --- | --- |
 | time | `100*p` | illustrative |
-| memory | `p*p` | illustrative |
+| memory | `p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 
-- `estimate_heat_return_period`, clause `read_block_return_period`: unbound (no binding from the clause's nouns to its contract). A feasible plan uses it, but a faster one was chosen.
+- `estimate_heat_return_period`, clause `read_block_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate). A feasible plan uses it, but a faster one was chosen.
 - `estimate_heat_return_period`, clause `read_exceedance_return_period`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack
@@ -56,7 +54,7 @@ T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ +
 
 How the code differs from this entry:
 The two halves exist apart: a level for a period from the Pareto part, and a waiting time from a constant rate.
-Nothing joins them, moves the rate with a covariate, or returns an error.
+Nothing joins them or moves the rate with a covariate.
 
 ## Other notations
 
@@ -68,4 +66,3 @@ Nothing joins them, moves the rate with a covariate, or returns an error.
 
 - `extreme_value_limit`: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
 - `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
-- `error_propagation`: The error of a product is dominated by its least certain factor.

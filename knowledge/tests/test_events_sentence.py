@@ -118,3 +118,29 @@ def test_the_earlier_sentences_select_as_before(knowledge_base):
         "flag_predicate",
         "local_optimal_interpolation",
     )
+
+
+def test_lifting_over_cells_multiplies_the_cost(knowledge_base):
+    sentence = knowledge_base[SENTENCE]
+    clause = knowledge_base["keep_persistent_heat"]
+    verdict = selection.select_clause(knowledge_base, sentence, clause)[0]
+    # seconds = cells · 3 n / (flops per second),  n = the days of the record
+    assert verdict.time_seconds == pytest.approx(10000 * 3 * 14610 / 1.0e9)
+
+
+def test_a_lifted_dim_needs_a_size(knowledge_base):
+    def forget(changed):
+        del changed[SENTENCE]["sizes"]["cell"]
+
+    problems = _problems(knowledge_base, forget)
+    assert any("lifts over cell, which has no size" in p for p in problems)
+
+
+def test_the_table_of_heatwaves_is_four_columns_with_their_own_units(knowledge_base):
+    table = knowledge_base["heatwave_events"]
+    units = {
+        part: entries.noun_attribute(knowledge_base, noun, "units")
+        for part, noun in table["parts"].items()
+    }
+    assert units == {"start": "1", "duration": "1", "extent": "1", "peak": "K"}
+    assert "record_table" not in knowledge_base

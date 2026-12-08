@@ -444,7 +444,8 @@ a table, one record per heatwave
 | A contract's dims may be symbols, filled by the binding | every strategy was written for `[cell]` or `[obs]`; an element here is a cell on a day |
 | A binding may lift a strategy over dims its contract does not mention | a run of days is found in each cell alone |
 | `group by`, a fifth connective, with `grouped` in the binding | "for each day of the year" and "for each heatwave" loop over groups the data defines, not over a count the sentence gives |
-| Four general nouns: a field over time, labels over time, labels along time, a table | no noun had time in it, and no noun was a set of records |
+| Three general nouns: a field over time, labels over time, labels along time | no noun had time in it |
+| A table as a compound of columns | the answer is one record per heatwave, and its fields have different units |
 
 ### What it reused, and what it had to bring
 
@@ -453,8 +454,8 @@ a table, one record per heatwave
 | General strategies reached | 5 | the five above |
 | Of those, already there | 1 | `connected_components`, a step of the plume mask and of one detection test |
 | Edited | 1 | the same: its dims became a symbol, and it gained an answer of its own, having only ever been a step |
-| Added, general | 4 strategies, 4 nouns | none knows what a heatwave, a temperature or a calendar is |
-| Added, extremes | 7 nouns, 5 clauses, 1 sentence | |
+| Added, general | 4 strategies, 3 nouns | none knows what a heatwave, a temperature or a calendar is |
+| Added, extremes | 11 nouns, 5 clauses, 1 sentence | four of the nouns are the columns of the table |
 
 Two of the new general words are now offered to older clauses and found unbound there: `exceeds_reference` to the plume mask, and `minimum_run_length` wherever something is selected.
 No earlier sentence selects a different plan.
@@ -465,9 +466,9 @@ One plan is feasible, and it is the only one: every clause has one method that f
 
 | Clause | Repeats | Time |
 | --- | --- | --- |
-| estimate the threshold | 3 660 000 groups | 91 s |
-| mark the hot days | 3 660 000 groups | under 1 s |
-| keep persistent heat | once | under 1 s |
+| estimate the threshold | 366 days of the year, in each of 10 000 cells | 91 s |
+| mark the hot days | 366 days of the year, in each of 10 000 cells | under 1 s |
+| keep persistent heat | in each of 10 000 cells | under 1 s |
 | join into heatwaves | once | 1 s |
 | summarise | 500 heatwaves | under 1 s |
 
@@ -489,8 +490,7 @@ No link is run.
 ### Limits
 
 - Nothing has computed a heatwave: the sentence is checked for its joins, its dims and its selection only.
-- A lifted strategy's cost is not multiplied by the size of what it is lifted over; the binding supplies the total.
-- The table's fields have their own units, and the grammar can say so only in words.
+- The table's first three columns are counts of steps and cells. Turning them into days and square kilometres is a conversion no clause does yet.
 - The two comparisons inside the first group write their answer back to each day; the binding shows that by its dims and nothing names it.
 
 ## 6. Estimating a return period
@@ -534,6 +534,11 @@ The fitting clause has four methods, and what the sentence declares about its da
 
 Change what is declared and the answer changes: with a long record, maximum likelihood is admitted and is faster; without a trend, the bootstrap is admitted.
 Each reading is left with one feasible plan, both well under a second on illustrative costs.
+
+**The interval comes from the draws.**
+A fit is kept as draws of its parameters, not as a mean and a covariance.
+The return period method reads one set of parameters and gives one number; the last clause applies it to every draw, which gives one return period per draw, and that is the interval.
+No error formula is assumed, so the large-sample reasoning that ruled out maximum likelihood is not let back in one clause later.
 Nothing ranks the two readings but time, which says nothing here: the choice between them rests on how many peaks a threshold leaves and how well each family holds, and neither is a cost the entries state.
 
 ### What it reused, and what it had to bring
@@ -544,8 +549,8 @@ Nothing ranks the two readings but time, which says nothing here: the choice bet
 | Already there, from another application | 2 | the downhill update and the error from the curvature, both steps of the ocean's assimilation |
 | Already there, from the heatwave sentence | 2 | the quantile and the comparison, used here with no grouping |
 | Edited | 2 | the two assimilation steps: their dims became a symbol |
-| Added, general | 10 strategies, 5 nouns, 2 verbs, 2 concepts, 2 properties | none knows what a heatwave is |
-| Added, extremes | 22 nouns, 8 clauses, 1 sentence | |
+| Added, general | 10 strategies, 3 nouns, 2 verbs, 2 concepts, 2 properties | none knows what a heatwave is |
+| Added, extremes | 16 nouns, 8 clauses, 1 sentence | |
 
 `group by` served a second time, for "each year".
 The grouping the heatwave sentence had to invent was not edited.
@@ -559,16 +564,18 @@ The grouping the heatwave sentence had to invent was not edited.
 | log-likelihood | pyrox-xtreme `gev_log_prob`, `gpd_log_prob`, `ipp_log_prob` | read | one family each, per value; the sum and the sign are the caller's |
 | maximum likelihood | pyrox `EnsembleMAP` | read | several optimisations from different starts; whether it returns a covariance was not checked |
 | posterior sampling | pyrox-xtreme's two NumPyro distributions | read | the model and the sampler are the caller's |
-| return period, block maxima | pyrox-xtreme `nonstationary_return_period` | read | one effective period over a run of years, not one at each time asked; no error |
+| return period, block maxima | pyrox-xtreme `nonstationary_return_period` | read | one effective period over a run of years, not one at each time asked |
 | return period, peaks | pyrox-xtreme `gpd_return_level`, `hpp_return_period` | read | the two halves exist apart; nothing joins them or moves the rate with time |
 | bootstrap, resampling, L-moments | none | searched, not found | |
 
-So the stack has every ingredient of both readings and no recipe for either: nothing fits a distribution with a trend, and nothing returns a return period with its error.
+The return-period functions are pure JAX, so applying them to every draw is a `vmap`.
+
+So the stack has every ingredient of both readings and no recipe for either: nothing fits a distribution with a trend.
 
 ### Limits
 
 - Nothing has fitted anything: the sentence is checked for its joins, its dims and its selection only.
-- A posterior is a set of draws, and the fitted-parameters noun keeps their mean and covariance. So the last step uses a first-order error formula, which is the large-sample reasoning that ruled out maximum likelihood one clause earlier.
+- Maximum likelihood also returns draws, taken from the Gaussian its curvature gives. Its large-sample assumption is then inside the draws, and only its precondition says so.
 - "A large enough sample" is a yes or no the sentence declares. It is really a number that depends on the family and on how far into the tail the level sits.
 - The two readings tie.
 

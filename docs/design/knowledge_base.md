@@ -186,8 +186,8 @@ The methane column map was written to test this, by asking of methane what the s
 | detect a plume | 45 | 13 | 2 |
 | map sea level | 49 | 13 | 8 |
 | map a methane column | 31 | 5 | 5 |
-| find heatwaves | 37 | 5 | 1 |
-| estimate a return period | 71 | 13 | 2 |
+| find heatwaves | 39 | 5 | 1 |
+| estimate a return period | 65 | 13 | 2 |
 | rank facilities | 43 | 7 | 1 |
 
 The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
@@ -405,6 +405,33 @@ bindings:
 
 The validator works out the dims each noun must have and compares: `values` is one group's days in one cell, so the noun is `[time, cell]`; `quantile` is one number per group, so the noun is `[calendar_day, cell]`.
 `group by` in a parse and `grouped` in a binding say the same thing at two levels, and the validator refuses one without the other.
+
+Four rules follow from lifting.
+
+1. **Dims are names.** Their order carries nothing, and the validator compares them as a set.
+2. **An input may lack the lifted dims.** It is then the same for every element along them: the level whose return period is asked is one number, whatever the draw.
+3. **Lifting multiplies the cost.** A strategy lifted over cells runs once per cell, so its time and memory are multiplied by the size of the dim, which the sentence has to give.
+4. **A point method applied to every draw answers with a distribution.** A fitted model is kept as draws of its parameters. A method that reads one set of parameters and gives one answer, lifted over the dim `draw`, gives one answer per draw, and that is an interval with no error formula assumed.
+
+```yaml
+# clause read_block_return_period: the method gives one number; the clause asks for an interval
+bindings:
+  gev_return_period:                  # satisfies: point_value / best_estimate
+    inputs:  {parameters: gev_fit, level: reference_level, covariate: epoch_years}
+    outputs: {period: return_period_estimate}   # noun dims [epoch, draw]
+    dims: {epoch: [epoch]}
+    lifted_over: [draw]               # so it answers distribution / calibrated_interval
+    sizes: {p: 4, draw: 4000}
+```
+
+**A binding may state a cost of its own.**
+Multiplying by a conversion factor is exact; the 3 % error of the column conversion is the air density's, which the factor assumes.
+So the error is written on the binding that sets the factor, under `costs`, and the same strategy converts hours to years with none.
+
+**A table is a compound of columns.**
+A table is not one noun with a `[record, field]` shape, because its fields have different units.
+It is a compound noun whose parts are columns that share a dim: `facility_register` is `facility_locations` in m and `reported_emissions` in t/yr, both over `[facility]`.
+A group key can then be one column, `attributed_plumes.facility`.
 
 There are two kinds of leaf, on different axes.
 A primitive is where *computation* bottoms out.
@@ -864,13 +891,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 332, of twelve parts (scenarios are in geobench) |
+| Entries | `knowledge/kb/` | 327, of twelve parts (scenarios are in geobench) |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
-| Tests | `pytest` | 65 |
+| Tests | `pytest` | 72 |
 
 ## Gaps
 
@@ -883,15 +910,12 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Criteria | a criterion is free text, and two that mean the same thing do not match | a closed list, like verbs |
 | An answer in every cell | no kind of answer says "a value in every pixel"; a criterion stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
 | Gathering | `group by` gathers one result per group; after "for each satellite" the results are still treated as one set, and nothing says so | make `for each` gather as `group by` does |
+| The draw dim is a convention | lifting over a dim named `draw` is what turns a point answer into a distribution, and nothing declares which dims are samples | mark a dim as a sample on the noun that carries it |
+| A plan can mix forms | each clause is selected alone, so nothing checks that the method chosen for one clause fills what the method chosen for the next one reads | check a plan's bindings against each other, not only each against its contract |
 | Reuse inside an application | the reuse report counts a method shared by two applications, not by two sentences of one | count reuse between sentences as well |
-| Draws | a posterior is a set of draws, and the fitted-parameters noun keeps only their mean and covariance, so the last step falls back on a first-order error formula | a noun for a sample of parameter draws, and a way to push each draw through a step |
-| A matrix | no core noun is a matrix, so a covariance names no kind | a core noun for a square array over one dim twice |
 | A random draw | resampling is filed under the verb for stepping a model in time, for want of a closer one | decide whether drawing at random is a twelfth core verb |
 | Words that still name their first use | two steps written for assimilation now serve a likelihood fit, and their arguments are still called the initial state and the analysis | rename an argument when a second use arrives |
-| Lifting and cost | a binding that lifts a strategy over cells does not multiply its cost; the binding has to supply the total size | let `lifted_over` multiply time as a repeat count does |
 | Scattering back | marking the days above their group's threshold writes each group's answer back in place, and the binding says so only by its dims | name the two ways a grouped result returns: one value per group, or one per member |
-| Two ways to write a table | the heatwave table is one noun with a `[record, field]` shape and units it can only describe; the facility tables are compounds of columns, each with its units | rewrite the heatwave table as columns, and drop the `[record, field]` noun |
-| An accuracy that belongs to the factor | the unit conversion declares a 3 % error, which is the air density's in the flux sentence and is wrong for hours to years | let a binding state the error of its own settings |
 | Arithmetic | subtracting one column from another needed a new verb, `combine`, filed under transformation | decide whether combining aligned collections is a core verb |
 | Fairness of a comparison | the ranking compares what was seen with what was reported, and how often each facility was looked at is in the residue | a property for how a sample was collected, which the average's precondition can read |
 | Code tied to two dims | the linked code for joining and for summarising regions takes a two-dimensional map only | say in a link which dims the code accepts |
@@ -930,7 +954,8 @@ The first milestone, one real problem end to end, is passed seven times over.
 - [x] Dims as symbols in a contract, and grouping as a connective.
 - [x] A sentence that asks how often a temperature is reached and whether that has changed, with two readings and four fitting methods to choose from.
 - [x] A sentence with no field in it: ranking facilities by the methane detected over them against what they reported.
-- [ ] Close the gaps the last three sentences opened before writing an eighth: draws as a noun, one way to write a table, cost under lifting, an error per binding.
+- [x] Close four gaps the last three sentences opened: draws as a noun, one way to write a table, cost under lifting, an error per binding.
+- [ ] Compute one of the last three sentences, so that its entries meet numbers.
 - [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
@@ -982,5 +1007,8 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 8 Dec 2026 | The bench leaves the knowledge base: runners, scenarios and results are parked in geobench (`dev`, `kb_bench/`), and the entries keep only the measurements | the bench is a separate task, and it was taking the effort the vocabulary needed |
 | 8 Dec 2026 | A contract's dims may be symbols that a binding fills, with lifting and grouping; `group by` is the fifth connective | no strategy could take a field over time, and no phrase could loop over groups the data defines |
 | 8 Dec 2026 | Two steps written for assimilation (the downhill update, the error from the curvature) take a symbol for their dims and serve a likelihood fit as well | the fit needed exactly those steps, and a second copy would have been the duplication the base exists to prevent |
-| 8 Dec 2026 | A table is a compound noun of columns that share a dim | each column then carries its own units, and a group key can be one column |
+| 8 Dec 2026 | A table is a compound noun of columns that share a dim; the heatwave table is rewritten so, and the `[record, field]` noun is removed | each column then carries its own units, and a group key can be one column |
+| 8 Dec 2026 | A fitted model is kept as draws of its parameters, and a point method lifted over the draws answers with a distribution | a mean and a covariance forced a large-sample error formula on the step after a fit that had just been refused one |
+| 8 Dec 2026 | Lifting multiplies time and memory by the size of the lifted dims; an input may lack them | a lifted cost was a number the binding made up |
+| 8 Dec 2026 | A binding may state a cost of its own | the error of a conversion belongs to its factor, not to multiplying |
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |

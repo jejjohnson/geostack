@@ -246,7 +246,9 @@
   costs:
     time: {expr: "P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
-    accuracy: {expr: "0.03", basis: illustrative}
+    # Multiplying is exact. What error there is belongs to the factor, so a binding
+    # that sets an uncertain factor states it under its own `costs`.
+    accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [units_bookkeeping]
   notations:

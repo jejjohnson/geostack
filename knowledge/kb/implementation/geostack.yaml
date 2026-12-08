@@ -744,7 +744,7 @@
   symbols:
     - {path: packages/pyrox/src/pyrox/inference/_ensemble.py, name: EnsembleMAP, line: 246}
   differs: >-
-    It runs several optimisations of a NumPyro model from different starts and returns their best parameters. It was not checked whether it returns a covariance.
+    It runs several optimisations of a NumPyro model from different starts and returns their best parameters. It returns no draws; it was not checked whether it returns a covariance to draw from.
 
 - id: pyrox_xtreme.posterior_sampling
   layer: implementation
@@ -772,7 +772,7 @@
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/nonstationary.py, name: nonstationary_return_period, line: 137}
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gev.py, name: gev_return_level, line: 279}
   differs: >-
-    With a trend it gives one effective period over a run of blocks, from their average chance of exceeding the level, not a period at each time asked. It returns no error.
+    With a trend it gives one effective period over a run of blocks, from their average chance of exceeding the level, not a period at each time asked.
 
 - id: pyrox_xtreme.gpd_poisson_return_period
   layer: implementation
@@ -786,7 +786,7 @@
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gpd.py, name: gpd_return_level, line: 246}
     - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/primitives/hpp.py, name: hpp_return_period, line: 192}
   differs: >-
-    The two halves exist apart: a level for a period from the Pareto part, and a waiting time from a constant rate. Nothing joins them, moves the rate with a covariate, or returns an error.
+    The two halves exist apart: a level for a period from the Pareto part, and a waiting time from a constant rate. Nothing joins them or moves the rate with a covariate.
 
 - id: geostack.bootstrap_interval
   layer: implementation
