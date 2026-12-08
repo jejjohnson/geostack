@@ -283,6 +283,15 @@ project:
       children:
         - file: docs/tutorials/getting_started.md
         - file: docs/tutorials/jupyterlab.md
+        - title: Library tutorials
+          children:
+            - file: docs/tutorials/library/library_tutorials.md
+            - file: docs/tutorials/library/tutorials_gaussian_processes.md
+            - file: docs/tutorials/library/tutorials_bayesian_nns.md
+            - file: docs/tutorials/library/tutorials_neural_fields.md
+            - file: docs/tutorials/library/tutorials_filtering_da.md
+            - file: docs/tutorials/library/tutorials_variational_da.md
+            - file: docs/tutorials/library/tutorials_gaussianization.md
     - title: API Reference
       children:
         - file: docs/api/dependency_graph.md
