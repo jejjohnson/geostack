@@ -379,10 +379,10 @@ A continuous field can be fitted to a physical law by penalising the law's resid
 (tutorials-nf-integrix)=
 ## integrix: continuous-depth models (2 notebooks)
 
-The rest of integrix's series (Part 0, scans and checkpoints) is on the variational page; these two form its Part 1.
+These two form Part 15 of [integrix's series](#tutorials-integrix); its Part 14, scans and checkpoints, is on the variational page.
 
-(tutorials-nf-integrix-1)=
-### Part 1 · Neural differential equations (integrix)
+(tutorials-nf-integrix-15)=
+### Part 15 · Neural differential equations (integrix)
 
 A network can be the vector field of a differential equation, trained through the solver by the adjoint method, and a control path in place of the state turns it into a model of irregular series.
 

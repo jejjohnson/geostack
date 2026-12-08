@@ -292,6 +292,13 @@ project:
             - file: docs/tutorials/library/tutorials_filtering_da.md
             - file: docs/tutorials/library/tutorials_variational_da.md
             - file: docs/tutorials/library/tutorials_gaussianization.md
+            - title: Core libraries
+              children:
+                - file: docs/tutorials/library/tutorials_gaussx.md
+                - file: docs/tutorials/library/tutorials_functax.md
+                - file: docs/tutorials/library/tutorials_argminax.md
+                - file: docs/tutorials/library/tutorials_integrix.md
+                - file: docs/tutorials/library/tutorials_pipekit.md
     - title: API Reference
       children:
         - file: docs/api/dependency_graph.md

@@ -342,8 +342,8 @@ Already in vardax's docs with no master-list entry (not scoped here, for the own
 - gaussx Part 0.08 Differentiating through a solve: gradients through the inner solve (Parts 5.02 and 8.03).
 - vardax Part 4.03 3D-Var against Kalman [filter 0.7] and Part 5.04 4D-Var against differentiable EnKF [filter 0.8]: the contrast for Parts 4 and 5, with the filterax side on [the filter page](#tutorials-filter).
 - pipekit-cycle Part 0.03 The adjoint of a forward model (new, below): VJP against a hand-coded adjoint, for Part 5.02.
-- argminax Part 1.00 Adjoint variants of a minimiser (new, below): the background for Part 8.03.
-- pipekit-train Part 0.00 Training a vardax model in a `TrainingLoop` (new, below): the loop around Part 13.
+- argminax Part 5.00 Adjoint variants of a minimiser (new, below): the background for Part 8.03.
+- pipekit-train Part 5.00 Training a vardax model in a `TrainingLoop` (new, below): the loop around Part 13.
 - diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.03; pyrox Part 14.00 Scoring a GP's predictions covers the same scores.
 - geonnax (existing docs, unnumbered): the ConvLSTM and encoder layers under `RecurrentRule` and the AE priors in Part 3.
 - gauss_flows (existing docs, unnumbered): the flow primitives the conditional-flow head would need (Part 9, Missing).
@@ -374,7 +374,7 @@ A cycle is built from three protocols, and the adjoint of a forward model can be
 | 02 | Writing a custom `ForwardModel`: 1-D advection–diffusion | 2.6 | new | diffrax integration recipes |
 | 03 | What is an adjoint? VJP against a hand-coded adjoint model | 12.1 | new | `TangentLinearModel`, `SupportsAdjoint` |
 | 04 | Adjoint specs: direct, recursive-checkpoint, backsolve, implicit, truncated | 12.2 | new | `AdjointSpec` |
-| 05 | Composing a cycle in a `pipekit.Sequential` pipeline | 15.4, filter 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | `pipekit.Sequential`, cycle as a step |
+| 05 | Composing a cycle in a `pipekit_ops.Sequential` pipeline | 15.4, filter 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | `pipekit_ops.Sequential`, cycle as a step |
 
 **Links out**
 
@@ -386,10 +386,10 @@ A cycle is built from three protocols, and the adjoint of a forward model can be
 (tutorials-var-argminax)=
 ## argminax: differentiating through a minimiser (2 notebooks)
 
-argminax has one docs notebook (`blr_walkthrough`); these two are Part 1 of its merged series, and Part 0 (Gaussian posteriors at a minimum) is on [the Bayesian-NN page](#tutorials-bnn).
+argminax has one docs notebook (`blr_walkthrough`); these two are Part 5 of [its series](#tutorials-argminax), and Part 8 (Gaussian posteriors at and around a minimum) is on [the Bayesian-NN page](#tutorials-bnn).
 
-(tutorials-var-argminax-1)=
-### Part 1 · Adjoint variants (argminax)
+(tutorials-var-argminax-5)=
+### Part 5 · Adjoint variants (argminax)
 
 Differentiating through a minimiser can use the implicit function theorem or a checkpointed unroll, and a one-step adjoint is the template for writing another.
 
@@ -412,10 +412,10 @@ Differentiating through a minimiser can use the implicit function theorem or a c
 (tutorials-var-integrix)=
 ## integrix: steppers and scans (1 notebook)
 
-integrix has one docs notebook (`theory_convergence`); this tutorial stays Part 0 of its merged series.
+integrix has one docs notebook (`theory_convergence`); this tutorial is Part 14 of [its series](#tutorials-integrix).
 
-(tutorials-var-integrix-0)=
-### Part 0 · Scans and checkpoints (integrix)
+(tutorials-var-integrix-14)=
+### Part 14 · Scans and checkpoints (integrix)
 
 An unrolled loop, a `lax.scan` and a checkpointed scan trade compile time, memory and recomputation, and the choice sets the cost of a variational rollout.
 
@@ -514,10 +514,10 @@ A Gaussian puff is the time-resolved form of a Gaussian plume, and a sum of puff
 (tutorials-var-pipekit-train)=
 ## pipekit-train: training a variational model (2 notebooks)
 
-pipekit's `docs/notebooks/pipekit_train_quickstart` and `pipekit_train_cycle_handoff` exist; these two sit beside them.
+pipekit's `docs/notebooks/pipekit_train_quickstart` and `pipekit_train_cycle_handoff` exist; these two sit beside them, as Part 5 of the pipekit-train series on [the pipekit page](#tutorials-pipekit).
 
-(tutorials-var-pipekit-train-0)=
-### Part 0 · Variational models in a TrainingLoop (pipekit-train)
+(tutorials-var-pipekit-train-5)=
+### Part 5 · Variational models in a TrainingLoop (pipekit-train)
 
 The vardax training tasks run under a `TrainingLoop` that adds checkpoints and early stopping, and a sweep varies the solver depth and width.
 

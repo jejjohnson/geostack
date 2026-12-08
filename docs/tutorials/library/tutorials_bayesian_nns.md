@@ -259,7 +259,7 @@ A neural field is a network from coordinates to values, and putting a posterior 
 - gaussx Part 6.04 Natural-gradient VI: the natural-gradient step for Part 18.08.
 - gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: the closed form that Part 15 and Model 1 compare against.
 - kernellib Part 3.00 Random Fourier and orthogonal random features: the feature maps Part 15 builds on.
-- argminax Part 0.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.01 and Part 19.00.
+- argminax Part 8.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.01 and Part 19.00.
 - diagnostix Part 0.04 Reliability diagrams and calibration error for regression and classification: how Part 18.09 and Part 22.02 are scored.
 - geonnax Part 10.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
 - pipekit docs notebooks `pipekit_train_numpyro_svi`, `pipekit_train_numpyro_mcmc`, `pipekit_train_blackjax` (no numbered series): fitting the same Bayesian regression with three engines, for Part 18.00 and Part 18.03.
@@ -342,10 +342,10 @@ The deterministic output heads are the point-estimate side of the Bayesian ones:
 (tutorials-bnn-argminax)=
 ## argminax: optimisation with uncertainty at the minimum (3 notebooks)
 
-argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so three rows go there.
+argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so three rows go there, as Part 8 of [its series](#tutorials-argminax).
 
-(tutorials-bnn-argminax-0)=
-### Part 0 · Gaussian posteriors at and around a minimum
+(tutorials-bnn-argminax-8)=
+### Part 8 · Gaussian posteriors at and around a minimum
 
 A Gaussian at a minimum, its evidence and its natural-gradient refinements are one family, and a posterior that is carried forward becomes the next prior.
 
