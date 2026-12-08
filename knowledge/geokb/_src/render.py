@@ -296,13 +296,13 @@ def _equations(strategy: Entry, indent: str = "") -> list[str]:
 
 
 def _code_items(knowledge_base: KnowledgeBase, name: str) -> list[str]:
-    """One list item per link from a strategy to code. No table: it reads on a phone."""
+    """Paragraphs for each link from a strategy to code, led by the bold name."""
     items = []
     for link in by_part(knowledge_base, "implementation"):
         if link.get("strategy") != name:
             continue
         if link["status"] == "not_found":
-            items.append(f"- **`{name}`**: searched for in the stack, and not found.")
+            items += [f"**`{name}`**: searched for in the stack, and not found.", ""]
             continue
         base = f"https://github.com/{link['repo']}/blob/{link['commit']}"
         names = ", ".join(
@@ -310,11 +310,10 @@ def _code_items(knowledge_base: KnowledgeBase, name: str) -> list[str]:
             for symbol in link.get("symbols", [])
         )
         library = link["repo"].rpartition("/")[2]
-        item = f"- **`{name}`**, {link['status']} in {library}: {names}."
+        items += [f"**`{name}`**, {link['status']} in {library}: {names}.", ""]
         differs = " ".join(str(link.get("differs", "")).split())
         if differs:
-            item += f"\n\n  How the code differs: {differs}"
-        items.append(item)
+            items += [f"How the code differs: {differs}", ""]
     return items
 
 
@@ -358,22 +357,22 @@ def strategy_fragment(knowledge_base: KnowledgeBase, name: str) -> str:
         for entry in hidden:
             if "hides" in entry:
                 text = " ".join(str(entry["hides"]).split())
-                lines.append(f"- **`{entry['id']}`.** {text}")
-        lines.append("")
+                lines += [f"**`{entry['id']}`.** {text}", ""]
     if members:
         joined = strategy.get("connective", "then")
         lines += [f"**Its steps, joined by `{joined}`**", ""]
         for number, step in enumerate(members, start=1):
             summary = " ".join(str(step.get("summary", "")).split())
-            lines += [f"{number}. **`{step['id']}`** (`{step['verb']}`). {summary}", ""]
-            lines += _equations(step, indent="   ")
+            lead = f"**{number}. `{step['id']}`** (`{step['verb']}`)."
+            lines += [f"{lead} {summary}", ""]
+            lines += _equations(step)
     else:
         lines += _equations(strategy)
     code = [
         item for entry in hidden for item in _code_items(knowledge_base, entry["id"])
     ]
     if code:
-        lines += ["**Where the stack implements it**", "", *code, ""]
+        lines += ["**Where the stack implements it**", "", *code]
     return "\n".join(lines).rstrip("\n") + "\n"
 
 

@@ -422,9 +422,11 @@ The loss barely depends on how strong the source is.
 
 Three things in this table are worth a second look.
 
-1. **The loss is a fraction, not a threshold.** A plume of 100 kg/h loses as much of itself as one of 8,000 kg/h. "A strong plume contaminates the background" is the usual warning, and it is not what happens here.
-2. **A contaminated mean subtracts the scene's average plume.** The mean of the enhancement over the scene is 0.125 of its mean over the footprint, and the loss is 0.11 to 0.13.
-3. **A contaminated covariance costs nothing by itself.** With one kind of ground everywhere, the covariance from every pixel gives 1.00. The loss in the other rows comes from the plume lying over one kind of ground more than another: the filter then cannot tell part of the plume from the ground under it.
+**The loss is a fraction, not a threshold.** A plume of 100 kg/h loses as much of itself as one of 8,000 kg/h. "A strong plume contaminates the background" is the usual warning, and it is not what happens here.
+
+**A contaminated mean subtracts the scene's average plume.** The mean of the enhancement over the scene is 0.125 of its mean over the footprint, and the loss is 0.11 to 0.13.
+
+**A contaminated covariance costs nothing by itself.** With one kind of ground everywhere, the covariance from every pixel gives 1.00. The loss in the other rows comes from the plume lying over one kind of ground more than another: the filter then cannot tell part of the plume from the ground under it.
 
 The third point has an exact reason, which is [](#ex-course-operators-ch1-built-rank-one).
 
@@ -485,15 +487,19 @@ What does that do to the [cost](#course-operators-ch1-built-cost), and why is th
 
 Building the chapter changed the knowledge base it was built from.
 
-- **`matched_filter`: what it hides, rewritten.** It said a strong signal in the statistics shrinks every estimate. The run shows a fixed fraction at every strength, and none from the covariance when the plume is unrelated to the ground.
-- **`linear_amplitude_fit`: what it hides, added.** One target for every pixel returned 1.22 times the true mass over bright ground.
-- **Both, and `sample_mean_covariance`: a TeX notation.** A course page shows equations, and the entries had them only in Unicode.
+**`matched_filter`: what it hides, rewritten.** It said a strong signal in the statistics shrinks every estimate. The run shows a fixed fraction at every strength, and none from the covariance when the plume is unrelated to the ground.
+
+**`linear_amplitude_fit`: what it hides, added.** One target for every pixel returned 1.22 times the true mass over bright ground.
+
+**Both, and `sample_mean_covariance`: a TeX notation.** A course page shows equations, and the entries had them only in Unicode.
 
 Three things the chapter needed and the knowledge base does not have.
 
-- **The ideas.** The adjoint, the projection and the factorisation are what this chapter teaches, and none is an entry. The base has methods and no entry for a property of an operator.
-- **The setting it names and nothing checks.** `background_passes: 3` is a setting of `matched_filter`; no clause, test or run uses it.
-- **A correction as a step.** The brightness correction is one more step of the method, and the entry has two.
+**The ideas.** The adjoint, the projection and the factorisation are what this chapter teaches, and none is an entry. The base has methods and no entry for a property of an operator.
+
+**The setting it names and nothing checks.** `background_passes: 3` is a setting of `matched_filter`; no clause, test or run uses it.
+
+**A correction as a step.** The brightness correction is one more step of the method, and the entry has two.
 
 :::{admonition} Sources and status
 :class: dropdown

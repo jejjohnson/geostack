@@ -6,37 +6,40 @@ A name for two steps: estimate the background's mean and covariance from the sam
 
 **What the names hide**
 
-- **`matched_filter`.** Where the background statistics come from. Here they come from the same samples that hold the signal, so most samples must be free of it. Signal left in the mean is subtracted from every estimate. Signal left in the covariance costs nothing if it is unrelated to the background, and a fixed fraction of every estimate, weak or strong, if the signal sits over one kind of background more than another.
-- **`linear_amplitude_fit`.** That the signature is one vector for every sample. Where a sample's signal grows with its own background level, as an absorption does with brightness, the amount comes out scaled by that level over the mean one.
+**`matched_filter`.** Where the background statistics come from. Here they come from the same samples that hold the signal, so most samples must be free of it. Signal left in the mean is subtracted from every estimate. Signal left in the covariance costs nothing if it is unrelated to the background, and a fixed fraction of every estimate, weak or strong, if the signal sits over one kind of background more than another.
+
+**`linear_amplitude_fit`.** That the signature is one vector for every sample. Where a sample's signal grows with its own background level, as an absorption does with brightness, the amount comes out scaled by that level over the mean one.
 
 **Its steps, joined by `given`**
 
-1. **`sample_mean_covariance`** (`estimate_statistics`). Mean and covariance of a set of samples, taken as an estimate of the population they come from.
+**1. `sample_mean_covariance`** (`estimate_statistics`). Mean and covariance of a set of samples, taken as an estimate of the population they come from.
 
-   $$
-   \gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i
-   $$
+$$
+\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i
+$$
 
-   $$
-   \gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top
-   $$
+$$
+\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top
+$$
 
-2. **`linear_amplitude_fit`** (`retrieve`). Amount of a known signature in each sample, by least squares weighted with a given background covariance.
+**2. `linear_amplitude_fit`** (`retrieve`). Amount of a known signature in each sample, by least squares weighted with a given background covariance.
 
-   $$
-   \gmat{\Sigma}_y \vect{w} = \vect{t}
-   $$
+$$
+\gmat{\Sigma}_y \vect{w} = \vect{t}
+$$
 
-   $$
-   \hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}
-   $$
+$$
+\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}
+$$
 
 **Where the stack implements it**
 
-- **`matched_filter`**, read in radtrax: [`ColumnEnhancement`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L1289), [`ApplyClusterMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L823), [`ApplyAdaptiveMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L911).
+**`matched_filter`**, read in radtrax: [`ColumnEnhancement`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L1289), [`ApplyClusterMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L823), [`ApplyAdaptiveMF`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L911).
 
-  How the code differs: The code already keeps the steps apart: ColumnEnhancement chains a mean estimator, a covariance estimator, a target builder and the filter. It defaults to a median mean and a Ledoit–Wolf covariance, and it builds the target from a forward model. Its docstring describes a single background estimate, with no repeated passes. It also has two other answers to "where does the background come from": one background per cluster of pixels, and one per local window.
-- **`sample_mean_covariance`**, run in radtrax: [`estimate_mean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L62), [`estimate_cov_empirical`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L139), [`estimate_cov_shrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L169), [`estimate_cov_lowrank`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L299), [`EstimateMean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L614), [`EstimateCovShrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L684).
+How the code differs: The code already keeps the steps apart: ColumnEnhancement chains a mean estimator, a covariance estimator, a target builder and the filter. It defaults to a median mean and a Ledoit–Wolf covariance, and it builds the target from a forward model. Its docstring describes a single background estimate, with no repeated passes. It also has two other answers to "where does the background come from": one background per cluster of pixels, and one per local window.
 
-  How the code differs: The code offers more than the entry describes. The mean can be a median, a trimmed mean or a Huber estimate, and the covariance can be shrunk (Ledoit–Wolf, OAS) or low-rank plus a floor. Each of those is a strategy of its own that the knowledge base does not have yet.
-- **`linear_amplitude_fit`**, run in radtrax: [`apply_image`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L108), [`apply_pixel`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L76), [`score_std`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/_src/retrieval/score_noise.py#L33), [`MatchedFilter`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L233).
+**`sample_mean_covariance`**, run in radtrax: [`estimate_mean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L62), [`estimate_cov_empirical`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L139), [`estimate_cov_shrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L169), [`estimate_cov_lowrank`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L299), [`EstimateMean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L614), [`EstimateCovShrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L684).
+
+How the code differs: The code offers more than the entry describes. The mean can be a median, a trimmed mean or a Huber estimate, and the covariance can be shrunk (Ledoit–Wolf, OAS) or low-rank plus a floor. Each of those is a strategy of its own that the knowledge base does not have yet.
+
+**`linear_amplitude_fit`**, run in radtrax: [`apply_image`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L108), [`apply_pixel`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L76), [`score_std`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/_src/retrieval/score_noise.py#L33), [`MatchedFilter`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L233).
