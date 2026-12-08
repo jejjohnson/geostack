@@ -107,6 +107,16 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 pre, code { font-family: var(--mono); font-size: 13px; }
 pre { margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
 .math { overflow-x: auto; padding: 4px 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 5px 12px; font-size: 14px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 500; }
+details.group { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 0; }
+details.group > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; font-weight: 500; }
+details.group > summary::after { content: "+"; color: var(--accent); font-size: 20px; line-height: 1; }
+details.group[open] > summary::after { content: "−"; }
+details.group > summary b { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; margin-left: auto; }
+details.group > .stack { padding: 0 10px 10px; }
+details.group .item { background: var(--paper); }
 .empty { color: var(--soft); padding: 24px 0; text-align: center; }
 @media (prefers-reduced-motion: no-preference) { .track i { transition: width .3s; } }
 </style>
@@ -129,7 +139,7 @@ const WORDS = ["verb", "noun", "property", "concept", "answer", "axis", "connect
 const MACROS = {"\\vect": "\\mathbf{#1}", "\\mat": "\\mathbf{#1}", "\\gvect": "\\boldsymbol{#1}", "\\gmat": "\\boldsymbol{#1}", "\\op": "\\mathrm{#1}"};
 const STATUS = {run: ["good", "run"], read: ["wait", "read, not run"], not_found: ["miss", "not in the stack"]};
 const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", undetermined: "wait", unbound: "wait"};
-let state = {tab: "progress", id: null, query: "", trail: []};
+let state = {tab: "progress", id: null, query: "", trail: [], filter: {}};
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
@@ -301,19 +311,39 @@ function viewEntry(entry) {
   return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
 }
 
+function groups(pairs, body) {
+  // pairs: [name, items]; a row of buttons to choose one group, then one drop-down per group
+  const chosen = state.filter[state.tab] || "";
+  const names = pairs.map(([name]) => name);
+  const total = pairs.reduce((sum, [, items]) => sum + items.length, 0);
+  let html = `<div class="filters" role="group" aria-label="Show">` +
+    `<button data-filter="" aria-pressed="${chosen === ""}">All · ${total}</button>` +
+    pairs.map(([name, items]) => `<button data-filter="${esc(name)}" aria-pressed="${chosen === name}">${words(name)} · ${items.length}</button>`).join("") + `</div>`;
+  const shown = names.includes(chosen) ? pairs.filter(([name]) => name === chosen) : pairs;
+  const open = shown.length === 1;
+  html += shown.map(([name, items]) => `<details class="group"${open ? " open" : ""}><summary><span>${words(name)}</span><b>${items.length}</b></summary><div class="stack">${items.map(body).join("")}</div></details>`).join("");
+  return html;
+}
+
+function grouped(entries, key) {
+  const found = {};
+  for (const entry of entries) (found[key(entry)] = found[key(entry)] || []).push(entry);
+  return Object.keys(found).sort().map((name) => [name, found[name]]);
+}
+
 function list(entries, group) {
   if (!entries.length) return `<p class="empty">Nothing here.</p>`;
   if (!group) return entries.map(row).join("");
-  const groups = {};
-  for (const entry of entries) (groups[group(entry)] = groups[group(entry)] || []).push(entry);
-  return Object.keys(groups).sort().map((name) => `<h3>${words(name)} · ${groups[name].length}</h3>${groups[name].map(row).join("")}`).join("");
+  return groups(grouped(entries, group), row);
 }
 
 function viewCode() {
-  const byLibrary = {};
-  for (const method of all("strategy")) for (const item of method.links) (byLibrary[item.library || "searched for, not found"] = byLibrary[item.library || "searched for, not found"] || []).push([method, item]);
-  return Object.keys(byLibrary).sort().map((name) => `<div class="card"><h3>${esc(name)} · ${byLibrary[name].length}</h3>` +
-    byLibrary[name].map(([method, item]) => `<div class="row">${pill((STATUS[item.status] || ["", item.status])[1], (STATUS[item.status] || ["wait"])[0])}${link(method.id)}</div>`).join("") + `</div>`).join("");
+  const pairs = [];
+  for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item, library: item.library || "searched for, not found"});
+  return `<p class="soft">Every link from a method to code in the stack, by library.</p>` + groups(grouped(pairs, (pair) => pair.library), ({method, item}) => {
+    const [kind, label] = STATUS[item.status] || ["wait", item.status];
+    return `<button class="item" data-go="${esc(method.id)}"><span class="id">${esc(method.id)}</span><span class="row">${pill(label, kind)}${(item.symbols || []).slice(0, 3).map((symbol) => `<span class="id soft">${esc(symbol.name)}</span>`).join("")}</span></button>`;
+  });
 }
 
 function render() {
@@ -327,7 +357,7 @@ function render() {
   } else if (state.id) html = viewEntry(E[state.id]);
   else if (state.tab === "progress") html = viewProgress();
   else if (state.tab === "sentences") html = list(all("sentence"), (entry) => entry.application || "general");
-  else if (state.tab === "methods") html = `<p class="soft">Grouped by the core verb each one serves.</p>` + list(all("strategy"), (entry) => entry.core_verb);
+  else if (state.tab === "methods") html = `<p class="soft">Grouped by the core verb each one serves. Pick one, or open a group.</p>` + list(all("strategy"), (entry) => entry.core_verb);
   else if (state.tab === "words") html = list(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
   else html = viewCode();
   main.innerHTML = html;
@@ -337,10 +367,11 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter]");
   if (!target) return;
-  if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
-  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: []}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
+  if (target.dataset.filter !== undefined) { state.filter[state.tab] = target.dataset.filter; render(); }
+  else if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
+  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: [], filter: state.filter}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
   else back();
 });
 const search = document.getElementById("search");
