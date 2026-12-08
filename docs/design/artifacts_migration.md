@@ -67,13 +67,14 @@ Each explainer goes to the section it explains ([](#am-decisions) AM-D5): a deri
 | Page | Source | File | Label |
 | --- | --- | --- | --- |
 | Beer–Lambert | `7DTyZtY5vNNhA7MTrTXzUH` | `docs/geomodels/radtrax/00_beer_lambert.md` | `radtrax-beer-lambert` |
-| AutoMCU | `7jYJ2RDaufFXtEEnpKuj6X` | `docs/geomodels/radtrax/04_automcu.md` | `radtrax-automcu` |
-| Retrieval SNR budget | `MTLUQdicRVfbhuX1c6UJG2` | `docs/geomodels/radtrax/05_snr_budget.md` | `radtrax-snr-budget` |
+| AutoMCU | `7jYJ2RDaufFXtEEnpKuj6X` | `docs/geomodels/radtrax/06_automcu.md` | `radtrax-automcu` |
+| Retrieval SNR budget | `MTLUQdicRVfbhuX1c6UJG2` | `docs/geomodels/radtrax/07_snr_budget.md` | `radtrax-snr-budget` |
 | Persistency as a marked, thinned point process | `9xP5LjkrrhxRANsuWthq5B` | `docs/geomodels/plumax/02_persistency.md` | `plumax-persistency` |
 | Quadratic forms | `SwtktBxqFg21yAyVpZZ9Gi` | `docs/background/quadratic_forms.md`, under the numerical-methods lens | `bg-quadratic-forms` |
 | Averaging kernel vs KISS-GP | `TZ8e1GTC22y16hUuUt7kp6` | `docs/background/ak_kissgp.md`, under the scientific ML lens | `bg-ak-kissgp` |
 
 The Beer–Lambert derivation moved: [the column retrieval page](../geomodels/radtrax/01_column_retrieval.md) starts from its result but does not derive it, so it is radtrax page 0.
+AutoMCU and the SNR budget are radtrax pages 6 and 7: pages 4 and 5 are kept for the plume vetting method and its plan, which follow the design page.
 The persistency derivation, listed under the maths explainers before, is a plumax page; [the modeling cycle's persistency example](#bg-cycle-persistency) is its short version.
 Two items of the group stay behind ([](#am-left)): the non-detection case study and the learned-background whiteboard.
 

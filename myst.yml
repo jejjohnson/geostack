@@ -123,8 +123,8 @@ project:
             - file: docs/geomodels/radtrax/01_column_retrieval.md
             - file: docs/geomodels/radtrax/02_mbmp.md
             - file: docs/geomodels/radtrax/03_design.md
-            - file: docs/geomodels/radtrax/04_automcu.md
-            - file: docs/geomodels/radtrax/05_snr_budget.md
+            - file: docs/geomodels/radtrax/06_automcu.md
+            - file: docs/geomodels/radtrax/07_snr_budget.md
         - title: esmax
           children:
             - title: ocean

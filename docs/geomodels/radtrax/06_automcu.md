@@ -1,7 +1,7 @@
 ---
 title: 'Can unmixing tell methane from the dirt it sits on?'
-subtitle: "radtrax · 4 · AutoMCU for methane"
-short_title: "radtrax · 4 · AutoMCU"
+subtitle: "radtrax · 6 · AutoMCU for methane"
+short_title: "radtrax · 6 · AutoMCU"
 description: "Every methane retrieval in the 2.3 µm window carries a model of the surface underneath, stated or not. This page makes that model explicit as linear spectral unmixing, adds methane as one more column, and then walks through AutoMCU: the Monte Carlo unmixing scheme from arid-land ecology that handles surface variability by drawing endmembers at random."
 label: radtrax-automcu
 date: "2026-12-08"

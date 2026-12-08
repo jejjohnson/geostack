@@ -1,7 +1,7 @@
 ---
 title: 'Retrieval SNR Budget'
-subtitle: "radtrax · 5 · Retrieval SNR budget, from photons to plume detection"
-short_title: "radtrax · 5 · SNR budget"
+subtitle: "radtrax · 7 · Retrieval SNR budget, from photons to plume detection"
+short_title: "radtrax · 7 · SNR budget"
 description: "A methane map is the last output of a chain of operators that starts with photons leaving the ground. This page follows the plume's signature through that chain, together with three separate error tracks: random noise, structured noise and bias. One running example throughout: a point source over semi-arid ground, seen by an imaging spectrometer and by Sentinel-2."
 label: radtrax-snr-budget
 date: "2026-12-08"
