@@ -183,9 +183,10 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
         if knowledge_base.get(step, {}).get("part") != "strategy":
             problems.append(f"{name}: step {step!r} is not a strategy entry")
     for record in strategy.get("measured_by", []):
-        scenario = knowledge_base.get(record.get("scenario"), {})
-        if scenario.get("part") != "scenario":
-            problems.append(f"{name}: measured on unknown scenario")
+        # The scenario is a name only: scenarios live with the bench, not here.
+        measured_for = knowledge_base.get(record.get("sentence"), {})
+        if measured_for.get("part") != "sentence":
+            problems.append(f"{name}: a measurement must name its sentence")
         for step in record.get("plan", []):
             if knowledge_base.get(step, {}).get("part") != "strategy":
                 problems.append(f"{name}: measured plan names {step!r}")

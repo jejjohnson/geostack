@@ -1,4 +1,4 @@
-"""Command line: ``python -m geokb validate | select | bench``."""
+"""Command line: ``python -m geokb validate | select | render | reuse``."""
 
 from __future__ import annotations
 
@@ -16,29 +16,10 @@ from geokb._src import (
     selection,
     validate as validation,
 )
-from geokb._src.bench import detection, mapping, methane
 
 
 app = cyclopts.App(help="Check and exercise the knowledge base under kb/.")
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "kb"
-RUNNERS = {
-    "detection": detection.run_scenario,
-    "methane": methane.run_scenario,
-    "mapping": mapping.run_scenario,
-}
-
-
-def _geostack_argument(runner: str) -> object | None:
-    """What a runner takes to run its steps with the linked GeoStack code."""
-    if runner == "methane":
-        from geokb._src.bench.methane_geostack import GEOSTACK_STEPS
-
-        return GEOSTACK_STEPS
-    if runner == "mapping":
-        from geokb._src.bench.mapping_geostack import local_optimal_interpolation
-
-        return local_optimal_interpolation
-    return None
 
 
 @app.command
@@ -87,42 +68,6 @@ def select(
             if plan.note:
                 costs = f"{plan.time_seconds:.0f} s, measured: {plan.note}"
             logger.info(f"  plan [{plan.parse}] {chain}: {state}; {costs}")
-
-
-@app.command
-def bench(
-    scenario: str | None = None,
-    root: Path = DEFAULT_ROOT,
-    backend: Literal["numpy", "geostack"] = "numpy",
-) -> None:
-    """Run every variant of a scenario and compare with what it expects.
-
-    Without a scenario, every scenario in the knowledge base is run. With
-    ``--backend geostack`` the steps that are linked to GeoStack code are run by
-    that code (needs the ``geostack`` extra); scenarios without such steps are
-    skipped.
-    """
-    knowledge_base = entries.load(root)
-    scenarios = entries.by_part(knowledge_base, "scenario")
-    chosen = [entry for entry in scenarios if scenario in (None, entry["id"])]
-    surprises = 0
-    for entry in chosen:
-        arguments = [knowledge_base, entry]
-        if backend == "geostack":
-            swapped = _geostack_argument(entry["runner"])
-            if swapped is None:
-                logger.info(f"scenario {entry['id']}: no geostack steps, skipped")
-                continue
-            arguments.append(swapped)
-        logger.info(f"scenario {entry['id']} ({backend})")
-        for outcome in RUNNERS[entry["runner"]](*arguments):
-            result = "pass" if outcome.passed else "fail"
-            note = "" if outcome.as_expected else "  ← not as expected"
-            verdict = f"{result} (expected {outcome.expect})"
-            logger.info(f"  {outcome.variant}: {verdict}; {outcome.summary}{note}")
-            surprises += not outcome.as_expected
-    if surprises:
-        sys.exit(1)
 
 
 @app.command

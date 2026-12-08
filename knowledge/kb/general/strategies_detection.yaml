@@ -37,6 +37,7 @@
   # at each source rate, and the false alarms in empty scenes.
   measured_by:
     - scenario: empty_and_leaking_scenes_v1
+      sentence: detect_methane_plume
       plan: [matched_filter, peak_exceedance_test]
       axis: accuracy
       scenes: 100
@@ -82,6 +83,7 @@
     accuracy: {expr: data_dependent}
   measured_by:
     - scenario: empty_and_leaking_scenes_v1
+      sentence: detect_methane_plume
       plan: [matched_filter, connected_excess_test]
       axis: accuracy
       scenes: 100

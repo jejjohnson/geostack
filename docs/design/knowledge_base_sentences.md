@@ -1,15 +1,15 @@
 # Four sentences, worked
 
 This page is the evidence behind [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for four problems, with the entries, the selection and the bench results as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for four problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
 python -m geokb validate   # every entry and every stored parse
 python -m geokb select     # verdicts and plans for each sentence
-python -m geokb bench      # each selected plan against known truth
 ```
 
+What a bench measured for each sentence, variant by variant, is kept with the bench in the [geobench](https://github.com/jejjohnson/geobench) repository (`dev` branch, `kb_bench/docs/results.md`).
 How the design came to its present form is in the repository's history and in the design doc's decision log, not here.
 
 | Sentence | Clauses | What it exercises |
@@ -124,30 +124,6 @@ Selection uses the measured column and picks the mass enhancement, the faster pl
 A chain can break a budget that every step meets.
 With the wind's uncertainty set to 0.30, every clause still admits a strategy and no plan is feasible.
 
-### On the bench
-
-The referee is a Gaussian plume from a source of 500 kg/h in a 3 m s⁻¹ wind.
-A linear spectrometer turns it into a scene with noise, and the selected plan runs on that scene.
-A variant passes when the flux is within 25 % of the truth.
-
-| Variant | Flux error | Outcome | Expected | Tests |
-| --- | --- | --- | --- | --- |
-| baseline | −20.6 % | pass | pass | the sentence |
-| wind estimate 10 % high | −12.6 % | pass | pass | accuracy |
-| wind estimate 30 % low | −44.4 % | fail | fail | accuracy |
-| wind estimate 30 % high | +3.3 % | pass | pass | accuracy |
-| air 15 K colder than assumed | −19.2 % | pass | pass | units bookkeeping |
-| cloud over the downwind half | −8.8 % | pass | pass | sampling adequacy |
-| cloud over one side | −64.9 % | fail | fail | sampling adequacy |
-
-What the numbers say:
-
-- **The error is a bias, and it comes from the mask.** A threshold keeps pixels well above the noise and cuts the plume's faint edges. Growing the mask by three pixels (`dilate: 3`) brought the error from −26 % to between −21 % and −13 % over eight noise draws. It has the same sign every time, so averaging does not remove it.
-- **A pass can be two errors cancelling.** A wind 30 % too high passes because the mask loses mass; the same error the other way fails. Both variants are kept.
-- **The reported interval is wrong in kind.** The plan reports ±51 %, built from declared errors, and treats the mask's bias as if it were noise.
-- **Where a transect sits matters more than which method is used.** With two of ten transects on the tips of the mask, the cross-section was −32 % to −25 %. With transects at the middles of ten equal stretches it is −18 % to −6 %.
-- **The unit factor is testable only if the referee has its own air.** With truth 15 K colder than the clause assumes, the flux drops about four points on average over eight draws; the formula gives 5.5 %.
-
 ### In the code
 
 | Strategy | GeoStack | Status |
@@ -159,7 +135,7 @@ What the numbers say:
 | mass enhancement | plumax `IMEEstimate`, `plume_length` | run |
 | cross-sectional flux | plumax `CrossSectionalFlux` | run |
 
-With `python -m geokb bench --backend geostack`, every step of the plan is executed by radtrax and plumax in place of NumPy.
+With the bench's `--backend geostack` (in geobench), every step of the plan is executed by radtrax and plumax in place of NumPy.
 radtrax has the pieces of the matched filter and not the loop that re-estimates the background away from the plume, so the three passes stay in the bench.
 Its column agrees with the NumPy one to a thousandth of the noise.
 Every variant behaves as expected, and on the baseline the two backends agree:
@@ -276,27 +252,6 @@ The same holds inside one method: optimal interpolation needs a declared covaria
 The plan's error reads "to be measured".
 A matched filter can declare about 10 %; a map cannot, because its error depends on where the tracks fall.
 
-### On the bench
-
-The referee is a random field with a known Matérn covariance, sampled along the tracks of four simulated satellites.
-With known truth there are two scores.
-Skill is the share of the field's variance the map explains.
-Calibration is the mean squared error divided by the variance the map states, and is 1 when the error bars are right.
-
-| Variant | Skill | Calibration | Outcome | Expected | Tests |
-| --- | --- | --- | --- | --- | --- |
-| baseline | 0.80 | 1.09 | pass | pass | the sentence |
-| length scale assumed twice too long | 0.78 | 4.25 | fail | fail | the declared covariance |
-| one satellite withheld, scored at its points | 0.77 | 0.93 | pass | pass | sampling adequacy |
-| 10 % outliers, flagged | 0.80 | 1.10 | pass | pass | the filter clause |
-| 10 % outliers, not flagged | 0.72 | 3.30 | fail | fail | Gaussian noise |
-
-What the numbers say:
-
-- **A wrong covariance barely changes the map and ruins its error bars.** Skill alone would call the first two rows equally good; the second understates its errors fourfold.
-- **One map cannot test calibration.** Errors in neighbouring cells move together, so a single draw scatters from 0.82 to 1.11 with exact error bars. The scores are averaged over four draws.
-- **The filter clause earns its place.** Unflagged outliers also break the method's requirement of Gaussian noise, on purpose.
-
 ### In the code
 
 | Strategy | GeoStack | Status |
@@ -379,32 +334,6 @@ connected excess test
 Both plans are feasible, at 130 s and 136 s, and neither can declare an accuracy: the chance of seeing a source depends on its rate.
 The sentence asks for no sensitivity, so selection ranks them by time and picks the peak test.
 
-### On the bench
-
-A yes-or-no answer cannot be scored on one scene.
-Each variant is 200 scenes of 100 × 100 cells that differ only in their noise, and it passes when its share of "yes" is on the right side of a limit: at most 3 % when there is no source (the asked 1 %, with room for 200 scenes), at least 90 % when there is one.
-
-| Variant | Scenes saying yes | Outcome | Expected | Tests |
-| --- | --- | --- | --- | --- |
-| no source | 0 of 200 | pass | pass | the sentence |
-| 500 kg/h | 200 of 200 | pass | pass | the sentence |
-| 60 kg/h | 200 of 200 | pass | pass | detection limit |
-| 25 kg/h | 3 of 200 | fail | fail | detection limit |
-| no source, four times the cells | 0 of 100 | pass | pass | multiple comparisons |
-
-The variant at 25 kg/h is a real source reported as absent, and it is expected to fail.
-
-The bench also measured what selection could not rank, over 100 scenes per rate:
-
-| Source rate (kg h⁻¹) | 25 | 30 | 40 | 50 | 60 |
-| --- | --- | --- | --- | --- | --- |
-| peak test, scenes detected | 1 % | 9 % | 46 % | 89 % | 100 % |
-| group test, scenes detected | 11 % | 30 % | 79 % | 98 % | 100 % |
-
-The group test sees a source about a fifth fainter than the test selection chose.
-It gave two false alarms in 200 empty scenes, and the peak test none.
-These curves are for a 3 m s⁻¹ wind, 30 m cells and 40 ppm m of retrieval noise.
-
 ### In the code
 
 | Strategy | GeoStack | Difference |
@@ -458,21 +387,6 @@ Three things did need changing, and none of them was a strategy:
 - **The bindings are a copy.** `map_xch4` binds the same three strategies as `map_sla`, with other nouns and `ppb` for `m`. Nothing lets two clauses share a binding.
 - **A noun was in the wrong place.** The grid a map is asked on was filed under the ocean, and the rule that one application may not build on another refused it. It is now shared.
 - **The bench runner had sea level in its names.** It read `noise_m` and `standard_deviation_m`, and spoke of satellites. Its keys now carry no units, and it speaks of groups.
-
-### On the bench
-
-The referee is a random field with a Matérn covariance, 12 ppb in standard deviation over 60 km, sampled by 250 scattered soundings from each of three overpasses with 6 ppb of noise.
-The runner and the scores are those of the sea level scenario.
-
-| Variant | Skill | Calibration | Outcome | Expected |
-| --- | --- | --- | --- | --- |
-| baseline | 0.97 | 1.07 | pass | pass |
-| length scale assumed twice too long | 0.96 | 3.05 | fail | fail |
-| one overpass withheld, scored at its soundings | 0.76 | 1.04 | pass | pass |
-| 10 % outliers, flagged | 0.97 | 1.06 | pass | pass |
-| 10 % outliers, not flagged | 0.89 | 4.01 | fail | fail |
-
-The pattern is the one the sea level scenario showed: a wrong covariance barely changes the map and ruins its error bars.
 
 ### Limits
 

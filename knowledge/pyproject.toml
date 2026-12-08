@@ -5,19 +5,12 @@ description = "Tools that check and exercise the GeoStack grammar knowledge base
 requires-python = ">=3.11"
 dependencies = [
     "cyclopts",
-    "einx",
-    "jaxtyping",
     "loguru",
-    "numpy",
     "pyyaml",
-    "scipy",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
-# Lets the bench run the linked GeoStack code: python -m geokb bench --backend geostack
-# plumax brings radtrax, gaussx and kernellib with it.
-geostack = ["plumax[geo] @ git+https://github.com/jejjohnson/plumax"]
 
 [tool.setuptools.packages.find]
 include = ["geokb*"]
@@ -28,8 +21,6 @@ extend = "../pyproject.toml"
 
 [tool.ruff.lint]
 extend-ignore = [
-    # jaxtyping dim names are strings inside annotations.
-    "F821",
     # Equations in comments and docstrings use the symbols of the maths: σ, ×, −, ′.
     "RUF001",
     "RUF002",

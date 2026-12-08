@@ -97,15 +97,14 @@ def measurement(
 
     A measurement is of a whole plan, not of a step: the bench compares the end of
     the chain with the truth. So a record counts only when its ``plan`` is this
-    chain, strategy for strategy, and its scenario belongs to this sentence.
+    chain, strategy for strategy, and it was measured for this sentence.
 
     Returns:
         The record, or ``None`` when the bench has not run this chain.
     """
     for name in strategies:
         for record in knowledge_base[name].get("measured_by", []):
-            scenario = knowledge_base[record["scenario"]]
-            same_sentence = scenario["sentence"] == sentence["id"]
+            same_sentence = record["sentence"] == sentence["id"]
             if same_sentence and tuple(record.get("plan", ())) == strategies:
                 return record
     return None

@@ -6,9 +6,10 @@ This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 
-Four sentences have been written as entries, selected and run on a bench: estimating a methane flux, detecting a plume, mapping a methane column and mapping sea level.
+Four sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column and mapping sea level.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection, its bench results and its code.
+This doc states the design the four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
 Where something is planned and not built, the text says so.
 
 ## Motivation
@@ -47,7 +48,7 @@ The knowledge base succeeds if each of these holds.
 
 ## The design at a glance
 
-A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain; the bench runs the chosen chain against known truth and feeds what it measured back into selection; four uses read the result.
+A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain; measurements made elsewhere, on a bench, are recorded in the entries and overrule declared costs; four uses read the result.
 
 ```mermaid
 flowchart TD
@@ -55,8 +56,7 @@ flowchart TD
   S["Syntax<br/>rungs, connectives"] --> P
   Q(["a problem in words"]) --> P["Parse<br/>problem to clauses, plus what was dropped"]
   P --> X["Select<br/>a verdict per method per clause, then plans for the chain"]
-  X --> B["Bench<br/>run the plan against known truth"]
-  B -- measured error --> X
+  E(["Evidence<br/>measured on a bench, recorded in the entries"]) -- measured error --> X
   X --> D["Document"] & L["Learn"] & C["Decipher"] & I["Improve"]
   D -- new entries --> V
   I -- reviewed findings --> V
@@ -69,7 +69,7 @@ flowchart TD
 | Languages | math, contract and code for each strategy | 4 |
 | Syntax, Grain | rungs and connectives; how finely a word is split | 3 |
 | Constraints, Selection, Decomposition | where constraints live, choosing methods, breaking problems down | 1, 2, 3 |
-| Rules against bloat, Entry format, The bench | keeping the vocabulary small, storing entries, testing on known truth | 4, 7, 8 |
+| Rules against bloat, Entry format, Evidence | keeping the vocabulary small, storing entries, recording what was measured | 4, 7, 8 |
 | Four uses, Views | who uses it and what they see | 4, 5 |
 | Continuous improvement | how findings change the vocabulary | 6 |
 | What exists, Gaps, Next steps, Open questions, Decision log | what is built, what comes next and what is settled | — |
@@ -167,7 +167,7 @@ The validator enforces the direction: an entry may build only on its own layer o
 ### Applications inside a domain
 
 The domain layer is split by application, each in its own folder: `domain/geoscience/methane/` and `domain/geoscience/ocean/` so far.
-An application holds its nouns, its domain strategies, its clauses, its sentences and its bench scenarios.
+An application holds its nouns, its domain strategies, its clauses and its sentences.
 Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
 
 One rule keeps the split honest: an application may not build on another application.
@@ -323,7 +323,7 @@ In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or 
 
 **Translations are checked, not trusted.**
 Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
-Two cases of this exist: with `--backend geostack` the methane bench runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
+Two cases of this exist, in the bench kept in geobench: with `--backend geostack` the methane bench runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
 Most strategies still have a single NumPy line.
 
 ## Syntax: rungs and connectives
@@ -630,6 +630,7 @@ These rules keep the vocabulary small enough to stay coherent.
 Every word is one entry, stored once as YAML under `knowledge/kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
 Thirteen parts exist: verb, answer, axis, noun, property, connective, concept, strategy, clause, sentence, context, scenario and implementation.
+No scenario is stored here: scenarios are entries of the bench (see Evidence).
 
 A strategy, as stored (shortened):
 
@@ -700,7 +701,7 @@ The other parts use fewer fields.
 | clause | `verb`, `input`, `given`, `output`, `preserves`, `answer`, `bindings` |
 | sentence | `text`, `answer`, `declares`, `given`, `residue`, `sizes`, `budgets`, `context`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
 | context | memory, bytes per number, arithmetic rate, workers, languages |
-| scenario | see The bench |
+| scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
 | concept | `statement`, and `reveals`: what its absence looks like from outside |
 
@@ -727,80 +728,15 @@ The `differs` text is where the knowledge base and the code correct each other: 
 A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, context).
 These should be two entries, since one problem is run many times.
 
-## The bench
+## Evidence
 
-The bench makes fake instances with known truth, so every claim in the knowledge base can be checked against a right answer.
-It is the fifth component, next to the vocabulary, syntax, selection and the uses, and without it the rest is unverified.
+The entries state what a method costs; a measurement says whether that is true.
+A strategy records measurements under `measured_by`, each naming the sentence, the plan and the scenario it was made on, and selection prefers a measured error to a declared one.
 
-**What it holds.**
-
-| Part | What it is | Built so far |
-| --- | --- | --- |
-| Referee | for each domain, the simplest model that is still the real physics, used as truth | a Gaussian plume; a random field of known covariance |
-| Generator | a way to make observations of that truth | a linear imaging spectrometer; altimeter tracks with noise and flags |
-| Scenario | a sentence, a parse, a truth, observations, what the solver may see, and a tolerance | four, one per sentence |
-| Variant | a scenario with one deliberate defect, naming what it tests and whether the plan should pass | twenty-two across the four |
-
-**Every variant names what it tests, and says whether the plan should pass.**
-A variant tests a concept, an axis or the sentence itself.
-A variant that tests nothing is decoration and is removed.
-
-```yaml
-id: permian_point_source_v1
-runner: methane
-sentence: estimate_methane_flux
-parse: retrieve_convert_mask_quantify
-truth:
-  referee: gaussian_plume
-  source_rate_kg_per_s: 0.1389        # 500 kg/h
-  wind_speed_m_per_s: 3.0
-  air_temperature_K: 288.15
-visible_to_solver: [hyperspectral_scene, unit_absorption_spectrum, wind_estimate]
-expected: {relative_tolerance: 0.25}
-variants:
-  - {id: baseline, expect: pass, tests: sentence/estimate_methane_flux}
-  - {id: wind_estimate_low_by_30pct, wind_error: -0.30, expect: fail, tests: axis/accuracy}
-  - {id: air_colder_by_15K, air_temperature_K: 273.15, expect: pass, tests: concept/units_bookkeeping}
-  - {id: cloud_over_one_side, hidden: one_side, expect: fail, tests: concept/sampling_adequacy}
-```
-
-A variant expected to fail is as useful as one expected to pass: the bench fails only when an outcome is *not as expected*.
-
-**Rules for building a scenario.**
-
-- **The referee and the plan must not share constants.** If both convert units with one number, a wrong value cancels. The referee has its own air.
-- **A pass can be two errors cancelling.** A wind estimate 30 % too high passes, because the mask loses mass; the same error the other way fails. Both variants are kept, and the scenario says why the first passes.
-- **One draw cannot test calibration.** The sea level scenario averages over four simulated fields.
-- **A yes-or-no answer is scored as a rate.** A detection variant is many scenes that differ only in their noise, and it passes when its share of "yes" is on the right side of a limit.
-- **A wrong covariance barely changes a map and ruins its error bars.** Skill and calibration are separate numbers for that reason.
-
-**What it lets the knowledge base check.**
-
-| Check | Status |
-| --- | --- |
-| Sentences: the selected plan behaves as each variant expects | done for all four, on every change |
-| Accuracy: the error of a chain is measured and stored in `measured_by` | done for two flux chains and two detection tests |
-| Evidence: selection uses what was measured | done |
-| Translations: a second notation agrees with the first | done for the methane plan (NumPy against radtrax and plumax) and the sea level mapping (NumPy against kernellib and gaussx) |
-| Verdicts: a strategy rejected as a wrong answer really fails | not done |
-| Time and memory: measured on scenarios of growing size | not done; every such cost is illustrative |
-
-**A ladder of realism.**
-Scenarios climb from toy instances, to referee physics, to realistic simulations, to real data with some truth withheld, to real data.
-Each rung adds what the one below can't break, and a measurement says which rung it was made on.
-Everything so far is on the referee rung, and it is too kind in known ways: the spectrometer is linear in the column, the scenes have white noise with no clutter, and the ocean is a random field at one instant.
-
-**For each use.**
-
-| Use | What the bench gives it |
-| --- | --- |
-| Document | runnable examples for every entry |
-| Learn | exercises with known answers; variants that teach the concept they probe |
-| Decipher | a twin of the client's problem, to try the options on before touching their data |
-| Improve | measured evidence for or against a strategy, and scenarios no strategy can solve |
-
-GeoBench is the bench for the geoscience domain.
-The bench itself is general, and another domain would bring its own referees.
+The measurements come from a bench: scenarios with known truth that run a selected plan and score it.
+The bench is a separate task from the knowledge base.
+Its runners, its scenarios and their results are parked in the [geobench](https://github.com/jejjohnson/geobench) repository, on the `dev` branch under `kb_bench/`, and nothing here imports them.
+A scenario named in a `measured_by` record is a name only.
 
 ## Four uses: document, learn, decipher, improve
 
@@ -895,14 +831,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 212, of thirteen parts |
+| Entries | `knowledge/kb/` | 208, of twelve parts (scenarios are in geobench) |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
-| Bench | `python -m geokb bench` | four scenarios; the methane flux and sea level plans also run through GeoStack code |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
-| Tests | `pytest` | 57, and seven more with the GeoStack libraries installed |
+| Tests | `pytest` | 38 |
 
 ## Gaps
 
@@ -995,4 +930,5 @@ The first milestone, one real problem end to end, is passed four times over.
 | 8 Dec 2026 | Selection uses what the bench measured for a chain on the same sentence, in place of what its steps declare | a declared 50 % rejected a method the bench found within tolerance |
 | 8 Dec 2026 | The knowledge base lives in the geostack repository, under `knowledge/`, with the design in `docs/design/` | it describes the whole stack, not one library |
 | 8 Dec 2026 | The wind is one noun with a speed and a direction as parts; both flux methods bind both | each method reads the direction, and a contract that omitted it hid an input |
+| 8 Dec 2026 | The bench leaves the knowledge base: runners, scenarios and results are parked in geobench (`dev`, `kb_bench/`), and the entries keep only the measurements | the bench is a separate task, and it was taking the effort the vocabulary needed |
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |
