@@ -67,7 +67,7 @@ flowchart TD
 | Starting point: jejknowledge | what is reused, added and parked | all |
 | The vocabulary, The lexicon, How GeoStack fits, Knowledge areas | the words and how they are grouped | 1, 7 |
 | Languages | math, contract and code for each strategy | 4 |
-| Syntax | rungs and connectives | 3 |
+| Syntax, Grain | rungs and connectives; how finely a word is split | 3 |
 | Constraints, Selection, Decomposition | where constraints live, choosing methods, breaking problems down | 1, 2, 3 |
 | Rules against bloat, Entry format, The bench | keeping the vocabulary small, storing entries, testing on known truth | 4, 7, 8 |
 | Four uses, Views | who uses it and what they see | 4, 5 |
@@ -182,7 +182,7 @@ The methane column map was written to test this, by asking of methane what the s
 
 | Sentence | Entries it reaches | General strategies it reaches | Of those, also serving the other application |
 | --- | --- | --- | --- |
-| estimate a methane flux | 61 | 17 | 1 |
+| estimate a methane flux | 63 | 17 | 1 |
 | detect a plume | 44 | 13 | 1 |
 | map sea level | 49 | 13 | 6 |
 | map a methane column | 31 | 5 | 5 |
@@ -381,6 +381,43 @@ Every strategy lists the concepts it requires.
 **What "then" cannot say.**
 It passes one noun along a straight chain.
 A problem whose steps branch and rejoin needs a connective that does not exist yet; compound nouns have covered every case so far.
+
+## Grain
+
+Parts of speech say what kind of word something is, and rungs how big a phrase is.
+Grain is how finely a word is split, and it changes with the level a sentence speaks at.
+
+**Noun or property depends on the sentence.**
+The same thing is a noun when a clause takes it in or hands it on, and a property when the sentence only declares a fact about it that rules methods in or out.
+In the flux sentence the wind is a noun: it is given, with its uncertainty, and a step multiplies by its speed.
+"The wind direction is known" is a property, a fact that admits a method.
+The direction itself is a part of the wind noun, because a step reads it: the cross-sectional flux to place its transects, the mass enhancement to measure the plume's length.
+In a sentence that estimates the wind, the wind would be a field with properties of its own, such as its height and averaging time.
+
+**The rule for how fine to go:** split a noun into parts only as far as some clause needs those parts.
+Grain is separate from scale (in memory or at rest), which the knowledge areas cover.
+
+**Grain is a hierarchy, and the grammar unfolds it from both sides.**
+A method unfolds through its `steps`, and a noun through its `parts`.
+At each level a reader sees only what that level's clauses read; the rest is implied, carried inside a name.
+
+| Level | What is said | What happens to the wind |
+| --- | --- | --- |
+| sentence | estimate the flux of a plume | implied: one of the things given |
+| clause | quantify the flux, given the wind | a noun, handed over whole: `wind_estimate` |
+| method | cross-sectional flux | its two parts are read: `wind_estimate.direction` places the transects, `wind_estimate.speed` scales the flux |
+| a sentence of its own | estimate the wind over the plume | a field, with height, averaging time and a source |
+
+```yaml
+- id: wind_estimate
+  part: noun
+  parts: {speed: wind_speed, direction: wind_direction}
+  main: speed
+```
+
+Moving down a level is the same act on both sides: unfold a name into what it stands for.
+A level exists only when some sentence speaks at it, which is the second-use rule applied to grain.
+The last row of the table has no entries yet, because no sentence estimates the wind.
 
 ## Constraints
 
@@ -858,7 +895,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 210, of thirteen parts |
+| Entries | `knowledge/kb/` | 212, of thirteen parts |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Bench | `python -m geokb bench` | four scenarios; the methane flux and sea level plans also run through GeoStack code |
@@ -961,4 +998,5 @@ The first milestone, one real problem end to end, is passed four times over.
 | 8 Dec 2026 | Every strategy has a link to GeoStack code at a fixed commit, or a recorded search; the link says how the code differs | the code corrected two numbers in the entries, and the entries produced two design issues in the code |
 | 8 Dec 2026 | Selection uses what the bench measured for a chain on the same sentence, in place of what its steps declare | a declared 50 % rejected a method the bench found within tolerance |
 | 8 Dec 2026 | The knowledge base lives in the geostack repository, under `knowledge/`, with the design in `docs/design/` | it describes the whole stack, not one library |
+| 8 Dec 2026 | The wind is one noun with a speed and a direction as parts; both flux methods bind both | each method reads the direction, and a contract that omitted it hid an input |
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |

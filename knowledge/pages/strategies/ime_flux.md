@@ -37,6 +37,7 @@ IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L
 | input | `column_mass` | (cell) | `kg m-2` |
 | input | `mask` | (cell) | `1` |
 | input | `wind_speed` | scalar | `m s-1` |
+| input | `wind_direction` | scalar | `degree` |
 | output | `flux` | scalar | `kg s-1` |
 
 Settings: `length` = `downwind_extent`.

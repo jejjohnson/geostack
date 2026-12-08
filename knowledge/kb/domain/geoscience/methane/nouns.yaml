@@ -36,12 +36,26 @@
   summary: A column mass field together with the mask of pixels that are positive, localised and above background.
   parts: {field: column_mass_field, mask: plume_mask}
   main: field
-- id: wind_estimate
+- id: wind_speed
   layer: domain
   part: noun
   is: scalar_estimate
-  summary: Wind speed that carries the plume, with a direction and a relative uncertainty when declared.
+  summary: How fast the wind carries the plume, with a relative uncertainty when declared.
   declares: {units: "m s-1"}
+- id: wind_direction
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The direction the wind carries the plume towards, as an angle in the scene's frame.
+  declares: {units: "degree"}
+# One noun at the clause's grain, two parts at the method's: a flux method reads the speed
+# to scale the rate and the direction to measure along or across the plume.
+- id: wind_estimate
+  layer: domain
+  part: noun
+  summary: The wind that carries the plume, as a speed and a direction.
+  parts: {speed: wind_speed, direction: wind_direction}
+  main: speed
 - id: flux_estimate
   layer: domain
   part: noun

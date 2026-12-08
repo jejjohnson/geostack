@@ -89,10 +89,18 @@
   answer: {kind: distribution, criterion: calibrated_interval}
   bindings:
     ime_flux:
-      inputs: {column_mass: plume.field, mask: plume.mask, wind_speed: wind_estimate}
+      inputs:
+        column_mass: plume.field
+        mask: plume.mask
+        wind_speed: wind_estimate.speed
+        wind_direction: wind_estimate.direction
       outputs: {flux: flux_estimate}
       units: {}
     cross_sectional_flux:
-      inputs: {column_mass: plume.field, mask: plume.mask, wind_speed: wind_estimate}
+      inputs:
+        column_mass: plume.field
+        mask: plume.mask
+        wind_speed: wind_estimate.speed
+        wind_direction: wind_estimate.direction
       outputs: {flux: flux_estimate}
       units: {}

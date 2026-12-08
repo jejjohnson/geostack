@@ -190,3 +190,13 @@ def test_every_variant_behaves_as_the_scenario_expects(knowledge_base):
     scenario = knowledge_base["permian_point_source_v1"]
     for outcome in methane.run_scenario(knowledge_base, scenario):
         assert outcome.as_expected, outcome.variant
+
+
+def test_the_flux_methods_read_the_wind_as_two_parts(knowledge_base):
+    """The clause is given the wind whole; each method binds its speed and direction."""
+    bindings = knowledge_base["quantify_flux"]["bindings"]
+    for strategy in ("ime_flux", "cross_sectional_flux"):
+        inputs = bindings[strategy]["inputs"]
+        assert inputs["wind_speed"] == "wind_estimate.speed"
+        assert inputs["wind_direction"] == "wind_estimate.direction"
+        assert "wind_direction" in knowledge_base[strategy]["contract"]["inputs"]
