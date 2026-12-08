@@ -164,9 +164,9 @@ function row(entry) {
     `<span class="row">${chip(entry.part)}${chip(entry.layer, entry.layer)}${where}</span></button>`;
 }
 
-function meter(label, have, of, kind) {
+function meter(label, have, of, kind, unit) {
   const share = of ? Math.round(100 * have / of) : 0;
-  return `<div class="meter"><div class="label"><span>${esc(label)}</span><b>${have} of ${of}</b></div>` +
+  return `<div class="meter"><div class="label"><span>${esc(label)}</span><b>${have} of ${of}${unit ? ` ${unit}` : ""}</b></div>` +
     `<div class="track"><i class="${kind || ""}" style="width:${share}%"></i></div></div>`;
 }
 
@@ -178,9 +178,9 @@ function viewProgress() {
     `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
     `<div class="tile"><b>${methods}</b><span>methods</span></div>` +
     `<div class="tile"><b>${linkTotal}</b><span>links to code, ${links.run || 0} run</span></div></div>`;
-  html += `<div class="card"><h3>How complete the methods are</h3><p class="soft">Of ${methods} methods, how many… Open a line to see which are missing.</p>`;
+  html += `<div class="card"><h3>How complete the methods are</h3><p class="soft">The base holds ${methods} methods. Each bar counts how many of them have one piece filled in. Tap a bar to list the methods that do not have it yet.</p>`;
   for (const line of P.coverage) {
-    html += `<details><summary>${meter(line.label, line.have, line.of)}<span class="more">${line.missing.length ? `${line.missing.length} missing` : "none missing"}</span></summary>` +
+    html += `<details><summary>${meter(line.label, line.have, line.of, "", "methods")}<span class="more">${line.missing.length ? `${line.missing.length} methods do not yet: list them` : "every method does"}</span></summary>` +
       `<div class="row" style="padding-top:8px">${line.missing.map((id) => link(id)).join(" ")}</div></details>`;
   }
   html += `</div><div class="card"><h3>Links to code</h3>`;

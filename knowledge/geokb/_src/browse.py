@@ -151,7 +151,7 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
         >>> strategy = {"id": "a", "part": "strategy", "layer": "general", "hides": "x"}
         >>> record = progress({"a": strategy}, {})
         >>> record["coverage"][0]["label"], record["coverage"][0]["have"]
-        ('say what the name hides', 1)
+        ('Say what the name hides', 1)
     """
     counts: dict[str, dict[str, int]] = {}
     for entry in knowledge_base.values():
@@ -163,14 +163,14 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
     found = {link["strategy"] for link in links if link["status"] != "not_found"}
     run = {link["strategy"] for link in links if link["status"] == "run"}
     tests = [
-        ("say what the name hides", lambda entry: bool(entry.get("hides"))),
-        ("have an equation to show", lambda entry: "tex" in entry.get("notations", {})),
-        ("have a line of code", lambda entry: "numpy" in entry.get("notations", {})),
-        ("were looked for in the stack", lambda entry: entry["id"] in linked),
-        ("are linked to code in the stack", lambda entry: entry["id"] in found),
-        ("were run through that code", lambda entry: entry["id"] in run),
-        ("have a measured result", lambda entry: bool(entry.get("measured_by"))),
-        ("are taught in a built chapter", lambda entry: entry["id"] in taught),
+        ("Say what the name hides", lambda entry: bool(entry.get("hides"))),
+        ("Have an equation to show", lambda entry: "tex" in entry.get("notations", {})),
+        ("Have a line of code", lambda entry: "numpy" in entry.get("notations", {})),
+        ("Were looked for in the stack", lambda entry: entry["id"] in linked),
+        ("Are linked to code in the stack", lambda entry: entry["id"] in found),
+        ("Were run through that code", lambda entry: entry["id"] in run),
+        ("Have a measured result", lambda entry: bool(entry.get("measured_by"))),
+        ("Are taught in a built chapter", lambda entry: entry["id"] in taught),
     ]
     coverage = [{"label": label, **_share(strategies, test)} for label, test in tests]
     status: dict[str, int] = {}

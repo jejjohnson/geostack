@@ -39,7 +39,7 @@ def test_references_run_both_ways(data):
 def test_coverage_counts_what_the_entries_carry(knowledge_base, data):
     strategies = entries.by_part(knowledge_base, "strategy")
     hides = data["progress"]["coverage"][0]
-    assert hides["label"] == "say what the name hides"
+    assert hides["label"] == "Say what the name hides"
     assert hides["of"] == len(strategies)
     assert hides["have"] == sum(1 for strategy in strategies if strategy.get("hides"))
     assert hides["have"] + len(hides["missing"]) == hides["of"]
