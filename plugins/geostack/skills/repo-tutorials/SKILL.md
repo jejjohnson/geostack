@@ -83,6 +83,7 @@ Dimension names come from one vocabulary, the dims of `style-python` §3 (`sampl
 | `quantile` | levels at which an inverse or a CDF is evaluated (`level` stays for vertical levels) |
 | `step`, `epoch` | iterations of a solver, epochs of training |
 | `feature`, `output` | basis functions or random features, and the outputs of a multi-output model |
+| `input` | coordinates of an input $\vect{x}$ that is not a state, such as a GP's inputs (size $D$) |
 
 `test` is any grid a function is evaluated on; two grids that meet in one expression get distinct names. A notebook that needs another dimension names it once in a `# Shapes:` header. Record each dimension in the `code` column of `docs/notation.yml`.
 

@@ -44,7 +44,7 @@ DEFAULT_STACK = r"gauss_flows\w*|pyrox\w*|gaussx\w*|kernellib|pipekit\w*|functax
 VOCAB = frozenset(
     "sample test member batch patch tile time cell obs channel var level inducing "
     "state latent param train held_out component bin knot quantile step epoch "
-    "feature output".split()
+    "feature output input".split()
 )
 #: names the vocabulary replaces; a Shapes header cannot bring them back
 SYNONYMS = frozenset(
