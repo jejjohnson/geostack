@@ -2,7 +2,7 @@
 title: "Gaussian processes: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Gaussian processes"
-description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): 148 notebooks owned by pyrox, kernellib and gaussx, with the sections owned elsewhere and the features still missing."
+description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): 149 notebooks owned by pyrox, kernellib and gaussx, with the sections owned elsewhere and the features still missing."
 label: "tutorials-gp"
 date: "2026-12-08"
 keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "four forms", "state space", "GMRF", "spectral"]
@@ -11,7 +11,7 @@ keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "f
 +++ {"part": "abstract"}
 
 This page maps the Gaussian-process tutorial master list onto the libraries that will teach it, ordered around one idea: a Gaussian process is one Gaussian measure that can be written in four forms (moment, precision, spectral and state space).
-pyrox owns 72 notebooks on GP models, gaussx owns 44 on the Gaussian and each form's linear algebra, and kernellib owns 32 on kernels, the spectral view and kernel methods.
+pyrox owns 73 notebooks on GP models, gaussx owns 44 on the Gaussian and each form's linear algebra, and kernellib owns 32 on kernels, the spectral view and kernel methods.
 Approximations are grouped by the form they rescue when a bridge between forms breaks, and likelihoods, sampling and probabilistic programming come after the forms because they are orthogonal to them.
 Other sections belong to pyrox-gauss, integrix, filterax, pyrox-xtreme, the research notebook and the Bayesian linear models list, and eight features are missing and reported, not written.
 
@@ -46,10 +46,28 @@ The four forms describe the prior and a Gaussian posterior; likelihoods, hyperpa
 **How the three libraries share it.** gaussx teaches each form as linear algebra, and holds most of the bridges as code: `MaternSDE` and the other SDE kernels, `spde_precision`, `circulant_from_symbol`, `udl_from_ssm_params` and `selected_inverse`. kernellib teaches kernels and the kernel-to-spectrum bridge (every stationary kernel has a `spectral_density`). pyrox teaches GP models in each form, the approximations when a bridge breaks, and everything built on top.
 
 (tutorials-gp-pyrox)=
-## pyrox: Gaussian processes (72 notebooks)
+## pyrox: Gaussian processes (73 notebooks)
 
 (tutorials-gp-pyrox-0)=
-### Part 0 · One Gaussian, four forms (pyrox-gp, pyrox-ssm, on gaussx)
+### Part 0 · Probabilistic programming: a GP as a NumPyro model (pyrox, pyrox-gp)
+
+Every pyrox tutorial writes its model as a NumPyro program, so the series starts there: a GP written as a generative story, in pyrox's three styles, with inference run on it by MAP and by NUTS.
+The maths and the code are learnt together from here on, and the Bayesian-NN parts start from this part too.
+
+**Key equations**
+- Generative story: $\theta \sim p(\theta)$, $\vect{f} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta)$, $\vect{y} \mid \vect{f} \sim \mathcal{N}(\vect{f}, \sigma^2 \mat{I})$
+- Collapsed model: $\vect{y} \mid \theta \sim \mathcal{N}(\vect{0}, \mat{K}_\theta + \sigma^2 \mat{I})$, or the evidence as a factor, `numpyro.factor("gp", log_p)`
+- Hyperparameter posterior: $p(\theta \mid \vect{y}) \propto p(\vect{y} \mid \theta) p(\theta)$, summarised by its mode (MAP) or sampled by NUTS
+- pyrox's three styles: `eqx.tree_at(model, replace, sampled_values)`, `PyroxModule.pyrox_sample(name, dist)`, and `Parameterized` with `register_param` and `set_prior`
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | The generative story: a GP as a NumPyro model | 11.1 | port G `numpyro_gp` | sample sites, prior predictive draws, the evidence as a factor |
+| 01 | Three ways to write a GP model | 11.3 | exists P `regression_masterclass_*` (3 notebooks) | tree_at, pyrox_sample, Parameterized; three styles |
+| 02 | MAP and NUTS over hyperparameters | 11.5 | new | the same model under two engines, HMC, hyperparameter posteriors |
+
+(tutorials-gp-pyrox-1)=
+### Part 1 · One Gaussian, four forms (pyrox-gp, pyrox-ssm, on gaussx)
 
 One process in all four forms, checked to agree, then timed to show what each form makes cheap and where the symmetry breaks.
 
@@ -66,8 +84,8 @@ One process in all four forms, checked to agree, then timed to show what each fo
 | 01 | What each form makes cheap | — | new | marginalise, condition, invert and sample, timed against N in each form |
 | 02 | Where the symmetry breaks | — | new | RBF has no rational spectrum, irregular grids, 2-D; the map of approximations |
 
-(tutorials-gp-pyrox-1)=
-### Part 1 · Priors and kernels (pyrox-gp on kernellib)
+(tutorials-gp-pyrox-2)=
+### Part 2 · Priors and kernels (pyrox-gp on kernellib)
 
 A GP prior is chosen through its kernel, the moment form's object, and this part builds, composes and reads kernels as priors before any data is seen.
 
@@ -90,8 +108,8 @@ A GP prior is chosen through its kernel, the moment form's object, and this part
 
 **Note on 00.** The notebook is drafted on a local branch (`docs/tutorials-part2-kernels`); it will be trimmed to the GP-specific parts and link to kernellib's catalogue (kernellib Part 0.01).
 
-(tutorials-gp-pyrox-2)=
-### Part 2 · The moment form: exact GP regression (pyrox-gp)
+(tutorials-gp-pyrox-3)=
+### Part 3 · The moment form: exact GP regression (pyrox-gp)
 
 Conditioning in the moment form is one dense solve against the Gram matrix, which gives the posterior, the evidence and the leave-one-out checks.
 
@@ -116,8 +134,8 @@ Conditioning in the moment form is one dense solve against the Gram matrix, whic
 | 08 | Derivative observations and monotone GPs | 3.14 | exists P `gp_derivatives` | f′ ≥ 0 observations, monotone GPs |
 | 09 | Linear-operator observations (PDE constraints) | 3.17 | new | observing 𝓛f; operator support unverified |
 
-(tutorials-gp-pyrox-3)=
-### Part 3 · The moment form with structure: grids and Kronecker (pyrox-gp)
+(tutorials-gp-pyrox-4)=
+### Part 4 · The moment form with structure: grids and Kronecker (pyrox-gp)
 
 When the inputs lie on a product grid the Gram matrix factorises, and the moment form stays exact at sizes a dense solve cannot reach.
 
@@ -133,8 +151,8 @@ When the inputs lie on a product grid the Gram matrix factorises, and the moment
 | 01 | Kronecker plus low-rank, sums of Kroneckers, separable and additive space-time | 4.2, 4.3, 4.4 | port G `structured_gp` | Kronecker + low rank, sums of Kroneckers, trend + seasonal |
 | 02 | KISS-GP on grids | 4.6 | new | interpolation weights onto a grid, structured matvec; P explainer `averaging_kernel_kiss_gp` exists |
 
-(tutorials-gp-pyrox-4)=
-### Part 4 · The precision form: GMRFs and SPDEs (pyrox-lgm, pyrox-gauss)
+(tutorials-gp-pyrox-5)=
+### Part 5 · The precision form: GMRFs and SPDEs (pyrox-lgm, pyrox-gauss)
 
 In the precision form, conditioning is addition and local dependence is a sparse matrix, which makes meshes and areal data cheap.
 
@@ -150,8 +168,8 @@ In the precision form, conditioning is addition and local dependence is a sparse
 | 01 | SPDE Matérn on a mesh, as a GMRF | 4.8 | exists P `lgm_mcmc_inla` | SPDE to Matérn, FEM precision, sparse GMRF; pyrox-lgm |
 | 02 | Areal GMRFs: CAR, ICAR, Leroux and BYM2 | — | new, on pyrox-lgm `CAR`, `Besag`, `Leroux` | neighbourhood precision, spatial smoothing of regions |
 
-(tutorials-gp-pyrox-5)=
-### Part 5 · The spectral form: stationary GPs on grids (pyrox-gp on kernellib)
+(tutorials-gp-pyrox-6)=
+### Part 6 · The spectral form: stationary GPs on grids (pyrox-gp on kernellib)
 
 A stationary kernel is a spectral density, and on a regular grid the FFT turns its solves and determinants into elementwise arithmetic.
 
@@ -166,8 +184,8 @@ A stationary kernel is a spectral density, and on a regular grid the FFT turns i
 | 01 | Toeplitz GPs in 1-D | 4.7 | new | FFT matvec, stationary 1-D lattice |
 | 02 | Circulant GPs on periodic grids | — | new, on gaussx `circulant_from_symbol` | exact FFT solve and log-determinant, the non-periodic gap |
 
-(tutorials-gp-pyrox-6)=
-### Part 6 · The state-space form: Markov GPs (pyrox-ssm)
+(tutorials-gp-pyrox-7)=
+### Part 7 · The state-space form: Markov GPs (pyrox-ssm)
 
 A Matérn GP in one dimension is the output of a linear SDE, so Kalman filtering gives exact inference in linear time, and space–time models put the state space in time.
 
@@ -188,8 +206,8 @@ A Matérn GP in one dimension is the output of a linear SDE, so Kalman filtering
 | 05 | Changepoints, streaming, latent temporal GPs and non-LTI models | 8.31–8.34 | new | additive Matérn, window of states, ℓ(t) as random walk |
 | 06 | State-space models beyond GPs: one site, shared-plus-site, hierarchical, nonlinear, ensembles | — | exists P `ssm/ssm_*` (7 notebooks) | seven ssm_* notebooks: site, shared-plus-site, hierarchical, nonlinear, ensembles |
 
-(tutorials-gp-pyrox-7)=
-### Part 7 · When a bridge breaks: low-rank approximations (pyrox-gp)
+(tutorials-gp-pyrox-8)=
+### Part 8 · When a bridge breaks: low-rank approximations (pyrox-gp)
 
 Off the grid and outside 1-D no exact form is cheap, and inducing variables compress the moment form to an m-point summary.
 
@@ -210,8 +228,8 @@ Off the grid and outside 1-D no exact form is cheap, and inducing variables comp
 | 04 | Guide families: full-rank, mean-field, whitened, natural, delta | 5.10, 6.14 | new | full-rank, mean-field, whitened, natural, delta, decoupled |
 | 05 | Inter-domain and decoupled features | 5.14 | new | inducing variables as projections, decoupled mean and covariance |
 
-(tutorials-gp-pyrox-8)=
-### Part 8 · When a bridge breaks: truncated spectral approximations (pyrox-gp, pyrox-nn)
+(tutorials-gp-pyrox-9)=
+### Part 9 · When a bridge breaks: truncated spectral approximations (pyrox-gp, pyrox-nn)
 
 When stationarity on a grid is lost the spectral form survives as a truncated basis, random or deterministic, which is also a low-rank moment form.
 
@@ -230,8 +248,8 @@ When stationarity on a grid is lost the spectral form survives as a truncated ba
 
 Two bridges that would complete this part have no code in the stack and are listed under [Missing](#tutorials-gp-missing): a state-space approximation of non-rational kernels such as the RBF, and a Vecchia or nearest-neighbour precision approximation for irregular points.
 
-(tutorials-gp-pyrox-9)=
-### Part 9 · Non-Gaussian likelihoods (pyrox-gp, pyrox-lgm, pyrox-ssm)
+(tutorials-gp-pyrox-10)=
+### Part 10 · Non-Gaussian likelihoods (pyrox-gp, pyrox-lgm, pyrox-ssm)
 
 Once the likelihood is not Gaussian the posterior has no closed form, and each engine is shown in the form that makes it cheap: Laplace and INLA in the precision form, sites and Kalman passes in the state-space form.
 
@@ -254,11 +272,11 @@ Once the likelihood is not Gaussian the posterior has no closed form, and each e
 | 05 | Posterior linearisation | 6.10 | exists P `advanced_gp_pl` | statistical linear regression, sigma points |
 | 06 | Expectation propagation | 6.17 | exists P `advanced_gp_ep` | cavity, tilted, moment matching |
 | 07 | Variational GPs: the full VGP, natural-gradient and conjugate VI | 6.23, 6.15, 6.16 | new | full VGP, natural-gradient and CVI sites |
-| 08 | INLA | 6.22 | exists P `lgm_mcmc_inla` | Laplace mode, grid over θ, latent marginals; pyrox-lgm; shared with Part 4.01 |
+| 08 | INLA | 6.22 | exists P `lgm_mcmc_inla` | Laplace mode, grid over θ, latent marginals; pyrox-lgm; shared with Part 5.01 |
 | 09 | Non-Gaussian Markov GPs | 8.11, 8.29, 8.30 | exists P `ssm/markov_gp_nongauss` | Laplace and EP sites in the state-space form, case studies |
 
-(tutorials-gp-pyrox-10)=
-### Part 10 · Sampling (pyrox-gp)
+(tutorials-gp-pyrox-11)=
+### Part 11 · Sampling (pyrox-gp)
 
 Posterior sample paths are built from a prior sample plus a pathwise update, which mixes a cheap form for the prior draw with a moment-form correction.
 
@@ -272,8 +290,8 @@ Posterior sample paths are built from a prior sample plus a pathwise update, whi
 | 01 | Pathwise sampling in NumPyro | 9.2 | exists P `gp_pathwise_numpyro` | pathwise draws as NumPyro sites |
 | 02 | Decoupled sampling for sparse GPs | 9.3 | new | prior part and inducing-variable update |
 
-(tutorials-gp-pyrox-11)=
-### Part 11 · Uncertain inputs and latent variables (pyrox-gp)
+(tutorials-gp-pyrox-12)=
+### Part 12 · Uncertain inputs and latent variables (pyrox-gp)
 
 A GP queried at a random input needs moments of the kernel, and the same moments make the latent-variable models tractable.
 
@@ -288,27 +306,24 @@ A GP queried at a random input needs moments of the kernel, and the same moments
 | 01 | Uncertain inputs for sparse and variational GPs | 10.7 | new | uncertain inputs with inducing points |
 | 02 | GP-LVM and Bayesian GP-LVM | 10.9, 10.12 | new | latent X, Ψ-statistics, ELBO |
 
-(tutorials-gp-pyrox-12)=
-### Part 12 · Probabilistic programming and ensembles (pyrox, pyrox-gp)
+(tutorials-gp-pyrox-13)=
+### Part 13 · Hierarchical models and ensembles (pyrox, pyrox-gp)
 
-A GP is written three ways in NumPyro, hyperparameters get hierarchical priors and NUTS, and ensembles run many fits at once.
+With the model written as a program (Part 0), hyperparameters can share priors across tasks, and ensembles run many fits at once.
 
 **Key equations**
-- Marginal likelihood as a factor: `numpyro.factor("gp", log_p)` with `log_p` the GP evidence
 - Hierarchical model: $\theta_g \sim p(\theta_g)$, $\theta_l \sim p(\theta_l \mid \theta_g)$, $y \sim p(y \mid \theta_l)$
 - Ensemble predictive: $\hat{p}(y \mid \vect{x}) = \frac{1}{E} \sum_e p(y \mid \vect{x}, \theta_e)$
 - Ensemble fits: $\theta_e = \mathrm{fit}(D, \mathrm{key}_e)$ for $e = 1, \dots, E$, by vmap over PRNG keys
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Three ways to write a GP model | 11.3, 11.1 | exists P `regression_masterclass_*` (3 notebooks) | tree_at, pyrox_sample, Parameterized; three styles |
-| 01 | Hierarchical and multi-task GPs | 11.4 | new | global and local parameters, shared task structure |
-| 02 | NUTS over hyperparameters | 11.5 | new | HMC, tree termination, hyperparameter posteriors |
-| 03 | Ensemble primitives | 12.1 | exists P `ensemble_primitives_tutorial` | vmap over keys, ensemble predictive |
-| 04 | Ensemble MAP and VI runners | 12.2 | exists P `ensemble_runner_tutorial` | MAP and VI runners over members |
+| 00 | Hierarchical and multi-task GPs | 11.4 | new | global and local parameters, shared task structure |
+| 01 | Ensemble primitives | 12.1 | exists P `ensemble_primitives_tutorial` | vmap over keys, ensemble predictive |
+| 02 | Ensemble MAP and VI runners | 12.2 | exists P `ensemble_runner_tutorial` | MAP and VI runners over members |
 
-(tutorials-gp-pyrox-13)=
-### Part 13 · Applications (pyrox, with diagnostix for scores)
+(tutorials-gp-pyrox-14)=
+### Part 14 · Applications (pyrox, with diagnostix for scores)
 
 The earlier parts are put to work on scoring, optimisation, emulation and missing data.
 
@@ -390,7 +405,7 @@ Large kernel matrices are never formed, and a matvec is computed by mapping the 
 (tutorials-gp-kernellib-3)=
 ### Part 3 · Feature maps
 
-A kernel matrix is approximated by an explicit feature map, either random from the spectral density or built from landmark points; both are the low-rank form behind pyrox Parts 7 and 8.
+A kernel matrix is approximated by an explicit feature map, either random from the spectral density or built from landmark points; both are the low-rank form behind pyrox Parts 8 and 9.
 
 **Key equations**
 - Random Fourier features: $\phi(\vect{x}) = \sqrt{2/D} \cos(\mat{W}\vect{x} + \vect{b})$, $k(\vect{x}, \vect{x}\prime) \approx \phi(\vect{x})^\top \phi(\vect{x}\prime)$
@@ -677,4 +692,4 @@ gaussx Parts 7 (Bayesian linear models) and 8 (covariances for assimilation) com
 
 - In pyrox: Student-t process [3.18], `GPEstimator` facade [3.7, pyrox#71 already open], deep GPs [5.21], online sparse GPs [5.20], convolutional GPs [5.22], `KalmanGuide` [8.13].
 - In kernellib: the arc-cosine kernel [2.7], LogFalkon [5.18].
-- Bridges with no code in the stack: a state-space approximation of non-rational kernels such as the RBF (Padé or Taylor expansion of the spectrum), and a Vecchia or nearest-neighbour precision approximation for irregular points in 2-D. Both would join pyrox Part 8.
+- Bridges with no code in the stack: a state-space approximation of non-rational kernels such as the RBF (Padé or Taylor expansion of the spectrum), and a Vecchia or nearest-neighbour precision approximation for irregular points in 2-D. Both would join pyrox Part 9.

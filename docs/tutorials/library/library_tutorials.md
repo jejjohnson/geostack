@@ -12,7 +12,7 @@ keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
 
 The research notebook holds six tutorial master lists, one per subject.
 Each of their sections now has an owner: the library whose public names it teaches, which writes it into its own tutorial series under the [`repo-tutorials`](#library-tutorials-skill) standard.
-Sixteen libraries own about 490 tutorials between them, from pyrox with 136 to plumax with one.
+Sixteen libraries own about 490 tutorials between them, from pyrox with 137 to plumax with one.
 Applied case studies stay in the research notebook, and sections that need a feature the stack lacks are listed as missing and reported to the library's owner, not written.
 A tutorial that needs background from another library links to that library's tutorial instead of repeating it.
 
@@ -74,7 +74,7 @@ Part numbers are provisional until the order of work is decided; a library's `do
 
 | Library | Parts | Notebooks | From |
 | --- | --- | --- | --- |
-| pyrox | 0–23 | 136 | GP, BNN, Gaussianization |
+| pyrox | 0–24 | 137 | GP, BNN, Gaussianization |
 | gauss_flows | 0–20 | 76 | Gaussianization |
 | filterax | 0–12 | 82 | filtering DA |
 | vardax | 0–17 | 62 | variational DA, filtering DA, neural fields |
@@ -93,7 +93,7 @@ Part numbers are provisional until the order of work is decided; a library's `do
 
 gauss_flows keeps the part and section codes of its curriculum page, whose Parts 0 to 8 are merged; its count is of master-list lines, and one merged notebook can cover two.
 
-**pyrox.** Parts 0 to 13 are the GP list ([one Gaussian in four forms to applications](#tutorials-gp-pyrox)), ordered by the [four forms of the Gaussian](#tutorials-gp-four-forms): moment, precision, spectral and state space, then the approximations and the axes that cut across them. Parts 14 to 22 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 23 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
+**pyrox.** Part 0 writes a GP as a NumPyro program and runs MAP and NUTS on it, because every later part, GP or Bayesian-NN, is written that way: the maths and the code are learnt together, as in the [scientific-ML course](#course-scientific-ml), whose [chapter 1](#course-scientific-ml-ch1) is probability as a modelling language. Parts 1 to 14 are the rest of the GP list ([one Gaussian in four forms to applications](#tutorials-gp-pyrox)), ordered by the [four forms of the Gaussian](#tutorials-gp-four-forms): moment, precision, spectral and state space, then the approximations and the axes that cut across them. Parts 15 to 23 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 24 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
 
 **gaussx.** Parts 0 to 6 are the GP list: foundations, then the operators of each of the four forms (Parts 1 to 4), iterative solvers and inference mechanics. Part 7 is Bayesian linear models from the Bayesian-NN list, and Part 8 is Covariances for assimilation from the variational list.
 
@@ -107,7 +107,7 @@ gauss_flows keeps the part and section codes of its curriculum page, whose Parts
 
 **integrix.** Part 0 (scans and checkpoints) is the variational list, and Part 1 (neural differential equations) the neural-field list.
 
-**diagnostix.** One Part 0 of probabilistic skill scores: 00 to 02 from the filter list (rank histograms, spread–skill, CRPS), 03 from the Gaussianization list (PIT and coverage for flows), 04 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 13.00 on scoring a GP is a candidate to join it.
+**diagnostix.** One Part 0 of probabilistic skill scores: 00 to 02 from the filter list (rank histograms, spread–skill, CRPS), 03 from the Gaussianization list (PIT and coverage for flows), 04 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 14.00 on scoring a GP is a candidate to join it.
 
 **pipekit-cycle.** One Part 0 of protocols and adjoints; the filter list's cycle-composition section merges into 0.05, which the existing pipekit docs tutorials partly cover.
 

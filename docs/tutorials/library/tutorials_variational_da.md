@@ -132,7 +132,7 @@ OI is the closed-form linear-Gaussian update, 3DVar is the same problem as a cos
 | 05 | 3DVar with a nonlinear H | 6.3 | new | `AveragingKernel`, when iterating pays off |
 
 (tutorials-var-vardax-5)=
-### Part 8 · Strong-constraint 4DVar (vardax)
+### Part 5 · Strong-constraint 4DVar (vardax)
 
 With a perfect model the control is the initial state, and the cost is minimised through the adjoint of a rollout.
 
@@ -344,7 +344,7 @@ Already in vardax's docs with no master-list entry (not scoped here, for the own
 - pipekit-cycle Part 0.03 The adjoint of a forward model (new, below): VJP against a hand-coded adjoint, for Part 5.02.
 - argminax Part 1.00 Adjoint variants of a minimiser (new, below): the background for Part 8.03.
 - pipekit-train Part 0.00 Training a vardax model in a `TrainingLoop` (new, below): the loop around Part 13.
-- diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.03; pyrox Part 13.00 Scoring a GP's predictions covers the same scores.
+- diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.03; pyrox Part 14.00 Scoring a GP's predictions covers the same scores.
 - geonnax (existing docs, unnumbered): the ConvLSTM and encoder layers under `RecurrentRule` and the AE priors in Part 3.
 - gauss_flows (existing docs, unnumbered): the flow primitives the conditional-flow head would need (Part 9, Missing).
 - sesmax Part 0.00 and 0.01 (new, below) and plumax Part 0.00 (new, below): the models to assimilate into, for Parts 5 to 7 and Part 16.
@@ -456,7 +456,7 @@ Parts 0 to 6 are on [the GP page](#tutorials-gp) and Part 7 on [the Bayesian-NN 
 **Links out**
 
 - gaussx Part 1.03 Kronecker eigendecompositions, and Part 3.00 Toeplitz: the factors under the structured B.
-- pyrox Part 4.01 SPDE Matérn on a mesh, as a GMRF: the same precision used as a GP prior.
+- pyrox Part 5.01 SPDE Matérn on a mesh, as a GMRF: the same precision used as a GP prior.
 - kernellib Part 2.00 Kernel operators: the dense and implicit covariance the SPDE form replaces.
 - vardax Part 4.02 OI with a Matérn B, and Part 7.02 the control-variable transform: the users of this part.
 
