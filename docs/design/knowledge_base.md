@@ -908,11 +908,9 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Gap | Why it matters | Proposal |
 | --- | --- | --- |
-| Evidence for time and memory | accuracy is measured for four chains; every other cost is a number chosen by hand | measure on scenarios of growing size, per context |
 | Uncertainty that travels | a field goes through the chain with no uncertainty attached, so a reported interval treats a bias as noise | let a noun carry its error, at least as a declared property |
 | A clause that knows what comes next | the retrieval clause asks for physical units, which rules out an index that would have served detection | let a clause's answer depend on the clause that consumes it, or write a second clause |
 | Branching | "then" is a straight chain | a connective for steps that split and rejoin |
-| Realism of a measurement | selection trusts one easy scenario over a number meant for real scenes | a measurement states its rung of realism, and selection prefers the highest |
 | Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one axis, or report ties |
 | Criteria | a criterion is free text, and two that mean the same thing do not match | a closed list, like verbs |
 | An answer in every cell | no kind of answer says "a value in every pixel"; a criterion stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
@@ -920,7 +918,6 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Shared contracts | three mapping strategies share one contract and one binding, by repetition | a named contract several strategies point to |
 | How general the general layer is | one sentence written to test reuse found it for mapping; 20 of 36 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
 | Bindings repeated between applications | the column map's clauses copy the sea level ones with other nouns and units | the shared contract below would remove the copy |
-| Units in the names of a runner's keys | the mapping runner read `noise_m`, which was wrong for a column in ppb | scenario keys carry no units; the scenario declares them once |
 | Where general code lives | fourteen general strategies are implemented in radtrax and plumax, where only methane users will find them | the layering rule allows it; decide whether they should move to Core libraries |
 | Nested recipes | "a recipe of recipes is a recipe" has never been used | a sentence that contains another |
 | Problem and run | a sentence entry mixes the reusable problem with one run of it | two entries |
@@ -945,7 +942,6 @@ The first milestone, one real problem end to end, is passed four times over.
 - [x] Link every strategy to GeoStack code, and run some of the links.
 - [x] Render one view from the entries.
 - [x] Run the retrieval through radtrax and the sea level map through gaussx and kernellib.
-- [ ] Run the assimilation reading of the sea level sentence, through vardax.
 - [ ] Expose as settings the choices the code makes differently (plume length, threshold rule, groups kept).
 - [ ] Act on the code findings: plumax issues 484 and 485.
 - [x] Split the domain layer by application, and count reuse.
