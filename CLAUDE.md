@@ -41,9 +41,9 @@ specific to Claude Code.
     `add-notebook`, `reproduce-results`, `write-up-results`;
   - shipping: `pre-pr-check`, `geostack-review`, `squash-commit`;
   - GitHub housekeeping: `link-gh-issues`;
-  - the README, docs figures and mathematical reference of a stack
-    library: `repo-readme`, `repo-docs-figures` and
-    `repo-math-reference`, with `repo-design-docs` for its design docs,
+  - the README, docs figures, mathematical reference and tutorials of a
+    stack library: `repo-readme`, `repo-docs-figures`,
+    `repo-math-reference` and `repo-tutorials`, with `repo-design-docs` for its design docs,
     kept in `plugins/geostack/skills/` so the
     geostack plugin installs them in every repository;
   - the stack's three organising axes: `data-levels`, `modeling-cycle` and
