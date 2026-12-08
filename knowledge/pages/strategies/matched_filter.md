@@ -1,5 +1,7 @@
 # matched_filter
 
+Taught in: operators (chapter 1).
+
 Verb: `retrieve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

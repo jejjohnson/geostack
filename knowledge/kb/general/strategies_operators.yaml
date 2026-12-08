@@ -1,0 +1,192 @@
+# General layer: fundamentals seeded from the Operators course (docs/courses/course_operators.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements or unknowns, m queries or observations, p features or inputs, P cells, N cells or particles of a state, M observations, T steps, K iterations, F flops per evaluation, B batch size or blocks, k members.
+- id: convolution
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: operators, chapter: 3, family: non_local_integral_operators}
+  scales: [in_memory]
+  summary: >-
+    Replace each value by a weighted sum of its neighbourhood, with the same weights
+    everywhere.
+  hides: >-
+    That the weights do not change with place: an instrument whose blur varies across the
+    swath is not a convolution. What happens at the edges, where the neighbourhood runs
+    out. And whether the kernel is flipped, which separates it from a correlation.
+  math: "y_i = Σ_j k_j x_{i−j}"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{value}"}
+      kernel: {dims: ["{tap}"], units: "1"}
+    outputs:
+      smoothed: {dims: [cell], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: same_weights_everywhere}
+  costs:
+    time: {expr: "P*K", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "y_i = \\sum_j k_j x_{i-j}"
+    scipy: "smoothed = ndimage.convolve(field, kernel, mode='nearest')"
+
+- id: green_function_superposition
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: observe
+  status: seed
+  courses:
+    - {name: operators, chapter: 7, family: solution_operators}
+  scales: [in_memory]
+  summary: >-
+    Get the response to many sources by adding up the response to each, when the response
+    to one unit source is known.
+  hides: >-
+    That the system is linear in the sources, and the unit response the same wherever the
+    source sits only if the medium is uniform. The matrix of responses is dense: every
+    source reaches every receptor.
+  math: "y(x_i) = Σ_j G(x_i, s_j) q_j"
+  contract:
+    inputs:
+      sources: {dims: ["{source}"], units: "{rate}"}
+    outputs:
+      response: {dims: [obs], units: "{signal}"}
+  satisfies:
+    - {answer: point_value, criterion: sum_of_unit_responses}
+  costs:
+    time: {expr: "N*M", basis: illustrative}
+    memory: {expr: "N*M", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [linearisation]
+  notations:
+    tex:
+      - "y(\\vect{x}_i) = \\sum_j G(\\vect{x}_i, \\vect{s}_j) q_j"
+    integrix: "response = green_operator(kernel, rule, receptors)(rates)"
+
+- id: principal_components
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: operators, chapter: 11, family: reduced_order_operators}
+    - {name: scientific_ml, chapter: 2, family: bases}
+  scales: [in_memory]
+  aliases: [PCA, EOF analysis, proper orthogonal decomposition]
+  summary: >-
+    Find the few patterns that hold most of the variance of a dataset, and describe each
+    sample by how much of each pattern it has.
+  hides: >-
+    That the patterns are perpendicular by construction, not by physics, so only the first
+    is safe to interpret. That they hold variance, which need not be what matters. And
+    that neighbouring patterns with similar variance mix freely from one sample of data to
+    the next.
+  math: "X − x̄ = U S Vᵀ; the patterns are the rows of Vᵀ and the amplitudes the columns of U S"
+  contract:
+    inputs:
+      samples: {dims: [sample, feature], units: "{value}"}
+    outputs:
+      amplitudes: {dims: [sample, "{mode}"], units: "{value}"}
+  settings: {modes: 10}
+  satisfies:
+    - {answer: point_value, criterion: most_variance_in_fewest_patterns}
+  costs:
+    time: {expr: "10*n*p**2", basis: illustrative}
+    memory: {expr: "2*n*p", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\mat{X} - \\bar{\\vect{x}} = \\mat{U} \\mat{S} \\mat{V}^\\top"
+    numpy: "left, stretch, patterns = np.linalg.svd(samples - samples.mean(axis=0), full_matrices=False)"
+
+- id: truncated_svd_solve
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: inversion
+  status: seed
+  courses:
+    - {name: operators, chapter: 14, family: inverse_operators_and_regularisation}
+  scales: [in_memory]
+  summary: >-
+    Invert a linear operator using only the directions it stretches enough to rise above
+    the noise, and leave the rest at zero.
+  hides: >-
+    The number of directions kept, which trades noise against what is thrown away. That
+    what is thrown away is the fine detail: a sharp source comes back smeared. And that
+    the part set to zero is an assumption, not a measurement.
+  math: "x̂ = Σ_{i ≤ k} (u_iᵀ y / σ_i) v_i"
+  contract:
+    inputs:
+      observed: {dims: [obs], units: "{signal}"}
+    outputs:
+      estimate: {dims: ["{unknown}"], units: "{value}"}
+  settings: {rank: 100}
+  satisfies:
+    - {answer: point_value, criterion: least_squares_in_the_kept_directions}
+  costs:
+    time: {expr: "10*m*n**2", basis: illustrative}
+    memory: {expr: "3*m*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - "\\hat{\\vect{x}} = \\sum_{i=1}^{k} \\frac{\\vect{u}_i^\\top \\vect{y}}{\\sigma_i} \\vect{v}_i"
+    numpy: "estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]"
+  sources:
+    - "Hansen (2010), Discrete Inverse Problems, SIAM"
+
+- id: tikhonov_regularisation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: inversion
+  status: seed
+  courses:
+    - {name: operators, chapter: 14, family: inverse_operators_and_regularisation}
+  scales: [in_memory]
+  aliases: [ridge regression, damped least squares]
+  summary: >-
+    Invert a linear operator while penalising large answers, so that directions the data
+    cannot see are pulled to zero and not blown up.
+  hides: >-
+    The weight of the penalty, which is chosen and decides the answer. That it is a prior
+    in disguise: a Gaussian one centred on zero, with the same width for every unknown.
+    And that the answer is biased towards zero everywhere, most where the data say least.
+  math: "x̂ = argmin_x ‖y − A x‖² + λ² ‖x‖² = (AᵀA + λ² I)⁻¹ Aᵀ y"
+  contract:
+    inputs:
+      observed: {dims: [obs], units: "{signal}"}
+    outputs:
+      estimate: {dims: ["{unknown}"], units: "{value}"}
+  settings: {penalty: 1.0}
+  satisfies:
+    - {answer: point_value, criterion: penalised_least_squares}
+  costs:
+    time: {expr: "m*n**2", basis: illustrative}
+    memory: {expr: "n**2", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - "\\hat{\\vect{x}} = \\mathrm{argmin}_{\\vect{x}} \\Vert \\vect{y} - \\mat{A} \\vect{x} \\Vert_2^2 + \\lambda^2 \\Vert \\vect{x} \\Vert_2^2"
+    numpy: "estimate = np.linalg.solve(A.T @ A + penalty**2 * np.eye(A.shape[1]), A.T @ observed)"

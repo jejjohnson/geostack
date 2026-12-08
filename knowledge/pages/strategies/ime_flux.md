@@ -2,6 +2,8 @@
 
 Also called: integrated mass enhancement, IME.
 
+Taught in: operators (chapter 0), modelling (chapter 19).
+
 Verb: `quantify_source`, a kind of `inversion`.
 Rung: algorithm.
 Layer: domain.

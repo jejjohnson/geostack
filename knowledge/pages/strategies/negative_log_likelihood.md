@@ -1,5 +1,7 @@
 # negative_log_likelihood
 
+Taught in: scientific ml (chapter 8).
+
 Verb: `accumulation`.
 Rung: primitive.
 Layer: general.

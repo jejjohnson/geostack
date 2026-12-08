@@ -1,0 +1,152 @@
+# General layer: fundamentals seeded from the Visualisation course (docs/courses/course_visualisation.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements or unknowns, m queries or observations, p features or inputs, P cells, N cells or particles of a state, M observations, T steps, K iterations, F flops per evaluation, B batch size or blocks, k members.
+- id: colour_mapping
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: visualisation, chapter: 2, family: colour}
+  scales: [in_memory]
+  summary: >-
+    Turn each value of a field into a colour through a scale: limits, a normalisation, and
+    a ramp of colours.
+  hides: >-
+    The limits, which decide what is visible at all, and the ramp: one that is not even to
+    the eye draws edges where the data has none. A scale with two arms needs its centre on
+    a value that means something. And about one man in twelve does not tell red from
+    green.
+  math: "colour_i = ramp((x_i − x_min) / (x_max − x_min)), clipped to [0, 1]"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{value}"}
+    outputs:
+      colour: {dims: [cell, channel], units: "1"}
+  settings: {ramp: "viridis"}
+  satisfies:
+    - {answer: point_value, criterion: colour_per_value}
+  costs:
+    time: {expr: "10*P", basis: illustrative}
+    memory: {expr: "4*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "u_i = \\frac{x_i - x_\\text{min}}{x_\\text{max} - x_\\text{min}}"
+    matplotlib: "colour = plt.get_cmap('viridis')(Normalize(vmin, vmax)(field))"
+
+- id: marching_squares_contours
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: visualisation, chapter: 3, family: honest_maps}
+  scales: [in_memory]
+  aliases: [contour lines, isolines]
+  summary: >-
+    Draw the lines along which a gridded field equals a given value, by finding where each
+    cell edge crosses it.
+  hides: >-
+    That the crossing is placed by a straight line between two cell values, so the line is
+    no finer than the grid. Cells whose corners alternate have two valid drawings. And the
+    levels, which decide what the map seems to say.
+  math: "{ s : f(s) = c }, with f linear along each cell edge"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{value}"}
+    outputs:
+      lines: {dims: ["{vertex}", coord], units: "{length}"}
+  settings: {level: 0.0}
+  satisfies:
+    - {answer: element_set, criterion: where_the_field_equals_the_level}
+  costs:
+    time: {expr: "8*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\{ \\vect{s} : f(\\vect{s}) = c \\}"
+    skimage: "lines = measure.find_contours(field, level)"
+
+- id: hillshade
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: visualisation, chapter: 3, family: honest_maps}
+  scales: [in_memory]
+  summary: >-
+    Shade a terrain as if lit from one side, from the slope and aspect of each cell.
+  hides: >-
+    The direction of the light, by convention from the upper left, which is where no sun
+    stands in the northern hemisphere; lit from below, valleys read as ridges. And the
+    vertical exaggeration, which is rarely stated.
+  math: "shade = cos θ_s cos β + sin θ_s sin β cos(φ_s − α), for slope β and aspect α"
+  contract:
+    inputs:
+      elevation: {dims: [cell], units: "m"}
+    outputs:
+      shade: {dims: [cell], units: "1"}
+  settings: {azimuth: 315.0, altitude: 45.0}
+  satisfies:
+    - {answer: point_value, criterion: illumination_per_cell}
+  costs:
+    time: {expr: "12*P", basis: illustrative}
+    memory: {expr: "3*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "I = \\cos \\theta_s \\cos \\beta + \\sin \\theta_s \\sin \\beta \\cos(\\phi_s - \\alpha)"
+    matplotlib: "shade = LightSource(azdeg=315, altdeg=45).hillshade(elevation, vert_exag=1, dx=cell, dy=cell)"
+
+- id: histogram
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  status: seed
+  courses:
+    - {name: visualisation, chapter: 7, family: extremes_on_display}
+    - {name: maths, chapter: 8, family: measurement_and_error}
+  scales: [in_memory, at_rest, distributed]
+  summary: Count how many values fall in each of a set of bins.
+  hides: >-
+    The bins: their width and where they start change the shape, and can make or hide a
+    second peak. A tail of rare values disappears on a linear count axis. And counts in
+    bins of unequal width must be divided by the width to be compared.
+  math: "c_b = |{ i : e_b ≤ x_i < e_{b+1} }|"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      counts: {dims: ["{bin}"], units: "1"}
+  settings: {bins: 50}
+  satisfies:
+    - {answer: cardinality, criterion: count_per_bin}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "c_b = \\vert \\{ i : e_b \\le x_i < e_{b+1} \\} \\vert"
+    numpy: "counts, edges = np.histogram(values, bins=50)"
+    sql: "SELECT width_bucket(value, 0, 100, 50) AS bin, count(*) FROM t GROUP BY bin"

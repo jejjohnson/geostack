@@ -1,0 +1,61 @@
+# trapezoid_integration
+
+Taught in: numerical methods (chapter 4), maths (chapter 7).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `integrate`, a kind of `accumulation`.
+Rung: primitive.
+Layer: general.
+
+Integrate sampled values by joining neighbours with straight lines and adding the areas under them.
+
+## What the name hides
+
+That the samples are close enough for straight lines: the error falls with the square of the spacing, and a peak between samples is missed whole.
+On unevenly spaced samples the spacings must be given, or a spacing of one is assumed.
+
+## In maths
+
+```text
+∫ f dx ≈ Σ_i ½ (f_i + f_{i+1}) (x_{i+1} − x_i)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `positions` | ({element}) | `{length}` |
+| input | `values` | ({element}) | `{density}` |
+| output | `integral` | scalar | `{total}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `area_under_straight_segments` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `3*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+['\\int f \\mathrm{d}x \\approx \\sum_i \\frac{1}{2} (f_i + f_{i+1}) (x_{i+1} - x_i)']
+```
+
+```numpy
+integral = np.trapezoid(values, positions)
+```
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

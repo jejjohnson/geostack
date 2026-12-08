@@ -1,5 +1,7 @@
 # observation_operator
 
+Taught in: modelling (chapter 5).
+
 Verb: `observe`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

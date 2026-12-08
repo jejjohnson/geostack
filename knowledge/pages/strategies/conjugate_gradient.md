@@ -1,6 +1,6 @@
 # conjugate_gradient
 
-Taught in: algorithms (chapter 19).
+Taught in: algorithms (chapter 19), numerical methods (chapter 23).
 
 A seed: a course teaches it, and no sentence uses it yet.
 

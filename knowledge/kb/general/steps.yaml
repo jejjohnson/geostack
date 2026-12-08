@@ -101,6 +101,9 @@
   part: strategy
   rung: model
   verb: forecast
+  courses:
+    - {name: operators, chapter: 7, family: solution_operators}
+    - {name: numerical_methods, chapter: 20, family: steppers_and_stability}
   summary: The states a dynamical model passes through when started from a given initial state.
   # Measured in the operators course, chapter 2, on advection–diffusion of a plume.
   hides: >-
@@ -127,6 +130,8 @@
   part: strategy
   rung: primitive
   verb: observe
+  courses:
+    - {name: modelling, chapter: 5, family: the_sensor_is_part_of_the_model}
   summary: What the instruments would have measured if the state were the model's.
   math: "ŷ_t = h(x_t)"
   contract:
@@ -143,6 +148,8 @@
   part: strategy
   rung: primitive
   verb: accumulation
+  courses:
+    - {name: modelling, chapter: 6, family: error_models}
   summary: One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance.
   math: "𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − ŷ_t‖²_Σ_ε⁻¹"
   contract:
@@ -161,6 +168,8 @@
   part: strategy
   rung: primitive
   verb: transformation
+  courses:
+    - {name: numerical_methods, chapter: 26, family: adjoints_and_calculus_of_variations}
   summary: The gradient of the misfit with respect to the initial state, carried back through the model.
   math: "∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − Σ_t J_f,tᵀ J_hᵀ Σ_ε⁻¹ (y_t − ŷ_t)"
   contract:
@@ -179,6 +188,9 @@
   part: strategy
   rung: primitive
   verb: inversion
+  courses:
+    - {name: numerical_methods, chapter: 25, family: optimisation}
+    - {name: operators, chapter: 15, family: optimisation_as_an_operator}
   summary: Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
   math: "x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
   # Written for the initial state of an assimilation, and its argument names still say so.
@@ -199,6 +211,8 @@
   part: strategy
   rung: primitive
   verb: estimation
+  courses:
+    - {name: scientific_ml, chapter: 11, family: inference}
   summary: Error covariance of an estimate, from the curvature of the cost at its minimum.
   hides: >-
     That it is exact only for a Gaussian, and good only when the sample is large: with few
@@ -220,6 +234,8 @@
   part: strategy
   rung: primitive
   verb: estimation
+  courses:
+    - {name: numerical_methods, chapter: 28, family: sequential_data_assimilation}
   summary: Error covariance of an analysis, from the spread of an ensemble of analyses.
   math: "Σ_x|y ≈ (1 / (E − 1)) Σ_e (x⁽ᵉ⁾ − x̄)(x⁽ᵉ⁾ − x̄)ᵀ"
   contract:
@@ -250,6 +266,8 @@
   part: strategy
   rung: primitive
   verb: traversal
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
   summary: Group the marked elements that touch each other, by visiting neighbours from each unvisited element.
   hides: >-
     What "touch" means: along which dims two elements are neighbours, and whether diagonals
@@ -279,6 +297,8 @@
   part: strategy
   rung: primitive
   verb: transformation
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
   summary: Grow a mask by n cells in every direction.
   math: "m ← m ∪ neighbours(m), n times"
   contract:
@@ -293,6 +313,9 @@
   part: strategy
   rung: primitive
   verb: transformation
+  courses:
+    - {name: operators, chapter: 6, family: nonlinear_operators_and_linearisation}
+    - {name: numerical_methods, chapter: 1, family: calculus_and_autodiff}
   summary: How much each predicted measurement changes per unit change of each state element.
   math: "J = ∂h / ∂x at the current state"
 
@@ -301,6 +324,8 @@
   part: strategy
   rung: primitive
   verb: inversion
+  courses:
+    - {name: numerical_methods, chapter: 25, family: optimisation}
   summary: Solve the linearised least-squares problem for the next state.
   math: "x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))"
 
@@ -326,6 +351,8 @@
   part: strategy
   rung: primitive
   verb: select
+  courses:
+    - {name: algorithms, chapter: 5, family: spatial_search}
   summary: The m points of a set that lie closest to a given location.
   math: "X' = the m points x_j of X with the smallest ‖x_j − g‖"
   contract:

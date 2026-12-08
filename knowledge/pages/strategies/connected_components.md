@@ -1,5 +1,7 @@
 # connected_components
 
+Taught in: algorithms (chapter 6).
+
 Verb: `traversal`.
 Rung: primitive.
 Layer: general.

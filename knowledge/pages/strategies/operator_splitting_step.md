@@ -1,0 +1,57 @@
+# operator_splitting_step
+
+Also called: Strang splitting.
+
+Taught in: numerical methods (chapter 21), operators (chapter 9).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `forecast`, a kind of `simulation`.
+Rung: algorithm.
+Layer: general.
+
+Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it.
+
+## What the name hides
+
+That the processes are not really sequential: the error of taking them in turn is set by how much they fail to commute, and it stays even when each sub-step is exact.
+The order matters, and a symmetric order is one order of accuracy better.
+
+## In maths
+
+```text
+x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `state` | (cell) | `{value}` |
+| output | `next_state` | (cell) | `{value}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `second_order_in_the_step` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `3*F*N` | illustrative |
+| memory | `2*N` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+['\\vect{x}_{t+1} = e^{\\Delta t \\mat{A} / 2} e^{\\Delta t \\mat{B}} e^{\\Delta t \\mat{A} / 2} \\vect{x}_t']
+```
+
+```python
+state = step_a(step_b(step_a(state, step / 2), step), step / 2)
+```

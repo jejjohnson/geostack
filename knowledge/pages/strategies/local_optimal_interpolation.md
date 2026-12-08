@@ -1,5 +1,7 @@
 # local_optimal_interpolation
 
+Taught in: scientific ml (chapter 3).
+
 Verb: `map`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

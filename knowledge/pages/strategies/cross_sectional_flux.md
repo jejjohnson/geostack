@@ -1,5 +1,7 @@
 # cross_sectional_flux
 
+Taught in: modelling (chapter 19).
+
 Verb: `quantify_source`, a kind of `inversion`.
 Rung: algorithm.
 Layer: domain.

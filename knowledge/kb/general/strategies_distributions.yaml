@@ -5,6 +5,8 @@
   part: strategy
   rung: primitive
   verb: accumulation
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   summary: The largest value of a sample.
   math: "m = max_i x_i"
   contract:
@@ -29,6 +31,8 @@
   part: strategy
   rung: primitive
   verb: select
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   aliases: [declustering, runs method]
   summary: From each run of marked steps, keep the one with the largest value.
   hides: >-
@@ -61,6 +65,8 @@
   part: strategy
   rung: primitive
   verb: accumulation
+  courses:
+    - {name: scientific_ml, chapter: 8, family: estimation}
   summary: One number for how badly a set of parameters explains a sample, under a chosen distribution family.
   math: "𝒥(θ) = − Σ_i log p(x_i; θ)"
   contract:
@@ -78,6 +84,8 @@
   rung: primitive
   # The nearest core verb: its intent is worded for a model stepped in time, not for a draw.
   verb: simulation
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
   summary: A new sample of the same size, drawn from the members of the sample with repeats allowed.
   math: "x*_i = x_{J_i},  J_i uniform on 1 … n,  i = 1 … n"
   contract:
@@ -93,6 +101,8 @@
   part: strategy
   rung: algorithm
   verb: fit_distribution
+  courses:
+    - {name: scientific_ml, chapter: 8, family: estimation}
   aliases: [MLE]
   summary: >-
     A name for a loop and one last step: move the parameters downhill on the negative
@@ -132,6 +142,8 @@
   part: strategy
   rung: algorithm
   verb: fit_distribution
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
   aliases: [nonparametric bootstrap]
   summary: >-
     A name for a loop: draw a new sample from the sample, fit it, and repeat; the spread
@@ -167,6 +179,9 @@
   part: strategy
   rung: algorithm
   verb: fit_distribution
+  courses:
+    - {name: scientific_ml, chapter: 11, family: inference}
+    - {name: algorithms, chapter: 22, family: monte_carlo}
   aliases: [MCMC, NUTS]
   summary: >-
     Draw many sets of parameters, each in proportion to how well it explains the sample
@@ -201,6 +216,8 @@
   part: strategy
   rung: primitive
   verb: fit_distribution
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   aliases: [method of L-moments]
   summary: Parameters chosen so that the family's first few L-moments equal those of the sample.
   hides: >-
@@ -232,6 +249,8 @@
   part: strategy
   rung: primitive
   verb: summarise_distribution
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   aliases: [return period, recurrence interval]
   summary: How many blocks pass on average between two block maxima above a level, from the parameters of a generalised extreme value distribution.
   hides: >-
@@ -261,6 +280,8 @@
   part: strategy
   rung: primitive
   verb: summarise_distribution
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   aliases: [peaks over threshold return period]
   summary: How long passes on average between two peaks above a level, from the rate of peaks over a threshold and a generalised Pareto distribution of their excess.
   hides: >-

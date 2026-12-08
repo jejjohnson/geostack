@@ -6,6 +6,9 @@
   part: strategy
   rung: primitive
   verb: estimate_statistics
+  courses:
+    - {name: maths, chapter: 15, family: randomness_hazard_and_space}
+    - {name: visualisation, chapter: 6, family: uncertainty_on_series}
   aliases: [percentile, sample quantile]
   summary: The value that a fraction q of a sample lies below.
   hides: >-

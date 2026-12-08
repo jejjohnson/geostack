@@ -1,5 +1,7 @@
 # model_trajectory
 
+Taught in: operators (chapter 7), numerical methods (chapter 20).
+
 Verb: `forecast`, a kind of `simulation`.
 Rung: model.
 Layer: general.

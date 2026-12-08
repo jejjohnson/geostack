@@ -1,5 +1,7 @@
 # laplace_covariance
 
+Taught in: scientific ml (chapter 11).
+
 Verb: `estimation`.
 Rung: primitive.
 Layer: general.

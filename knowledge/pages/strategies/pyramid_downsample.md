@@ -1,6 +1,6 @@
 # pyramid_downsample
 
-Taught in: data structures (chapter 18).
+Taught in: data structures (chapter 18), operators (chapter 10).
 
 A seed: a course teaches it, and no sentence uses it yet.
 

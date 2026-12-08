@@ -2,6 +2,8 @@
 
 Also called: percentile, sample quantile.
 
+Taught in: maths (chapter 15), visualisation (chapter 6).
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

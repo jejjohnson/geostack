@@ -1,0 +1,64 @@
+# budget_residual
+
+Also called: closure check.
+
+Taught in: modelling (chapter 3).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `integrate`, a kind of `accumulation`.
+Rung: primitive.
+Layer: general.
+
+Add up everything that enters, leaves and is stored in a region, and see what is left over.
+
+## What the name hides
+
+That the leftover holds every error of every term as well as whatever was not counted, so it is small only if all of them are.
+Terms measured over different times or areas do not add.
+A budget that closes can still be wrong in two terms that cancel.
+
+## In maths
+
+```text
+r = dM/dt − (Σ sources − Σ sinks − net outflow)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `storage_change` | scalar | `{rate}` |
+| input | `terms` | ({term}) | `{rate}` |
+| output | `residual` | scalar | `{rate}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `what_the_terms_do_not_explain` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+['r = \\frac{\\mathrm{d}M}{\\mathrm{d}t} - \\left( \\sum \\text{sources} - \\sum \\text{sinks} - \\oint \\vect{F} \\cdot \\mathrm{d}\\vect{n} \\right)']
+```
+
+```numpy
+residual = storage_change - terms.sum()
+```
+
+## Concepts it rests on
+
+- `error_propagation`: The error of a product is dominated by its least certain factor.
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

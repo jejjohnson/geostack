@@ -1,5 +1,7 @@
 # learned_interpolator
 
+Taught in: scientific ml (chapter 4).
+
 Verb: `map`, a kind of `estimation`.
 Rung: model.
 Layer: general.

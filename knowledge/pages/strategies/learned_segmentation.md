@@ -1,5 +1,7 @@
 # learned_segmentation
 
+Taught in: scientific ml (chapter 4).
+
 Verb: `mask`, a kind of `classification`.
 Rung: model.
 Layer: general.

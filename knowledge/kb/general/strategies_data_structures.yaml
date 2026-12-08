@@ -197,8 +197,10 @@
   status: seed
   courses:
     - {name: data_structures, chapter: 15, family: spatial_trees_and_space_filling_keys}
+    - {name: geospatial, chapter: 15, family: global_grids_and_tiling}
+    - {name: geo_apps, chapter: 7, family: dynamic_tiling}
   scales: [in_memory]
-  aliases: [Morton code, Z-order, geohash]
+  aliases: [Morton code, Z-order, geohash, quadkey]
   summary: >-
     Turn a position in two or more dimensions into one number, so that places close
     together mostly get numbers close together.
@@ -266,6 +268,7 @@
   status: seed
   courses:
     - {name: data_structures, chapter: 18, family: multiscale_structures}
+    - {name: operators, chapter: 10, family: coarse_graining}
   scales: [in_memory]
   summary: >-
     Build coarser copies of a grid by averaging blocks of cells, each level at half the
@@ -334,6 +337,7 @@
   courses:
     - {name: data_structures, chapter: 19, family: arrays_on_disk}
     - {name: databases, chapter: 16, family: partitioning_and_physical_layout}
+    - {name: geo_apps, chapter: 2, family: files_laid_out_for_browsers}
   scales: [at_rest]
   aliases: [chunked read, partition pruning, predicate pushdown]
   summary: >-

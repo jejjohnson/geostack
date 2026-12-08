@@ -35,6 +35,9 @@
   part: strategy
   rung: primitive
   verb: map
+  courses:
+    - {name: scientific_ml, chapter: 3, family: kernels_and_gaussian_processes}
+    - {name: numerical_methods, chapter: 7, family: random_fields}
   aliases: [kriging, objective analysis, Gaussian process regression]
   summary: Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
   math: "x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x"
@@ -73,6 +76,8 @@
   part: strategy
   rung: algorithm
   verb: map
+  courses:
+    - {name: scientific_ml, chapter: 3, family: kernels_and_gaussian_processes}
   specializes: optimal_interpolation
   summary: Optimal interpolation of each cell from its m nearest observations only.
   math: "for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observations nearest to g"
@@ -109,6 +114,8 @@
   part: strategy
   rung: primitive
   verb: map
+  courses:
+    - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
   summary: Average of the observations, each weighted by a power of its inverse distance to the cell.
   math: "x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)"
   contract:
@@ -134,6 +141,8 @@
   part: strategy
   rung: model
   verb: map
+  courses:
+    - {name: scientific_ml, chapter: 4, family: networks}
   summary: A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet.
   math: "x̂, v = g_θ(y, locations)"
   contract:
@@ -164,6 +173,8 @@
   part: strategy
   rung: algorithm
   verb: assimilate
+  courses:
+    - {name: numerical_methods, chapter: 27, family: variational_data_assimilation}
   aliases: [4D-Var]
   summary: >-
     A name for a loop of five steps: run a model forward, compute what the instruments
@@ -211,6 +222,8 @@
   part: strategy
   rung: algorithm
   verb: assimilate
+  courses:
+    - {name: numerical_methods, chapter: 27, family: variational_data_assimilation}
   aliases: [4D-Var with a Laplace posterior]
   summary: >-
     A name for two steps: find the best initial state by variational assimilation, then read

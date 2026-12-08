@@ -2,6 +2,8 @@
 
 Also called: generalised least squares amplitude.
 
+Taught in: operators (chapter 1).
+
 Verb: `retrieve`, a kind of `inversion`.
 Rung: primitive.
 Layer: general.

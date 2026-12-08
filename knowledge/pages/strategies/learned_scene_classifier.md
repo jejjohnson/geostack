@@ -1,5 +1,7 @@
 # learned_scene_classifier
 
+Taught in: scientific ml (chapter 4).
+
 Verb: `detect`, a kind of `classification`.
 Rung: model.
 Layer: general.

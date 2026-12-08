@@ -1,5 +1,7 @@
 # weighted_misfit_cost
 
+Taught in: modelling (chapter 6).
+
 Verb: `accumulation`.
 Rung: primitive.
 Layer: general.

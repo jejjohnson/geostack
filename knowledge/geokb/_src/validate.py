@@ -42,6 +42,7 @@ COURSES = (
     "data_structures",
     "databases",
     "engineering",
+    "geo_apps",
     "geospatial",
     "maths",
     "modelling",

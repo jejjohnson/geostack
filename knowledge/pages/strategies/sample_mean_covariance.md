@@ -1,5 +1,7 @@
 # sample_mean_covariance
 
+Taught in: maths (chapter 8).
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

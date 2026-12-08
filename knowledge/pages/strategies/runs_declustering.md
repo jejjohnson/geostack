@@ -2,6 +2,8 @@
 
 Also called: declustering, runs method.
 
+Taught in: maths (chapter 15).
+
 Verb: `select`, a kind of `filtering`.
 Rung: primitive.
 Layer: general.

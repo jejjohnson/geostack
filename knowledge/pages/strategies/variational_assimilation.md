@@ -2,6 +2,8 @@
 
 Also called: 4D-Var.
 
+Taught in: numerical methods (chapter 27).
+
 Verb: `assimilate`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

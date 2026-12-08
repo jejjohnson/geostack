@@ -1,5 +1,7 @@
 # iterative_least_squares
 
+Taught in: numerical methods (chapter 25).
+
 Verb: `retrieve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

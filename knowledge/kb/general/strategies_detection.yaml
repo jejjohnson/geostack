@@ -100,6 +100,8 @@
   part: strategy
   rung: model
   verb: detect
+  courses:
+    - {name: scientific_ml, chapter: 4, family: networks}
   summary: A fitted network that says whether a field holds a signal.
   math: "d = [g_θ(a) > τ],  τ set on fields without a signal"
   contract:

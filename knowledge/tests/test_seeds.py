@@ -27,7 +27,7 @@ def seeds(knowledge_base):
 
 def test_every_seed_carries_what_a_method_page_needs(knowledge_base):
     found = seeds(knowledge_base)
-    assert len(found) == 48
+    assert len(found) == 104
     for entry in found:
         assert entry.get("hides"), entry["id"]
         assert entry.get("courses"), entry["id"]
@@ -68,11 +68,11 @@ def test_an_unknown_course_or_scale_is_reported(knowledge_base):
     assert "quickselect: unknown scale 'in_orbit'" in problems
 
 
-def test_every_course_chapter_a_seed_names_exists(knowledge_base):
+def test_every_course_chapter_a_strategy_names_exists(knowledge_base):
     if not COURSES.is_dir():
         pytest.skip("the course pages are not in this checkout")
-    for entry in seeds(knowledge_base):
-        for course in entry["courses"]:
+    for entry in entries.by_part(knowledge_base, "strategy"):
+        for course in entry.get("courses", []):
             page = (COURSES / f"course_{course['name']}.md").read_text(encoding="utf-8")
             heading = re.search(
                 rf"^### {course['chapter']} · (.+)$", page, re.MULTILINE

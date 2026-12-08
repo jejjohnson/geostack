@@ -6,6 +6,8 @@
   part: strategy
   rung: algorithm
   verb: matching
+  courses:
+    - {name: algorithms, chapter: 5, family: spatial_search}
   aliases: [nearest join, closest match]
   summary: Pair each element of one collection with the closest element of another, or with none if the closest is too far.
   hides: >-
@@ -40,6 +42,9 @@
   part: strategy
   rung: primitive
   verb: matching
+  courses:
+    - {name: databases, chapter: 12, family: spatial_and_spatiotemporal_queries}
+    - {name: algorithms, chapter: 8, family: computational_geometry}
   aliases: [point in polygon, spatial join]
   summary: Pair each point with the outline it falls inside, or with none.
   math: "j(i) = the j with a_i ∈ B_j, or none"
@@ -102,6 +107,8 @@
   part: strategy
   rung: primitive
   verb: accumulation
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
   summary: The average of a sample.
   hides: >-
     Who is in the sample. The average of what was seen is the average of what happened
@@ -154,6 +161,8 @@
   part: strategy
   rung: primitive
   verb: ordering
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
   summary: Put the elements of a collection in order of a value each one carries, largest first.
   hides: What happens to ties, and that an order says nothing about how far apart two neighbours are.
   math: "π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n)"
@@ -179,6 +188,8 @@
   part: strategy
   rung: primitive
   verb: ordering
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
   summary: The k elements of a collection with the largest value, in order.
   math: "the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …"
   contract:

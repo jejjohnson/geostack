@@ -1,6 +1,6 @@
 # monte_carlo_estimate
 
-Taught in: algorithms (chapter 22).
+Taught in: algorithms (chapter 22), numerical methods (chapter 6).
 
 A seed: a course teaches it, and no sentence uses it yet.
 

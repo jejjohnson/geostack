@@ -1,5 +1,7 @@
 # forward_jacobian
 
+Taught in: operators (chapter 6), numerical methods (chapter 1).
+
 Verb: `transformation`.
 Rung: primitive.
 Layer: general.

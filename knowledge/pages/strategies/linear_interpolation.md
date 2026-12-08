@@ -1,6 +1,6 @@
 # linear_interpolation
 
-Taught in: algorithms (chapter 21).
+Taught in: algorithms (chapter 21), numerical methods (chapter 3).
 
 A seed: a course teaches it, and no sentence uses it yet.
 
