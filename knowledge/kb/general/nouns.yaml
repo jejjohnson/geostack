@@ -109,3 +109,35 @@
   kind: set
   summary: Records that all have the same named fields.
   dims: [record, field]
+# --- nouns for a series and for a fitted distribution. Added for the return period sentence. ---
+- id: scalar_series
+  layer: general
+  part: noun
+  kind: sequence
+  summary: One value at every time step.
+  dims: [time]
+  properties: [units, stationary]
+- id: label_series
+  layer: general
+  part: noun
+  kind: sequence
+  summary: One category at every time step.
+  dims: [time]
+- id: parameter_vector
+  layer: general
+  part: noun
+  kind: sequence
+  summary: The parameters of a fitted model, in a fixed order.
+  dims: [param]
+# No core noun is a matrix, so this one names no kind.
+- id: parameter_covariance
+  layer: general
+  part: noun
+  summary: The error covariance of a parameter vector.
+  dims: [param, param]
+- id: parameter_estimate
+  layer: general
+  part: noun
+  summary: Fitted parameters that carry their own uncertainty, as a vector and its covariance.
+  parts: {mean: parameter_vector, covariance: parameter_covariance}
+  main: mean

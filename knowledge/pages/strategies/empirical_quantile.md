@@ -43,6 +43,7 @@ Settings: `q` = `0.9`.
 
 ## Where it is used
 
+- `estimate_heat_return_period`, clause `set_high_threshold`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `find_heatwave_events`, clause `estimate_heat_threshold`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

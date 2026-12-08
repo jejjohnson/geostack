@@ -23,7 +23,7 @@ The name stands for these steps, joined by `until`.
 | 2 | [`observation_operator`](observation_operator.md) | `observe` | What the instruments would have measured if the state were the model's. |
 | 3 | [`weighted_misfit_cost`](weighted_misfit_cost.md) | `accumulation` | One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance. |
 | 4 | [`adjoint_gradient`](adjoint_gradient.md) | `transformation` | The gradient of the misfit with respect to the initial state, carried back through the model. |
-| 5 | [`descent_update`](descent_update.md) | `inversion` | Move the candidate initial state downhill along the gradient, by a quasi-Newton step. |
+| 5 | [`descent_update`](descent_update.md) | `inversion` | Move the candidate downhill along the gradient of the cost, by a quasi-Newton step. |
 
 ## In maths
 

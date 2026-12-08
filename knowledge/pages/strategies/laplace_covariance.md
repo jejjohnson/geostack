@@ -4,20 +4,24 @@ Verb: `estimation`.
 Rung: primitive.
 Layer: general.
 
-Error covariance of an analysis, from the curvature of the misfit at its minimum.
+Error covariance of an estimate, from the curvature of the cost at its minimum.
+
+## What the name hides
+
+That it is exact only for a Gaussian, and good only when the sample is large: with few data the cost is not a parabola around its minimum.
 
 ## In maths
 
 ```text
-Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹,  J = ∂ŷ / ∂x₀ at the analysis
+Σ ≈ (∇²𝒥)⁻¹ at the minimum;  for a least-squares misfit, (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹ with J = ∂ŷ / ∂x₀
 ```
 
 ## Contract
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `analysis` | (cell) | `{value}` |
-| output | `variance` | (cell) | `{value}2` |
+| input | `analysis` | ({unknown}) | `{value}` |
+| output | `variance` | ({unknown}) | `{value}2` |
 
 ## What it can answer
 
@@ -32,7 +36,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Where it is used
 
-A step of [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
+A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilation_laplace`](variational_assimilation_laplace.md).
 
 ## In GeoStack
 

@@ -23,3 +23,5 @@
 - {id: forecast, layer: general, part: verb, is: simulation, intent: carry a state forward in time with a model}
 - {id: observe, layer: general, part: verb, is: transformation, intent: compute what an instrument would measure of a given state}
 - {id: detect, layer: general, part: verb, is: classification, intent: decide whether a signal is present in a field at all}
+- {id: fit_distribution, layer: general, part: verb, is: estimation, intent: estimate the parameters of a distribution family from a sample of it}
+- {id: summarise_distribution, layer: general, part: verb, is: transformation, intent: read a quantity of interest off a fitted distribution}

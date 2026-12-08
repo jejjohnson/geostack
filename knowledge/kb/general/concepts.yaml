@@ -40,3 +40,13 @@
   part: concept
   statement: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
   reveals: [small sources reported as absent]
+- id: extreme_value_limit
+  layer: general
+  part: concept
+  statement: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
+  reveals: [a return level that moves when the block length or the threshold is changed]
+- id: independence_of_extremes
+  layer: general
+  part: concept
+  statement: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
+  reveals: [intervals that are too narrow, a rate of events that is too high]

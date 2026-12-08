@@ -1,0 +1,293 @@
+# General layer: strategies for fitting a distribution to a sample and reading it.
+# Written for the return period sentence; none of them knows what a heatwave is.
+- id: sample_maximum
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  summary: The largest value of a sample.
+  math: "m = max_i x_i"
+  contract:
+    inputs:
+      values: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      maximum: {dims: [], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: extreme_of_a_sample}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "values.max()"
+    sql: "SELECT max(value) FROM sample"
+
+- id: runs_declustering
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  aliases: [declustering, runs method]
+  summary: From each run of marked steps, keep the one with the largest value.
+  hides: >-
+    How long a gap has to be before the next marked step starts a new run. One unmarked
+    step here; a longer gap joins neighbouring runs and leaves fewer, more independent peaks.
+  math: "for each run R of consecutive marked steps: keep t* = argmax_{t ∈ R} x_t"
+  contract:
+    inputs:
+      marked: {dims: ["{step}"], units: "1"}
+      values: {dims: ["{step}"], units: "{value}"}
+      positions: {dims: ["{step}"], units: "{position}"}
+    outputs:
+      peaks: {dims: ["{kept}"], units: "{value}"}
+      positions: {dims: ["{kept}"], units: "{position}"}
+  settings: {separation: 1}
+  satisfies:
+    - {answer: element_set, criterion: one_per_cluster}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [independence_of_extremes]
+  notations:
+    numpy: "peaks = [values[run].max() for run in runs_of(marked)]"
+
+# --- step of every likelihood method ---
+- id: negative_log_likelihood
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  summary: One number for how badly a set of parameters explains a sample, under a chosen distribution family.
+  math: "𝒥(θ) = − Σ_i log p(x_i; θ)"
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+      parameters: {dims: ["{unknown}"], units: "{parameter}"}
+    outputs:
+      cost: {dims: [], units: "1"}
+  notations:
+    numpy: "-family.logpdf(sample, *parameters).sum()"
+
+- id: resample_with_replacement
+  layer: general
+  part: strategy
+  rung: primitive
+  # The nearest core verb: its intent is worded for a model stepped in time, not for a draw.
+  verb: simulation
+  summary: A new sample of the same size, drawn from the members of the sample with repeats allowed.
+  math: "x*_i = x_{J_i},  J_i uniform on 1 … n,  i = 1 … n"
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+  notations:
+    numpy: "rng.choice(sample, size=sample.size, replace=True)"
+
+- id: maximum_likelihood
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: fit_distribution
+  aliases: [MLE]
+  summary: >-
+    A name for a loop and one last step: move the parameters downhill on the negative
+    log-likelihood until it stops falling, then read their error from its curvature.
+  hides: >-
+    The distribution family and how its parameters depend on a covariate, which are
+    settings. That the error is a large-sample formula. And that for a heavy-tailed family
+    the likelihood can have no maximum at all.
+  math: "θ̂ = argmin_θ 𝒥(θ),  𝒥(θ) = − Σ_i log p(x_i; θ, u_i);  Σ_θ ≈ (∇²𝒥(θ̂))⁻¹"
+  steps: [negative_log_likelihood, descent_update, laplace_covariance]
+  connective: until
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+      covariate: {dims: ["{sample}"], units: "{covariate}"}
+    outputs:
+      mean: {dims: [param], units: "{parameter}"}
+      covariance: {dims: [param, param], units: "{parameter}"}
+  settings: {family: gaussian, trend: none}
+  satisfies:
+    - {answer: point_value, criterion: best_estimate}
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {asymptotic_regime: true}
+  costs:
+    # I iterations, each a pass over n values for each of p parameters.
+    time: {expr: "I*p*10*n", basis: illustrative}
+    memory: {expr: "p*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy, error_propagation]
+  notations:
+    scipy: "optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))"
+
+- id: bootstrap_interval
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: fit_distribution
+  aliases: [nonparametric bootstrap]
+  summary: >-
+    A name for a loop: draw a new sample from the sample, fit it, and repeat; the spread
+    of the fits is the error.
+  hides: >-
+    That drawing members at random treats them as interchangeable. A sample with a trend
+    is not, and needs its residuals resampled instead.
+  math: "θ̂*_b = fit(x*_b),  b = 1 … B;  Σ_θ = cov_b(θ̂*_b)"
+  steps: [resample_with_replacement, maximum_likelihood]
+  connective: for_each
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+      covariate: {dims: ["{sample}"], units: "{covariate}"}
+    outputs:
+      mean: {dims: [param], units: "{parameter}"}
+      covariance: {dims: [param, param], units: "{parameter}"}
+  settings: {family: gaussian, trend: none, resamples: 1000}
+  satisfies:
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {stationary: true}
+  costs:
+    time: {expr: "B*I*p*10*n", basis: illustrative}
+    memory: {expr: "B*p + p*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    scipy: "stats.bootstrap((sample,), fit, n_resamples=1000)"
+
+- id: posterior_sampling
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: fit_distribution
+  aliases: [MCMC, NUTS]
+  summary: >-
+    Draw many sets of parameters, each in proportion to how well it explains the sample
+    and how plausible it was beforehand; their spread is the error.
+  hides: >-
+    The priors, which matter most when the sample is small, the sampler and its tuning,
+    and whether the chains have converged. The result is a set of draws; a mean and a
+    covariance are a summary of it.
+  math: "θ_k ~ p(θ | x) ∝ p(θ) Π_i p(x_i; θ, u_i),  k = 1 … K"
+  steps: [negative_log_likelihood]
+  connective: until
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+      covariate: {dims: ["{sample}"], units: "{covariate}"}
+    outputs:
+      mean: {dims: [param], units: "{parameter}"}
+      covariance: {dims: [param, param], units: "{parameter}"}
+  settings: {family: gaussian, trend: none, draws: 4000}
+  satisfies:
+    - {answer: distribution, criterion: calibrated_interval}
+  costs:
+    # K draws, each L gradient evaluations.
+    time: {expr: "K*L*p*10*n", basis: illustrative}
+    memory: {expr: "K*p + p*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    numpyro: "MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)"
+
+- id: l_moments_fit
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: fit_distribution
+  aliases: [method of L-moments]
+  summary: Parameters chosen so that the family's first few L-moments equal those of the sample.
+  hides: >-
+    That it has no place for a covariate: every member of the sample is treated as a draw
+    from one distribution.
+  math: "solve λ_r(θ) = l_r for r = 1 … p,  l_r = the sample L-moments from the ordered values"
+  contract:
+    inputs:
+      sample: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      mean: {dims: [param], units: "{parameter}"}
+  settings: {family: gaussian}
+  satisfies:
+    - answer: point_value
+      criterion: best_estimate
+      preconditions: {stationary: true}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    numpy: "l1, l2, l3 = sample_l_moments(np.sort(sample))"
+
+# --- reading a fitted distribution ---
+- id: gev_return_period
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: summarise_distribution
+  aliases: [return period, recurrence interval]
+  summary: How many blocks pass on average between two block maxima above a level, from the parameters of a generalised extreme value distribution.
+  hides: >-
+    That with a trend the answer is a different number for every block, and that its
+    error here is carried through from the parameters by a first-order formula.
+  math: "T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z − μ) / σ]^(−1/ξ));  σ_T² = ∇T ᵀ Σ_θ ∇T"
+  contract:
+    inputs:
+      parameters: {dims: [param], units: "{parameter}"}
+      covariance: {dims: [param, param], units: "{parameter}"}
+      level: {dims: [], units: "{value}"}
+      covariate: {dims: ["{epoch}"], units: "{covariate}"}
+    outputs:
+      period: {dims: ["{epoch}"], units: "{time}"}
+      variance: {dims: ["{epoch}"], units: "{time}2"}
+  satisfies:
+    - {answer: distribution, criterion: calibrated_interval}
+  costs:
+    time: {expr: "100*p", basis: illustrative}
+    memory: {expr: "p*p", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [extreme_value_limit, error_propagation]
+  notations:
+    scipy: "1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)"
+
+- id: gpd_poisson_return_period
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: summarise_distribution
+  aliases: [peaks over threshold return period]
+  summary: How long passes on average between two peaks above a level, from the rate of peaks over a threshold and a generalised Pareto distribution of their excess.
+  hides: >-
+    The threshold, which is a fixed entry of the parameters here and is a choice: too low
+    and the family does not hold, too high and few peaks are left.
+  math: "T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ + β₁ u);  σ_T² = ∇T ᵀ Σ_θ ∇T"
+  contract:
+    inputs:
+      parameters: {dims: [param], units: "{parameter}"}
+      covariance: {dims: [param, param], units: "{parameter}"}
+      level: {dims: [], units: "{value}"}
+      covariate: {dims: ["{epoch}"], units: "{covariate}"}
+    outputs:
+      period: {dims: ["{epoch}"], units: "{time}"}
+      variance: {dims: ["{epoch}"], units: "{time}2"}
+  satisfies:
+    - {answer: distribution, criterion: calibrated_interval}
+  costs:
+    time: {expr: "100*p", basis: illustrative}
+    memory: {expr: "p*p", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [extreme_value_limit, independence_of_extremes, error_propagation]
+  notations:
+    scipy: "1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))"

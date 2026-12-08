@@ -52,6 +52,7 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 
 ## Where it is used
 
+- `estimate_heat_return_period`, clause `mark_exceedances`: unbound (no binding from the clause's nouns to its contract).
 - `estimate_methane_flux`, clause `mask_plume`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `mark_hot_days`: unbound (no binding from the clause's nouns to its contract).
 

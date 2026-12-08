@@ -44,6 +44,7 @@ Settings: `min_length` = `3`.
 
 ## Where it is used
 
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives all_that_pass).
 - `find_heatwave_events`, clause `keep_persistent_heat`: admitted. It is in the plan selection chose.
 - `map_methane_column`, clause `select_valid_soundings`: unbound (no binding from the clause's nouns to its contract).
 - `map_sea_surface_height`, clause `select_valid_tracks`: unbound (no binding from the clause's nouns to its contract).

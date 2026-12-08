@@ -690,3 +690,125 @@
     counts and summarises the values above a threshold within blocks of time
     (exceedance_counts, exceedance_rate, exceedance_statistic); the comparison is inside
     them and nothing returns the marked field itself.
+
+# --- the strategies of the return period sentence ---
+- id: pyrox_xtreme.sample_maximum
+  layer: implementation
+  part: implementation
+  strategy: sample_maximum
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/block_maxima.py, name: temporal_block_maxima, line: 153}
+  differs: >-
+    It is the grouping and the maximum in one call: the blocks are a resampling frequency or a number of steps, not a key handed in.
+
+- id: pyrox_xtreme.runs_declustering
+  layer: implementation
+  part: implementation
+  strategy: runs_declustering
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py, name: decluster_runs, line: 17}
+  differs: >-
+    It returns an array as long as the input with the peak of each run at the run's last step and no value elsewhere, not the peaks alone; the peak may be a mean, a sum or a minimum.
+
+- id: pyrox_xtreme.negative_log_likelihood
+  layer: implementation
+  part: implementation
+  strategy: negative_log_likelihood
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gev.py, name: gev_log_prob, line: 73}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gpd.py, name: gpd_log_prob, line: 60}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/primitives/ipp.py, name: ipp_log_prob, line: 34}
+  differs: >-
+    Each gives the log-probability of one family, per value; the sum over the sample and the sign are left to the caller.
+
+- id: pyrox.maximum_likelihood
+  layer: implementation
+  part: implementation
+  strategy: maximum_likelihood
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox/src/pyrox/inference/_ensemble.py, name: EnsembleMAP, line: 246}
+  differs: >-
+    It runs several optimisations of a NumPyro model from different starts and returns their best parameters. It was not checked whether it returns a covariance.
+
+- id: pyrox_xtreme.posterior_sampling
+  layer: implementation
+  part: implementation
+  strategy: posterior_sampling
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/distributions/gevd.py, name: GeneralizedExtremeValueDistribution, line: 41}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/distributions/gpd.py, name: GeneralizedParetoDistribution, line: 33}
+  differs: >-
+    The library gives the two families as NumPyro distributions; the model that ties their parameters to a covariate and the sampler (NumPyro's NUTS) are the caller's.
+
+- id: pyrox_xtreme.gev_return_period
+  layer: implementation
+  part: implementation
+  strategy: gev_return_period
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/nonstationary.py, name: nonstationary_return_period, line: 137}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gev.py, name: gev_return_level, line: 279}
+  differs: >-
+    With a trend it gives one effective period over a run of blocks, from their average chance of exceeding the level, not a period at each time asked. It returns no error.
+
+- id: pyrox_xtreme.gpd_poisson_return_period
+  layer: implementation
+  part: implementation
+  strategy: gpd_poisson_return_period
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/gpd.py, name: gpd_return_level, line: 246}
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/point_processes/primitives/hpp.py, name: hpp_return_period, line: 192}
+  differs: >-
+    The two halves exist apart: a level for a period from the Pareto part, and a waiting time from a constant rate. Nothing joins them, moves the rate with a covariate, or returns an error.
+
+- id: geostack.bootstrap_interval
+  layer: implementation
+  part: implementation
+  strategy: bootstrap_interval
+  status: not_found
+  searched: >-
+    The four capability indexes of the stack (docs/api/capabilities*.md) for "bootstrap" (nothing) and "resampl" (resampling of images and grids only), and pyrox-xtreme at ef0ce2b. Nothing resamples a sample to get an interval.
+
+- id: geostack.resample_with_replacement
+  layer: implementation
+  part: implementation
+  strategy: resample_with_replacement
+  status: not_found
+  searched: >-
+    The same search as for the bootstrap interval: the capability indexes for "bootstrap" (nothing) and "resampl" (images and grids only).
+
+- id: geostack.l_moments_fit
+  layer: implementation
+  part: implementation
+  strategy: l_moments_fit
+  status: not_found
+  searched: >-
+    The four capability indexes for "l_moment", "lmoment" and "L-moment", and pyrox-xtreme at ef0ce2b, whose moment functions are the variance, skewness and kurtosis of a family, not sample L-moments. Nothing found.
+

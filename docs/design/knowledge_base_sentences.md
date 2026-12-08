@@ -1,7 +1,7 @@
-# Five sentences, worked
+# Six sentences, worked
 
 This page is the evidence behind [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for five problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for six problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -19,6 +19,7 @@ How the design came to its present form is in the repository's history and in th
 | Detect a plume | 2, one shared with the first | a yes-or-no answer, a mood with a parameter, an accuracy nobody can declare |
 | Map a methane column | 2, the shape of the second | reuse: whether another application can use the general methods unchanged |
 | Find heatwaves | 5, two of them inside groups | time in the nouns, groups the data defines, an answer that is a table |
+| Estimate a return period | 3 or 5, by reading | two readings, four methods for one clause, methods ruled out by what is declared |
 
 ## 1. Estimating a methane flux
 
@@ -491,15 +492,95 @@ No link is run.
 - The table's fields have their own units, and the grammar can say so only in words.
 - The two comparisons inside the first group write their answer back to each day; the binding shows that by its dims and nothing names it.
 
-## Across the five sentences
+## 6. Estimating a return period
+
+> From 40 years of daily maximum temperature averaged over a region, say how often a given temperature is reached, at the start of the record and now, with an interval.
+
+The second sentence from extremes.
+The heatwave sentence had one method for each clause; this one was written to give selection something to decide.
+
+### The parses
+
+Two readings are accepted, and they are the two classical ways into extreme values.
+
+```text
+reading A, "block maxima"          reading B, "peaks over threshold"
+
+daily temperature, 40 years        daily temperature, 40 years
+   │ group by year:                    │ set_high_threshold
+   │   take_annual_maximum             │ mark_exceedances
+   ▼                                   │ keep_cluster_peaks
+40 annual maxima                       ▼
+   │ fit_annual_maxima              about 150 peaks
+   ▼                                   │ fit_threshold_excesses
+fitted distribution                    ▼
+   │ read_block_return_period       fitted rate and excess
+   ▼                                   │ read_exceedance_return_period
+return period, then and now            ▼
+                                    return period, then and now
+```
+
+### Selection
+
+The fitting clause has four methods, and what the sentence declares about its data rules out three.
+
+| Method | Verdict | Why |
+| --- | --- | --- |
+| posterior sampling | admitted | |
+| maximum likelihood | wrong answer | its interval is a large-sample formula, and the sentence declares 40 values for four parameters |
+| bootstrap | wrong answer | it draws years at random as if they were interchangeable, and the sentence declares a trend |
+| L-moments | wrong answer | it gives a best estimate and no interval |
+
+Change what is declared and the answer changes: with a long record, maximum likelihood is admitted and is faster; without a trend, the bootstrap is admitted.
+Each reading is left with one feasible plan, both well under a second on illustrative costs.
+Nothing ranks the two readings but time, which says nothing here: the choice between them rests on how many peaks a threshold leaves and how well each family holds, and neither is a cost the entries state.
+
+### What it reused, and what it had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| General strategies reached | 13 | |
+| Already there, from another application | 2 | the downhill update and the error from the curvature, both steps of the ocean's assimilation |
+| Already there, from the heatwave sentence | 2 | the quantile and the comparison, used here with no grouping |
+| Edited | 2 | the two assimilation steps: their dims became a symbol |
+| Added, general | 10 strategies, 5 nouns, 2 verbs, 2 concepts, 2 properties | none knows what a heatwave is |
+| Added, extremes | 22 nouns, 8 clauses, 1 sentence | |
+
+`group by` served a second time, for "each year".
+The grouping the heatwave sentence had to invent was not edited.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| annual maximum | pyrox-xtreme `temporal_block_maxima` | read | grouping and maximum in one call |
+| declustering | pyrox-xtreme `decluster_runs` | read | returns an array as long as its input, with each peak at the end of its run |
+| log-likelihood | pyrox-xtreme `gev_log_prob`, `gpd_log_prob`, `ipp_log_prob` | read | one family each, per value; the sum and the sign are the caller's |
+| maximum likelihood | pyrox `EnsembleMAP` | read | several optimisations from different starts; whether it returns a covariance was not checked |
+| posterior sampling | pyrox-xtreme's two NumPyro distributions | read | the model and the sampler are the caller's |
+| return period, block maxima | pyrox-xtreme `nonstationary_return_period` | read | one effective period over a run of years, not one at each time asked; no error |
+| return period, peaks | pyrox-xtreme `gpd_return_level`, `hpp_return_period` | read | the two halves exist apart; nothing joins them or moves the rate with time |
+| bootstrap, resampling, L-moments | none | searched, not found | |
+
+So the stack has every ingredient of both readings and no recipe for either: nothing fits a distribution with a trend, and nothing returns a return period with its error.
+
+### Limits
+
+- Nothing has fitted anything: the sentence is checked for its joins, its dims and its selection only.
+- A posterior is a set of draws, and the fitted-parameters noun keeps their mean and covariance. So the last step uses a first-order error formula, which is the large-sample reasoning that ruled out maximum likelihood one clause earlier.
+- "A large enough sample" is a yes or no the sentence declares. It is really a number that depends on the family and on how far into the tail the level sits.
+- The two readings tie.
+
+## Across the six sentences
 
 **What was shared.**
-The core lists, the cost axes and the chain rules served all five; the fifth added a connective and made dims bindable.
+The core lists, the cost axes and the chain rules served all six; the fifth added a connective and made dims bindable, and the sixth used both unchanged.
 One clause, `retrieve_column`, is used by two sentences.
 Three steps are used by more than one named method: `steady_mass_balance` (both flux methods), `observation_operator` (4D-Var and iterative least squares), and `threshold_above_background` with `connected_components` (the threshold mask and the group test).
 The fourth sentence reuses whole methods across applications, the mapping ones.
 The fifth reuses one step from another application, and adds four general methods of its own.
-Of the 40 general strategies, seven now serve two applications, 19 only methane, seven only the ocean, four only extremes and three no sentence.
+The sixth takes two steps from the ocean's assimilation and two methods from the fifth.
+Of the 50 general strategies, nine now serve two applications, 19 only methane, 13 only extremes, five only the ocean and four are reached by no plan.
 
 **Where the code is.**
 Of 38 strategies, 33 have links to GeoStack code and five have a recorded search that found nothing.

@@ -156,14 +156,16 @@
   part: strategy
   rung: primitive
   verb: inversion
-  summary: Move the candidate initial state downhill along the gradient, by a quasi-Newton step.
+  summary: Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
   math: "x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
+  # Written for the initial state of an assimilation, and its argument names still say so.
+  # The dims are a symbol since a likelihood fit moves a parameter vector the same way.
   contract:
     inputs:
-      initial_state: {dims: [cell], units: "{value}"}
-      gradient: {dims: [cell], units: "1 / {value}"}
+      initial_state: {dims: ["{unknown}"], units: "{value}"}
+      gradient: {dims: ["{unknown}"], units: "1 / {value}"}
     outputs:
-      initial_state: {dims: [cell], units: "{value}"}
+      initial_state: {dims: ["{unknown}"], units: "{value}"}
   costs:
     time: {expr: "N", basis: illustrative}
     memory: {expr: "N", basis: illustrative}
@@ -174,13 +176,17 @@
   part: strategy
   rung: primitive
   verb: estimation
-  summary: Error covariance of an analysis, from the curvature of the misfit at its minimum.
-  math: "Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹,  J = ∂ŷ / ∂x₀ at the analysis"
+  summary: Error covariance of an estimate, from the curvature of the cost at its minimum.
+  hides: >-
+    That it is exact only for a Gaussian, and good only when the sample is large: with few
+    data the cost is not a parabola around its minimum.
+  math: "Σ ≈ (∇²𝒥)⁻¹ at the minimum;  for a least-squares misfit, (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹ with J = ∂ŷ / ∂x₀"
+  # Written for the analysis of an assimilation, and its argument name still says so.
   contract:
     inputs:
-      analysis: {dims: [cell], units: "{value}"}
+      analysis: {dims: ["{unknown}"], units: "{value}"}
     outputs:
-      variance: {dims: [cell], units: "{value}2"}
+      variance: {dims: ["{unknown}"], units: "{value}2"}
   costs:
     # Kp probes, each a solve of Kc iterations, each iteration one forward and one backward run.
     time: {expr: "Kp*Kc*2*T*F*N", basis: illustrative}

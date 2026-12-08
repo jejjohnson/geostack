@@ -35,6 +35,7 @@ m = g_θ(a)
 
 ## Where it is used
 
+- `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (needs trained_model_available = True; declared False).
 - `estimate_methane_flux`, clause `mask_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (needs trained_model_available = True; declared False).
 

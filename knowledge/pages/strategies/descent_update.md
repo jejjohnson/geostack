@@ -4,7 +4,7 @@ Verb: `inversion`.
 Rung: primitive.
 Layer: general.
 
-Move the candidate initial state downhill along the gradient, by a quasi-Newton step.
+Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
 
 ## In maths
 
@@ -16,9 +16,9 @@ x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `initial_state` | (cell) | `{value}` |
-| input | `gradient` | (cell) | `1 / {value}` |
-| output | `initial_state` | (cell) | `{value}` |
+| input | `initial_state` | ({unknown}) | `{value}` |
+| input | `gradient` | ({unknown}) | `1 / {value}` |
+| output | `initial_state` | ({unknown}) | `{value}` |
 
 ## What it can answer
 
@@ -33,7 +33,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Where it is used
 
-A step of [`variational_assimilation`](variational_assimilation.md).
+A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilation`](variational_assimilation.md).
 
 ## In GeoStack
 

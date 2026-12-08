@@ -43,6 +43,7 @@ Settings: `fields` = `['start', 'duration', 'extent', 'peak']`.
 
 ## Where it is used
 
+- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives records_with_attributes).
 - `find_heatwave_events`, clause `summarise_heatwave`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

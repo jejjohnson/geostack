@@ -21,7 +21,7 @@ The name stands for these steps, joined by `then`.
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
 | 1 | [`variational_assimilation`](variational_assimilation.md) | `assimilate` | A name for a loop of five steps: run a model forward, compute what the instruments would have seen, score the misfit, carry its gradient back through the model, and update the initial state; repeat until the misfit stops falling. |
-| 2 | [`laplace_covariance`](laplace_covariance.md) | `estimation` | Error covariance of an analysis, from the curvature of the misfit at its minimum. |
+| 2 | [`laplace_covariance`](laplace_covariance.md) | `estimation` | Error covariance of an estimate, from the curvature of the cost at its minimum. |
 
 ## In maths
 

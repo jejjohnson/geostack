@@ -24,3 +24,5 @@
 - {id: wind_direction_known, layer: core, part: property, type: boolean, summary: the transport direction is given}
 - {id: wind_uncertainty_declared, layer: core, part: property, type: boolean, summary: the transport speed comes with an error estimate}
 - {id: prior_covariance_declared, layer: core, part: property, type: boolean, summary: the covariance of the unknown field is given}
+- {id: stationary, layer: core, part: property, type: boolean, summary: the distribution of the data does not change along the record}
+- {id: asymptotic_regime, layer: core, part: property, type: boolean, summary: the sample is large enough for large-sample error formulas to hold}
