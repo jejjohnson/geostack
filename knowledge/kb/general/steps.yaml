@@ -102,6 +102,13 @@
   rung: model
   verb: forecast
   summary: The states a dynamical model passes through when started from a given initial state.
+  # Measured in the operators course, chapter 2, on advection–diffusion of a plume.
+  hides: >-
+    What one step of the model is made of, which decides three things. The step size has
+    a limit set by the stencil, and past it the trajectory grows without bound. The scheme
+    has errors of its own that act like physics nobody asked for: first-order upwind
+    advection adds a diffusivity of half the speed times the cell size. And the boundary
+    decides the budget: a domain that wraps around keeps what should have left.
   math: "x_t = f(x_{t−1}),  t = 1, …, T"
   contract:
     inputs:
@@ -111,6 +118,9 @@
   costs:
     time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
+  notations:
+    tex:
+      - '\vect{x}_t = f(\vect{x}_{t-1})'
 
 - id: observation_operator
   layer: general

@@ -6,6 +6,13 @@ Layer: general.
 
 The states a dynamical model passes through when started from a given initial state.
 
+## What the name hides
+
+What one step of the model is made of, which decides three things.
+The step size has a limit set by the stencil, and past it the trajectory grows without bound.
+The scheme has errors of its own that act like physics nobody asked for: first-order upwind advection adds a diffusivity of half the speed times the cell size.
+And the boundary decides the budget: a domain that wraps around keeps what should have left.
+
 ## In maths
 
 ```text
@@ -47,3 +54,9 @@ This is one model the trajectory can be run with, the quasi-geostrophic one, not
 
 How the code differs from this entry:
 It steps any model that offers step(state, dt), with optional checkpointing to bound memory.
+
+## Other notations
+
+```tex
+['\\vect{x}_t = f(\\vect{x}_{t-1})']
+```

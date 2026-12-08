@@ -476,6 +476,10 @@ mismatch = jnp.dot(background_op.mv(u), v) - jnp.dot(u, background_op.transpose(
 
 What happens here depends only on what is next door. Differential operators are the language of that rule, and physics is written in them.
 
+:::{seealso}
+This chapter is built: [a plume from five neighbours](#course-operators-ch2-built) has the stencils checked against autodiff, a notebook that runs on gridax, and exercises.
+:::
+
 Builds on
 : [0 · Operator properties](#course-operators-ch0)
 
