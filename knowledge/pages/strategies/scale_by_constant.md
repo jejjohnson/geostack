@@ -16,8 +16,8 @@ b = c a
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{from}` |
-| output | `field` | (cell) | `{to}` |
+| input | `field` | ({element}) | `{from}` |
+| output | `field` | ({element}) | `{to}` |
 
 Settings: `factor` = `None`.
 
@@ -38,6 +38,7 @@ Settings: `factor` = `None`.
 ## Where it is used
 
 - `estimate_methane_flux`, clause `convert_column_units`: admitted. It is in the plan selection chose.
+- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

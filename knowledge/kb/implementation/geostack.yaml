@@ -812,3 +812,83 @@
   searched: >-
     The four capability indexes for "l_moment", "lmoment" and "L-moment", and pyrox-xtreme at ef0ce2b, whose moment functions are the variance, skewness and kurtosis of a family, not sample L-moments. Nothing found.
 
+# --- the strategies of the facility ranking sentence ---
+- id: kernellib.nearest_neighbour_match
+  layer: implementation
+  part: implementation
+  strategy: nearest_neighbour_match
+  repo: jejjohnson/kernellib
+  commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/kernellib/_graph/_neighbors.py, name: nearest_neighbors, line: 62}
+    - {path: src/kernellib/_graph/_neighbors.py, name: radius_neighbors, line: 157}
+  differs: >-
+    Both search one set of points for the neighbours of its own members, to build a graph. Neither pairs the points of one set with those of another, and neither returns no partner beyond a distance.
+
+- id: pipekit_ops.sort_by_key
+  layer: implementation
+  part: implementation
+  strategy: sort_by_key
+  repo: jejjohnson/pipekit
+  commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: SortBy, line: 419}
+  differs: >-
+    It sorts a list of items by a key read from each item, ascending unless asked, and returns the items, not their order.
+
+- id: pipekit_ops.top_k_selection
+  layer: implementation
+  part: implementation
+  strategy: top_k_selection
+  repo: jejjohnson/pipekit
+  commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: SortBy, line: 419}
+    - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: Take, line: 392}
+  differs: >-
+    It is a full sort followed by taking the first k, on a list of items; there is no partial sort.
+
+- id: pipekit_ops.sample_mean
+  layer: implementation
+  part: implementation
+  strategy: sample_mean
+  repo: jejjohnson/pipekit
+  commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: GroupBy, line: 275}
+    - {path: packages/pipekit-ops/src/pipekit_ops/operators/_seq.py, name: Reduce, line: 163}
+  differs: >-
+    These are the grouping and a general fold over a list of items; the mean itself is whatever function the caller folds with. On arrays, the mean is NumPy's or xarray's own.
+
+- id: geostack.upwind_weighted_match
+  layer: implementation
+  part: implementation
+  strategy: upwind_weighted_match
+  status: not_found
+  searched: >-
+    The four capability indexes of the stack (docs/api/capabilities*.md) for "attribut", "match", "join", "contains" and "within". Nothing pairs a plume with a source. The words appear only for histograms, raster windows and quality checks.
+
+- id: geostack.containment_join
+  layer: implementation
+  part: implementation
+  strategy: containment_join
+  status: not_found
+  searched: >-
+    The four capability indexes of the stack (docs/api/capabilities*.md) for "attribut", "match", "join", "contains" and "within". georeader reads the raster inside a polygon (read_from_polygon); nothing pairs points with the outlines that hold them.
+
+- id: geostack.elementwise_difference
+  layer: implementation
+  part: implementation
+  strategy: elementwise_difference
+  status: not_found
+  searched: >-
+    Not searched for as a function: it is the subtraction of two arrays, which NumPy, JAX and xarray provide and no library of the stack wraps.
+

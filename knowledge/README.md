@@ -5,7 +5,7 @@ A problem is a sentence: it is parsed into clauses, and a method is chosen for e
 The same entries are meant to serve four uses: document, learn, decipher and improve.
 
 The design is in [docs/design/knowledge_base.md](../docs/design/knowledge_base.md).
-The six sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
+The seven sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
 
 This folder is self-contained: its own `pyproject.toml`, its own tests, and no import from the rest of the repository.
 The tools in `geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
@@ -24,7 +24,7 @@ kb/                          the knowledge base itself, as YAML entries
   implementation/            where GeoStack implements each strategy, by file, name and line
 pages/strategies/            one page per strategy, written from the entries
 geokb/                       tools: load, validate, select, render, reuse
-tests/                       the six sentences: entries, joins, selection, reuse
+tests/                       the seven sentences: entries, joins, selection, reuse
 ```
 
 An application may build on the core, the general layer and the field's shared nouns, and never on another application.
@@ -45,7 +45,7 @@ pytest
 
 ## Status
 
-Six sentences are written, checked and selected.
+Seven sentences are written, checked and selected.
 
 | Sentence | Application | What it exercises |
 | --- | --- | --- |
@@ -55,6 +55,7 @@ Six sentences are written, checked and selected.
 | Map the sea level anomaly from the along-track altimetry of several satellites, with a calibrated error in every cell | ocean | two readings that compete, a "for each", calibration |
 | Find every heatwave in 40 years of daily temperature on a grid: when it started, how long it lasted, how far it reached, how hot it got | extremes | time in the nouns, groups the data defines, an answer that is a table |
 | Say how often a given temperature is reached, at the start of a 40-year record and now, with an interval | extremes | two readings, four fitting methods for one clause, three ruled out by what the sentence declares |
+| Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported | methane | records in place of fields, matching and ordering, a table as columns |
 
 Not there yet:
 
@@ -62,8 +63,8 @@ Not there yet:
 - Selection uses the bench's measured error for a chain when it has one, and each measurement is from one easy scenario.
 - Of the links to GeoStack code (`kb/implementation/`), eight are run by the bench (radtrax, plumax, gaussx, kernellib). The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
-- Nine of the 50 general strategies serve two applications. Nineteen have only ever served methane.
-- Nothing computes: the two extremes sentences are checked for their joins, their dims and their selection, and no code runs them.
+- Nine of the 57 general strategies serve two applications. Twenty-four have only ever served methane.
+- Nothing computes: the last three sentences are checked for their joins, their dims and their selection, and no code runs them.
 
 ## The bench is elsewhere
 

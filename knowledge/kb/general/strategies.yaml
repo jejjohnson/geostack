@@ -237,9 +237,9 @@
   math: "b = c a"
   contract:
     inputs:
-      field: {dims: [cell], units: "{from}"}
+      field: {dims: ["{element}"], units: "{from}"}
     outputs:
-      field: {dims: [cell], units: "{to}"}
+      field: {dims: ["{element}"], units: "{to}"}
   settings: {factor: null}
   satisfies:
     - {answer: point_value, criterion: physical_units_per_cell}

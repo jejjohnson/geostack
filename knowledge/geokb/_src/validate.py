@@ -142,7 +142,7 @@ def references(entry: Entry) -> list[str]:
         names += entry.get("given", [])
         names += list(entry.get("bindings", {}))
         grouped = [b.get("grouped", {}) for b in entry.get("bindings", {}).values()]
-        names += [group["by"] for group in grouped if "by" in group]
+        names += [group["by"].partition(".")[0] for group in grouped if "by" in group]
     if entry.get("part") == "implementation":
         names.append(entry["strategy"])
     if entry.get("part") == "sentence":
@@ -306,7 +306,9 @@ def _check_bindings(knowledge_base: KnowledgeBase, clause: Entry) -> list[str]:
                 if units != noun_attribute(knowledge_base, noun, "units"):
                     problems.append(f"{where}: {argument} units differ from {noun}")
         key = binding.get("grouped", {}).get("by")
-        if key is not None and key not in (clause["input"], *clause.get("given", [])):
+        read = (clause["input"], *clause.get("given", []))
+        # The key may be one part of a compound noun: `attributed_plumes.facility`.
+        if key is not None and key.partition(".")[0] not in read:
             problems.append(f"{where}: groups by {key}, which the clause does not read")
         for target, source in binding.get("passes", {}).items():
             passed = resolve_noun(knowledge_base, target)["id"]

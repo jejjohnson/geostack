@@ -11,6 +11,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`negative_log_likelihood`](negative_log_likelihood.md) | primitive | One number for how badly a set of parameters explains a sample, under a chosen distribution family. |
 | [`region_summary`](region_summary.md) | primitive | A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
+| [`sample_mean`](sample_mean.md) | primitive | The average of a sample. |
 | [`transect_integrals`](transect_integrals.md) | primitive | Integral of a field along each of several lines drawn across a direction. |
 | [`weighted_misfit_cost`](weighted_misfit_cost.md) | primitive | One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance. |
 
@@ -69,6 +70,21 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`variational_assimilation`](variational_assimilation.md) | algorithm | A name for a loop of five steps: run a model forward, compute what the instruments would have seen, score the misfit, carry its gradient back through the model, and update the initial state; repeat until the misfit stops falling. |
 | [`variational_assimilation_laplace`](variational_assimilation_laplace.md) | algorithm | A name for two steps: find the best initial state by variational assimilation, then read its error from the curvature of the misfit at that state. |
 
+## matching
+
+| Strategy | Rung | What it does |
+| --- | --- | --- |
+| [`containment_join`](containment_join.md) | primitive | Pair each point with the outline it falls inside, or with none. |
+| [`nearest_neighbour_match`](nearest_neighbour_match.md) | algorithm | Pair each element of one collection with the closest element of another, or with none if the closest is too far. |
+| [`upwind_weighted_match`](upwind_weighted_match.md) | algorithm | Pair each element with the candidate that best explains it, scoring every nearby candidate by how far it is and how well it lines up with a given direction of travel. |
+
+## ordering
+
+| Strategy | Rung | What it does |
+| --- | --- | --- |
+| [`sort_by_key`](sort_by_key.md) | primitive | Put the elements of a collection in order of a value each one carries, largest first. |
+| [`top_k_selection`](top_k_selection.md) | primitive | The k elements of a collection with the largest value, in order. |
+
 ## simulation
 
 | Strategy | Rung | What it does |
@@ -82,6 +98,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`adjoint_gradient`](adjoint_gradient.md) | primitive | The gradient of the misfit with respect to the initial state, carried back through the model. |
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
+| [`elementwise_difference`](elementwise_difference.md) | primitive | Subtract one collection from another, element by element. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
 | [`gev_return_period`](gev_return_period.md) | primitive | How many blocks pass on average between two block maxima above a level, from the parameters of a generalised extreme value distribution. |
 | [`gpd_poisson_return_period`](gpd_poisson_return_period.md) | primitive | How long passes on average between two peaks above a level, from the rate of peaks over a threshold and a generalised Pareto distribution of their excess. |

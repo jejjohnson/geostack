@@ -26,7 +26,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Where it is used
 
-A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
+A step of [`local_optimal_interpolation`](local_optimal_interpolation.md), [`nearest_neighbour_match`](nearest_neighbour_match.md), [`upwind_weighted_match`](upwind_weighted_match.md).
 
 ## In GeoStack
 

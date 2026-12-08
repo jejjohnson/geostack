@@ -45,6 +45,7 @@ Settings: `fields` = `['start', 'duration', 'extent', 'peak']`.
 
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives records_with_attributes).
 - `find_heatwave_events`, clause `summarise_heatwave`: admitted. It is in the plan selection chose.
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives records_with_attributes).
 
 ## In GeoStack
 

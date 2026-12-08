@@ -1,0 +1,60 @@
+# sort_by_key
+
+Verb: `ordering`.
+Rung: primitive.
+Layer: general.
+
+Put the elements of a collection in order of a value each one carries, largest first.
+
+## What the name hides
+
+What happens to ties, and that an order says nothing about how far apart two neighbours are.
+
+## In maths
+
+```text
+π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `keys` | ({element}) | `{value}` |
+| output | `order` | ({element}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `ordered_list` | `descending_by_key` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `20*n` | illustrative |
+| memory | `2*n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `rank_facilities_by_unreported_methane`, clause `rank_facilities`: admitted. It is in the plan selection chose.
+
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`SortBy`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_seq.py#L419) in `packages/pipekit-ops/src/pipekit_ops/operators/_seq.py`
+
+How the code differs from this entry:
+It sorts a list of items by a key read from each item, ascending unless asked, and returns the items, not their order.
+
+## Other notations
+
+```numpy
+np.argsort(-keys, kind='stable')
+```
+
+```sql
+SELECT id FROM t ORDER BY key DESC
+```

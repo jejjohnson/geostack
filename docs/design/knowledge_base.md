@@ -6,9 +6,9 @@ This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 
-Six sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves and estimating how often a temperature is reached.
+Seven sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves, estimating how often a temperature is reached, and ranking facilities by methane they did not report.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the six run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the seven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
 Where something is planned and not built, the text says so.
 
@@ -188,12 +188,15 @@ The methane column map was written to test this, by asking of methane what the s
 | map a methane column | 31 | 5 | 5 |
 | find heatwaves | 37 | 5 | 1 |
 | estimate a return period | 71 | 13 | 2 |
+| rank facilities | 43 | 7 | 1 |
 
 The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
 The heatwave sentence, from a third application, reaches 37 entries and five general strategies. One of the five already served methane: the step that joins marked cells that touch, written for plume detection.
 The return period sentence, also from extremes, takes two steps from the ocean's assimilation: the downhill update and the error from the curvature, which a likelihood fit uses unchanged once their dims are a symbol.
 It also reuses two methods of the heatwave sentence, the quantile and the comparison, which this count does not show because both sentences belong to one application.
-Across the whole general layer, nine of 50 strategies now serve two applications, 19 serve only methane, 13 only extremes, five only the ocean and four are reached by no plan.
+The facility ranking sentence has no field in it: its nouns are tables, written as compounds of columns that share a dim.
+It reuses the unit conversion of the flux sentence, on facilities in place of cells, and `group by` a third time.
+Across the whole general layer, nine of 57 strategies now serve two applications, 24 serve only methane, 13 only extremes, five only the ocean and six are reached by no plan.
 
 ### General verbs
 
@@ -861,13 +864,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 296, of twelve parts (scenarios are in geobench) |
+| Entries | `knowledge/kb/` | 332, of twelve parts (scenarios are in geobench) |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
-| Tests | `pytest` | 57 |
+| Tests | `pytest` | 65 |
 
 ## Gaps
 
@@ -887,10 +890,13 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Words that still name their first use | two steps written for assimilation now serve a likelihood fit, and their arguments are still called the initial state and the analysis | rename an argument when a second use arrives |
 | Lifting and cost | a binding that lifts a strategy over cells does not multiply its cost; the binding has to supply the total size | let `lifted_over` multiply time as a repeat count does |
 | Scattering back | marking the days above their group's threshold writes each group's answer back in place, and the binding says so only by its dims | name the two ways a grouped result returns: one value per group, or one per member |
-| A table's units | every field of a record has its own units, and a noun has one | units per field on a table noun |
+| Two ways to write a table | the heatwave table is one noun with a `[record, field]` shape and units it can only describe; the facility tables are compounds of columns, each with its units | rewrite the heatwave table as columns, and drop the `[record, field]` noun |
+| An accuracy that belongs to the factor | the unit conversion declares a 3 % error, which is the air density's in the flux sentence and is wrong for hours to years | let a binding state the error of its own settings |
+| Arithmetic | subtracting one column from another needed a new verb, `combine`, filed under transformation | decide whether combining aligned collections is a core verb |
+| Fairness of a comparison | the ranking compares what was seen with what was reported, and how often each facility was looked at is in the residue | a property for how a sample was collected, which the average's precondition can read |
 | Code tied to two dims | the linked code for joining and for summarising regions takes a two-dimensional map only | say in a link which dims the code accepts |
 | Shared contracts | three mapping strategies share one contract and one binding, by repetition | a named contract several strategies point to |
-| How general the general layer is | one sentence written to test reuse found it for mapping, and a third application reused three steps; 19 of 50 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
+| How general the general layer is | one sentence written to test reuse found it for mapping, and a third application reused three steps; 24 of 57 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
 | Bindings repeated between applications | the column map's clauses copy the sea level ones with other nouns and units | the shared contract below would remove the copy |
 | Where general code lives | fourteen general strategies are implemented in radtrax and plumax, where only methane users will find them | the layering rule allows it; decide whether they should move to Core libraries |
 | Nested recipes | "a recipe of recipes is a recipe" has never been used | a sentence that contains another |
@@ -905,7 +911,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed six times over.
+The first milestone, one real problem end to end, is passed seven times over.
 
 - [x] Fix the entry format and write the methane sentence's words as entries in it.
 - [x] Build the first bench scenario against a Gaussian plume of known rate.
@@ -923,7 +929,8 @@ The first milestone, one real problem end to end, is passed six times over.
 - [x] A sentence with events in time: finding heatwaves.
 - [x] Dims as symbols in a contract, and grouping as a connective.
 - [x] A sentence that asks how often a temperature is reached and whether that has changed, with two readings and four fitting methods to choose from.
-- [ ] A sentence from outside geoscience grids altogether, such as a table of facilities and their reported emissions, to test the nouns that are not fields.
+- [x] A sentence with no field in it: ranking facilities by the methane detected over them against what they reported.
+- [ ] Close the gaps the last three sentences opened before writing an eighth: draws as a noun, one way to write a table, cost under lifting, an error per binding.
 - [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
@@ -975,4 +982,5 @@ The first milestone, one real problem end to end, is passed six times over.
 | 8 Dec 2026 | The bench leaves the knowledge base: runners, scenarios and results are parked in geobench (`dev`, `kb_bench/`), and the entries keep only the measurements | the bench is a separate task, and it was taking the effort the vocabulary needed |
 | 8 Dec 2026 | A contract's dims may be symbols that a binding fills, with lifting and grouping; `group by` is the fifth connective | no strategy could take a field over time, and no phrase could loop over groups the data defines |
 | 8 Dec 2026 | Two steps written for assimilation (the downhill update, the error from the curvature) take a symbol for their dims and serve a likelihood fit as well | the fit needed exactly those steps, and a second copy would have been the duplication the base exists to prevent |
+| 8 Dec 2026 | A table is a compound noun of columns that share a dim | each column then carries its own units, and a group key can be one column |
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |

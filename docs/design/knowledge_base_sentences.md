@@ -1,7 +1,7 @@
-# Six sentences, worked
+# Seven sentences, worked
 
 This page is the evidence behind [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for six problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for seven problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -20,6 +20,7 @@ How the design came to its present form is in the repository's history and in th
 | Map a methane column | 2, the shape of the second | reuse: whether another application can use the general methods unchanged |
 | Find heatwaves | 5, two of them inside groups | time in the nouns, groups the data defines, an answer that is a table |
 | Estimate a return period | 3 or 5, by reading | two readings, four methods for one clause, methods ruled out by what is declared |
+| Rank facilities | 5, one inside a group | records in place of fields, matching and ordering |
 
 ## 1. Estimating a methane flux
 
@@ -571,16 +572,99 @@ So the stack has every ingredient of both readings and no recipe for either: not
 - "A large enough sample" is a yes or no the sentence declares. It is really a number that depends on the family and on how far into the tail the level sits.
 - The two readings tie.
 
-## Across the six sentences
+## 7. Ranking facilities
+
+> Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported.
+
+The first sentence with no field in it.
+Its nouns are records: detected plumes, and a register of facilities.
+It is filed under methane, because its plumes are what the flux sentence produces.
+
+### The parse
+
+```text
+plumes detected in a year          facility register
+   │  attribute_plumes (matching)  ◄──┘
+   ▼
+plumes, each with a facility
+   │  group by facility:
+   │    average_detected_rate (accumulation)
+   ▼
+average rate per facility, kg/h
+   │  convert_rate_to_annual (convert units)
+   ▼
+yearly amount per facility, t/yr
+   │  compute_excess_over_reported (combine)
+   ▼
+excess over reported
+   │  rank_facilities (ordering)
+   ▼
+facilities in order
+```
+
+### What it used for the first time
+
+| | |
+| --- | --- |
+| Two core verbs | matching and ordering had no clause until now; of the eleven, only flow and simulation are still unused |
+| An answer kind | an ordered list |
+| A table as columns | `facility_register` is a compound of `facility_locations` in m and `reported_emissions` in t/yr, sharing the dim `[facility]` |
+| A group key that is a column | the average groups the plumes by `attributed_plumes.facility` |
+
+### Selection
+
+The matching clause has three methods, and the basin decides.
+
+| Method | Verdict | Why |
+| --- | --- | --- |
+| upwind weighted match | admitted | the wind direction is given |
+| nearest neighbour | wrong answer | the sentence declares a dense basin, where the closest facility is not the likely one |
+| containment join | wrong answer | no facility outlines are given, only points |
+
+Declare the facilities well separated, and the nearest neighbour is admitted and faster.
+Take the wind direction away, and nothing can attribute: no plan is feasible.
+
+### What it reused, and what it had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| General strategies reached | 7 | |
+| Already there | 2 | the unit conversion of the flux sentence, and the neighbour search that is a step of local interpolation |
+| Edited | 1 | the unit conversion: its dims became a symbol, so an element can be a facility |
+| Added, general | 7 strategies, 1 verb, 2 properties | three ways to match, an average, a difference, a sort and a top-k |
+| Added, methane | 13 nouns, 5 clauses, 1 sentence | |
+
+`group by` served a third time with no edit, apart from letting its key be one part of a compound noun.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| nearest neighbour | kernellib `nearest_neighbors`, `radius_neighbors` | read | neighbours within one set, to build a graph; no pairing of two sets |
+| sort, top-k | pipekit `SortBy`, `Take` | read | on lists of items, returning the items; top-k is a full sort |
+| average per group | pipekit `GroupBy`, `Reduce` | read | the grouping and a general fold; the mean is the caller's |
+| upwind match, containment join | none | searched, not found | nothing in the stack pairs a plume with a source |
+
+Attribution, pairing what was detected with who emitted it, has no code in the stack.
+
+### Limits
+
+- The ranking is only as fair as the sampling. A facility looked at more often has more plumes, and one that emits below the detection limit has none. Both facts are in the residue, and the average's entry says so only in words.
+- "Emits all year at the average rate of the days it was seen" is a setting of the unit conversion, and it is the largest assumption in the chain.
+- No uncertainty is carried: the answer is an order with no statement of how sure it is.
+- Nothing computes.
+
+## Across the seven sentences
 
 **What was shared.**
-The core lists, the cost axes and the chain rules served all six; the fifth added a connective and made dims bindable, and the sixth used both unchanged.
+The core lists, the cost axes and the chain rules served all seven; the fifth added a connective and made dims bindable, and the sixth and seventh used both.
 One clause, `retrieve_column`, is used by two sentences.
 Three steps are used by more than one named method: `steady_mass_balance` (both flux methods), `observation_operator` (4D-Var and iterative least squares), and `threshold_above_background` with `connected_components` (the threshold mask and the group test).
 The fourth sentence reuses whole methods across applications, the mapping ones.
 The fifth reuses one step from another application, and adds four general methods of its own.
 The sixth takes two steps from the ocean's assimilation and two methods from the fifth.
-Of the 50 general strategies, nine now serve two applications, 19 only methane, 13 only extremes, five only the ocean and four are reached by no plan.
+The seventh reuses the unit conversion and the neighbour search.
+Of the 57 general strategies, nine now serve two applications, 24 only methane, 13 only extremes, five only the ocean and six are reached by no plan.
 
 **Where the code is.**
 Of 38 strategies, 33 have links to GeoStack code and five have a recorded search that found nothing.

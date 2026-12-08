@@ -37,6 +37,7 @@ m = max_i x_i
 
 - `estimate_heat_return_period`, clause `take_annual_maximum`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives extreme_of_a_sample).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives extreme_of_a_sample).
 
 ## In GeoStack
 

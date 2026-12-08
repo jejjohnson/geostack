@@ -47,6 +47,7 @@
       inputs: {field: column_enhancement_field}
       outputs: {field: column_mass_field}
       units: {from: "ppm m", to: "kg m-2"}
+      dims: {element: [cell]}
       # c = 10⁻⁶ M p / (R T): density of methane at 288.15 K and 1013.25 hPa, per ppm.
       # These are the defaults of plumax (convert_column_units), so the entry and the
       # code agree. The assumed temperature and pressure are where this step's error
