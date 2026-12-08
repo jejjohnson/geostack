@@ -56,7 +56,7 @@ slot(k) = h(k) mod m
 ```
 
 ```python
-table = {key: row for row, key in enumerate(keys)}; partner = [table.get(q) for q in queries]
+partner = [table.get(query) for query in queries]  # table: a dict from key to row
 ```
 
 ```sql

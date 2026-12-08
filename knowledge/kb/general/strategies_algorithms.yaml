@@ -903,4 +903,4 @@
   notations:
     tex:
       - "P(\\text{item } t \\text{ is kept}) = \\frac{k}{t}"
-    python: "if (j := rng.integers(0, t + 1)) < k: sample[j] = item"
+    python: "sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)"

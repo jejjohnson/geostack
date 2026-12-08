@@ -49,5 +49,5 @@ pop returns min_i k_i; push and pop each move one element along one path of the 
 ## Other notations
 
 ```python
-heapq.heappush(heap, (priority, item)); priority, item = heapq.heappop(heap)
+priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))
 ```

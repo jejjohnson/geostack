@@ -53,7 +53,7 @@ Settings: `k` = `1000`.
 ```
 
 ```python
-if (j := rng.integers(0, t + 1)) < k: sample[j] = item
+sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)
 ```
 
 ## Concepts it rests on

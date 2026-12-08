@@ -79,7 +79,7 @@
     tex:
       - "i = h(k) \\bmod m"
       - "A \\bowtie B = \\{ (a, b) : a.k = b.k \\}"
-    python: "table = {key: row for row, key in enumerate(keys)}; partner = [table.get(q) for q in queries]"
+    python: "partner = [table.get(query) for query in queries]  # table: a dict from key to row"
     sql: "SELECT * FROM a JOIN b USING (key)"
     pandas: "a.merge(b, on='key', how='inner')"
 
@@ -187,7 +187,7 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
-    python: "heapq.heappush(heap, (priority, item)); priority, item = heapq.heappop(heap)"
+    python: "priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))"
 
 - id: space_filling_key
   layer: general
