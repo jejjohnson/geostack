@@ -3012,3 +3012,29 @@ a.gs-co-tile:hover .gs-co-tname { text-decoration: underline; }
 .gs-co-meta { display: inline-block; margin-bottom: 0.3rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gs-muted); }
 .gs-co-topics { display: block; margin-top: 2px; font-size: 0.875rem; color: var(--gs-muted); }
 .gs-co-start { display: inline-block; margin-right: 0.5em; padding: 1px 8px; border: 1px solid var(--c); border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: var(--c); }
+
+/* ---------------------------------------------------------------------------
+   gs-ts-: the tech stack page. The layers reuse the course families
+   (.gs-co-inv, .gs-co-dif, …) for --c and --cb; a library chip's dot is its status. */
+:root {
+  --gs-ts-released: #23796d; --gs-ts-early: #d0702a; --gs-ts-planned: #5b6b74; --gs-ts-behind: #b4442f;
+}
+html.dark {
+  --gs-ts-released: #55b9aa; --gs-ts-early: #e8a06a; --gs-ts-planned: #a3b1b9; --gs-ts-behind: #e07a68;
+}
+.gs-ts-stack { display: flex; flex-direction: column; gap: 4px; }
+.gs-ts-layer { padding: 10px 12px; border: 1.4px solid var(--c); border-left-width: 4px; border-radius: 8px; background: var(--cb); }
+.gs-ts-lname { font-weight: 600; color: var(--c); }
+.gs-ts-lsub { margin-left: 0.5em; font-size: 0.8125rem; color: var(--gs-muted); }
+.gs-ts-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.gs-ts-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border: 1px solid var(--c); border-radius: 999px; font-size: 0.8125rem; color: inherit !important; text-decoration: none !important; background: var(--gs-surface, transparent); }
+a.gs-ts-chip:hover { text-decoration: underline !important; }
+.gs-ts-chip[class*="gs-ts-s-"]::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--s); }
+.gs-ts-s-released { --s: var(--gs-ts-released); }
+.gs-ts-s-early { --s: var(--gs-ts-early); }
+.gs-ts-s-planned { --s: var(--gs-ts-planned); }
+.gs-ts-s-behind { --s: var(--gs-ts-behind); }
+.gs-ts-ver { font-size: 0.75rem; color: var(--gs-muted); }
+.gs-ts-down { text-align: center; font-size: 0.75rem; color: var(--gs-muted); }
+.gs-ts-key { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 8px; font-size: 0.8125rem; }
+.gs-ts-key .gs-ts-chip { border: none; padding: 0; background: none; }

@@ -14,7 +14,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-The course form of the scientific-ML lens, on the arc of J.-A. Goulet's *Probabilistic Machine Learning for Civil Engineers*: representation, the model, the problem, physics in the loop, evaluation and decisions, with a new part on methodology (labels, validation without leakage, shift, calibration), which is where geoscience ML most often goes wrong. Part III is what you believe before any data; Part IV is what you compute once data arrive, after Osvaldo Simeone's split between estimation and learning, plus bilevel problems and the computation itself. The running example is mapping sea-surface height over the Gulf Stream from altimetry: OI, 4D-Var with QG and learned maps, validated, calibrated and scored.
+The course form of the [scientific-ML lens](#lens-scientific-ml), on the arc of J.-A. Goulet's *Probabilistic Machine Learning for Civil Engineers*: representation, the model, the problem, physics in the loop, evaluation and decisions, with a new part on methodology (labels, validation without leakage, shift, calibration), which is where geoscience ML most often goes wrong. Part III is what you believe before any data; Part IV is what you compute once data arrive, after Osvaldo Simeone's split between estimation and learning, plus bilevel problems and the computation itself. The running example is mapping sea-surface height over the Gulf Stream from altimetry: OI, 4D-Var with QG and learned maps, validated, calibrated and scored.
 
 +++
 
@@ -2057,6 +2057,6 @@ Deliverable: three maps of one year with their spreads, a score table on the dat
 From the artifact "Scientific ML: learning from geoscience data, with physics and honest uncertainty", draft of 5 December 2026, converted on 8 December 2026.
 Every section, chapter, table and sketch of the artifact is here, in the artifact's order; the chapter cards' fields keep their wording.
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
-Not linked, because their pages are not on this site yet: scientific-ML lens.
+Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 :::

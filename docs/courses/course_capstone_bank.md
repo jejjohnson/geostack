@@ -12,7 +12,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-Every course ends in a capstone, and every capstone is a row in a campaign. A campaign is one GeoStack application worked from a first look at the archive to a published answer, in six phases; at each phase the data, the model, the pipeline and the app change, and each course has one piece to build. This page is the entry point: the format every campaign shares, the theory behind how projects are scored, and a link to each application's campaign. All three campaigns are written out, each opening with its physics: methane, land extremes, and the ocean surface region by region. Sensor fusion and calibration are not campaigns of their own: fusion is a band inside the others, and calibration is the referee under every phase. All the courses are on the [course overview](#course-hub), and the libraries each campaign phase runs on are on the tech stack page.
+Every course ends in a capstone, and every capstone is a row in a campaign. A campaign is one GeoStack application worked from a first look at the archive to a published answer, in six phases; at each phase the data, the model, the pipeline and the app change, and each course has one piece to build. This page is the entry point: the format every campaign shares, the theory behind how projects are scored, and a link to each application's campaign. All three campaigns are written out, each opening with its physics: methane, land extremes, and the ocean surface region by region. Sensor fusion and calibration are not campaigns of their own: fusion is a band inside the others, and calibration is the referee under every phase. All the courses are on the [course overview](#course-hub), and the libraries each campaign phase runs on are on the [tech stack](#design-tech-stack) page.
 
 +++
 
@@ -205,5 +205,5 @@ The earlier grid, one project per course and application. It stays until each ap
 :class: dropdown
 From the artifact "Capstone bank: one campaign per application", 5 December 2026, converted on 8 December 2026. Capstone bank for the GeoStack courses, 5 December 2026. Campaigns and card descriptions follow the application and GeoBench pages of the GeoStack docs as read on this date.
 Every section and table of the artifact is here, in its order; the section links at its top became this page's contents.
-Not linked, because their pages are not on this site yet: tech stack.
+Not linked, because their pages are not on this site yet: nothing.
 :::
