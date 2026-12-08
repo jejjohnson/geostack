@@ -1,0 +1,634 @@
+# Implementation layer: where GeoStack implements each strategy.
+#
+# Every link was made by reading the source at the commit given.
+# `status: run` marks the links the bench executes (python -m geokb bench --backend geostack),
+# with what it measured under `ran`. The rest are `read`: checked by eye, never executed.
+#   strategy     the entry this code implements
+#   stack_layer  the GeoStack layer of the repository
+#   symbols      file, name and line of each function or class, at `commit`
+#   differs      how the code departs from what the entry says; empty when it does not
+#
+# `status: not_found` records a search that found nothing, with what was searched.
+
+# --- radtrax (GeoModels) ---
+- id: radtrax.sample_mean_covariance
+  layer: implementation
+  part: implementation
+  strategy: sample_mean_covariance
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "estimate_mean, estimate_cov_empirical"
+    result: "the background of each of three passes; every variant behaves as expected"
+  symbols:
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_mean, line: 62}
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_cov_empirical, line: 139}
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_cov_shrunk, line: 169}
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_cov_lowrank, line: 299}
+    - {path: src/radtrax/geo/matched_filter.py, name: EstimateMean, line: 614}
+    - {path: src/radtrax/geo/matched_filter.py, name: EstimateCovShrunk, line: 684}
+  differs: >-
+    The code offers more than the entry describes. The mean can be a median, a trimmed mean or
+    a Huber estimate, and the covariance can be shrunk (Ledoit–Wolf, OAS) or low-rank plus a
+    floor. Each of those is a strategy of its own that the knowledge base does not have yet.
+
+- id: radtrax.linear_amplitude_fit
+  layer: implementation
+  part: implementation
+  strategy: linear_amplitude_fit
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "apply_image, score_std"
+    result: "the column and its noise; the retrieved field agrees with the NumPy notation to 0.1 % of the noise"
+  symbols:
+    - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_image, line: 108}
+    - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_pixel, line: 76}
+    - {path: src/radtrax/_src/retrieval/score_noise.py, name: score_std, line: 33}
+    - {path: src/radtrax/geo/matched_filter.py, name: MatchedFilter, line: 233}
+  differs: ""
+
+- id: radtrax.matched_filter
+  layer: implementation
+  part: implementation
+  strategy: matched_filter
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/geo/matched_filter.py, name: ColumnEnhancement, line: 1289}
+    - {path: src/radtrax/geo/matched_filter.py, name: ApplyClusterMF, line: 823}
+    - {path: src/radtrax/geo/matched_filter.py, name: ApplyAdaptiveMF, line: 911}
+  differs: >-
+    The code already keeps the steps apart: ColumnEnhancement chains a mean estimator, a
+    covariance estimator, a target builder and the filter. It defaults to a median mean and a
+    Ledoit–Wolf covariance, and it builds the target from a forward model. Its docstring
+    describes a single background estimate, with no repeated passes. It also has two other answers to "where does the background come
+    from": one background per cluster of pixels, and one per local window.
+
+- id: radtrax.band_ratio_index
+  layer: implementation
+  part: implementation
+  strategy: band_ratio_index
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/mbmp.py, name: swir_contrast, line: 99}
+    - {path: src/radtrax/retrieval/mbmp.py, name: mbsp_signal, line: 172}
+    - {path: src/radtrax/retrieval/mbmp.py, name: mbmp_signal, line: 196}
+  differs: >-
+    The code works on two named short-wave infrared bands and fits a scale factor between
+    them on a background mask before taking the log ratio. It also has a multi-pass form
+    that compares with a reference scene of the same place.
+
+- id: radtrax.iterative_least_squares
+  layer: implementation
+  part: implementation
+  strategy: iterative_least_squares
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/var3d/solve.py, name: run_gauss_newton, line: 103}
+    - {path: src/radtrax/retrieval/var3d/solve.py, name: run_lbfgs, line: 76}
+    - {path: src/radtrax/retrieval/var3d/cost.py, name: build_cost_x, line: 89}
+  differs: >-
+    The code is a 3D-Var: the cost has a background term with a covariance, which the entry's
+    plain least squares does not. It also offers LBFGS and a dual solve in observation space.
+
+# --- plumax (GeoModels) ---
+- id: plumax.scale_by_constant
+  layer: implementation
+  part: implementation
+  strategy: scale_by_constant
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "convert_column_units"
+    result: "its factor for one ppm m is 6.7848e-7, the clause's to 0.01 %"
+  symbols:
+    - {path: src/plumax/_src/units.py, name: ppm_m_to_column_mass, line: 59}
+    - {path: src/plumax/geo/_src/plume_array.py, name: convert_column_units, line: 221}
+    - {path: src/plumax/geo/_src/plume.py, name: ColumnToMass, line: 1105}
+  differs: >-
+    The code computes the factor from a pressure and a temperature, and defaults to 101 325 Pa
+    and 288.15 K, which gives 6.785e-7 kg m-2 per ppm m. The convert_column_units clause now
+    uses the same air. Air 15 K colder changes the factor by 5.5 %, more than the 3 % the
+    strategy declares as its error.
+
+- id: plumax.threshold_mask
+  layer: implementation
+  part: implementation
+  strategy: threshold_mask
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "plume_mask, dilate"
+    result: "every variant of the scenario behaves as expected with this mask"
+  symbols:
+    - {path: src/plumax/geo/_src/plume_array.py, name: plume_mask, line: 89}
+    - {path: src/plumax/geo/_src/plume.py, name: PlumeMask, line: 376}
+    - {path: src/plumax/vetting/_src/morphology.py, name: dilate, line: 51}
+  differs: >-
+    The threshold is an absolute number, Otsu's, or a percentile, not k background standard
+    deviations. The code keeps every connected group above a minimum area (50 pixels by
+    default), not only the largest. Dilation is a separate function, used for vetting.
+
+- id: plumax.ime_flux
+  layer: implementation
+  part: implementation
+  strategy: ime_flux
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "IMEEstimate"
+    result: "relative error -0.16 to -0.15 on the baseline over 4 seeds (NumPy notation: -0.21 to -0.13)"
+  symbols:
+    - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
+    - {path: src/plumax/geo/_src/plume_array.py, name: plume_length, line: 371}
+    - {path: src/plumax/geo/_src/plume_array.py, name: pixel_area, line: 115}
+  differs: >-
+    The plume length is the largest distance between plume pixels, or the length of the
+    plume's skeleton, not the downwind extent. The wind speed is expected to be the calibrated
+    effective speed. The default uncertainty is 50 % of the flux, from Varon et al. (2018),
+    which the entry now declares too. The mass sum and the mass balance are inside one operator;
+    only the length is a function of its own.
+
+- id: plumax.cross_sectional_flux
+  layer: implementation
+  part: implementation
+  strategy: cross_sectional_flux
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: run
+  ran:
+    scenario: permian_point_source_v1
+    called: "CrossSectionalFlux"
+    result: "relative error -0.14 to -0.09 on the baseline over 4 seeds (NumPy notation: -0.18 to -0.06)"
+  symbols:
+    - {path: src/plumax/geo/_src/plume.py, name: CrossSectionalFlux, line: 926}
+    - {path: src/plumax/geo/_src/transects.py, name: cross_plume_transects, line: 90}
+    - {path: src/plumax/geo/_src/transects.py, name: transect_moments, line: 224}
+  differs: >-
+    The code reads the column along each line by interpolation, so the result does not depend
+    on how the wind is oriented to the pixel grid. It returns one flux per transect, and
+    leaves the mean to the caller: a flat profile of flux against distance is its check that
+    the plume is steady.
+
+# --- geotoolz (GeoStack) ---
+- id: geoops.threshold_steps
+  layer: implementation
+  part: implementation
+  strategy: threshold_above_background
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/segment/_src/array.py, name: threshold_mask, line: 153}
+    - {path: packages/geotoolz-ops/src/geoops/segment/_src/array.py, name: resolve_threshold, line: 114}
+  differs: The threshold is absolute, Otsu's or a percentile; there is no k-sigma rule.
+
+- id: geoops.connected_components
+  layer: implementation
+  part: implementation
+  strategy: connected_components
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/_src/labels.py, name: label_components, line: 99}
+  differs: It drops groups below a minimum area; choosing the largest group is left to the caller.
+
+- id: geoops.inverse_distance_weighting
+  layer: implementation
+  part: implementation
+  strategy: inverse_distance_weighting
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/_src/scattered.py, name: inverse_distance, line: 77}
+  differs: It uses the k nearest sources within a radius, and delegates the arithmetic to functax.
+
+# --- vardax (Core) ---
+- id: vardax.optimal_interpolation
+  layer: implementation
+  part: implementation
+  strategy: optimal_interpolation
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/models/optimal_interpolation.py, name: OptimalInterpolation, line: 30}
+  differs: >-
+    The code takes any linear observation operator and a prior mean, not only point sampling
+    of a zero-mean field. It solves with conjugate gradients without forming the covariance,
+    in observation space or in state space. The error variance comes from a separate
+    posterior adapter.
+
+- id: gaussx.optimal_interpolation
+  layer: implementation
+  part: implementation
+  strategy: optimal_interpolation
+  repo: jejjohnson/gaussx
+  commit: 39363791b1f20dc3d341372276275702740f37b4
+  stack_layer: Core
+  status: run
+  ran:
+    scenario: gulf_stream_like_field_v1
+    called: "conditional"
+    result: "mean and variance of each cell agree with the NumPy notation to 1e-9; every variant scores the same"
+  symbols:
+    - {path: packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py, name: linear_gaussian_update, line: 50}
+    - {path: packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py, name: conditional, line: 149}
+  differs: >-
+    linear_gaussian_update returns the posterior covariance in Joseph form, as an operator.
+    The bench calls conditional, on the joint Gaussian of a cell and its nearest observations:
+    it is the same estimate written as a conditional, and needs no observation operator.
+
+- id: kernellib.matern
+  layer: implementation
+  part: implementation
+  strategy: optimal_interpolation
+  repo: jejjohnson/kernellib
+  commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
+  stack_layer: Core
+  status: run
+  ran:
+    scenario: gulf_stream_like_field_v1
+    called: "Matern (nu = 1.5), gram"
+    result: "the covariance of each cell with its nearest observations"
+  symbols:
+    - {path: src/kernellib/_kernels/_stationary.py, name: Matern, line: 391}
+  differs: This is the covariance function the strategy's kernel setting names, not the strategy.
+
+- id: vardax.variational_assimilation
+  layer: implementation
+  part: implementation
+  strategy: variational_assimilation
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/models/strong_fourdvar.py, name: StrongFourDVar, line: 45}
+    - {path: src/vardax/_src/models/incremental_fourdvar.py, name: IncrementalFourDVar, line: 176}
+  differs: >-
+    StrongFourDVar is the entry. IncrementalFourDVar is a different loop (Gauss–Newton outside,
+    conjugate gradients inside) and deserves its own entry. There are also weak-constraint and
+    reduced-basis forms.
+
+- id: vardax.model_trajectory
+  layer: implementation
+  part: implementation
+  strategy: model_trajectory
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/models/_rollout.py, name: rollout, line: 101}
+  differs: It steps any model that offers step(state, dt), with optional checkpointing to bound memory.
+
+- id: sesmax.model_trajectory
+  layer: implementation
+  part: implementation
+  strategy: model_trajectory
+  repo: jejjohnson/sesmax
+  commit: 5eb38fdfed023e23216b7b7e1d4254c8ded9eb8e
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: packages/sesmax-ocean/src/sesmax_ocean/_src/qg/barotropic.py, name: BarotropicQG, line: 183}
+  differs: This is one model the trajectory can be run with, the quasi-geostrophic one, not the rollout.
+
+- id: vardax.observation_operator
+  layer: implementation
+  part: implementation
+  strategy: observation_operator
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/obs_operators/point.py, name: GridPointObs, line: 171}
+    - {path: src/vardax/_src/obs_operators/interp_obs.py, name: InterpObs, line: 18}
+  differs: ""
+
+- id: vardax.weighted_misfit_cost
+  layer: implementation
+  part: implementation
+  strategy: weighted_misfit_cost
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/obs_operators/point.py, name: point_obs_cost, line: 62}
+    - {path: src/vardax/_src/costs.py, name: strong_variational_cost, line: 397}
+  differs: >-
+    The covariance-weighted cost is built inside StrongFourDVar. The functions in costs.py are
+    mean-square costs in the style of 4DVarNet, weighted by two scalars, not by covariances.
+
+- id: vardax.adjoint_gradient
+  layer: implementation
+  part: implementation
+  strategy: adjoint_gradient
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/models/_rollout.py, name: rollout, line: 101}
+  differs: >-
+    There is no hand-written adjoint model. The gradient comes from reverse-mode automatic
+    differentiation through the rollout, with jax.checkpoint to bound its memory.
+
+- id: vardax.descent_update
+  layer: implementation
+  part: implementation
+  strategy: descent_update
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/minimisers.py, name: OptimistixMinimiser, line: 108}
+    - {path: src/vardax/_src/minimisers.py, name: OptaxMinimiser, line: 259}
+    - {path: src/vardax/_src/minimisers.py, name: minimise, line: 698}
+  differs: The default minimiser is BFGS from optimistix; a first-order optax minimiser is offered for large states.
+
+- id: vardax.laplace_covariance
+  layer: implementation
+  part: implementation
+  strategy: laplace_covariance
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/posterior/laplace.py, name: LaplaceCovariance, line: 27}
+    - {path: src/vardax/_src/posterior/gauss_newton.py, name: GaussNewtonHessian, line: 21}
+  differs: It returns the covariance as a lazy operator applied by conjugate gradients, not as a variance per cell.
+
+- id: vardax.ensemble_covariance
+  layer: implementation
+  part: implementation
+  strategy: ensemble_covariance
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/posterior/ensemble.py, name: EnsembleCovariance, line: 18}
+  differs: ""
+
+- id: vardax.learned_interpolator
+  layer: implementation
+  part: implementation
+  strategy: learned_interpolator
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/descent.py, name: learned_descent, line: 114}
+    - {path: src/vardax/_src/solver.py, name: solve_4dvarnet_1d_fixedpoint, line: 72}
+  differs: These are the solver loops of 4DVarNet. Whether they return an uncertainty was not checked.
+
+# --- searched and not found ---
+- id: geostack.local_optimal_interpolation
+  layer: implementation
+  part: implementation
+  strategy: local_optimal_interpolation
+  status: not_found
+  searched: >-
+    vardax and gaussx at the commits above, for "local", "neighbour", "nearest", "patch" and
+    "vecchia" among public functions and classes. vardax has patch utilities for time windows
+    and no interpolation limited to the nearest observations. The bench assembles one from
+    kernellib's Matern, gaussx's conditional and a SciPy neighbour search
+    (geokb/_src/bench/ssh_geostack.py), which is the function GeoStack lacks.
+
+- id: geostack.flag_predicate
+  layer: implementation
+  part: implementation
+  strategy: flag_predicate
+  status: not_found
+  searched: >-
+    geotoolz at the commit above. geoops.qa decodes quality bands of images (clouds, shadow,
+    saturation) and geoops marks invalid pixels; neither filters along-track points by a flag.
+
+# --- steps ---
+- id: geostack.binary_dilation
+  layer: implementation
+  part: implementation
+  strategy: binary_dilation
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/mask/_src/array.py, name: dilate_mask, line: 118}
+  differs: plumax has a second implementation, in JAX, at src/plumax/vetting/_src/morphology.py (dilate, line 51).
+
+- id: plumax.extent_along_direction
+  layer: implementation
+  part: implementation
+  strategy: extent_along_direction
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/geo/_src/plume_array.py, name: plume_length, line: 371}
+  differs: >-
+    It measures the largest distance between plume pixels, or the skeleton's length, with no
+    direction given. Nothing measures the extent along the wind.
+
+- id: plumax.masked_sum
+  layer: implementation
+  part: implementation
+  strategy: masked_sum
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
+  differs: The sum is inside IMEEstimate and is returned as ime_kg; it is not a function of its own.
+
+- id: plumax.steady_mass_balance
+  layer: implementation
+  part: implementation
+  strategy: steady_mass_balance
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
+    - {path: src/plumax/geo/_src/plume.py, name: CrossSectionalFlux, line: 926}
+  differs: >-
+    The balance is written twice, once inside each operator, and is not a function of its own.
+    The knowledge base says the two methods share this step; the code does not share it.
+
+- id: plumax.transect_integrals
+  layer: implementation
+  part: implementation
+  strategy: transect_integrals
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/geo/_src/transects.py, name: cross_plume_transects, line: 90}
+    - {path: src/plumax/geo/_src/transects.py, name: transect_moments, line: 224}
+  differs: ""
+
+- id: geostack.forward_jacobian
+  layer: implementation
+  part: implementation
+  strategy: forward_jacobian
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/obs_operators/tangent.py, name: obs_tangent, line: 11}
+  differs: >-
+    It returns the tangent-linear as an operator, not a matrix. radtrax builds a matched-filter
+    target the same way (src/radtrax/retrieval/matched_filter/target.py, linear_target_from_obs,
+    line 135).
+
+- id: geostack.gauss_newton_update
+  layer: implementation
+  part: implementation
+  strategy: gauss_newton_update
+  repo: jejjohnson/argminax
+  commit: d4f410afc6bf4858f3e988d386e5d9de5a5ff822
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/argminax/_src/solve/_gauss_newton.py, name: GaussNewtonCG, line: 29}
+  differs: >-
+    Each step is solved by conjugate gradients without forming the matrix, and
+    Levenberg–Marquardt damping is an option. radtrax calls optimistix's Gauss–Newton instead
+    (src/radtrax/retrieval/var3d/solve.py, run_gauss_newton, line 103).
+
+- id: vardax.variational_assimilation_laplace
+  layer: implementation
+  part: implementation
+  strategy: variational_assimilation_laplace
+  repo: jejjohnson/vardax
+  commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/vardax/_src/models/strong_fourdvar.py, name: StrongFourDVar, line: 45}
+    - {path: src/vardax/_src/posterior/laplace.py, name: LaplaceCovariance, line: 27}
+  differs: LaplaceCovariance is the default posterior of StrongFourDVar, so the pairing is already the library's own.
+
+- id: geostack.learned_segmentation
+  layer: implementation
+  part: implementation
+  strategy: learned_segmentation
+  status: not_found
+  searched: >-
+    plumax, radtrax and geotoolz at the commits above, for "unet", "segmentation model" and
+    "segformer". geoops.learn wraps scikit-learn estimators and any callable as operators
+    (SklearnOp, ModelOp); there is no fitted plume-segmentation network.
+
+# --- detection ---
+- id: radtrax.peak_exceedance_test
+  layer: implementation
+  part: implementation
+  strategy: peak_exceedance_test
+  repo: jejjohnson/radtrax
+  commit: 2b0a2ddfc1499987d383d0c215745d9b9c243268
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/matched_filter/core.py, name: detection_threshold, line: 170}
+    - {path: src/radtrax/geo/matched_filter.py, name: DetectionThreshold, line: 543}
+  differs: >-
+    The code gives the threshold for one pixel at a given false-alarm rate, from the
+    covariance and the target and not from the retrieved field. It does not correct for the
+    number of pixels and does not take the maximum: the caller passes a small rate (its
+    docstring suggests one in a million) and compares each pixel. The entry's test is that
+    threshold at the rate 1 − (1 − α)^(1/N), applied to the largest pixel.
+
+- id: plumax.empirical_null_quantile
+  layer: implementation
+  part: implementation
+  strategy: empirical_null_quantile
+  repo: jejjohnson/plumax
+  commit: 2a337fc68a48c6e2b15ed0570c6f9c4aafc48276
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/vetting/_src/null.py, name: null_pvalue, line: 147}
+    - {path: src/plumax/vetting/_src/null.py, name: null_masks, line: 32}
+  differs: >-
+    The code returns the share of null draws that score at least as well as the candidate,
+    a p-value, where the entry returns the quantile to compare with. They decide the same
+    way. The null draws are rotated and shifted copies of the candidate's mask inside the
+    same scene, not simulated noise, so the null keeps the scene's real clutter.
+
+- id: geostack.connected_excess_test
+  layer: implementation
+  part: implementation
+  strategy: connected_excess_test
+  status: not_found
+  searched: >-
+    plumax, radtrax and geotoolz at the commits above, for "cluster size", "cluster extent",
+    "family-wise", "Bonferroni" and "Šidák". The steps exist apart (geoops threshold_mask and
+    label_components, plumax null_pvalue); nothing sets a size limit for a whole scene at a
+    false-alarm rate. plumax.vetting tests one candidate's spectrum, which is a later question.
+
+- id: geostack.learned_scene_classifier
+  layer: implementation
+  part: implementation
+  strategy: learned_scene_classifier
+  status: not_found
+  searched: >-
+    plumax, radtrax and geotoolz at the commits above, for classes and functions named
+    "detect" or "classif". There is no fitted scene-level plume detector.
+
+- id: kernellib.nearest_observations
+  layer: implementation
+  part: implementation
+  strategy: nearest_observations
+  repo: jejjohnson/kernellib
+  commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: src/kernellib/_graph/_neighbors.py, name: nearest_neighbors, line: 62}
+  differs: >-
+    The code finds the neighbours of every point of a set among the same set, to build a
+    graph. The entry asks for the neighbours of another location, a grid cell, among the
+    observations. geoops also builds a KDTree over pixel centres for co-registration.

@@ -1,0 +1,329 @@
+"""Pages for people, written from the entries: one Markdown page per strategy.
+
+A page holds nothing that is not in the knowledge base. Its text is the entry's
+own fields, the entries it points to, the entries that point to it, and what
+selection decides for it in each sentence. Editing a page by hand is never
+right: edit the entry and render again.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from geokb._src import selection
+from geokb._src.entries import Entry, KnowledgeBase, by_part, core_verb, flatten
+
+
+AXES = ("time", "memory", "accuracy")
+
+
+def _sentences(text: str) -> str:
+    """One sentence per line, the house rule for Markdown."""
+    joined = " ".join(str(text).split())
+    return re.sub(r"(?<=[.!?]) (?=[A-Z])", "\n", joined)
+
+
+def _table(header: list[str], rows: list[list[str]]) -> str:
+    lines = ["| " + " | ".join(header) + " |", "|" + " --- |" * len(header)]
+    lines += ["| " + " | ".join(row) + " |" for row in rows]
+    return "\n".join(lines)
+
+
+def _link(name: str) -> str:
+    return f"[`{name}`]({name}.md)"
+
+
+def _dims(spec: Entry) -> str:
+    dims = spec.get("dims", [])
+    return "(" + ", ".join(dims) + ")" if dims else "scalar"
+
+
+def _contract(strategy: Entry) -> str:
+    rows = []
+    for role, key in (("input", "inputs"), ("output", "outputs")):
+        for name, spec in strategy["contract"].get(key, {}).items():
+            rows.append([role, f"`{name}`", _dims(spec), f"`{spec['units']}`"])
+    return _table(["", "Name", "Shape", "Units"], rows)
+
+
+def _steps(knowledge_base: KnowledgeBase, strategy: Entry) -> str:
+    rows = []
+    for position, name in enumerate(strategy["steps"], start=1):
+        step = knowledge_base.get(name)
+        if step is None:
+            # a plain label: the step is named and has no entry of its own
+            rows.append([str(position), f"`{name}`", "", "No entry yet."])
+            continue
+        summary = " ".join(str(step.get("summary", "")).split())
+        rows.append([str(position), _link(name), f"`{step['verb']}`", summary])
+    return _table(["", "Step", "Verb", "What it does"], rows)
+
+
+def _moods(strategy: Entry) -> str:
+    rows = []
+    for mood in strategy["satisfies"]:
+        needs = ", ".join(
+            f"`{key}` = {value}" for key, value in mood.get("preconditions", {}).items()
+        )
+        rows.append([f"`{mood['answer']}`", f"`{mood['criterion']}`", needs or "none"])
+    return _table(["Answer", "Criterion", "Needs the sentence to declare"], rows)
+
+
+def _costs(strategy: Entry) -> str:
+    rows = []
+    for axis in AXES:
+        cost = strategy["costs"].get(axis)
+        if cost is None:
+            continue
+        basis = str(cost.get("basis", "")).replace("_", " ")
+        rows.append([axis, f"`{cost['expr']}`", basis])
+    return _table(["Axis", "Declared", "Basis"], rows)
+
+
+def _detection_rates(record: Entry) -> str:
+    units = record["source_rate_units"].replace("-1", "⁻¹")
+    header = [
+        f"Source rate ({units})",
+        *[str(rate) for rate in record["detection_rate"]],
+    ]
+    shares = [f"{share:.0%}" for share in record["detection_rate"].values()]
+    table = _table(header, [["Scenes detected", *shares]])
+    note = (
+        f"On `{record['scenario']}`, {record['scenes']} scenes per rate; "
+        f"false alarms in {record['false_alarms']}."
+    )
+    return table + "\n\n" + note
+
+
+def _measured(strategy: Entry) -> str:
+    curves = [r for r in strategy["measured_by"] if "detection_rate" in r]
+    if curves:
+        return "\n\n".join(_detection_rates(record) for record in curves)
+    rows = []
+    for record in strategy["measured_by"]:
+        low, high = record["relative_error"]
+        rows.append(
+            [
+                f"`{record['scenario']}`",
+                f"`{record['variant']}`",
+                record["axis"],
+                f"{low:+.2f} to {high:+.2f}",
+                str(record["seeds"]),
+            ]
+        )
+    header = ["Scenario", "Variant", "Axis", "Relative error", "Seeds"]
+    return _table(header, rows)
+
+
+def _uses(knowledge_base: KnowledgeBase, name: str) -> list[str]:
+    """One line per sentence that can reach the strategy, with selection's decision."""
+    lines = []
+    for sentence in by_part(knowledge_base, "sentence"):
+        verdicts, plans = selection.select_sentence(knowledge_base, sentence)
+        feasible = [plan for plan in plans if plan.feasible]
+        best = feasible[0] if feasible else None
+        for parse in sentence["parses"]:
+            if parse["status"] != "accepted":
+                continue
+            for clause, _ in flatten(parse):
+                found = [
+                    verdict
+                    for verdict in verdicts[parse["id"]][clause]
+                    if verdict.strategy == name
+                ]
+                if not found:
+                    continue
+                verdict = found[0]
+                line = (
+                    f"- `{sentence['id']}`, clause `{clause}`: "
+                    f"{verdict.verdict.replace('_', ' ')}"
+                )
+                if verdict.reason:
+                    line += f" ({verdict.reason})"
+                line += "."
+                with_it = [plan for plan in plans if name in plan.strategies]
+                if with_it and best is not None and name in best.strategies:
+                    line += " It is in the plan selection chose."
+                elif with_it and any(plan.feasible for plan in with_it):
+                    line += " A feasible plan uses it, but a faster one was chosen."
+                elif with_it:
+                    line += f" No plan with it is feasible: {with_it[0].reason}."
+                lines.append(line)
+    return lines
+
+
+def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
+    blocks = []
+    for link in by_part(knowledge_base, "implementation"):
+        if link.get("strategy") != name:
+            continue
+        if link["status"] == "not_found":
+            searched = _sentences(link["searched"])
+            blocks.append("Searched for and not found.\nSearched: " + searched)
+            continue
+        header = f"**{link['repo']}** ({link['stack_layer']}), {link['status']}"
+        lines = [header + "."]
+        base = f"https://github.com/{link['repo']}/blob/{link['commit']}"
+        for symbol in link.get("symbols", []):
+            url = f"{base}/{symbol['path']}#L{symbol['line']}"
+            lines.append(f"- [`{symbol['name']}`]({url}) in `{symbol['path']}`")
+        if link.get("ran"):
+            ran = link["ran"]
+            lines.append("")
+            lines.append(f"Run by the bench on `{ran['scenario']}`: {ran['result']}.")
+        if link.get("differs"):
+            lines.append("")
+            lines.append("How the code differs from this entry:")
+            lines.append(_sentences(link["differs"]))
+        blocks.append("\n".join(lines))
+    return blocks
+
+
+def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
+    """Markdown page of one strategy.
+
+    Args:
+        knowledge_base: All entries.
+        name: Id of the strategy.
+
+    Returns:
+        The page, ending in a newline.
+
+    Raises:
+        KeyError: If there is no entry of that name.
+        ValueError: If the entry is not a strategy.
+    """
+    strategy = knowledge_base[name]
+    if strategy["part"] != "strategy":
+        raise ValueError(f"{name} is a {strategy['part']}, not a strategy")
+    verb = strategy["verb"]
+    core = core_verb(knowledge_base, verb)
+    verb_text = f"`{verb}`" if core == verb else f"`{verb}`, a kind of `{core}`"
+    parts = [f"# {name}", ""]
+    if strategy.get("aliases"):
+        parts += ["Also called: " + ", ".join(strategy["aliases"]) + ".", ""]
+    parts += [
+        f"Verb: {verb_text}.",
+        f"Rung: {strategy['rung']}.",
+        f"Layer: {strategy['layer']}.",
+        "",
+        _sentences(strategy["summary"]),
+        "",
+    ]
+    if strategy.get("hides"):
+        parts += ["## What the name hides", "", _sentences(strategy["hides"]), ""]
+    if strategy.get("steps"):
+        connective = strategy.get("connective", "then")
+        parts += [
+            "## Steps",
+            "",
+            f"The name stands for these steps, joined by `{connective}`.",
+            "",
+            _steps(knowledge_base, strategy),
+            "",
+        ]
+    if strategy.get("math"):
+        parts += ["## In maths", "", "```text", strategy["math"], "```", ""]
+    parts += ["## Contract", ""]
+    if strategy.get("contract"):
+        parts += [_contract(strategy), ""]
+    else:
+        parts += ["Not written yet: the entry names the step and nothing more.", ""]
+    settings = strategy.get("settings") or {}
+    if settings:
+        listed = ", ".join(f"`{key}` = `{value}`" for key, value in settings.items())
+        parts += [f"Settings: {listed}.", ""]
+    if strategy.get("satisfies"):
+        parts += ["## What it can answer", "", _moods(strategy), ""]
+    else:
+        parts += [
+            "## What it can answer",
+            "",
+            "Nothing on its own: it is a step inside other methods.",
+            "",
+        ]
+    if strategy.get("costs"):
+        parts += ["## Costs", "", _costs(strategy), ""]
+    if strategy.get("measured_by"):
+        parts += ["What the bench measured:", "", _measured(strategy), ""]
+    inside = [
+        other["id"]
+        for other in by_part(knowledge_base, "strategy")
+        if name in other.get("steps", [])
+    ]
+    uses = _uses(knowledge_base, name)
+    if inside or uses:
+        parts += ["## Where it is used", ""]
+    if inside:
+        parts += ["A step of " + ", ".join(_link(other) for other in inside) + ".", ""]
+    if uses:
+        parts += [*uses, ""]
+    implementations = _implementations(knowledge_base, name)
+    if implementations:
+        parts += ["## In GeoStack", ""]
+        for block in implementations:
+            parts += [block, ""]
+    notations = strategy.get("notations") or {}
+    if notations:
+        parts += ["## Other notations", ""]
+        for language, code in notations.items():
+            parts += [f"```{language}", str(code).rstrip(), "```", ""]
+    if strategy.get("requires"):
+        parts += ["## Concepts it rests on", ""]
+        for concept in strategy["requires"]:
+            statement = knowledge_base[concept]["statement"]
+            parts.append(f"- `{concept}`: {statement}")
+        parts.append("")
+    if strategy.get("sources"):
+        parts += ["## Sources", ""]
+        parts += [f"- {source}" for source in strategy["sources"]]
+        parts.append("")
+    return "\n".join(parts).rstrip("\n") + "\n"
+
+
+def index_page(knowledge_base: KnowledgeBase) -> str:
+    """Markdown index of every strategy page, grouped by core verb."""
+    groups: dict[str, list[Entry]] = {}
+    for strategy in by_part(knowledge_base, "strategy"):
+        core = core_verb(knowledge_base, strategy["verb"])
+        groups.setdefault(core, []).append(strategy)
+    parts = [
+        "# Strategies",
+        "",
+        "Every page here is written from the entries by `python -m geokb render`.",
+        "",
+    ]
+    for core in sorted(groups):
+        parts += [f"## {core}", ""]
+        rows = []
+        for strategy in sorted(groups[core], key=lambda entry: entry["id"]):
+            summary = " ".join(str(strategy.get("summary", "")).split())
+            rows.append([_link(strategy["id"]), strategy["rung"], summary])
+        parts += [_table(["Strategy", "Rung", "What it does"], rows), ""]
+    return "\n".join(parts).rstrip("\n") + "\n"
+
+
+def pages(knowledge_base: KnowledgeBase) -> dict[str, str]:
+    """Every page by file name: one per strategy, and the index as ``README.md``."""
+    out = {"README.md": index_page(knowledge_base)}
+    for strategy in by_part(knowledge_base, "strategy"):
+        out[f"{strategy['id']}.md"] = strategy_page(knowledge_base, strategy["id"])
+    return out
+
+
+def write_pages(knowledge_base: KnowledgeBase, directory: Path) -> list[Path]:
+    """Write every page under ``directory``, each through a temporary file.
+
+    Returns:
+        The paths written.
+    """
+    directory.mkdir(parents=True, exist_ok=True)
+    written = []
+    for file_name, text in pages(knowledge_base).items():
+        path = directory / file_name
+        temporary = path.with_suffix(".md.tmp")
+        temporary.write_text(text, encoding="utf-8")
+        temporary.replace(path)
+        written.append(path)
+    return written

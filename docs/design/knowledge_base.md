@@ -1,0 +1,964 @@
+# GeoStack knowledge base: a grammar for geoscience problems
+
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 8 Dec 2026 after four sentences were run end to end
+
+This doc designs one knowledge base for GeoStack.
+It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
+It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
+
+Four sentences have been written as entries, selected and run on a bench: estimating a methane flux, detecting a plume, mapping a methane column and mapping sea level.
+The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
+This doc states the design the four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection, its bench results and its code.
+Where something is planned and not built, the text says so.
+
+## Motivation
+
+GeoStack's knowledge is written down many times over, and each copy drifts.
+The same facts about a retrieval, a grid or a solver appear in thirteen course pages, three campaign pages, a tech-stack page, library design docs and agent skills.
+Every copy is kept by hand, so they fall out of step.
+
+The hard part of a GeoStack problem is the chain, not any single step.
+Estimating a methane flux is retrieve, then convert units, then mask, then quantify the source.
+Mapping sea level is select the valid tracks of each satellite, then map.
+Most teaching material, and most of jejknowledge so far, treats steps one at a time.
+
+The same knowledge serves different people.
+A maintainer needs one place to record what exists and how it works.
+A student needs to learn a method and apply it.
+Someone deciding on a system needs the trade-offs and the reasons.
+A researcher needs to see where the methods run out.
+Today each gets a separate document.
+
+The last attempt, jejknowledge, got the single step right and then grew outward too early: a learner model and a twelve-discipline atlas, over an implementation with four kinds of question and eight concepts.
+This design keeps its core and adds what was missing.
+
+## Objectives
+
+The knowledge base succeeds if each of these holds.
+
+1. **Translate.** Any GeoStack problem written in plain words can be broken into steps, each one a noun, a verb and a question, joined by named connectives.
+2. **Decide.** For each step, the method is chosen by rule from what the problem declares, and every rejected method keeps its reason.
+3. **Compose.** Steps chain into pipelines, and pipelines into larger ones, with a check that each output fits the next input.
+4. **Write once, render anywhere.** Each idea is stored once, with math, a shapes-and-units contract and code in as many languages as it needs. Courses, campaigns, decision records and docs are generated from it.
+5. **Serve four uses.** The same source lets a maintainer store and document, a student learn and apply, a consultant decipher and advise, and a researcher critique and improve.
+6. **Improve with use.** Whatever fails to parse or select becomes a finding, and reviewed findings change the vocabulary.
+7. **Stay small.** The top of the vocabulary is closed; growth happens underneath, and only on second use.
+8. **Prove it on known truth.** Every strategy, precondition, notation and sentence is exercised on simulated instances whose right answer is known.
+
+## The design at a glance
+
+A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain; the bench runs the chosen chain against known truth and feeds what it measured back into selection; four uses read the result.
+
+```mermaid
+flowchart TD
+  V["Vocabulary<br/>nouns, properties, verbs, strategies, moods"] --> P
+  S["Syntax<br/>rungs, connectives"] --> P
+  Q(["a problem in words"]) --> P["Parse<br/>problem to clauses, plus what was dropped"]
+  P --> X["Select<br/>a verdict per method per clause, then plans for the chain"]
+  X --> B["Bench<br/>run the plan against known truth"]
+  B -- measured error --> X
+  X --> D["Document"] & L["Learn"] & C["Decipher"] & I["Improve"]
+  D -- new entries --> V
+  I -- reviewed findings --> V
+```
+
+| Section | Covers | Objective |
+| --- | --- | --- |
+| Starting point: jejknowledge | what is reused, added and parked | all |
+| The vocabulary, The lexicon, How GeoStack fits, Knowledge areas | the words and how they are grouped | 1, 7 |
+| Languages | math, contract and code for each strategy | 4 |
+| Syntax | rungs and connectives | 3 |
+| Constraints, Selection, Decomposition | where constraints live, choosing methods, breaking problems down | 1, 2, 3 |
+| Rules against bloat, Entry format, The bench | keeping the vocabulary small, storing entries, testing on known truth | 4, 7, 8 |
+| Four uses, Views | who uses it and what they see | 4, 5 |
+| Continuous improvement | how findings change the vocabulary | 6 |
+| What exists, Gaps, Next steps, Open questions, Decision log | what is built, what comes next and what is settled | — |
+
+## Starting point: jejknowledge
+
+[jejknowledge](https://github.com/jejjohnson/jejknowledge) already answers one step of a problem: given a noun with its properties, a verb and the question asked, it picks the method.
+What it lacks is a way to chain steps.
+It records a pipeline as several unrelated problems, and its own spec notes that this loses the hard part.
+
+jejknowledge stores the same things under plain keywords.
+This doc pairs each grammar name with its keyword and drops the registry codes.
+
+| Grammar name | Keyword |
+| --- | --- |
+| knowledge area | category |
+| noun | shape |
+| adjective | property |
+| verb | action |
+| adverb | strategy |
+| language | notation |
+| mood | demanded answer |
+| concept | unit of mastery |
+| method selection | selection |
+
+**Kept from jejknowledge:** method selection with one verdict per method, the residue check, keeping rejected methods, and the three causes of a dead end.
+
+**Added here:** syntax (the role ladder and connectives), the check between chained steps, and a layered lexicon that GeoStack fills in for geoscience.
+Its three uses (teaching, consulting, research) are kept, and documenting is added as the first.
+
+**Parked:** the learner model (belief tracking per learner) and the twelve-discipline atlas.
+They are about 700 lines of spec over an implementation with four questions and eight concepts, and none of the three sentences needed them.
+
+## The vocabulary
+
+Every word belongs to exactly one part of speech.
+A word that passes no membership test stays out.
+
+| Part | Keyword | Membership test | Examples |
+| --- | --- | --- | --- |
+| Noun | shape | has a state you can store and index | sequence, set, grid field, point set, graph, quantity |
+| Adjective | property | changes which strategies are allowed; its value is declared on the problem | Gaussian noise, a declared prior covariance, a known wind direction |
+| Verb | action | an intent with no method and no cost | estimate, transform, invert; narrower: map, retrieve, detect |
+| Adverb | strategy | a method: a committed way of doing a verb, with a contract, costs and what it needs | by optimal interpolation, by a matched filter, by a threshold mask |
+| Mood | demanded answer | what answer is wanted, how it is judged correct, and by how much | a value with a calibrated interval; yes or no with at most one false alarm in a hundred |
+| Connective | — | builds a phrase out of phrases | then, for each, given, until |
+| Concept | unit of mastery | one idea a learner holds or doesn't | sampling adequacy, the detection limit, units bookkeeping |
+
+Every word is also filed under a category (a knowledge area, below), for browsing only; categories play no part in selection.
+
+**A strategy is a method, and nothing else.**
+A strategy is one method with one verb.
+Its settings are a field inside it, and its `rung` says how big it is (Syntax, below).
+
+**A mood has three parts: a kind, a criterion and parameters.**
+The kind is one of eleven (yes or no, a set, a value, a distribution, and so on).
+The criterion says how the answer is judged, and the parameters say by how much.
+
+```yaml
+# clause detect_plume
+answer: {kind: boolean, criterion: false_alarm_rate_at_most, params: {rate: 0.01}}
+```
+
+The mood matters because the same noun and verb asked as a different question allow different strategies.
+"Map sea level" as a best guess and as a map with calibrated errors are two moods, and plain 4D-Var serves only the first.
+
+**A named method is a word to translate, not a basic word.**
+"Matched filter", "integrated mass enhancement" and "4D-Var" are names people hand over, and each hides several steps and choices.
+In the knowledge base such a name is an alias for a phrase: an entry that lists its `steps`, each of which is an entry, and a `hides` field that says what the name does not.
+The validator refuses a step that has no entry.
+
+```yaml
+id: ime_flux
+aliases: [integrated mass enhancement, IME]
+steps: [masked_sum, extent_along_direction, steady_mass_balance]
+hides: >-
+  That the last step is an inversion, not an integral: it assumes the plume is steady ...
+```
+
+## The lexicon: four layers
+
+The vocabulary is layered from general to specific.
+Each layer only narrows the one above it: a domain word is a compound of general words, and nothing below can add to the core.
+GeoStack is not a layer of its own; it is one domain plus one implementation (next section).
+
+| Layer | Holds | Membership test | Examples | Changed by |
+| --- | --- | --- | --- | --- |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of answer, ten cost axes, four connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
+| Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
+| Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
+
+The validator enforces the direction: an entry may build only on its own layer or a more general one.
+
+### Applications inside a domain
+
+The domain layer is split by application, each in its own folder: `domain/geoscience/methane/` and `domain/geoscience/ocean/` so far.
+An application holds its nouns, its domain strategies, its clauses, its sentences and its bench scenarios.
+Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
+
+One rule keeps the split honest: an application may not build on another application.
+What two applications have in common has to be a general word, so reuse between them is forced through the general layer and can be counted.
+
+```text
+map_xch4 (methane) builds on sla_field, which belongs to ocean      ← refused by the validator
+```
+
+`python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
+The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean.
+
+| Sentence | Entries it reaches | General strategies it reaches | Of those, also serving the other application |
+| --- | --- | --- | --- |
+| estimate a methane flux | 61 | 17 | 1 |
+| detect a plume | 44 | 13 | 1 |
+| map sea level | 49 | 13 | 6 |
+| map a methane column | 31 | 5 | 5 |
+
+The column map needed no new strategy and no edit to an existing one: it added seven nouns and two clauses, all its own.
+Across the whole general layer, six of 36 strategies now serve both applications, 20 serve only methane, seven only the ocean and three no sentence.
+
+### General verbs
+
+Each general verb is one core verb with a narrower intent, stored as `is`.
+Selection matches a clause to strategies on the narrower verb, so a method for retrieving a column is not offered for assimilating an ocean state, though both invert.
+A clause may also be written with a core verb, which then covers every narrower verb under it.
+
+| Core verb | General verbs in use | Strategies under them |
+| --- | --- | --- |
+| Estimation | map, estimate statistics | optimal interpolation, its local form; sample mean and covariance |
+| Transformation | convert units, observe | scale by a constant; an observation operator |
+| Simulation | forecast | a model trajectory |
+| Inversion | retrieve, assimilate, quantify a source | matched filter, iterative least squares; 4D-Var; mass enhancement, cross-sectional flux |
+| Classification | mask, detect | threshold mask, learned segmentation; peak and group tests |
+| Accumulation | integrate | masked sum, transect integrals |
+| Filtering | select | a flag predicate, nearest observations |
+
+Twelve general verbs exist, each added when a sentence needed it.
+Matching, ordering, traversal and flow have none yet, because no sentence has used them.
+
+Two placements are easy to get wrong.
+The matched filter is a retrieval, not a classification: it returns an amount in every pixel, not a label.
+Turning a plume into a source rate is an inversion, not an accumulation: it recovers a cause from its effect through an assumed steady plume.
+
+### Domain words are compounds
+
+A domain noun is a general noun plus declared properties, or a compound of general nouns, not a new kind:
+
+- a **column enhancement field** is a scalar grid field in ppm m;
+- a **plume** is a column mass field together with the mask of its pixels;
+- **along-track sea level** is values, their positions and their quality flags;
+- a **plume detection** is a decision, one yes or no about a scene.
+
+```yaml
+id: plume
+parts: {field: column_mass_field, mask: plume_mask}
+main: field
+```
+
+Compound nouns also solve a problem of syntax: "then" hands one thing to the next clause, and some steps need two.
+
+Domain strategies are compounds too, but the compound is rarely the one the name suggests.
+Integrated mass enhancement reads like "an integral over a plume, times wind speed, divided by plume length".
+Translated step by step it is a masked sum, a length, and a mass balance that is an inversion.
+If a domain word can't be written as a compound, that is a finding: either a property is missing or the word is genuinely new.
+Eddies and heatwaves are still the open tests, because both are events in time, not shapes in space.
+
+## How GeoStack fits
+
+GeoStack is the geoscience domain plus one implementation of it.
+Its own package layers already follow the lexicon's layers, which gives a direct test of the stack's architecture.
+
+| GeoStack layer | Libraries | Implements words from | Example |
+| --- | --- | --- | --- |
+| Core | gaussx, functax, integrix, kernellib, argminax, filterax, vardax, pipekit, and others | the general layer | Gaussian linear algebra in gaussx; variational assimilation in vardax; pipelines in pipekit |
+| GeoNumerics | gridax, geophysix, spectraldiffx, diagnostix, radiomax, tracerax | general strategies on geophysical grids | finite differences and spectral derivatives on a model grid |
+| GeoStack | geotoolz | domain nouns as containers | a grid field is `GeoArray`, a swath `GeoSwath`, a point set `GeoPoints` |
+| GeoModels | plumax, radtrax, sesmax | domain strategies | a Gaussian plume model in plumax; a radiative-transfer forward model in radtrax |
+| Apps | geoapps | domain sentences run for users | the methane monitoring and attribution pipeline |
+
+GeoStack's three campaigns (methane, land extremes, ocean surface) are the domain's example sentences, and its courses are views over the general and domain layers.
+
+**The rule this gives the stack.**
+A library may only implement words from its own lexicon layer or above.
+A Core library that imports a GeoNumerics library is implementing a general word with a domain dependency, which is a layering error.
+The tech-stack review found three such imports (kernellib and filterax import geophysix; filterax and vardax import diagnostix), so the lexicon turns an existing loose end into a checkable rule.
+
+Another stack fits the same way.
+A medical-imaging toolkit would reuse the core and general layers unchanged and add its own domain words (voxel, lesion) and implementation; the methane flux sentence and a tumour volume sentence would share every general verb.
+
+## Knowledge areas (categories)
+
+The vocabulary splits into regions by part of speech and by where the thing lives: in memory for one call, or at rest and at scale over time.
+
+|  | Nouns | Verbs |
+| --- | --- | --- |
+| In memory, one call | Data structures | Algorithms |
+| At rest or at scale, over time | Databases | Orchestration |
+
+| Area | Holds | Rungs | Seed words |
+| --- | --- | --- | --- |
+| Data structures | nouns and adjectives in memory | ⓪ | array, grid field, swath, point set, graph, tree, sparse matrix, Kronecker operator; sorted, gridded, low-rank, symmetric positive definite |
+| Algorithms | verbs and adverbs in memory | ①–④ | sort, search, solve, factorise, interpolate, filter, optimise; iteratively, recursively, preconditioned |
+| Databases | nouns at rest, and the verbs that only apply to stored nouns | ⓪ at rest | table, catalog, chunked store, index, partition, version; query, join, append; partitioned, versioned, spatially indexed |
+| Orchestration | mostly connectives at scale | above ⑥ | schedule, fan out, backfill, cache; for each partition, when new data arrives, retry until done |
+| Engineering | the rules for writing words down | all | one role per name, naming, tests, versions, deprecation |
+
+Many words exist in more than one area.
+"Sort" in memory is "order by" at rest; "map" in an algorithm is "fan out" in orchestration; "index" is both a data structure and a database object.
+These are one word with a scale adverb ("at rest", "distributed"), not separate entries.
+That keeps translation between areas inside the grammar.
+
+## Languages
+
+Every strategy has one math entry, one contract of dimensions and units, and any number of code entries (notations): NumPy and SciPy, JAX, SQL, Rust, and whatever comes next.
+Math says what it is.
+The contract says what goes in and comes out.
+Each notation is one way to write it, and every notation must honour the same contract.
+The mood is not a language: it is an input that picks the strategy.
+
+Worked entry: *map sea level by optimal interpolation* (verb: map, under Estimation).
+Symbols, with shapes for $N$ grid cells and $M$ observations: $\boldsymbol{\mu}_x \in \mathbb{R}^{N}$ is the prior mean of the field, $\mathbf{y} \in \mathbb{R}^{M}$ the observations, $\mathbf{H} \in \mathbb{R}^{M \times N}$ the observation operator that samples the grid at the observation points, $\boldsymbol{\Sigma}_x \in \mathbb{R}^{N \times N}$ the prior covariance, $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{M \times M}$ the observation-error covariance, $\mathbf{G} \in \mathbb{R}^{N \times M}$ the gain and $\boldsymbol{\mu}_{x \mid y} \in \mathbb{R}^{N}$ the posterior mean.
+
+$$
+\mathbf{G} = \boldsymbol{\Sigma}_x \mathbf{H}^\top ( \mathbf{H} \boldsymbol{\Sigma}_x \mathbf{H}^\top + \boldsymbol{\Sigma}_\varepsilon )^{-1}
+$$
+
+$$
+\boldsymbol{\mu}_{x \mid y} = \boldsymbol{\mu}_x + \mathbf{G} ( \mathbf{y} - \mathbf{H} \boldsymbol{\mu}_x )
+$$
+
+| Language | Entry |
+| --- | --- |
+| Math | the two equations above |
+| Contract | observation values (obs), observation locations (obs, coord), grid locations (cell, coord) → mean (cell), variance (cell); values in the field's units, variance in those units squared |
+| NumPy and SciPy | `K_gX @ solve(K_XX + noise * eye(M), y)` |
+| JAX | the same line with a lineax solve, so it traces under `jit` and differentiates |
+| SQL | none: dense linear algebra has no natural SQL form |
+
+The contract is written on arrays with free unit symbols, such as `{value}` and `{length}`, so that one strategy serves sea level in metres and any other field.
+The clause that uses it fills the symbols in (Selection, below).
+
+The verb "map" has a math entry too, but only a signature: from observations on a point set to a field on a grid.
+The equation belongs to the strategy.
+
+A missing notation is information, not a gap to fill: it says which languages suit which strategies.
+The pattern runs the other way too.
+"Average sea surface temperature by region" (Accumulation) is natural in SQL (`GROUP BY`), pandas, xarray and Polars, and awkward in raw JAX.
+
+**Notation follows scale.**
+In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or TypeScript.
+
+**Translations are checked, not trusted.**
+Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
+Two cases of this exist: with `--backend geostack` the methane bench runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
+Most strategies still have a single NumPy line.
+
+## Syntax: rungs and connectives
+
+Parts of speech say what kind of word something is; the rung says how big a phrase it is.
+The two are separate axes.
+Rungs and connectives are the syntax jejknowledge was missing.
+
+| Rung | What it is | Stored as | Takes |
+| --- | --- | --- | --- |
+| structure | a thing the others act on | a noun with properties | — |
+| primitive | one equation, no state | a strategy with no steps | arrays |
+| algorithm | several primitives joined by connectives | a strategy with `steps` | arrays |
+| model | a method that carries fitted state | a strategy that needs a trained or fitted object | arrays |
+| step | one method applied to real things | a clause: a verb, an input noun, an output noun and a mood | nouns |
+| recipe | steps joined by connectives | a sentence, with its parses | nouns |
+| orchestration | when and where recipes run | not designed yet | recipes |
+
+Settings are not a rung.
+A threshold has no meaning apart from the method it tunes, so settings are a field of the strategy.
+
+**Connectives** build a rung out of lower rungs.
+
+| Connective | Symbol | What the validator checks at the join | Example |
+| --- | --- | --- | --- |
+| then | ∘ | the output noun of one clause is the input noun of the next | retrieve, then convert, then mask, then quantify |
+| given | \| | the noun is supplied by the sentence | quantify the flux given the wind |
+| for each | map | the phrase's input is one element of the collection | for each satellite, select the valid tracks |
+| until | fixed point | the phrase's output is its own input | iterate until the cost stops falling |
+
+Orchestration connectives (when new data arrives, retry, backfill) are named in the knowledge areas and not yet entries.
+
+**Rules.**
+
+1. **Calls go down only.** An algorithm contains primitives and algorithms below it; a recipe contains steps.
+2. **A recipe of recipes is a recipe.** Sentences nest; that is the recursion. No sentence has used it yet.
+3. **Arrays below the step, nouns from the step up.** Strategies are written on arrays. A clause connects a strategy to real things through a **binding**: which noun feeds which slot of the contract, and what the free units are here.
+4. **Settings stop at the clause.** A binding may fix a strategy's settings for its clause; a sentence never does.
+5. **One role per name.** Every public name in code sits on exactly one rung.
+
+```yaml
+# clause retrieve_column: the matched filter knows nothing about methane, the binding does
+bindings:
+  matched_filter:
+    inputs:  {samples: hyperspectral_scene, target: unit_absorption_spectrum}
+    outputs: {amount: column_enhancement_field}
+    units:   {signal: "uW cm-2 sr-1 nm-1", amount: "ppm m"}
+```
+
+There are two kinds of leaf, on different axes.
+A primitive is where *computation* bottoms out.
+A concept is where *understanding* bottoms out.
+Every strategy lists the concepts it requires.
+
+**What "then" cannot say.**
+It passes one noun along a straight chain.
+A problem whose steps branch and rejoin needs a connective that does not exist yet; compound nouns have covered every case so far.
+
+## Constraints
+
+A constraint is never a word of its own.
+Each one attaches to exactly one place in the grammar, decided by two questions: who states it, and what it limits.
+
+| Kind | Stated by | Limits | Lives on | Keyword | Example |
+| --- | --- | --- | --- | --- | --- |
+| Fact about the data | the problem | the noun | an adjective | property value | errors are Gaussian; the grid is uniform; concentrations are positive |
+| Demand on the answer | the problem | the result | the mood | demanded answer parameters | error below 2 cm; output non-negative; delivered daily |
+| Requirement of a method | the method's author | when it may be used | the adverb | strategy preconditions | optimal interpolation needs a declared covariance, and Gaussian noise if its variance is read as an interval |
+| System budget | the user or client | time, accuracy and other costs of the answer | the sentence | budgets on cost axes | results within an hour; a flux within 25 % |
+| Capacity | where it runs | what is available | the context | context fields | 16 GB of memory, no GPU, Python only |
+| Agreement between steps | the syntax | each join | the connective | compatibility check | same frame, same grid, same units |
+
+**Hard and soft.**
+A hard constraint filters: a strategy that breaks one gets a verdict (wrong answer, undetermined, unbound or infeasible) and is out.
+A soft constraint ranks: it adds to a strategy's cost but leaves it allowed.
+The same physical fact can be either.
+Take a methane enhancement $\mathbf{x} \in \mathbb{R}^{N}$ on $N$ pixels, observations $\mathbf{y} \in \mathbb{R}^{M}$, an observation operator $\mathbf{H} \in \mathbb{R}^{M \times N}$, an observation-error covariance $\boldsymbol{\Sigma}_\varepsilon \in \mathbb{R}^{M \times M}$ and the cost $\mathcal{J}(\mathbf{x}) \in \mathbb{R}$.
+As a hard demand on the answer, positivity means the strategy must solve
+
+$$
+\mathcal{J}(\mathbf{x}) = ( \mathbf{y} - \mathbf{H} \mathbf{x} )^\top \boldsymbol{\Sigma}_\varepsilon^{-1} ( \mathbf{y} - \mathbf{H} \mathbf{x} )
+$$
+
+$$
+\mathbf{x}^\star = \mathrm{argmin}_{\mathbf{x} \ge \mathbf{0}} \ \mathcal{J}(\mathbf{x})
+$$
+
+and an unconstrained least-squares fit is rejected as a wrong answer.
+As a soft preference, it becomes a penalty or prior inside a strategy, and the unconstrained fit is only ranked lower.
+
+### System constraints
+
+Memory, speed, accuracy and the like are system constraints.
+They work the same way everywhere: every strategy declares its **costs** on a short, closed list of axes, as functions of the problem's sizes (N grid cells, M observations, T time steps), and the problem declares **budgets** on the same axes.
+Selection compares the two: a cost over a hard budget makes the strategy infeasible, and within budget the costs rank it.
+
+Ten axes are declared, in three groups, and two are derived.
+The list is closed, like the eleven verbs: a new axis is a deliberate decision, not something a single problem adds.
+
+| Group | Axis | A strategy declares | A budget says | Over "then" | Over "for each" |
+| --- | --- | --- | --- | --- | --- |
+| Resources | Time | run time as a function of size, e.g. O(N³) for a dense solve | results within an hour | adds | multiplies by the count, divides by workers |
+| Resources | Memory | peak memory, e.g. O(N²) for a dense covariance | 16 GB per machine | the larger peak, if steps run one at a time | multiplies by workers |
+| Resources | Storage | bytes kept at rest, intermediates included | under 2 TB for the archive | adds what is kept | multiplies by the count |
+| Resources | I/O | bytes read and written, and number of requests | read each scene once | adds | multiplies by the count |
+| Quality | Accuracy | error bound or approximation order | SSH error below 2 cm | propagates; needs an error model | unchanged |
+| Quality | Stability | sensitivity to conditioning and precision | stable in float32 | the weakest step | unchanged |
+| Quality | Robustness | behaviour with gaps, outliers and missing values | tolerates 30% cloud cover | the weakest step | unchanged |
+| Guarantees | Reproducibility | deterministic or not | bit-for-bit reruns | every step must be | every run must be |
+| Guarantees | Differentiability | gradients available or not | gradients for training | every step must be | every run must be |
+| Guarantees | Splittability | the dimensions it can be split along, such as tiles, time or ensemble members, or whether it streams | runs larger than memory | the intersection of the steps' splits | sets how "for each" can run in parallel |
+| Derived | Money | — | under €200 a month | computed from time, storage and I/O at the context's prices | computed |
+| Derived | Energy | — | a carbon budget | computed from time on the context's hardware | computed |
+
+Money and energy are never declared by a strategy, because they depend on where it runs.
+They are computed from the resource axes and the context's prices and hardware.
+
+Left out on purpose: maintainability and code quality (engineering rules, not selection), and data freshness ("within three hours of the overpass" is a time budget on the whole pipeline, measured from the data's arrival).
+
+**Costs compose through the syntax.**
+Because each connective has a rule for each axis, a whole pipeline's time, memory and accuracy can be computed from its steps and checked against the budget.
+A pipeline can then fail its budget even when every step passes its own, which is exactly the kind of finding a step-by-step check misses.
+
+**Correctness has two halves.**
+Whether the answer is the right *kind* of answer is the mood's correctness criterion, and breaking it is a wrong answer, never a cost.
+*How* accurate it is sits on the accuracy axis, as a budget.
+
+**Capacities live in the context.**
+A budget says what the answer may cost; the context says what is available: memory per machine, accelerators, languages, how many workers.
+"Fits in memory" is a relation between the data's size and the machine, not a property of the data.
+So the context is an entry of its own, named by the sentence, and "fits in memory" is a check of a strategy's memory cost against it.
+The choice of notation falls out of the context too.
+
+In grammar terms: adjectives describe nouns, mood parameters qualify the question, preconditions belong to adverbs, budgets and the context are the setting of the sentence, and the compatibility check is agreement between its parts.
+
+## Selection
+
+Selection has two stages, because a chain can break a budget that every step meets on its own.
+
+**Stage one: a verdict per strategy per clause.**
+Before it, the residue check rejects a parse whose answer needs a fact the parse dropped.
+Then every strategy whose verb matches the clause's gets exactly one verdict, checked in this order.
+
+| Verdict | Meaning |
+| --- | --- |
+| wrong answer | it has no mood with the clause's kind and criterion, or a precondition of that mood is violated |
+| undetermined | a precondition reads a property the sentence left unknown |
+| unbound | it could answer, and the clause has no binding from its nouns to the strategy's contract |
+| infeasible | its declared time or memory is over the budget or the context on its own |
+| admitted | none of the above |
+
+A step that cannot answer a question by itself is not a candidate: a strategy with no moods, such as a masked sum, is never offered for a clause.
+
+What a strategy needs depends on the question, so preconditions are listed per mood.
+Optimal interpolation as a best linear estimate needs a covariance; only reading its variance as a calibrated interval needs Gaussian noise.
+
+Verdicts for the last clause of the methane sentence:
+
+| Strategy | Verdict | Reason |
+| --- | --- | --- |
+| mass enhancement | admitted | wind direction and wind uncertainty are declared |
+| cross-sectional flux | admitted | the same |
+| steady mass balance | unbound | it is a step inside the two above, with no binding of its own |
+
+The rejected rows are kept: they become the edge-case lessons in a course and the trade-off record in a design review.
+The verdict says which kind of "no" it is.
+For a sea level map with calibrated errors, plain 4D-Var is a wrong answer, and 4D-Var with a Laplace posterior answers the question and is infeasible in the time given: "not possible" and "possible, and too costly here" are different things to tell someone.
+
+**Stage two: plans for the whole chain.**
+The admitted strategies are combined, one per clause, and each combination is costed through a rule per axis.
+
+$$
+t = \sum_i n_i t_i
+$$
+
+$$
+m = \max_i m_i
+$$
+
+$$
+\varepsilon = \sqrt{ \sum_i \varepsilon_i^2 + \sum_g \varepsilon_g^2 }
+$$
+
+Here $t_i$, $m_i$ and $\varepsilon_i$ are the time, memory and relative error of clause $i$, $n_i$ is how many times it repeats inside a "for each", and $\varepsilon_g$ is the relative uncertainty of a given noun $g$, such as the wind.
+These are defaults.
+Adding errors in quadrature assumes they are independent, so a sentence can name another rule, and a new rule is one line of code:
+
+```yaml
+# in a sentence whose errors are not independent
+compose: {accuracy: add}
+```
+
+Plans of all accepted parses are ranked together, feasible ones first and fastest first.
+Two readings of one sentence can use different verbs, and a strategy has one verb, so "which method is best" is answered across parses, not inside a clause.
+
+**Measured evidence overrules declared numbers.**
+A chain the bench has run on a scenario of the same sentence is costed with what was measured:
+
+$$
+\varepsilon = \sqrt{ \varepsilon_\text{chain}^2 + \sum_g \varepsilon_g^2 }
+$$
+
+where $\varepsilon_\text{chain}$ is the largest relative error the bench measured for exactly that chain, with the given nouns exact.
+A measurement belongs to a whole plan, not to a step: the bench compares the end of the chain with the truth.
+A chain the bench has not run keeps its declared errors, and `--evidence declared` ignores the bench.
+
+| Plan for the methane flux ends in | Declared | Measured | Chosen under |
+| --- | --- | --- | --- |
+| mass enhancement | 0.52, over the 0.25 tolerance | 0.23 | measured |
+| cross-sectional flux | 0.25 | 0.21 | declared |
+
+**What selection still cannot do.**
+When an accuracy cannot be written as one relative error, selection has nothing to compare with a budget.
+The two detection tests are both feasible and ranked by time alone; the bench reports that one sees fainter sources, and only a sentence that asks for a sensitivity could use that.
+
+**The type check between clauses.**
+Every connective joins the output noun of one clause to the input noun of the next, and the validator requires them to be the same noun, with the same frame, grid and units.
+This is what rejected the first parse of the methane sentence: the retrieval gives ppm m and the mask takes kg m⁻².
+A stored parse marked rejected must keep failing, and a test checks that it does.
+
+## Decomposition
+
+A problem parses top-down in three moves:
+
+1. **Sentence to clauses.** The intake step splits the problem into clauses joined by connectives, and lists the facts it dropped (the residue).
+2. **Clause to strategy.** Each clause is one input noun, a verb and a mood, and selection picks its strategy. Joins are type-checked.
+3. **Strategy to leaves.** The chosen strategy unfolds through its `steps` to primitives; each lists the concepts it requires.
+
+If a clause has no allowed strategy, there are three causes, checked in order: it was parsed wrong, it can't be answered with the data given, or the library has a gap.
+
+```mermaid
+flowchart TD
+  R["Estimate the methane flux of a point source<br/>from one hyperspectral scene, given the wind"]
+  R --> A["retrieve column<br/>retrieve: scene to ppm m"]
+  R --> U["convert units<br/>convert: ppm m to kg m⁻²"]
+  R --> M["mask plume<br/>mask: field to plume"]
+  R --> G["quantify flux<br/>quantify a source: plume to kg s⁻¹"]
+  A --> F["matched filter"] --> F1["sample mean and covariance"] & F2["linear amplitude fit"]
+  G --> E["mass enhancement"] --> E1["masked sum"] & E2["extent along the wind"] & E3["steady mass balance"]
+```
+
+The sentence reads as three steps, and the join check requires the fourth: converting units is a step of its own, with its own assumption about the air's temperature and pressure.
+
+**A sentence keeps every parse that was tried.**
+An accepted parse is one reading; a rejected one is kept with its reason.
+For detecting a plume, the reading "there is a plume if the flux is above zero" is stored as rejected: it is given a wind the sentence does not supply, and its answer is a rate, not a yes or no.
+
+Swapping one strategy for another changes one line of a plan; the parse keeps its shape.
+
+## Rules against bloat
+
+These rules keep the vocabulary small enough to stay coherent.
+
+1. **Closed lists at the top.** The eleven verbs, the kinds of answer, the noun kinds and the cost axes don't grow without review. Everything new is a narrower version of an existing word. One addition has been made, and is marked proposed: `quantity`, a noun with no dimensions, because a flux is none of the other eight kinds.
+2. **Second use.** A word enters the vocabulary only when two sentences need it. Until then it lives inside its sentence.
+3. **One word, many aliases.** regrid, resample and remap are one verb with aliases. An alias never gets its own entry.
+4. **A named method is an alias for a phrase.** It gets an entry that lists its steps and what it hides; it is never a basic word.
+5. **A step is an entry.** A method may not name a step that the knowledge base cannot describe.
+6. **A method's verb is that of the step that produces its answer.** Integrated mass enhancement ends in a mass balance, so it is an inversion.
+7. **Scale is an adverb.** The same word at rest or distributed is one entry with a scale adverb.
+8. **Properties must bite.** A property is real only if it changes which strategies are allowed.
+9. **Domain nouns are compounds.** A plume or a heatwave is a general noun plus properties until proven otherwise.
+10. **Pages are generated.** No page restates a word; it links to it.
+
+## Entry format
+
+Every word is one entry, stored once as YAML under `knowledge/kb/`, and every page is generated from entries.
+One format serves all parts; fields that don't apply are left out.
+Thirteen parts exist: verb, answer, axis, noun, property, connective, concept, strategy, clause, sentence, context, scenario and implementation.
+
+A strategy, as stored (shortened):
+
+```yaml
+id: ime_flux
+layer: domain                  # core | general | domain | implementation
+part: strategy
+rung: algorithm                # primitive | algorithm | model
+verb: quantify_source          # one verb, core or narrower
+aliases: [integrated mass enhancement, IME]
+summary: >-
+  A name for three steps: add up the plume's mass, measure the plume's length, and turn
+  mass per length into a source rate with the wind speed.
+hides: >-
+  That the last step is an inversion, not an integral ...
+math: "IME = A Σ_masked Ω;  L = downwind extent of the mask;  Q = U · IME / L"
+steps: [masked_sum, extent_along_direction, steady_mass_balance]
+connective: then
+
+contract:                      # on arrays; units may hold free symbols
+  inputs:
+    column_mass: {dims: [cell], units: "kg m-2"}
+    mask:        {dims: [cell], units: "1"}
+    wind_speed:  {dims: [],     units: "m s-1"}
+  outputs:
+    flux:        {dims: [],     units: "kg s-1"}
+settings: {length: downwind_extent}
+
+satisfies:                     # moods it can answer, each with what it needs
+  - answer: point_value
+    criterion: best_estimate
+    preconditions: {wind_direction_known: true}
+  - answer: distribution
+    criterion: calibrated_interval
+    preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
+
+costs:                         # expressions in the sentence's size symbols
+  time:     {expr: "4*P", basis: illustrative}
+  memory:   {expr: "2*P", basis: illustrative}
+  accuracy: {expr: "0.5", basis: code_default}
+measured_by:                   # what the bench found, and for which chain
+  - scenario: permian_point_source_v1
+    variant: baseline
+    plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
+    axis: accuracy
+    relative_error: [-0.21, -0.13]
+    seeds: 8
+
+guarantees: {reproducibility: true, differentiability: false, splittability: []}
+requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # concepts
+notations:
+  numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
+sources:
+  - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"
+```
+
+Three fields carry most of what running the sentences taught.
+
+- **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), or `data_dependent` when no number can be declared and the bench must measure it. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the context's speed, so they can be compared with "within an hour".
+- **`measured_by` names the plan.** The bench measures a chain, so the record says which one.
+- **`hides`.** What a reader of the name alone would get wrong.
+
+The other parts use fewer fields.
+
+| Part | Its own fields |
+| --- | --- |
+| noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
+| clause | `verb`, `input`, `given`, `output`, `preserves`, `answer`, `bindings` |
+| sentence | `text`, `answer`, `declares`, `given`, `residue`, `sizes`, `budgets`, `context`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
+| context | memory, bytes per number, arithmetic rate, workers, languages |
+| scenario | see The bench |
+| implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
+| concept | `statement`, and `reveals`: what its absence looks like from outside |
+
+**Links to code.**
+An implementation entry ties a strategy to the function that implements it, at a fixed commit, and says how the code differs from the entry.
+
+```yaml
+id: plumax.ime_flux
+strategy: ime_flux
+repo: jejjohnson/plumax
+commit: 2a337fc6...
+status: run                    # read | run | not_found
+symbols:
+  - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
+differs: >-
+  The plume length is the largest distance between plume pixels ... The mass sum and the
+  mass balance are inside one operator; only the length is a function of its own.
+```
+
+`read` means the code was checked by eye, `run` that the bench executes it, and `not_found` records a search that found nothing, with what was searched.
+The `differs` text is where the knowledge base and the code correct each other: it changed two numbers in the entries, and it produced two design issues in plumax.
+
+**A known weakness.**
+A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, context).
+These should be two entries, since one problem is run many times.
+
+## The bench
+
+The bench makes fake instances with known truth, so every claim in the knowledge base can be checked against a right answer.
+It is the fifth component, next to the vocabulary, syntax, selection and the uses, and without it the rest is unverified.
+
+**What it holds.**
+
+| Part | What it is | Built so far |
+| --- | --- | --- |
+| Referee | for each domain, the simplest model that is still the real physics, used as truth | a Gaussian plume; a random field of known covariance |
+| Generator | a way to make observations of that truth | a linear imaging spectrometer; altimeter tracks with noise and flags |
+| Scenario | a sentence, a parse, a truth, observations, what the solver may see, and a tolerance | four, one per sentence |
+| Variant | a scenario with one deliberate defect, naming what it tests and whether the plan should pass | twenty-two across the four |
+
+**Every variant names what it tests, and says whether the plan should pass.**
+A variant tests a concept, an axis or the sentence itself.
+A variant that tests nothing is decoration and is removed.
+
+```yaml
+id: permian_point_source_v1
+runner: methane
+sentence: estimate_methane_flux
+parse: retrieve_convert_mask_quantify
+truth:
+  referee: gaussian_plume
+  source_rate_kg_per_s: 0.1389        # 500 kg/h
+  wind_speed_m_per_s: 3.0
+  air_temperature_K: 288.15
+visible_to_solver: [hyperspectral_scene, unit_absorption_spectrum, wind_estimate]
+expected: {relative_tolerance: 0.25}
+variants:
+  - {id: baseline, expect: pass, tests: sentence/estimate_methane_flux}
+  - {id: wind_estimate_low_by_30pct, wind_error: -0.30, expect: fail, tests: axis/accuracy}
+  - {id: air_colder_by_15K, air_temperature_K: 273.15, expect: pass, tests: concept/units_bookkeeping}
+  - {id: cloud_over_one_side, hidden: one_side, expect: fail, tests: concept/sampling_adequacy}
+```
+
+A variant expected to fail is as useful as one expected to pass: the bench fails only when an outcome is *not as expected*.
+
+**Rules for building a scenario.**
+
+- **The referee and the plan must not share constants.** If both convert units with one number, a wrong value cancels. The referee has its own air.
+- **A pass can be two errors cancelling.** A wind estimate 30 % too high passes, because the mask loses mass; the same error the other way fails. Both variants are kept, and the scenario says why the first passes.
+- **One draw cannot test calibration.** The sea level scenario averages over four simulated fields.
+- **A yes-or-no answer is scored as a rate.** A detection variant is many scenes that differ only in their noise, and it passes when its share of "yes" is on the right side of a limit.
+- **A wrong covariance barely changes a map and ruins its error bars.** Skill and calibration are separate numbers for that reason.
+
+**What it lets the knowledge base check.**
+
+| Check | Status |
+| --- | --- |
+| Sentences: the selected plan behaves as each variant expects | done for all four, on every change |
+| Accuracy: the error of a chain is measured and stored in `measured_by` | done for two flux chains and two detection tests |
+| Evidence: selection uses what was measured | done |
+| Translations: a second notation agrees with the first | done for the methane plan (NumPy against radtrax and plumax) and the sea level mapping (NumPy against kernellib and gaussx) |
+| Verdicts: a strategy rejected as a wrong answer really fails | not done |
+| Time and memory: measured on scenarios of growing size | not done; every such cost is illustrative |
+
+**A ladder of realism.**
+Scenarios climb from toy instances, to referee physics, to realistic simulations, to real data with some truth withheld, to real data.
+Each rung adds what the one below can't break, and a measurement says which rung it was made on.
+Everything so far is on the referee rung, and it is too kind in known ways: the spectrometer is linear in the column, the scenes have white noise with no clutter, and the ocean is a random field at one instant.
+
+**For each use.**
+
+| Use | What the bench gives it |
+| --- | --- |
+| Document | runnable examples for every entry |
+| Learn | exercises with known answers; variants that teach the concept they probe |
+| Decipher | a twin of the client's problem, to try the options on before touching their data |
+| Improve | measured evidence for or against a strategy, and scenarios no strategy can solve |
+
+GeoBench is the bench for the geoscience domain.
+The bench itself is general, and another domain would bring its own referees.
+
+## Four uses: document, learn, decipher, improve
+
+The same knowledge base serves four people.
+Documenting comes first: it is what puts knowledge in.
+The other three read it, and all of them parse and select the same way.
+They differ in their goal, what they bring, what they get, and what they are allowed to change.
+That last column is why they are uses, not just views.
+
+| Use | Who | Goal | Brings | Gets | Rejected strategies become | May change |
+| --- | --- | --- | --- | --- | --- | --- |
+| Store and document | maintainer | one accurate record of what exists and how it works | a library, a method, a dataset, a worked example | library docs, agent skills, a searchable reference | the "when not to use this" notes | entries under existing words: new strategies, notations, examples, costs, links to code |
+| Learn and apply | student | parse and solve a problem on your own | a sentence, and where the learner is | lessons, exercises, a capstone | edge-case lessons | nothing in the vocabulary; only the learner's progress |
+| Decipher and advise | consultant | turn someone else's vague problem into a clear, answerable one | a client's problem in their own words, their constraints, their context | the parsed problem, what is missing or unanswerable as posed, and ranked options with trade-offs | the trade-offs, each with its reason | values for this engagement, with their source |
+| Critique and improve | researcher | a better vocabulary | sentences that fail to parse or select | findings: gaps, missing properties, new strategies | evidence for or against a strategy | the structure: new top-level words, axes, splits and merges, after review |
+
+Two uses write to the knowledge base, at different depths.
+Documenting fills in entries beneath the existing words and follows the rules against bloat.
+Research changes the structure itself, and only through review.
+Learning and deciphering keep their state on the side (the learner's progress, the client's measurements).
+
+The consultant deciphers; the client decides.
+The knowledge base turns a problem stated in someone else's words into one it can answer, says what can't be answered with the data given, and ranks the options with their trade-offs.
+The choice between them stays with the person who owns the problem.
+
+**Learning has two modes: study and explore.**
+A student studies: a goal, a path ordered by the concepts each word requires, exercises, and progress tracked.
+A scholar explores: no goal beyond understanding, no assessment, following links from one word to its neighbours across categories (where else does this verb appear, which strategies share this concept, how does this read in SQL and in JAX).
+Both change nothing in the vocabulary, so by the permission test they are one use.
+The difference is the shape of what they read: a path for study, the graph itself for exploration.
+Exploring is also where cross-domain patterns get noticed, such as the same filter appearing in ocean mapping and in methane persistence, so a scholar's observations go into the improvement loop like anyone else's.
+
+## Views
+
+Views are the pages a use renders.
+Nothing is authored as a page; every page is a query, so changing a word changes every page that uses it.
+
+| View | Rendered for | Query | Status |
+| --- | --- | --- | --- |
+| Strategy page | document, learn | one strategy: its fields, its steps, what selection decides for it in each sentence, its code links, what the bench measured | built: `python -m geokb render` |
+| Course page | learn | all words in one category, ordered by the concepts they require, with sentences as exercises | not built |
+| Campaign page | learn, decipher | a set of sentences about one application, parsed and selected | not built |
+| Decision record | decipher | one sentence selected under a client's constraints, with every rejection and its reason | the `select` command prints it; no page |
+| Gap report | improve | clauses with no allowed strategy, recurring residue, links not found | not built |
+| Library docs, agent skills | document | the words one repo implements, with their rung | not built |
+
+The strategy pages are in `pages/strategies/`, and a test fails when they are older than the entries.
+A page is also a check on its entry: an entry with no contract, or a step with no entry, shows on the page as a hole.
+
+The GeoStack courses and the three campaigns are still the larger test: if the knowledge base is right, they come out as queries instead of being hand-kept.
+That claim is the least supported one here, because entries hold little prose.
+
+## Continuous improvement
+
+Every parse does two jobs.
+It translates a question into clauses someone can act on, and whatever fails to parse is a finding about the vocabulary.
+The knowledge base improves as a side effect of being used.
+
+```mermaid
+flowchart LR
+  Pr["Problem"] --> Pa["Parse"] --> Se["Select"] --> Ac["Act"]
+  Pa -- unknown word, residue --> Fi["Findings"]
+  Se -- no strategy --> Fi
+  Ac -- outcome differs --> Fi
+  Fi --> Re["Review<br/>second use, no bloat"] --> Vo["Vocabulary"]
+  Vo -- used by every parse --> Pa
+```
+
+| Signal | Where it shows up | What it becomes |
+| --- | --- | --- |
+| A word the vocabulary doesn't have | parse | a candidate word; promoted on second use |
+| Residue: a dropped fact the mood needed | parse | a missing property on a shape |
+| A clause with no allowed strategy | select | a gap, after ruling out a bad parse and missing data |
+| A strategy nothing ever rejects | select | a property or mood that is too coarse |
+| A ranked-lower strategy that wins in practice | act | a corrected cost or dominance rule |
+
+**Limits of "everything decomposes".**
+
+- **Parses are not unique.** One question can parse several ways; keeping each one's rejections is what makes the difference teachable.
+- **Solving every clause is not solving the problem.** The joins between clauses fail on their own: frames, units, timing. That is why the compatibility check exists, and why chaining is its own concept to master.
+- **Some questions lose their point when stripped.** The residue check is the guard: if the dropped facts are the ones the answer needs, the parse is rejected.
+- **Early on, most parses will fail.** That is the loop working, not the design failing.
+
+**Measure it.**
+Two numbers say whether the loop works: the share of incoming problems that parse and select fully should rise, and the rate of new top-level words should fall towards zero while the general and domain layers keep growing underneath.
+
+**Who runs the review.**
+The review step is the critique-and-improve use: findings collect from every parse, from every use, and only a reviewed finding changes the vocabulary.
+A learner's failed exercise and a client's surprising outcome are both findings.
+
+## What exists
+
+| Piece | Where | State |
+| --- | --- | --- |
+| Entries | `knowledge/kb/` | 210, of thirteen parts |
+| Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
+| Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
+| Bench | `python -m geokb bench` | four scenarios; the methane flux and sea level plans also run through GeoStack code |
+| Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
+| Pages | `python -m geokb render` | one per strategy |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 41: eight run, 28 read, five searched and not found |
+| Tests | `pytest` | 57, and seven more with the GeoStack libraries installed |
+
+## Gaps
+
+| Gap | Why it matters | Proposal |
+| --- | --- | --- |
+| Evidence for time and memory | accuracy is measured for four chains; every other cost is a number chosen by hand | measure on scenarios of growing size, per context |
+| Uncertainty that travels | a field goes through the chain with no uncertainty attached, so a reported interval treats a bias as noise | let a noun carry its error, at least as a declared property |
+| A clause that knows what comes next | the retrieval clause asks for physical units, which rules out an index that would have served detection | let a clause's answer depend on the clause that consumes it, or write a second clause |
+| Branching | "then" is a straight chain | a connective for steps that split and rejoin |
+| Realism of a measurement | selection trusts one easy scenario over a number meant for real scenes | a measurement states its rung of realism, and selection prefers the highest |
+| Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one axis, or report ties |
+| Criteria | a criterion is free text, and two that mean the same thing do not match | a closed list, like verbs |
+| An answer in every cell | no kind of answer says "a value in every pixel"; a criterion stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
+| Gathering | after "for each satellite" the results are treated as one set, and nothing says so | a connective or a rule that collects |
+| Shared contracts | three mapping strategies share one contract and one binding, by repetition | a named contract several strategies point to |
+| How general the general layer is | one sentence written to test reuse found it for mapping; 20 of 36 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
+| Bindings repeated between applications | the column map's clauses copy the sea level ones with other nouns and units | the shared contract below would remove the copy |
+| Units in the names of a runner's keys | the mapping runner read `noise_m`, which was wrong for a column in ppb | scenario keys carry no units; the scenario declares them once |
+| Where general code lives | fourteen general strategies are implemented in radtrax and plumax, where only methane users will find them | the layering rule allows it; decide whether they should move to Core libraries |
+| Nested recipes | "a recipe of recipes is a recipe" has never been used | a sentence that contains another |
+| Problem and run | a sentence entry mixes the reusable problem with one run of it | two entries |
+| Unit arithmetic | units are compared as text, so `m s-1` and `m/s` differ | a units library |
+| Namespaces | entry ids are global, and two parts have already collided on a name | a namespace per part |
+| Verbs for input/output and delivery | load, store, query, plot, publish, serve and alert fit none of the eleven verbs | decide whether the core needs more verbs, or show each is a narrower existing one |
+| Datasets | nouns are kinds, but problems run on real data | datasets as instances of domain nouns, each pointing at a STAC catalog |
+| The parser | the intake step is a person or an agent, and neither has an interface yet | expose lookup, parse and select as a small interface agents can call |
+| Prose for teaching | entries hold a summary and what a name hides, and no narrative | decide what a course page needs beyond the entries |
+| Populating it | the knowledge exists today in 13 courses, the tech-stack page and library docs | extract entries from those pages, sentence by sentence |
+
+## Next steps
+
+The first milestone, one real problem end to end, is passed four times over.
+
+- [x] Fix the entry format and write the methane sentence's words as entries in it.
+- [x] Build the first bench scenario against a Gaussian plume of known rate.
+- [x] Add frame, grid and units to nouns, so the check between clauses has something to compare.
+- [x] Store a sentence with its parses, and type-check each join.
+- [x] Select per clause, then cost the chain.
+- [x] Write a second and a third sentence to test the choices of the first.
+- [x] Link every strategy to GeoStack code, and run some of the links.
+- [x] Render one view from the entries.
+- [x] Run the retrieval through radtrax and the sea level map through gaussx and kernellib.
+- [ ] Run the assimilation reading of the sea level sentence, through vardax.
+- [ ] Expose as settings the choices the code makes differently (plume length, threshold rule, groups kept).
+- [ ] Act on the code findings: plumax issues 484 and 485.
+- [x] Split the domain layer by application, and count reuse.
+- [x] A sentence written to test reuse: map a methane column with the sea level sentence's methods.
+- [ ] A sentence from the land-extremes campaign, to test events in time.
+- [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
+- [ ] A course or campaign page, compared with the hand-kept one.
+- [ ] Split a sentence into the problem and a run of it.
+
+## Open questions
+
+- [ ] **Where do bindings live?** Inside the clause today. They could be entries of their own once many clauses share methods.
+- [ ] **How is a model stored?** A model is a strategy that needs fitted state. The three in the knowledge base are all "undetermined" in every sentence, because no trained model is declared, so nothing has tested the format.
+- [ ] **Where do events in time go?** Eddies, heatwaves and persistent emitters are not shapes in space.
+- [ ] **Where does code-only detail live?** Chunking, caching and IO have no math. Proposed: scale adverbs and orchestration connectives, never new verbs.
+- [ ] **How does a sentence ask for a sensitivity?** Detection needs a budget such as "see a source of 50 kg/h nine times in ten" before selection can rank its tests.
+- [ ] **Should shared preconditions be stated once?** They are repeated in every mood of a strategy.
+- [ ] **Who reads it first?** People browsing generated pages, or agents in the repos.
+- [ ] **Who reviews findings?** A person, a pull request, or an automated check with a person signing off.
+- [ ] **Is exploring its own use?** Proposed: a mode of learning, since it changes nothing.
+- [ ] **Do input/output and delivery need core verbs?**
+- [ ] **Where does cadence go?** "Daily" fits as a mood parameter and as a time budget.
+- [ ] **Does documenting need a gate?** A strategy needs a link to code or a recorded search. It does not need to pass a scenario.
+- [ ] **Is there a verb for validating?** Scenarios have metrics (relative error, skill, calibration, detection rate), and no clause checks an answer.
+- [ ] **Which categories do the other courses query?** Maths, geospatial, numerical methods, scientific ML, modelling, operators, visualisation and apps have none.
+
+## Decision log
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 6 Dec 2026 | The bench is a core component: generators, referee physics, scenarios with known truth, and flaws that each name the concept, precondition or constraint they test | without known truth, verdicts, costs, translations and parses are unverified claims |
+| 6 Dec 2026 | Constraints attach to one place each (property, mood, precondition, budget, compatibility); system constraints are ten declared cost axes plus two derived ones (money, energy), composed through the connectives | lets a whole pipeline be checked against its budget, not only each step |
+| 6 Dec 2026 | Four uses (store and document, learn and apply, decipher and advise, critique and improve), separated by what each may change; pages are views those uses render | the uses share one selection but need different permissions; documenting fills in entries, only research changes the structure |
+| 6 Dec 2026 | One math entry and contract per strategy, any number of code notations, checked against each other | the same strategy runs in SciPy, JAX, SQL or Rust depending on scale |
+| 6 Dec 2026 | Plain keywords (category, shape, property, action, strategy, notation, demanded answer, unit of mastery), no registry codes | the codes carried no meaning and made the design hard to read |
+| 6 Dec 2026 | Build on jejknowledge rather than start again; park its learner model and atlas | its selection already works; the parked parts outran the implementation |
+| 6 Dec 2026 | Add syntax: the role ladder as phrase size, connectives as composition, nested recipes as recursion | jejknowledge can't express a pipeline, which is where GeoStack problems are hard |
+| 6 Dec 2026 | A four-layer lexicon (core, general, domain, implementation); GeoStack is the geoscience domain plus one implementation, and a library may only implement words from its own layer or above | keeps the top of the vocabulary closed while it grows underneath |
+| 6 Dec 2026 | The demanded answer is the mood, an input to selection, not a language | the same verb asked as a different question picks a different strategy |
+| 6 Dec 2026 | Two leaves: rung ① primitives for computation, units of mastery for understanding | they answer different questions and both are needed |
+| 6 Dec 2026 | A model sits on rung ③: a verb bound to its fitted nouns | settles noun versus verb for models |
+| 6 Dec 2026 | The compatibility check between clauses is required for sentences | it is the type check that makes a parse valid |
+| 8 Dec 2026 | A strategy is a method with one verb and a rung (primitive, algorithm or model); settings are a field of it | "strategy" had three meanings |
+| 8 Dec 2026 | Selection has two stages: a verdict per clause, then plans for the chain under a rule per axis; a sentence may replace a rule | a chain can break a budget every step meets, and errors are not always independent |
+| 8 Dec 2026 | A clause binds its nouns to a strategy's array contract | methods know nothing about the domain |
+| 8 Dec 2026 | Preconditions are per mood | a method can be valid for one question and not another |
+| 8 Dec 2026 | A named method is an alias for a phrase of steps, with a field for what it hides; a step must be an entry | names such as "matched filter" hide information |
+| 8 Dec 2026 | Narrower verbs, each tied to a core verb, choose the candidates for a clause | a method for retrieving a column should not be offered for assimilating a state |
+| 8 Dec 2026 | A method's verb is that of the step that produces its answer | the mass enhancement was filed as an integral and is an inversion |
+| 8 Dec 2026 | Every strategy has a link to GeoStack code at a fixed commit, or a recorded search; the link says how the code differs | the code corrected two numbers in the entries, and the entries produced two design issues in the code |
+| 8 Dec 2026 | Selection uses what the bench measured for a chain on the same sentence, in place of what its steps declare | a declared 50 % rejected a method the bench found within tolerance |
+| 8 Dec 2026 | The knowledge base lives in the geostack repository, under `knowledge/`, with the design in `docs/design/` | it describes the whole stack, not one library |
+| 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |

@@ -1,0 +1,26 @@
+# Core layer: noun kinds and the closed property vocabulary.
+# The first eight kinds are the nouns of the archived DPA's geoscience audit.
+# `quantity` is new and still proposed: the methane sentence ends in a single number,
+# and none of the eight kinds is zero-dimensional.
+- {id: sequence, layer: core, part: noun, summary: values along one ordered index}
+- {id: set, layer: core, part: noun, summary: an unordered collection of records}
+- {id: tree, layer: core, part: noun, summary: a hierarchy with one parent per node}
+- {id: graph, layer: core, part: noun, summary: nodes joined by edges}
+- {id: geometry, layer: core, part: noun, summary: points, lines and polygons in a frame}
+- {id: grid_field, layer: core, part: noun, summary: values sampled on a regular grid}
+- {id: point_cloud, layer: core, part: noun, summary: values at scattered locations}
+- {id: volume, layer: core, part: noun, summary: values sampled on a three-dimensional grid}
+- {id: quantity, layer: core, part: noun, status: proposed, summary: one value with units}
+
+# Properties a problem may declare. Any property may also be `unknown`.
+- {id: frame, layer: core, part: property, type: text, summary: coordinate reference frame of a georeferenced noun}
+- {id: grid, layer: core, part: property, type: text, summary: identity of the grid the values sit on}
+- {id: units, layer: core, part: property, type: text, summary: physical units of the values}
+- {id: noise, layer: core, part: property, type: "enum[gaussian, non_gaussian]", summary: distribution of the measurement noise}
+- {id: linear_regime, layer: core, part: property, type: boolean, summary: the signal is small enough for a linearised forward model}
+- {id: background_fraction, layer: core, part: property, type: number, summary: share of elements that carry no signal}
+- {id: trained_model_available, layer: core, part: property, type: boolean, summary: fitted weights exist for a learned strategy}
+- {id: forward_model_available, layer: core, part: property, type: boolean, summary: a forward model of the measurement can be evaluated}
+- {id: wind_direction_known, layer: core, part: property, type: boolean, summary: the transport direction is given}
+- {id: wind_uncertainty_declared, layer: core, part: property, type: boolean, summary: the transport speed comes with an error estimate}
+- {id: prior_covariance_declared, layer: core, part: property, type: boolean, summary: the covariance of the unknown field is given}

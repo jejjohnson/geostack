@@ -1,0 +1,25 @@
+# General layer: narrower verbs. Each one is a core verb with a narrower intent (`is`).
+# Selection matches a clause to strategies on this narrower verb, so that a method for
+# retrieving a column is not offered for assimilating an ocean state, though both invert.
+- {id: select, layer: general, part: verb, is: filtering, intent: keep the elements that pass a quality or region test}
+- {id: integrate, layer: general, part: verb, is: accumulation, intent: sum a field over a region into one quantity}
+- id: map
+  layer: general
+  part: verb
+  is: estimation
+  aliases: [interpolate, grid]
+  intent: estimate a field on a grid from scattered observations
+- {id: estimate_statistics, layer: general, part: verb, is: estimation, intent: estimate the mean and spread of a population from samples of it}
+- {id: convert_units, layer: general, part: verb, is: transformation, intent: express the same values in other units}
+- {id: retrieve, layer: general, part: verb, is: inversion, intent: recover a quantity in each sample from that sample's own measurement}
+- {id: assimilate, layer: general, part: verb, is: inversion, intent: recover a state from observations through a model that evolves it in time}
+- id: mask
+  layer: general
+  part: verb
+  is: classification
+  aliases: [segment]
+  intent: label the elements that belong to a feature
+- {id: quantify_source, layer: general, part: verb, is: inversion, intent: recover the rate of a source from the amount of what it emitted found downstream}
+- {id: forecast, layer: general, part: verb, is: simulation, intent: carry a state forward in time with a model}
+- {id: observe, layer: general, part: verb, is: transformation, intent: compute what an instrument would measure of a given state}
+- {id: detect, layer: general, part: verb, is: classification, intent: decide whether a signal is present in a field at all}

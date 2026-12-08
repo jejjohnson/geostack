@@ -37,6 +37,7 @@ not into a local package.
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
+| `knowledge/` | The knowledge base: the stack's methods as typed YAML entries (`kb/`), and `geokb`, a small tool package of its own (own `pyproject.toml` and tests) that validates them, selects a method per clause, runs the bench and writes the strategy pages. It imports nothing from the rest of the repository, and `knowledge.yml` runs its tests. The design is [`docs/design/knowledge_base.md`](docs/design/knowledge_base.md) |
 | `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers

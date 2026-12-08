@@ -1,0 +1,84 @@
+# General layer: nouns any field of scientific computing uses.
+# `kind` names the core noun each one narrows. `properties` lists what a problem may declare for it.
+- id: multichannel_grid_field
+  layer: general
+  part: noun
+  kind: grid_field
+  summary: A grid field with a vector of channel values in every cell.
+  dims: [cell, channel]
+  properties: [frame, grid, units, noise, background_fraction, linear_regime]
+- id: scalar_grid_field
+  layer: general
+  part: noun
+  kind: grid_field
+  summary: A grid field with one value in every cell.
+  dims: [cell]
+  properties: [frame, grid, units]
+- id: spectrum
+  layer: general
+  part: noun
+  kind: sequence
+  summary: One value per channel.
+  dims: [channel]
+  properties: [units]
+- id: scalar_estimate
+  layer: general
+  part: noun
+  kind: quantity
+  summary: One value with units and, when declared, a relative uncertainty.
+  dims: []
+  properties: [units]
+- id: label_field
+  layer: general
+  part: noun
+  kind: grid_field
+  summary: A grid field with one category in every cell.
+  dims: [cell]
+  properties: [frame, grid, units]
+- id: point_values
+  layer: general
+  part: noun
+  kind: point_cloud
+  summary: One value at each of a set of scattered points.
+  dims: [obs]
+  properties: [units, noise]
+- id: point_flags
+  layer: general
+  part: noun
+  kind: point_cloud
+  summary: One quality flag at each of a set of scattered points.
+  dims: [obs]
+  properties: [units]
+- id: point_coordinates
+  layer: general
+  part: noun
+  kind: point_cloud
+  summary: The position of each of a set of scattered points.
+  dims: [obs, coord]
+  properties: [frame, units]
+- id: grid_coordinates
+  layer: general
+  part: noun
+  kind: grid_field
+  summary: The position of each cell of a grid.
+  dims: [cell, coord]
+  properties: [frame, grid, units]
+- id: valued_point_set
+  layer: general
+  part: noun
+  summary: Scattered points with a value, a position and a quality flag each.
+  parts: {values: point_values, coordinates: point_coordinates, flags: point_flags}
+  main: values
+- id: gaussian_field_estimate
+  layer: general
+  part: noun
+  summary: An estimate of a grid field that carries its own uncertainty, as a mean and a variance in every cell.
+  parts: {mean: scalar_grid_field, variance: scalar_grid_field}
+  main: mean
+- id: decision
+  layer: general
+  part: noun
+  kind: quantity
+  summary: One yes or no about a whole dataset.
+  dims: []
+  properties: [units]

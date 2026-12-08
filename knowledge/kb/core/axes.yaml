@@ -1,0 +1,39 @@
+# Core layer: the closed list of cost axes, and how each composes over the connectives.
+# `unit` is what a strategy's cost expression evaluates to.
+# `budget` says how a cost is compared with a budget or a capacity.
+# `then` and `for_each` name the composition rule the selector applies.
+# These are defaults: a sentence can name another rule for an axis under `compose`,
+# for example `compose: {accuracy: add}` when its errors are not independent.
+- id: time
+  layer: core
+  part: axis
+  group: resources
+  unit: flops
+  budget: {from: sentence, key: time_seconds, convert: divide_by_context_flops_per_second}
+  then: add
+  for_each: multiply_by_count
+- id: memory
+  layer: core
+  part: axis
+  group: resources
+  unit: floats
+  budget: {from: context, key: memory_bytes, convert: multiply_by_bytes_per_float}
+  then: max
+  for_each: multiply_by_workers
+- {id: storage, layer: core, part: axis, group: resources, unit: bytes, then: add, for_each: multiply_by_count}
+- {id: io, layer: core, part: axis, group: resources, unit: requests, then: add, for_each: multiply_by_count}
+- id: accuracy
+  layer: core
+  part: axis
+  group: quality
+  unit: relative_error
+  budget: {from: sentence, key: relative_tolerance}
+  # Assumption: errors of chained steps are independent and the chain is multiplicative,
+  # so relative errors add in quadrature. A chain where this fails needs its own error model.
+  then: root_sum_square
+  for_each: unchanged
+- {id: stability, layer: core, part: axis, group: quality, unit: text, then: weakest, for_each: unchanged}
+- {id: robustness, layer: core, part: axis, group: quality, unit: text, then: weakest, for_each: unchanged}
+- {id: reproducibility, layer: core, part: axis, group: guarantees, unit: boolean, then: all, for_each: all}
+- {id: differentiability, layer: core, part: axis, group: guarantees, unit: boolean, then: all, for_each: all}
+- {id: splittability, layer: core, part: axis, group: guarantees, unit: dims, then: intersection, for_each: sets_parallelism}

@@ -1,0 +1,44 @@
+# Domain layer, geoscience, methane: clauses of the column-mapping sentence.
+# Every strategy bound here is a general one that the sea level sentence also uses.
+# The bindings repeat those of map_sla with other nouns and other units, and nothing else.
+- id: select_valid_soundings
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: keep the soundings whose quality flag is good
+  input: xch4_soundings
+  given: []
+  output: xch4_soundings
+  preserves: [frame]
+  answer: {kind: element_set, criterion: all_that_pass}
+  bindings:
+    flag_predicate:
+      inputs: {values: xch4_soundings.values, flags: xch4_soundings.flags}
+      outputs: {values: xch4_soundings.values}
+      units: {value: "ppb"}
+      sizes: {M: 20000}
+
+- id: map_xch4
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: estimate the methane column in every grid cell, with its error
+  input: xch4_soundings
+  given: [regional_grid]
+  output: xch4_map_estimate
+  preserves: []
+  answer: {kind: distribution, criterion: calibrated_interval_per_cell}
+  bindings:
+    optimal_interpolation: &map_binding
+      inputs:
+        obs_values: xch4_soundings.values
+        obs_locations: xch4_soundings.coordinates
+        grid_locations: regional_grid
+      outputs: {mean: xch4_map_estimate.mean, variance: xch4_map_estimate.variance}
+      units: {value: "ppb", length: "m"}
+    local_optimal_interpolation:
+      <<: *map_binding
+      sizes: {m: 200}
+    learned_interpolator: *map_binding

@@ -1,0 +1,64 @@
+# steady_mass_balance
+
+Verb: `quantify_source`, a kind of `inversion`.
+Rung: primitive.
+Layer: general.
+
+Rate of a steady source from the mass found per unit length downstream and the speed that carries it away.
+
+## In maths
+
+```text
+Q = U λ,  λ = m / L
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `mass` | scalar | `kg` |
+| input | `length` | scalar | `m` |
+| input | `speed` | scalar | `m s-1` |
+| output | `rate` | scalar | `kg s-1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `best_estimate` | none |
+| `distribution` | `calibrated_interval` | `wind_uncertainty_declared` = True |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `1` | illustrative |
+| memory | `1` | illustrative |
+| accuracy | `data_dependent` |  |
+
+## Where it is used
+
+A step of [`cross_sectional_flux`](cross_sectional_flux.md), [`ime_flux`](ime_flux.md).
+
+- `estimate_methane_flux`, clause `quantify_flux`: unbound (no binding from the clause's nouns to its contract).
+
+## In GeoStack
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L802) in `src/plumax/geo/_src/plume.py`
+- [`CrossSectionalFlux`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L926) in `src/plumax/geo/_src/plume.py`
+
+How the code differs from this entry:
+The balance is written twice, once inside each operator, and is not a function of its own.
+The knowledge base says the two methods share this step; the code does not share it.
+
+## Other notations
+
+```numpy
+speed * mass / length
+```
+
+## Concepts it rests on
+
+- `error_propagation`: The error of a product is dominated by its least certain factor.
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

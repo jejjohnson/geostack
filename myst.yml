@@ -177,6 +177,8 @@ project:
         - file: docs/design/skill_tree_geotoolz.md
         - file: docs/design/skill_tree_pipekit.md
         - file: docs/design/skill_tree_argminax.md
+        - file: docs/design/knowledge_base.md
+        - file: docs/design/knowledge_base_sentences.md
         - title: Storage and catalogs
           children:
             - file: docs/design/l2_collections.md

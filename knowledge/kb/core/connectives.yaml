@@ -1,0 +1,26 @@
+# Core layer: connectives. A connective builds a phrase out of phrases.
+# `joins` says what the validator checks where two phrases meet.
+- id: then
+  layer: core
+  part: connective
+  symbol: "∘"
+  summary: the output noun of one clause is the input noun of the next
+  joins: output_noun_equals_next_input
+- id: given
+  layer: core
+  part: connective
+  symbol: "|"
+  summary: a clause reads a second noun that no earlier clause in the chain produced
+  joins: noun_is_declared_by_the_sentence
+- id: for_each
+  layer: core
+  part: connective
+  symbol: map
+  summary: run a phrase once per element of a collection
+  joins: phrase_input_is_the_collection_element
+- id: until
+  layer: core
+  part: connective
+  symbol: fixed point
+  summary: repeat a phrase until a condition holds
+  joins: phrase_output_equals_its_input
