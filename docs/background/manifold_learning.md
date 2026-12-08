@@ -1304,6 +1304,7 @@ Every number on this page, from one run on the same 1 200 maps (NumPy, SciPy, sc
 | Out-of-sample extensions | Nyström and spectral regression: the missing encoder of steps 2 and 3 |
 | Choosing eigenvectors | the harmonic trap of step 2, and local linear regression to detect it |
 | Injective flows and latent diffusion | a density on $\mathcal{M}$ itself, steps 4–6 combined |
+| [Porting manifold_learning](../design/manifold_learning_port.md) | what the 2016–2017 repository still has to give manipy and kernellib: superpixel embeddings, partial labels and the linear graph embedding family |
 
 ---
 

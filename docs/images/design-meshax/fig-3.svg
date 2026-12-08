@@ -1,0 +1,25 @@
+<svg aria-label="Two triangles sharing an edge. A flux U crosses the shared edge between the two cells; a flux V crosses the dual face, which runs from one cell's centroid through the edge midpoint to the other's, between the two end vertices." height="300" role="img" viewBox="0 0 420 300" width="420" xmlns="http://www.w3.org/2000/svg"><style>svg{--paper: #F1F5F6;--panel: #E4ECEF;--ink: #0E1E28;--muted: #4E616C;--rule: #C6D3D9;--sea: #0A6B68;--sea-soft: #D3E7E5;--oracle: #985710;--oracle-soft: #F3E4CF;--code-bg: #E9EFF1;--unit: #5B4A9A;--unit-soft: #E6E2F3;--ex: #2F5E8C;--ex-soft: #DCE7F2;--display: "Archivo", "Helvetica Neue", Arial, sans-serif;--body: "Source Serif 4", "Iowan Old Style", Georgia, serif;--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;--step: clamp(15.5px, 1.05vw + 12px, 17.5px);font-family:var(--display,system-ui,sans-serif)}@media (prefers-color-scheme:dark){svg{--paper: #0A141A;--panel: #12212A;--ink: #DAE5EA;--muted: #8DA1AB;--rule: #23353F;--sea: #52B9B1;--sea-soft: #12302F;--oracle: #E2A65C;--oracle-soft: #33240F;--code-bg: #0F1C23;--unit: #B3A6EC;--unit-soft: #221D3A;--ex: #86B4E2;--ex-soft: #132536;}}</style>
+<defs><marker id="ah" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4"><path d="M0 0L8 4L0 8z" style="fill:var(--oracle)"></path></marker></defs>
+<g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
+<path d="M210 40L40 150L210 260z"></path>
+<path d="M210 40L380 150L210 260z"></path>
+</g>
+<line stroke-width="3" style="stroke:var(--sea)" x1="210" x2="210" y1="260" y2="40"></line>
+<line stroke="currentColor" stroke-dasharray="5 4" stroke-width="1.4" x1="153.3" x2="266.7" y1="150" y2="150"></line>
+<line marker-end="url(#ah)" stroke-width="2" style="stroke:var(--oracle)" x1="214" x2="250" y1="104" y2="104"></line>
+<line marker-end="url(#ah)" stroke-width="2" style="stroke:var(--oracle)" x1="184" x2="184" y1="172" y2="134"></line>
+<g fill="currentColor"><circle cx="153.3" cy="150" r="4.5"></circle><circle cx="266.7" cy="150" r="4.5"></circle></g>
+<g stroke="currentColor" stroke-width="1.6" style="fill:var(--paper)"><circle cx="210" cy="40" r="5"></circle><circle cx="210" cy="260" r="5"></circle><circle cx="40" cy="150" r="5"></circle><circle cx="380" cy="150" r="5"></circle></g>
+<g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12">
+<text x="218" y="32">head v′ · q, ψ, w_v</text>
+<text x="218" y="282">tail v · q, ψ, w_v</text>
+<text x="122" y="192">cell c⁻</text>
+<text x="140" y="208">σ = +1</text>
+<text x="250" y="192">cell c⁺</text>
+<text x="236" y="208">σ = −1</text>
+<text style="fill:var(--oracle)" x="254" y="100">U_e</text>
+<text style="fill:var(--oracle)" x="160" y="126">V_e</text>
+<text style="fill:var(--sea)" x="216" y="84">edge e</text>
+<text x="226" y="168">dual face</text>
+</g>
+</svg>
