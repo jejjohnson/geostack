@@ -80,7 +80,7 @@ Part numbers are provisional until the order of work is decided; a library's `do
 | vardax | 0–17 | 62 | variational DA, filtering DA, fields |
 | gaussx | 0–8 | 48 | GP, BNN, variational DA |
 | kernellib | 0–10 | 34 | GP, BNN, Gaussianization |
-| geonnax | 0–8 | 26 | fields, BNN |
+| geonnax | 0–10 | 29 | fields, BNN |
 | functax | 0–2 | 13 | fields, BNN |
 | rbig | 0–1 | 11 | Gaussianization |
 | pipekit-cycle | 0 | 6 | variational DA, filtering DA |
@@ -101,7 +101,7 @@ gauss_flows keeps the part and section codes of its curriculum page, whose Parts
 
 **vardax.** Parts 0 to 16 are the variational list and Part 17 (physics penalties on a continuous field) is the neural-field list. The filter list's 3D-Var-against-Kalman section merges into 4.03, and its 4D-Var-against-differentiable-EnKF section is 5.04.
 
-**functax and geonnax.** The [fields page](#tutorials-nf) reads the neural-field list as one expansion of a field, [from fixed bases to learned ones and to operators](#tutorials-nf-one-expansion). functax Parts 0 to 2 come first: a field as a function of its coordinates, fixed bases with their coefficients, and parametrised bases; they are new, apart from the Bayesian-NN list's fixed feature maps, which move into Part 1. geonnax Parts 0 to 7 follow: bases built by composition (the MLP, encodings, SIREN, multiplicative filter networks, factorised fields), functa as one code per field, neural operators, and space-time and vector fields; its operator part is new, because the master list has no operators. Part 8 (output heads and constraints) is the Bayesian-NN list.
+**functax and geonnax.** The [fields page](#tutorials-nf) reads the neural-field list as one expansion of a field, [from fixed bases to learned ones and to operators](#tutorials-nf-one-expansion). functax Parts 0 to 2 come first: a field as a function of its coordinates, fixed bases with their coefficients, and parametrised bases; they are new, apart from the Bayesian-NN list's fixed feature maps, which move into Part 1. geonnax follows in two tracks and their hybrids: the coordinate track (Parts 0 to 6: the MLP as a composed basis, encodings, SIREN, multiplicative filter networks, factorised fields, conditioning, and space-time and vector fields), the operator track (Parts 7 and 8: spectral operators, then local, multiscale and time-stepping operators), and the hybrids where they meet (Part 9: functa, operators queried at any coordinate, GeoFNO). The operator track and the hybrids are new, because the master list has no operators. Part 10 (output heads and constraints) is the Bayesian-NN list.
 
 **argminax.** Part 0 (Gaussian posteriors at a minimum) is the Bayesian-NN list, and Part 1 (adjoint variants) the variational list.
 

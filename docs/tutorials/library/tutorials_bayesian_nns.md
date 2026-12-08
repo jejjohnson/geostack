@@ -19,7 +19,7 @@ Most of the missing features are Bayesian layers, samplers, post-hoc calibration
 
 The master list is `research_notebook/projects/bayesian_nns/TUTORIAL_MASTER_LIST.md`, and its owners were checked against the stack's capability indexes and each repo's `origin/main` on 8 December 2026.
 The status marks (port, new, exists, missing) and the source codes (R research notebook, P pyrox docs) are defined on [the map](#library-tutorials).
-Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.04, geonnax Part 8 and diagnostix Part 0.04.
+Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.04, geonnax Part 10 and diagnostix Part 0.04.
 A pointer such as `pyrox Part 10.02` means that part of the merged series.
 
 (tutorials-bnn-pyrox)=
@@ -261,7 +261,7 @@ A neural field is a network from coordinates to values, and putting a posterior 
 - kernellib Part 3.00 Random Fourier and orthogonal random features: the feature maps Part 15 builds on.
 - argminax Part 0.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.01 and Part 19.00.
 - diagnostix Part 0.04 Reliability diagrams and calibration error for regression and classification: how Part 18.09 and Part 22.02 are scored.
-- geonnax Part 8.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
+- geonnax Part 10.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
 - pipekit docs notebooks `pipekit_train_numpyro_svi`, `pipekit_train_numpyro_mcmc`, `pipekit_train_blackjax` (no numbered series): fitting the same Bayesian regression with three engines, for Part 18.00 and Part 18.03.
 - gauss_flows `gauss_flows_maps.bijections` (no numbered series): the bijections for Part 16.03 and Part 19.03.
 - integrix `pareto_smoothed_log_weights` (no numbered series): PSIS for Part 17.06.
@@ -318,8 +318,8 @@ Kernel ridge regression, MAP linear regression and the GP posterior mean are one
 (tutorials-bnn-geonnax)=
 ## geonnax: deterministic network cores and encoders (3 notebooks)
 
-(tutorials-bnn-geonnax-8)=
-### Part 8 · Output heads and constraints
+(tutorials-bnn-geonnax-10)=
+### Part 10 · Output heads and constraints
 
 The deterministic output heads are the point-estimate side of the Bayesian ones: each is a likelihood or a regulariser that a prior can be read from.
 
@@ -336,7 +336,7 @@ The deterministic output heads are the point-estimate side of the Bayesian ones:
 
 **Links out**
 - pyrox Part 15.03 Heteroscedastic RFF with a mean and log-noise head: the Bayesian head.
-- pyrox Part 3.05 Heteroscedastic noise: the GP version of 8.00.
+- pyrox Part 3.05 Heteroscedastic noise: the GP version of 10.00.
 - pyrox Part 21.01 SNGP: the use of spectral normalisation in a distance-aware model.
 
 (tutorials-bnn-argminax)=
