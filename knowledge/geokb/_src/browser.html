@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoStack knowledge base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Layout: one column for a phone; a sticky bar of five views; lists that open into one entry. */
+:root {
+  --paper: #f5f6f3;
+  --card: #ffffff;
+  --ink: #1b2428;
+  --soft: #5a676d;
+  --line: #d9dedb;
+  --accent: #0b6e6a;
+  --accent-soft: #dcefec;
+  --good: #2c7a3d;
+  --wait: #9a6a00;
+  --miss: #b23b2e;
+  --core: #6d5aa8;
+  --general: #0b6e6a;
+  --domain: #b0621a;
+  --implementation: #44607a;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
+    --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
+    --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #12181b; --card: #1a2226; --ink: #e6ecea; --soft: #9aa8ad; --line: #2c373c;
+  --accent: #5cc4bd; --accent-soft: #17383a; --good: #6cc480; --wait: #e0b04a; --miss: #ee8375;
+  --core: #a99be0; --general: #5cc4bd; --domain: #e3a467; --implementation: #8fb0cf;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font: 16px/1.5 var(--body); }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { background: var(--paper); }
+.sticky { position: sticky; top: 0; z-index: 2; background: var(--paper); border-bottom: 1px solid var(--line); }
+.sticky nav { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.bar { max-width: 760px; margin: 0 auto; padding: 12px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
+.top { display: flex; align-items: center; gap: 10px; }
+h1 { font-size: 17px; font-weight: 600; margin: 0; flex: 1; text-wrap: balance; }
+#search { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; }
+nav { display: flex; gap: 4px; overflow-x: auto; }
+nav button { border: 0; background: none; padding: 8px 10px; border-bottom: 2px solid transparent; color: var(--soft); white-space: nowrap; cursor: pointer; }
+nav button[aria-current="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 500; }
+main { max-width: 760px; margin: 0 auto; padding: 16px 16px 64px; display: flex; flex-direction: column; gap: 16px; }
+h2 { font-size: 20px; margin: 0; text-wrap: balance; }
+h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--soft); margin: 8px 0 0; font-weight: 600; }
+p { margin: 0; }
+.id { font-family: var(--mono); font-size: 14px; overflow-wrap: anywhere; }
+.soft { color: var(--soft); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--soft); white-space: nowrap; }
+.chip.core { color: var(--core); border-color: var(--core); }
+.chip.general { color: var(--general); border-color: var(--general); }
+.chip.domain { color: var(--domain); border-color: var(--domain); }
+.chip.implementation { color: var(--implementation); border-color: var(--implementation); }
+.pill { font-size: 12px; padding: 2px 8px; border-radius: 4px; font-weight: 500; white-space: nowrap; }
+.pill.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+.pill.wait { background: color-mix(in srgb, var(--wait) 16%, transparent); color: var(--wait); }
+.pill.miss { background: color-mix(in srgb, var(--miss) 16%, transparent); color: var(--miss); }
+.item { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; cursor: pointer; }
+.item:hover { border-color: var(--accent); }
+.link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 14px; text-align: left; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.back { align-self: flex-start; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 560px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.tile b { display: block; font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile span { color: var(--soft); font-size: 13px; }
+.meter { display: flex; flex-direction: column; gap: 4px; }
+.meter .label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.meter .label b { font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; }
+.track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; display: flex; }
+.track i { display: block; height: 100%; background: var(--accent); }
+.track i.core { background: var(--core); } .track i.general { background: var(--general); }
+.track i.domain { background: var(--domain); } .track i.implementation { background: var(--implementation); }
+.track i.good { background: var(--good); } .track i.wait { background: var(--wait); } .track i.miss { background: var(--miss); }
+details { border-top: 1px solid var(--line); padding-top: 8px; }
+details:first-of-type { border-top: 0; padding-top: 0; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary .more { color: var(--accent); font-size: 13px; }
+.chain { display: flex; flex-direction: column; gap: 0; }
+.noun { align-self: flex-start; padding: 2px 0; }
+.arrow { color: var(--soft); padding-left: 10px; line-height: 1.1; }
+.step { border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; margin: 2px 0; }
+dl { margin: 0; display: grid; grid-template-columns: minmax(84px, max-content) 1fr; gap: 4px 12px; font-size: 14px; }
+dt { color: var(--soft); }
+dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+pre, code { font-family: var(--mono); font-size: 13px; }
+pre { margin: 0; padding: 10px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+.math { overflow-x: auto; padding: 4px 0; }
+.empty { color: var(--soft); padding: 24px 0; text-align: center; }
+@media (prefers-reduced-motion: no-preference) { .track i { transition: width .3s; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="top"><h1>GeoStack knowledge base</h1></div>
+    <input id="search" type="search" placeholder="Search 0 entries by name or words" aria-label="Search entries">
+  </div>
+</header>
+<div class="sticky"><nav id="tabs" aria-label="Views"></nav></div>
+<main id="main"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+const DATA = /*DATA*/;
+const E = DATA.entries, P = DATA.progress;
+const TABS = [["progress", "Progress"], ["sentences", "Sentences"], ["methods", "Methods"], ["words", "Words"], ["code", "Code"]];
+const WORDS = ["verb", "noun", "property", "concept", "answer", "axis", "connective"];
+const MACROS = {"\\vect": "\\mathbf{#1}", "\\mat": "\\mathbf{#1}", "\\gvect": "\\boldsymbol{#1}", "\\gmat": "\\boldsymbol{#1}", "\\op": "\\mathrm{#1}"};
+const STATUS = {run: ["good", "run"], read: ["wait", "read, not run"], not_found: ["miss", "not in the stack"]};
+const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", undetermined: "wait", unbound: "wait"};
+let state = {tab: "progress", id: null, query: "", trail: []};
+
+const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const all = (part) => Object.values(E).filter((entry) => entry.part === part);
+const link = (id, label) => E[id] ? `<button class="link" data-go="${esc(id)}">${esc(label || id)}</button>` : `<span class="id">${esc(label || id)}</span>`;
+const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;
+const pill = (text, kind) => `<span class="pill ${kind}">${esc(text)}</span>`;
+const words = (text) => esc(String(text).replace(/_/g, " "));
+
+function math(tex) {
+  if (window.katex) {
+    try { return `<div class="math">${katex.renderToString(tex, {displayMode: true, macros: MACROS, throwOnError: false})}</div>`; } catch (error) { /* fall through to the source */ }
+  }
+  return `<pre>${esc(tex)}</pre>`;
+}
+
+function value(item) {
+  if (item === null || item === undefined || item === "") return '<span class="soft">none</span>';
+  if (Array.isArray(item)) return item.length ? item.map(value).join(", ") : '<span class="soft">none</span>';
+  if (typeof item === "object") {
+    const keys = Object.keys(item);
+    if (!keys.length) return '<span class="soft">none</span>';
+    return `<dl>${keys.map((key) => `<dt>${E[key] ? link(key) : words(key)}</dt><dd>${value(item[key])}</dd>`).join("")}</dl>`;
+  }
+  if (typeof item === "string" && E[item]) return link(item);
+  return esc(item);
+}
+
+function row(entry) {
+  const where = entry.application ? chip(entry.application) : "";
+  return `<button class="item" data-go="${esc(entry.id)}"><span class="id">${esc(entry.id)}</span>` +
+    (entry.text ? `<span>${esc(entry.text)}</span>` : "") +
+    `<span class="row">${chip(entry.part)}${chip(entry.layer, entry.layer)}${where}</span></button>`;
+}
+
+function meter(label, have, of, kind) {
+  const share = of ? Math.round(100 * have / of) : 0;
+  return `<div class="meter"><div class="label"><span>${esc(label)}</span><b>${have} of ${of}</b></div>` +
+    `<div class="track"><i class="${kind || ""}" style="width:${share}%"></i></div></div>`;
+}
+
+function viewProgress() {
+  const methods = all("strategy").length, links = P.links.status;
+  const linkTotal = Object.values(links).reduce((a, b) => a + b, 0);
+  let html = `<div class="tiles">` +
+    `<div class="tile"><b>${P.entries}</b><span>entries</span></div>` +
+    `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
+    `<div class="tile"><b>${methods}</b><span>methods</span></div>` +
+    `<div class="tile"><b>${linkTotal}</b><span>links to code, ${links.run || 0} run</span></div></div>`;
+  html += `<div class="card"><h3>How complete the methods are</h3><p class="soft">Of ${methods} methods, how many… Open a line to see which are missing.</p>`;
+  for (const line of P.coverage) {
+    html += `<details><summary>${meter(line.label, line.have, line.of)}<span class="more">${line.missing.length ? `${line.missing.length} missing` : "none missing"}</span></summary>` +
+      `<div class="row" style="padding-top:8px">${line.missing.map((id) => link(id)).join(" ")}</div></details>`;
+  }
+  html += `</div><div class="card"><h3>Links to code</h3>`;
+  for (const [key, [kind, label]] of Object.entries(STATUS)) html += meter(label, links[key] || 0, linkTotal, kind);
+  html += `<h3>By library</h3>`;
+  const libraries = Object.entries(P.links.library).sort((a, b) => b[1] - a[1]);
+  for (const [name, count] of libraries) html += meter(name === "nowhere" ? "searched for, not found" : name, count, linkTotal, name === "nowhere" ? "miss" : "");
+  html += `</div><div class="card"><h3>Sentences by application</h3>`;
+  for (const [name, ids] of Object.entries(P.applications)) {
+    html += `<div class="stack"><b>${esc(name)}</b>${ids.map((id) => `<div>${link(id)}<div class="soft">${esc(E[id].text)}</div></div>`).join("")}</div>`;
+  }
+  html += `</div><div class="card"><h3>Entries by part and layer</h3>`;
+  const parts = Object.entries(P.counts).map(([part, layers]) => [part, layers, Object.values(layers).reduce((a, b) => a + b, 0)]).sort((a, b) => b[2] - a[2]);
+  const most = parts[0][2];
+  for (const [part, layers, total] of parts) {
+    html += `<div class="meter"><div class="label"><span>${esc(part)}</span><b>${total}</b></div><div class="track">` +
+      Object.entries(layers).map(([layer, count]) => `<i class="${layer}" style="width:${100 * count / most}%" title="${esc(layer)} ${count}"></i>`).join("") + `</div></div>`;
+  }
+  html += `<div class="row">${["core", "general", "domain", "implementation"].map((layer) => chip(layer, layer)).join("")}</div></div>`;
+  return html;
+}
+
+function plans(parse) {
+  if (!parse.plans.length) return "";
+  const feasible = parse.plans.filter((plan) => plan.feasible);
+  const shown = (feasible.length ? feasible : parse.plans).slice(0, 3);
+  return `<h3>${feasible.length ? "Plans that fit the budget" : "No plan fits the budget"}</h3>` + shown.map((plan) => {
+    const error = plan.note ? plan.note : plan.accuracy === null ? "error to be measured" : `error ${plan.accuracy.toFixed(2)} (${plan.basis})`;
+    return `<div class="stack"><div class="row">${plan.strategies.map((id) => link(id)).join('<span class="soft">→</span>')}</div>` +
+      `<span class="soft">${Math.round(plan.time_seconds)} s, ${esc(error)}${plan.feasible ? "" : `; ${esc(plan.reason)}`}</span></div>`;
+  }).join("");
+}
+
+function chain(parse) {
+  let html = `<div class="chain">`, last = null;
+  for (const item of parse.clauses) {
+    const clause = E[item.id];
+    if (clause.input !== last) html += `<div class="noun">${link(clause.input)}</div>`;
+    const admitted = item.verdicts.filter((v) => v.verdict === "admitted");
+    const others = item.verdicts.filter((v) => v.verdict !== "admitted");
+    html += `<div class="arrow">│</div><div class="step"><span>${esc(clause.text)}</span>` +
+      `<span class="row">${link(clause.id)}${item.repeat ? chip(`once per ${item.repeat}`) : ""}</span>` +
+      `<span class="row">${admitted.map((v) => `${link(v.strategy)} ${pill("fits", "good")}`).join(" ")}</span>` +
+      (others.length ? `<details><summary><span class="more">${others.length} other method${others.length > 1 ? "s" : ""} considered</span></summary><div class="stack" style="padding-top:6px">` +
+        others.map((v) => `<div>${link(v.strategy)} ${pill(v.verdict.replace(/_/g, " "), VERDICT[v.verdict] || "wait")}<div class="soft">${esc(v.reason)}</div></div>`).join("") + `</div></details>` : "") +
+      `</div><div class="arrow">▼</div><div class="noun">${link(clause.output)}</div>`;
+    last = clause.output;
+  }
+  return html + `</div>`;
+}
+
+function viewSentence(entry) {
+  let html = `<div class="card"><p>${esc(entry.text)}</p><dl>` +
+    `<dt>answer</dt><dd>${value(entry.answer)}</dd><dt>given</dt><dd>${value(Object.keys(entry.given || {}))}</dd>` +
+    `<dt>sizes</dt><dd>${value(entry.sizes)}</dd><dt>budgets</dt><dd>${value(entry.budgets)}</dd></dl></div>`;
+  for (const parse of entry.parses) {
+    html += `<div class="card"><div class="row"><b>Reading: ${words(parse.id)}</b>${parse.status ? chip(parse.status) : ""}</div>${chain(parse)}${plans(parse)}</div>`;
+  }
+  if ((entry.alternatives || []).length) html += `<div class="card"><h3>Other readings, not written out</h3>${entry.alternatives.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
+  if ((entry.residue || []).length) html += `<div class="card"><h3>What the sentence leaves out</h3><p>${entry.residue.map(words).join(", ")}</p></div>`;
+  return html;
+}
+
+function viewStrategy(entry) {
+  let html = `<div class="card"><p>${esc(entry.text)}</p><div class="row">${chip("verb")}${link(entry.verb)}` +
+    (entry.core_verb !== entry.verb ? `<span class="soft">a kind of</span>${link(entry.core_verb)}` : "") + `${chip(entry.rung)}</div>` +
+    ((entry.aliases || []).length ? `<p class="soft">Also called: ${entry.aliases.map(esc).join(", ")}.</p>` : "") + `</div>`;
+  if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;
+  const tex = (entry.notations || {}).tex || [];
+  if (tex.length || entry.math || (entry.steps || []).length) {
+    html += `<div class="card"><h3>${(entry.steps || []).length ? `Its steps, joined by ${esc(entry.connective || "then")}` : "The maths"}</h3>`;
+    if ((entry.steps || []).length) {
+      entry.steps.forEach((id, index) => {
+        const step = E[id], stepTex = (step.notations || {}).tex || [];
+        html += `<div class="stack"><div>${index + 1}. ${link(id)}</div><span class="soft">${esc(step.text)}</span>${stepTex.length ? stepTex.map(math).join("") : step.math ? `<pre>${esc(step.math)}</pre>` : ""}</div>`;
+      });
+    } else html += tex.length ? tex.map(math).join("") : `<pre>${esc(entry.math)}</pre>`;
+    html += `</div>`;
+  }
+  if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
+  const facts = ["satisfies", "settings", "costs", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
+  if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
+  if ((entry.measured_by || []).length) html += `<div class="card"><h3>Measured</h3>${entry.measured_by.map((record) => value(record)).join("")}</div>`;
+  const code = Object.entries(entry.notations || {}).filter(([name]) => name !== "tex");
+  if (code.length) html += `<div class="card"><h3>In code</h3>${code.map(([name, text]) => `<span class="soft">${esc(name)}</span><pre>${esc(text)}</pre>`).join("")}</div>`;
+  if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
+  if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
+  if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
+  return html;
+}
+
+function codeLink(item) {
+  const [kind, label] = STATUS[item.status] || ["wait", item.status];
+  return `<div class="stack"><div class="row">${pill(label, kind)}${item.library ? `<b>${esc(item.library)}</b>` : ""}</div>` +
+    ((item.symbols || []).length ? `<div class="row">${item.symbols.map((symbol) => `<a class="id" href="${esc(symbol.url)}" target="_blank" rel="noopener">${esc(symbol.name)}</a>`).join(" ")}</div>` : "") +
+    (item.differs ? `<p><span class="soft">How the code differs:</span> ${esc(item.differs)}</p>` : "") +
+    (item.searched ? `<p><span class="soft">Searched:</span> ${value(item.searched)}</p>` : "") +
+    (item.ran ? `<div><span class="soft">Ran:</span> ${value(item.ran)}</div>` : "") + `</div>`;
+}
+
+function viewGeneric(entry) {
+  const skip = new Set(["id", "part", "layer", "text", "file", "application", "points_at", "pointed_at_by", "summary", "intent", "statement"]);
+  const keys = Object.keys(entry).filter((key) => !skip.has(key));
+  let html = entry.text ? `<div class="card"><p>${esc(entry.text)}</p></div>` : "";
+  if (keys.length) html += `<div class="card">${keys.map((key) => `<div class="stack"><h3>${words(key)}</h3><div>${value(entry[key])}</div></div>`).join("")}</div>`;
+  return html;
+}
+
+function viewEntry(entry) {
+  let html = `<button class="back" data-back="1">← Back</button><div class="stack"><h2 class="id" style="font-size:19px">${esc(entry.id)}</h2>` +
+    `<div class="row">${chip(entry.part)}${chip(entry.layer, entry.layer)}${entry.application ? chip(entry.application) : ""}</div></div>`;
+  html += entry.part === "sentence" ? viewSentence(entry) : entry.part === "strategy" ? viewStrategy(entry) : viewGeneric(entry);
+  if (entry.pointed_at_by.length) {
+    const groups = {};
+    for (const id of entry.pointed_at_by) (groups[E[id].part] = groups[E[id].part] || []).push(id);
+    html += `<div class="card"><h3>Used by</h3>${Object.entries(groups).map(([part, ids]) => `<div class="stack"><span class="soft">${esc(part)}</span><div class="row">${ids.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
+  }
+  return html + `<p class="soft id">kb/${esc(entry.file)}</p>`;
+}
+
+function list(entries, group) {
+  if (!entries.length) return `<p class="empty">Nothing here.</p>`;
+  if (!group) return entries.map(row).join("");
+  const groups = {};
+  for (const entry of entries) (groups[group(entry)] = groups[group(entry)] || []).push(entry);
+  return Object.keys(groups).sort().map((name) => `<h3>${words(name)} · ${groups[name].length}</h3>${groups[name].map(row).join("")}`).join("");
+}
+
+function viewCode() {
+  const byLibrary = {};
+  for (const method of all("strategy")) for (const item of method.links) (byLibrary[item.library || "searched for, not found"] = byLibrary[item.library || "searched for, not found"] || []).push([method, item]);
+  return Object.keys(byLibrary).sort().map((name) => `<div class="card"><h3>${esc(name)} · ${byLibrary[name].length}</h3>` +
+    byLibrary[name].map(([method, item]) => `<div class="row">${pill((STATUS[item.status] || ["", item.status])[1], (STATUS[item.status] || ["wait"])[0])}${link(method.id)}</div>`).join("") + `</div>`).join("");
+}
+
+function render() {
+  const main = document.getElementById("main");
+  document.getElementById("tabs").innerHTML = TABS.map(([key, label]) => `<button data-tab="${key}" aria-current="${!state.id && !state.query && state.tab === key}">${label}</button>`).join("");
+  let html;
+  if (state.query) {
+    const needle = state.query.toLowerCase();
+    const hits = Object.values(E).filter((entry) => (entry.id + " " + entry.text + " " + (entry.aliases || []).join(" ")).toLowerCase().includes(needle));
+    html = `<p class="soft">${hits.length} of ${P.entries} entries</p>` + list(hits.slice(0, 80));
+  } else if (state.id) html = viewEntry(E[state.id]);
+  else if (state.tab === "progress") html = viewProgress();
+  else if (state.tab === "sentences") html = list(all("sentence"), (entry) => entry.application || "general");
+  else if (state.tab === "methods") html = `<p class="soft">Grouped by the core verb each one serves.</p>` + list(all("strategy"), (entry) => entry.core_verb);
+  else if (state.tab === "words") html = list(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
+  else html = viewCode();
+  main.innerHTML = html;
+}
+
+function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.query, scroll: window.scrollY}); state.id = id; state.query = ""; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
+function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
+
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-go], [data-tab], [data-back]");
+  if (!target) return;
+  if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
+  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: []}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
+  else back();
+});
+const search = document.getElementById("search");
+search.placeholder = `Search ${P.entries} entries by name or words`;
+search.addEventListener("input", () => { state.query = search.value.trim(); render(); });
+render();
+</script>
+</body>
+</html>
