@@ -45,6 +45,14 @@ a* = argmin_a Σ_s L(a, s) p(s | y)
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`cost_expectation`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py#L366) in `packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py`
+
+How the code differs from this entry:
+It gives the expected cost of one prediction under an uncertain state; choosing among actions is left to the caller.
+
 ## Other notations
 
 ```tex

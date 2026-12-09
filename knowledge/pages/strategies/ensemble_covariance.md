@@ -34,5 +34,5 @@ Nothing on its own: it is a step inside other methods.
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`EnsembleCovariance`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/posterior/ensemble.py#L18) in `src/vardax/_src/posterior/ensemble.py`

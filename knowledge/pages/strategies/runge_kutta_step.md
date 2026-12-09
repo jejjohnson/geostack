@@ -46,6 +46,12 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 | memory | `5*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`rk4_step`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_erk.py#L384) in `src/integrix/_src/march/_erk.py`
+- [`RK4Classic`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_erk.py#L176) in `src/integrix/_src/march/_erk.py`
+
 ## Other notations
 
 ```tex

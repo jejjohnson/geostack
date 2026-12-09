@@ -63,7 +63,7 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`StrongFourDVar`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/models/strong_fourdvar.py#L45) in `src/vardax/_src/models/strong_fourdvar.py`
 - [`LaplaceCovariance`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/posterior/laplace.py#L27) in `src/vardax/_src/posterior/laplace.py`
 

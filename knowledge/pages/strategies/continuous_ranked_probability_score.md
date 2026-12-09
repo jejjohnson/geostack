@@ -48,6 +48,14 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 | memory | `n*k` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/filterax** (GeoML), read.
+- [`crps_ensemble`](https://github.com/jejjohnson/filterax/blob/306fc9279ef9a5e99de9ad739611e611b8d8b3cd/src/filterax/_diagnostics.py#L408) in `src/filterax/_diagnostics.py`
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`crps_ensemble`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/metrics/_src/distributional.py#L52) in `packages/xrtoolz-ops/src/xrops/metrics/_src/distributional.py`
+
 ## Other notations
 
 ```tex

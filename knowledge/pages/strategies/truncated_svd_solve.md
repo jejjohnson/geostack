@@ -47,6 +47,14 @@ Settings: `rank` = `100`.
 | memory | `3*m*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`randomized_svd`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-sketch/src/gaussx_sketch/_randomized/_svd.py#L28) in `packages/gaussx-sketch/src/gaussx_sketch/_randomized/_svd.py`
+
+How the code differs from this entry:
+It gives the truncated factors only; applying them as an inverse is left to the caller.
+
 ## Other notations
 
 ```tex

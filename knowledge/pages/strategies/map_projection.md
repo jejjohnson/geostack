@@ -47,6 +47,12 @@ Settings: `crs` = `EPSG:32630`.
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`lonlat_to_xy`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/geom/_src/crs.py#L135) in `packages/xrtoolz-ops/src/xrops/geom/_src/crs.py`
+- [`xy_to_lonlat`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/geom/_src/crs.py#L146) in `packages/xrtoolz-ops/src/xrops/geom/_src/crs.py`
+
 ## Other notations
 
 ```pyproj

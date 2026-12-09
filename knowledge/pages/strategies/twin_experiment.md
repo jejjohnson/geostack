@@ -46,6 +46,11 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 | memory | `3*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/sesmax** (GeoModels), read.
+- [`twin`](https://github.com/jejjohnson/sesmax/blob/d3e0920d60b2a1da359005385f554ef3a3fcbc39/packages/sesmax-experiment/src/sesmax_experiment/_src/problem/twin.py#L67) in `packages/sesmax-experiment/src/sesmax_experiment/_src/problem/twin.py`
+
 ## Other notations
 
 ```python

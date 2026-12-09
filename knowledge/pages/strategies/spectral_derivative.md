@@ -44,6 +44,11 @@ For such fields the error falls faster than any power of the spacing, which no s
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/spectraldiffx** (GeoNumerics), read.
+- [`SpectralDerivative1D`](https://github.com/jejjohnson/spectraldiffx/blob/ffb48487b1b2409da3f0427bd4593901f3030da8/spectraldiffx/_src/fourier/operators.py#L39) in `spectraldiffx/_src/fourier/operators.py`
+
 ## Other notations
 
 ```tex

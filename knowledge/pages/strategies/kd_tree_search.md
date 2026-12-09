@@ -46,6 +46,16 @@ j(q) = argmin_j ‖q − p_j‖
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/kernellib** (GeoML), read.
+- [`nearest_neighbors`](https://github.com/jejjohnson/kernellib/blob/85f1b946087606a6d2e0dafd5dffb2d8d623ccc9/src/kernellib/_graph/_neighbors.py#L62) in `src/kernellib/_graph/_neighbors.py`
+- [`KNNGraph`](https://github.com/jejjohnson/kernellib/blob/85f1b946087606a6d2e0dafd5dffb2d8d623ccc9/src/kernellib/_graph/_neighbors.py#L41) in `src/kernellib/_graph/_neighbors.py`
+
+How the code differs from this entry:
+The default backend compares all pairs in blocks; the tree search is scikit-learn's, behind an option.
+It finds neighbours among the stored points themselves and takes no separate queries.
+
 ## Other notations
 
 ```tex

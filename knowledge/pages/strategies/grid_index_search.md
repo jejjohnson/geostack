@@ -47,6 +47,11 @@ Settings: `cell_size` = `1000.0`.
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: grid index, cell list, bucket, spatial hash.
+
 ## Other notations
 
 ```numpy

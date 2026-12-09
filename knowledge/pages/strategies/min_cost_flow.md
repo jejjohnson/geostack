@@ -47,6 +47,11 @@ min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node
 | memory | `4*M` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: min cost flow, transport plan, optimal transport.
+
 ## Other notations
 
 ```tex

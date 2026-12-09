@@ -49,6 +49,14 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 | memory | `B*F` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/vardax** (GeoML), read.
+- [`train_step`](https://github.com/jejjohnson/vardax/blob/03554876a7e98a05007057a85b16ab96bc26ac81/src/vardax/_src/training.py#L120) in `src/vardax/_src/training.py`
+
+How the code differs from this entry:
+It is the training step of one model, the 4D-Var network, with any optax optimiser; drawing the batches is the caller's.
+
 ## Other notations
 
 ```tex

@@ -47,6 +47,15 @@ P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments
 | memory | `2*T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`power_spectrum`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py#L144) in `packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py`
+- [`cross_spectrum`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py#L453) in `packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py`
+
+How the code differs from this entry:
+power_spectrum is one periodogram of the whole record; cross_spectrum averages over overlapping segments, and is written for two series.
+
 ## Other notations
 
 ```tex

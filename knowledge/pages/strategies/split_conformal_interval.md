@@ -51,6 +51,12 @@ Settings: `alpha` = `0.1`.
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: conformal.
+Xrops' ensemble_coverage measures coverage and does not set an interval.
+
 ## Other notations
 
 ```tex

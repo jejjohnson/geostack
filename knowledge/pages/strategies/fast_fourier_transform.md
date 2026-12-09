@@ -47,6 +47,20 @@ X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)
 | memory | `2*T` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`fft_filter`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/filter/_fft.py#L71) in `src/functax/_src/filter/_fft.py`
+
+How the code differs from this entry:
+Not the transform itself: it filters through the FFT.
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`power_spectrum`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py#L144) in `packages/xrtoolz-ops/src/xrops/transforms/_src/fourier.py`
+
+How the code differs from this entry:
+Not the transform itself: it estimates a spectrum through the FFT.
+
 ## Other notations
 
 ```tex

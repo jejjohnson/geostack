@@ -260,7 +260,7 @@ function viewStrategy(entry) {
   let html = `<div class="card"><p>${esc(entry.text)}</p><div class="row">${chip("verb")}${link(entry.verb)}` +
     (entry.core_verb !== entry.verb ? `<span class="soft">a kind of</span>${link(entry.core_verb)}` : "") + `${chip(entry.rung)}</div>` +
     ((entry.aliases || []).length ? `<p class="soft">Also called: ${entry.aliases.map(esc).join(", ")}.</p>` : "") +
-    (entry.status === "seed" ? `<p>${pill("seed", "wait")} A course teaches it, and no sentence uses it yet. It was written from textbook knowledge and has not been run here.</p>` : "") +
+    (entry.status === "seed" ? `<p>${pill("seed", "wait")} A course teaches it, and no sentence uses it yet. It was written from textbook knowledge, and the stack's code for it, where there is any, was read and not run.</p>` : "") +
     ((entry.courses || []).length ? `<p class="soft">Taught in: ${entry.courses.map((course) => `${words(course.name)} ch. ${course.chapter} (${words(course.family)})`).join("; ")}.</p>` : "") +
     ((entry.scales || []).length ? `<div class="row"><span class="soft">Lives</span>${entry.scales.map((scale) => chip(scale.replace(/_/g, " "))).join("")}</div>` : "") + `</div>`;
   if (entry.hides) html += `<div class="card"><h3>What the name hides</h3><p>${esc(entry.hides)}</p></div>`;

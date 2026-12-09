@@ -46,6 +46,20 @@ s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`geodesic_distance`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_sphere.py#L245) in `src/functax/_src/geometry/_sphere.py`
+
+How the code differs from this entry:
+A great-circle distance on a sphere, which the entry says is wrong by up to half a percent; the problem on the ellipsoid is not solved.
+
+**jejjohnson/geophysix** (GeoNumerics), read.
+- [`great_circle_distance`](https://github.com/jejjohnson/geophysix/blob/fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda/src/geophysix/_src/earth/distance.py#L20) in `src/geophysix/_src/earth/distance.py`
+
+How the code differs from this entry:
+A great-circle distance on a sphere, which the entry says is wrong by up to half a percent; the problem on the ellipsoid is not solved.
+
 ## Other notations
 
 ```pyproj

@@ -46,6 +46,14 @@ x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_
 | memory | `5*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`IMEX_SSP2`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_imex.py#L36) in `src/integrix/_src/march/_imex.py`
+
+How the code differs from this entry:
+It is an implicit–explicit pair of second order, which treats only the stiff term implicitly; there is no plain backward Euler step.
+
 ## Other notations
 
 ```tex

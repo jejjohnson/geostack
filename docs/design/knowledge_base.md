@@ -303,8 +303,8 @@ A seed is written like any strategy: a summary, what the name hides, a contract,
 It differs in three ways.
 
 - **Selection does not see it.** A seed is not a candidate for any clause, so adding seeds changes no verdict and no plan.
-- **It has no link to code and no measurement.** It was written from textbook knowledge, and nobody has looked for it in the stack.
-- **The mark comes off when a clause binds it.** The validator reports a seed that a clause uses, and from then on the second-use rule and the rule on code links apply to it as to any other strategy.
+- **It has no measurement.** It was written from textbook knowledge. Each seed has since been looked for in the stack, and has a link to code that was read or a recorded search that found nothing; none was run through that code.
+- **The mark comes off when a clause binds it.** The validator reports a seed that a clause uses, and from then on the second-use rule applies to it as to any other strategy.
 
 The first batch was 48 seeds: 25 from Algorithms, 10 from Data structures, 7 from Databases and 6 from Orchestration, counting each once under the course that taught it first.
 Five words that two courses teach at two scales are one entry each, as the paragraph above requires: a hash join is `hash_lookup` at rest, a recursive query is `breadth_first_search` at rest, a roll-up is `group_by_aggregate` over a hierarchy, a chunked read and partition pruning are `range_pruning`, and a streaming aggregation is `map_reduce` with one worker.
@@ -925,10 +925,10 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
-| Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; one so far, in the first built chapter of the [Operators](#course-operators-ch1-built) course |
-| Links to GeoStack code | `knowledge/kb/implementation/` | 62: 42 read, 12 searched and not found, and eight that the bench in geobench runs |
+| Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 188: 134 read, 46 searched and not found, and eight that the bench in geobench runs. Of the 104 seeds, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 90 |
+| Tests | `pytest` | 91 |
 
 ## Gaps
 

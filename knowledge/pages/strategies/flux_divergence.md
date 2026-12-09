@@ -48,6 +48,17 @@ And the faces on the boundary.
 | memory | `3*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gridax** (GeoNumerics), read.
+- [`advect`](https://github.com/jejjohnson/gridax/blob/2cf8a41614a919467a82dcadf4097eed6cdce7ea/packages/gridax/src/gridax/_src/advection/advect.py#L46) in `packages/gridax/src/gridax/_src/advection/advect.py`
+
+How the code differs from this entry:
+Run in the operators course, chapter 2, at gridax 0.3.4, an earlier revision than this one.
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`advection_tendency`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/les_fvm/_src/advection.py#L55) in `src/plumax/les_fvm/_src/advection.py`
+
 ## Other notations
 
 ```tex

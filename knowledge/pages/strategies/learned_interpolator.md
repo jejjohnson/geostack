@@ -45,7 +45,7 @@ x̂, v = g_θ(y, locations)
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`learned_descent`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/descent.py#L114) in `src/vardax/_src/descent.py`
 - [`solve_4dvarnet_1d_fixedpoint`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/solver.py#L72) in `src/vardax/_src/solver.py`
 

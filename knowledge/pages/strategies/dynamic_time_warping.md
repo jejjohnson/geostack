@@ -46,6 +46,11 @@ D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1))
 | memory | `n*m` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: dtw, time warping.
+
 ## Other notations
 
 ```tex

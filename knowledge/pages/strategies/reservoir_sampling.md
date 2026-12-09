@@ -46,6 +46,14 @@ Settings: `k` = `1000`.
 | memory | `k` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`Reservoir`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-patcher/src/geopatcher/_src/spatial/aggregation.py#L1694) in `packages/geotoolz-patcher/src/geopatcher/_src/spatial/aggregation.py`
+
+How the code differs from this entry:
+An aggregation over patches: it returns at most k values drawn evenly from every finite value of every patch.
+
 ## Other notations
 
 ```tex

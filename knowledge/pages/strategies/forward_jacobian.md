@@ -28,7 +28,7 @@ A step of [`iterative_least_squares`](iterative_least_squares.md).
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`obs_tangent`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/obs_operators/tangent.py#L11) in `src/vardax/_src/obs_operators/tangent.py`
 
 How the code differs from this entry:

@@ -46,6 +46,14 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 | memory | `m` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`Linear`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/interp/_schemes.py#L302) in `src/functax/_src/interp/_schemes.py`
+
+How the code differs from this entry:
+A scheme object for any number of axes on a regular grid, applied through the interpolation machinery, not a function of positions and queries.
+
 ## Other notations
 
 ```tex

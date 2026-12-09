@@ -46,6 +46,14 @@ for each key g, keep argmax_{i : k_i = g} t_i
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`Unique`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_seq.py#L357) in `packages/pipekit-ops/src/pipekit_ops/operators/_seq.py`
+
+How the code differs from this entry:
+It keeps the first occurrence of each key, in the order given; choosing the latest means sorting first.
+
 ## Other notations
 
 ```tex

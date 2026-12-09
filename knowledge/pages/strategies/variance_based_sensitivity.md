@@ -47,6 +47,12 @@ S_i = Var(E[y | x_i]) / Var(y)
 | memory | `n*p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: sobol, sensitivity.
+Integrix has Sobol' sequences for integration, and kernellib a sensitivity from derivatives.
+
 ## Other notations
 
 ```tex

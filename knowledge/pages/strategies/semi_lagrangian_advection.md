@@ -46,6 +46,12 @@ c(x_i, t + Δt) = c(x_i − Δt u, t)
 | memory | `3*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`semi_lagrangian_step`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_semi_lagrangian.py#L132) in `src/integrix/_src/march/_semi_lagrangian.py`
+- [`SemiLagrangianSolver`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_semi_lagrangian.py#L234) in `src/integrix/_src/march/_semi_lagrangian.py`
+
 ## Other notations
 
 ```tex

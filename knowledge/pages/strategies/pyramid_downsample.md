@@ -44,6 +44,21 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`SpatialPool`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/einx/_src/operators.py#L483) in `packages/geotoolz-ops/src/geoops/einx/_src/operators.py`
+- [`Coarsen`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/interpolate/operators.py#L565) in `packages/xrtoolz-ops/src/xrops/interpolate/operators.py`
+
+How the code differs from this entry:
+It reduces blocks once, by a given factor and with a named reduction; it does not build the whole stack of levels.
+
+**jejjohnson/pipekit** (Core), read.
+- [`coarsen`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-array/src/pipekit_array/named/_window.py#L119) in `packages/pipekit-array/src/pipekit_array/named/_window.py`
+
+How the code differs from this entry:
+It reduces blocks once, by a given factor and with a named reduction; it does not build the whole stack of levels.
+
 ## Other notations
 
 ```tex

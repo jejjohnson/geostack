@@ -47,6 +47,20 @@ Settings: `size` = `5`.
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`median_filter`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/filter/_window.py#L304) in `src/functax/_src/filter/_window.py`
+
+How the code differs from this entry:
+It ignores the missing values in each window.
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`MedianDenoise`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/restore/_src/operators.py#L560) in `packages/geotoolz-ops/src/geoops/restore/_src/operators.py`
+
+How the code differs from this entry:
+An operator on a GeoArray, over its two trailing axes.
+
 ## Other notations
 
 ```tex

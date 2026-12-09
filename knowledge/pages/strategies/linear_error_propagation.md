@@ -46,6 +46,14 @@ And that inputs with related errors need the whole covariance, not the variances
 | memory | `n*m` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`transport_covariance`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/lagrangian/_src/met_ensemble.py#L142) in `src/plumax/lagrangian/_src/met_ensemble.py`
+
+How the code differs from this entry:
+It builds the covariance from an ensemble of footprints applied to one source vector, a sample version of the same idea; no Jacobian is taken.
+
 ## Other notations
 
 ```tex

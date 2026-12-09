@@ -39,7 +39,7 @@ A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilat
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`OptimistixMinimiser`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/minimisers.py#L108) in `src/vardax/_src/minimisers.py`
 - [`OptaxMinimiser`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/minimisers.py#L259) in `src/vardax/_src/minimisers.py`
 - [`minimise`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/minimisers.py#L698) in `src/vardax/_src/minimisers.py`

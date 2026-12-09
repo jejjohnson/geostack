@@ -44,6 +44,20 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 | memory | `N*M` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`green_operator`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/green/_kernels.py#L424) in `src/integrix/_src/green/_kernels.py`
+
+How the code differs from this entry:
+Run in the operators course, chapter 0, at integrix 0.0.17 and plumax 0.7.1, earlier revisions than this one.
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`ColumnPlumeKernel`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/gauss_plume/_src/column.py#L502) in `src/plumax/gauss_plume/_src/column.py`
+
+How the code differs from this entry:
+Run in the operators course, chapter 0, at integrix 0.0.17 and plumax 0.7.1, earlier revisions than this one.
+
 ## Other notations
 
 ```tex

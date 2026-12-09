@@ -49,6 +49,12 @@ slot(k) = h(k) mod m
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: hash, join, merge.
+Pipekit's Merge is a union of mappings, not a join.
+
 ## Other notations
 
 ```tex

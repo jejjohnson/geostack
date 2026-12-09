@@ -46,6 +46,12 @@ pop returns min_i k_i; push and pop each move one element along one path of the 
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: heap, priority queue.
+Heapq is called inline in geoops' labels.
+
 ## Other notations
 
 ```python

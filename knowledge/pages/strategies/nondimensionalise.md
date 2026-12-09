@@ -46,6 +46,11 @@ n quantities in k independent units give n − k dimensionless groups
 | memory | `n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: nondimensional, dimensionless, buckingham, pi_theorem.
+
 ## Other notations
 
 ```pint

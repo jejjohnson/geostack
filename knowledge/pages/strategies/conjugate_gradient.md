@@ -47,6 +47,14 @@ Settings: `rtol` = `1e-06`.
 | memory | `5*n` | illustrative |
 | accuracy | `0.000001` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`PreconditionedCGSolver`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_strategies/_precond_cg.py#L33) in `packages/gaussx-linalg/src/gaussx_linalg/_strategies/_precond_cg.py`
+
+How the code differs from this entry:
+It comes with a preconditioner, a pivoted partial Cholesky, which the entry names as the real method and does not include.
+
 ## Other notations
 
 ```tex

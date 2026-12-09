@@ -45,6 +45,11 @@ score = (1 / B) Σ_b L(model fitted without block b; block b)
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: cross validation, k-fold, GroupKFold, block split, spatial split, holdout.
+
 ## Other notations
 
 ```tex

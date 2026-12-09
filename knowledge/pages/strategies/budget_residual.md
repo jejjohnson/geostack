@@ -48,6 +48,12 @@ r = dM/dt − (Σ sources − Σ sinks − net outflow)
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`budget_residual`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/budgets/_src/residual.py#L8) in `packages/xrtoolz-ops/src/xrops/budgets/_src/residual.py`
+- [`heat_budget_residual`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/budgets/_src/heat.py#L10) in `packages/xrtoolz-ops/src/xrops/budgets/_src/heat.py`
+
 ## Other notations
 
 ```tex

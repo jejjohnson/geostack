@@ -49,6 +49,12 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: dbscan, density based.
+Geoproducts reads Carbon Mapper sources that were clustered this way, and does not cluster.
+
 ## Other notations
 
 ```tex

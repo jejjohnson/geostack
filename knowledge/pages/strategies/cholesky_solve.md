@@ -44,6 +44,12 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 | memory | `n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`cholesky`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_primitives/_cholesky.py#L88) in `packages/gaussx-linalg/src/gaussx_linalg/_primitives/_cholesky.py`
+- [`solve`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_primitives/_solve.py#L59) in `packages/gaussx-linalg/src/gaussx_linalg/_primitives/_solve.py`
+
 ## Other notations
 
 ```tex

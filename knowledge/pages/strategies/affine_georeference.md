@@ -47,6 +47,22 @@ x = a·col + b·row + c;  y = d·col + e·row + f
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`from_pixel`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_affine.py#L111) in `src/functax/_src/geometry/_affine.py`
+- [`to_pixel`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_affine.py#L56) in `src/functax/_src/geometry/_affine.py`
+- [`pixel_centres`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_affine.py#L258) in `src/functax/_src/geometry/_affine.py`
+
+How the code differs from this entry:
+Both settle the convention the entry warns about: whole numbers are pixel centres.
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`pixel_coords`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-array/src/geoarray/_src/geometry.py#L739) in `packages/geotoolz-array/src/geoarray/_src/geometry.py`
+
+How the code differs from this entry:
+Both settle the convention the entry warns about: whole numbers are pixel centres.
+
 ## Other notations
 
 ```tex

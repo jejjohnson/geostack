@@ -45,6 +45,11 @@ A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass
 | memory | `nl + nr` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: merge join, merge_ordered.
+
 ## Other notations
 
 ```tex

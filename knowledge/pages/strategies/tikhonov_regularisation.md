@@ -49,6 +49,14 @@ Settings: `penalty` = `1.0`.
 | memory | `n**2` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`least_squares`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/project/_linear.py#L67) in `src/functax/_src/project/_linear.py`
+
+**jejjohnson/gaussx** (Core), read.
+- [`tikhonov_augment`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_ensemble/_eki.py#L329) in `packages/gaussx-infer/src/gaussx_infer/_ensemble/_eki.py`
+
 ## Other notations
 
 ```tex

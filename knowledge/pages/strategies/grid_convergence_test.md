@@ -47,6 +47,15 @@ p = log(e(h) / e(h / 2)) / log 2
 | memory | `P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`observed_order`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-array/src/pipekit_array/testing/_oracles.py#L396) in `packages/pipekit-array/src/pipekit_array/testing/_oracles.py`
+- [`assert_order`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-array/src/pipekit_array/testing/_oracles.py#L350) in `packages/pipekit-array/src/pipekit_array/testing/_oracles.py`
+
+**jejjohnson/sesmax** (GeoModels), read.
+- [`convergence`](https://github.com/jejjohnson/sesmax/blob/d3e0920d60b2a1da359005385f554ef3a3fcbc39/packages/sesmax-testing/src/sesmax_testing/_src/checks/convergence.py#L25) in `packages/sesmax-testing/src/sesmax_testing/_src/checks/convergence.py`
+
 ## Other notations
 
 ```tex

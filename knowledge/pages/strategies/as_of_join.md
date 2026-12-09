@@ -47,6 +47,14 @@ Settings: `tolerance` = `30min`.
 | memory | `nl + nr` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`matchup`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-catalog/src/geocatalog/_src/matchup/engine.py#L126) in `packages/geotoolz-catalog/src/geocatalog/_src/matchup/engine.py`
+
+How the code differs from this entry:
+It pairs the items of catalogues by a spatial rule and a temporal one, such as nearest in time within a tolerance, in either direction; it is not restricted to the latest one before.
+
 ## Other notations
 
 ```tex

@@ -32,7 +32,7 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md), [`nea
 
 ## In GeoStack
 
-**jejjohnson/kernellib** (Core), read.
+**jejjohnson/kernellib** (GeoML), read.
 - [`nearest_neighbors`](https://github.com/jejjohnson/kernellib/blob/738e6f34b60c9aeff260b1b9c195c10cf1507193/src/kernellib/_graph/_neighbors.py#L62) in `src/kernellib/_graph/_neighbors.py`
 
 How the code differs from this entry:

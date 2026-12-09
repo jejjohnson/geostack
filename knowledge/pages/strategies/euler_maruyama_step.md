@@ -45,6 +45,12 @@ x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ξ_t, with ξ_t standard normal
 | memory | `3*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: maruyama, sde, stochastic step.
+Plumax steps its Ornstein–Uhlenbeck offsets with the exact transition instead, and filterax and gaussx name the scheme only in comments.
+
 ## Other notations
 
 ```tex

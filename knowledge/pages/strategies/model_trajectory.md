@@ -51,7 +51,7 @@ A step of [`variational_assimilation`](variational_assimilation.md).
 How the code differs from this entry:
 This is one model the trajectory can be run with, the quasi-geostrophic one, not the rollout.
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`rollout`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/models/_rollout.py#L101) in `src/vardax/_src/models/_rollout.py`
 
 How the code differs from this entry:

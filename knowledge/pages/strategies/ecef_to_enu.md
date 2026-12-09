@@ -45,6 +45,12 @@ e = R(λ₀, φ₀) (x − x₀), with R the rotation that takes the Earth's axe
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`enu_basis`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_frames.py#L297) in `src/functax/_src/geometry/_frames.py`
+- [`local_tangent_plane`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_frames.py#L430) in `src/functax/_src/geometry/_frames.py`
+
 ## Other notations
 
 ```tex

@@ -47,6 +47,12 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 | memory | `m` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`Cache`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_cache.py#L47) in `packages/pipekit-ops/src/pipekit_ops/operators/_cache.py`
+- [`pipeline_hash`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/saving/_hashing.py#L95) in `packages/pipekit-ops/src/pipekit_ops/saving/_hashing.py`
+
 ## Other notations
 
 ```python

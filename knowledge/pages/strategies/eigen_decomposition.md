@@ -45,6 +45,11 @@ A v_k = λ_k v_k, with the v_k orthonormal
 | memory | `2*n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`eig`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_primitives/_eig.py#L38) in `packages/gaussx-linalg/src/gaussx_linalg/_primitives/_eig.py`
+
 ## Other notations
 
 ```tex

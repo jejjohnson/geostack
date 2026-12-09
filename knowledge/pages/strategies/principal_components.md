@@ -49,6 +49,15 @@ Settings: `modes` = `10`.
 | memory | `2*n*p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`fit_pca`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/restore/_src/array.py#L516) in `packages/geotoolz-ops/src/geoops/restore/_src/array.py`
+- [`eof`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/xrtoolz-ops/src/xrops/transforms/_src/eof.py#L10) in `packages/xrtoolz-ops/src/xrops/transforms/_src/eof.py`
+
+**jejjohnson/vardax** (GeoML), read.
+- [`eof_basis`](https://github.com/jejjohnson/vardax/blob/03554876a7e98a05007057a85b16ab96bc26ac81/src/vardax/_src/basis/constructors.py#L333) in `src/vardax/_src/basis/constructors.py`
+
 ## Other notations
 
 ```tex

@@ -45,6 +45,12 @@ With many residuals a tiny, harmless pattern is found significant.
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: autocorrelation, ljung, durbin, whiteness.
+Xrops has a private lag-one autocorrelation for wavelet significance.
+
 ## Other notations
 
 ```tex

@@ -62,7 +62,7 @@ How the code differs from this entry:
 linear_gaussian_update returns the posterior covariance in Joseph form, as an operator.
 The bench calls conditional, on the joint Gaussian of a cell and its nearest observations: it is the same estimate written as a conditional, and needs no observation operator.
 
-**jejjohnson/kernellib** (Core), run.
+**jejjohnson/kernellib** (GeoML), run.
 - [`Matern`](https://github.com/jejjohnson/kernellib/blob/738e6f34b60c9aeff260b1b9c195c10cf1507193/src/kernellib/_kernels/_stationary.py#L391) in `src/kernellib/_kernels/_stationary.py`
 
 Run by the bench on `gulf_stream_like_field_v1`: the covariance of each cell with its nearest observations.
@@ -70,7 +70,7 @@ Run by the bench on `gulf_stream_like_field_v1`: the covariance of each cell wit
 How the code differs from this entry:
 This is the covariance function the strategy's kernel setting names, not the strategy.
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`OptimalInterpolation`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/models/optimal_interpolation.py#L30) in `src/vardax/_src/models/optimal_interpolation.py`
 
 How the code differs from this entry:

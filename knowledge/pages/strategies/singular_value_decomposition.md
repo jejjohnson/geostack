@@ -47,6 +47,15 @@ A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … 
 | memory | `3*m*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`svd`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_primitives/_svd.py#L31) in `packages/gaussx-linalg/src/gaussx_linalg/_primitives/_svd.py`
+- [`randomized_svd`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-sketch/src/gaussx_sketch/_randomized/_svd.py#L28) in `packages/gaussx-sketch/src/gaussx_sketch/_randomized/_svd.py`
+
+How the code differs from this entry:
+One dispatches on the structure of the operator; the other gives a truncated factorisation by random projection.
+
 ## Other notations
 
 ```tex
