@@ -20,10 +20,12 @@ kb/                          the knowledge base itself, as YAML entries
     methane/                 one application: its nouns, strategies, clauses and sentences
     ocean/                   another
     extremes/                a third
+    catalogue/               a fourth: questions asked of the table that describes the data
   contexts/                  where a sentence runs: memory, speed, languages
   implementation/            where GeoStack implements each strategy, by file, name and line
+evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
 pages/strategies/            one page per strategy, written from the entries
-geokb/                       tools: load, validate, select, render, browse, reuse
+geokb/                       tools: load, validate, select, render, browse, reuse, measured
 tests/                       the eleven sentences: entries, joins, selection, reuse
 ```
 
@@ -67,12 +69,18 @@ Not there yet:
 
 - Most costs are illustrative. The accuracy of the two flux methods and of the two detection tests has been measured, each on one scenario.
 - Selection uses the bench's measured error for a chain when it has one, and each measurement is from one easy scenario.
-- Of the links to GeoStack code (`kb/implementation/`), eight are run by the bench (radtrax, plumax, gaussx, kernellib). The rest were made by reading the repositories at fixed commits.
+- Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib), but that run wrote no evidence file yet. The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
 - Nine of the 57 general strategies serve two applications. Twenty-four have only ever served methane.
 - Nothing computes: the last three sentences are checked for their joins, their dims and their selection, and no code runs them.
 
 ## The bench is elsewhere
 
-The scenarios with known truth that ran these plans, and their runners, are parked in [geobench](https://github.com/jejjohnson/geobench) on the `dev` branch, under `kb_bench/`.
+The scenarios with known truth that ran these plans, and their runners, are in [geobench](https://github.com/jejjohnson/geobench), where each scenario is a DVC stage that writes a metrics file.
 The entries here keep what was measured (`measured_by`), and selection reads it; nothing here imports the bench.
+The numbers in a record come from a copy of its metrics file, never from typing:
+
+```bash
+python -m geokb measured --geobench ../../geobench   # copy the files, write the records
+python -m geokb measured                             # write the records from the copies here
+```

@@ -61,6 +61,8 @@ What the bench measured:
 | --- | --- | --- | --- | --- |
 | `permian_point_source_v1` | `baseline` | accuracy | -0.18 to -0.06 | 8 |
 
+Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geokb measured`.
+
 ## Where it is used
 
 - `estimate_methane_flux`, clause `quantify_flux`: admitted. A feasible plan uses it, but a faster one was chosen.

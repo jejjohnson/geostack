@@ -164,7 +164,12 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
     linked = {link["strategy"]: link["status"] for link in links}
     found = {link["strategy"] for link in links if link["status"] != "not_found"}
     used = bound_strategies(knowledge_base)
-    run = {link["strategy"] for link in links if link["status"] == "run"}
+    # A run counts when the bench wrote it down: a record that names its evidence.
+    run = {
+        link["strategy"]
+        for link in links
+        if link["status"] == "run" and link.get("ran", {}).get("evidence")
+    }
     tests = [
         ("Say what the name hides", lambda entry: bool(entry.get("hides"))),
         ("Have an equation to show", lambda entry: "tex" in entry.get("notations", {})),
@@ -175,7 +180,10 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
         ("Were looked for in the stack", lambda entry: entry["id"] in linked),
         ("Are linked to code in the stack", lambda entry: entry["id"] in found),
         ("Were run through that code", lambda entry: entry["id"] in run),
-        ("Have a measured result", lambda entry: bool(entry.get("measured_by"))),
+        (
+            "Have a measured result",
+            lambda entry: any("evidence" in r for r in entry.get("measured_by", [])),
+        ),
         ("Are used by a sentence", lambda entry: entry["id"] in used),
         ("Are taught in a built chapter", lambda entry: entry["id"] in taught),
     ]

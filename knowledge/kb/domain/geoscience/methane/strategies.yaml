@@ -49,11 +49,13 @@
   # What the bench measured. The error is a bias, not scatter: the mask misses the plume's faint edges.
   measured_by:
     - scenario: permian_point_source_v1
+      # Numbers below are written by python -m geokb measured from this file.
+      evidence: geobench/permian_point_source_v1.json
       sentence: estimate_methane_flux
       variant: baseline
       plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
       axis: accuracy
-      relative_error: [-0.21, -0.13]
+      relative_error: [-0.2057, -0.1344]
       seeds: 8
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy, error_propagation, units_bookkeeping]
@@ -106,11 +108,13 @@
   # of ten transects there, the error was -0.32 to -0.25.
   measured_by:
     - scenario: permian_point_source_v1
+      # Numbers below are written by python -m geokb measured from this file.
+      evidence: geobench/permian_point_source_v1.json
       sentence: estimate_methane_flux
       variant: baseline
       plan: [matched_filter, scale_by_constant, threshold_mask, cross_sectional_flux]
       axis: accuracy
-      relative_error: [-0.18, -0.06]
+      relative_error: [-0.1779, -0.064]
       seeds: 8
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy, error_propagation, units_bookkeeping]

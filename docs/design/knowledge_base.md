@@ -829,9 +829,20 @@ The entries state what a method costs; a measurement says whether that is true.
 A strategy records measurements under `measured_by`, each naming the sentence, the plan and the scenario it was made on, and selection prefers a measured error to a declared one.
 
 The measurements come from a bench: scenarios with known truth that run a selected plan and score it.
-The bench is a separate task from the knowledge base.
-Its runners, its scenarios and their results are parked in the [geobench](https://github.com/jejjohnson/geobench) repository, on the `dev` branch under `kb_bench/`, and nothing here imports them.
+The bench is a separate task from the knowledge base, and lives in the [geobench](https://github.com/jejjohnson/geobench) repository: each scenario is a DVC stage there that writes a metrics file, committed, and nothing here imports its code.
 A scenario named in a `measured_by` record is a name only.
+
+No measured number in an entry is typed by hand.
+`python -m geokb measured --geobench <checkout>` copies each metrics file committed in a geobench checkout to `knowledge/evidence/geobench/`, with the commit it came from, and writes the numbers it holds into every `measured_by` record that names it under `evidence`.
+A test fails when a record names no evidence, or holds other numbers than its file.
+So a measured error in selection traces to a file, and the file to the geobench commit whose `dvc.lock` pins the code, the scenario, the libraries and the knowledge base it ran against.
+
+| Record of | Evidence file | Fields written |
+| --- | --- | --- |
+| a flux strategy | `geobench/permian_point_source_v1.json` | `relative_error` (smallest and largest over the seeds), `seeds` |
+| a plume test | `geobench/empty_and_leaking_scenes_v1.json` | `detection_rate` per source rate, `scenes`, `false_alarms` |
+
+The `ran` records of eight code links say that the bench ran the linked GeoStack code; they have no evidence file yet, because the GeoStack backend is not a stage in geobench, and the browser does not count them as run.
 
 ## Four uses: document, learn, decipher, improve
 
@@ -928,13 +939,14 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | --- | --- | --- |
 | Entries | `knowledge/kb/` | 617, of twelve parts (scenarios are in geobench); 166 are strategies, 95 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
+| Evidence | `knowledge/evidence/geobench/`, `python -m geokb measured` | four metrics files of geobench, with the commit they came from; the four `measured_by` records are written from them |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 191: 135 read, 48 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 132 |
+| Tests | `pytest` | 141 |
 
 ## Gaps
 
@@ -1062,3 +1074,5 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A strategy that is a step of a bound strategy counts as bound | `range_pruning` is used through the pruned scan; leaving it a seed would hide that |
 | 9 Dec 2026 | Every strategy says what its name hides, and has an equation and a line of code; a test keeps it so | the browser's first three bars stood at 137, 100 and 145 of 166, and a page or a chapter that includes an entry showed a gap where one was missing |
 | 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |
+| 9 Dec 2026 | Measured numbers are copied from the bench's committed metrics files with the commit they came from, never typed; a record names its file under `evidence` | the four records had been typed from log lines that nothing kept, so no one could say which run they came from |
+| 9 Dec 2026 | A link counts as run, and a strategy as measured, only with an evidence file | the progress bars counted claims; "Were run" falls from 7 to 0 until the GeoStack backend is a stage |

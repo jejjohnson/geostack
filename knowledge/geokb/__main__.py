@@ -1,4 +1,4 @@
-"""Command line: ``python -m geokb validate | select | render | browse | reuse``."""
+"""Command line: ``python -m geokb`` with a command (``validate``, ``select``, …)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from loguru import logger
 from geokb._src import (
     browse as browsing,
     entries,
+    evidence as evidencing,
     render as rendering,
     reuse as reusing,
     selection,
@@ -21,6 +22,7 @@ from geokb._src import (
 
 app = cyclopts.App(help="Check and exercise the knowledge base under kb/.")
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "kb"
+DEFAULT_EVIDENCE = Path(__file__).resolve().parent.parent / "evidence"
 
 
 @app.command
@@ -119,6 +121,40 @@ def reuse(root: Path = DEFAULT_ROOT) -> None:
     knowledge_base = entries.load(root)
     for row in reusing.reuse(knowledge_base):
         logger.info(f"{row.sentence}: {row.summary}")
+
+
+@app.command
+def measured(
+    geobench: Path | None = None,
+    root: Path = DEFAULT_ROOT,
+    evidence: Path = DEFAULT_EVIDENCE,
+) -> None:
+    """Copy the bench's metrics, then write their numbers into the records citing them.
+
+    With ``--geobench <checkout>``, every metrics file committed there is copied to
+    ``evidence/geobench/`` with the commit it came from. Then every
+    ``measured_by`` record that names an evidence file gets the numbers that file
+    holds. Without ``--geobench``, only the second step runs, from the copies
+    already here.
+    """
+    if geobench is not None:
+        for path in evidencing.copy_metrics(geobench, evidence / "geobench"):
+            logger.info(f"copied {path.relative_to(evidence)}")
+    found = evidencing.load(evidence)
+    knowledge_base = entries.load(root)
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        for record in strategy.get("measured_by", []):
+            if "evidence" not in record:
+                continue
+            copy = found[record["evidence"]]
+            fields = evidencing.measured_fields(record, copy["metrics"])
+            evidencing.fill(root / strategy["_file"], strategy["id"], fields)
+            logger.info(f"{strategy['id']}: from {record['evidence']}")
+    problems = evidencing.check(entries.load(root), found)
+    for problem in problems:
+        logger.error(problem)
+    if problems:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

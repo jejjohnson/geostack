@@ -50,6 +50,8 @@ What the bench measured:
 
 On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 0 of 200 empty scenes.
 
+Written from `evidence/geobench/empty_and_leaking_scenes_v1.json` by `python -m geokb measured`.
+
 ## Where it is used
 
 - `detect_methane_plume`, clause `detect_plume`: admitted. It is in the plan selection chose.

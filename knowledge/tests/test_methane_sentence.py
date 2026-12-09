@@ -77,14 +77,20 @@ def test_best_plan_meets_the_sentence_budgets(knowledge_base):
 
 
 def test_a_measured_chain_overrules_what_its_steps_declare(knowledge_base):
-    # The bench ran both chains on this sentence: 0.21 and 0.18 at worst, wind exact.
+    # The bench ran both chains on this sentence, wind exact: its worst error over
+    # the seeds is ε_chain (0.2057 and 0.1779 in the evidence files).
     # ε = √(ε_chain² + 0.10²), the second term from the wind the sentence declares.
     sentence = knowledge_base["estimate_methane_flux"]
     _, plans = selection.select_sentence(knowledge_base, sentence)
     by_flux = {plan.strategies[-1]: plan for plan in plans}
     assert {plan.basis for plan in plans} == {"measured"}
-    assert by_flux["ime_flux"].accuracy == pytest.approx(0.2326, abs=1e-4)
-    assert by_flux["cross_sectional_flux"].accuracy == pytest.approx(0.2059, abs=1e-4)
+    for flux, plan in by_flux.items():
+        (record,) = knowledge_base[flux]["measured_by"]
+        chain_error = max(abs(bound) for bound in record["relative_error"])
+        expected = (chain_error**2 + 0.10**2) ** 0.5
+        assert plan.accuracy == pytest.approx(expected, abs=1e-9)
+    assert by_flux["ime_flux"].accuracy == pytest.approx(0.2287, abs=1e-4)
+    assert by_flux["cross_sectional_flux"].accuracy == pytest.approx(0.2041, abs=1e-4)
     assert all(plan.feasible for plan in plans)
 
 
