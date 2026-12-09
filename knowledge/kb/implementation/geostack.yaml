@@ -242,7 +242,7 @@
   strategy: optimal_interpolation
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/models/optimal_interpolation.py, name: OptimalInterpolation, line: 30}
@@ -278,7 +278,7 @@
   strategy: optimal_interpolation
   repo: jejjohnson/kernellib
   commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
-  stack_layer: Core
+  stack_layer: GeoML
   status: run
   ran:
     scenario: gulf_stream_like_field_v1
@@ -294,7 +294,7 @@
   strategy: variational_assimilation
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/models/strong_fourdvar.py, name: StrongFourDVar, line: 45}
@@ -310,7 +310,7 @@
   strategy: model_trajectory
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/models/_rollout.py, name: rollout, line: 101}
@@ -334,7 +334,7 @@
   strategy: observation_operator
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/obs_operators/point.py, name: GridPointObs, line: 171}
@@ -347,7 +347,7 @@
   strategy: weighted_misfit_cost
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/obs_operators/point.py, name: point_obs_cost, line: 62}
@@ -362,7 +362,7 @@
   strategy: adjoint_gradient
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/models/_rollout.py, name: rollout, line: 101}
@@ -376,7 +376,7 @@
   strategy: descent_update
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/minimisers.py, name: OptimistixMinimiser, line: 108}
@@ -390,7 +390,7 @@
   strategy: laplace_covariance
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/posterior/laplace.py, name: LaplaceCovariance, line: 27}
@@ -403,7 +403,7 @@
   strategy: ensemble_covariance
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/posterior/ensemble.py, name: EnsembleCovariance, line: 18}
@@ -415,7 +415,7 @@
   strategy: learned_interpolator
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/descent.py, name: learned_descent, line: 114}
@@ -517,7 +517,7 @@
   strategy: forward_jacobian
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/obs_operators/tangent.py, name: obs_tangent, line: 11}
@@ -547,7 +547,7 @@
   strategy: variational_assimilation_laplace
   repo: jejjohnson/vardax
   commit: 1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/vardax/_src/models/strong_fourdvar.py, name: StrongFourDVar, line: 45}
@@ -626,7 +626,7 @@
   strategy: nearest_observations
   repo: jejjohnson/kernellib
   commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/kernellib/_graph/_neighbors.py, name: nearest_neighbors, line: 62}
@@ -819,7 +819,7 @@
   strategy: nearest_neighbour_match
   repo: jejjohnson/kernellib
   commit: 738e6f34b60c9aeff260b1b9c195c10cf1507193
-  stack_layer: Core
+  stack_layer: GeoML
   status: read
   symbols:
     - {path: src/kernellib/_graph/_neighbors.py, name: nearest_neighbors, line: 62}

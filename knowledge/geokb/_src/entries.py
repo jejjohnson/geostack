@@ -15,6 +15,8 @@ Entry = dict[str, Any]
 KnowledgeBase = dict[str, Entry]
 
 LAYERS = ("core", "general", "domain", "implementation")
+# The status of a strategy that a course teaches and no clause has bound.
+SEED = "seed"
 
 
 def load(root: Path) -> KnowledgeBase:
@@ -168,7 +170,8 @@ def statements(code: str) -> list[str]:
     """Split a line of code into its statements, one per line.
 
     A notation is stored as one line, with ``;`` between statements. A semicolon
-    inside quotes or brackets is part of a statement and is left alone.
+    inside quotes or brackets, or after a ``#``, is part of a statement and is left
+    alone.
 
     Examples:
         >>> statements("a = f(x); b = a.sum()")
@@ -177,9 +180,15 @@ def statements(code: str) -> list[str]:
         ["s = 'a; b'", 't = g([1; 2])']
         >>> statements("np.cumsum(values)")
         ['np.cumsum(values)']
+        >>> statements("a = 1  # the sample's size; not a statement")
+        ["a = 1  # the sample's size; not a statement"]
     """
     lines, current, depth, quote = [], "", 0, ""
-    for character in code:
+    for position, character in enumerate(code):
+        if character == "#" and not quote:
+            # the rest of the line is a comment
+            current += code[position:]
+            break
         if quote:
             quote = "" if character == quote else quote
         elif character in "'\"":

@@ -9,7 +9,14 @@ import math
 from typing import Any
 
 from geokb._src import costs
-from geokb._src.entries import Entry, KnowledgeBase, by_part, flatten, verb_matches
+from geokb._src.entries import (
+    SEED,
+    Entry,
+    KnowledgeBase,
+    by_part,
+    flatten,
+    verb_matches,
+)
 
 
 def _root_sum_square(values: list[float]) -> float:
@@ -160,7 +167,7 @@ def select_clause(
     verdicts = []
     for strategy in by_part(knowledge_base, "strategy"):
         # A step with no `satisfies` cannot answer a clause on its own.
-        answers = bool(strategy.get("satisfies")) and strategy.get("status") != "seed"
+        answers = bool(strategy.get("satisfies")) and strategy.get("status") != SEED
         if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
             verdicts.append(_judge(strategy, clause, sentence, context, repeat))
     order = {"admitted": 0}

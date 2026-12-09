@@ -457,9 +457,9 @@ print({k: results[k] for k in list(results)[-5:]})
 # %% [markdown]
 # ## 7 · The boundary
 #
-# The chapter card's solution takes its neighbours with `jnp.roll`, which
+# The chapter card's solution took its neighbours with `jnp.roll`, which
 # wraps the grid: what leaves downwind comes back upwind. Here it is as the
-# card has it (30 m cells, K = 20 m² s⁻¹, Δt = 2 s, 2,000 steps) on a 3 km
+# card had it (30 m cells, K = 20 m² s⁻¹, Δt = 2 s, 2,000 steps) on a 3 km
 # square, next to the same stencil with an outflow boundary.
 
 # %%
