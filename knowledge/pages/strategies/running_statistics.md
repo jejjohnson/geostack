@@ -6,7 +6,7 @@ Taught in: algorithms (chapter 12).
 
 Lives: in memory.
 
-Verb: `accumulation`.
+Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.
 
@@ -36,6 +36,7 @@ And that the result covers everything seen so far, with no forgetting.
 | Answer | Criterion | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `mean_and_variance_so_far` | none |
+| `point_value` | `usual_level_and_spread` | `free_of_outliers` = True |
 
 ## Costs
 
@@ -47,12 +48,10 @@ And that the result covers everything seen so far, with no forgetting.
 
 ## Where it is used
 
-- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_and_variance_so_far).
-- `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_and_variance_so_far).
-- `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives mean_and_variance_so_far).
-- `find_emission_change`, clause `estimate_baseline_flux`: admitted. It is in the plan selection chose.
-- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives mean_and_variance_so_far).
-- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives mean_and_variance_so_far).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives mean_and_variance_so_far, usual_level_and_spread).
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (needs free_of_outliers = True; declared False).
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread).
 
 ## In GeoStack
 

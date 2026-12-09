@@ -45,7 +45,6 @@ x̄ = (1 / n) Σ_i x_i
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_of_a_sample).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).
-- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for mean_and_variance_so_far; it gives mean_of_a_sample).
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives mean_of_a_sample).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: admitted. It is in the plan selection chose.
 

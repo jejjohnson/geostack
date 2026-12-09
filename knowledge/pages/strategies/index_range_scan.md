@@ -35,7 +35,7 @@ And every index is paid for at every write.
 
 | Answer | Criterion | Needs the sentence to declare |
 | --- | --- | --- |
-| `element_set` | `key_in_range` | none |
+| `element_set` | `key_in_range` | `indexed_on_key` = True |
 
 ## Costs
 
@@ -49,7 +49,7 @@ And every index is paid for at every write.
 
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives key_in_range).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives key_in_range).
-- `find_scenes_over_site`, clause `keep_scenes_in_month`: admitted. It is in the plan selection chose.
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (needs indexed_on_key = True; declared False).
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives key_in_range).

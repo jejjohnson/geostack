@@ -333,7 +333,6 @@
   part: strategy
   rung: primitive
   verb: select
-  status: seed
   courses:
     - {name: data_structures, chapter: 19, family: arrays_on_disk}
     - {name: databases, chapter: 16, family: partitioning_and_physical_layout}

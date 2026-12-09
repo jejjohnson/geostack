@@ -8,7 +8,7 @@
   verb: select
   text: keep the scenes taken between the first and the last instant of the month
   input: scene_catalogue
-  given: []
+  given: [scene_piece_first_times, scene_piece_last_times]
   output: scene_catalogue
   preserves: []
   answer: {kind: element_set, criterion: key_in_range}
@@ -20,6 +20,17 @@
       dims: {element: [scene], hit: [scene]}
       # H: the scenes of one month, out of two million over six years.
       sizes: {H: 28000}
+    pruned_scan:
+      inputs:
+        key: scene_catalogue.times
+        piece_min: scene_piece_first_times
+        piece_max: scene_piece_last_times
+      outputs: {rows: scene_catalogue.rows}
+      units: {value: "s"}
+      dims: {element: [scene], hit: [scene], piece: [piece]}
+      # P: 200 pieces of 10,000 scenes, written in order of time; K: the rows of the
+      # three pieces the month's 28,000 scenes fall in.
+      sizes: {P: 200, K: 30000}
 
 - id: keep_scenes_over_site
   layer: domain

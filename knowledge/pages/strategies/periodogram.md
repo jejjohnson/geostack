@@ -51,6 +51,7 @@ Settings: `segment_length` = `256`, `overlap` = `0.5`.
 
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives variance_per_frequency).
 - `find_dominant_tides`, clause `estimate_sea_level_spectrum`: admitted.
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives variance_per_frequency).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives variance_per_frequency).
 
 ## In GeoStack
