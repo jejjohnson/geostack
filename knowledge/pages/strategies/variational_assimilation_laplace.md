@@ -2,6 +2,8 @@
 
 Also called: 4D-Var with a Laplace posterior.
 
+Taught in: numerical methods (chapter 27).
+
 Verb: `assimilate`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.

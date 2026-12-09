@@ -1,5 +1,7 @@
 # nearest_observations
 
+Taught in: algorithms (chapter 5).
+
 Verb: `select`, a kind of `filtering`.
 Rung: primitive.
 Layer: general.

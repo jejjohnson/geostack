@@ -50,7 +50,7 @@ Settings: `size` = `5`.
 ## Other notations
 
 ```tex
-['y_i = \\op{median} \\{ x_j : j \\in \\mathcal{N}(i) \\}']
+y_i = \op{median} \{ x_j : j \in \mathcal{N}(i) \}
 ```
 
 ```scipy

@@ -48,7 +48,7 @@ And that the saving comes from the answer being small: a query that overlaps mos
 ## Other notations
 
 ```tex
-['\\{ i : a_i \\le q_\\text{hi} \\text{ and } b_i \\ge q_\\text{lo} \\}']
+\{ i : a_i \le q_\text{hi} \text{ and } b_i \ge q_\text{lo} \}
 ```
 
 ```pandas

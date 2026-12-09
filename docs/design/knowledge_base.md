@@ -296,7 +296,7 @@ That keeps translation between areas inside the grammar.
 (design-knowledge-base-seeds)=
 ### Seeds from the courses
 
-The four areas are also four courses, and each course names the fundamental methods of its area before any sentence here needs them.
+The four areas are also four courses, the stack has eight more, and each course names the fundamental methods of its subject before any sentence here needs them.
 Such a method enters as a **seed**: a strategy with `status: seed`, the `courses` that teach it (course, chapter and the chapter's subject as its `family`), and the `scales` it lives at (`in_memory`, `at_rest`, `distributed`).
 
 A seed is written like any strategy: a summary, what the name hides, a contract, a mood, costs, a line of code and an equation where one helps.
@@ -306,9 +306,14 @@ It differs in three ways.
 - **It has no link to code and no measurement.** It was written from textbook knowledge, and nobody has looked for it in the stack.
 - **The mark comes off when a clause binds it.** The validator reports a seed that a clause uses, and from then on the second-use rule and the rule on code links apply to it as to any other strategy.
 
-Forty-eight seeds are in: 25 from Algorithms, 10 from Data structures, 7 from Databases and 6 from Orchestration, counting each once under the course that taught it first.
+The first batch was 48 seeds: 25 from Algorithms, 10 from Data structures, 7 from Databases and 6 from Orchestration, counting each once under the course that taught it first.
 Five words that two courses teach at two scales are one entry each, as the paragraph above requires: a hash join is `hash_lookup` at rest, a recursive query is `breadth_first_search` at rest, a roll-up is `group_by_aggregate` over a hierarchy, a chunked read and partition pruning are `range_pruning`, and a streaming aggregation is `map_reduce` with one worker.
 Checkpointing a long run and filling one region from a seed cell got no entry: the first is a way of running `model_trajectory`, and the second is `connected_components` for one component.
+
+The second batch was 56 more, from the other courses: 24 from Numerical methods (most of them shared with Maths and Operators), 11 from Geospatial foundations, 7 from Scientific ML, 5 from Operators, 4 from Mathematical modelling, 4 from Visualisation and 1 from Engineering.
+Maths and Geo apps seeded nothing of their own: what they teach is already an entry, and those entries name them among their courses.
+Engineering seeded one, as the table above expects: it holds the rules for writing words down, and few methods.
+With this batch, 44 of the 59 strategies that came from sentences also say which course teaches them; they stay ordinary strategies, with no seed mark.
 
 Three things the courses teach did not fit and were left out: retrying a failed task, a transaction, and a schedule.
 None of them is a method for a verb; they are closer to connectives, which is the open question on code-only detail below.
@@ -915,7 +920,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 375, of twelve parts (scenarios are in geobench); 107 are strategies, 48 of them seeds from four courses |
+| Entries | `knowledge/kb/` | 431, of twelve parts (scenarios are in geobench); 163 are strategies, 104 of them seeds from eleven courses |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
@@ -1040,3 +1045,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 8 Dec 2026 | The domain layer is split by application, and an application may not build on another | reuse between applications has to go through the general layer, where it can be counted |
 | 9 Dec 2026 | A course may seed a strategy before a sentence needs it; a seed is marked, names its course, chapter and family, and is invisible to selection until a clause binds it | the courses name the fundamentals of each area, and waiting for two sentences to need a sort left the most basic verbs nearly empty |
 | 9 Dec 2026 | A strategy says at which scales it lives (in memory, at rest, distributed), and a word two courses teach at two scales is one entry | rule 7 had no field to be written in, and the first batch of seeds held five such doubles |
+| 9 Dec 2026 | A strategy that came from a sentence may also name the courses that teach it, without becoming a seed | grouping by course left every older strategy in one pile, and a seed that restated an older one would have been a second entry for one word |

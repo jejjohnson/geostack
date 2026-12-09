@@ -1,0 +1,408 @@
+# General layer: fundamentals seeded from the Geospatial foundations course (docs/courses/course_geospatial.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements or unknowns, m queries or observations, p features or inputs, P cells, N cells or particles of a state, M observations, T steps, K iterations, F flops per evaluation, B batch size or blocks, k members.
+- id: geoid_height_correction
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: convert_units
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 2, family: heights}
+  scales: [in_memory]
+  summary: >-
+    Turn a height above the ellipsoid, as a satellite positioning system gives it, into a
+    height above mean sea level by subtracting the geoid's height there.
+  hides: >-
+    Which geoid model, and that models differ by decimetres to a metre. That the two kinds
+    of height can differ by up to about a hundred metres, so mixing them is not a small
+    error.
+  math: "H = h − N(λ, φ)"
+  contract:
+    inputs:
+      ellipsoidal_height: {dims: ["{element}"], units: "m"}
+      geoid_height: {dims: ["{element}"], units: "m"}
+    outputs:
+      orthometric_height: {dims: ["{element}"], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: height_above_the_geoid}
+  costs:
+    time: {expr: "2*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    tex:
+      - "H = h - N(\\lambda, \\varphi)"
+    numpy: "orthometric_height = ellipsoidal_height - geoid_height"
+
+- id: datum_shift
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 3, family: datums_and_reference_frames}
+  scales: [in_memory]
+  aliases: [Helmert transformation, seven-parameter shift]
+  summary: >-
+    Move coordinates from one geodetic datum to another with three shifts, three small
+    rotations and a scale.
+  hides: >-
+    That the seven numbers are a fit over a region, good to metres, and grids of
+    corrections do better. That plates move, so a datum fixed to a plate and a global one
+    drift apart by centimetres a year, and the date of the coordinates matters. And the
+    sign convention of the rotations, of which two are in use.
+  math: "x′ = t + (1 + s) R x, with R the rotation by the three small angles"
+  contract:
+    inputs:
+      position: {dims: ["{element}", axis], units: "m"}
+    outputs:
+      shifted: {dims: ["{element}", axis], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: same_point_in_the_other_datum}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\vect{x}' = \\vect{t} + (1 + s) \\mat{R} \\vect{x}"
+    pyproj: "Transformer.from_crs('EPSG:4258', 'EPSG:4326', always_xy=True).transform(lon, lat)"
+
+- id: map_projection
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 5, family: map_projections}
+  scales: [in_memory]
+  summary: Turn longitude and latitude on the ellipsoid into flat coordinates in metres.
+  hides: >-
+    What it keeps: angles or areas, never both, and distances only along chosen lines.
+    That each projection is good in a zone and wrong outside it, with no error raised. And
+    the axis order of the input, longitude first or latitude first, which libraries and
+    standards disagree on.
+  math: "(x, y) = P(λ, φ); for a conformal P the scale factor k(λ, φ) is the same in every direction"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree"}
+    outputs:
+      xy: {dims: ["{element}", coord], units: "m"}
+  settings: {crs: "EPSG:32630"}
+  satisfies:
+    - {answer: point_value, criterion: planar_coordinates}
+  costs:
+    time: {expr: "60*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    pyproj: "x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32630', always_xy=True).transform(lon, lat)"
+
+- id: geodesic_distance
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: combine
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 6, family: distance_area_and_direction}
+  scales: [in_memory]
+  summary: >-
+    The length of the shortest path between two points on the ellipsoid, and the direction
+    it leaves in.
+  hides: >-
+    That the sphere formula is wrong by up to half a percent, and the flat formula by far
+    more away from its origin. That the direction changes along the path, so the bearing
+    there is not the bearing back turned around.
+  math: "s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁, φ₁) and (λ₂, φ₂)"
+  contract:
+    inputs:
+      first: {dims: ["{element}", coord], units: "degree"}
+      second: {dims: ["{element}", coord], units: "degree"}
+    outputs:
+      distance: {dims: ["{element}"], units: "m"}
+      azimuth: {dims: ["{element}"], units: "degree"}
+  satisfies:
+    - {answer: point_value, criterion: shortest_path_on_the_ellipsoid}
+  costs:
+    time: {expr: "200*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    pyproj: "azimuth, back_azimuth, distance = Geod(ellps='WGS84').inv(lon1, lat1, lon2, lat2)"
+  sources:
+    - "Karney (2013), J. Geod. 87, 43–55"
+
+- id: geodetic_to_ecef
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 7, family: local_frames}
+  scales: [in_memory]
+  summary: >-
+    Turn longitude, latitude and height into Cartesian coordinates with their origin at
+    the Earth's centre.
+  hides: >-
+    Which ellipsoid the latitude and height refer to. And that the height is above the
+    ellipsoid: a height above sea level put in here is wrong by the geoid's height.
+  math: "x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) sin φ;  N = a / √(1 − e² sin² φ)"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree"}
+      height: {dims: ["{element}"], units: "m"}
+    outputs:
+      position: {dims: ["{element}", axis], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: earth_centred_coordinates}
+  costs:
+    time: {expr: "30*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "x = (N + h) \\cos \\varphi \\cos \\lambda"
+      - "y = (N + h) \\cos \\varphi \\sin \\lambda"
+      - "z = (N (1 - e^2) + h) \\sin \\varphi"
+      - "N = \\frac{a}{\\sqrt{1 - e^2 \\sin^2 \\varphi}}"
+    pyproj: "x, y, z = Transformer.from_crs('EPSG:4979', 'EPSG:4978', always_xy=True).transform(lon, lat, height)"
+
+- id: ecef_to_enu
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 7, family: local_frames}
+  scales: [in_memory]
+  summary: >-
+    Express a position as east, north and up from a reference point, by a shift and a
+    rotation.
+  hides: >-
+    That the frame is flat and the Earth is not: ten kilometres from the origin, up is
+    already eight metres off the ground. And that east and north at the origin are not
+    east and north elsewhere.
+  math: "e = R(λ₀, φ₀) (x − x₀), with R the rotation that takes the Earth's axes to east, north and up at the origin"
+  contract:
+    inputs:
+      position: {dims: ["{element}", axis], units: "m"}
+      origin: {dims: [axis], units: "m"}
+    outputs:
+      enu: {dims: ["{element}", axis], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: local_tangent_coordinates}
+  costs:
+    time: {expr: "12*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\vect{e} = \\mat{R}(\\lambda_0, \\varphi_0) (\\vect{x} - \\vect{x}_0)"
+    numpy: "enu = (position - origin) @ rotation.T"
+
+- id: affine_georeference
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 8, family: georeferencing_rasters}
+  scales: [in_memory]
+  aliases: [geotransform]
+  summary: >-
+    Go between the row and column of a raster cell and its map coordinates with six
+    numbers.
+  hides: >-
+    Whether the numbers point at the corner of a cell or its centre, a half-cell shift
+    that survives every check but an overlay. That rows usually count downwards, so one of
+    the numbers is negative. And that six numbers cannot bend: a swath or a rotated-pole
+    grid needs more.
+  math: "x = a·col + b·row + c;  y = d·col + e·row + f"
+  contract:
+    inputs:
+      rowcol: {dims: ["{element}", index], units: "1"}
+    outputs:
+      xy: {dims: ["{element}", coord], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: map_coordinates_of_a_cell}
+  costs:
+    time: {expr: "4*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "x = a c + b r + x_0"
+      - "y = d c + e r + y_0"
+    rasterio: "x, y = rasterio.transform.xy(transform, rows, cols, offset='center')"
+
+- id: terrain_parallax_correction
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 10, family: terrain_and_parallax}
+  scales: [in_memory]
+  aliases: [orthorectification shift]
+  summary: >-
+    Move each pixel of a slant view to where its ground point really is, using the height
+    of the terrain or of the cloud it shows.
+  hides: >-
+    The height model and its datum: an error of thirty metres in height at thirty degrees
+    off nadir is seventeen metres on the ground. That for a plume or a cloud the height is
+    not the terrain's, and is usually not known.
+  math: "Δ = h tan θ_v, along the direction to the sensor"
+  contract:
+    inputs:
+      height: {dims: [cell], units: "m"}
+      view_zenith: {dims: [cell], units: "degree"}
+    outputs:
+      shift: {dims: [cell], units: "m"}
+  satisfies:
+    - {answer: point_value, criterion: ground_position}
+  costs:
+    time: {expr: "20*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation]
+  notations:
+    tex:
+      - "\\Delta = h \\tan \\theta_v"
+    numpy: "shift = height * np.tan(np.deg2rad(view_zenith))"
+
+- id: reproject_resample
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: map
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 11, family: resampling_and_reprojection}
+    - {name: operators, chapter: 5, family: change_of_domain}
+  scales: [in_memory, distributed]
+  aliases: [regrid, warp]
+  summary: >-
+    Put a field on another grid: for each cell of the new grid, find where it falls on the
+    old one and estimate a value there.
+  hides: >-
+    The estimate: nearest keeps categories and shifts features by up to half a cell,
+    bilinear smooths and invents values between classes, and only an area-weighted average
+    keeps totals. And that a field resampled twice is not the field resampled once.
+  math: "y_i = Σ_j w_ij x_j, with weights from the place of new cell i among the old cells j"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{value}"}
+    outputs:
+      regridded: {dims: ["{new_cell}"], units: "{value}"}
+  settings: {method: "bilinear"}
+  satisfies:
+    - {answer: point_value, criterion: value_on_the_new_grid}
+  costs:
+    time: {expr: "60*P", basis: illustrative}
+    memory: {expr: "3*P", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "y_i = \\sum_j w_{ij} x_j"
+    rioxarray: "regridded = field.rio.reproject('EPSG:32630', resampling=Resampling.bilinear)"
+
+- id: time_scale_conversion
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: convert_units
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 12, family: time_scales}
+  scales: [in_memory]
+  summary: >-
+    Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time)
+    by adding the leap seconds in force at that date.
+  hides: >-
+    That UTC is not uniform: a minute can hold 61 seconds, so differences of UTC stamps
+    are off by the leap seconds between them. That the table of leap seconds is data,
+    published and changing, not a formula.
+  math: "TAI = UTC + ΔAT(date);  GPS = TAI − 19 s"
+  contract:
+    inputs:
+      utc: {dims: ["{element}"], units: "s"}
+    outputs:
+      tai: {dims: ["{element}"], units: "s"}
+  satisfies:
+    - {answer: point_value, criterion: same_instant_on_a_uniform_scale}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    tex:
+      - "t_\\text{TAI} = t_\\text{UTC} + \\Delta_\\text{AT}(\\text{date})"
+      - "t_\\text{GPS} = t_\\text{TAI} - 19"
+    astropy: "tai = Time(utc, scale='utc').tai"
+
+- id: solar_position
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: transformation
+  status: seed
+  courses:
+    - {name: geospatial, chapter: 13, family: solar_and_local_time}
+  scales: [in_memory]
+  summary: The Sun's zenith and azimuth angles at a place and an instant.
+  hides: >-
+    That local solar time is not clock time: it differs by the longitude within the time
+    zone and by the equation of time, up to sixteen minutes. Near the horizon, refraction
+    lifts the Sun by half a degree, and whether that is included is a setting.
+  math: "cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination and h its hour angle"
+  contract:
+    inputs:
+      lonlat: {dims: ["{element}", coord], units: "degree"}
+      time: {dims: ["{element}"], units: "s"}
+    outputs:
+      zenith: {dims: ["{element}"], units: "degree"}
+      azimuth: {dims: ["{element}"], units: "degree"}
+  satisfies:
+    - {answer: point_value, criterion: sun_angles}
+  costs:
+    time: {expr: "200*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\cos \\theta_s = \\sin \\varphi \\sin \\delta + \\cos \\varphi \\cos \\delta \\cos h"
+    numpy: "cos_zenith = np.sin(lat) * np.sin(declination) + np.cos(lat) * np.cos(declination) * np.cos(hour_angle)"

@@ -2,6 +2,8 @@
 
 Also called: nonparametric bootstrap.
 
+Taught in: maths (chapter 8).
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

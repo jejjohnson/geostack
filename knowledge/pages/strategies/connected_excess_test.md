@@ -73,7 +73,8 @@ The steps exist apart (geoops threshold_mask and label_components, plumax null_p
 ## Other notations
 
 ```scipy
-labels, n = ndimage.label(a > median + k * sigma); np.bincount(labels.ravel())[1:].max() > n_star
+labels, n = ndimage.label(a > median + k * sigma)
+np.bincount(labels.ravel())[1:].max() > n_star
 ```
 
 ## Concepts it rests on

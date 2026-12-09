@@ -47,7 +47,7 @@ an order π with π(u) < π(v) for every edge u → v
 ## Other notations
 
 ```tex
-['\\pi(u) < \\pi(v) \\text{ for every edge } u \\to v']
+\pi(u) < \pi(v) \text{ for every edge } u \to v
 ```
 
 ```python

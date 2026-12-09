@@ -2,6 +2,8 @@
 
 Also called: nearest join, closest match.
 
+Taught in: algorithms (chapter 5).
+
 Verb: `matching`.
 Rung: algorithm.
 Layer: general.

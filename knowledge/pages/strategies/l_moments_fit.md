@@ -2,6 +2,8 @@
 
 Also called: method of L-moments.
 
+Taught in: maths (chapter 15).
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

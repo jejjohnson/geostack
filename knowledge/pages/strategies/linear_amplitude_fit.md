@@ -2,6 +2,8 @@
 
 Also called: generalised least squares amplitude.
 
+Taught in: operators (chapter 1).
+
 Verb: `retrieve`, a kind of `inversion`.
 Rung: primitive.
 Layer: general.
@@ -66,7 +68,8 @@ Run by the bench on `permian_point_source_v1`: the column and its noise; the ret
 ## Other notations
 
 ```tex
-['\\gmat{\\Sigma}_y \\vect{w} = \\vect{t}', '\\hat{\\alpha} = \\frac{\\vect{w}^\\top (\\vect{y} - \\gvect{\\mu}_y)}{\\vect{w}^\\top \\vect{t}}']
+\gmat{\Sigma}_y \vect{w} = \vect{t}
+\hat{\alpha} = \frac{\vect{w}^\top (\vect{y} - \gvect{\mu}_y)}{\vect{w}^\top \vect{t}}
 ```
 
 ```numpy

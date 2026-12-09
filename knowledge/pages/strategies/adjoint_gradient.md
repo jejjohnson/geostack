@@ -1,5 +1,7 @@
 # adjoint_gradient
 
+Taught in: numerical methods (chapter 26).
+
 Verb: `transformation`.
 Rung: primitive.
 Layer: general.

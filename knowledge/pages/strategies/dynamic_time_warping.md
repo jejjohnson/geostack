@@ -49,7 +49,7 @@ D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1))
 ## Other notations
 
 ```tex
-['D_{i,j} = \\vert a_i - b_j \\vert + \\min(D_{i-1,j}, D_{i,j-1}, D_{i-1,j-1})']
+D_{i,j} = \vert a_i - b_j \vert + \min(D_{i-1,j}, D_{i,j-1}, D_{i-1,j-1})
 ```
 
 ```numpy

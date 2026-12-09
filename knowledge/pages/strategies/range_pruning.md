@@ -2,7 +2,7 @@
 
 Also called: chunked read, partition pruning, predicate pushdown.
 
-Taught in: data structures (chapter 19), databases (chapter 16).
+Taught in: data structures (chapter 19), databases (chapter 16), geo apps (chapter 2).
 
 A seed: a course teaches it, and no sentence uses it yet.
 
@@ -51,7 +51,7 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 ## Other notations
 
 ```tex
-['\\{ p : \\text{extent}(p) \\cap R \\ne \\emptyset \\}']
+\{ p : \text{extent}(p) \cap R \ne \emptyset \}
 ```
 
 ```xarray

@@ -60,7 +60,8 @@ The knowledge base says the two methods share this step; the code does not share
 ## Other notations
 
 ```tex
-['\\lambda = \\frac{m}{L}', 'Q = U \\lambda']
+\lambda = \frac{m}{L}
+Q = U \lambda
 ```
 
 ```numpy

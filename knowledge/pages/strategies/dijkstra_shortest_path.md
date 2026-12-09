@@ -48,7 +48,7 @@ d(v) = min over paths from s to v of Σ_e w_e
 ## Other notations
 
 ```tex
-['d(v) = \\min_{\\text{paths } s \\to v} \\sum_{e \\in \\text{path}} w_e']
+d(v) = \min_{\text{paths } s \to v} \sum_{e \in \text{path}} w_e
 ```
 
 ```scipy

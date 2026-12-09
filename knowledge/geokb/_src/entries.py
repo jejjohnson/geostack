@@ -162,3 +162,36 @@ def noun_attribute(knowledge_base: KnowledgeBase, reference: str, key: str) -> A
         else:
             noun = None
     return None
+
+
+def statements(code: str) -> list[str]:
+    """Split a line of code into its statements, one per line.
+
+    A notation is stored as one line, with ``;`` between statements. A semicolon
+    inside quotes or brackets is part of a statement and is left alone.
+
+    Examples:
+        >>> statements("a = f(x); b = a.sum()")
+        ['a = f(x)', 'b = a.sum()']
+        >>> statements("s = 'a; b'; t = g([1; 2])")
+        ["s = 'a; b'", 't = g([1; 2])']
+        >>> statements("np.cumsum(values)")
+        ['np.cumsum(values)']
+    """
+    lines, current, depth, quote = [], "", 0, ""
+    for character in code:
+        if quote:
+            quote = "" if character == quote else quote
+        elif character in "'\"":
+            quote = character
+        elif character in "([{":
+            depth += 1
+        elif character in ")]}":
+            depth -= 1
+        if character == ";" and not quote and depth == 0:
+            lines.append(current.strip())
+            current = ""
+        else:
+            current += character
+    lines.append(current.strip())
+    return [line for line in lines if line]

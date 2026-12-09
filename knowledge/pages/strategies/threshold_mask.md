@@ -1,5 +1,7 @@
 # threshold_mask
 
+Taught in: algorithms (chapter 6).
+
 Verb: `mask`, a kind of `classification`.
 Rung: algorithm.
 Layer: general.

@@ -48,7 +48,7 @@ stale = the changed nodes and every node a path leads to from one of them
 ## Other notations
 
 ```tex
-['\\text{stale} = \\{ v : \\text{a path joins a changed node to } v \\}']
+\text{stale} = \{ v : \text{a path joins a changed node to } v \}
 ```
 
 ```networkx

@@ -1,0 +1,57 @@
+# nondimensionalise
+
+Also called: Buckingham pi, scaling analysis.
+
+Taught in: modelling (chapter 2).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `transformation`.
+Rung: primitive.
+Layer: general.
+
+Rewrite a problem in ratios that carry no units, so that fewer numbers describe it and their sizes say which terms matter.
+
+## What the name hides
+
+The scales chosen for length, time and so on: a poor choice gives ratios that say nothing.
+That the ratios count how many numbers matter, not how they combine; that still needs physics or data.
+
+## In maths
+
+```text
+n quantities in k independent units give n − k dimensionless groups
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `quantities` | ({element}) | `{value}` |
+| output | `groups` | ({group}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `dimensionless_groups` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `n**3` | illustrative |
+| memory | `n**2` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```pint
+groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})
+```
+
+## Concepts it rests on
+
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

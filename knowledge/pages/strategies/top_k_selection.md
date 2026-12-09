@@ -1,5 +1,7 @@
 # top_k_selection
 
+Taught in: algorithms (chapter 4).
+
 Verb: `ordering`.
 Rung: primitive.
 Layer: general.

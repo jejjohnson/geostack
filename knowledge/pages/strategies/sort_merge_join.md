@@ -48,7 +48,7 @@ A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass
 ## Other notations
 
 ```tex
-['A \\bowtie B = \\{ (a, b) : a.k = b.k \\}']
+A \bowtie B = \{ (a, b) : a.k = b.k \}
 ```
 
 ```pandas

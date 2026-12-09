@@ -2,6 +2,8 @@
 
 Also called: peaks over threshold return period.
 
+Taught in: maths (chapter 15).
+
 Verb: `summarise_distribution`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

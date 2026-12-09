@@ -1,5 +1,7 @@
 # ensemble_covariance
 
+Taught in: numerical methods (chapter 28).
+
 Verb: `estimation`.
 Rung: primitive.
 Layer: general.

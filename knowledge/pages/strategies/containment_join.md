@@ -2,6 +2,8 @@
 
 Also called: point in polygon, spatial join.
 
+Taught in: databases (chapter 12), algorithms (chapter 8).
+
 Verb: `matching`.
 Rung: primitive.
 Layer: general.

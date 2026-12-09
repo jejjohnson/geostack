@@ -1,5 +1,7 @@
 # sample_mean_covariance
 
+Taught in: maths (chapter 8).
+
 Verb: `estimate_statistics`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.
@@ -61,11 +63,13 @@ Each of those is a strategy of its own that the knowledge base does not have yet
 ## Other notations
 
 ```tex
-['\\gvect{\\mu}_y = \\frac{1}{N} \\sum_i \\vect{y}_i', '\\gmat{\\Sigma}_y = \\frac{1}{N - 1} \\sum_i (\\vect{y}_i - \\gvect{\\mu}_y)(\\vect{y}_i - \\gvect{\\mu}_y)^\\top']
+\gvect{\mu}_y = \frac{1}{N} \sum_i \vect{y}_i
+\gmat{\Sigma}_y = \frac{1}{N - 1} \sum_i (\vect{y}_i - \gvect{\mu}_y)(\vect{y}_i - \gvect{\mu}_y)^\top
 ```
 
 ```numpy
-mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False)
+mu = y.mean(axis=0)
+Sigma = np.cov(y, rowvar=False)
 ```
 
 ## Concepts it rests on

@@ -2,6 +2,8 @@
 
 Also called: MCMC, NUTS.
 
+Taught in: scientific ml (chapter 11), algorithms (chapter 22).
+
 Verb: `fit_distribution`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.

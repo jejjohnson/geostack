@@ -52,7 +52,7 @@ Settings: `registers` = `4096`.
 ## Other notations
 
 ```tex
-['\\hat{n} = \\alpha_m m^2 \\left( \\sum_{j=1}^{m} 2^{-M_j} \\right)^{-1}']
+\hat{n} = \alpha_m m^2 \left( \sum_{j=1}^{m} 2^{-M_j} \right)^{-1}
 ```
 
 ```sql

@@ -17,6 +17,7 @@ from geokb._src.entries import (
     core_verb,
     flatten,
 )
+from geokb._src.render import code_lines
 from geokb._src.validate import bound_strategies, references
 
 
@@ -64,7 +65,7 @@ def _links(knowledge_base: KnowledgeBase, name: str) -> list[dict[str, Any]]:
                 }
                 for symbol in link.get("symbols", [])
             ]
-        for key in ("differs", "searched", "ran"):
+        for key in ("differs", "searched", "ran", "stack_layer"):
             if key in link:
                 item[key] = _plain(link[key])
         links.append(item)
@@ -242,6 +243,11 @@ def browser_data(knowledge_base: KnowledgeBase, docs: Path) -> dict[str, Any]:
         )
         record["pointed_at_by"] = sorted(set(pointed.get(name, [])))
         if entry["part"] == "strategy":
+            # code is shown one statement per line; equations stay a list
+            record["notations"] = {
+                language: code if language == "tex" else code_lines(language, code)
+                for language, code in entry.get("notations", {}).items()
+            }
             record["core_verb"] = core_verb(knowledge_base, entry["verb"])
             record["links"] = _links(knowledge_base, name)
             record["taught_in"] = taught.get(name, [])

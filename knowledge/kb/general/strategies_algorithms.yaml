@@ -729,6 +729,7 @@
   status: seed
   courses:
     - {name: algorithms, chapter: 19, family: iterative_solvers}
+    - {name: numerical_methods, chapter: 23, family: elliptic_and_implicit_solves}
   scales: [in_memory]
   summary: >-
     Solve a linear system with a symmetric positive matrix using only products with that
@@ -768,6 +769,7 @@
   status: seed
   courses:
     - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
+    - {name: numerical_methods, chapter: 3, family: approximation_and_interpolation}
   scales: [in_memory]
   summary: >-
     Estimate a value between two known ones by drawing a straight line between them.
@@ -804,6 +806,7 @@
   status: seed
   courses:
     - {name: algorithms, chapter: 22, family: monte_carlo}
+    - {name: numerical_methods, chapter: 6, family: probability}
   scales: [in_memory]
   summary: Estimate an average over a distribution by averaging over random draws from it.
   hides: >-

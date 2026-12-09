@@ -1,5 +1,7 @@
 # sample_mean
 
+Taught in: maths (chapter 8).
+
 Verb: `accumulation`.
 Rung: primitive.
 Layer: general.

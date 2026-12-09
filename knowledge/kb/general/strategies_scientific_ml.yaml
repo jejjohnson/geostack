@@ -1,0 +1,271 @@
+# General layer: fundamentals seeded from the Scientific ML course (docs/courses/course_scientific_ml.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements or unknowns, m queries or observations, p features or inputs, P cells, N cells or particles of a state, M observations, T steps, K iterations, F flops per evaluation, B batch size or blocks, k members.
+- id: stochastic_gradient_descent
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 9, family: learning}
+  scales: [in_memory]
+  aliases: [SGD, minibatch training]
+  summary: >-
+    Fit the parameters of a model to a large dataset by stepping downhill on the loss of a
+    small random batch at a time.
+  hides: >-
+    The step size and its schedule, which decide whether it converges, where, and how well
+    the result generalises. That each step follows a noisy slope, so the loss never
+    settles. And the seed and the order of the batches, which change the answer.
+  math: "θ_{i+1} = θ_i − η ∇_θ ℒ(θ_i; batch_i)"
+  contract:
+    inputs:
+      data: {dims: [sample, feature], units: "{value}"}
+    outputs:
+      params: {dims: [param], units: "1"}
+  settings: {learning_rate: 0.001, batch_size: 64}
+  satisfies:
+    - {answer: point_value, criterion: low_loss_on_held_out_data}
+  costs:
+    time: {expr: "K*B*F", basis: illustrative}
+    memory: {expr: "B*F", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\gvect{\\theta}^{(i+1)} = \\gvect{\\theta}^{(i)} - \\eta \\nabla_{\\gvect{\\theta}} \\mathcal{L}(\\gvect{\\theta}^{(i)}; \\mathcal{D}^{(i)})"
+    optax: "updates, opt_state = optimiser.update(grads, opt_state); params = optax.apply_updates(params, updates)"
+
+- id: importance_sampling
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 11, family: inference}
+    - {name: algorithms, chapter: 22, family: monte_carlo}
+  scales: [in_memory]
+  summary: >-
+    Estimate an average over one distribution from draws of another, by weighting each
+    draw by how much more likely it is under the first.
+  hides: >-
+    That the proposal covers everywhere the target has weight; where it does not, the
+    estimate is confidently wrong. A handful of draws can carry nearly all the weight, and
+    the effective number of draws says so.
+  math: "Î = Σ_i w_i f(x_i) / Σ_i w_i,  w_i = p(x_i) / q(x_i);  n_eff = (Σ w_i)² / Σ w_i²"
+  contract:
+    inputs:
+      draws: {dims: [draw], units: "{value}"}
+      log_weights: {dims: [draw], units: "1"}
+    outputs:
+      estimate: {dims: [], units: "{value}"}
+  satisfies:
+    - {answer: distribution, criterion: weighted_mean_with_effective_size}
+  costs:
+    time: {expr: "n*F", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\hat{I} = \\frac{\\sum_i w_i f(\\vect{x}_i)}{\\sum_i w_i}"
+      - "w_i = \\frac{p(\\vect{x}_i)}{q(\\vect{x}_i)}"
+    numpy: "weights = np.exp(log_weights - log_weights.max()); estimate = weights @ values / weights.sum()"
+
+- id: variational_inference
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: fit_distribution
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 11, family: inference}
+  scales: [in_memory]
+  aliases: [VI, ELBO maximisation]
+  summary: >-
+    Approximate a posterior by the member of a simple family that is closest to it, found
+    by optimisation.
+  hides: >-
+    The family, which the answer cannot leave: a Gaussian with independent parts reports
+    no correlations because it has none to report. The measure of closeness used makes the
+    fit too narrow rather than too wide. And that the optimiser reaching a plateau says
+    nothing about how good the approximation is.
+  math: "ν* = argmax_ν E_{q(z; ν)}[log p(y, z) − log q(z; ν)]"
+  contract:
+    inputs:
+      observed: {dims: [obs], units: "{signal}"}
+    outputs:
+      draws: {dims: [draw, param], units: "1"}
+  satisfies:
+    - {answer: distribution, criterion: closest_in_the_family}
+  costs:
+    time: {expr: "K*n*F", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - "\\gvect{\\nu}^\\star = \\mathrm{argmax}_{\\gvect{\\nu}} \\mathbb{E}_{q(\\vect{z}; \\gvect{\\nu})} [ \\log p(\\vect{y}, \\vect{z}) - \\log q(\\vect{z}; \\gvect{\\nu}) ]"
+    numpyro: "svi_result = SVI(model, AutoNormal(model), optax_to_numpyro(optimiser), Trace_ELBO()).run(key, steps, observed)"
+
+- id: blocked_cross_validation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 16, family: data_labels_and_validation}
+    - {name: modelling, chapter: 13, family: validation_designs}
+  scales: [in_memory]
+  summary: >-
+    Estimate how a model will do on new data by holding out whole blocks, in space, in
+    time or by site, and never single samples.
+  hides: >-
+    The blocks, which must be at least as large as the reach of the correlation in the
+    data; hold out random pixels of one scene and the score measures memory. That the
+    score answers for the kind of newness the blocks imitate and no other.
+  math: "score = (1 / B) Σ_b L(model fitted without block b; block b)"
+  contract:
+    inputs:
+      data: {dims: [sample, feature], units: "{value}"}
+      block: {dims: [sample], units: "1"}
+    outputs:
+      score: {dims: [], units: "1"}
+  satisfies:
+    - {answer: distribution, criterion: error_on_unseen_blocks}
+  costs:
+    time: {expr: "B*K*F", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\text{score} = \\frac{1}{B} \\sum_{b=1}^{B} \\mathcal{L}(\\hat{\\gvect{\\theta}}_{-b}; \\mathcal{D}_b)"
+    sklearn: "scores = cross_val_score(model, features, targets, groups=block, cv=GroupKFold(n_splits=5))"
+
+- id: split_conformal_interval
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 18, family: calibration}
+  scales: [in_memory]
+  aliases: [conformal prediction]
+  summary: >-
+    Wrap any predictor in an interval that covers the truth with a chosen frequency, sized
+    from the predictor's errors on held-out data.
+  hides: >-
+    That the held-out data and the new data are exchangeable; under a shift the frequency
+    is lost with no sign. The guarantee is on average over cases, not for each one. And
+    the width is one number for all inputs unless the errors are scaled first.
+  math: "ŷ ± q, with q the ⌈(n + 1)(1 − α)⌉-th smallest of the held-out |y_i − ŷ_i|"
+  contract:
+    inputs:
+      predicted: {dims: ["{element}"], units: "{value}"}
+      calibration_errors: {dims: [sample], units: "{value}"}
+    outputs:
+      lower: {dims: ["{element}"], units: "{value}"}
+      upper: {dims: ["{element}"], units: "{value}"}
+  settings: {alpha: 0.1}
+  satisfies:
+    - {answer: distribution, criterion: calibrated_interval}
+  costs:
+    time: {expr: "20*n + 2*m", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\hat{y} \\pm q_{1 - \\alpha}"
+    numpy: "q = np.quantile(np.abs(calibration_errors), np.ceil((n + 1) * (1 - alpha)) / n, method='higher')"
+  sources:
+    - "Vovk, Gammerman and Shafer (2005), Algorithmic Learning in a Random World, Springer"
+
+- id: continuous_ranked_probability_score
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 19, family: scores_and_benchmarks}
+  scales: [in_memory]
+  aliases: [CRPS]
+  summary: >-
+    Score a probabilistic forecast against what happened with one number that rewards
+    being both sharp and right, in the units of the variable.
+  hides: >-
+    That it is averaged over many cases before it means anything. That it mixes sharpness
+    and reliability into one number, so two forecasts with the same score can fail in
+    opposite ways. For an ensemble, the small-ensemble version must be used or small
+    ensembles are penalised.
+  math: "CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|"
+  contract:
+    inputs:
+      members: {dims: ["{element}", member], units: "{value}"}
+      observed: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      score: {dims: ["{element}"], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: proper_score}
+  costs:
+    time: {expr: "n*k**2", basis: illustrative}
+    memory: {expr: "n*k", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\op{CRPS}(F, y) = \\mathbb{E} \\vert X - y \\vert - \\frac{1}{2} \\mathbb{E} \\vert X - X' \\vert"
+    numpy: "score = np.abs(members - observed[:, None]).mean(1) - 0.5 * np.abs(members[:, :, None] - members[:, None, :]).mean((1, 2))"
+  sources:
+    - "Gneiting and Raftery (2007), J. Am. Stat. Assoc. 102, 359–378"
+
+- id: expected_loss_decision
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: classification
+  status: seed
+  courses:
+    - {name: scientific_ml, chapter: 20, family: decisions}
+  scales: [in_memory]
+  summary: Choose the action whose loss, averaged over what might be true, is smallest.
+  hides: >-
+    The table of losses, which someone has to write down and which decides everything:
+    with a missed event ten times as costly as a false alarm, the right threshold on a
+    probability is one in eleven, not one half. And that the probabilities are calibrated.
+  math: "a* = argmin_a Σ_s L(a, s) p(s | y)"
+  contract:
+    inputs:
+      probability: {dims: ["{element}", "{state}"], units: "1"}
+      loss: {dims: ["{action}", "{state}"], units: "{cost}"}
+    outputs:
+      action: {dims: ["{element}"], units: "1"}
+  satisfies:
+    - {answer: plan, criterion: least_expected_loss}
+  costs:
+    time: {expr: "n*k", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "a^\\star = \\mathrm{argmin}_a \\sum_s L(a, s) p(s \\mid \\vect{y})"
+    numpy: "action = np.argmin(probability @ loss.T, axis=1)"

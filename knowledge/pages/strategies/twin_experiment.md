@@ -1,0 +1,57 @@
+# twin_experiment
+
+Also called: observing system simulation experiment, OSSE.
+
+Taught in: modelling (chapter 11).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `estimation`.
+Rung: algorithm.
+Layer: general.
+
+Test a method where the truth is known: make a truth with a model, make observations of it, run the method on those, and compare with the truth.
+
+## What the name hides
+
+That the truth and the method often share the same model, an identical twin, which hides every error of that model and flatters the method.
+The noise added is the noise assumed, so its form is not tested either.
+
+## In maths
+
+```text
+truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `truth` | (cell) | `{value}` |
+| output | `error` | (cell) | `{value}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `meta_answer` | `error_against_a_known_truth` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `2*F*N` | illustrative |
+| memory | `3*N` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```python
+error = method(observe(truth) + noise) - truth
+```
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

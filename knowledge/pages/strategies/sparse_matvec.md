@@ -47,7 +47,7 @@ y_i = Σ_{j ∈ nz(i)} A_ij x_j
 ## Other notations
 
 ```tex
-['y_i = \\sum_{j \\in \\text{nz}(i)} A_{ij} x_j']
+y_i = \sum_{j \in \text{nz}(i)} A_{ij} x_j
 ```
 
 ```scipy

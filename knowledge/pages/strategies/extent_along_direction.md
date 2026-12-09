@@ -39,7 +39,7 @@ Nothing measures the extent along the wind.
 ## Other notations
 
 ```tex
-['L = h N_\\text{rows}']
+L = h N_\text{rows}
 ```
 
 ```numpy

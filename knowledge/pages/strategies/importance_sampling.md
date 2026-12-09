@@ -1,0 +1,62 @@
+# importance_sampling
+
+Taught in: scientific ml (chapter 11), algorithms (chapter 22).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `estimation`.
+Rung: algorithm.
+Layer: general.
+
+Estimate an average over one distribution from draws of another, by weighting each draw by how much more likely it is under the first.
+
+## What the name hides
+
+That the proposal covers everywhere the target has weight; where it does not, the estimate is confidently wrong.
+A handful of draws can carry nearly all the weight, and the effective number of draws says so.
+
+## In maths
+
+```text
+Î = Σ_i w_i f(x_i) / Σ_i w_i,  w_i = p(x_i) / q(x_i);  n_eff = (Σ w_i)² / Σ w_i²
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `draws` | (draw) | `{value}` |
+| input | `log_weights` | (draw) | `1` |
+| output | `estimate` | scalar | `{value}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `distribution` | `weighted_mean_with_effective_size` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `n*F` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+\hat{I} = \frac{\sum_i w_i f(\vect{x}_i)}{\sum_i w_i}
+w_i = \frac{p(\vect{x}_i)}{q(\vect{x}_i)}
+```
+
+```numpy
+weights = np.exp(log_weights - log_weights.max())
+estimate = weights @ values / weights.sum()
+```
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

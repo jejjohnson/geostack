@@ -1,5 +1,7 @@
 # descent_update
 
+Taught in: numerical methods (chapter 25), operators (chapter 15).
+
 Verb: `inversion`.
 Rung: primitive.
 Layer: general.

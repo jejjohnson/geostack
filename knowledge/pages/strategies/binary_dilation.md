@@ -1,5 +1,7 @@
 # binary_dilation
 
+Taught in: algorithms (chapter 6).
+
 Verb: `transformation`.
 Rung: primitive.
 Layer: general.

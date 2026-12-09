@@ -49,7 +49,7 @@ for each key g, keep argmax_{i : k_i = g} t_i
 ## Other notations
 
 ```tex
-['i(g) = \\mathrm{argmax}_{i : k_i = g} t_i']
+i(g) = \mathrm{argmax}_{i : k_i = g} t_i
 ```
 
 ```sql

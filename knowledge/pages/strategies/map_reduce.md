@@ -50,7 +50,7 @@ y = ⊕_p f(x_p), with ⊕ associative and commutative
 ## Other notations
 
 ```tex
-['y = \\bigoplus_p f(x_p)']
+y = \bigoplus_p f(x_p)
 ```
 
 ```python

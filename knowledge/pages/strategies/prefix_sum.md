@@ -49,7 +49,7 @@ S_i = Σ_{j ≤ i} x_j
 ## Other notations
 
 ```tex
-['S_i = \\sum_{j \\le i} x_j']
+S_i = \sum_{j \le i} x_j
 ```
 
 ```numpy

@@ -48,5 +48,6 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 ## Other notations
 
 ```numpy
-starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]]); lengths = np.diff(np.r_[starts, values.size])
+starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]])
+lengths = np.diff(np.r_[starts, values.size])
 ```

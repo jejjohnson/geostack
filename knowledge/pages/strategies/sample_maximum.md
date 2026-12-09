@@ -1,5 +1,7 @@
 # sample_maximum
 
+Taught in: maths (chapter 15).
+
 Verb: `accumulation`.
 Rung: primitive.
 Layer: general.

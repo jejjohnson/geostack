@@ -1,5 +1,7 @@
 # gauss_newton_update
 
+Taught in: numerical methods (chapter 25).
+
 Verb: `inversion`.
 Rung: primitive.
 Layer: general.

@@ -50,7 +50,7 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 ## Other notations
 
 ```tex
-['p \\approx (1 - e^{-k n / m})^k']
+p \approx (1 - e^{-k n / m})^k
 ```
 
 ```python

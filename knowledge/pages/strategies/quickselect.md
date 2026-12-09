@@ -49,7 +49,7 @@ Settings: `k` = `1`.
 ## Other notations
 
 ```tex
-['x_{(k)} = \\min \\{ x : \\vert \\{ i : x_i \\le x \\} \\vert \\ge k \\}']
+x_{(k)} = \min \{ x : \vert \{ i : x_i \le x \} \vert \ge k \}
 ```
 
 ```numpy

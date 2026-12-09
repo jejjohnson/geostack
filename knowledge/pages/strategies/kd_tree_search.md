@@ -49,7 +49,7 @@ j(q) = argmin_j ‖q − p_j‖
 ## Other notations
 
 ```tex
-['j(\\vect{q}) = \\mathrm{argmin}_j \\Vert \\vect{q} - \\vect{p}_j \\Vert_2']
+j(\vect{q}) = \mathrm{argmin}_j \Vert \vect{q} - \vect{p}_j \Vert_2
 ```
 
 ```scipy

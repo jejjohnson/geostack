@@ -39,7 +39,7 @@ The sum is inside IMEEstimate and is returned as ime_kg; it is not a function of
 ## Other notations
 
 ```tex
-['m = A \\sum_{i \\in \\text{mask}} \\Omega_i']
+m = A \sum_{i \in \text{mask}} \Omega_i
 ```
 
 ```numpy

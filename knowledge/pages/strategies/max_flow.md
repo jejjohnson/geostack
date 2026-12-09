@@ -48,7 +48,8 @@ max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every
 ## Other notations
 
 ```tex
-['\\max \\sum_{e \\in \\delta^+(s)} f_e', '0 \\le f_e \\le c_e']
+\max \sum_{e \in \delta^+(s)} f_e
+0 \le f_e \le c_e
 ```
 
 ```scipy

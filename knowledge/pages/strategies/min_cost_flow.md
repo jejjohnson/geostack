@@ -50,7 +50,8 @@ min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node
 ## Other notations
 
 ```tex
-['\\min \\sum_e c_e f_e', '0 \\le f_e \\le u_e']
+\min \sum_e c_e f_e
+0 \le f_e \le u_e
 ```
 
 ```networkx

@@ -1,5 +1,7 @@
 # model_trajectory
 
+Taught in: operators (chapter 7), numerical methods (chapter 20).
+
 Verb: `forecast`, a kind of `simulation`.
 Rung: model.
 Layer: general.
@@ -58,5 +60,5 @@ It steps any model that offers step(state, dt), with optional checkpointing to b
 ## Other notations
 
 ```tex
-['\\vect{x}_t = f(\\vect{x}_{t-1})']
+\vect{x}_t = f(\vect{x}_{t-1})
 ```

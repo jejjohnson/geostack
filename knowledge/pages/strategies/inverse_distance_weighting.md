@@ -1,5 +1,7 @@
 # inverse_distance_weighting
 
+Taught in: algorithms (chapter 21).
+
 Verb: `map`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.

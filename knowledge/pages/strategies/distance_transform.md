@@ -48,7 +48,7 @@ d_i = min_{j ∈ mask} ‖s_i − s_j‖
 ## Other notations
 
 ```tex
-['d_i = \\min_{j \\in \\text{mask}} \\Vert \\vect{s}_i - \\vect{s}_j \\Vert_2']
+d_i = \min_{j \in \text{mask}} \Vert \vect{s}_i - \vect{s}_j \Vert_2
 ```
 
 ```scipy

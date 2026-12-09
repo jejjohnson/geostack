@@ -5,6 +5,9 @@
   part: strategy
   rung: algorithm
   verb: quantify_source
+  courses:
+    - {name: operators, chapter: 0, family: operator_properties}
+    - {name: modelling, chapter: 19, family: worked_cycle_quantification}
   aliases: [integrated mass enhancement, IME]
   summary: >-
     A name for three steps: add up the plume's mass, measure the plume's length, and turn
@@ -64,6 +67,8 @@
   part: strategy
   rung: algorithm
   verb: quantify_source
+  courses:
+    - {name: modelling, chapter: 19, family: worked_cycle_quantification}
   summary: >-
     A name for two steps: integrate the column mass along lines across the plume, then turn
     the mean mass per length into a source rate with the wind speed.

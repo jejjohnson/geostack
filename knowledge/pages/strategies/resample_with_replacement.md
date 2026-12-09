@@ -1,5 +1,7 @@
 # resample_with_replacement
 
+Taught in: maths (chapter 8).
+
 Verb: `simulation`.
 Rung: primitive.
 Layer: general.

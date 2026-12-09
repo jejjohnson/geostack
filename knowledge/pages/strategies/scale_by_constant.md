@@ -1,5 +1,7 @@
 # scale_by_constant
 
+Taught in: geospatial (chapter 14).
+
 Verb: `convert_units`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.

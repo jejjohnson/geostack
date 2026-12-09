@@ -1,0 +1,43 @@
+# General layer: fundamentals seeded from the Engineering course (docs/courses/course_engineering.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements or unknowns, m queries or observations, p features or inputs, P cells, N cells or particles of a state, M observations, T steps, K iterations, F flops per evaluation, B batch size or blocks, k members.
+- id: standard_error_bound_test
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: detect
+  status: seed
+  courses:
+    - {name: engineering, chapter: 7, family: testing_stochastic_and_learned_code}
+  scales: [in_memory]
+  summary: >-
+    Test code that draws random numbers by checking that a statistic of its output lies
+    within a few standard errors of the value it should have.
+  hides: >-
+    The number of standard errors, which sets how often a correct code fails the test;
+    three means once in a few hundred runs. A tolerance tuned on one seed tests that seed.
+    And a test this loose misses small biases unless the sample is large.
+  math: "pass when |m̂ − m| ≤ z · s / √n"
+  contract:
+    inputs:
+      draws: {dims: [draw], units: "{value}"}
+    outputs:
+      passed: {dims: [], units: "1"}
+  settings: {z: 4.0}
+  satisfies:
+    - {answer: boolean, criterion: within_sampling_error}
+  costs:
+    time: {expr: "2*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy, multiple_comparisons]
+  notations:
+    tex:
+      - "\\vert \\hat{m} - m \\vert \\le z \\frac{s}{\\sqrt{n}}"
+    numpy: "passed = abs(draws.mean() - expected) <= 4.0 * draws.std(ddof=1) / np.sqrt(draws.size)"

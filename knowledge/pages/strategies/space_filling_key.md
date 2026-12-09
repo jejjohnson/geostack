@@ -1,8 +1,8 @@
 # space_filling_key
 
-Also called: Morton code, Z-order, geohash.
+Also called: Morton code, Z-order, geohash, quadkey.
 
-Taught in: data structures (chapter 15).
+Taught in: data structures (chapter 15), geospatial (chapter 15), geo apps (chapter 7).
 
 A seed: a course teaches it, and no sentence uses it yet.
 

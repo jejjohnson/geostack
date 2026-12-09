@@ -12,6 +12,8 @@
   part: strategy
   rung: algorithm
   verb: retrieve
+  courses:
+    - {name: operators, chapter: 1, family: linear_structure}
   summary: >-
     A name for two steps: estimate the background's mean and covariance from the samples
     themselves, then fit the amount of a known signature against that background.
@@ -58,6 +60,8 @@
   part: strategy
   rung: primitive
   verb: estimate_statistics
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
   summary: Mean and covariance of a set of samples, taken as an estimate of the population they come from.
   math: "μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ"
   contract:
@@ -89,6 +93,8 @@
   part: strategy
   rung: primitive
   verb: retrieve
+  courses:
+    - {name: operators, chapter: 1, family: linear_structure}
   aliases: [generalised least squares amplitude]
   summary: Amount of a known signature in each sample, by least squares weighted with a given background covariance.
   math: "α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
@@ -153,6 +159,8 @@
   part: strategy
   rung: algorithm
   verb: retrieve
+  courses:
+    - {name: numerical_methods, chapter: 25, family: optimisation}
   summary: >-
     A name for a loop of three steps: compute what the instrument would see of the current
     state, compute how that changes with the state, and solve the linearised problem for the
@@ -190,6 +198,8 @@
   part: strategy
   rung: algorithm
   verb: mask
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
   summary: >-
     A name for three steps: mark the cells above a threshold, group the marked cells that
     touch and keep one group, then grow that group by n cells.
@@ -223,6 +233,8 @@
   part: strategy
   rung: model
   verb: mask
+  courses:
+    - {name: scientific_ml, chapter: 4, family: networks}
   summary: A fitted network that labels each cell from its neighbourhood.
   math: "m = g_θ(a)"
   contract:
@@ -248,6 +260,8 @@
   part: strategy
   rung: primitive
   verb: convert_units
+  courses:
+    - {name: geospatial, chapter: 14, family: metadata_conventions}
   summary: Multiply every value by one conversion factor.
   math: "b = c a"
   contract:

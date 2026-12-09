@@ -1,0 +1,60 @@
+# geoid_height_correction
+
+Taught in: geospatial (chapter 2).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory.
+
+Verb: `convert_units`, a kind of `transformation`.
+Rung: primitive.
+Layer: general.
+
+Turn a height above the ellipsoid, as a satellite positioning system gives it, into a height above mean sea level by subtracting the geoid's height there.
+
+## What the name hides
+
+Which geoid model, and that models differ by decimetres to a metre.
+That the two kinds of height can differ by up to about a hundred metres, so mixing them is not a small error.
+
+## In maths
+
+```text
+H = h − N(λ, φ)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `ellipsoidal_height` | ({element}) | `m` |
+| input | `geoid_height` | ({element}) | `m` |
+| output | `orthometric_height` | ({element}) | `m` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `height_above_the_geoid` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `2*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Other notations
+
+```tex
+H = h - N(\lambda, \varphi)
+```
+
+```numpy
+orthometric_height = ellipsoidal_height - geoid_height
+```
+
+## Concepts it rests on
+
+- `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
