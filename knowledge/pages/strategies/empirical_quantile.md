@@ -49,6 +49,7 @@ Settings: `q` = `0.9`.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives quantile_of_a_sample).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives quantile_of_a_sample).
 - `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives quantile_of_a_sample).
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives quantile_of_a_sample).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

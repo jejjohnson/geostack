@@ -59,7 +59,7 @@ Eleven sentences are written, checked and selected; the last four are the first 
 | Say how often a given temperature is reached, at the start of a 40-year record and now, with an interval | extremes | two readings, four fitting methods for one clause, three ruled out by what the sentence declares |
 | Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported | methane | records in place of fields, matching and ordering, a table as columns |
 | Say at which overpass the emission rate of one facility rose above what was usual in the year before | methane | a series with no grid, a method that keeps a running state |
-| Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps | ocean | readings that are not evenly spaced, an answer in frequency |
+| Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps of up to several days | ocean | readings that are not evenly spaced, two readings that the gaps decide between |
 | Say how fast the sea has been rising at a tide gauge, from 30 years of hourly sea level | ocean | a table operation ahead of a fit, an error the method cannot state |
 | List the scenes of a catalogue that were taken in one month and whose box meets a box around one site, newest first | catalogue | methods that live at rest, where the cost is what is read |
 

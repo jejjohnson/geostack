@@ -22,7 +22,7 @@ How the design came to its present form is in the repository's history and in th
 | Estimate a return period | 3 or 5, by reading | two readings, four methods for one clause, methods ruled out by what is declared |
 | Rank facilities | 5, one inside a group | records in place of fields, matching and ordering |
 | Find a change in an emission rate | 2, in a chain | a series with no grid, a method that keeps a running state, the first seeds that a clause binds |
-| Find the dominant tides | 3, in a chain | readings that are not evenly spaced, an answer in frequency |
+| Find the dominant tides | 3, in two readings | readings that are not evenly spaced, an answer in frequency, two readings that the gaps decide between |
 | Estimate a sea level trend | 2, in a chain | a table operation ahead of a fit, an error the method cannot state |
 | Find the scenes over a site | 3, in a chain | a fourth application, and methods whose cost is what is read |
 
@@ -699,7 +699,10 @@ With half a standard deviation of slack and a limit of five, rates that were ind
 
 ### 9. Finding the dominant tides
 
-> From a year of readings of a tide gauge, with gaps, name the five frequencies at which the sea level varies most.
+> From a year of readings of a tide gauge, with gaps of up to several days, name the five frequencies at which the sea level varies most.
+
+The sentence has two readings.
+The first takes a spectrum, so any frequency can come out, and it has to fill the gaps first:
 
 ```text
 readings, with their times
@@ -714,7 +717,38 @@ variance per frequency, m²
 five frequencies, strongest first
 ```
 
-Linear interpolation, the averaged periodogram and the top-k of the ranking sentence are each the one method admitted for their clause.
+The second fits the tides whose frequencies are known, so only a listed tide can come out, and it uses the readings as they are:
+
+```text
+readings, with their times
+   │  fit_tidal_harmonics (estimation)  ◄── basis: a cosine and a sine per listed tide
+   ▼
+weights, m, two per tide
+   │  combine_harmonic_pairs (accumulation)  ◄── which tide each column belongs to
+   ▼
+amplitude of each listed tide, m
+   │  rank_tides (ordering)
+   ▼
+five tides, strongest first
+```
+
+The gaps decide between them.
+A new property, `well_sampled`, says that no gap between two samples is longer than the shortest variation asked about, and linear interpolation now needs it: a straight line across a gap of days holds no tide at all.
+
+| The sentence declares | Fill, spectrum, rank | Fit listed tides, rank |
+| --- | --- | --- |
+| gaps of days (`well_sampled: false`, as stored) | no plan: linear interpolation gives the wrong answer | feasible, and the one plan |
+| short gaps only (`true`) | feasible, and first, being faster | feasible |
+| nothing (`unknown`) | no plan: undetermined | feasible, and the one plan |
+
+With short gaps both readings are feasible and neither declares an error, so the count of operations alone puts the spectrum first.
+That is the gap "Ranking feasible plans" of the design: the fit is what tide analysts use, and nothing here can say why.
+
+The second reading added no strategy.
+Least squares is the fit of the trend sentence below, with a sample that is a reading and not a month.
+Group by and aggregate is the monthly mean of the same sentence, with another reduction: the root of the sum of squares of a tide's two weights is its amplitude.
+The reduction became a setting of the method, which before said only "a reduction such as a sum".
+
 The cubic spline has the contract of the straight line and is not judged at all: it is still a seed, and selection does not see a seed.
 
 The setting that matters is the segment length of the periodogram.
@@ -775,8 +809,10 @@ A box that meets the site's box may hold a footprint that misses the site, and t
 | --- | --- | --- |
 | Seeds bound | 8 | running statistics, summed excess, linear interpolation, periodogram, group by and aggregate, ordinary least squares, index range scan, R-tree search |
 | Contracts edited on binding | 4 | the detector reads a mean and a variance; the box search reads a query box; the fit's sample dim became a symbol; interpolation's coordinate is no longer called a length |
+| Edited on second use | 2 | group by and aggregate names its reduction as a setting; linear interpolation needs the samples to be close enough |
 | Older strategies reused | 2 | the sort and the top-k of the ranking sentence |
-| Added, domain | 23 nouns, 10 clauses, 4 sentences | 6 nouns and 2 clauses of methane, 11 and 5 of the ocean, 6 and 3 of the catalogue |
+| Added, domain | 28 nouns, 13 clauses, 4 sentences | 6 nouns and 2 clauses of methane, 16 and 8 of the ocean, 6 and 3 of the catalogue |
+| Added, core | 1 property | `well_sampled` |
 | Added to the tool | 1 rule | a power after a unit symbol applies to the whole unit: the variance of a rate in kg/h is in (kg h-1)2 |
 
 Half of the seeds that were bound needed their contract changed.
@@ -797,7 +833,8 @@ None of the four chains has been run: no bench scenario exists for them, and eve
 
 ### Limits
 
-- Each sentence has one parse and one admitted method per clause, so selection chooses nothing yet. The rivals are still seeds: the cubic spline, the quantile-based baseline, the piece statistics that prune a table with no index.
+- Three of the four sentences have one parse and one admitted method per clause, so selection chooses nothing there yet. The rivals are still seeds: the quantile-based baseline, the piece statistics that prune a table with no index. Only the tides have two readings.
+- The fit of the tides takes its list of eight tides and their frequencies from the sentence, inside the basis. Nothing checks that a year of readings can tell the listed tides apart.
 - A seed that is bound makes itself a rival in older sentences. Linear interpolation and least squares are now judged for the mapping clause of the sea level map, and get "wrong answer", because their verb is the core verb `estimation` and not a narrower one.
 - The change in an emission rate treats an overpass with no plume as no reading at all. It may be a rate under the detection limit, which is information the chain throws away.
 - A table that is filtered keeps its dim's name, so nothing in the entries says that the rows after a clause are fewer than before it.

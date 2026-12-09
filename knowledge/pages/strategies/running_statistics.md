@@ -49,6 +49,7 @@ And that the result covers everything seen so far, with no forgetting.
 
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_and_variance_so_far).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_and_variance_so_far).
+- `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives mean_and_variance_so_far).
 - `find_emission_change`, clause `estimate_baseline_flux`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives mean_and_variance_so_far).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives mean_and_variance_so_far).

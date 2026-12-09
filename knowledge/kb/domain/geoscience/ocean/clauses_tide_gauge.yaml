@@ -64,6 +64,68 @@
       # n: the frequencies of one 720-hour segment.
       sizes: {n: 361}
 
+# The second reading: no filling of gaps, and only the tides that are listed.
+- id: fit_tidal_harmonics
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimation
+  text: find how much of a cosine and a sine at each listed tidal frequency leaves the smallest squared misfit to the readings
+  input: gauge_record
+  given: [tidal_basis]
+  output: tidal_harmonic_weights
+  preserves: []
+  answer: {kind: point_value, criterion: least_squared_misfit}
+  bindings:
+    ordinary_least_squares:
+      inputs: {features: tidal_basis, targets: gauge_record.levels}
+      outputs: {weights: tidal_harmonic_weights}
+      units: {value: "1", signal: "m"}
+      dims: {sample: [reading]}
+      # n: the readings of the year, less the gaps; p: two columns for each of 8 tides.
+      sizes: {n: 8000, p: 16}
+
+- id: combine_harmonic_pairs
+  layer: domain
+  part: clause
+  rung: step
+  verb: accumulation
+  text: turn the cosine and the sine weight of each tide into one amplitude
+  input: tidal_harmonic_weights
+  given: [tide_of_feature]
+  output: tidal_amplitudes
+  preserves: []
+  answer: {kind: point_value, criterion: one_value_per_group}
+  bindings:
+    group_by_aggregate:
+      inputs: {key: tide_of_feature, values: tidal_harmonic_weights}
+      outputs: {reduced: tidal_amplitudes}
+      units: {value: "m"}
+      dims: {element: [feature], group: [tide]}
+      # A = √(a² + b²) for the cosine weight a and the sine weight b of one tide.
+      settings: {reduction: root_sum_square}
+      sizes: {n: 16, G: 8}
+
+- id: rank_tides
+  layer: domain
+  part: clause
+  rung: step
+  verb: ordering
+  text: name the five listed tides with the largest amplitude, strongest first
+  input: tidal_amplitudes
+  given: []
+  output: dominant_tides
+  preserves: []
+  answer: {kind: ordered_list, criterion: largest_k}
+  bindings:
+    top_k_selection:
+      inputs: {keys: tidal_amplitudes}
+      outputs: {order: dominant_tides}
+      units: {value: "m"}
+      dims: {element: [tide], kept: [peak]}
+      settings: {k: 5}
+      sizes: {n: 8}
+
 - id: average_sea_level_by_month
   layer: domain
   part: clause
@@ -81,6 +143,7 @@
       outputs: {reduced: monthly_sea_level}
       units: {value: "m"}
       dims: {element: [time], group: [month]}
+      settings: {reduction: mean}
       # n: the hours of 30 years; G: their months.
       sizes: {n: 262980, G: 360}
 

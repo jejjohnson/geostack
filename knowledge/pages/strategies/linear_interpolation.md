@@ -34,7 +34,7 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 
 | Answer | Criterion | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `between_neighbours` | none |
+| `point_value` | `between_neighbours` | `well_sampled` = True |
 
 ## Costs
 
@@ -50,8 +50,9 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives between_neighbours).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives between_neighbours).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives between_neighbours).
-- `find_dominant_tides`, clause `fill_gauge_gaps`: admitted. It is in the plan selection chose.
-- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives between_neighbours). It is in the plan selection chose.
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (needs well_sampled = True; declared False).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives between_neighbours).
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives between_neighbours).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives between_neighbours).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives between_neighbours).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives between_neighbours).

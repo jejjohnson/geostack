@@ -925,7 +925,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 594, of twelve parts (scenarios are in geobench); 163 are strategies, 96 of them seeds from eleven courses; eleven are sentences |
+| Entries | `knowledge/kb/` | 603, of twelve parts (scenarios are in geobench); 163 are strategies, 96 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
@@ -933,7 +933,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 188: 134 read, 46 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 115 |
+| Tests | `pytest` | 120 |
 
 ## Gaps
 
@@ -1053,4 +1053,6 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A strategy that came from a sentence may also name the courses that teach it, without becoming a seed | grouping by course left every older strategy in one pile, and a seed that restated an older one would have been a second entry for one word |
 | 9 Dec 2026 | A seed's contract may be changed when a clause first binds it, and not after without a second sentence agreeing | four of the first eight seeds that were bound lacked an input or a dim symbol that only a noun made visible |
 | 9 Dec 2026 | A power written after a unit symbol applies to the whole unit, so a unit of several factors is put in parentheses there | the variance of a rate in kg/h was checked against `kg h-12` |
+| 9 Dec 2026 | A property `well_sampled` (no gap between two samples is longer than the shortest variation asked about), which linear interpolation needs | the tides sentence has two readings, and only the length of the gaps in the record decides between them |
+| 9 Dec 2026 | The reduction of a group-by is a setting of the method | its second use reduced a pair of weights to an amplitude, where the first took a mean |
 | 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |

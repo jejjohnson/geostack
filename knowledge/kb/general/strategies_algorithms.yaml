@@ -787,7 +787,10 @@
     outputs:
       estimate: {dims: ["{query}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: between_neighbours}
+    # A straight line across a gap longer than the variation flattens it.
+    - answer: point_value
+      criterion: between_neighbours
+      preconditions: {well_sampled: true}
   costs:
     time: {expr: "20*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}

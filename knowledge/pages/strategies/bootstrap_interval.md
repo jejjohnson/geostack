@@ -60,6 +60,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs stationary = True; declared False).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval).
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval).
 
 ## In GeoStack
 

@@ -11,7 +11,7 @@
   layer: domain
   part: noun
   kind: sequence
-  summary: The sea level at each reading of a tide gauge, above the gauge's own zero.
+  summary: The sea level at each reading of a tide gauge, above the mean of the record.
   dims: [reading]
   declares: {units: "m"}
 - id: gauge_record
@@ -45,6 +45,42 @@
   part: noun
   kind: sequence
   summary: Which frequencies of the spectrum carry the most variance, strongest first.
+  dims: [peak]
+  declares: {units: "1"}
+# --- for the second reading of the tides sentence: a fit at the tidal frequencies ---
+- id: tidal_basis
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The cosine and the sine of each listed tidal frequency at the time of each reading, two columns per tide.
+  dims: [reading, feature]
+  declares: {units: "1"}
+- id: tide_of_feature
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Which listed tide each column of the tidal basis belongs to.
+  dims: [feature]
+  declares: {units: "1"}
+- id: tidal_harmonic_weights
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How much of each cosine and each sine the readings hold.
+  dims: [feature]
+  declares: {units: "m"}
+- id: tidal_amplitudes
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The amplitude of each listed tide at the gauge.
+  dims: [tide]
+  declares: {units: "m"}
+- id: dominant_tides
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Which of the listed tides have the largest amplitude, strongest first.
   dims: [peak]
   declares: {units: "1"}
 # --- for the trend sentence ---

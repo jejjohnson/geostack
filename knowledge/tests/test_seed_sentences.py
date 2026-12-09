@@ -14,7 +14,11 @@ ROOT = Path(__file__).resolve().parent.parent / "kb"
 # Each sentence with the one chain it selects.
 PLANS = {
     "find_emission_change": ("running_statistics", "cusum_change_point"),
-    "find_dominant_tides": ("linear_interpolation", "periodogram", "top_k_selection"),
+    "find_dominant_tides": (
+        "ordinary_least_squares",
+        "group_by_aggregate",
+        "top_k_selection",
+    ),
     "estimate_sea_level_trend": ("group_by_aggregate", "ordinary_least_squares"),
     "find_scenes_over_site": ("index_range_scan", "r_tree_search", "sort_by_key"),
 }
@@ -44,7 +48,8 @@ def _problems(knowledge_base, change) -> list[str]:
 @pytest.mark.parametrize("name", sorted(PLANS))
 def test_the_parse_passes_and_one_plan_is_feasible(knowledge_base, name):
     sentence = knowledge_base[name]
-    assert validate.check_parse(knowledge_base, sentence, sentence["parses"][0]) == []
+    for parse in sentence["parses"]:
+        assert validate.check_parse(knowledge_base, sentence, parse) == []
     _, plans = selection.select_sentence(knowledge_base, sentence)
     assert [plan.strategies for plan in plans if plan.feasible] == [PLANS[name]]
 
@@ -119,6 +124,64 @@ def test_the_spectrum_is_in_squared_metres_and_ranked_by_it(knowledge_base):
     assert ranking["units"]["value"] == "m2"
     # 30-day segments: longer than the 14.8 days two semidiurnal tides take to beat.
     assert spectrum["settings"]["segment_length"] > 14.8 * 24
+
+
+def _tide_plans(knowledge_base, well_sampled):
+    changed = copy.deepcopy(knowledge_base)
+    sentence = changed["find_dominant_tides"]
+    sentence["declares"]["well_sampled"] = well_sampled
+    return selection.select_sentence(changed, sentence)
+
+
+def _filling(verdicts):
+    judged = verdicts["fill_then_spectrum_then_rank"]["fill_gauge_gaps"]
+    return next(v for v in judged if v.strategy == "linear_interpolation")
+
+
+def test_the_gaps_decide_between_the_two_readings(knowledge_base):
+    # Gaps of days: a straight line across one holds no tide, so only the fit is left.
+    verdicts, plans = _tide_plans(knowledge_base, False)
+    filling = _filling(verdicts)
+    assert filling.verdict == "wrong_answer"
+    assert filling.reason == "needs well_sampled = True; declared False"
+    assert {plan.parse for plan in plans} == {"fit_listed_tides_then_rank"}
+
+
+def test_with_short_gaps_both_readings_are_feasible_and_the_spectrum_is_faster(
+    knowledge_base,
+):
+    _, plans = _tide_plans(knowledge_base, True)
+    assert [plan.feasible for plan in plans] == [True, True]
+    assert [plan.parse for plan in plans] == [
+        "fill_then_spectrum_then_rank",
+        "fit_listed_tides_then_rank",
+    ]
+    # Neither error is declared, so time alone orders them.
+    assert [plan.accuracy for plan in plans] == [None, None]
+
+
+def test_gaps_of_unknown_length_leave_the_filling_undetermined(knowledge_base):
+    verdicts, plans = _tide_plans(knowledge_base, "unknown")
+    assert _filling(verdicts).verdict == "undetermined"
+    assert {plan.parse for plan in plans} == {"fit_listed_tides_then_rank"}
+
+
+def test_one_grouping_serves_a_mean_per_month_and_an_amplitude_per_tide(
+    knowledge_base,
+):
+    monthly = knowledge_base["average_sea_level_by_month"]["bindings"]
+    pairs = knowledge_base["combine_harmonic_pairs"]["bindings"]
+    assert monthly["group_by_aggregate"]["settings"] == {"reduction": "mean"}
+    assert pairs["group_by_aggregate"]["settings"] == {"reduction": "root_sum_square"}
+    # Two columns of the basis for each tide.
+    sizes = pairs["group_by_aggregate"]["sizes"]
+    assert sizes["n"] == 2 * sizes["G"]
+
+
+def test_the_fit_reads_the_readings_as_they_are(knowledge_base):
+    binding = knowledge_base["fit_tidal_harmonics"]["bindings"]
+    assert binding["ordinary_least_squares"]["dims"] == {"sample": ["reading"]}
+    assert "hourly_times" not in knowledge_base["fit_tidal_harmonics"]["given"]
 
 
 def test_the_fit_reads_one_row_of_the_basis_per_month(knowledge_base):

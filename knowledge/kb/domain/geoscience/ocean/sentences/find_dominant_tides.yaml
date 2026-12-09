@@ -1,25 +1,32 @@
 # The ninth sentence. It stresses readings that are not evenly spaced, an answer in
-# frequency and not in time, and a chain whose first step can spoil the last.
+# frequency and not in time, and two readings that the gaps in the record decide between.
 id: find_dominant_tides
 layer: domain
 part: sentence
 rung: recipe
 text: >-
-  From a year of readings of a tide gauge, with gaps, name the five frequencies at which
-  the sea level varies most.
+  From a year of readings of a tide gauge, with gaps of up to several days, name the
+  five frequencies at which the sea level varies most.
 
 answer:
   kind: ordered_list
   criterion: largest_k
   needs: [reading_times]
 
+# A gap of days is far longer than a tide of half a day, so a straight line across it
+# holds no tide at all.
+declares:
+  well_sampled: false
+
 given:
   gauge_record: {}
   hourly_times: {}
+  tidal_basis: {}
+  tide_of_feature: {}
 
-# What "varies most" leaves out here: which tide each frequency is, and what the weather
-# did to the sea level, which is in the spectrum too.
-residue: [tide_names, storm_surge, gauge_datum]
+# What "varies most" leaves out here: what the weather did to the sea level, which is
+# in the readings too, and where the gauge's zero is.
+residue: [storm_surge, gauge_datum]
 
 # T hours in the year.
 sizes: {T: 8760}
@@ -29,6 +36,7 @@ budgets:
 context: workstation_16gb
 
 parses:
+  # Any frequency can come out, and the gaps have to be filled first.
   - id: fill_then_spectrum_then_rank
     status: accepted
     connective: then
@@ -36,8 +44,16 @@ parses:
       - fill_gauge_gaps
       - estimate_sea_level_spectrum
       - rank_tide_frequencies
+  # Only a listed tide can come out, and the readings are used as they are.
+  - id: fit_listed_tides_then_rank
+    status: accepted
+    connective: then
+    clauses:
+      - fit_tidal_harmonics
+      - combine_harmonic_pairs
+      - rank_tides
 
 alternatives:
-  - Fit a cosine and a sine at each known tidal frequency to the readings as they are, by least squares, which needs no filling of gaps.
-  - Keep only the frequencies that are higher than both their neighbours before ranking, so that one tide is not counted twice.
-  - Fill a long gap with a tidal prediction and not a straight line, which flattens every tide inside the gap.
+  - Keep only the frequencies that are higher than both their neighbours before ranking a spectrum, so that one tide is not counted twice.
+  - Fill a long gap with a tidal prediction and not a straight line, and take the spectrum of that.
+  - List more tides than eight, and ask which of them the year of readings can tell apart.

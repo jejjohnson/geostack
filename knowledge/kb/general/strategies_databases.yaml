@@ -29,6 +29,9 @@
       values: {dims: ["{element}"], units: "{value}"}
     outputs:
       reduced: {dims: ["{group}"], units: "{value}"}
+  # The reduction must keep the units of what it reduces: a sum, a mean, a largest
+  # value, or the root of a sum of squares.
+  settings: {reduction: sum}
   satisfies:
     - {answer: point_value, criterion: one_value_per_group}
   costs:
