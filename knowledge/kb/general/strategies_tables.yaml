@@ -1,0 +1,200 @@
+# General layer: strategies on records, not on fields. Written for the facility ranking
+# sentence; none of them knows what a plume or a facility is.
+# A table is a compound noun of columns that share a dim, so each column has its units.
+- id: nearest_neighbour_match
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  aliases: [nearest join, closest match]
+  summary: Pair each element of one collection with the closest element of another, or with none if the closest is too far.
+  hides: >-
+    The distance that counts as too far, and that the closest candidate is the likely one
+    only when candidates lie farther apart than the thing being matched could have travelled.
+  math: "j(i) = argmin_j ‖a_i − b_j‖,  or none if min_j ‖a_i − b_j‖ > d_max"
+  steps: [nearest_observations]
+  connective: for_each
+  contract:
+    inputs:
+      left: {dims: ["{left}", coord], units: "{length}"}
+      right: {dims: ["{right}", coord], units: "{length}"}
+    outputs:
+      partner: {dims: ["{left}"], units: "1"}
+  settings: {max_distance: 500.0}
+  satisfies:
+    - answer: assignment
+      criterion: one_partner_or_none
+      preconditions: {sources_well_separated: true}
+  costs:
+    time: {expr: "20*nl*nr", basis: illustrative}
+    memory: {expr: "2*nr", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    scipy: "distance, partner = spatial.cKDTree(right).query(left, distance_upper_bound=500.0)"
+    sql: "SELECT DISTINCT ON (a.id) a.id, b.id FROM a JOIN b ON ST_DWithin(a.geom, b.geom, 500) ORDER BY a.id, ST_Distance(a.geom, b.geom)"
+
+- id: containment_join
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: matching
+  aliases: [point in polygon, spatial join]
+  summary: Pair each point with the outline it falls inside, or with none.
+  math: "j(i) = the j with a_i ∈ B_j, or none"
+  contract:
+    inputs:
+      left: {dims: ["{left}", coord], units: "{length}"}
+      right: {dims: ["{right}"], units: "{length}"}
+    outputs:
+      partner: {dims: ["{left}"], units: "1"}
+  satisfies:
+    - answer: assignment
+      criterion: one_partner_or_none
+      preconditions: {footprints_available: true}
+  costs:
+    time: {expr: "50*nl", basis: illustrative}
+    memory: {expr: "2*nr", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    sql: "SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)"
+
+- id: upwind_weighted_match
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  summary: >-
+    Pair each element with the candidate that best explains it, scoring every nearby
+    candidate by how far it is and how well it lines up with a given direction of travel.
+  hides: >-
+    The score: how fast it falls with distance and with the angle off the direction, and
+    that a direction with a large error makes the score flat and the match a guess.
+  math: "j(i) = argmax_j w(‖a_i − b_j‖) · v(∠(a_i − b_j, u_i)),  over the b_j within d_max"
+  steps: [nearest_observations]
+  connective: for_each
+  contract:
+    inputs:
+      left: {dims: ["{left}", coord], units: "{length}"}
+      right: {dims: ["{right}", coord], units: "{length}"}
+      direction: {dims: ["{left}"], units: "degree"}
+    outputs:
+      partner: {dims: ["{left}"], units: "1"}
+  settings: {max_distance: 2000.0, candidates: 10}
+  satisfies:
+    - answer: assignment
+      criterion: one_partner_or_none
+      preconditions: {wind_direction_known: true}
+  costs:
+    time: {expr: "100*nl*nr", basis: illustrative}
+    memory: {expr: "2*nr", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [non_uniqueness, error_propagation]
+  notations:
+    numpy: "partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]"
+
+- id: sample_mean
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  summary: The average of a sample.
+  hides: >-
+    Who is in the sample. The average of what was seen is the average of what happened
+    only if being seen did not depend on the value.
+  math: "x̄ = (1 / n) Σ_i x_i"
+  contract:
+    inputs:
+      values: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      mean: {dims: [], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: mean_of_a_sample}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy, detection_limit]
+  notations:
+    numpy: "values.mean()"
+    sql: "SELECT avg(value) FROM sample"
+
+- id: elementwise_difference
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  summary: Subtract one collection from another, element by element.
+  hides: That the two are aligned on the same elements and in the same units.
+  math: "d_i = a_i − b_i"
+  contract:
+    inputs:
+      minuend: {dims: ["{element}"], units: "{value}"}
+      subtrahend: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      difference: {dims: ["{element}"], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: difference_per_element}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    numpy: "minuend - subtrahend"
+
+- id: sort_by_key
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: ordering
+  summary: Put the elements of a collection in order of a value each one carries, largest first.
+  hides: What happens to ties, and that an order says nothing about how far apart two neighbours are.
+  math: "π = a permutation with k_π(1) ≥ k_π(2) ≥ … ≥ k_π(n)"
+  contract:
+    inputs:
+      keys: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      order: {dims: ["{element}"], units: "1"}
+  satisfies:
+    - {answer: ordered_list, criterion: descending_by_key}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "np.argsort(-keys, kind='stable')"
+    sql: "SELECT id FROM t ORDER BY key DESC"
+
+- id: top_k_selection
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: ordering
+  summary: The k elements of a collection with the largest value, in order.
+  math: "the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …"
+  contract:
+    inputs:
+      keys: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      order: {dims: ["{kept}"], units: "1"}
+  settings: {k: 10}
+  satisfies:
+    - {answer: ordered_list, criterion: largest_k}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "np.argpartition(-keys, k)[:k]"
+    sql: "SELECT id FROM t ORDER BY key DESC LIMIT 10"

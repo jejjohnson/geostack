@@ -1,0 +1,78 @@
+# Domain layer, geoscience, extremes: nouns. Each is a general noun plus fixed property
+# values (`declares`). Some state their own dims, because no general noun has them yet.
+- id: daily_temperature
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: Daily maximum air temperature near the surface, in every cell of a regional grid.
+  declares: {units: "K"}
+- id: calendar_day
+  layer: domain
+  part: noun
+  is: time_labels
+  summary: The day of the year of every time step, 1 to 366.
+  declares: {units: "1"}
+- id: heat_threshold
+  layer: domain
+  part: noun
+  kind: volume
+  summary: The temperature a day has to pass to count as hot, for every day of the year and every cell.
+  dims: [calendar_day, cell]
+  declares: {units: "K"}
+- id: hot_day_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day is above its threshold.
+  declares: {units: "1"}
+- id: heat_spell_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day is in a run of hot days that is long enough.
+  declares: {units: "1"}
+- id: heatwave_labels
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: The number of the heatwave each cell on each day belongs to, or zero.
+  declares: {units: "1"}
+# A table is a compound of columns that share a dim, so each column has its own units.
+- id: heatwave_first_steps
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The time step each heatwave starts on, counted from the start of the record.
+  dims: [event]
+  declares: {units: "1"}
+- id: heatwave_step_counts
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How many time steps each heatwave lasts.
+  dims: [event]
+  declares: {units: "1"}
+- id: heatwave_cell_counts
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How many different cells each heatwave reaches.
+  dims: [event]
+  declares: {units: "1"}
+- id: heatwave_peaks
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The highest temperature of each heatwave.
+  dims: [event]
+  declares: {units: "K"}
+- id: heatwave_events
+  layer: domain
+  part: noun
+  summary: One record per heatwave, with its first day, its length, the cells it reached and its highest temperature.
+  parts:
+    start: heatwave_first_steps
+    duration: heatwave_step_counts
+    extent: heatwave_cell_counts
+    peak: heatwave_peaks
+  main: peak

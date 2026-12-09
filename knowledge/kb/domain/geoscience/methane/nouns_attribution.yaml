@@ -1,0 +1,91 @@
+# Domain layer, geoscience, methane: nouns of the facility ranking sentence.
+# None is a field. A table is written as a compound of columns that share a dim
+# (`[plume]`, `[facility]`), so each column carries its own units.
+- id: plume_locations
+  layer: domain
+  part: noun
+  kind: point_cloud
+  summary: Where each detected plume starts, in a local projected frame.
+  dims: [plume, coord]
+  declares: {units: "m"}
+- id: plume_rates
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The source rate estimated for each detected plume, as the flux sentence gives it.
+  dims: [plume]
+  declares: {units: "kg h-1"}
+- id: plume_wind_directions
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The direction the wind blew towards when each plume was seen.
+  dims: [plume]
+  declares: {units: "degree"}
+- id: plume_detections
+  layer: domain
+  part: noun
+  summary: The plumes detected over a basin in a year, each with where it starts and its rate.
+  parts: {locations: plume_locations, rates: plume_rates}
+  main: rates
+- id: facility_locations
+  layer: domain
+  part: noun
+  kind: point_cloud
+  summary: One point for each facility of the basin, in the same frame.
+  dims: [facility, coord]
+  declares: {units: "m"}
+- id: reported_emissions
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: What each facility reported emitting in the year.
+  dims: [facility]
+  declares: {units: "t yr-1"}
+- id: facility_register
+  layer: domain
+  part: noun
+  summary: The facilities of a basin, each with a location and what it reported.
+  parts: {locations: facility_locations, reported: reported_emissions}
+  main: reported
+- id: plume_facility
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The facility each plume is put down to, or none.
+  dims: [plume]
+  declares: {units: "1"}
+- id: attributed_plumes
+  layer: domain
+  part: noun
+  summary: The detected plumes, each with its rate and the facility it is put down to.
+  parts: {rates: plume_rates, facility: plume_facility}
+  main: rates
+- id: facility_detected_rates
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The average rate of the plumes put down to each facility.
+  dims: [facility]
+  declares: {units: "kg h-1"}
+- id: facility_detected_annual
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The same average, as a yearly amount.
+  dims: [facility]
+  declares: {units: "t yr-1"}
+- id: facility_excess
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How far the yearly amount detected at each facility is above what it reported.
+  dims: [facility]
+  declares: {units: "t yr-1"}
+- id: facility_ranking
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The facilities in order of that excess, largest first.
+  dims: [facility]
+  declares: {units: "1"}

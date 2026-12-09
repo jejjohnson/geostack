@@ -1,0 +1,368 @@
+"""Selection: one verdict per strategy for each clause, then joint plans for the
+sentence."""
+
+from __future__ import annotations
+
+import dataclasses
+import itertools
+import math
+from typing import Any
+
+from geokb._src import costs
+from geokb._src.entries import Entry, KnowledgeBase, by_part, flatten, verb_matches
+
+
+def _root_sum_square(values: list[float]) -> float:
+    # √(Σ v²): independent errors in a multiplicative chain
+    return math.sqrt(sum(value**2 for value in values))
+
+
+# How the costs of chained steps combine. An axis names its rule under `then`,
+# and a sentence may name another one under `compose` when the default does not
+# hold for its chain (correlated errors, say). A new rule is one line here.
+CHAIN_RULES = {
+    "add": sum,
+    "max": max,
+    "root_sum_square": _root_sum_square,
+}
+
+
+def chain_rule(knowledge_base: KnowledgeBase, sentence: Entry, axis: str) -> str:
+    """Name the rule that combines one axis over ``then`` for this sentence.
+
+    The sentence's ``compose`` entry wins over the axis's own ``then`` rule.
+    """
+    override = sentence.get("compose", {}).get(axis)
+    return override or knowledge_base[axis]["then"]
+
+
+@dataclasses.dataclass(frozen=True)
+class Verdict:
+    """What selection decided about one strategy for one clause.
+
+    Args:
+        clause: The clause the strategy was judged for.
+        strategy: The strategy judged.
+        verdict: ``admitted``, ``wrong_answer``, ``undetermined``, ``unbound`` or
+            ``infeasible``.
+        reason: One line a reader can act on.
+        time_seconds: Declared run time in this context, repeats included.
+        memory_bytes: Declared peak memory.
+        accuracy: Declared relative error, or ``None`` when it depends on the data.
+    """
+
+    clause: str
+    strategy: str
+    verdict: str
+    reason: str
+    time_seconds: float | None = None
+    memory_bytes: float | None = None
+    accuracy: float | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class Plan:
+    """One strategy per clause of one parse, with the costs of the whole chain.
+
+    Args:
+        parse: The parse the plan belongs to.
+        strategies: The chosen strategy for each clause, in order.
+        time_seconds: Time of the chain under the sentence's rule (Σ by default).
+        memory_bytes: Memory of the chain (max by default).
+        accuracy: Relative error of the chain, or ``None`` when any step's error
+            depends on the data and has to be measured.
+        feasible: Whether every cost that could be evaluated is within its budget.
+        reason: Which budget failed, or an empty string.
+        basis: Where ``accuracy`` comes from: ``declared`` by the entries, or
+            ``measured`` by the bench on a scenario of this sentence.
+        note: What the bench measured when it is not a relative error, or an
+            empty string.
+    """
+
+    parse: str
+    strategies: tuple[str, ...]
+    time_seconds: float
+    memory_bytes: float
+    accuracy: float | None
+    feasible: bool
+    reason: str
+    basis: str = "declared"
+    note: str = ""
+
+
+def measurement(
+    knowledge_base: KnowledgeBase, sentence: Entry, strategies: tuple[str, ...]
+) -> Entry | None:
+    """The bench's record for exactly this chain on a scenario of this sentence.
+
+    A measurement is of a whole plan, not of a step: the bench compares the end of
+    the chain with the truth. So a record counts only when its ``plan`` is this
+    chain, strategy for strategy, and it was measured for this sentence.
+
+    Returns:
+        The record, or ``None`` when the bench has not run this chain.
+    """
+    for name in strategies:
+        for record in knowledge_base[name].get("measured_by", []):
+            same_sentence = record["sentence"] == sentence["id"]
+            if same_sentence and tuple(record.get("plan", ())) == strategies:
+                return record
+    return None
+
+
+def detection_limit(record: Entry, share: float = 0.9) -> str:
+    """Lowest source rate the record's curve detects in at least ``share`` of scenes."""
+    units = record.get("source_rate_units", "")
+    for source_rate, detected in sorted(record["detection_rate"].items()):
+        if detected >= share:
+            return f"sees {share:.0%} of sources from {source_rate} {units}"
+    return f"never sees {share:.0%} of sources in the measured range"
+
+
+# The dim a sample of draws runs along, and the two moods lifting over it connects.
+DRAW = "draw"
+INTERVAL = ("distribution", "calibrated_interval")
+BEST_ESTIMATE = ("point_value", "best_estimate")
+
+
+def select_clause(
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    clause: Entry,
+    repeat: str | None = None,
+) -> list[Verdict]:
+    """Give every strategy of the clause's verb exactly one verdict.
+
+    Algorithm:
+        1. Candidates are the strategies whose verb matches the clause's verb:
+           the same narrower verb, or a core verb that covers it.
+        2. Wrong answer: the strategy has no mood with the clause's answer kind and
+           criterion.
+        3. Undetermined: a precondition of that mood reads a property the sentence
+           left unknown.
+        4. Wrong answer: a precondition of that mood is violated.
+        5. Unbound: the clause has no binding from its nouns to the strategy's
+           contract.
+        6. Infeasible: the declared time or memory exceeds the budget or the context.
+        7. Otherwise admitted.
+
+    Args:
+        knowledge_base: All entries.
+        sentence: The sentence the clause belongs to.
+        clause: The clause to select for.
+        repeat: Size symbol the clause repeats over inside a ``for each``, if any.
+
+    Returns:
+        One verdict per candidate, admitted ones first and fastest first.
+    """
+    context = knowledge_base[sentence["context"]]
+    verdicts = []
+    for strategy in by_part(knowledge_base, "strategy"):
+        # A step with no `satisfies` cannot answer a clause on its own.
+        answers = bool(strategy.get("satisfies"))
+        if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
+            verdicts.append(_judge(strategy, clause, sentence, context, repeat))
+    order = {"admitted": 0}
+    verdicts.sort(key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf))
+    return verdicts
+
+
+def select_parse(
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    parse: Entry,
+    evidence: str = "measured",
+) -> tuple[dict[str, list[Verdict]], list[Plan]]:
+    """Choose one strategy per clause so that the whole chain meets the budgets.
+
+    Per-clause selection alone is not enough: a chain can break a budget that every
+    step meets on its own. So the admitted strategies are combined and each
+    combination is costed through the chain rules of the axes.
+
+    time = Σ_i n_i time_i,  memory = max_i memory_i,  ε = √(Σ_i ε_i² + Σ_g ε_g²),
+
+    where n_i is the number of times clause i repeats inside a ``for each``,
+    ε_i is the relative error of clause i and ε_g that of a given noun.
+    These are the default rules of the axes. A sentence can replace any of them
+    by naming another rule from ``CHAIN_RULES`` under ``compose``.
+
+    With ``evidence="measured"``, a chain the bench has run on a scenario of this
+    sentence uses what was measured in place of what its steps declare:
+
+    ε = √(ε_chain² + Σ_g ε_g²),  ε_chain = the largest |relative error| measured,
+
+    since the bench ran the whole chain with the given nouns exact. A chain the
+    bench has not run keeps its declared errors. ``evidence="declared"`` ignores
+    the bench.
+
+    Args:
+        knowledge_base: All entries.
+        sentence: The sentence.
+        parse: One of its parses.
+        evidence: ``measured`` or ``declared``.
+
+    Returns:
+        The verdicts per clause, and every combination as a plan, feasible ones
+        first and fastest first. The list of plans is empty when some clause
+        admits no strategy.
+    """
+    steps = [(knowledge_base[name], repeat) for name, repeat in flatten(parse)]
+    verdicts = {
+        clause["id"]: select_clause(knowledge_base, sentence, clause, repeat)
+        for clause, repeat in steps
+    }
+    admitted = [
+        [v for v in verdicts[clause["id"]] if v.verdict == "admitted"]
+        for clause, _ in steps
+    ]
+    given = [noun for clause, _ in steps for noun in clause.get("given", [])]
+    given_errors = [
+        sentence["given"][noun].get("relative_uncertainty", 0.0) for noun in given
+    ]
+    budgets = sentence["budgets"]
+    memory_limit = knowledge_base[sentence["context"]]["memory_bytes"]
+    combine = {
+        axis: CHAIN_RULES[chain_rule(knowledge_base, sentence, axis)]
+        for axis in ("time", "memory", "accuracy")
+    }
+    plans = []
+    for combination in itertools.product(*admitted):
+        # time = Σ_i n_i time_i, unless the sentence names another rule
+        times = [v.time_seconds for v in combination]
+        time_seconds = combine["time"](times)
+        # memory = max_i memory_i
+        memories = [v.memory_bytes for v in combination]
+        memory_bytes = combine["memory"](memories)
+        # ε = √(Σ_i ε_i² + Σ_g ε_g²), known only if every ε_i is declared
+        errors = [v.accuracy for v in combination] + given_errors
+        strategies = tuple(v.strategy for v in combination)
+        basis, note = "declared", ""
+        record = None
+        if evidence == "measured":
+            record = measurement(knowledge_base, sentence, strategies)
+        if record is not None:
+            basis = "measured"
+            if "relative_error" in record:
+                # ε_chain = the largest |relative error| the bench measured
+                chain_error = max(abs(bound) for bound in record["relative_error"])
+                errors = [chain_error, *given_errors]
+            if "detection_rate" in record:
+                note = detection_limit(record)
+        known = all(error is not None for error in errors)
+        accuracy = combine["accuracy"](errors) if known else None
+        tolerance = budgets.get("relative_tolerance")
+        reason = ""
+        if time_seconds > budgets["time_seconds"]:
+            reason = f"time {time_seconds:.0f} s over {budgets['time_seconds']} s"
+        elif memory_bytes > memory_limit:
+            reason = "memory over the context's capacity"
+        elif known and tolerance is not None and accuracy > tolerance:
+            reason = f"error {accuracy:.2f} over {tolerance}"
+        plan = Plan(
+            parse["id"],
+            strategies,
+            time_seconds,
+            memory_bytes,
+            accuracy,
+            not reason,
+            reason,
+            basis,
+            note,
+        )
+        plans.append(plan)
+    plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
+    return verdicts, plans
+
+
+def select_sentence(
+    knowledge_base: KnowledgeBase, sentence: Entry, evidence: str = "measured"
+) -> tuple[dict[str, dict[str, list[Verdict]]], list[Plan]]:
+    """Select over every accepted parse of a sentence and rank the plans together.
+
+    Two readings of one sentence can use different verbs, and a strategy has one
+    verb, so "which method is best" is answered across parses, not inside a clause.
+
+    Returns:
+        The verdicts per parse and per clause, and the plans of all parses in one
+        list, feasible ones first and fastest first.
+    """
+    verdicts = {}
+    plans: list[Plan] = []
+    for parse in sentence["parses"]:
+        if parse["status"] != "accepted":
+            continue
+        parse_verdicts, parse_plans = select_parse(
+            knowledge_base, sentence, parse, evidence
+        )
+        verdicts[parse["id"]] = parse_verdicts
+        plans += parse_plans
+    plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
+    return verdicts, plans
+
+
+def _holds(required: Any, declared: Any) -> bool:
+    if isinstance(required, dict) and "min" in required:
+        return declared >= required["min"]
+    return declared == required
+
+
+def _judge(
+    strategy: Entry,
+    clause: Entry,
+    sentence: Entry,
+    context: Entry,
+    repeat: str | None,
+) -> Verdict:
+    name = strategy["id"]
+    asked = clause["answer"]
+    binding = clause.get("bindings", {}).get(name)
+    wanted = (asked["kind"], asked["criterion"])
+    # A point method applied to every draw of a sample answers with a distribution.
+    over_draws = binding is not None and DRAW in binding.get("lifted_over", [])
+    if over_draws and wanted == INTERVAL:
+        wanted = BEST_ESTIMATE
+    moods = [
+        mood
+        for mood in strategy.get("satisfies", [])
+        if (mood["answer"], mood["criterion"]) == wanted
+    ]
+    if not moods:
+        offered = ", ".join(mood["criterion"] for mood in strategy.get("satisfies", []))
+        reason = f"asked for {asked['criterion']}; it gives {offered}"
+        return Verdict(clause["id"], name, "wrong_answer", reason)
+    declared = sentence.get("declares", {})
+    for key, required in moods[0].get("preconditions", {}).items():
+        value = declared.get(key, "unknown")
+        if value == "unknown":
+            reason = f"needs {key}, which the sentence does not declare"
+            return Verdict(clause["id"], name, "undetermined", reason)
+        if not _holds(required, value):
+            reason = f"needs {key} = {required}; declared {value}"
+            return Verdict(clause["id"], name, "wrong_answer", reason)
+    if binding is None:
+        reason = "no binding from the clause's nouns to its contract"
+        return Verdict(clause["id"], name, "unbound", reason)
+    sizes = {**sentence["sizes"], **binding.get("sizes", {})}
+    repeats = sizes[repeat] if repeat is not None else 1
+    # A strategy lifted over dims runs once for every element along them.
+    lifted = math.prod(sizes[dim] for dim in binding.get("lifted_over", []))
+    # A binding may state a cost of its own: the error of a factor it sets, say.
+    declared_costs = {**strategy["costs"], **binding.get("costs", {})}
+    # seconds = n · lifted · flops / (flops per second)
+    flops = costs.evaluate(declared_costs["time"]["expr"], sizes)
+    time_seconds = repeats * lifted * flops / context["flops_per_second"]
+    # bytes = lifted · floats · (bytes per float): the lifted dims are held whole
+    floats = costs.evaluate(declared_costs["memory"]["expr"], sizes)
+    memory_bytes = lifted * floats * context["bytes_per_float"]
+    accuracy_expression = declared_costs["accuracy"]["expr"]
+    accuracy = None
+    if accuracy_expression != costs.DATA_DEPENDENT:
+        accuracy = costs.evaluate(accuracy_expression, sizes)
+    measured = (time_seconds, memory_bytes, accuracy)
+    if time_seconds > sentence["budgets"]["time_seconds"]:
+        reason = f"declared time {time_seconds:.0f} s is over the budget on its own"
+        return Verdict(clause["id"], name, "infeasible", reason, *measured)
+    if memory_bytes > context["memory_bytes"]:
+        reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the context"
+        return Verdict(clause["id"], name, "infeasible", reason, *measured)
+    return Verdict(clause["id"], name, "admitted", "", *measured)

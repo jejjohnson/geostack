@@ -1,0 +1,315 @@
+# General layer: the steps that named methods stand for.
+# A step with a `satisfies` list can also serve a clause on its own; one without cannot.
+
+# --- steps of the plume flux methods ---
+- id: masked_sum
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  summary: Total of a field over the cells of a mask, times the cell area.
+  math: "m = A Σ_{i ∈ mask} Ω_i"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{density}"}
+      mask: {dims: [cell], units: "1"}
+    outputs:
+      total: {dims: [], units: "{total}"}
+  notations:
+    numpy: "field[mask].sum() * cell_area"
+    sql: "SELECT SUM(value) * :cell_area FROM field WHERE in_mask"
+
+- id: extent_along_direction
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  summary: Length of a mask measured along one direction.
+  math: "L = h · (number of rows along the direction that the mask touches)"
+  contract:
+    inputs:
+      mask: {dims: [cell], units: "1"}
+    outputs:
+      length: {dims: [], units: "{length}"}
+  notations:
+    numpy: "cell_size * mask.any(axis=1).sum()"
+
+- id: transect_integrals
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: integrate
+  summary: Integral of a field along each of several lines drawn across a direction.
+  math: "λ_k = ∫ Ω(x_k, y) dy"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{density}"}
+    outputs:
+      line_density: {dims: [transect], units: "{total} / {length}"}
+  notations: {}
+
+- id: steady_mass_balance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: quantify_source
+  summary: >-
+    Rate of a steady source from the mass found per unit length downstream and the speed
+    that carries it away.
+  math: "Q = U λ,  λ = m / L"
+  contract:
+    inputs:
+      mass: {dims: [], units: "kg"}
+      length: {dims: [], units: "m"}
+      speed: {dims: [], units: "m s-1"}
+    outputs:
+      rate: {dims: [], units: "kg s-1"}
+  settings: {}
+  satisfies:
+    - {answer: point_value, criterion: best_estimate}
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {wind_uncertainty_declared: true}
+  costs:
+    time: {expr: "1", basis: illustrative}
+    memory: {expr: "1", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation, units_bookkeeping]
+  notations:
+    numpy: "speed * mass / length"
+
+# --- steps of variational assimilation ---
+# Symbols as in vardax: state x, forward model f, observation operator h, prior mean μ_x,
+# prior covariance Σ_x, observation-error covariance Σ_ε.
+# Size symbols: N grid cells, M observations, T model steps, F flops per cell per step.
+- id: model_trajectory
+  layer: general
+  part: strategy
+  rung: model
+  verb: forecast
+  summary: The states a dynamical model passes through when started from a given initial state.
+  math: "x_t = f(x_{t−1}),  t = 1, …, T"
+  contract:
+    inputs:
+      initial_state: {dims: [cell], units: "{value}"}
+    outputs:
+      trajectory: {dims: [time, cell], units: "{value}"}
+  costs:
+    time: {expr: "T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
+
+- id: observation_operator
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: observe
+  summary: What the instruments would have measured if the state were the model's.
+  math: "ŷ_t = h(x_t)"
+  contract:
+    inputs:
+      state: {dims: [cell], units: "{value}"}
+    outputs:
+      predicted: {dims: [obs], units: "{signal}"}
+  costs:
+    time: {expr: "M", basis: illustrative}
+    memory: {expr: "M", basis: illustrative}
+
+- id: weighted_misfit_cost
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  summary: One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance.
+  math: "𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − ŷ_t‖²_Σ_ε⁻¹"
+  contract:
+    inputs:
+      initial_state: {dims: [cell], units: "{value}"}
+      predicted: {dims: [obs], units: "{signal}"}
+      observed: {dims: [obs], units: "{signal}"}
+    outputs:
+      cost: {dims: [], units: "1"}
+  costs:
+    time: {expr: "N + M", basis: illustrative}
+    memory: {expr: "N + M", basis: illustrative}
+
+- id: adjoint_gradient
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  summary: The gradient of the misfit with respect to the initial state, carried back through the model.
+  math: "∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − Σ_t J_f,tᵀ J_hᵀ Σ_ε⁻¹ (y_t − ŷ_t)"
+  contract:
+    inputs:
+      trajectory: {dims: [time, cell], units: "{value}"}
+      residual: {dims: [obs], units: "{signal}"}
+    outputs:
+      gradient: {dims: [cell], units: "1 / {value}"}
+  costs:
+    # About one more run of the model, backwards.
+    time: {expr: "T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
+
+- id: descent_update
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: inversion
+  summary: Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
+  math: "x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
+  # Written for the initial state of an assimilation, and its argument names still say so.
+  # The dims are a symbol since a likelihood fit moves a parameter vector the same way.
+  contract:
+    inputs:
+      initial_state: {dims: ["{unknown}"], units: "{value}"}
+      gradient: {dims: ["{unknown}"], units: "1 / {value}"}
+    outputs:
+      initial_state: {dims: ["{unknown}"], units: "{value}"}
+  costs:
+    time: {expr: "N", basis: illustrative}
+    memory: {expr: "N", basis: illustrative}
+
+# --- error of an analysis ---
+- id: laplace_covariance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  summary: Error covariance of an estimate, from the curvature of the cost at its minimum.
+  hides: >-
+    That it is exact only for a Gaussian, and good only when the sample is large: with few
+    data the cost is not a parabola around its minimum.
+  math: "Σ ≈ (∇²𝒥)⁻¹ at the minimum;  for a least-squares misfit, (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹ with J = ∂ŷ / ∂x₀"
+  # Written for the analysis of an assimilation, and its argument name still says so.
+  contract:
+    inputs:
+      analysis: {dims: ["{unknown}"], units: "{value}"}
+    outputs:
+      variance: {dims: ["{unknown}"], units: "{value}2"}
+  costs:
+    # Kp probes, each a solve of Kc iterations, each iteration one forward and one backward run.
+    time: {expr: "Kp*Kc*2*T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
+
+- id: ensemble_covariance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  summary: Error covariance of an analysis, from the spread of an ensemble of analyses.
+  math: "Σ_x|y ≈ (1 / (E − 1)) Σ_e (x⁽ᵉ⁾ − x̄)(x⁽ᵉ⁾ − x̄)ᵀ"
+  contract:
+    inputs:
+      analyses: {dims: [member, cell], units: "{value}"}
+    outputs:
+      variance: {dims: [cell], units: "{value}2"}
+  costs:
+    time: {expr: "E*N", basis: illustrative}
+    memory: {expr: "E*N", basis: illustrative}
+
+# --- steps of the threshold mask ---
+- id: threshold_above_background
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: mask
+  summary: Mark the cells that stand more than k background standard deviations above the median.
+  math: "b_i = [a_i > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      above: {dims: [cell], units: "1"}
+
+- id: connected_components
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: traversal
+  summary: Group the marked elements that touch each other, by visiting neighbours from each unvisited element.
+  hides: >-
+    What "touch" means: along which dims two elements are neighbours, and whether diagonals
+    count. On a grid over time, a neighbour may be the same cell on the next day.
+  math: "labels = components of the graph whose nodes are marked elements and whose edges join neighbours"
+  # The dims are a symbol: a clause says what an element is (a cell; a cell on a day).
+  contract:
+    inputs:
+      above: {dims: ["{element}"], units: "1"}
+    outputs:
+      labels: {dims: ["{element}"], units: "1"}
+  # It answered only as a step of threshold_mask and connected_excess_test until the
+  # heatwave sentence asked for the groups themselves.
+  satisfies:
+    - {answer: assignment, criterion: one_group_per_connected_region}
+  costs:
+    time: {expr: "10*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    scipy: "labels, count = ndimage.label(above)"
+
+- id: binary_dilation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  summary: Grow a mask by n cells in every direction.
+  math: "m ← m ∪ neighbours(m), n times"
+  contract:
+    inputs:
+      mask: {dims: [cell], units: "1"}
+    outputs:
+      mask: {dims: [cell], units: "1"}
+
+# --- steps of iterative least squares ---
+- id: forward_jacobian
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: transformation
+  summary: How much each predicted measurement changes per unit change of each state element.
+  math: "J = ∂h / ∂x at the current state"
+
+- id: gauss_newton_update
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: inversion
+  summary: Solve the linearised least-squares problem for the next state.
+  math: "x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))"
+
+# --- steps of the detection tests ---
+- id: empirical_null_quantile
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  summary: The value a statistic exceeds with probability α when there is no signal, from simulated draws without one.
+  math: "q = the (1 − α) quantile of T(ε_s) over draws ε_s of the noise alone"
+  contract:
+    inputs:
+      statistics: {dims: [draw], units: "{statistic}"}
+    outputs:
+      quantile: {dims: [], units: "{statistic}"}
+  notations:
+    numpy: "np.quantile(null_statistics, 1 - alpha)"
+
+# --- step of the local interpolation ---
+- id: nearest_observations
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  summary: The m points of a set that lie closest to a given location.
+  math: "X' = the m points x_j of X with the smallest ‖x_j − g‖"
+  contract:
+    inputs:
+      locations: {dims: [obs, coord], units: "{length}"}
+      target: {dims: [coord], units: "{length}"}
+    outputs:
+      indices: {dims: [neighbour], units: "1"}
+  notations:
+    scipy: "KDTree(locations).query(target, k=m)[1]"

@@ -1,0 +1,49 @@
+# learned_segmentation
+
+Verb: `mask`, a kind of `classification`.
+Rung: model.
+Layer: general.
+
+A fitted network that labels each cell from its neighbourhood.
+
+## In maths
+
+```text
+m = g_θ(a)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `field` | (cell) | `{amount}` |
+| output | `mask` | (cell) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `assignment` | `one_label_per_cell` | `trained_model_available` = True |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `1e4*P` | illustrative |
+| memory | `100*P` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `mark_exceedances`: wrong answer (needs trained_model_available = True; declared False).
+- `estimate_methane_flux`, clause `mask_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `find_heatwave_events`, clause `mark_hot_days`: wrong answer (needs trained_model_available = True; declared False).
+
+## In GeoStack
+
+Searched for and not found.
+Searched: plumax, radtrax and geotoolz at the commits above, for "unet", "segmentation model" and "segformer". geoops.learn wraps scikit-learn estimators and any callable as operators (SklearnOp, ModelOp); there is no fitted plume-segmentation network.
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

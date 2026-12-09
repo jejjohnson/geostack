@@ -1,0 +1,50 @@
+# learned_scene_classifier
+
+Verb: `detect`, a kind of `classification`.
+Rung: model.
+Layer: general.
+
+A fitted network that says whether a field holds a signal.
+
+## In maths
+
+```text
+d = [g_θ(a) > τ],  τ set on fields without a signal
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `field` | (cell) | `{amount}` |
+| output | `decision` | scalar | `1` |
+
+Settings: `false_alarm_rate` = `None`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `boolean` | `false_alarm_rate_at_most` | `trained_model_available` = True |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `2000*P` | illustrative |
+| memory | `50*P` | illustrative |
+| accuracy | `data_dependent` |  |
+
+## Where it is used
+
+- `detect_methane_plume`, clause `detect_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
+
+## In GeoStack
+
+Searched for and not found.
+Searched: plumax, radtrax and geotoolz at the commits above, for classes and functions named "detect" or "classif".
+There is no fitted scene-level plume detector.
+
+## Concepts it rests on
+
+- `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.

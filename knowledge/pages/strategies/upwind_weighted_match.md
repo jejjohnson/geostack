@@ -1,0 +1,72 @@
+# upwind_weighted_match
+
+Verb: `matching`.
+Rung: algorithm.
+Layer: general.
+
+Pair each element with the candidate that best explains it, scoring every nearby candidate by how far it is and how well it lines up with a given direction of travel.
+
+## What the name hides
+
+The score: how fast it falls with distance and with the angle off the direction, and that a direction with a large error makes the score flat and the match a guess.
+
+## Steps
+
+The name stands for these steps, joined by `for_each`.
+
+|  | Step | Verb | What it does |
+| --- | --- | --- | --- |
+| 1 | [`nearest_observations`](nearest_observations.md) | `select` | The m points of a set that lie closest to a given location. |
+
+## In maths
+
+```text
+j(i) = argmax_j w(‖a_i − b_j‖) · v(∠(a_i − b_j, u_i)),  over the b_j within d_max
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `left` | ({left}, coord) | `{length}` |
+| input | `right` | ({right}, coord) | `{length}` |
+| input | `direction` | ({left}) | `degree` |
+| output | `partner` | ({left}) | `1` |
+
+Settings: `max_distance` = `2000.0`, `candidates` = `10`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `assignment` | `one_partner_or_none` | `wind_direction_known` = True |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `100*nl*nr` | illustrative |
+| memory | `2*nr` | illustrative |
+| accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: admitted. It is in the plan selection chose.
+
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes of the stack (docs/api/capabilities*.md) for "attribut", "match", "join", "contains" and "within".
+Nothing pairs a plume with a source.
+The words appear only for histograms, raster windows and quality checks.
+
+## Other notations
+
+```numpy
+partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]
+```
+
+## Concepts it rests on
+
+- `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
+- `error_propagation`: The error of a product is dominated by its least certain factor.

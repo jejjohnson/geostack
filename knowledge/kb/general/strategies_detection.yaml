@@ -1,0 +1,121 @@
+# General layer: strategies that decide whether a signal is present in a field.
+# Same fields as kb/general/strategies.yaml.
+#
+# Their accuracy has two sides. The false-alarm rate is a setting: the test is built to
+# meet it. The chance of detecting a real signal depends on the signal, so it is
+# `data_dependent` and the bench measures it.
+- id: peak_exceedance_test
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: detect
+  aliases: [maximum test, Šidák-corrected threshold]
+  summary: >-
+    Say yes when the largest value of the field, in background standard deviations, is
+    above a threshold set so that noise alone crosses it in a share α of fields.
+  hides: >-
+    That the threshold is for the whole field, not for one cell: with N cells it sits near
+    4.7 standard deviations for α = 0.01 and N = 10 000, far above the 2 or 3 one would use
+    for a single cell. And that it treats the cells as independent, which a retrieved
+    field is only roughly.
+  math: "d = [max_i a_i / σ > z],  z = Φ⁻¹((1 − α)^(1/N)),  σ = 1.4826 · median(|a − median(a)|)"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      decision: {dims: [], units: "1"}
+  settings: {false_alarm_rate: null}
+  satisfies:
+    - answer: boolean
+      criterion: false_alarm_rate_at_most
+      preconditions: {noise: gaussian}
+  costs:
+    time: {expr: "3*P", basis: illustrative}
+    memory: {expr: "P", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  # What the bench measured, in place of a declared accuracy: the share of scenes detected
+  # at each source rate, and the false alarms in empty scenes.
+  measured_by:
+    - scenario: empty_and_leaking_scenes_v1
+      sentence: detect_methane_plume
+      plan: [matched_filter, peak_exceedance_test]
+      axis: accuracy
+      scenes: 100
+      detection_rate: {25: 0.01, 30: 0.09, 40: 0.46, 50: 0.89, 60: 1.0}
+      source_rate_units: "kg h-1"
+      false_alarms: "0 of 200 empty scenes"
+  guarantees: {reproducibility: true, differentiability: false, splittability: [tile]}
+  requires: [multiple_comparisons, detection_limit, background_statistics]
+  notations:
+    numpy: "(a.max() - np.median(a)) / sigma > norm.ppf((1 - alpha) ** (1 / a.size))"
+
+- id: connected_excess_test
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: detect
+  aliases: [cluster-size test, cluster-extent threshold]
+  summary: >-
+    A name for three steps: mark the cells above k background standard deviations, find the
+    largest group of marked cells that touch, and say yes when it is larger than noise alone
+    makes it in a share α of fields.
+  hides: >-
+    That the size limit has no formula: it comes from simulating fields of noise of the
+    same shape, so the test is as good as that noise model. And that it looks for a signal
+    that is spread over neighbouring cells, so it is blind to one bright cell.
+  math: "d = [max_g |g| > n*],  g the connected groups of {i : a_i > median(a) + k σ},  n* = the (1 − α) quantile of max_g |g| over S fields of noise"
+  steps: [threshold_above_background, connected_components, empirical_null_quantile]
+  connective: then
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      decision: {dims: [], units: "1"}
+  settings: {false_alarm_rate: null, k: 2.0}
+  satisfies:
+    - answer: boolean
+      criterion: false_alarm_rate_at_most
+      preconditions: {noise: gaussian}
+  costs:
+    # S fields of noise are thresholded and grouped to set the limit, then the scene itself.
+    time: {expr: "20*P*(S + 1)", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  measured_by:
+    - scenario: empty_and_leaking_scenes_v1
+      sentence: detect_methane_plume
+      plan: [matched_filter, connected_excess_test]
+      axis: accuracy
+      scenes: 100
+      detection_rate: {25: 0.11, 30: 0.30, 40: 0.79, 50: 0.98, 60: 1.0}
+      source_rate_units: "kg h-1"
+      false_alarms: "2 of 200 empty scenes"
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [multiple_comparisons, detection_limit, background_statistics]
+  notations:
+    scipy: "labels, n = ndimage.label(a > median + k * sigma); np.bincount(labels.ravel())[1:].max() > n_star"
+
+- id: learned_scene_classifier
+  layer: general
+  part: strategy
+  rung: model
+  verb: detect
+  summary: A fitted network that says whether a field holds a signal.
+  math: "d = [g_θ(a) > τ],  τ set on fields without a signal"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      decision: {dims: [], units: "1"}
+  settings: {false_alarm_rate: null}
+  satisfies:
+    - answer: boolean
+      criterion: false_alarm_rate_at_most
+      preconditions: {trained_model_available: true}
+  costs:
+    time: {expr: "2000*P", basis: illustrative}
+    memory: {expr: "50*P", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
+  requires: [detection_limit]
+  notations: {}

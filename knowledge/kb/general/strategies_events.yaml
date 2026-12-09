@@ -1,0 +1,119 @@
+# General layer: strategies for finding events in a series. Written for the heatwave
+# sentence; none of them knows what a heatwave, a temperature or a calendar is.
+# Their dims are symbols ("{sample}", "{element}", "{step}", "{member}") that a clause binds.
+- id: empirical_quantile
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  aliases: [percentile, sample quantile]
+  summary: The value that a fraction q of a sample lies below.
+  hides: >-
+    How the value is read between two sample members (linear interpolation here), and that
+    the tail of a small sample is poorly known: the 90 % quantile of 40 values rests on four.
+  math: "q̂ = x_(k) + (h − k)(x_(k+1) − x_(k)),  h = (n − 1) q,  k = ⌊h⌋,  x_(1) ≤ … ≤ x_(n)"
+  contract:
+    inputs:
+      values: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      quantile: {dims: [], units: "{value}"}
+  settings: {q: 0.9}
+  satisfies:
+    - {answer: point_value, criterion: quantile_of_a_sample}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    numpy: "np.quantile(values, q)"
+    sql: "SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY value) FROM sample"
+
+- id: exceeds_reference
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: mask
+  summary: Mark the elements whose value is above a reference value.
+  hides: >-
+    Where the reference comes from. A threshold from the scene's own statistics is another
+    method (threshold_above_background); here it is handed in.
+  math: "b_i = [a_i > r]"
+  contract:
+    inputs:
+      field: {dims: ["{element}"], units: "{value}"}
+      reference: {dims: [], units: "{value}"}
+    outputs:
+      above: {dims: ["{element}"], units: "1"}
+  satisfies:
+    - {answer: assignment, criterion: one_label_per_cell}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "field > reference"
+
+- id: minimum_run_length
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  aliases: [persistence filter, spell filter]
+  summary: Keep the marked steps of a sequence that sit in a run of at least L marked steps in a row.
+  hides: >-
+    Whether a short gap ends a run. Here one unmarked step does; many event definitions
+    join two runs that a gap of a day or two separates.
+  math: "b'_t = b_t ∧ [the run of consecutive marked steps that holds t has length ≥ L]"
+  contract:
+    inputs:
+      marked: {dims: ["{step}"], units: "1"}
+    outputs:
+      marked: {dims: ["{step}"], units: "1"}
+  settings: {min_length: 3}
+  satisfies:
+    - {answer: element_set, criterion: all_that_pass}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "runs = np.diff(np.flatnonzero(np.diff(np.r_[0, marked, 0])))[::2]"
+
+- id: region_summary
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  aliases: [region properties, zonal statistics]
+  summary: A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value.
+  hides: >-
+    Which numbers, and their units: a count of elements is not an area or a duration until
+    it is multiplied by a cell area or a time step.
+  math: "t₀ = min_i t_i;  n_t = max_i t_i − t₀ + 1;  n_c = |{c_i}|;  a_max = max_i a_i,  over the members i = (t_i, c_i)"
+  # Four outputs, one per column of the table they fill. The first three are counts
+  # along the members' own dims, so they have no units.
+  contract:
+    inputs:
+      values: {dims: ["{member}"], units: "{value}"}
+    outputs:
+      first_step: {dims: [], units: "1"}
+      steps: {dims: [], units: "1"}
+      extent: {dims: [], units: "1"}
+      peak: {dims: [], units: "{value}"}
+  settings: {along: time}
+  satisfies:
+    - {answer: element_set, criterion: records_with_attributes}
+  costs:
+    time: {expr: "4*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [units_bookkeeping]
+  notations:
+    scipy: "ndimage.labeled_comprehension(values, labels, index, np.max, float, np.nan)"

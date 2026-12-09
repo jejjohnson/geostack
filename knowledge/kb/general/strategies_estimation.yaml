@@ -1,0 +1,245 @@
+# General layer: strategies first needed by the sea surface height sentence.
+# Same fields as strategies.yaml. Size symbols: N grid cells, M observations, m neighbours,
+# K iterations, T model time steps, F flops per cell per model step.
+#
+# An accuracy of `data_dependent` means the error depends on where the observations fall,
+# so no constant can be declared. Selection cannot check it; the bench has to measure it.
+- id: flag_predicate
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  summary: Keep the elements whose quality flag passes.
+  math: "S = {i : flag_i = 0}"
+  contract:
+    inputs:
+      values: {dims: [obs], units: "{value}"}
+      flags: {dims: [obs], units: "1"}
+    outputs:
+      values: {dims: [obs], units: "{value}"}
+  settings: {good: 0}
+  satisfies:
+    - {answer: element_set, criterion: all_that_pass}
+  costs:
+    time: {expr: "M", basis: illustrative}
+    memory: {expr: "M", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [obs]}
+  requires: []
+  notations:
+    numpy: "values[flags == 0]"
+    sql: "SELECT value FROM track WHERE flag = 0"
+
+- id: optimal_interpolation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: map
+  aliases: [kriging, objective analysis, Gaussian process regression]
+  summary: Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
+  math: "x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x"
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+      variance: {dims: [cell], units: "{value}2"}
+  settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null}
+  satisfies:
+    # The best linear estimate needs the covariance, not Gaussian errors.
+    - answer: point_value
+      criterion: best_linear_estimate_per_cell
+      preconditions: {prior_covariance_declared: true}
+    # Reading the variance as a calibrated interval does need them.
+    - answer: distribution
+      criterion: calibrated_interval_per_cell
+      preconditions: {prior_covariance_declared: true, noise: gaussian}
+  costs:
+    time: {expr: "M**3 + N*M**2", basis: illustrative}
+    memory: {expr: "M**2 + N*M", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [error_propagation, sampling_adequacy]
+  notations:
+    numpy: "K_gX @ solve(K_XX + noise * eye(M), y)"
+  sources:
+    - "Gandin (1963), Objective Analysis of Meteorological Fields"
+    - "Bretherton, Davis and Fandry (1976), Deep-Sea Res. 23, 559–582"
+
+- id: local_optimal_interpolation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: map
+  specializes: optimal_interpolation
+  summary: Optimal interpolation of each cell from its m nearest observations only.
+  math: "for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observations nearest to g"
+  steps: [nearest_observations, optimal_interpolation]
+  connective: for_each
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+      variance: {dims: [cell], units: "{value}2"}
+  settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null, neighbours: 200}
+  satisfies:
+    - answer: point_value
+      criterion: best_linear_estimate_per_cell
+      preconditions: {prior_covariance_declared: true}
+    - answer: distribution
+      criterion: calibrated_interval_per_cell
+      preconditions: {prior_covariance_declared: true, noise: gaussian}
+  costs:
+    time: {expr: "N*(M + m**3)", basis: illustrative}
+    memory: {expr: "N + M + m**2", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: [error_propagation, sampling_adequacy]
+  notations: {}
+  sources:
+    - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
+
+- id: inverse_distance_weighting
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: map
+  summary: Average of the observations, each weighted by a power of its inverse distance to the cell.
+  math: "x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)"
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+  settings: {power: 2}
+  satisfies:
+    - {answer: point_value, criterion: weighted_average_per_cell}
+  costs:
+    time: {expr: "N*M", basis: illustrative}
+    memory: {expr: "N + M", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: [sampling_adequacy]
+  notations: {}
+
+- id: learned_interpolator
+  layer: general
+  part: strategy
+  rung: model
+  verb: map
+  summary: A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet.
+  math: "x̂, v = g_θ(y, locations)"
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+      variance: {dims: [cell], units: "{value}2"}
+  settings: {}
+  satisfies:
+    - answer: distribution
+      criterion: calibrated_interval_per_cell
+      preconditions: {trained_model_available: true}
+  costs:
+    time: {expr: "1e5*N", basis: illustrative}
+    memory: {expr: "1e3*N", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
+  requires: [sampling_adequacy]
+  notations: {}
+  sources:
+    - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572"
+
+- id: variational_assimilation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: assimilate
+  aliases: [4D-Var]
+  summary: >-
+    A name for a loop of five steps: run a model forward, compute what the instruments
+    would have seen, score the misfit, carry its gradient back through the model, and
+    update the initial state; repeat until the misfit stops falling.
+  # What the name does not say.
+  hides: >-
+    Four choices: which dynamical model, which prior covariance Σ_x, how long the time
+    window is, and which minimiser. "4D" counts three space dimensions and time; for a
+    surface field it is two and time. It also returns one best state and no error estimate.
+  math: "x₀⋆ = argmin 𝒥(x₀),  𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − h(x_t)‖²_Σ_ε⁻¹,  x_t = f(x_{t−1})"
+  steps:
+    - model_trajectory
+    - observation_operator
+    - weighted_misfit_cost
+    - adjoint_gradient
+    - descent_update
+  connective: until
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+  settings: {max_iterations: 50}
+  satisfies:
+    # It returns one best state. An error estimate needs an ensemble or the Hessian,
+    # which are separate strategies and are not in the library yet.
+    - answer: point_value
+      criterion: best_estimate_per_cell
+      preconditions: {forward_model_available: true, prior_covariance_declared: true}
+  costs:
+    time: {expr: "2*K*T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness, linearisation]
+  notations: {}
+  sources:
+    - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
+
+- id: variational_assimilation_laplace
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: assimilate
+  aliases: [4D-Var with a Laplace posterior]
+  summary: >-
+    A name for two steps: find the best initial state by variational assimilation, then read
+    its error from the curvature of the misfit at that state.
+  hides: >-
+    That the error is a Gaussian approximation around one best state: it is wrong when
+    several different states fit the data, or when the errors are not Gaussian. An ensemble
+    of assimilations is the alternative there. Getting a variance in every cell needs many
+    solves with the curvature, which is what makes it costly.
+  math: "x₀⋆ = argmin 𝒥(x₀);  Σ_x|y ≈ (Jᵀ Σ_ε⁻¹ J + Σ_x⁻¹)⁻¹"
+  steps: [variational_assimilation, laplace_covariance]
+  connective: then
+  contract:
+    inputs:
+      obs_values: {dims: [obs], units: "{value}"}
+      obs_locations: {dims: [obs, coord], units: "{length}"}
+      grid_locations: {dims: [cell, coord], units: "{length}"}
+    outputs:
+      mean: {dims: [cell], units: "{value}"}
+      variance: {dims: [cell], units: "{value}2"}
+  settings: {max_iterations: 50, probes: 30, solver_iterations: 200}
+  satisfies:
+    - answer: distribution
+      criterion: calibrated_interval_per_cell
+      preconditions: {forward_model_available: true, prior_covariance_declared: true, noise: gaussian}
+  costs:
+    time: {expr: "2*K*T*F*N + Kp*Kc*2*T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [non_uniqueness, linearisation, error_propagation]
+  notations: {}

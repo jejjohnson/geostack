@@ -1,0 +1,58 @@
+# sample_maximum
+
+Verb: `accumulation`.
+Rung: primitive.
+Layer: general.
+
+The largest value of a sample.
+
+## In maths
+
+```text
+m = max_i x_i
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `values` | ({sample}) | `{value}` |
+| output | `maximum` | scalar | `{value}` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `extreme_of_a_sample` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `take_annual_maximum`: admitted. It is in the plan selection chose.
+- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives extreme_of_a_sample).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives extreme_of_a_sample).
+
+## In GeoStack
+
+**jejjohnson/pyrox** (GeoML), read.
+- [`temporal_block_maxima`](https://github.com/jejjohnson/pyrox/blob/ef0ce2bf19f53bf4556421b607f30fcc9c36859a/packages/pyrox-xtreme/src/pyrox_xtreme/extraction/block_maxima.py#L153) in `packages/pyrox-xtreme/src/pyrox_xtreme/extraction/block_maxima.py`
+
+How the code differs from this entry:
+It is the grouping and the maximum in one call: the blocks are a resampling frequency or a number of steps, not a key handed in.
+
+## Other notations
+
+```numpy
+values.max()
+```
+
+```sql
+SELECT max(value) FROM sample
+```

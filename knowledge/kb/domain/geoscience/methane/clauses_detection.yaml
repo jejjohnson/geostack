@@ -1,0 +1,31 @@
+# Domain layer, geoscience: the clause of the detection sentence.
+# It follows retrieve_column, which the flux sentence also starts with.
+- id: detect_plume
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: decide whether the scene holds a plume
+  input: column_enhancement_field
+  given: []
+  output: plume_detection
+  preserves: []
+  # The first mood with a parameter: the criterion names what is bounded, `params` by how much.
+  answer: {kind: boolean, criterion: false_alarm_rate_at_most, params: {rate: 0.01}}
+  bindings:
+    peak_exceedance_test:
+      inputs: {field: column_enhancement_field}
+      outputs: {decision: plume_detection}
+      units: {amount: "ppm m"}
+      settings: {false_alarm_rate: 0.01}
+    connected_excess_test:
+      inputs: {field: column_enhancement_field}
+      outputs: {decision: plume_detection}
+      units: {amount: "ppm m"}
+      settings: {false_alarm_rate: 0.01, k: 2.0}
+      # S: fields of noise simulated to set the size limit.
+      sizes: {S: 200}
+    learned_scene_classifier:
+      inputs: {field: column_enhancement_field}
+      outputs: {decision: plume_detection}
+      units: {amount: "ppm m"}

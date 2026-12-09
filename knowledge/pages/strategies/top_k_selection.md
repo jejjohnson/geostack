@@ -1,0 +1,59 @@
+# top_k_selection
+
+Verb: `ordering`.
+Rung: primitive.
+Layer: general.
+
+The k elements of a collection with the largest value, in order.
+
+## In maths
+
+```text
+the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `keys` | ({element}) | `{value}` |
+| output | `order` | ({kept}) | `1` |
+
+Settings: `k` = `10`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `ordered_list` | `largest_k` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `3*n` | illustrative |
+| memory | `n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives largest_k).
+
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`SortBy`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_seq.py#L419) in `packages/pipekit-ops/src/pipekit_ops/operators/_seq.py`
+- [`Take`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_seq.py#L392) in `packages/pipekit-ops/src/pipekit_ops/operators/_seq.py`
+
+How the code differs from this entry:
+It is a full sort followed by taking the first k, on a list of items; there is no partial sort.
+
+## Other notations
+
+```numpy
+np.argpartition(-keys, k)[:k]
+```
+
+```sql
+SELECT id FROM t ORDER BY key DESC LIMIT 10
+```

@@ -1,0 +1,53 @@
+# The seventh sentence, and the first with no field in it: its nouns are records.
+# It stresses two core verbs no sentence had used, matching and ordering.
+id: rank_facilities_by_unreported_methane
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Rank the facilities of a basin by how far the methane detected over them in a year
+  is above what they reported.
+
+answer:
+  kind: ordered_list
+  criterion: descending_by_key
+  needs: [reported_emissions, wind_direction]
+
+declares:
+  # A dense basin: several facilities lie within reach of one plume.
+  sources_well_separated: false
+  footprints_available: false
+  wind_direction_known: true
+  trained_model_available: false
+
+given:
+  plume_detections: {}
+  facility_register: {}
+  plume_wind_directions: {}
+
+# What decides how fair the ranking is, and is left out: when each facility was looked
+# at, and how small a plume could be seen.
+residue: [overpass_schedule, detection_limit, facility_operator]
+
+# L plumes, F facilities.
+sizes: {L: 3000, F: 800}
+
+budgets:
+  time_seconds: 600
+context: workstation_16gb
+
+parses:
+  - id: attribute_total_compare_rank
+    status: accepted
+    connective: then
+    clauses:
+      - attribute_plumes
+      - {group_by: facility, count: F, clauses: [average_detected_rate]}
+      - convert_rate_to_annual
+      - compute_excess_over_reported
+      - rank_facilities
+
+alternatives:
+  - Weight each facility's average by how often it was looked at and found emitting, before the yearly amount.
+  - Carry each plume's uncertainty through, and report how sure the order is.
+  - Report the ratio of detected to reported in place of the difference.

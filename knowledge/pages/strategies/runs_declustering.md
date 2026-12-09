@@ -1,0 +1,72 @@
+# runs_declustering
+
+Also called: declustering, runs method.
+
+Verb: `select`, a kind of `filtering`.
+Rung: primitive.
+Layer: general.
+
+From each run of marked steps, keep the one with the largest value.
+
+## What the name hides
+
+How long a gap has to be before the next marked step starts a new run.
+One unmarked step here; a longer gap joins neighbouring runs and leaves fewer, more independent peaks.
+
+## In maths
+
+```text
+for each run R of consecutive marked steps: keep t* = argmax_{t ∈ R} x_t
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `marked` | ({step}) | `1` |
+| input | `values` | ({step}) | `{value}` |
+| input | `positions` | ({step}) | `{position}` |
+| output | `peaks` | ({kept}) | `{value}` |
+| output | `positions` | ({kept}) | `{position}` |
+
+Settings: `separation` = `1`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `element_set` | `one_per_cluster` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `3*n` | illustrative |
+| memory | `2*n` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+- `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+
+## In GeoStack
+
+**jejjohnson/pyrox** (GeoML), read.
+- [`decluster_runs`](https://github.com/jejjohnson/pyrox/blob/ef0ce2bf19f53bf4556421b607f30fcc9c36859a/packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py#L17) in `packages/pyrox-xtreme/src/pyrox_xtreme/extraction/decluster.py`
+
+How the code differs from this entry:
+It returns an array as long as the input with the peak of each run at the run's last step and no value elsewhere, not the peaks alone; the peak may be a mean, a sum or a minimum.
+
+## Other notations
+
+```numpy
+peaks = [values[run].max() for run in runs_of(marked)]
+```
+
+## Concepts it rests on
+
+- `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.

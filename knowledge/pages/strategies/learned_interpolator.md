@@ -1,0 +1,60 @@
+# learned_interpolator
+
+Verb: `map`, a kind of `estimation`.
+Rung: model.
+Layer: general.
+
+A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet.
+
+## In maths
+
+```text
+x̂, v = g_θ(y, locations)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `obs_values` | (obs) | `{value}` |
+| input | `obs_locations` | (obs, coord) | `{length}` |
+| input | `grid_locations` | (cell, coord) | `{length}` |
+| output | `mean` | (cell) | `{value}` |
+| output | `variance` | (cell) | `{value}2` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `distribution` | `calibrated_interval_per_cell` | `trained_model_available` = True |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `1e5*N` | illustrative |
+| memory | `1e3*N` | illustrative |
+| accuracy | `data_dependent` |  |
+
+## Where it is used
+
+- `map_methane_column`, clause `map_xch4`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `map_sea_surface_height`, clause `map_sla`: undetermined (needs trained_model_available, which the sentence does not declare).
+
+## In GeoStack
+
+**jejjohnson/vardax** (Core), read.
+- [`learned_descent`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/descent.py#L114) in `src/vardax/_src/descent.py`
+- [`solve_4dvarnet_1d_fixedpoint`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/solver.py#L72) in `src/vardax/_src/solver.py`
+
+How the code differs from this entry:
+These are the solver loops of 4DVarNet.
+Whether they return an uncertainty was not checked.
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
+
+## Sources
+
+- Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572

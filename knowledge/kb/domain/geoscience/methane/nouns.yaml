@@ -1,0 +1,116 @@
+# Domain layer, geoscience, methane: nouns. Each is a general noun plus fixed property values (`declares`),
+# or a compound of general nouns (`parts`). None is a new kind.
+- id: hyperspectral_scene
+  layer: domain
+  part: noun
+  is: multichannel_grid_field
+  summary: Radiance in every channel for every pixel of one satellite or airborne overpass.
+  declares: {units: "uW cm-2 sr-1 nm-1"}
+- id: unit_absorption_spectrum
+  layer: domain
+  part: noun
+  is: spectrum
+  summary: Change in radiance per unit of added methane column, for each channel.
+  declares: {units: "uW cm-2 sr-1 nm-1 / ppm m"}
+- id: column_enhancement_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Methane above background in each pixel, as a mixing ratio times a path length.
+  declares: {units: "ppm m"}
+- id: column_mass_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Methane above background in each pixel, as mass per unit area.
+  declares: {units: "kg m-2"}
+- id: plume_mask
+  layer: domain
+  part: noun
+  is: label_field
+  summary: Which pixels belong to the plume.
+  declares: {units: "1"}
+- id: plume
+  layer: domain
+  part: noun
+  summary: A column mass field together with the mask of pixels that are positive, localised and above background.
+  parts: {field: column_mass_field, mask: plume_mask}
+  main: field
+- id: wind_speed
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: How fast the wind carries the plume, with a relative uncertainty when declared.
+  declares: {units: "m s-1"}
+- id: wind_direction
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The direction the wind carries the plume towards, as an angle in the scene's frame.
+  declares: {units: "degree"}
+# One noun at the clause's grain, two parts at the method's: a flux method reads the speed
+# to scale the rate and the direction to measure along or across the plume.
+- id: wind_estimate
+  layer: domain
+  part: noun
+  summary: The wind that carries the plume, as a speed and a direction.
+  parts: {speed: wind_speed, direction: wind_direction}
+  main: speed
+- id: flux_estimate
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: Mass of methane leaving the source per unit time.
+  declares: {units: "kg s-1"}
+
+# --- detection ---
+- id: plume_detection
+  layer: domain
+  part: noun
+  is: decision
+  summary: Whether a scene holds a methane plume from a point source.
+  declares: {units: "1"}
+
+# --- mapping a column from soundings ---
+- id: xch4_values
+  layer: domain
+  part: noun
+  is: point_values
+  summary: Column-averaged methane mixing ratio at each sounding of an imaging sounder.
+  declares: {units: "ppb"}
+- id: sounding_flags
+  layer: domain
+  part: noun
+  is: point_flags
+  summary: Quality flag of each sounding; zero means good.
+  declares: {units: "1"}
+- id: sounding_coordinates
+  layer: domain
+  part: noun
+  is: point_coordinates
+  summary: Position of each sounding in a local projected frame.
+  declares: {units: "m"}
+- id: xch4_soundings
+  layer: domain
+  part: noun
+  summary: Methane columns at the soundings of one or more overpasses, with gaps where clouds were.
+  parts: {values: xch4_values, coordinates: sounding_coordinates, flags: sounding_flags}
+  main: values
+- id: xch4_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Column-averaged methane mixing ratio in every grid cell.
+  declares: {units: "ppb"}
+- id: xch4_variance_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Error variance of the mapped methane column in every grid cell.
+  declares: {units: "ppb2"}
+- id: xch4_map_estimate
+  layer: domain
+  part: noun
+  summary: A map of the methane column with its error variance.
+  parts: {mean: xch4_field, variance: xch4_variance_field}
+  main: mean

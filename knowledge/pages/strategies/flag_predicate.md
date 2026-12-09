@@ -1,0 +1,60 @@
+# flag_predicate
+
+Verb: `select`, a kind of `filtering`.
+Rung: primitive.
+Layer: general.
+
+Keep the elements whose quality flag passes.
+
+## In maths
+
+```text
+S = {i : flag_i = 0}
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `values` | (obs) | `{value}` |
+| input | `flags` | (obs) | `1` |
+| output | `values` | (obs) | `{value}` |
+
+Settings: `good` = `0`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `element_set` | `all_that_pass` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `M` | illustrative |
+| memory | `M` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives all_that_pass).
+- `find_heatwave_events`, clause `keep_persistent_heat`: unbound (no binding from the clause's nouns to its contract).
+- `map_methane_column`, clause `select_valid_soundings`: admitted. It is in the plan selection chose.
+- `map_sea_surface_height`, clause `select_valid_tracks`: admitted. It is in the plan selection chose.
+- `map_sea_surface_height`, clause `select_valid_tracks`: admitted. It is in the plan selection chose.
+
+## In GeoStack
+
+Searched for and not found.
+Searched: geotoolz at the commit above. geoops.qa decodes quality bands of images (clouds, shadow, saturation) and geoops marks invalid pixels; neither filters along-track points by a flag.
+
+## Other notations
+
+```numpy
+values[flags == 0]
+```
+
+```sql
+SELECT value FROM track WHERE flag = 0
+```

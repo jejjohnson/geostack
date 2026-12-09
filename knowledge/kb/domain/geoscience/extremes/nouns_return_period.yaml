@@ -1,0 +1,105 @@
+# Domain layer, geoscience, extremes: nouns of the return period sentence.
+# Several state their own dims (`[year]`, `[peak]`, `[epoch]`): a sample is a sequence
+# along whatever its members are counted by, and no general noun says that yet.
+- id: regional_daily_temperature
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: Daily maximum air temperature averaged over a region.
+  declares: {units: "K"}
+- id: calendar_year
+  layer: domain
+  part: noun
+  is: time_labels
+  summary: The year of every time step.
+  declares: {units: "1"}
+- id: time_in_years
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The time of every step, in years since the start of the record.
+  declares: {units: "yr"}
+- id: year_index
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [year]
+  summary: The time of each year, in years since the start of the record.
+  declares: {units: "yr"}
+- id: annual_maximum_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [year]
+  summary: The hottest day of each year.
+  declares: {units: "K"}
+- id: annual_maxima
+  layer: domain
+  part: noun
+  summary: The hottest day of each year, with the year it belongs to.
+  parts: {values: annual_maximum_values, covariate: year_index}
+  main: values
+- id: high_threshold
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The temperature above which a day counts as extreme.
+  declares: {units: "K"}
+- id: exceedance_mask
+  layer: domain
+  part: noun
+  is: label_series
+  summary: Whether each day is above the high threshold.
+  declares: {units: "1"}
+- id: cluster_peak_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [peak]
+  summary: The hottest day of each run of days above the threshold.
+  declares: {units: "K"}
+- id: cluster_peak_times
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [peak]
+  summary: When each of those days was, in years since the start of the record.
+  declares: {units: "yr"}
+- id: cluster_peaks
+  layer: domain
+  part: noun
+  summary: One hottest day from each run of days above the threshold, with when it was.
+  parts: {values: cluster_peak_values, covariate: cluster_peak_times}
+  main: values
+- id: gev_fit
+  layer: domain
+  part: noun
+  is: parameter_draws
+  summary: Draws of the parameters of a generalised extreme value distribution of the annual maxima, with a location that moves with time.
+  declares: {units: "one per parameter"}
+- id: gpd_fit
+  layer: domain
+  part: noun
+  is: parameter_draws
+  summary: Draws of the rate of peaks, moving with time, and of the parameters of a generalised Pareto distribution of their excess over the threshold.
+  declares: {units: "one per parameter"}
+- id: reference_level
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The temperature whose frequency is asked.
+  declares: {units: "K"}
+- id: epoch_years
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [epoch]
+  summary: The times the answer is asked at, in years since the start of the record.
+  declares: {units: "yr"}
+- id: return_period_estimate
+  layer: domain
+  part: noun
+  kind: set
+  summary: The return period of a level at each time asked, once for every draw of the parameters.
+  dims: [epoch, draw]
+  declares: {units: "yr"}

@@ -1,0 +1,55 @@
+# inverse_distance_weighting
+
+Verb: `map`, a kind of `estimation`.
+Rung: primitive.
+Layer: general.
+
+Average of the observations, each weighted by a power of its inverse distance to the cell.
+
+## In maths
+
+```text
+x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `obs_values` | (obs) | `{value}` |
+| input | `obs_locations` | (obs, coord) | `{length}` |
+| input | `grid_locations` | (cell, coord) | `{length}` |
+| output | `mean` | (cell) | `{value}` |
+
+Settings: `power` = `2`.
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `point_value` | `weighted_average_per_cell` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `N*M` | illustrative |
+| memory | `N + M` | illustrative |
+| accuracy | `data_dependent` |  |
+
+## Where it is used
+
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
+
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`inverse_distance`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/_src/scattered.py#L77) in `packages/geotoolz-ops/src/geoops/_src/scattered.py`
+
+How the code differs from this entry:
+It uses the k nearest sources within a radius, and delegates the arithmetic to functax.
+
+## Concepts it rests on
+
+- `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

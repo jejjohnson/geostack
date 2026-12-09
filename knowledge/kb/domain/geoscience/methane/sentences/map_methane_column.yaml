@@ -1,0 +1,44 @@
+# The fourth sentence, and the first written to test reuse. It asks of methane what the
+# second sentence asks of sea level, so every method it needs should already exist.
+id: map_methane_column
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Map the column-averaged methane over a basin on a regular grid from the soundings of
+  several overpasses, with a calibrated error in every cell.
+
+answer:
+  kind: distribution
+  criterion: calibrated_interval_per_cell
+  needs: [measurement_noise, prior_covariance]
+
+declares:
+  noise: gaussian
+  prior_covariance_declared: true
+  trained_model_available: unknown
+
+given:
+  regional_grid: {}
+
+# No wind and no sources: this maps what was seen and attributes nothing.
+residue: [wind_estimate, emission_inventory, surface_albedo]
+
+# A basin of 300 km at 7 km cells; 60 000 good soundings from 3 overpasses.
+sizes: {N: 1849, M: 60000, S: 3}
+
+budgets:
+  time_seconds: 1800
+context: workstation_16gb
+
+parses:
+  - id: interpolate
+    status: accepted
+    connective: then
+    clauses:
+      - {for_each: overpass, count: S, clauses: [select_valid_soundings]}
+      - map_xch4
+
+alternatives:
+  - Remove a bias that depends on surface brightness before mapping (one more clause inside the "for each").
+  - Assimilate the soundings through a transport model, which would also separate sources from background.

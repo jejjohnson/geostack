@@ -1,0 +1,255 @@
+# General layer: strategies. A strategy is a committed method for one core verb.
+#
+#   rung          primitive (one equation, arrays in and out) | algorithm (primitives joined) | model (fitted state)
+#   contract      array-level inputs and outputs: dims and units. Units in braces are free and bound by the clause.
+#   settings      the "how" knobs, with defaults. They are part of the strategy, not separate entries.
+#   satisfies     the moods it can answer. Preconditions are stated per mood, because a method can be
+#                 valid for one question and invalid for another.
+#   costs         expressions in the size symbols (P cells, C channels, K iterations, S state size, F forward-model flops).
+#                 `basis: illustrative` means the constants were chosen by hand and nothing has measured them.
+- id: matched_filter
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: retrieve
+  summary: >-
+    A name for two steps: estimate the background's mean and covariance from the samples
+    themselves, then fit the amount of a known signature against that background.
+  # What the name does not say. A named method is a word to translate, not a basic word.
+  hides: >-
+    Where the background statistics come from. Here they come from the same samples that
+    hold the signal, so most samples must be free of it, and a strong signal left in the
+    statistics shrinks every estimate.
+  math: "μ_y, Σ_y = mean and covariance of the samples;  α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
+  steps: [sample_mean_covariance, linear_amplitude_fit]
+  connective: given
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+      target: {dims: [channel], units: "{signal} / {amount}"}
+    outputs:
+      amount: {dims: [cell], units: "{amount}"}
+  settings: {ridge: 0.0, background_passes: 3}
+  satisfies:
+    - answer: point_value
+      criterion: physical_units_per_cell
+      preconditions: {linear_regime: true, background_fraction: {min: 0.5}}
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {linear_regime: true, background_fraction: {min: 0.5}, noise: gaussian}
+  costs:
+    time: {expr: "P*C**2 + C**3 + 2*P*C", basis: illustrative}
+    memory: {expr: "P*C + C**2", basis: illustrative}
+    accuracy: {expr: "0.10", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
+  requires: [background_statistics, linearisation]
+  notations:
+    numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
+  sources:
+    - "Thompson et al. (2015), Atmos. Meas. Tech. 8, 4383–4397"
+
+# The two steps "matched filter" stands for.
+- id: sample_mean_covariance
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  summary: Mean and covariance of a set of samples, taken as an estimate of the population they come from.
+  math: "μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ"
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+    outputs:
+      mean: {dims: [channel], units: "{signal}"}
+      covariance: {dims: [channel, channel], units: "{signal}2"}
+  settings: {}
+  satisfies:
+    - answer: point_value
+      criterion: sample_statistics
+      preconditions: {background_fraction: {min: 0.5}}
+  costs:
+    time: {expr: "P*C**2", basis: illustrative}
+    memory: {expr: "P*C + C**2", basis: illustrative}
+    accuracy: {expr: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [background_statistics]
+  notations:
+    numpy: "mu = y.mean(axis=0); Sigma = np.cov(y, rowvar=False)"
+
+- id: linear_amplitude_fit
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: retrieve
+  aliases: [generalised least squares amplitude]
+  summary: Amount of a known signature in each sample, by least squares weighted with a given background covariance.
+  math: "α̂ = (y − μ_y)ᵀ Σ_y⁻¹ t / (tᵀ Σ_y⁻¹ t)"
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+      target: {dims: [channel], units: "{signal} / {amount}"}
+      mean: {dims: [channel], units: "{signal}"}
+      covariance: {dims: [channel, channel], units: "{signal}2"}
+    outputs:
+      amount: {dims: [cell], units: "{amount}"}
+  settings: {ridge: 0.0}
+  satisfies:
+    - answer: point_value
+      criterion: physical_units_per_cell
+      preconditions: {linear_regime: true}
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {linear_regime: true, noise: gaussian}
+  costs:
+    time: {expr: "C**3 + 2*P*C", basis: illustrative}
+    memory: {expr: "P*C", basis: illustrative}
+    accuracy: {expr: "0.10", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: [linearisation]
+  notations:
+    numpy: "((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))"
+
+- id: band_ratio_index
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: retrieve
+  summary: Ratio of an absorbing channel to a reference channel, as a unitless indicator of the absorber.
+  math: "r = y_absorbing / y_reference"
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+    outputs:
+      index: {dims: [cell], units: "1"}
+  settings: {absorbing_channel: null, reference_channel: null}
+  satisfies:
+    - {answer: point_value, criterion: relative_index_per_cell}
+  costs:
+    time: {expr: "P", basis: illustrative}
+    memory: {expr: "P", basis: illustrative}
+    accuracy: {expr: "0.50", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: []
+  notations:
+    numpy: "y[:, absorbing] / y[:, reference]"
+
+- id: iterative_least_squares
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: retrieve
+  summary: >-
+    A name for a loop of three steps: compute what the instrument would see of the current
+    state, compute how that changes with the state, and solve the linearised problem for the
+    next state; repeat until the fit stops improving.
+  hides: >-
+    Which forward model, where the first guess comes from, and when to stop. Without a prior
+    term it also assumes the measurement alone pins the state down, which fails when
+    different states give the same measurement.
+  math: "x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x)),  J = ∂h / ∂x"
+  steps: [observation_operator, forward_jacobian, gauss_newton_update]
+  connective: until
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+    outputs:
+      amount: {dims: [cell], units: "{amount}"}   # the state element asked for; the other S − 1 are nuisance
+  settings: {max_iterations: 10}
+  satisfies:
+    - answer: point_value
+      criterion: physical_units_per_cell
+      preconditions: {forward_model_available: true}
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {forward_model_available: true, noise: gaussian}
+  costs:
+    time: {expr: "P*K*(F + C*S**2)", basis: illustrative}
+    memory: {expr: "P*C + C*S", basis: illustrative}
+    accuracy: {expr: "0.05", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: [linearisation, non_uniqueness]
+  notations: {}
+
+- id: threshold_mask
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: mask
+  summary: >-
+    A name for three steps: mark the cells above a threshold, group the marked cells that
+    touch and keep one group, then grow that group by n cells.
+  hides: >-
+    Three choices: how the threshold is set (k background standard deviations here; Otsu's
+    method or a percentile elsewhere), which groups are kept (the largest here; every group
+    above a minimum area elsewhere), and whether the mask is grown. The middle step is a
+    traversal of a graph, not a classification.
+  math: "m = dilate_n(largest_component(a > median(a) + k σ))"
+  steps: [threshold_above_background, connected_components, binary_dilation]
+  connective: then
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      mask: {dims: [cell], units: "1"}
+  settings: {k: 2.0, dilate: 3}
+  satisfies:
+    - {answer: assignment, criterion: one_label_per_cell}
+  costs:
+    time: {expr: "20*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [background_statistics, sampling_adequacy]
+  notations:
+    scipy: "labels, n = ndimage.label(a > k * sigma)"
+
+- id: learned_segmentation
+  layer: general
+  part: strategy
+  rung: model
+  verb: mask
+  summary: A fitted network that labels each cell from its neighbourhood.
+  math: "m = g_θ(a)"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{amount}"}
+    outputs:
+      mask: {dims: [cell], units: "1"}
+  settings: {}
+  satisfies:
+    - answer: assignment
+      criterion: one_label_per_cell
+      preconditions: {trained_model_available: true}
+  costs:
+    time: {expr: "1e4*P", basis: illustrative}
+    memory: {expr: "100*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
+  requires: [sampling_adequacy]
+  notations: {}
+
+- id: scale_by_constant
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: convert_units
+  summary: Multiply every value by one conversion factor.
+  math: "b = c a"
+  contract:
+    inputs:
+      field: {dims: ["{element}"], units: "{from}"}
+    outputs:
+      field: {dims: ["{element}"], units: "{to}"}
+  settings: {factor: null}
+  satisfies:
+    - {answer: point_value, criterion: physical_units_per_cell}
+  costs:
+    time: {expr: "P", basis: illustrative}
+    memory: {expr: "P", basis: illustrative}
+    # Multiplying is exact. What error there is belongs to the factor, so a binding
+    # that sets an uncertain factor states it under its own `costs`.
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
+  requires: [units_bookkeeping]
+  notations:
+    numpy: "factor * a"
