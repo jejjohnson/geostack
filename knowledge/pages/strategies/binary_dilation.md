@@ -8,6 +8,10 @@ Layer: general.
 
 Grow a mask by n cells in every direction.
 
+## What the name hides
+
+That the n cells are counted on the grid and not in metres, so the same setting grows a mask further on a coarse grid than on a fine one, and that the neighbourhood (four or eight neighbours) decides the shape it grows into.
+
 ## In maths
 
 ```text
@@ -36,3 +40,14 @@ A step of [`threshold_mask`](threshold_mask.md).
 
 How the code differs from this entry:
 plumax has a second implementation, in JAX, at src/plumax/vetting/_src/morphology.py (dilate, line 51).
+
+## Other notations
+
+```tex
+m_{s+1} = m_s \cup \mathcal{N}(m_s)
+s = 0, 1, \ldots, n - 1
+```
+
+```scipy
+mask = ndimage.binary_dilation(mask, iterations=n)
+```

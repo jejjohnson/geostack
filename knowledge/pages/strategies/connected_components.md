@@ -57,6 +57,10 @@ It takes a two-dimensional mask only, so it cannot join cells from one day to th
 
 ## Other notations
 
+```tex
+\ell_i = \ell_j \iff \text{a path of marked neighbours joins } i \text{ and } j
+```
+
 ```scipy
 labels, count = ndimage.label(above)
 ```

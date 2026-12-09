@@ -10,6 +10,10 @@
   rung: primitive
   verb: select
   summary: Keep the elements whose quality flag passes.
+  hides: >-
+    That a flag means what the product's documentation says, which changes between
+    versions, and that keeping only the good values biases what is left when bad values
+    are more frequent in some conditions, over water or at high angles.
   math: "S = {i : flag_i = 0}"
   contract:
     inputs:
@@ -27,6 +31,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: [obs]}
   requires: []
   notations:
+    tex:
+      - 'S = \{ i : f_i = 0 \}'
     numpy: "values[flags == 0]"
     sql: "SELECT value FROM track WHERE flag = 0"
 
@@ -40,6 +46,10 @@
     - {name: numerical_methods, chapter: 7, family: random_fields}
   aliases: [kriging, objective analysis, Gaussian process regression]
   summary: Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
+  hides: >-
+    The covariance of the field, whose form and length scale are chosen beforehand, and
+    that the solve grows as the cube of the number of observations, which is why a local
+    version exists.
   math: "x⋆ = G y,  G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹,  Σ_x|y = Σ_x − G H Σ_x"
   contract:
     inputs:
@@ -66,6 +76,10 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy]
   notations:
+    tex:
+      - '\vect{x}^\star = \mat{G} \vect{y}'
+      - '\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}'
+      - '\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \mat{G} \mat{H} \gmat{\Sigma}_x'
     numpy: "K_gX @ solve(K_XX + noise * eye(M), y)"
   sources:
     - "Gandin (1963), Objective Analysis of Meteorological Fields"
@@ -80,6 +94,10 @@
     - {name: scientific_ml, chapter: 3, family: kernels_and_gaussian_processes}
   specializes: optimal_interpolation
   summary: Optimal interpolation of each cell from its m nearest observations only.
+  hides: >-
+    That a cell's estimate jumps where its set of nearest observations changes, so the
+    field is not smooth from one cell to the next, and that the number of neighbours
+    trades accuracy against cost.
   math: "for each cell g: x̂_g = k_gX' (K_X'X' + σ² I)⁻¹ y',  X' = the m observations nearest to g"
   steps: [nearest_observations, optimal_interpolation]
   connective: for_each
@@ -105,7 +123,11 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [error_propagation, sampling_adequacy]
-  notations: {}
+  notations:
+    tex:
+      - '\hat{x}_g = \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{y}^{\prime}'
+      - 'X^{\prime} = \text{the } m \text{ observations nearest to } g'
+    scipy: 'distance, nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=200)'
   sources:
     - "Le Traon, Nadal and Ducet (1998), J. Atmos. Oceanic Technol. 15, 522–534"
 
@@ -117,6 +139,11 @@
   courses:
     - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
   summary: Average of the observations, each weighted by a power of its inverse distance to the cell.
+  hides: >-
+    The power, which sets how fast a weight falls with distance and which nothing in the
+    data decides. That it gives no error. And that every estimate lies between the
+    smallest and the largest observation, so it cannot show a peak that no observation
+    hit.
   math: "x̂_g = Σ_i w_i y_i / Σ_i w_i,  w_i = d(g, i)^(−p)"
   contract:
     inputs:
@@ -134,7 +161,11 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [sampling_adequacy]
-  notations: {}
+  notations:
+    tex:
+      - '\hat{x}_g = \frac{\sum_i w_i y_i}{\sum_i w_i}'
+      - 'w_i = d(g, i)^{-p}'
+    numpy: 'distance = np.linalg.norm(grid_locations[:, None] - obs_locations[None], axis=-1); weights = distance**-power; mean = weights @ obs_values / weights.sum(axis=1)'
 
 - id: learned_interpolator
   layer: general
@@ -144,6 +175,10 @@
   courses:
     - {name: scientific_ml, chapter: 4, family: networks}
   summary: A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet.
+  hides: >-
+    The data it was trained on: a field unlike those, or observations laid out another
+    way, gives an answer with no warning, and its uncertainty is calibrated only on
+    fields like the ones it was trained on.
   math: "x̂, v = g_θ(y, locations)"
   contract:
     inputs:
@@ -164,7 +199,10 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
   requires: [sampling_adequacy]
-  notations: {}
+  notations:
+    tex:
+      - '(\hat{\vect{x}}, \vect{v}) = g_{\gvect{\theta}}(\vect{y}, \mat{S})'
+    python: 'mean, variance = model(obs_values, obs_locations, grid_locations)'
   sources:
     - "Fablet et al. (2021), J. Adv. Model. Earth Syst. 13, e2021MS002572"
 
@@ -213,7 +251,12 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness, linearisation]
-  notations: {}
+  notations:
+    tex:
+      - '\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)'
+      - '\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}'
+      - '\vect{x}_t = f(\vect{x}_{t-1})'
+    scipy: 'analysis = optimize.minimize(cost, background, jac=jax.grad(cost), method="L-BFGS-B").x'
   sources:
     - "Le Dimet and Talagrand (1986), Tellus A 38, 97–110"
 
@@ -255,4 +298,8 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness, linearisation, error_propagation]
-  notations: {}
+  notations:
+    tex:
+      - '\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)'
+      - '\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}'
+    jax: 'analysis = optimize.minimize(cost, background, jac=jax.grad(cost)).x; covariance = jnp.linalg.inv(jax.hessian(cost)(analysis))'

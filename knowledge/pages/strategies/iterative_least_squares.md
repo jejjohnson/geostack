@@ -69,6 +69,17 @@ How the code differs from this entry:
 The code is a 3D-Var: the cost has a background term with a covariance, which the entry's plain least squares does not.
 It also offers LBFGS and a dual solve in observation space.
 
+## Other notations
+
+```tex
+\vect{x} \leftarrow \vect{x} + (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J})^{-1} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y} - h(\vect{x}))
+\mat{J} = \frac{\partial h}{\partial \vect{x}}
+```
+
+```scipy
+result = optimize.least_squares(residual, initial_state, method="lm")
+```
+
 ## Concepts it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

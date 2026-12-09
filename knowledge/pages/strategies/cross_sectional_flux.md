@@ -78,6 +78,18 @@ How the code differs from this entry:
 The code reads the column along each line by interpolation, so the result does not depend on how the wind is oriented to the pixel grid.
 It returns one flux per transect, and leaves the mean to the caller: a flat profile of flux against distance is its check that the plume is steady.
 
+## Other notations
+
+```tex
+\lambda_k = \int \Omega(x_k, y) \mathrm{d}y
+Q = \frac{U}{K} \sum_{k=1}^{K} \lambda_k
+```
+
+```numpy
+line_density = (column_mass * mask).sum(axis=1) * cell_size
+flux = wind_speed * line_density.mean()
+```
+
 ## Concepts it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

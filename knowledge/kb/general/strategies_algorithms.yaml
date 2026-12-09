@@ -36,6 +36,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\pi_j = S_j(\pi_{j-1}), \text{ for } j = 1, \ldots, d'
+      - '\pi = \pi_d'
     numpy: "np.argsort(keys.astype(np.uint16), kind='stable')"
 
 - id: quickselect
@@ -174,6 +177,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\op{candidates}(\vect{q}) = \bigcup_{c : d(c, \op{cell}(\vect{q})) \le r} \op{points}(c)'
     numpy: "cell = np.floor(points / cell_size).astype(np.int64)"
 
 - id: morphological_opening
@@ -347,6 +352,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\op{visit}(v) = \op{mark}(v), \text{ then } \op{visit}(w) \text{ for each unmarked } w \in \mathcal{N}(v)'
     scipy: "order, parent = sparse.csgraph.depth_first_order(graph, start)"
 
 - id: dijkstra_shortest_path

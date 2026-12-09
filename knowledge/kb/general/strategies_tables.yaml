@@ -34,6 +34,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [non_uniqueness]
   notations:
+    tex:
+      - 'j(i) = \op{argmin}_j \Vert \vect{a}_i - \vect{b}_j \Vert'
+      - 'j(i) = \text{none if } \min_j \Vert \vect{a}_i - \vect{b}_j \Vert > d_\text{max}'
     scipy: "distance, partner = spatial.cKDTree(right).query(left, distance_upper_bound=500.0)"
     sql: "SELECT DISTINCT ON (a.id) a.id, b.id FROM a JOIN b ON ST_DWithin(a.geom, b.geom, 500) ORDER BY a.id, ST_Distance(a.geom, b.geom)"
 
@@ -47,6 +50,10 @@
     - {name: algorithms, chapter: 8, family: computational_geometry}
   aliases: [point in polygon, spatial join]
   summary: Pair each point with the outline it falls inside, or with none.
+  hides: >-
+    That a point on an edge, or inside two outlines that overlap, has no single partner,
+    and that the points and the outlines must be in the same coordinate reference
+    system.
   math: "j(i) = the j with a_i ∈ B_j, or none"
   contract:
     inputs:
@@ -65,6 +72,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'j(i) = \text{the } j \text{ with } \vect{a}_i \in B_j, \text{ or none}'
     sql: "SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)"
 
 - id: upwind_weighted_match
@@ -100,6 +109,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [non_uniqueness, error_propagation]
   notations:
+    tex:
+      - 'j(i) = \op{argmax}_{j : \Vert \vect{a}_i - \vect{b}_j \Vert \le d_\text{max}} w(\Vert \vect{a}_i - \vect{b}_j \Vert) v(\angle(\vect{a}_i - \vect{b}_j, \vect{u}_i))'
     numpy: "partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]"
 
 - id: sample_mean
@@ -128,6 +139,8 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, detection_limit]
   notations:
+    tex:
+      - '\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i'
     numpy: "values.mean()"
     sql: "SELECT avg(value) FROM sample"
 
@@ -154,6 +167,8 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [units_bookkeeping]
   notations:
+    tex:
+      - 'd_i = a_i - b_i'
     numpy: "minuend - subtrahend"
 
 - id: sort_by_key
@@ -180,6 +195,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1'
     numpy: "np.argsort(-keys, kind='stable')"
     sql: "SELECT id FROM t ORDER BY key DESC"
 
@@ -191,6 +208,9 @@
   courses:
     - {name: algorithms, chapter: 4, family: ordering_and_selection}
   summary: The k elements of a collection with the largest value, in order.
+  hides: >-
+    That ties at the k-th place are broken by an order nobody chose, and that the k kept
+    say nothing about how far they stand above the next one.
   math: "the first k of a permutation with k_π(1) ≥ k_π(2) ≥ …"
   contract:
     inputs:
@@ -207,5 +227,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1'
+      - '\text{keep } \pi(1), \ldots, \pi(k)'
     numpy: "np.argpartition(-keys, k)[:k]"
     sql: "SELECT id FROM t ORDER BY key DESC LIMIT 10"

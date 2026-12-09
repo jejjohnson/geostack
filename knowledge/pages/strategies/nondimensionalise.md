@@ -53,6 +53,10 @@ Searched: The four capability indexes and the source of the libraries under refe
 
 ## Other notations
 
+```tex
+\Pi_j = \prod_{i=1}^{n} q_i^{a_{ji}}, \text{ for } j = 1, \ldots, n - k
+```
+
 ```pint
 groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})
 ```

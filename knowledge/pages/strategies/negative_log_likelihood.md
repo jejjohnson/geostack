@@ -8,6 +8,10 @@ Layer: general.
 
 One number for how badly a set of parameters explains a sample, under a chosen distribution family.
 
+## What the name hides
+
+The family of distributions, which is chosen before the cost is computed, and that summing over the sample treats each member as independent of the rest.
+
 ## In maths
 
 ```text
@@ -41,6 +45,10 @@ How the code differs from this entry:
 Each gives the log-probability of one family, per value; the sum over the sample and the sign are left to the caller.
 
 ## Other notations
+
+```tex
+\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta})
+```
 
 ```numpy
 -family.logpdf(sample, *parameters).sum()

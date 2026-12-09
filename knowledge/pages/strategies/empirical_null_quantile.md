@@ -6,6 +6,10 @@ Layer: general.
 
 The value a statistic exceeds with probability α when there is no signal, from simulated draws without one.
 
+## What the name hides
+
+That the draws without a signal must have the noise of the real fields, its correlation in space included, and that a quantile far in the tail needs many draws: the 0.999 quantile rests on one draw in a thousand.
+
 ## In maths
 
 ```text
@@ -39,6 +43,10 @@ They decide the same way.
 The null draws are rotated and shifted copies of the candidate's mask inside the same scene, not simulated noise, so the null keeps the scene's real clutter.
 
 ## Other notations
+
+```tex
+q = Q_{1 - \alpha} \{ T(\gvect{\varepsilon}^{(s)}) \}_{s=1}^{S}
+```
 
 ```numpy
 np.quantile(null_statistics, 1 - alpha)

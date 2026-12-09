@@ -86,6 +86,11 @@ The mass sum and the mass balance are inside one operator; only the length is a 
 
 ## Other notations
 
+```tex
+\op{IME} = A \sum_{i \in \text{mask}} \Omega_i
+Q = \frac{U \op{IME}}{L}
+```
+
 ```numpy
 wind_speed * (column_mass[mask].sum() * cell_area) / plume_length
 ```

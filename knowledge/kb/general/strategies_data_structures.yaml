@@ -187,6 +187,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\op{pop}() = \min_i k_i'
+      - '\text{cost of a push or a pop} = O(\log n)'
     python: "priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))"
 
 - id: space_filling_key
@@ -224,6 +227,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\op{key} = \sum_{b=0}^{B-1} (2^{2b} i_{x,b} + 2^{2b+1} i_{y,b})'
     numpy: "key = sum(((ix >> b) & 1) << (2 * b) | ((iy >> b) & 1) << (2 * b + 1) for b in range(16))"
 
 - id: union_find
@@ -258,6 +263,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\op{find}(a) = \op{find}(b) \iff a \text{ and } b \text{ have been joined}'
     scipy: "count, group = sparse.csgraph.connected_components(graph_of_pairs, directed=False)"
 
 - id: pyramid_downsample
@@ -326,6 +333,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'x_t = v_r \text{ for } N_{r-1} < t \le N_r'
+      - 'N_r = \sum_{s=1}^{r} n_s'
     numpy: "starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]]); lengths = np.diff(np.r_[starts, values.size])"
 
 - id: range_pruning

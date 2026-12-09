@@ -66,6 +66,10 @@ It returns an array as long as the input with the peak of each run at the run's 
 
 ## Other notations
 
+```tex
+t^\star_R = \op{argmax}_{t \in R} x_t, \text{ for each run } R
+```
+
 ```numpy
 peaks = [values[run].max() for run in runs_of(marked)]
 ```

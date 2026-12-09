@@ -6,6 +6,10 @@ Layer: general.
 
 Length of a mask measured along one direction.
 
+## What the name hides
+
+That the direction has to be known, the wind as a rule, and that a mask with a gap or a stray cell far downwind gets a length set by the gap or the stray cell.
+
 ## In maths
 
 ```text

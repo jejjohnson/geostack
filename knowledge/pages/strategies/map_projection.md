@@ -55,6 +55,11 @@ Settings: `crs` = `EPSG:32630`.
 
 ## Other notations
 
+```tex
+(x, y) = P(\lambda, \varphi)
+k(\lambda, \varphi, \alpha) = k(\lambda, \varphi) \text{ for every direction } \alpha, \text{ when } P \text{ is conformal}
+```
+
 ```pyproj
 x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32630', always_xy=True).transform(lon, lat)
 ```

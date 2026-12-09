@@ -55,6 +55,11 @@ A private helper that measures runs along a mask; it is not exported.
 
 ## Other notations
 
+```tex
+x_t = v_r \text{ for } N_{r-1} < t \le N_r
+N_r = \sum_{s=1}^{r} n_s
+```
+
 ```numpy
 starts = np.flatnonzero(np.r_[True, values[1:] != values[:-1]])
 lengths = np.diff(np.r_[starts, values.size])

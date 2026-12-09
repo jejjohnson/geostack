@@ -53,6 +53,12 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 
 ## Other notations
 
+```tex
+\vect{y} = h(\vect{x}) + \gvect{\varepsilon}
+\hat{\vect{x}} = \op{method}(\vect{y})
+\vect{e} = \hat{\vect{x}} - \vect{x}
+```
+
 ```python
 error = method(observe(truth) + noise) - truth
 ```

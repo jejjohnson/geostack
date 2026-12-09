@@ -8,6 +8,10 @@ Layer: general.
 
 The k elements of a collection with the largest value, in order.
 
+## What the name hides
+
+That ties at the k-th place are broken by an order nobody chose, and that the k kept say nothing about how far they stand above the next one.
+
 ## In maths
 
 ```text
@@ -54,6 +58,11 @@ How the code differs from this entry:
 It is a full sort followed by taking the first k, on a list of items; there is no partial sort.
 
 ## Other notations
+
+```tex
+k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1
+\text{keep } \pi(1), \ldots, \pi(k)
+```
 
 ```numpy
 np.argpartition(-keys, k)[:k]

@@ -52,6 +52,10 @@ Searched: The four capability indexes of the stack (docs/api/capabilities*.md) f
 
 ## Other notations
 
+```tex
+b_i = [a_i > r]
+```
+
 ```numpy
 field > reference
 ```

@@ -60,6 +60,10 @@ On arrays, the mean is NumPy's or xarray's own.
 
 ## Other notations
 
+```tex
+\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i
+```
+
 ```numpy
 values.mean()
 ```

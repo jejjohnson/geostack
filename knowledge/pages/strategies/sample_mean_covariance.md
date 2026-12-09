@@ -8,6 +8,10 @@ Layer: general.
 
 Mean and covariance of a set of samples, taken as an estimate of the population they come from.
 
+## What the name hides
+
+That the covariance of p channels needs many more than p samples to be estimated well, and that a few samples holding the signal itself, a plume, bias the background they are meant to describe.
+
 ## In maths
 
 ```text

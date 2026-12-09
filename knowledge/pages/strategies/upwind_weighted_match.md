@@ -63,6 +63,10 @@ The words appear only for histograms, raster windows and quality checks.
 
 ## Other notations
 
+```tex
+j(i) = \op{argmax}_{j : \Vert \vect{a}_i - \vect{b}_j \Vert \le d_\text{max}} w(\Vert \vect{a}_i - \vect{b}_j \Vert) v(\angle(\vect{a}_i - \vect{b}_j, \vect{u}_i))
+```
+
 ```numpy
 partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]
 ```

@@ -62,3 +62,7 @@ It steps any model that offers step(state, dt), with optional checkpointing to b
 ```tex
 \vect{x}_t = f(\vect{x}_{t-1})
 ```
+
+```jax
+trajectory = jax.lax.scan(lambda state, _: (step(state), state), initial_state, length=n)[1]
+```

@@ -8,6 +8,10 @@ Layer: general.
 
 A new sample of the same size, drawn from the members of the sample with repeats allowed.
 
+## What the name hides
+
+That each member is taken as equally likely and independent of the others, which is wrong for a series that remembers its past.
+
 ## In maths
 
 ```text
@@ -35,6 +39,11 @@ Searched for and not found.
 Searched: The same search as for the bootstrap interval: the capability indexes for "bootstrap" (nothing) and "resampl" (images and grids only).
 
 ## Other notations
+
+```tex
+x^\star_i = x_{J_i}
+\mathbb{P}(J_i = j) = \frac{1}{n}, \text{ for } j = 1, \ldots, n
+```
 
 ```numpy
 rng.choice(sample, size=sample.size, replace=True)

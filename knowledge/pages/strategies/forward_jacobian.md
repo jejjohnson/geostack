@@ -8,6 +8,10 @@ Layer: general.
 
 How much each predicted measurement changes per unit change of each state element.
 
+## What the name hides
+
+That it is the slope at one state only, so a non-linear model behaves differently far from that state, and that it costs one model run per element of the state by finite differences, or one forward pass per element by automatic differentiation.
+
 ## In maths
 
 ```text
@@ -33,3 +37,13 @@ A step of [`iterative_least_squares`](iterative_least_squares.md).
 
 How the code differs from this entry:
 It returns the tangent-linear as an operator, not a matrix. radtrax builds a matched-filter target the same way (src/radtrax/retrieval/matched_filter/target.py, linear_target_from_obs, line 135).
+
+## Other notations
+
+```tex
+\mat{J} = \frac{\partial h}{\partial \vect{x}}
+```
+
+```jax
+jacobian = jax.jacfwd(observe)(state)
+```

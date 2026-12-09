@@ -68,6 +68,10 @@ The library gives the two families as NumPyro distributions; the model that ties
 
 ## Other notations
 
+```tex
+\gvect{\theta}^{(k)} \sim p(\gvect{\theta} \mid \vect{x}) \propto p(\gvect{\theta}) \prod_i p(x_i; \gvect{\theta}, u_i)
+```
+
 ```numpyro
 MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)
 ```

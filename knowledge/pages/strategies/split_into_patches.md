@@ -56,6 +56,10 @@ Settings: `size` = `256`, `margin` = `16`.
 
 ## Other notations
 
+```tex
+\vect{x}^{(p)} = \vect{x}[i_p - h : i_p + n + h]
+```
+
 ```numpy
 patches = np.lib.stride_tricks.sliding_window_view(field, (size, size))[::step, ::step]
 ```

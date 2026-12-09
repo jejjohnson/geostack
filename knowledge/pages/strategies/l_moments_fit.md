@@ -56,6 +56,10 @@ Nothing found.
 
 ## Other notations
 
+```tex
+\lambda_r(\gvect{\theta}) = l_r, \text{ for } r = 1, \ldots, p
+```
+
 ```numpy
 l1, l2, l3 = sample_l_moments(np.sort(sample))
 ```

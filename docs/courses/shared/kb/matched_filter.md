@@ -8,6 +8,8 @@ A name for two steps: estimate the background's mean and covariance from the sam
 
 **`matched_filter`.** Where the background statistics come from. Here they come from the same samples that hold the signal, so most samples must be free of it. Signal left in the mean is subtracted from every estimate. Signal left in the covariance costs nothing if it is unrelated to the background, and a fixed fraction of every estimate, weak or strong, if the signal sits over one kind of background more than another.
 
+**`sample_mean_covariance`.** That the covariance of p channels needs many more than p samples to be estimated well, and that a few samples holding the signal itself, a plume, bias the background they are meant to describe.
+
 **`linear_amplitude_fit`.** That the signature is one vector for every sample. Where a sample's signal grows with its own background level, as an absorption does with brightness, the amount comes out scaled by that level over the mean one.
 
 **Its steps, joined by `given`**

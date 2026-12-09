@@ -38,6 +38,8 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [units_bookkeeping]
   notations:
+    tex:
+      - '\Pi_j = \prod_{i=1}^{n} q_i^{a_{ji}}, \text{ for } j = 1, \ldots, n - k'
     pint: "groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})"
 
 - id: budget_residual
@@ -144,4 +146,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    tex:
+      - '\vect{y} = h(\vect{x}) + \gvect{\varepsilon}'
+      - '\hat{\vect{x}} = \op{method}(\vect{y})'
+      - '\vect{e} = \hat{\vect{x}} - \vect{x}'
     python: "error = method(observe(truth) + noise) - truth"

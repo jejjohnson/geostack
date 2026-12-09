@@ -30,6 +30,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    tex:
+      - '\hat{q} = x_{(k)} + (h - k)(x_{(k+1)} - x_{(k)})'
+      - 'h = (n - 1) q, \text{ with } k = \lfloor h \rfloor'
     numpy: "np.quantile(values, q)"
     sql: "SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY value) FROM sample"
 
@@ -58,6 +61,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'b_i = [a_i > r]'
     numpy: "field > reference"
 
 - id: minimum_run_length
@@ -86,6 +91,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'b^{\prime}_t = b_t \wedge [\vert R(t) \vert \ge L]'
+      - 'R(t) = \text{the run of marked steps that holds } t'
     numpy: "runs = np.diff(np.flatnonzero(np.diff(np.r_[0, marked, 0])))[::2]"
 
 - id: region_summary
@@ -119,4 +127,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [units_bookkeeping]
   notations:
+    tex:
+      - 't_0 = \min_i t_i'
+      - 'n_t = \max_i t_i - t_0 + 1'
+      - 'n_c = \vert \{ c_i \} \vert'
+      - 'a_\text{max} = \max_i a_i'
     scipy: "ndimage.labeled_comprehension(values, labels, index, np.max, float, np.nan)"

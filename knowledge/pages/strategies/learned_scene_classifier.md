@@ -8,6 +8,10 @@ Layer: general.
 
 A fitted network that says whether a field holds a signal.
 
+## What the name hides
+
+That its false alarm rate was set on the fields it was tested on and changes with the surface, the season and the instrument, and that its training labels were themselves a judgement.
+
 ## In maths
 
 ```text
@@ -47,6 +51,16 @@ Settings: `false_alarm_rate` = `None`.
 Searched for and not found.
 Searched: plumax, radtrax and geotoolz at the commits above, for classes and functions named "detect" or "classif".
 There is no fitted scene-level plume detector.
+
+## Other notations
+
+```tex
+d = [g_{\gvect{\theta}}(\vect{a}) > \tau]
+```
+
+```python
+decision = model(field) > threshold
+```
 
 ## Concepts it rests on
 

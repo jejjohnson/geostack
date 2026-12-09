@@ -8,6 +8,11 @@ Layer: general.
 
 Multiply every value by one conversion factor.
 
+## What the name hides
+
+That the factor is exact only for a change of units.
+A factor that turns one quantity into another, a column into a mass, carries an error and assumptions of its own.
+
 ## In maths
 
 ```text
@@ -57,6 +62,10 @@ The convert_column_units clause now uses the same air.
 Air 15 K colder changes the factor by 5.5 %, more than the 3 % the strategy declares as its error.
 
 ## Other notations
+
+```tex
+b = c a
+```
 
 ```numpy
 factor * a

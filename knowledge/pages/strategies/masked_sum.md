@@ -6,6 +6,10 @@ Layer: general.
 
 Total of a field over the cells of a mask, times the cell area.
 
+## What the name hides
+
+That every cell of the mask counts in full and every cell outside it not at all: a mask that is too tight drops the edges of the field, and one that is too wide adds noise and background.
+
 ## In maths
 
 ```text

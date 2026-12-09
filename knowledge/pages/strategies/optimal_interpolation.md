@@ -10,6 +10,10 @@ Layer: general.
 
 Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance.
 
+## What the name hides
+
+The covariance of the field, whose form and length scale are chosen beforehand, and that the solve grows as the cube of the number of observations, which is why a local version exists.
+
 ## In maths
 
 ```text
@@ -80,6 +84,12 @@ It solves with conjugate gradients without forming the covariance, in observatio
 The error variance comes from a separate posterior adapter.
 
 ## Other notations
+
+```tex
+\vect{x}^\star = \mat{G} \vect{y}
+\mat{G} = \gmat{\Sigma}_x \mat{H}^\top (\mat{H} \gmat{\Sigma}_x \mat{H}^\top + \gmat{\Sigma}_\varepsilon)^{-1}
+\gmat{\Sigma}_{x \mid y} = \gmat{\Sigma}_x - \mat{G} \mat{H} \gmat{\Sigma}_x
+```
 
 ```numpy
 K_gX @ solve(K_XX + noise * eye(M), y)

@@ -73,6 +73,11 @@ The steps exist apart (geoops threshold_mask and label_components, plumax null_p
 
 ## Other notations
 
+```tex
+d = [\max_g \vert g \vert > n^\star]
+n^\star = Q_{1 - \alpha} \{ \max_g \vert g \vert \text{ on noise field } s \}_{s=1}^{S}
+```
+
 ```scipy
 labels, n = ndimage.label(a > median + k * sigma)
 np.bincount(labels.ravel())[1:].max() > n_star
