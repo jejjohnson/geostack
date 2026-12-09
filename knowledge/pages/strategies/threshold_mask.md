@@ -74,6 +74,10 @@ Dilation is a separate function, used for vetting.
 
 ## Other notations
 
+```tex
+m = \op{dilate}_n(\op{largest}(\{ i : a_i > \op{median}(\vect{a}) + k \sigma \}))
+```
+
 ```scipy
 labels, n = ndimage.label(a > k * sigma)
 ```

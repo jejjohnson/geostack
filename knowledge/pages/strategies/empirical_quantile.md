@@ -61,6 +61,11 @@ It has no grouping: a threshold for each day of the year needs a group-by first.
 
 ## Other notations
 
+```tex
+\hat{q} = x_{(k)} + (h - k)(x_{(k+1)} - x_{(k)})
+h = (n - 1) q, \text{ with } k = \lfloor h \rfloor
+```
+
 ```numpy
 np.quantile(values, q)
 ```

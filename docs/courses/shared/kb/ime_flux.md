@@ -8,6 +8,10 @@ A name for three steps: add up the plume's mass, measure the plume's length, and
 
 **`ime_flux`.** That the last step is an inversion, not an integral: it assumes the plume is steady, so the mass in the mask is what the source emitted in the time the wind takes to cross it. That the wind in the formula should be an effective speed for the whole plume; the original method calibrates it against simulations, which also absorbs the mass the mask misses. And how the plume length is defined: the downwind extent here, the square root of the mask's area in the original.
 
+**`masked_sum`.** That every cell of the mask counts in full and every cell outside it not at all: a mask that is too tight drops the edges of the field, and one that is too wide adds noise and background.
+
+**`extent_along_direction`.** That the direction has to be known, the wind as a rule, and that a mask with a gap or a stray cell far downwind gets a length set by the gap or the stray cell.
+
 **`steady_mass_balance`.** That the mass and the length must cover the same stretch of plume. A steady plume holds Q / U of mass per metre everywhere along itself, so over the full length of the mask the estimate is the true rate times the fraction of the plume's mass that the mask holds.
 
 **Its steps, joined by `then`**

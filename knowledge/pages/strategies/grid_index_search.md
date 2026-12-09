@@ -54,6 +54,10 @@ Searched: The four capability indexes and the source of the libraries under refe
 
 ## Other notations
 
+```tex
+\op{candidates}(\vect{q}) = \bigcup_{c : d(c, \op{cell}(\vect{q})) \le r} \op{points}(c)
+```
+
 ```numpy
 cell = np.floor(points / cell_size).astype(np.int64)
 ```

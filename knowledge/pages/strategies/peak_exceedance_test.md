@@ -68,6 +68,12 @@ The entry's test is that threshold at the rate 1 − (1 − α)^(1/N), applied t
 
 ## Other notations
 
+```tex
+d = [\max_i a_i / \sigma > z]
+z = \Phi^{-1}((1 - \alpha)^{1/N})
+\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)
+```
+
 ```numpy
 (a.max() - np.median(a)) / sigma > norm.ppf((1 - alpha) ** (1 / a.size))
 ```

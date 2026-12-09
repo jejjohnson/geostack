@@ -52,6 +52,11 @@ Pipekit's SortBy is the comparison sort of sort_by_key.
 
 ## Other notations
 
+```tex
+\pi_j = S_j(\pi_{j-1}), \text{ for } j = 1, \ldots, d
+\pi = \pi_d
+```
+
 ```numpy
 np.argsort(keys.astype(np.uint16), kind='stable')
 ```

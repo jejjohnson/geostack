@@ -62,6 +62,10 @@ A great-circle distance on a sphere, which the entry says is wrong by up to half
 
 ## Other notations
 
+```tex
+(s_{12}, \alpha_1) = \op{inverse}_{a, f}(\lambda_1, \varphi_1, \lambda_2, \varphi_2)
+```
+
 ```pyproj
 azimuth, back_azimuth, distance = Geod(ellps='WGS84').inv(lon1, lat1, lon2, lat2)
 ```

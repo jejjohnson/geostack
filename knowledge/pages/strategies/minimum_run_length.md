@@ -62,6 +62,11 @@ It has no minimum length; its setting is the gap that separates two runs, which 
 
 ## Other notations
 
+```tex
+b^{\prime}_t = b_t \wedge [\vert R(t) \vert \ge L]
+R(t) = \text{the run of marked steps that holds } t
+```
+
 ```numpy
 runs = np.diff(np.flatnonzero(np.diff(np.r_[0, marked, 0])))[::2]
 ```

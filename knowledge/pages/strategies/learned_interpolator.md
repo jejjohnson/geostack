@@ -8,6 +8,10 @@ Layer: general.
 
 A fitted network that maps sparse observations to a field and its uncertainty, such as 4DVarNet.
 
+## What the name hides
+
+The data it was trained on: a field unlike those, or observations laid out another way, gives an answer with no warning, and its uncertainty is calibrated only on fields like the ones it was trained on.
+
 ## In maths
 
 ```text
@@ -53,6 +57,16 @@ x̂, v = g_θ(y, locations)
 How the code differs from this entry:
 These are the solver loops of 4DVarNet.
 Whether they return an uncertainty was not checked.
+
+## Other notations
+
+```tex
+(\hat{\vect{x}}, \vect{v}) = g_{\gvect{\theta}}(\vect{y}, \mat{S})
+```
+
+```python
+mean, variance = model(obs_values, obs_locations, grid_locations)
+```
 
 ## Concepts it rests on
 

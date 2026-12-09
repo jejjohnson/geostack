@@ -8,6 +8,10 @@ Layer: general.
 
 Optimal interpolation of each cell from its m nearest observations only.
 
+## What the name hides
+
+That a cell's estimate jumps where its set of nearest observations changes, so the field is not smooth from one cell to the next, and that the number of neighbours trades accuracy against cost.
+
 ## Steps
 
 The name stands for these steps, joined by `for_each`.
@@ -61,6 +65,17 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 Searched for and not found.
 Searched: vardax and gaussx at the commits above, for "local", "neighbour", "nearest", "patch" and "vecchia" among public functions and classes. vardax has patch utilities for time windows and no interpolation limited to the nearest observations.
 The bench assembles one from kernellib's Matern, gaussx's conditional and a SciPy neighbour search (geokb/_src/bench/ssh_geostack.py), which is the function GeoStack lacks.
+
+## Other notations
+
+```tex
+\hat{x}_g = \vect{k}_{g X^{\prime}} (\mat{K}_{X^{\prime} X^{\prime}} + \sigma^2 \mat{I})^{-1} \vect{y}^{\prime}
+X^{\prime} = \text{the } m \text{ observations nearest to } g
+```
+
+```scipy
+distance, nearest = spatial.cKDTree(obs_locations).query(grid_locations, k=200)
+```
 
 ## Concepts it rests on
 

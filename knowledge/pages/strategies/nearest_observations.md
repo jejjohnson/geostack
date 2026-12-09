@@ -8,6 +8,11 @@ Layer: general.
 
 The m points of a set that lie closest to a given location.
 
+## What the name hides
+
+Which distance is used.
+On longitude and latitude a distance in degrees is not a distance on the Earth, and away from the equator the nearest points in degrees are not the nearest in kilometres.
+
 ## In maths
 
 ```text
@@ -40,6 +45,10 @@ The code finds the neighbours of every point of a set among the same set, to bui
 The entry asks for the neighbours of another location, a grid cell, among the observations. geoops also builds a KDTree over pixel centres for co-registration.
 
 ## Other notations
+
+```tex
+X^{\prime} = \op{argmin}_{S \subset X, \vert S \vert = m} \sum_{\vect{x}_j \in S} \Vert \vect{x}_j - \vect{g} \Vert
+```
 
 ```scipy
 KDTree(locations).query(target, k=m)[1]

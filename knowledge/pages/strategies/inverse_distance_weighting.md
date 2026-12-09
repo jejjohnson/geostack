@@ -8,6 +8,12 @@ Layer: general.
 
 Average of the observations, each weighted by a power of its inverse distance to the cell.
 
+## What the name hides
+
+The power, which sets how fast a weight falls with distance and which nothing in the data decides.
+That it gives no error.
+And that every estimate lies between the smallest and the largest observation, so it cannot show a peak that no observation hit.
+
 ## In maths
 
 ```text
@@ -52,6 +58,19 @@ Settings: `power` = `2`.
 
 How the code differs from this entry:
 It uses the k nearest sources within a radius, and delegates the arithmetic to functax.
+
+## Other notations
+
+```tex
+\hat{x}_g = \frac{\sum_i w_i y_i}{\sum_i w_i}
+w_i = d(g, i)^{-p}
+```
+
+```numpy
+distance = np.linalg.norm(grid_locations[:, None] - obs_locations[None], axis=-1)
+weights = distance**-power
+mean = weights @ obs_values / weights.sum(axis=1)
+```
 
 ## Concepts it rests on
 

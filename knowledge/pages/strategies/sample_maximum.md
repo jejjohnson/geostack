@@ -8,6 +8,10 @@ Layer: general.
 
 The largest value of a sample.
 
+## What the name hides
+
+That the largest value of a sample grows with the size of the sample, so maxima of samples of different sizes cannot be compared, and that it is set by one member alone.
+
 ## In maths
 
 ```text
@@ -52,6 +56,10 @@ How the code differs from this entry:
 It is the grouping and the maximum in one call: the blocks are a resampling frequency or a number of steps, not a key handed in.
 
 ## Other notations
+
+```tex
+m = \max_i x_i
+```
 
 ```numpy
 values.max()

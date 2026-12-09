@@ -56,6 +56,10 @@ It sorts a list of items by a key read from each item, ascending unless asked, a
 
 ## Other notations
 
+```tex
+k_{\pi(i)} \ge k_{\pi(i+1)}, \text{ for } i = 1, \ldots, n - 1
+```
+
 ```numpy
 np.argsort(-keys, kind='stable')
 ```

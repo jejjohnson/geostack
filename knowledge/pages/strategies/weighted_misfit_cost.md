@@ -8,6 +8,10 @@ Layer: general.
 
 One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance.
 
+## What the name hides
+
+The two covariances, of the prior and of the observations, which weigh one against the other: with a prior covariance that is too small, the observations are ignored.
+
 ## In maths
 
 ```text
@@ -47,3 +51,15 @@ A step of [`variational_assimilation`](variational_assimilation.md).
 How the code differs from this entry:
 The covariance-weighted cost is built inside StrongFourDVar.
 The functions in costs.py are mean-square costs in the style of 4DVarNet, weighted by two scalars, not by covariances.
+
+## Other notations
+
+```tex
+\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - \hat{\vect{y}}_t \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}
+```
+
+```numpy
+prior = initial_state - prior_mean
+misfit = observed - predicted
+cost = 0.5 * prior @ prior_precision @ prior + 0.5 * misfit @ noise_precision @ misfit
+```

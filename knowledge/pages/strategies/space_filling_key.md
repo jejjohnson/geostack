@@ -57,6 +57,10 @@ Functax has a HEALPix grid, which is a grid and not a key.
 
 ## Other notations
 
+```tex
+\op{key} = \sum_{b=0}^{B-1} (2^{2b} i_{x,b} + 2^{2b+1} i_{y,b})
+```
+
 ```numpy
 key = sum(((ix >> b) & 1) << (2 * b) | ((iy >> b) & 1) << (2 * b + 1) for b in range(16))
 ```

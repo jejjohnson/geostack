@@ -6,6 +6,10 @@ Layer: general.
 
 Keep the elements whose quality flag passes.
 
+## What the name hides
+
+That a flag means what the product's documentation says, which changes between versions, and that keeping only the good values biases what is left when bad values are more frequent in some conditions, over water or at high angles.
+
 ## In maths
 
 ```text
@@ -51,6 +55,10 @@ Searched for and not found.
 Searched: geotoolz at the commit above. geoops.qa decodes quality bands of images (clouds, shadow, saturation) and geoops marks invalid pixels; neither filters along-track points by a flag.
 
 ## Other notations
+
+```tex
+S = \{ i : f_i = 0 \}
+```
 
 ```numpy
 values[flags == 0]

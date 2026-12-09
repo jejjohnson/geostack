@@ -54,6 +54,11 @@ Heapq is called inline in geoops' labels.
 
 ## Other notations
 
+```tex
+\op{pop}() = \min_i k_i
+\text{cost of a push or a pop} = O(\log n)
+```
+
 ```python
 priority, item = heapq.heappop(heap)  # after heapq.heappush(heap, (priority, item))
 ```

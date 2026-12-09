@@ -48,3 +48,16 @@ A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilat
 
 How the code differs from this entry:
 It returns the covariance as a lazy operator applied by conjugate gradients, not as a variance per cell.
+
+## Other notations
+
+```tex
+\gmat{\Sigma}_{x \mid y} \approx (\nabla^2 \mathcal{J}(\vect{x}_0^\star))^{-1}
+\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}
+\mat{J} = \frac{\partial \hat{\vect{y}}}{\partial \vect{x}_0}
+```
+
+```jax
+hessian = jax.hessian(cost)(analysis)
+covariance = jnp.linalg.inv(hessian)
+```

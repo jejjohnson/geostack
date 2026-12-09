@@ -75,6 +75,18 @@ StrongFourDVar is the entry.
 IncrementalFourDVar is a different loop (Gauss–Newton outside, conjugate gradients inside) and deserves its own entry.
 There are also weak-constraint and reduced-basis forms.
 
+## Other notations
+
+```tex
+\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)
+\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - h(\vect{x}_t) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}
+\vect{x}_t = f(\vect{x}_{t-1})
+```
+
+```scipy
+analysis = optimize.minimize(cost, background, jac=jax.grad(cost), method="L-BFGS-B").x
+```
+
 ## Concepts it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

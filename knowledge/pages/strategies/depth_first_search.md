@@ -51,6 +51,10 @@ Searched: The four capability indexes and the source of the libraries under refe
 
 ## Other notations
 
+```tex
+\op{visit}(v) = \op{mark}(v), \text{ then } \op{visit}(w) \text{ for each unmarked } w \in \mathcal{N}(v)
+```
+
 ```scipy
 order, parent = sparse.csgraph.depth_first_order(graph, start)
 ```

@@ -8,6 +8,10 @@
   rung: primitive
   verb: integrate
   summary: Total of a field over the cells of a mask, times the cell area.
+  hides: >-
+    That every cell of the mask counts in full and every cell outside it not at all: a
+    mask that is too tight drops the edges of the field, and one that is too wide adds
+    noise and background.
   math: "m = A Σ_{i ∈ mask} Ω_i"
   contract:
     inputs:
@@ -27,6 +31,9 @@
   rung: primitive
   verb: integrate
   summary: Length of a mask measured along one direction.
+  hides: >-
+    That the direction has to be known, the wind as a rule, and that a mask with a gap
+    or a stray cell far downwind gets a length set by the gap or the stray cell.
   math: "L = h · (number of rows along the direction that the mask touches)"
   contract:
     inputs:
@@ -44,13 +51,19 @@
   rung: primitive
   verb: integrate
   summary: Integral of a field along each of several lines drawn across a direction.
+  hides: >-
+    Where the lines are drawn: across the wind, whose direction has to be known, and far
+    enough from the source for the plume to have mixed across them.
   math: "λ_k = ∫ Ω(x_k, y) dy"
   contract:
     inputs:
       field: {dims: [cell], units: "{density}"}
     outputs:
       line_density: {dims: [transect], units: "{total} / {length}"}
-  notations: {}
+  notations:
+    tex:
+      - '\lambda_k = \int \Omega(x_k, y) \mathrm{d}y'
+    numpy: 'line_density = field.sum(axis=1) * cell_size'
 
 - id: steady_mass_balance
   layer: general
@@ -124,6 +137,7 @@
   notations:
     tex:
       - '\vect{x}_t = f(\vect{x}_{t-1})'
+    jax: 'trajectory = jax.lax.scan(lambda state, _: (step(state), state), initial_state, length=n)[1]'
 
 - id: observation_operator
   layer: general
@@ -133,6 +147,9 @@
   courses:
     - {name: modelling, chapter: 5, family: the_sensor_is_part_of_the_model}
   summary: What the instruments would have measured if the state were the model's.
+  hides: >-
+    Everything the instrument does that the operator leaves out: its footprint, its
+    averaging kernel, its bias. A misfit then counts those as errors of the state.
   math: "ŷ_t = h(x_t)"
   contract:
     inputs:
@@ -142,6 +159,10 @@
   costs:
     time: {expr: "M", basis: illustrative}
     memory: {expr: "M", basis: illustrative}
+  notations:
+    tex:
+      - '\hat{\vect{y}}_t = h(\vect{x}_t)'
+    numpy: 'predicted = obs_operator @ state'
 
 - id: weighted_misfit_cost
   layer: general
@@ -151,6 +172,9 @@
   courses:
     - {name: modelling, chapter: 6, family: error_models}
   summary: One number for how far a candidate is from the prior and from the observations, each weighted by its error covariance.
+  hides: >-
+    The two covariances, of the prior and of the observations, which weigh one against
+    the other: with a prior covariance that is too small, the observations are ignored.
   math: "𝒥(x₀) = ½ ‖x₀ − μ_x‖²_Σ_x⁻¹ + ½ Σ_t ‖y_t − ŷ_t‖²_Σ_ε⁻¹"
   contract:
     inputs:
@@ -162,6 +186,10 @@
   costs:
     time: {expr: "N + M", basis: illustrative}
     memory: {expr: "N + M", basis: illustrative}
+  notations:
+    tex:
+      - '\mathcal{J}(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \gvect{\mu}_x \Vert^2_{\gmat{\Sigma}_x^{-1}} + \frac{1}{2} \sum_t \Vert \vect{y}_t - \hat{\vect{y}}_t \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}'
+    numpy: 'prior = initial_state - prior_mean; misfit = observed - predicted; cost = 0.5 * prior @ prior_precision @ prior + 0.5 * misfit @ noise_precision @ misfit'
 
 - id: adjoint_gradient
   layer: general
@@ -171,6 +199,11 @@
   courses:
     - {name: numerical_methods, chapter: 26, family: adjoints_and_calculus_of_variations}
   summary: The gradient of the misfit with respect to the initial state, carried back through the model.
+  hides: >-
+    That it needs the adjoint of every step of the model, which is as much code as the
+    model itself, or a model written in a framework that can differentiate it. And that
+    the whole trajectory is held for the backward pass, or recomputed in pieces from
+    saved states.
   math: "∇𝒥 = Σ_x⁻¹ (x₀ − μ_x) − Σ_t J_f,tᵀ J_hᵀ Σ_ε⁻¹ (y_t − ŷ_t)"
   contract:
     inputs:
@@ -182,6 +215,10 @@
     # About one more run of the model, backwards.
     time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
+  notations:
+    tex:
+      - '\nabla \mathcal{J} = \gmat{\Sigma}_x^{-1} (\vect{x}_0 - \gvect{\mu}_x) - \sum_t \mat{J}_{f,t}^\top \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y}_t - \hat{\vect{y}}_t)'
+    jax: 'gradient = jax.grad(cost)(initial_state)'
 
 - id: descent_update
   layer: general
@@ -192,6 +229,10 @@
     - {name: numerical_methods, chapter: 25, family: optimisation}
     - {name: operators, chapter: 15, family: optimisation_as_an_operator}
   summary: Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
+  hides: >-
+    That the approximate inverse curvature is built from the last few gradients, so the
+    first steps are poor, and that the length of each step comes from a line search,
+    which evaluates the cost again.
   math: "x₀ ← x₀ − P ∇𝒥,  P ≈ (∇²𝒥)⁻¹"
   # Written for the initial state of an assimilation, and its argument names still say so.
   # The dims are a symbol since a likelihood fit moves a parameter vector the same way.
@@ -206,6 +247,11 @@
     memory: {expr: "N", basis: illustrative}
 
 # --- error of an analysis ---
+  notations:
+    tex:
+      - '\vect{x}_0 \leftarrow \vect{x}_0 - \mat{P} \nabla \mathcal{J}'
+      - '\mat{P} \approx (\nabla^2 \mathcal{J})^{-1}'
+    scipy: 'result = optimize.minimize(cost, initial_state, jac=gradient, method="L-BFGS-B")'
 - id: laplace_covariance
   layer: general
   part: strategy
@@ -228,6 +274,12 @@
     # Kp probes, each a solve of Kc iterations, each iteration one forward and one backward run.
     time: {expr: "Kp*Kc*2*T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
+  notations:
+    tex:
+      - '\gmat{\Sigma}_{x \mid y} \approx (\nabla^2 \mathcal{J}(\vect{x}_0^\star))^{-1}'
+      - '\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}'
+      - '\mat{J} = \frac{\partial \hat{\vect{y}}}{\partial \vect{x}_0}'
+    jax: 'hessian = jax.hessian(cost)(analysis); covariance = jnp.linalg.inv(hessian)'
 
 - id: ensemble_covariance
   layer: general
@@ -237,6 +289,10 @@
   courses:
     - {name: numerical_methods, chapter: 28, family: sequential_data_assimilation}
   summary: Error covariance of an analysis, from the spread of an ensemble of analyses.
+  hides: >-
+    That E members give a covariance of rank E − 1 at most, so cells far apart seem
+    correlated by chance, and that the spread is too small when the members share an
+    error that none of them samples.
   math: "Σ_x|y ≈ (1 / (E − 1)) Σ_e (x⁽ᵉ⁾ − x̄)(x⁽ᵉ⁾ − x̄)ᵀ"
   contract:
     inputs:
@@ -248,18 +304,31 @@
     memory: {expr: "E*N", basis: illustrative}
 
 # --- steps of the threshold mask ---
+  notations:
+    tex:
+      - '\gmat{\Sigma}_{x \mid y} \approx \frac{1}{E - 1} \sum_{e=1}^{E} (\vect{x}^{(e)} - \bar{\vect{x}})(\vect{x}^{(e)} - \bar{\vect{x}})^\top'
+    numpy: 'variance = analyses.var(axis=0, ddof=1)'
 - id: threshold_above_background
   layer: general
   part: strategy
   rung: primitive
   verb: mask
   summary: Mark the cells that stand more than k background standard deviations above the median.
+  hides: >-
+    The k, which trades false cells against missed ones, and that the background is one
+    median and one spread for the whole field, which is wrong where the background
+    changes across it.
   math: "b_i = [a_i > median(a) + k σ],  σ = 1.4826 · median(|a − median(a)|)"
   contract:
     inputs:
       field: {dims: [cell], units: "{amount}"}
     outputs:
       above: {dims: [cell], units: "1"}
+  notations:
+    tex:
+      - 'b_i = [a_i > \op{median}(\vect{a}) + k \sigma]'
+      - '\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)'
+    numpy: 'centre = np.median(field); spread = 1.4826 * np.median(np.abs(field - centre)); above = field > centre + k * spread'
 
 - id: connected_components
   layer: general
@@ -290,6 +359,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - '\ell_i = \ell_j \iff \text{a path of marked neighbours joins } i \text{ and } j'
     scipy: "labels, count = ndimage.label(above)"
 
 - id: binary_dilation
@@ -300,6 +371,10 @@
   courses:
     - {name: algorithms, chapter: 6, family: rasters}
   summary: Grow a mask by n cells in every direction.
+  hides: >-
+    That the n cells are counted on the grid and not in metres, so the same setting
+    grows a mask further on a coarse grid than on a fine one, and that the neighbourhood
+    (four or eight neighbours) decides the shape it grows into.
   math: "m ← m ∪ neighbours(m), n times"
   contract:
     inputs:
@@ -308,6 +383,11 @@
       mask: {dims: [cell], units: "1"}
 
 # --- steps of iterative least squares ---
+  notations:
+    tex:
+      - 'm_{s+1} = m_s \cup \mathcal{N}(m_s)'
+      - 's = 0, 1, \ldots, n - 1'
+    scipy: 'mask = ndimage.binary_dilation(mask, iterations=n)'
 - id: forward_jacobian
   layer: general
   part: strategy
@@ -317,7 +397,15 @@
     - {name: operators, chapter: 6, family: nonlinear_operators_and_linearisation}
     - {name: numerical_methods, chapter: 1, family: calculus_and_autodiff}
   summary: How much each predicted measurement changes per unit change of each state element.
+  hides: >-
+    That it is the slope at one state only, so a non-linear model behaves differently
+    far from that state, and that it costs one model run per element of the state by
+    finite differences, or one forward pass per element by automatic differentiation.
   math: "J = ∂h / ∂x at the current state"
+  notations:
+    tex:
+      - '\mat{J} = \frac{\partial h}{\partial \vect{x}}'
+    jax: 'jacobian = jax.jacfwd(observe)(state)'
 
 - id: gauss_newton_update
   layer: general
@@ -327,15 +415,27 @@
   courses:
     - {name: numerical_methods, chapter: 25, family: optimisation}
   summary: Solve the linearised least-squares problem for the next state.
+  hides: >-
+    That it drops the second derivatives of the model, which is right only near the
+    solution or for a model that is nearly linear, and that a step can overshoot without
+    a damping term.
   math: "x ← x + (Jᵀ Σ_ε⁻¹ J)⁻¹ Jᵀ Σ_ε⁻¹ (y − h(x))"
 
 # --- steps of the detection tests ---
+  notations:
+    tex:
+      - '\vect{x} \leftarrow \vect{x} + (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J})^{-1} \mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y} - h(\vect{x}))'
+    numpy: 'weighted = jacobian.T @ noise_precision; step = np.linalg.solve(weighted @ jacobian, weighted @ (observed - observe(state))); state = state + step'
 - id: empirical_null_quantile
   layer: general
   part: strategy
   rung: primitive
   verb: estimate_statistics
   summary: The value a statistic exceeds with probability α when there is no signal, from simulated draws without one.
+  hides: >-
+    That the draws without a signal must have the noise of the real fields, its
+    correlation in space included, and that a quantile far in the tail needs many draws:
+    the 0.999 quantile rests on one draw in a thousand.
   math: "q = the (1 − α) quantile of T(ε_s) over draws ε_s of the noise alone"
   contract:
     inputs:
@@ -343,6 +443,8 @@
     outputs:
       quantile: {dims: [], units: "{statistic}"}
   notations:
+    tex:
+      - 'q = Q_{1 - \alpha} \{ T(\gvect{\varepsilon}^{(s)}) \}_{s=1}^{S}'
     numpy: "np.quantile(null_statistics, 1 - alpha)"
 
 # --- step of the local interpolation ---
@@ -354,6 +456,10 @@
   courses:
     - {name: algorithms, chapter: 5, family: spatial_search}
   summary: The m points of a set that lie closest to a given location.
+  hides: >-
+    Which distance is used. On longitude and latitude a distance in degrees is not a
+    distance on the Earth, and away from the equator the nearest points in degrees are
+    not the nearest in kilometres.
   math: "X' = the m points x_j of X with the smallest ‖x_j − g‖"
   contract:
     inputs:
@@ -362,4 +468,6 @@
     outputs:
       indices: {dims: [neighbour], units: "1"}
   notations:
+    tex:
+      - 'X^{\prime} = \op{argmin}_{S \subset X, \vert S \vert = m} \sum_{\vect{x}_j \in S} \Vert \vect{x}_j - \vect{g} \Vert'
     scipy: "KDTree(locations).query(target, k=m)[1]"

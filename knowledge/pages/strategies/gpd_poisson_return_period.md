@@ -60,6 +60,11 @@ Nothing joins them or moves the rate with a covariate.
 
 ## Other notations
 
+```tex
+T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}
+\lambda(u) = \exp(\beta_0 + \beta_1 u)
+```
+
 ```scipy
 1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))
 ```

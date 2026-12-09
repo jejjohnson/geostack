@@ -8,6 +8,11 @@ Layer: general.
 
 The gradient of the misfit with respect to the initial state, carried back through the model.
 
+## What the name hides
+
+That it needs the adjoint of every step of the model, which is as much code as the model itself, or a model written in a framework that can differentiate it.
+And that the whole trajectory is held for the backward pass, or recomputed in pieces from saved states.
+
 ## In maths
 
 ```text
@@ -45,3 +50,13 @@ A step of [`variational_assimilation`](variational_assimilation.md).
 How the code differs from this entry:
 There is no hand-written adjoint model.
 The gradient comes from reverse-mode automatic differentiation through the rollout, with jax.checkpoint to bound its memory.
+
+## Other notations
+
+```tex
+\nabla \mathcal{J} = \gmat{\Sigma}_x^{-1} (\vect{x}_0 - \gvect{\mu}_x) - \sum_t \mat{J}_{f,t}^\top \mat{J}_h^\top \gmat{\Sigma}_\varepsilon^{-1} (\vect{y}_t - \hat{\vect{y}}_t)
+```
+
+```jax
+gradient = jax.grad(cost)(initial_state)
+```

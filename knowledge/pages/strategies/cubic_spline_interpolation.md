@@ -58,6 +58,11 @@ Scheme objects on a regular grid: a local cubic and a B-spline with a prefilter,
 
 ## Other notations
 
+```tex
+s(x) = a_i + b_i (x - x_i) + c_i (x - x_i)^2 + d_i (x - x_i)^3, \text{ for } x \in [x_i, x_{i+1}]
+s(x_i) = f_i, \text{ with } s, s^{\prime}, s^{\prime\prime} \text{ continuous}
+```
+
 ```scipy
 estimate = interpolate.CubicSpline(positions, values)(queries)
 ```

@@ -60,6 +60,11 @@ With a trend it gives one effective period over a run of blocks, from their aver
 
 ## Other notations
 
+```tex
+T(z; u) = \frac{1}{1 - G(z; \mu_0 + \mu_1 u, \sigma, \xi)}
+G(z; \mu, \sigma, \xi) = \exp(-[1 + \xi (z - \mu) / \sigma]^{-1/\xi})
+```
+
 ```scipy
 1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)
 ```

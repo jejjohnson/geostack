@@ -63,6 +63,13 @@ It has no time dim, so it gives no start or duration.
 
 ## Other notations
 
+```tex
+t_0 = \min_i t_i
+n_t = \max_i t_i - t_0 + 1
+n_c = \vert \{ c_i \} \vert
+a_\text{max} = \max_i a_i
+```
+
 ```scipy
 ndimage.labeled_comprehension(values, labels, index, np.max, float, np.nan)
 ```

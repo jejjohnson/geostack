@@ -301,7 +301,7 @@ That keeps translation between areas inside the grammar.
 The four areas are also four courses, the stack has eight more, and each course names the fundamental methods of its subject before any sentence here needs them.
 Such a method enters as a **seed**: a strategy with `status: seed`, the `courses` that teach it (course, chapter and the chapter's subject as its `family`), and the `scales` it lives at (`in_memory`, `at_rest`, `distributed`).
 
-A seed is written like any strategy: a summary, what the name hides, a contract, a mood, costs, a line of code and an equation where one helps.
+A seed is written like any strategy: a summary, what the name hides, a contract, a mood, costs, a line of code and an equation.
 It differs in three ways.
 
 - **Selection does not see it.** A seed is not a candidate for any clause, so adding seeds changes no verdict and no plan.
@@ -934,7 +934,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 191: 135 read, 48 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 128 |
+| Tests | `pytest` | 132 |
 
 ## Gaps
 
@@ -1060,4 +1060,5 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A verb `regress` under estimation, and `map` for the two interpolations | a method filed under a core verb is a rival for every clause of that core; least squares was being judged for a spectrum |
 | 9 Dec 2026 | Each of the four seed sentences has a clause where two methods compete, decided by a declared property (`free_of_outliers`, `indexed_on_key`, with the two above) | a sentence with one admitted method per clause tests the entries and not selection |
 | 9 Dec 2026 | A strategy that is a step of a bound strategy counts as bound | `range_pruning` is used through the pruned scan; leaving it a seed would hide that |
+| 9 Dec 2026 | Every strategy says what its name hides, and has an equation and a line of code; a test keeps it so | the browser's first three bars stood at 137, 100 and 145 of 166, and a page or a chapter that includes an entry showed a gap where one was missing |
 | 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |

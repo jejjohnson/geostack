@@ -70,6 +70,18 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 How the code differs from this entry:
 LaplaceCovariance is the default posterior of StrongFourDVar, so the pairing is already the library's own.
 
+## Other notations
+
+```tex
+\vect{x}_0^\star = \op{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)
+\gmat{\Sigma}_{x \mid y} \approx (\mat{J}^\top \gmat{\Sigma}_\varepsilon^{-1} \mat{J} + \gmat{\Sigma}_x^{-1})^{-1}
+```
+
+```jax
+analysis = optimize.minimize(cost, background, jac=jax.grad(cost)).x
+covariance = jnp.linalg.inv(jax.hessian(cost)(analysis))
+```
+
 ## Concepts it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

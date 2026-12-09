@@ -8,6 +8,10 @@ Layer: general.
 
 Move the candidate downhill along the gradient of the cost, by a quasi-Newton step.
 
+## What the name hides
+
+That the approximate inverse curvature is built from the last few gradients, so the first steps are poor, and that the length of each step comes from a line search, which evaluates the cost again.
+
 ## In maths
 
 ```text
@@ -46,3 +50,14 @@ A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilat
 
 How the code differs from this entry:
 The default minimiser is BFGS from optimistix; a first-order optax minimiser is offered for large states.
+
+## Other notations
+
+```tex
+\vect{x}_0 \leftarrow \vect{x}_0 - \mat{P} \nabla \mathcal{J}
+\mat{P} \approx (\nabla^2 \mathcal{J})^{-1}
+```
+
+```scipy
+result = optimize.minimize(cost, initial_state, jac=gradient, method="L-BFGS-B")
+```

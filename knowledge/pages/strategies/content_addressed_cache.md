@@ -55,6 +55,11 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 
 ## Other notations
 
+```tex
+k = H(\text{inputs}, \text{code}, \text{settings})
+r = \op{store}[k] \text{ if } k \in \op{store}, \text{ else } \op{compute}()
+```
+
 ```python
 key = hashlib.sha256(repr((inputs, code_version, settings)).encode()).hexdigest()
 ```

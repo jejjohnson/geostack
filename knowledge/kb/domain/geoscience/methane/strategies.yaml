@@ -58,6 +58,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy, error_propagation, units_bookkeeping]
   notations:
+    tex:
+      - '\op{IME} = A \sum_{i \in \text{mask}} \Omega_i'
+      - 'Q = \frac{U \op{IME}}{L}'
     numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
   sources:
     - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"
@@ -111,6 +114,10 @@
       seeds: 8
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy, error_propagation, units_bookkeeping]
-  notations: {}
+  notations:
+    tex:
+      - '\lambda_k = \int \Omega(x_k, y) \mathrm{d}y'
+      - 'Q = \frac{U}{K} \sum_{k=1}^{K} \lambda_k'
+    numpy: 'line_density = (column_mass * mask).sum(axis=1) * cell_size; flux = wind_speed * line_density.mean()'
   sources:
     - "Varon et al. (2018), Atmos. Meas. Tech. 11, 5673–5686"

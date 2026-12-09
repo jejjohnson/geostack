@@ -49,6 +49,10 @@ Searched: Not searched for as a function: it is the subtraction of two arrays, w
 
 ## Other notations
 
+```tex
+d_i = a_i - b_i
+```
+
 ```numpy
 minuend - subtrahend
 ```

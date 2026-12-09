@@ -69,6 +69,11 @@ Neither pairs the points of one set with those of another, and neither returns n
 
 ## Other notations
 
+```tex
+j(i) = \op{argmin}_j \Vert \vect{a}_i - \vect{b}_j \Vert
+j(i) = \text{none if } \min_j \Vert \vect{a}_i - \vect{b}_j \Vert > d_\text{max}
+```
+
 ```scipy
 distance, partner = spatial.cKDTree(right).query(left, distance_upper_bound=500.0)
 ```

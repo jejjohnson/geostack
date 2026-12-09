@@ -47,6 +47,10 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: [tile]}
   requires: [multiple_comparisons, detection_limit, background_statistics]
   notations:
+    tex:
+      - 'd = [\max_i a_i / \sigma > z]'
+      - 'z = \Phi^{-1}((1 - \alpha)^{1/N})'
+      - '\sigma = 1.4826 \op{median}(\vert \vect{a} - \op{median}(\vect{a}) \vert)'
     numpy: "(a.max() - np.median(a)) / sigma > norm.ppf((1 - alpha) ** (1 / a.size))"
 
 - id: connected_excess_test
@@ -93,6 +97,9 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [multiple_comparisons, detection_limit, background_statistics]
   notations:
+    tex:
+      - 'd = [\max_g \vert g \vert > n^\star]'
+      - 'n^\star = Q_{1 - \alpha} \{ \max_g \vert g \vert \text{ on noise field } s \}_{s=1}^{S}'
     scipy: "labels, n = ndimage.label(a > median + k * sigma); np.bincount(labels.ravel())[1:].max() > n_star"
 
 - id: learned_scene_classifier
@@ -103,6 +110,10 @@
   courses:
     - {name: scientific_ml, chapter: 4, family: networks}
   summary: A fitted network that says whether a field holds a signal.
+  hides: >-
+    That its false alarm rate was set on the fields it was tested on and changes with
+    the surface, the season and the instrument, and that its training labels were
+    themselves a judgement.
   math: "d = [g_θ(a) > τ],  τ set on fields without a signal"
   contract:
     inputs:
@@ -120,4 +131,7 @@
     accuracy: {expr: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile]}
   requires: [detection_limit]
-  notations: {}
+  notations:
+    tex:
+      - 'd = [g_{\gvect{\theta}}(\vect{a}) > \tau]'
+    python: 'decision = model(field) > threshold'

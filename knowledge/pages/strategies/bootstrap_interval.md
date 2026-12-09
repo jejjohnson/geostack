@@ -67,6 +67,10 @@ Nothing resamples a sample to get an interval.
 
 ## Other notations
 
+```tex
+\gvect{\theta}^{(b)} = \op{fit}(\vect{x}^{\star(b)}), \text{ for } b = 1, \ldots, B
+```
+
 ```scipy
 stats.bootstrap((sample,), fit, n_resamples=1000)
 ```

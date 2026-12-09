@@ -10,6 +10,10 @@ Layer: general.
 
 Pair each point with the outline it falls inside, or with none.
 
+## What the name hides
+
+That a point on an edge, or inside two outlines that overlap, has no single partner, and that the points and the outlines must be in the same coordinate reference system.
+
 ## In maths
 
 ```text
@@ -49,6 +53,10 @@ Searched for and not found.
 Searched: The four capability indexes of the stack (docs/api/capabilities*.md) for "attribut", "match", "join", "contains" and "within". georeader reads the raster inside a polygon (read_from_polygon); nothing pairs points with the outlines that hold them.
 
 ## Other notations
+
+```tex
+j(i) = \text{the } j \text{ with } \vect{a}_i \in B_j, \text{ or none}
+```
 
 ```sql
 SELECT a.id, b.id FROM a LEFT JOIN b ON ST_Contains(b.geom, a.geom)

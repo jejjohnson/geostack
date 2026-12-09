@@ -75,6 +75,13 @@ It returns no draws; it was not checked whether it returns a covariance to draw 
 
 ## Other notations
 
+```tex
+\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \mathcal{J}(\gvect{\theta})
+\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta}, u_i)
+\gmat{\Sigma}_\theta \approx (\nabla^2 \mathcal{J}(\hat{\gvect{\theta}}))^{-1}
+\gvect{\theta}^{(k)} \sim \mathcal{N}(\hat{\gvect{\theta}}, \gmat{\Sigma}_\theta)
+```
+
 ```scipy
 optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))
 ```

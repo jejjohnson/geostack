@@ -8,6 +8,10 @@
   courses:
     - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   summary: The largest value of a sample.
+  hides: >-
+    That the largest value of a sample grows with the size of the sample, so maxima of
+    samples of different sizes cannot be compared, and that it is set by one member
+    alone.
   math: "m = max_i x_i"
   contract:
     inputs:
@@ -23,6 +27,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    tex:
+      - 'm = \max_i x_i'
     numpy: "values.max()"
     sql: "SELECT max(value) FROM sample"
 
@@ -57,6 +63,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [independence_of_extremes]
   notations:
+    tex:
+      - 't^\star_R = \op{argmax}_{t \in R} x_t, \text{ for each run } R'
     numpy: "peaks = [values[run].max() for run in runs_of(marked)]"
 
 # --- step of every likelihood method ---
@@ -68,6 +76,9 @@
   courses:
     - {name: scientific_ml, chapter: 8, family: estimation}
   summary: One number for how badly a set of parameters explains a sample, under a chosen distribution family.
+  hides: >-
+    The family of distributions, which is chosen before the cost is computed, and that
+    summing over the sample treats each member as independent of the rest.
   math: "𝒥(θ) = − Σ_i log p(x_i; θ)"
   contract:
     inputs:
@@ -76,6 +87,8 @@
     outputs:
       cost: {dims: [], units: "1"}
   notations:
+    tex:
+      - '\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta})'
     numpy: "-family.logpdf(sample, *parameters).sum()"
 
 - id: resample_with_replacement
@@ -87,6 +100,9 @@
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
   summary: A new sample of the same size, drawn from the members of the sample with repeats allowed.
+  hides: >-
+    That each member is taken as equally likely and independent of the others, which is
+    wrong for a series that remembers its past.
   math: "x*_i = x_{J_i},  J_i uniform on 1 … n,  i = 1 … n"
   contract:
     inputs:
@@ -94,6 +110,9 @@
     outputs:
       sample: {dims: ["{sample}"], units: "{value}"}
   notations:
+    tex:
+      - 'x^\star_i = x_{J_i}'
+      - '\mathbb{P}(J_i = j) = \frac{1}{n}, \text{ for } j = 1, \ldots, n'
     numpy: "rng.choice(sample, size=sample.size, replace=True)"
 
 - id: maximum_likelihood
@@ -135,6 +154,11 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, error_propagation]
   notations:
+    tex:
+      - '\hat{\gvect{\theta}} = \op{argmin}_{\gvect{\theta}} \mathcal{J}(\gvect{\theta})'
+      - '\mathcal{J}(\gvect{\theta}) = - \sum_i \log p(x_i; \gvect{\theta}, u_i)'
+      - '\gmat{\Sigma}_\theta \approx (\nabla^2 \mathcal{J}(\hat{\gvect{\theta}}))^{-1}'
+      - '\gvect{\theta}^{(k)} \sim \mathcal{N}(\hat{\gvect{\theta}}, \gmat{\Sigma}_\theta)'
     scipy: "optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))"
 
 - id: bootstrap_interval
@@ -172,6 +196,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    tex:
+      - '\gvect{\theta}^{(b)} = \op{fit}(\vect{x}^{\star(b)}), \text{ for } b = 1, \ldots, B'
     scipy: "stats.bootstrap((sample,), fit, n_resamples=1000)"
 
 - id: residual_block_bootstrap
@@ -254,6 +280,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    tex:
+      - '\gvect{\theta}^{(k)} \sim p(\gvect{\theta} \mid \vect{x}) \propto p(\gvect{\theta}) \prod_i p(x_i; \gvect{\theta}, u_i)'
     numpyro: "MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)"
 
 - id: l_moments_fit
@@ -286,6 +314,8 @@
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    tex:
+      - '\lambda_r(\gvect{\theta}) = l_r, \text{ for } r = 1, \ldots, p'
     numpy: "l1, l2, l3 = sample_l_moments(np.sort(sample))"
 
 # --- reading a fitted distribution ---
@@ -318,6 +348,9 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [extreme_value_limit]
   notations:
+    tex:
+      - 'T(z; u) = \frac{1}{1 - G(z; \mu_0 + \mu_1 u, \sigma, \xi)}'
+      - 'G(z; \mu, \sigma, \xi) = \exp(-[1 + \xi (z - \mu) / \sigma]^{-1/\xi})'
     scipy: "1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)"
 
 - id: gpd_poisson_return_period
@@ -349,4 +382,7 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [extreme_value_limit, independence_of_extremes]
   notations:
+    tex:
+      - 'T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}'
+      - '\lambda(u) = \exp(\beta_0 + \beta_1 u)'
     scipy: "1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))"

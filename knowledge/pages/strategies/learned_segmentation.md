@@ -8,6 +8,10 @@ Layer: general.
 
 A fitted network that labels each cell from its neighbourhood.
 
+## What the name hides
+
+The labels it was trained on, which someone drew with their own idea of where a plume ends, and the neighbourhood it sees, which sets the smallest and the largest object it can find.
+
 ## In maths
 
 ```text
@@ -45,6 +49,16 @@ m = g_θ(a)
 
 Searched for and not found.
 Searched: plumax, radtrax and geotoolz at the commits above, for "unet", "segmentation model" and "segformer". geoops.learn wraps scikit-learn estimators and any callable as operators (SklearnOp, ModelOp); there is no fitted plume-segmentation network.
+
+## Other notations
+
+```tex
+m = g_{\gvect{\theta}}(\vect{a})
+```
+
+```python
+mask = model(field) > 0.5
+```
 
 ## Concepts it rests on
 

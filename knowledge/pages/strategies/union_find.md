@@ -53,6 +53,10 @@ Searched: The four capability indexes and the source of the libraries under refe
 
 ## Other notations
 
+```tex
+\op{find}(a) = \op{find}(b) \iff a \text{ and } b \text{ have been joined}
+```
+
 ```scipy
 count, group = sparse.csgraph.connected_components(graph_of_pairs, directed=False)
 ```
