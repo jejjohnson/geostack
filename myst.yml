@@ -183,6 +183,7 @@ project:
         - file: docs/design/skill_tree_argminax.md
         - file: docs/design/knowledge_base.md
         - file: docs/design/knowledge_base_sentences.md
+        - file: docs/design/knowledge_base_planning.md
         - title: Storage and catalogs
           children:
             - file: docs/design/l2_collections.md

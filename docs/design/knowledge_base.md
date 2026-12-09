@@ -15,6 +15,7 @@ Four more, written on 9 Dec 2026, are the first to use methods that the courses 
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
 This doc states the design the seven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
+What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
 
 ## Motivation
