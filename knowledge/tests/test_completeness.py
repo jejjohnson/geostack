@@ -9,6 +9,7 @@ import pytest
 
 from geokb._src import entries
 
+
 ROOT = Path(__file__).resolve().parent.parent / "kb"
 # The macros of the site's maths block (myst.yml), and spacing it bans.
 MACROS = ("vect", "gvect", "mat", "gmat", "op")
