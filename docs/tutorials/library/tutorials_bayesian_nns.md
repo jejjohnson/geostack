@@ -342,7 +342,7 @@ The deterministic output heads are the point-estimate side of the Bayesian ones:
 (tutorials-bnn-argminax)=
 ## argminax: optimisation with uncertainty at the minimum (3 notebooks)
 
-argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so three rows go there, as Part 8 of [its series](#tutorials-argminax).
+argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so three rows go there, as Part 8 of [its series](#tutorials-optim).
 
 (tutorials-bnn-argminax-8)=
 ### Part 8 · Gaussian posteriors at and around a minimum

@@ -1,83 +1,98 @@
 ---
-title: "integrix: the tutorial master list"
+title: "Integration and sampling: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
-short_title: "integrix"
-description: "integrix's whole tutorial series, from an integral as a weighted sum to time stepping, integral equations and gradients through long marches: 55 notebooks in 17 parts, in a quadrature track, a march track and the hybrids where they meet, with what is owned elsewhere and what is missing."
-label: "tutorials-integrix"
+short_title: "Integration and sampling"
+description: "The integration master list rebuilt around one integral as a weighted sum, taken once (quadrature) or step by step (an ODE is an integral): 50 notebooks across integrix and functax, with what is owned elsewhere and what is missing."
+label: "tutorials-integ"
 date: "2026-12-08"
-keywords: ["tutorials", "integrix", "quadrature", "running integrals", "adaptive quadrature", "Monte Carlo", "Bayesian quadrature", "time stepping", "Runge–Kutta", "integral equations", "adjoints"]
+keywords: ["tutorials", "integration", "quadrature", "running integrals", "adaptive quadrature", "Monte Carlo", "Bayesian quadrature", "Runge–Kutta", "ODE", "integral equations", "adjoints", "integrix", "functax"]
 ---
 
 +++ {"part": "abstract"}
 
 Every integral the stack computes, a column amount, a band radiance, the mass of a plume, an expectation or the state of a model after ten days of stepping, is one object, an integral against a measure, replaced by a weighted sum over nodes.
-This page is integrix's whole curriculum, built on that one sum.
-It runs in two tracks: a quadrature track (Parts 0 to 6, 27 notebooks), where the integrand can be evaluated anywhere and the sum is taken once, and a march track (Parts 7 to 11, 15 notebooks), where the integrand depends on the solution and the sum is taken one step at a time.
-The hybrids (Parts 12 to 16, 13 notebooks) are integral equations, gradients through both tracks, neural differential equations and one scene that uses every module.
-Two parts were placed earlier by the variational and fields pages; they keep their content and appear here as stubs.
+This page follows that one sum, taken once and then step by step, and places each step in the library that owns it.
+integrix owns 47 notebooks (a quadrature track of Parts 0 to 6 with 27, an ODE track of Parts 7, 8 and 11 with 10, and the hybrids of Parts 12, 13 and 16 with 10) and functax owns 3 (Part 7, where the weights of a rule come from), 50 in all.
+Parts 9 and 10 of integrix (stiff terms, advection along the flow and sampled forcing) are on [the PDE page](#tutorials-pde), Part 14 is on [the variational page](#tutorials-var-integrix-14) and Part 15 on [the fields page](#tutorials-nf-integrix-15).
 
 +++
 
-The source is the library itself: integrix `origin/main` at `9617237` (6 December 2026, version 0.0.18), its README, the public names of its nine modules (`rule`, `scan`, `march`, `adapt`, `adjoint`, `expect`, `operator`, `green` and the top level), the guide, the thirteen chapters of the mathematical reference and the one docs notebook.
-No master list covers integrix as a whole, so most rows have no ID; the ones that do carry the prefix of the list they come from, such as `[GP 10.14]`.
+The sources are the libraries themselves.
+integrix `origin/main` at `9617237` (6 December 2026, version 0.0.18): its README, the public names of its nine modules (`rule`, `scan`, `march`, `adapt`, `adjoint`, `expect`, `operator`, `green` and the top level), the guide, the thirteen chapters of the mathematical reference and the one docs notebook.
+functax `origin/main` at `7b6e0f6` (6 December 2026): the `__all__` of each public module, the README, the guides under `docs/guide` and the GeoStack design page `docs/design/libraries/functax.md`.
+No master list covers integration as a whole, so most rows have no ID; the ones that do carry the prefix of the list they come from, such as `[GP 10.14]`.
 
 Status marks (port, new, exists, missing) are defined on [the map](#library-tutorials).
-The source codes are Q for the guide (`docs/guide/`), T for the mathematical reference (`docs/theory/`) and N for the docs notebooks (`docs/notebooks/`).
+The source codes are Q for the integrix guide (`docs/guide/`), T for the integrix mathematical reference (`docs/theory/`), N for the integrix docs notebooks (`docs/notebooks/`) and F for the functax guides (`docs/guide/`).
 A new row names the chapter of the mathematical reference it is drawn from: the chapter derives the result, and the notebook runs it, checks it against a closed form and extends it.
 
 Ownership notes.
 
-- integrix owns every procedure that sums, scans, adapts, marches or samples with a rule. The rules themselves, nodes and weights on intervals, cells, curves and the sphere, are functax's (`functax.quad`), so every notebook builds its rule with functax and links to [functax Part 7](#tutorials-functax-7).
-- The single-step steppers of `integrix.march` subclass diffrax's solvers, the implicit stage of an IMEX step is an optimistix Newton solve with a lineax GMRES inside, and the Gaussian filter of `ODEFilter` comes from gaussx-infer. diffrax, optimistix and lineax are not stack libraries, so they are named in the notebooks and never linked as tutorials.
+- integrix owns every procedure that sums, scans, adapts, marches or samples with a rule. The rules themselves, nodes and weights on intervals, cells, curves and the sphere, are functax's (`functax.quad`), so every notebook builds its rule with functax and links to [functax Part 7](#tutorials-integ-functax-7).
+- functax owns the rules as data and the adjoint of a rule (it is Core tier 0 and imports no other stack library); summing a rule inside a model, scans and adaptive quadrature are integrix's.
+- The single-step steppers of `integrix.march` subclass diffrax's solvers, and the Gaussian filter of `ODEFilter` comes from gaussx-infer. diffrax, optimistix and lineax are not stack libraries, so they are named in the notebooks and never linked as tutorials.
 - Gaussian expectations with a closed rule (Gauss–Hermite, unscented, sigma points) are gaussx-infer's; integrix's `kernel_expectations` takes one of its integrators. The GP page lists integrix as the owner of Ψ-statistics and kernel expectations [GP 10.6, 10.8] and of Bayesian quadrature [GP 10.14], which are Part 6 here.
-- Stencils, spatial derivatives and the right-hand sides of ocean and atmosphere models are gridax's, finitevolX's and spectraldiffx's. The march track writes its tendencies by hand on small grids, so that what is taught is the stepping.
-- Parts 14 and 15 were placed by [the variational page](#tutorials-var-integrix-14) and [the fields page](#tutorials-nf-integrix-15); their tables stay there.
+- Stencils, spatial derivatives and the right-hand sides of ocean and atmosphere models are gridax's, finitevolX's and spectraldiffx's. The ODE track writes its tendencies by hand on small grids, so that what is taught is the stepping. PDE time stepping (stiff terms, split-explicit, semi-Lagrangian) is on [the PDE page](#tutorials-pde).
 
-(tutorials-integrix-frame)=
-## One integral, three operations
+(tutorials-integ-one-integral)=
+## One integral, taken once or step by step
 
 An integrand $f$ over a domain $\Omega$ (a height, a wavelength, a time, a pixel or a draw from a distribution), integrated against a measure $\mu$, is replaced by a rule,
 
 $$
 I[f] = \int_\Omega f(\vect{s}) \mathrm{d}\mu(\vect{s}) \approx \sum_{n=1}^{N} w_n f(\vect{s}_n)
-$$ (eq-integrix-one-integral)
+$$ (eq-integ-one-integral)
 
 where $\vect{s}_n \in \Omega$ are the nodes, $w_n$ the weights and $f: \Omega \to \mathbb{R}^{D_f}$ is batched over $D_f$ entries.
 The measure goes into the weights: a length, a cell area, a spectral response or a probability.
 Each step of the curriculum changes one thing in this sum.
 
-| Step | What changes | Examples | Part |
+| Step | What changes | Examples | Owner |
 | --- | --- | --- | --- |
-| A sum | the whole sum, one number | trapezoid, Gauss–Legendre, cell areas | Parts 0–1 |
-| A scan | the sum kept up to every node | optical depth, cumulative mass | Part 2 |
-| Adapt | the nodes chosen by an error estimate | Gauss–Kronrod, tanh–sinh, Romberg | Part 3 |
-| Expect | μ a probability; nodes drawn or kernel-weighted | Monte Carlo, QMC, importance, Bayesian quadrature | Parts 4–6 |
-| A march | f depends on the solution, one step at a time | Runge–Kutta, Adams–Bashforth, IMEX, semi-Lagrangian | Parts 7–11 |
-| An operator | a free variable outside, the unknown inside | Green's functions, Fredholm, Volterra | Part 12 |
-| Differentiate | gradients back through any of the above | weights, reversed scans, checkpointed marches | Parts 13–14 |
+| A sum | the whole sum, one number | trapezoid, Gauss–Legendre, global against local | integrix Part 0 |
+| Where the weights come from | the rule is data: nodes and weights | moment equations, cell areas, curves and transects | functax Part 7 |
+| Rules in practice | the axes, masks and precision of the sum | tensor rules, band means, plume mass, log space | integrix Part 1 |
+| A scan | the sum kept up to every node | optical depth, cumulative mass | integrix Part 2 |
+| Adapt | the nodes chosen by an error estimate | Gauss–Kronrod, tanh–sinh, Romberg | integrix Part 3 |
+| Expect | μ a probability; nodes drawn or kernel-weighted | Monte Carlo, QMC, importance, resampling, Bayesian quadrature | integrix Parts 4–6 |
+| A march | f depends on the solution, one step at a time | Runge–Kutta, Adams–Bashforth, leapfrog | integrix Parts 7–8 |
+| A probabilistic march | the step returns a Gaussian, not a point | Taylor mode, the ODE filter | integrix Part 11 |
+| An operator | a free variable outside, the unknown inside | Green's functions, Fredholm, Volterra | integrix Part 12 |
+| Differentiate | gradients back through any of the above | weights, reversed scans, checkpointed marches | integrix Part 13 |
+| One scene | every step in one chain | radiance, column, plume, emission rate | integrix Part 16 |
 
 After Part 1 the curriculum splits into two tracks that answer different questions, and the hybrids combine them.
 
-| | Quadrature track | March track |
+| | Quadrature track | ODE track |
 | --- | --- | --- |
 | The integrand | known, evaluated at any node | depends on the unknown solution |
 | The nodes | all at once, in any order | one step at a time, in order |
 | The output | one number, or the integral to every node | the state at every step |
 | The error | of the rule, by refinement or a second rule | local per step, accumulated, and stability |
-| Typical geoscience job | column amounts, band radiances, plume mass, expectations | an ocean column warmed, a plume advected |
+| Typical geoscience job | column amounts, band radiances, plume mass, expectations | an ocean column warmed, a heat budget |
 
-The quadrature track (Parts 0 to 6) sums an integrand it can evaluate, and refines, scans or samples that sum.
-The march track (Parts 7 to 11) integrates an ODE, whose integrand is the right-hand side at a state the earlier stages built: a Runge–Kutta step is a rule on $[t_k, t_k + h]$ with the nodes $t_k + c_i h$ and the weights $h b_i$ of its Butcher tableau, stepped one node at a time where a rule is summed in one pass.
-The hybrids (Parts 12 to 16) are where the tracks meet: an integral equation has the unknown inside a rule, a causal one (Volterra) is a march written as an integral, and a gradient runs backwards through a rule, a scan or a march as their adjoint.
+The quadrature track (integrix Parts 0 to 6, with functax Part 7 after Part 0) sums an integrand it can evaluate, and refines, scans or samples that sum.
+The ODE track (integrix Parts 7, 8 and 11) integrates an ODE, whose integrand is the right-hand side at a state the earlier stages built: a Runge–Kutta step is a rule on $[t_k, t_k + h]$ with the nodes $t_k + c_i h$ and the weights $h b_i$ of its Butcher tableau, stepped one node at a time where a rule is summed in one pass.
+The hybrids (integrix Parts 12, 13 and 16) are where the tracks meet: an integral equation has the unknown inside a rule, a causal one (Volterra) is a march written as an integral, and a gradient runs backwards through a rule, a scan or a march as their adjoint.
 
-**Why one sum.** A band radiance, the mass of a plume and the state after a forecast look like three numerical subjects, and each library of the stack used to write its own. Written as [](#eq-integrix-one-integral), they share their weights, their error analysis and their adjoint: the gradient of a rule with respect to its samples is its weights, the adjoint of a running integral is a reversed running integral, and the adjoint of a march is a backward march.
+**Why one sum.** A band radiance, the mass of a plume and the state after a forecast look like three numerical subjects, and each library of the stack used to write its own. Written as [](#eq-integ-one-integral), they share their weights, their error analysis and their adjoint: the gradient of a rule with respect to its samples is its weights, the adjoint of a running integral is a reversed running integral, and the adjoint of a march is a backward march.
 
-**Global and local.** A global rule (Gauss–Legendre, Clenshaw–Curtis) converges spectrally on a field smooth on the whole domain, and a local rule (composite trapezoid or Simpson) converges algebraically everywhere and keeps its error near a kink. The same split returns in the march track (one high-order step against many low-order ones) and in many dimensions (quasi-Monte Carlo against Monte Carlo), so Part 0 teaches it once.
+**Global and local.** A global rule (Gauss–Legendre, Clenshaw–Curtis) converges spectrally on a field smooth on the whole domain, and a local rule (composite trapezoid or Simpson) converges algebraically everywhere and keeps its error near a kink. The same split returns in the ODE track (one high-order step against many low-order ones) and in many dimensions (quasi-Monte Carlo against Monte Carlo), so Part 0 teaches it once.
 
-(tutorials-integrix-quadrature)=
-## Track A · Quadrature: an integrand you can evaluate (27 notebooks)
+(tutorials-integ-beside)=
+## Before and beside this page
 
-(tutorials-integrix-0)=
+Four things in the integrix series are taught on other pages, and the order here assumes them.
+
+- **Before.** The idea of a field as a function and the first look at its quadrature are functax Part 0.03 on [the fields page](#tutorials-nf-functax-0), and the coefficients whose integrals Part 0 takes are functax Part 1.01 on [the same page](#tutorials-nf-functax-1).
+- **Stiff and fast terms and advection along the flow.** integrix [Part 9](#tutorials-pde-integrix-9) (IMEX and split-explicit steps) and [Part 10](#tutorials-pde-integrix-10) (semi-Lagrangian advection and forcing read as a path through samples) are PDE time stepping, so they are on [the PDE page](#tutorials-pde); the ODE track here is ODEs only.
+- **Scans and checkpoints.** integrix [Part 14](#tutorials-var-integrix-14) is on [the variational page](#tutorials-var-integrix-14), and it is the memory trade of Part 13.01 taken outside the march.
+- **Neural differential equations.** integrix [Part 15](#tutorials-nf-integrix-15) is on [the fields page](#tutorials-nf-integrix-15), and it composes a network with the adjoints of Part 13.
+
+(tutorials-integ-integrix)=
+## integrix: an integral is a weighted sum (3 notebooks)
+
+(tutorials-integ-integrix-0)=
 ### Part 0 · An integral is a weighted sum (integrix)
 
 A column amount, a band radiance and the mass of a plume are integrals against different measures, and each becomes a dot product of weights with samples; the part builds that sum from the definition, shows where the weights come from and what they get exactly right, and why a global rule and a local one converge so differently.
@@ -94,14 +109,46 @@ A column amount, a band radiance and the mass of a plume are integrals against d
 | 01 | Global and local rules on a smooth field and a kinked one | — | exists N `theory_convergence` | spectral against algebraic convergence, a node on the kink |
 | 02 | Integrating a basis expansion and a read-out | — | new, from T `04_bases_and_stencils`, on `rule.integrate` | integrals of basis functions, Hᵀ carries a rule between grids |
 
-**Note on 01.** Where the weights come from (the moment equations, the degree of exactness and positive weights against noise) is functax's, in [functax Part 7.00](#tutorials-functax-7), which takes T `02_weighted_summation` as its source; this notebook takes the rules as given and measures how their error falls. It also holds the trapezoid rule on a circle of longitude from T `03_global_and_local`, where a local rule is spectral because the integrand is periodic.
+**Note on 01.** Where the weights come from (the moment equations, the degree of exactness and positive weights against noise) is functax's, in [functax Part 7.00](#tutorials-integ-functax-7), which takes T `02_weighted_summation` as its source; this notebook takes the rules as given and measures how their error falls. It also holds the trapezoid rule on a circle of longitude from T `03_global_and_local`, where a local rule is spectral because the integrand is periodic.
 
 **Links out.**
 - functax Part 0.03 Differentiating and integrating a field, on [the fields page](#tutorials-nf-functax-0), for the rules as data.
 - functax Part 1.01 Least squares, Galerkin projection and how many basis functions, on [the fields page](#tutorials-nf-functax-1), for the coefficients whose integrals 02 takes.
-- [functax Part 7](#tutorials-functax-7) Integrate: quadrature rules as data, for the nodes and weights and their degree of exactness.
+- [functax Part 7](#tutorials-integ-functax-7) Integrate: quadrature rules as data, for the nodes and weights and their degree of exactness.
 
-(tutorials-integrix-1)=
+(tutorials-integ-functax)=
+## functax: where the weights come from (3 notebooks)
+
+(tutorials-integ-functax-7)=
+### Part 7 · Integrate: quadrature rules as data (functax)
+
+A rule is nodes and weights, so an integral is a dot product, a linear functional whose adjoint spreads one number back onto the nodes, and the same weights become the mass matrix of every inner product the later parts use.
+Summing a rule in a model, scanning and adaptive quadrature belong to integrix.
+
+**Key equations**
+- A rule: $\int_\Omega x(\vect{s}) \mathrm{d}\vect{s} \approx \vect{w}^\top \vect{x} = \sum_n w_n x(\vect{s}_n)$, with adjoint $r \mapsto r \vect{w}$
+- Moment equations for interpolatory weights: $\sum_{n=1}^{N} w_n s_n^m = \int_\Omega s^m \mathrm{d}s$ for $m = 0, \ldots, N - 1$
+- Noise amplification: $\vert \sum_n w_n \varepsilon_n \vert \le \varepsilon_{\max} \sum_n \vert w_n \vert$, smallest when every weight is positive
+- Exactness: the $n$-point Gauss–Legendre rule integrates every polynomial of degree up to $2n - 1$
+- Weighted inner product: $\langle \vect{u}, \vect{v} \rangle_{\mat{W}} = \vect{u}^\top \mat{W} \vect{v}$ with $\mat{W} = \mathrm{diag}(\vect{w})$
+- A lon-lat cell on a sphere of radius $a$: $\lvert c \rvert = a^2 \Delta\lambda (\sin\varphi_+ - \sin\varphi_-)$
+- Flux through a curve: $\Phi = \sum_q \Delta s_q u_q (\vect{v}_q \cdot \vect{n}_q)$ with the trace $u_q = [\gamma_h \vect{x}]_q$ of the grid onto the curve's nodes
+
+| # | Tutorial | IDs | Status | Key concepts |
+| --- | --- | --- | --- | --- |
+| 00 | Rules on an interval: where the weights come from and what they integrate exactly | — | port, from integrix T `02_weighted_summation`, on `Rule`, `gauss_legendre`, `clenshaw_curtis`, `trapezoid`, `simpson` | moment equations, degree 2n − 1, positive weights against noise, chosen against given nodes |
+| 01 | Cell areas: integrals and area-weighted means on grids | — | new, on `cell_area`, `spherical_polygon_area` | planar and lon-lat cells, no cos φ by hand, the mass matrix |
+| 02 | Curves, normals and the trace of a grid onto a transect | — | new, on `polyline`, `CurveRule`, `trace_plan`, `boundary_curve` | arc-length weights, left normals, a line source as the trace's adjoint, the divergence theorem as a check |
+
+**Note on 02.** The divergence theorem is the check: the flux of a smooth wind through `boundary_curve(grid)` against the integral of its divergence over `cell_area(grid)`.
+The rules on the sphere are in functax [Part 12](#tutorials-disc-functax-12), on [the discretisation page](#tutorials-disc).
+
+**Links out.** [integrix Part 0](#tutorials-integ-integrix-0) An integral is a weighted sum, for how the error of these rules falls with the number of nodes, and integrix's `integrate`, which sums the same rules inside a model.
+
+(tutorials-integ-integrix-quadrature)=
+## integrix: the sum in practice, scanned, adapted and sampled (Parts 1–6, 24 notebooks)
+
+(tutorials-integ-integrix-1)=
 ### Part 1 · Rules in practice: axes, masks, means and precision (integrix)
 
 Real integrals run over several axes at once, over a domain cut by land, clouds or a plume mask, against a spectral response, and in the precision a model file is stored in; the part teaches the calling convention of `rule.integrate` and the choices behind each argument.
@@ -130,7 +177,7 @@ Real integrals run over several axes at once, over a domain cut by land, clouds 
 - functax Part 0.04 Moving a field between grids, on [the fields page](#tutorials-nf-functax-0), for conservative regridding, which is a rule per target cell.
 - gridax and finitevolX (no numbered series yet), for the stencils whose tendencies 04 integrates.
 
-(tutorials-integrix-2)=
+(tutorials-integ-integrix-2)=
 ### Part 2 · Running integrals (integrix)
 
 Optical depth to every level and cumulative mass along a transect need the integral up to every node, not only the total; a running integral is a prefix sum of strips, taken from either end, and an associative scan computes it in logarithmic depth.
@@ -147,7 +194,7 @@ Optical depth to every level and cumulative mass along a transect need the integ
 
 **Note on 00.** The running integral to a tolerance, `cumulative_adaptive`, is Part 3.04; the adjoint of a scan is Part 13.00.
 
-(tutorials-integrix-3)=
+(tutorials-integ-integrix-3)=
 ### Part 3 · Adaptive quadrature (integrix)
 
 A narrow absorption line, an endpoint singularity and an infinite limit defeat a fixed rule; an adaptive rule pairs two rules to estimate its own error and refines until a tolerance is met, and under `jit` it reports whether it got there instead of raising.
@@ -169,7 +216,7 @@ A narrow absorption line, an endpoint singularity and an infinite limit defeat a
 
 **Note on 02.** The README's gallery (`docs/assets/readme/figures.py`) measures the three rules on a singularity and a peak over 72 runs; 02 reproduces it at a smaller size.
 
-(tutorials-integrix-4)=
+(tutorials-integ-integrix-4)=
 ### Part 4 · Expectations by sampling (integrix)
 
 When the measure is a probability and the domain has many dimensions, the nodes are drawn instead of placed; Monte Carlo, randomised quasi-Monte Carlo and importance sampling each return an estimate with its standard error, and the weights of importance sampling come with diagnostics that say when not to trust it.
@@ -198,7 +245,7 @@ When the measure is a probability and the domain has many dimensions, the nodes 
 - pyrox Part 17.06 Bayesian model averaging, marginal likelihood, WAIC and LOO, on [the Bayesian-NN page](#tutorials-bnn-pyrox-17), where Pareto-smoothed weights serve leave-one-out.
 - diagnostix Part 0 Probabilistic skill scores, on [the filter page](#tutorials-filter-diagnostix-0), for scoring the distributions these expectations summarise.
 
-(tutorials-integrix-5)=
+(tutorials-integ-integrix-5)=
 ### Part 5 · Resampling (integrix)
 
 A weighted cloud of draws becomes an equally weighted one by resampling, which is the step a particle filter repeats every cycle; the schemes differ in the variance they add, and a conditional one keeps one ancestor fixed for particle Gibbs.
@@ -217,7 +264,7 @@ A weighted cloud of draws becomes an equally weighted one by resampling, which i
 **Links out.**
 - filterax Part 10.00 Bootstrap particle filter, on [the filter page](#tutorials-filter-filterax-10), where these resamplers and `effective_sample_size` run inside a filter.
 
-(tutorials-integrix-6)=
+(tutorials-integ-integrix-6)=
 ### Part 6 · Kernel means and Bayesian quadrature (integrix)
 
 Putting a Gaussian-process prior on the integrand turns quadrature into inference: the weights become the posterior mean of the integral, the rule comes with a variance, and the worst-case error of any rule is a distance between the measure and the rule's nodes; the same kernel integrals, taken against a Gaussian input, are the Ψ-statistics of uncertain-input GPs.
@@ -242,10 +289,10 @@ Putting a Gaussian-process prior on the integrand turns quadrature into inferenc
 - gaussx Part 6.00 Integrators, on [the GP page](#tutorials-gp-gaussx-6), for the integrators `kernel_expectations` takes.
 - kernellib Part 5.05 MMD and energy distance as sample-quality metrics, on [the Gaussianization page](#tutorials-gauss-kernellib-5), for the discrepancy that `rule_error` computes.
 
-(tutorials-integrix-march)=
-## Track B · Marches: an integrand that depends on the solution (15 notebooks)
+(tutorials-integ-integrix-march)=
+## integrix: an ODE is an integral (Parts 7, 8 and 11, 10 notebooks)
 
-(tutorials-integrix-7)=
+(tutorials-integ-integrix-7)=
 ### Part 7 · An ODE is an integral: one step as a rule (integrix)
 
 An ODE is an integral equation whose integrand is evaluated at the solution, so each step of a march is a quadrature rule on one interval; the part writes the classical steps as rules, measures their order, and finds the largest step each survives.
@@ -266,7 +313,7 @@ An ODE is an integral equation whose integrand is evaluated at the solution, so 
 
 **Note on 01.** The README's gallery measures slopes of 1.03, 2.05, 3.05 and 4.07 for the four step functions; 01 reproduces them.
 
-(tutorials-integrix-8)=
+(tutorials-integ-integrix-8)=
 ### Part 8 · Steppers and the run loop (integrix)
 
 A model is stepped by one loop and a choice of scheme: the single-step schemes are diffrax solvers, multistep and three-level schemes carry their history in the loop, and one diffrax solve wrapped as a forward model is what an assimilation cycle steps.
@@ -294,47 +341,7 @@ A model is stepped by one loop and a choice of scheme: the single-step schemes a
 - vardax Part 2.00 Lorenz-63 and Lorenz-96 as forward models, on [the variational page](#tutorials-var-vardax-2), for models stepped with these schemes.
 - gridax and finitevolX (no numbered series yet), for the right-hand sides of real ocean and atmosphere models.
 
-(tutorials-integrix-9)=
-### Part 9 · Stiff and fast terms (integrix)
-
-Diffusion and fast gravity waves force a step far smaller than the slow dynamics need; an IMEX scheme treats the stiff term implicitly with a matrix-free Newton solve, and a split-explicit scheme subcycles the fast mode inside each slow step.
-
-**Key equations**
-- A split right-hand side: $\dot{\vect{x}} = f_E(\vect{x}) + f_I(\vect{x})$, explicit and implicit
-- IMEX-SSP2(2,2,2): $\vect{Y}_1 = \vect{x}_k + \gamma h f_I(\vect{Y}_1)$, $\vect{Y}_2 = \vect{x}_k + h f_E(\vect{Y}_1) + (1 - 2\gamma) h f_I(\vect{Y}_1) + \gamma h f_I(\vect{Y}_2)$, $\vect{x}_{k+1} = \vect{x}_k + \frac{h}{2} \sum_{i=1}^{2} (f_E(\vect{Y}_i) + f_I(\vect{Y}_i))$
-- Implicit stage by Newton: $(\mat{I} - \gamma h \mat{J}_I) \gvect{\delta} = -\vect{r}$, solved by GMRES with Jacobian–vector products, so $\mat{J}_I$ is never formed
-- Split-explicit: $M$ fast substeps of $h / M$ for the barotropic mode inside one slow step $h$ of the baroclinic one
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | IMEX: explicit advection, implicit diffusion | — | new, on `IMEX_SSP2`, `imex_ssp2_step` | stiffness, a step set by advection alone, second order in the coupled split |
-| 01 | Matrix-free implicit stages and adaptive steps | — | new, on `imex_solver`, `imex_stepsize_controller` | Newton–GMRES on a large field, a PID controller |
-| 02 | Split-explicit: fast barotropic, slow baroclinic | — | new, on `SplitExplicitRKSolver`, `SplitExplicitTerms`, `split_explicit_step` | subcycling, the time-mean of the fast mode, neutral stability of the substeps |
-
-**Note on 01.** `imex_solver` is a `KenCarp3` diffrax solver whose implicit stage is matrix-free (its index entry), so 01 is diffrax's scheme with integrix's solve.
-
-**Links out.**
-- sesmax Part 0 Assimilation into ocean models, on [the variational page](#tutorials-var-sesmax-0), for an ocean model built on these steppers.
-
-(tutorials-integrix-10)=
-### Part 10 · Along the flow and through samples (integrix)
-
-Advection can be integrated along the flow instead of across the grid, which removes the CFL limit, and a forcing known only at samples (a reanalysis wind every six hours) must be read as a path between them; both are integrals along a trajectory.
-
-**Key equations**
-- Departure points by the midpoint rule: $\vect{s}_d = \vect{s} - \Delta t \vect{u}(t + \Delta t / 2, (\vect{s} + \vect{s}_d) / 2)$, solved by fixed-point iteration
-- A semi-Lagrangian step: $x^{k+1}(\vect{s}) = x^k(\vect{s}_d)$, the old field read at the departure points
-- A sampled forcing as a path: $\hat{u}(t) = (1 - \tau) u_j + \tau u_{j+1}$ for $t = t_j + \tau (t_{j+1} - t_j)$, for a linear fit
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Semi-Lagrangian advection: integrate along the flow | — | new, from T `07_marches`, on `departure_points`, `semi_lagrangian_step`, `SemiLagrangianSolver`, `SemiLagrangianTerm` | characteristics, a CFL above one, interpolation as the source of error |
-| 01 | Forcing known at samples: a path through the data | — | new, from T `07_marches`, on `SampledPath` | a functax fit read as a diffrax path, exact integrals of the interpolant |
-
-**Links out.**
-- functax Part 0.02 Reading a field anywhere: interpolation plans and their adjoints, on [the fields page](#tutorials-nf-functax-0), for the read at the departure points and the fit of the samples.
-
-(tutorials-integrix-11)=
+(tutorials-integ-integrix-11)=
 ### Part 11 · Probabilistic ODE solvers (integrix)
 
 A probabilistic solver returns a Gaussian over the solution instead of a point, by filtering the state and its derivatives under a smooth prior and conditioning on the ODE at each step; its covariance estimates the solver's own error once calibrated.
@@ -353,10 +360,10 @@ A probabilistic solver returns a Gaussian over the solution instead of a point, 
 - filterax Part 2 Sequential filters, on [the filter page](#tutorials-filter-filterax-2), for the Kalman filter the ODE filter runs.
 - gaussx Part 6 Inference mechanics, on [the GP page](#tutorials-gp-gaussx-6), for the conditioning step.
 
-(tutorials-integrix-hybrids)=
-## Hybrids: equations, gradients and one scene (13 notebooks)
+(tutorials-integ-integrix-hybrids)=
+## integrix: equations, gradients and one scene (Parts 12, 13 and 16, 10 notebooks)
 
-(tutorials-integrix-12)=
+(tutorials-integ-integrix-12)=
 ### Part 12 · Integral operators and integral equations (integrix)
 
 An integral with a free variable outside it is an operator, applied as a rule without forming its matrix; with the unknown inside it, it is an integral equation, global (Fredholm) or causal (Volterra), and a causal one with an exponential kernel is a march in disguise.
@@ -383,7 +390,7 @@ An integral with a free variable outside it is an operator, applied as a rule wi
 - gaussx Part 5 When no form is cheap: iterative solvers and stochastic log-determinants, on [the GP page](#tutorials-gp-gaussx-5), for the Krylov solves of 03.
 - geonnax Part 7.00 Operators in a basis, on [the fields page](#tutorials-nf-geonnax-7), for operators that are diagonal in a basis.
 
-(tutorials-integrix-13)=
+(tutorials-integ-integrix-13)=
 ### Part 13 · Gradients through integrals (integrix)
 
 A gradient runs backwards through each operation, and each adjoint is the same operation again: a rule's adjoint is its weights, a scan's is a reversed scan, and a march's is a backward march, whose memory is what checkpointing and truncation control.
@@ -408,19 +415,7 @@ A gradient runs backwards through each operation, and each adjoint is the same o
 - pipekit-cycle Part 0.03 What is an adjoint? and Part 0.04 Adjoint specs, on [the variational page](#tutorials-var-pipekit-cycle-0), for the specs 03 maps.
 - argminax Part 1 Adjoint variants, on [the variational page](#tutorials-var-argminax-5), for the implicit adjoint at a fixed point.
 
-(tutorials-integrix-14)=
-### Part 14 · Scans and checkpoints (integrix)
-
-The memory trade of Part 13.01, taken outside the march: an unrolled loop, a `lax.scan` and a checkpointed or truncated scan trade compile time, memory and recomputation around any loop, which sets the cost of a variational rollout.
-It has 1 notebook, on `checkpointed_scan`, `truncated_scan` and `scan_for` [VAR 17.4], and its table is on [the variational page](#tutorials-var-integrix-14).
-
-(tutorials-integrix-15)=
-### Part 15 · Neural differential equations (integrix)
-
-A network can be the vector field of an ODE, trained through the solver with the adjoints of Part 13, and a path through irregular samples (Part 10.01) in place of the state turns it into a neural controlled differential equation.
-It has 2 notebooks, on `DiffraxForwardModel`, `to_diffrax_adjoint` and `SampledPath` [NF F.1, F.2, F.3], and its table is on [the fields page](#tutorials-nf-integrix-15).
-
-(tutorials-integrix-16)=
+(tutorials-integ-integrix-16)=
 ### Part 16 · End to end: a methane plume (integrix)
 
 One synthetic scene uses every module: rules turn a spectrum and a column into a band radiance, a reversed scan gives the optical depth, a march advects the plume, rules give its mass and emission rate, a checkpointed adjoint gives the sensitivity to the wind, and Monte Carlo gives the uncertainty of the emission rate.
@@ -441,26 +436,31 @@ One synthetic scene uses every module: rules turn a spectrum and a column into a
 - plumax Part 0 Assimilation into plume models, on [the variational page](#tutorials-var-plumax-0), for a plume model fitted to observations.
 - radtrax (no numbered series yet), for the forward radiative transfer that 00 replaces with three lines.
 
-(tutorials-integrix-elsewhere)=
+
+(tutorials-integ-elsewhere)=
 ## Owned elsewhere
 
-- **Rules as data** (nodes and weights on intervals, cells, curves and the sphere): functax `quad`, taught in functax Part 0.03 on [the fields page](#tutorials-nf-functax-0).
-- **Gaussian expectations with a closed rule** (Gauss–Hermite, unscented, sigma points, Taylor), and the cost and gradient expectations of [GP 10.8]: gaussx-infer, taught in gaussx Part 6.00 on [the GP page](#tutorials-gp-gaussx-6).
+- **A field as a function, and the first look at its quadrature**: functax Parts 0 and 1, on [the fields page](#tutorials-nf-functax-0).
+- **Rules on the sphere** (Gauss–Legendre in latitude, HEALPix, Fibonacci and lon-lat point sets): functax Part 12, on [the discretisation page](#tutorials-disc-functax-12).
+- **Stiff and fast terms, semi-Lagrangian advection and forcing read as a path**: integrix Parts 9 and 10, on [the PDE page](#tutorials-pde-integrix-9).
+- **Scans and checkpoints** around any loop: integrix Part 14, on [the variational page](#tutorials-var-integrix-14).
+- **Neural differential equations**: integrix Part 15, on [the fields page](#tutorials-nf-integrix-15).
+- **Gaussian expectations with a closed rule** (Gauss–Hermite, unscented, sigma points, Taylor), and the cost and gradient expectations of [GP 10.8]: gaussx-infer, taught in gaussx Part 6.00 on [the GP page](#tutorials-gp-gaussx-6). functax holds domain quadrature only.
 - **Particle filters** that use the resamplers and the effective sample size: filterax Part 10 on [the filter page](#tutorials-filter-filterax-10).
 - **4D-Var as a method**, with its `forward_adjoint` choices: vardax Part 5 on [the variational page](#tutorials-var-vardax-5).
 - **Uncertain-input GPs and the GP-LVM** that the Ψ-statistics serve: pyrox Part 12 on [the GP page](#tutorials-gp-pyrox-12).
 - **Continuous-time flows** (FFJORD, the Hutchinson trace): gauss_flows `06_continuous_time`, on [the Gaussianization page](#tutorials-gauss).
-- **Stencils and right-hand sides** of ocean and atmosphere models: gridax, finitevolX and spectraldiffx, which have no numbered series yet.
+- **Stencils and right-hand sides** of ocean and atmosphere models, and derivatives of gridded fields: gridax, finitevolX and spectraldiffx, which have no numbered series yet.
 - **diffrax, optimistix and lineax** own `diffeqsolve`, the step-size controllers, the SDE solvers, the Newton solve and GMRES; they are not stack libraries and get no tutorials here.
 
-(tutorials-integrix-missing)=
+(tutorials-integ-missing)=
 ## Missing
 
 Reported, not written. None of these is on integrix's `origin/main`.
 
 - A neural ODE or neural CDE model class (Part 15 composes an Equinox network with `DiffraxForwardModel` and `SampledPath`), as the fields page already reports.
 - A biharmonic diffusivity in `stable_step` (open as integrix#113), for the hyperdiffusion of ocean models in Part 7.02.
-- Exponential integrators for a stiff linear part; IMEX (Part 9) is the only stiff route.
+- Exponential integrators for a stiff linear part; IMEX ([integrix Part 9](#tutorials-pde-integrix-9), on the PDE page) is the only stiff route.
 - Symplectic integrators (Störmer–Verlet) for Hamiltonian dynamics; the leapfrog of Part 8.02 carries a Robert–Asselin filter, which damps.
 - Variance reduction for Monte Carlo: control variates, antithetic draws and multilevel Monte Carlo.
 - Sparse-grid (Smolyak) cubature for integrals in a moderate number of dimensions, between the tensor rules of Part 1 and the sampling of Part 4.

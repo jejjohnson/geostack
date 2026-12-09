@@ -2,7 +2,7 @@
 title: "Library tutorials: one map for the stack"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Library tutorials"
-description: "The six tutorial master lists of the research notebook (Gaussian processes, Bayesian neural networks, neural fields, filtering and variational data assimilation, Gaussianization), with every section placed in the library that will teach it, and a master list of its own for each core library (gaussx, functax, argminax, integrix, pipekit). This page gives the rule that places a section, the merged tutorial series of each library, and how one library's tutorials link to another's instead of repeating them."
+description: "The six tutorial master lists of the research notebook (Gaussian processes, Bayesian neural networks, neural fields, filtering and variational data assimilation, Gaussianization), with every section placed in the library that will teach it, and seven more subjects whose page is their own master list (numerical linear algebra, integration and sampling, discretising fields, PDEs and simulation, optimisation and inverse problems, data from archive to analysis-ready, running experiments). This page gives the rule that places a section, the merged tutorial series of each library, and how one library's tutorials link to another's instead of repeating them."
 label: "library-tutorials"
 date: "2026-12-08"
 keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
@@ -10,49 +10,40 @@ keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
 
 +++ {"part": "abstract"}
 
-The research notebook holds six tutorial master lists, one per subject.
-Each of their sections now has an owner: the library whose public names it teaches, which writes it into its own tutorial series under the [`repo-tutorials`](#library-tutorials-skill) standard.
-The five core libraries (gaussx, functax, argminax, integrix and pipekit) also have a master list of their own, which takes the parts the subjects gave them and adds the rest of the library.
-Sixteen libraries and five more pipekit packages own about 740 tutorials between them, from pyrox with 140 to plumax with one.
+The research notebook holds six tutorial master lists, one per subject, and seven more subjects (the numerics under every model, and the data and experiment machinery around them) have their master list on their own page.
+Each section of the thirteen subjects has an owner: the library whose public names it teaches, which writes it into its own tutorial series under the [`repo-tutorials`](#library-tutorials-skill) standard.
+Seventeen libraries, the seven pipekit packages and the geotoolz workspace own about 930 tutorials between them, from pyrox with 140 to plumax with one.
 Applied case studies stay in the research notebook, and sections that need a feature the stack lacks are listed as missing and reported to the library's owner, not written.
 A tutorial that needs background from another library links to that library's tutorial instead of repeating it.
 
 +++
 
 (library-tutorials-subjects)=
-## The six subjects
+## The subjects
 
-Each subject has its own page, which lists every section of its master list under the library that owns it, with the part and notebook number it has there.
+Each subject has its own page, which lists every section under the library that owns it, with the part and notebook number it has there.
+Six subjects come from a master list in the research notebook; the other seven were drawn from the libraries' public names and design docs on 8 December 2026, so their page is their master list.
 
 | Subject | Master list | Main owners | Page |
 | --- | --- | --- | --- |
+| Numerical linear algebra | this page | gaussx | [Linear algebra](#tutorials-linalg) |
+| Discretising fields | this page | functax | [Discretising fields](#tutorials-disc) |
+| Integration and sampling | this page | integrix, functax | [Integration](#tutorials-integ) |
+| PDEs and simulation | this page | gridax, spectraldiffx, sesmax, integrix, gaussx | [PDEs and simulation](#tutorials-pde) |
+| Optimisation and inverse problems | this page | argminax, gaussx | [Optimisation](#tutorials-optim) |
 | Gaussian processes | `projects/gaussian_processes` | pyrox, kernellib, gaussx | [Gaussian processes](#tutorials-gp) |
 | Bayesian neural networks | `projects/bayesian_nns` | pyrox, argminax, geonnax | [Bayesian NNs](#tutorials-bnn) |
 | Fields, bases and operators | `projects/neural_fields` | functax, geonnax, vardax, integrix | [Fields and operators](#tutorials-nf) |
-| Filtering DA | `projects/assimilation` (filter) | filterax, diagnostix | [Filtering DA](#tutorials-filter) |
-| Variational DA | `projects/assimilation` (variational) | vardax, pipekit-cycle | [Variational DA](#tutorials-var) |
 | Gaussianization | `projects/gaussianization` | gauss_flows, rbig | [Gaussianization](#tutorials-gauss) |
+| Filtering DA | `projects/assimilation` (filter) | filterax, diagnostix | [Filtering DA](#tutorials-filter) |
+| Variational DA | `projects/assimilation` (variational) | vardax, sesmax, pipekit-cycle | [Variational DA](#tutorials-var) |
+| From archive to analysis-ready data | this page | geotoolz, xrtoolz, pipekit-ops, pipekit-array | [Data](#tutorials-data) |
+| Running experiments | this page | pipekit-train, -evaluate, -experiment, -jax | [Experiments](#tutorials-exp) |
 
 Every master-list path is under `research_notebook/projects/` and ends in `TUTORIAL_MASTER_LIST.md` (the two assimilation lists end in `_FILTER.md` and `_VARIATIONAL.md`).
-Master-list IDs stay in brackets on every line, so a section can be traced back to its list.
-
-(library-tutorials-core)=
-## The core libraries
-
-The core libraries sit under every subject, so the subject lists reach only part of each.
-Each has its own page, which is the library's whole curriculum from Part 0: it keeps the parts a subject page placed, as short entries that link to their tables, and adds new parts for the public names no subject list reached.
-Each page is organised around one idea, given as a labelled equation at its top, and splits into tracks where the library has two families of methods.
-
-| Library | Organising idea | Notebooks | Page |
-| --- | --- | --- | --- |
-| gaussx | one density, two costly terms (a solve and a log-determinant) | 76 | [gaussx](#tutorials-gaussx) |
-| functax | five operations on a field, each a linear map with an adjoint | 61 | [functax](#tutorials-functax) |
-| integrix | one integral as a weighted sum, taken once or step by step | 55 | [integrix](#tutorials-integrix) |
-| argminax | one minimum and the Hessian there | 39 | [argminax](#tutorials-argminax) |
-| pipekit | a pipeline as a composition of operators | 65 | [pipekit](#tutorials-pipekit) |
-
-The pages were checked against each library's `origin/main` of 5 and 6 December 2026, and every name on them is in the library's exports.
-Where two pages taught the same thing, one kept it: where quadrature weights come from is functax Part 7.00, and integrix Part 0 measures how the error of those rules falls.
+Master-list IDs stay in brackets on every line, so a section can be traced back to its list; rows of the seven new subjects have no ID.
+Each new subject page opens with one organising equation and splits into tracks where the subject has two families of methods, and every name on it was checked against the owning library's `origin/main`.
+Where two pages would have taught the same thing, one keeps it: where quadrature weights come from is functax Part 7.00 on the integration page, and integrix Part 0 there measures how the error of those rules falls.
 
 (library-tutorials-owner)=
 ## How a section gets its owner
@@ -94,46 +85,53 @@ Part numbers are provisional until the order of work is decided; a library's `do
 | Library | Parts | Notebooks | From |
 | --- | --- | --- | --- |
 | pyrox | 0–24 | 140 | GP, BNN, Gaussianization |
+| geotoolz workspace | 8 series | 91 | data |
 | filterax | 0–12 | 82 | filtering DA |
-| gaussx | 0–17 | 76 | core list, GP, BNN, variational DA |
+| gaussx | 0–17 | 76 | linear algebra, PDEs, optimisation, GP, BNN, variational DA |
 | gauss_flows | 0–20 | 76 | Gaussianization |
+| sesmax | 0–19 | 62 | PDEs, variational DA |
 | vardax | 0–17 | 62 | variational DA, filtering DA, fields |
-| functax | 0–13 | 61 | core list, fields, BNN |
-| integrix | 0–16 | 55 | core list, variational DA, fields |
-| argminax | 0–9 | 39 | core list, BNN, variational DA |
+| functax | 0–13 | 61 | discretisation, integration, fields, BNN |
+| integrix | 0–16 | 55 | integration, PDEs, variational DA, fields |
+| argminax | 0–9 | 39 | optimisation, BNN, variational DA |
 | kernellib | 0–10 | 34 | GP, BNN, Gaussianization |
 | geonnax | 0–10 | 29 | fields, BNN |
-| pipekit-ops | 0–5 | 15 | core list |
-| pipekit-train | 0–5 | 15 | core list, variational DA |
-| pipekit-cycle | 0–3 | 13 | core list, variational DA, filtering DA |
+| gridax | 0–9 | 28 | PDEs |
+| spectraldiffx | 0–5 | 17 | PDEs |
+| pipekit-ops | 0–5 | 15 | data |
+| pipekit-train | 0–5 | 15 | experiments, variational DA |
+| pipekit-cycle | 0–3 | 13 | variational DA, filtering DA |
 | rbig | 0–1 | 11 | Gaussianization |
-| pipekit-array | 0–3 | 9 | core list |
+| pipekit-array | 0–3 | 9 | data |
 | diagnostix | 0 | 5 | filtering DA, Gaussianization, BNN |
-| pipekit-jax | 0–2 | 5 | core list |
-| pipekit-evaluate | 0–1 | 4 | core list |
-| pipekit-experiment | 0–1 | 4 | core list |
-| sesmax | 0 | 2 | variational DA |
+| pipekit-jax | 0–2 | 5 | experiments |
+| pipekit-evaluate | 0–1 | 4 | experiments |
+| pipekit-experiment | 0–1 | 4 | experiments |
 | plumax | 0 | 1 | variational DA |
 
 gauss_flows keeps the part and section codes of its curriculum page, whose Parts 0 to 8 are merged; its count is of master-list lines, and one merged notebook can cover two.
 
 **pyrox.** Parts 0 to 14 are the GP list ([one Gaussian in four forms to applications](#tutorials-gp-pyrox)). Part 0 sets out the [four forms of the Gaussian](#tutorials-gp-four-forms) (moment, precision, spectral and state space), and Part 1 writes each form as a NumPyro program, in pyrox's three styles, and runs MAP and NUTS on it, because every later part, GP or Bayesian-NN, is written that way: the maths and the code are learnt together, as in the [scientific-ML course](#course-scientific-ml), whose [chapter 1](#course-scientific-ml-ch1) is probability as a modelling language. Parts 2 to 14 follow the four forms, then the approximations and the axes that cut across them. Parts 15 to 23 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 24 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
 
-**gaussx.** Parts 0 to 6 are the GP list: foundations, then the operators of each of the four forms (Parts 1 to 4), iterative solvers and inference mechanics. Part 7 is Bayesian linear models from the Bayesian-NN list, and Part 8 is Covariances for assimilation from the variational list. Parts 9 to 17 come from [its own list](#tutorials-gaussx): sketching, sparse and intrinsic precisions, elliptic solves, matrix functions and stochastic estimates, BayesCG, GP predictions at scale, state space beyond the filter, latent Gaussian models and linear retrievals.
+**gaussx.** Parts 0 to 6 are the GP list: foundations, then the operators of each of the four forms (Parts 1 to 4), iterative solvers and inference mechanics. Part 7 is Bayesian linear models from the Bayesian-NN list, and Part 8 is Covariances for assimilation from the variational list. Parts 9 to 17 are new: sketching, sparse and intrinsic precisions, matrix functions and stochastic estimates, BayesCG, GP predictions at scale and state space beyond the filter on [the linear-algebra page](#tutorials-linalg), elliptic solves (Part 11) on [the PDE page](#tutorials-pde), and latent Gaussian models (Part 16) and linear retrievals (Part 17) on [the optimisation page](#tutorials-optim).
 
 **kernellib.** Parts 0 to 10 are the GP list, with the spectral view (Part 1) ahead of operators (Part 2) and feature maps (Part 3). The Bayesian-NN list adds 4.04 (KRR, MAP linear regression and the GP mean), and the Gaussianization list adds 5.05 (MMD and energy distance as sample-quality metrics) and merges its CKA baseline into 5.03.
 
 **vardax.** Parts 0 to 16 are the variational list and Part 17 (physics penalties on a continuous field) is the neural-field list. The filter list's 3D-Var-against-Kalman section merges into 4.03, and its 4D-Var-against-differentiable-EnKF section is 5.04.
 
-**functax and geonnax.** The [fields page](#tutorials-nf) reads the neural-field list as one expansion of a field, [from fixed bases to learned ones and to operators](#tutorials-nf-one-expansion). functax Parts 0 to 2 come first: a field as a function of its coordinates, fixed bases with their coefficients, and parametrised bases; they are new, apart from the Bayesian-NN list's fixed feature maps, which move into Part 1. geonnax follows in two tracks and their hybrids: the coordinate track (Parts 0 to 6: the MLP as a composed basis, encodings, SIREN, multiplicative filter networks, factorised fields, conditioning, and space-time and vector fields), the operator track (Parts 7 and 8: spectral operators, then local, multiscale and time-stepping operators), and the hybrids where they meet (Part 9: functa, operators queried at any coordinate, GeoFNO). The operator track and the hybrids are new, because the master list has no operators. Part 10 (output heads and constraints) is the Bayesian-NN list. functax Parts 3 to 13 come from [its own list](#tutorials-functax) and take each operation in depth: geometry, interpolation, scattered data, differentiation, integration, projection, transforms, filters, transfer between grids, the sphere, and a methane capstone.
+**functax and geonnax.** The [fields page](#tutorials-nf) reads the neural-field list as one expansion of a field, [from fixed bases to learned ones and to operators](#tutorials-nf-one-expansion). functax Parts 0 to 2 come first: a field as a function of its coordinates, fixed bases with their coefficients, and parametrised bases; they are new, apart from the Bayesian-NN list's fixed feature maps, which move into Part 1. geonnax follows in two tracks and their hybrids: the coordinate track (Parts 0 to 6: the MLP as a composed basis, encodings, SIREN, multiplicative filter networks, factorised fields, conditioning, and space-time and vector fields), the operator track (Parts 7 and 8: spectral operators, then local, multiscale and time-stepping operators), and the hybrids where they meet (Part 9: functa, operators queried at any coordinate, GeoFNO). The operator track and the hybrids are new, because the master list has no operators. Part 10 (output heads and constraints) is the Bayesian-NN list. functax Parts 3 to 13 take each operation in depth on [the discretisation page](#tutorials-disc) (geometry, interpolation, scattered data, differentiation, projection, transforms, filters, transfer between grids, the sphere and a methane capstone), except Part 7, the quadrature rules, which opens [the integration page](#tutorials-integ).
 
-**argminax.** [Its own list](#tutorials-argminax) starts from a minimum and the Gaussian there (Part 0), then follows the solved track (Parts 1 to 6: solvers, the Laplace posterior, retrieval diagnostics, the implicit adjoint, adjoint variants, latent Gaussian models), the trained track (Part 7, the Bayesian learning rule), both at once (Part 8) and Bayesian optimisation (Part 9). Part 5 (adjoint variants) is the variational list and Part 8 (Gaussian posteriors at and around a minimum) the Bayesian-NN list; they were Parts 1 and 0 before the list was drawn.
+**argminax.** [The optimisation page](#tutorials-optim) starts it from a minimum and the Gaussian there (Part 0), then follows the solved track (Parts 1 to 6: solvers, the Laplace posterior, retrieval diagnostics, the implicit adjoint, adjoint variants, latent Gaussian models), the trained track (Part 7, the Bayesian learning rule), both at once (Part 8) and Bayesian optimisation (Part 9). Part 5 (adjoint variants) is the variational list and Part 8 (Gaussian posteriors at and around a minimum) the Bayesian-NN list; they were Parts 1 and 0 before the list was drawn.
 
-**integrix.** [Its own list](#tutorials-integrix) follows one integral in two tracks: quadrature, where the integrand can be evaluated anywhere (Parts 0 to 6), and marches, where it depends on the solution (Parts 7 to 11), then the hybrids (Parts 12 to 16). Part 14 (scans and checkpoints) is the variational list and Part 15 (neural differential equations) the neural-field list; they were Parts 0 and 1 before the list was drawn.
+**integrix.** [The integration page](#tutorials-integ) follows one integral in two tracks: quadrature, where the integrand can be evaluated anywhere (Parts 0 to 6), and ODEs, where it depends on the solution (Parts 7, 8 and 11), then the hybrids (Parts 12, 13 and 16). Parts 9 and 10 (stiff and fast terms, semi-Lagrangian departure points) step PDEs, so they are on [the PDE page](#tutorials-pde). Part 14 (scans and checkpoints) is the variational list and Part 15 (neural differential equations) the neural-field list; they were Parts 0 and 1 before the list was drawn.
+
+**gridax, spectraldiffx and sesmax.** [The PDE page](#tutorials-pde) follows the method of lines: gridax's local stencils on a C-grid (Parts 0 to 7, with models written by hand in 8 and 9) and spectraldiffx's global modes (Parts 0 to 5) discretise space, integrix steps, and sesmax builds the models (Parts 0 to 12) and learns a closure (Part 18). sesmax's estimation parts (13 to 16 and 19) and its assimilation part (17, which was Part 0) are on [the variational page](#tutorials-var).
+
+**geotoolz and xrtoolz.** [The data page](#tutorials-data) gives each package of the workspace a series, along the data levels from search and read to tile, operate, stitch and write, in a raster track (geotoolz) and an xarray track (xrtoolz).
 
 **diagnostix.** One Part 0 of probabilistic skill scores: 00 to 02 from the filter list (rank histograms, spread–skill, CRPS), 03 from the Gaussianization list (PIT and coverage for flows), 04 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 14.00 on scoring a GP is a candidate to join it.
 
-**pipekit.** [Its own list](#tutorials-pipekit) gives each of its seven packages a series, around one pipeline of operators: pipekit-ops, pipekit-array, pipekit-cycle, pipekit-train, pipekit-evaluate, pipekit-experiment and pipekit-jax. pipekit-cycle Part 0 (protocols and adjoints) is the variational and filter lists; the filter list's cycle-composition section merges into 0.05, which the existing pipekit docs tutorials partly cover. pipekit-train Part 5 (variational models in a `TrainingLoop`) is the variational list; it was Part 0 before the list was drawn, so the series can start from a plain `TrainingLoop`.
+**pipekit.** Each of its seven packages has a series. pipekit-ops and pipekit-array open [the data page](#tutorials-data); pipekit-train, -evaluate, -experiment and -jax make up [the experiments page](#tutorials-exp); pipekit-cycle is on the two DA pages. pipekit-cycle Part 0 (protocols and adjoints) is the variational and filter lists, and Parts 1 to 3 are on the variational page; the filter list's cycle-composition section merges into 0.05, which the existing pipekit docs tutorials partly cover. pipekit-train Part 5 (variational models in a `TrainingLoop`) is the variational list; it was Part 0 before the list was drawn, so the series can start from a plain `TrainingLoop`.
 
 (library-tutorials-links)=
 ## Linking across libraries

@@ -379,7 +379,7 @@ A continuous field can be fitted to a physical law by penalising the law's resid
 (tutorials-nf-integrix)=
 ## integrix: continuous-depth models (2 notebooks)
 
-These two form Part 15 of [integrix's series](#tutorials-integrix); its Part 14, scans and checkpoints, is on the variational page.
+These two form Part 15 of [integrix's series](#tutorials-integ); its Part 14, scans and checkpoints, is on the variational page.
 
 (tutorials-nf-integrix-15)=
 ### Part 15 · Neural differential equations (integrix)
