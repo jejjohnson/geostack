@@ -2,7 +2,7 @@
 title: "Optimisation and inverse problems: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Optimisation and inverse problems"
-description: "The optimisation and inverse-problem tutorials of gaussx and argminax in teaching order: a linear retrieval in closed form, then the nonlinear case as one minimum and the Hessian there, solved to a tolerance or trained, with latent Gaussian models and Bayesian optimisation: 39 notebooks, with what is owned elsewhere and what is missing."
+description: "The optimisation and inverse-problem tutorials of gaussx and argminax in teaching order: a linear retrieval in closed form, then the nonlinear case as one minimum and the Hessian there, solved to a tolerance or trained, with latent Gaussian models and Bayesian optimisation: 22 notebooks, with what is owned elsewhere and what is missing."
 label: "tutorials-optim"
 date: "2026-12-08"
 keywords: ["tutorials", "optimisation", "inverse problems", "retrievals", "Laplace approximation", "Gauss–Newton", "averaging kernel", "latent Gaussian models", "Bayesian learning rule", "Bayesian optimisation", "gaussx", "argminax"]
@@ -12,8 +12,8 @@ keywords: ["tutorials", "optimisation", "inverse problems", "retrievals", "Lapla
 
 An inverse problem asks for the state that a measurement came from, and its answer is a Gaussian around a minimum: closed form when the forward model is linear, and the Hessian of a cost at the minimum when it is not.
 This page teaches that in order, from a linear retrieval in closed form to the nonlinear solvers, the curvature, the retrieval diagnostics, the derivatives of a minimiser, latent Gaussian models, a Gaussian carried through training, and Bayesian optimisation for costs without a gradient.
-gaussx owns 5 notebooks (a linear retrieval, and the mechanics of latent Gaussian models) and argminax owns 34 here, in two tracks (a minimum solved to a tolerance, and a Gaussian trained), which makes 39 notebooks.
-Two more argminax parts are taught on other pages and linked from here: the adjoint variants (2 notebooks) and the Gaussian posteriors of Bayesian networks (3 notebooks).
+gaussx owns 3 notebooks (a linear retrieval, and the mechanics of latent Gaussian models) and argminax owns 19 here, in two tracks (a minimum solved to a tolerance, and a Gaussian trained), which makes 22 notebooks.
+Two more argminax parts are taught on other pages and linked from here: the adjoint variants (2 notebooks) and the Gaussian posteriors of Bayesian networks (2 notebooks).
 Four features are missing, all from argminax.
 
 +++
@@ -85,13 +85,13 @@ The nonlinear case has two tracks that answer the same question, what Gaussian d
 | Where the Gaussian comes from | the Hessian at $\hat{\vect{x}}$ (`gauss_newton`, `laplace_mode`) | the optimiser state (`blr_posterior`) |
 | Typical geoscience job | a retrieval, a 3D-Var or 4D-Var analysis | a Bayesian network or an emulator trained on many batches |
 
-The tracks meet because the fixed point of the learning rule with the exact curvature is the Laplace posterior at the minimum, and `blr_posterior` returns the same `Laplace` object that `gauss_newton` builds, so the diagnostics of Part 3 read a training state unchanged (Part 7.02 shows it on one problem, and Part 8 uses both tracks on Bayesian-NN problems).
+The tracks meet because the fixed point of the learning rule with the exact curvature is the Laplace posterior at the minimum, and `blr_posterior` returns the same `Laplace` object that `gauss_newton` builds, so the diagnostics of Part 3 read a training state unchanged (Part 7.01 shows it on one problem, and Part 8 uses both tracks on Bayesian-NN problems).
 Part 9 is for the case neither track covers: a cost that takes minutes per run or has no gradient.
 
 **A retrieval as the running example.** Most parts use the retrieval cost of Rodgers (2000), a measurement misfit plus a prior, because the quantities of retrieval theory (the gain, the averaging kernel, the degrees of freedom for signal) are readings of its Gauss–Newton Hessian. A methane column, an ocean state in 3D-Var or an emission field in 4D-Var all have this cost with a different forward model $h$.
 
 (tutorials-optim-gaussx-linear)=
-## gaussx: a linear retrieval in closed form (2 notebooks)
+## gaussx: a linear retrieval in closed form (1 notebook)
 
 (tutorials-optim-gaussx-17)=
 ### Part 17 · Observation operators and linear retrievals (gaussx-linalg, gaussx-infer)
@@ -108,21 +108,18 @@ This part builds the operator from interpolation weights, conditions on it witho
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Observation operators from interpolation weights, and structured kernel interpolation | — | new, on `interpolation_operator`, `create_grid`, `grid_data`, `row_kron`, `InterpolatedOperator` | a gather and a scatter-add as H and Hᵀ, an adjoint test, W K Wᵀ read as H B Hᵀ |
-| 01 | A linear retrieval and its information content | — | new, on `condition_linear`, `GaussianState`, `information_diagnostics`, `InformationDiagnostics` | matrix-free conditioning on H x = y, averaging kernel, DOFS, mutual information, on a toy column retrieval |
+| 00 | A linear retrieval from interpolation weights to information content | — | new, on `interpolation_operator`, `create_grid`, `grid_data`, `row_kron`, `InterpolatedOperator`, `condition_linear`, `GaussianState`, `information_diagnostics`, `InformationDiagnostics` | gather and scatter-add as H and Hᵀ, adjoint test, W K Wᵀ read as H B Hᵀ, matrix-free conditioning on H x = y, averaging kernel, DOFS, mutual information, toy column retrieval |
 
-**Note on 00.** `interpolation_operator` takes any `(indices, weights)` stencil in row layout, such as functax's `Plan.to_gaussx()` (its docstring), so a functax interpolation plan becomes the observation operator directly.
-
-**Note on 01.** `information_diagnostics` whitens with structured factors and factors the stacked system by QR, so neither covariance is materialised beyond the state-sized outputs (its docstring); the formulas are those of Rodgers' *Inverse Methods for Atmospheric Sounding*, chapters 2 and 3, which the docstring cites.
+**Note on 00.** `interpolation_operator` takes any `(indices, weights)` stencil in row layout, such as functax's `Plan.to_gaussx()` (its docstring), so a functax interpolation plan becomes the observation operator directly. `information_diagnostics` whitens with structured factors and factors the stacked system by QR, so neither covariance is materialised beyond the state-sized outputs (its docstring); the formulas are those of Rodgers' *Inverse Methods for Atmospheric Sounding*, chapters 2 and 3, which the docstring cites.
 
 **Links out**
-- functax Part 0.02 Reading a field anywhere ([the fields page](#tutorials-nf-functax-0)): the interpolation plans and their adjoints.
+- functax Part 0.01 Reading a field anywhere ([the fields page](#tutorials-nf-functax-0)): the interpolation plans and their adjoints.
 - vardax Part 1 Observation operators and Part 4 Optimal interpolation ([the variational DA page](#tutorials-var-vardax-1)): the operators and the analysis in a variational setting.
-- pyrox Part 4.02 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)): structured kernel interpolation as a GP model.
+- pyrox Part 4.01 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)): structured kernel interpolation as a GP model.
 - gaussx Part 7.00 Bayesian linear regression ([the Bayesian-NN page](#tutorials-bnn-gaussx-7)): `linear_gaussian_update`, the dense-operator form of the same update.
 
 (tutorials-optim-argminax-foundations)=
-## argminax: a minimum and the Gaussian there (3 notebooks)
+## argminax: a minimum and the Gaussian there (2 notebooks)
 
 (tutorials-optim-argminax-0)=
 ### Part 0 · A minimum and the Gaussian there (argminax)
@@ -138,20 +135,19 @@ Before any solver, the part sets up the cost as a negative log posterior, the co
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A minimum and the Gaussian there: the quadratic case | — | new, on `GaussNewtonCG`, `gauss_newton`, `Laplace` | gradient zero at the minimum, Hessian as inverse covariance, one Gauss–Newton step is exact |
-| 01 | Costs as `fn(x, args)`: objectives, residuals and whitening | — | exists (part) G `quickstart`, on `Objective`, `Residuals` | the optimistix calling convention, `args` as (y, θ), whitened residuals, double precision |
-| 02 | Five questions about one retrieval | — | exists G `quickstart` | solve, posterior standard deviations, degrees of freedom, gain and ∂x̂/∂θ on h(x) = W tanh(x) |
+| 00 | A minimum and the Gaussian there: costs as `fn(x, args)` and the quadratic case | — | exists (part) + new, G `quickstart`, on `GaussNewtonCG`, `gauss_newton`, `Laplace`, `Objective`, `Residuals` | gradient zero at the minimum, Hessian as inverse covariance, one Gauss–Newton step is exact, the optimistix calling convention, `args` as (y, θ), whitened residuals, double precision |
+| 01 | Five questions about one retrieval | — | exists G `quickstart` | solve, posterior standard deviations, degrees of freedom, gain and ∂x̂/∂θ on h(x) = W tanh(x) |
 
-**Note on 01.** `Objective` and `Residuals` are type aliases in `argminax._typing`, a private module that the quickstart names; the notebook teaches the convention they describe, and the guide's section on double precision (turning on `jax_enable_x64` before any array is made) moves here.
+**Note on 00.** `Objective` and `Residuals` are type aliases in `argminax._typing`, a private module that the quickstart names; the notebook teaches the convention they describe, and the guide's section on double precision (turning on `jax_enable_x64` before any array is made) moves here.
 
-**Note on 02.** This is the quickstart's "A first retrieval", which prints `[0.667 -0.238 0.271] [0.427 0.344 0.34] 2.58` for the retrieval, its standard deviations and its degrees of freedom; Parts 1 to 4 each take one of its lines further.
+**Note on 01.** This is the quickstart's "A first retrieval", which prints `[0.667 -0.238 0.271] [0.427 0.344 0.34] 2.58` for the retrieval, its standard deviations and its degrees of freedom; Parts 1 to 4 each take one of its lines further.
 
 **Links out**
-- [gaussx Part 0.00](#tutorials-gp-gaussx-0) The multivariate Gaussian, and Part 0.02 Parameterisations, for the Gaussian and its precision form.
+- [gaussx Part 0.00](#tutorials-gp-gaussx-0) The multivariate Gaussian, and Part 0.01 Parameterisations, for the Gaussian and its precision form.
 - [vardax Part 0](#tutorials-var-vardax-0) Foundations, for the same equivalence between a Gaussian posterior and the minimiser of a cost, told from data assimilation.
 
 (tutorials-optim-argminax-solved)=
-## argminax Track A: solved to a tolerance (Parts 1–4 and 6, 22 notebooks)
+## argminax Track A: solved to a tolerance (Parts 1–4 and 6, 12 notebooks)
 
 (tutorials-optim-argminax-1)=
 ### Part 1 · Where is the minimum: solvers (argminax.solve)
@@ -165,21 +161,18 @@ argminax's solvers are the ones optimistix lacks for retrievals and data assimil
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Gauss–Newton with a matrix-free inner CG | — | new, on `GaussNewtonCG` | normal equations from JVP and VJP, `max_cg_steps`, inexact Gauss–Newton |
-| 01 | Levenberg–Marquardt: a fixed damping or a trust region | — | new, on `GaussNewtonCG` with `damping` and `trust_region` | damping weight β, actual against predicted decrease, a SciPy reference |
-| 02 | When a solve fails: results instead of exceptions | — | new, on `GaussNewtonCG` with `throw=False`, `TolerantLinearSolver` | optimistix `RESULTS`, capped and non-finite linear solves, check before differentiating |
-| 03 | The observation-space (dual) solve | — | new, on `dual_solve`, `DualSolution` | PSAS, D_y ≪ D_x, dual against primal increment |
-| 04 | Incremental dual solves for a nonlinear forward model | — | new, on `incremental_dual_solve` | outer relinearisation, `num_outer`, 3D-Var with a nonlinear h |
-| 05 | Positive and bounded states by reparametrisation | — | new, on `Reparametrisation`, `push_forward`, `sample` from `argminax.solve` | solve in u, linear push-forward against mapped draws, the bound where it matters |
+| 00 | Gauss–Newton and Levenberg–Marquardt from products alone, and when a solve fails | — | new, on `GaussNewtonCG` with `damping`, `trust_region` and `throw=False`, `TolerantLinearSolver` | normal equations from JVP and VJP, `max_cg_steps`, inexact Gauss–Newton, damping weight β, actual against predicted decrease, a SciPy reference, optimistix `RESULTS`, capped and non-finite linear solves, check before differentiating |
+| 01 | The observation-space (dual) solve, with outer relinearisation | — | new, on `dual_solve`, `DualSolution`, `incremental_dual_solve` | PSAS, D_y ≪ D_x, dual against primal increment, `num_outer`, 3D-Var with a nonlinear h |
+| 02 | Positive and bounded states by reparametrisation | — | new, on `Reparametrisation`, `push_forward`, `sample` from `argminax.solve` | solve in u, linear push-forward against mapped draws, the bound where it matters |
 
 **Note on 00.** A forward model behind diffrax's `custom_vjp` refuses the forward-mode products this solver needs (the `GaussNewtonCG` docstring); the notebook says so and points to a forward-capable diffrax adjoint.
 
-**Note on 05.** argminax has two functions called `push_forward`: this one maps a posterior in $\vect{u}$ through $g$, and the one in `argminax.curvature` (Part 2.01) maps a whitened posterior back to physical coordinates. The design page's pitfalls go in the notebook: the linear push-forward fails where $g'$ varies across the posterior width, which is near a bound, so the mapped draws are preferred there, and the averaging kernel in $\vect{u}$ is not the one in $\vect{x}$.
+**Note on 02.** argminax has two functions called `push_forward`: this one maps a posterior in $\vect{u}$ through $g$, and the one in `argminax.curvature` (Part 2.00) maps a whitened posterior back to physical coordinates. The design page's pitfalls go in the notebook: the linear push-forward fails where $g'$ varies across the posterior width, which is near a bound, so the mapped draws are preferred there, and the averaging kernel in $\vect{u}$ is not the one in $\vect{x}$.
 
 **Links out**
-- [gaussx Part 5.00](#tutorials-gp-gaussx-5) Solver strategies, and Part 5.01 Preconditioned CG and BBMM, for the inner CG.
-- [gaussx Part 1.04](#tutorials-gp-gaussx-1) Woodbury, for why the dual and primal increments agree.
-- [vardax Part 4.04](#tutorials-var-vardax-4) `ThreeDVar` and the choice of minimiser, and [vardax Part 7](#tutorials-var-vardax-7) Incremental 4DVar, for the same solvers inside an assimilation method.
+- [gaussx Part 5.00](#tutorials-gp-gaussx-5) Solver strategies and preconditioned CG, for the inner CG.
+- [gaussx Part 1.02](#tutorials-gp-gaussx-1) Woodbury, for why the dual and primal increments agree.
+- [vardax Part 4.01](#tutorials-var-vardax-4) `ThreeDVar` and the choice of minimiser, and [vardax Part 7](#tutorials-var-vardax-7) Incremental 4DVar, for the same solvers inside an assimilation method.
 - gauss_flows' `Reparametrised` map (named in the `argminax.solve` docstring; no numbered tutorial yet), for a positive or bounded $g$ ready-made.
 
 (tutorials-optim-argminax-2)=
@@ -196,20 +189,18 @@ The Gaussian at a minimum is held by its precision, a positive-semidefinite line
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The Laplace posterior as an operator | — | new, on `Laplace`, `gauss_newton` | mode and tagged precision, `covariance`, `logdet_precision`, `sample`, dense against matrix-free |
-| 01 | Whitened and physical coordinates | — | new, on `push_forward` from `argminax.curvature` | prior N(0, I) in ξ, the prior square root back to x |
-| 02 | Marginal variances without the covariance | — | new, on `marginal_variance`, `VarianceEstimate` | exact diagonal against Rademacher probes with a standard error |
-| 03 | A low-rank posterior: what the measurements taught | — | new, on `low_rank` | leading eigenpairs, the prior less the variance removed, exact when the data's rank is at most R |
-| 04 | Sampling by perturbing the residuals | — | new, on `sample_by_perturbation` | no square root, one pullback and one solve per draw, against `Laplace.sample` |
+| 00 | The Laplace posterior as an operator, in whitened and physical coordinates | — | new, on `Laplace`, `gauss_newton`, `push_forward` from `argminax.curvature` | mode and tagged precision, `covariance`, `logdet_precision`, `sample`, dense against matrix-free, prior N(0, I) in ξ, the prior square root back to x |
+| 01 | Reading the posterior without the covariance: marginal variances and a low-rank form | — | new, on `marginal_variance`, `VarianceEstimate`, `low_rank` | exact diagonal against Rademacher probes with a standard error, leading eigenpairs, the prior less the variance removed, exact when the data's rank is at most R |
+| 02 | Sampling by perturbing the residuals | — | new, on `sample_by_perturbation` | no square root, one pullback and one solve per draw, against `Laplace.sample` |
 
 **Note on 00.** The Gauss–Newton precision drops the second derivatives of the residuals, so it is optimistic when the residuals at the minimum are large (the `evidence` docstring says the same of the evidence); the notebook compares it with `jax.hessian` of the cost on the Part 0 retrieval.
 
-**Note on 03.** The form needs a posterior in whitened coordinates, whose precision has every eigenvalue at least one, which is why Part 2.01 comes first.
+**Note on 01.** The low-rank form needs a posterior in whitened coordinates, whose precision has every eigenvalue at least one, which is why the whitened coordinates of Part 2.00 come first.
 
 **Links out**
-- [gaussx Part 1.00](#tutorials-gp-gaussx-1) Operators, tags and dispatch, and Part 1.07 Randomised linear algebra, for the precision operator and the randomised eigendecomposition behind `low_rank`.
-- [gaussx Part 0.07](#tutorials-gp-gaussx-0) Cholesky, log-determinant and trace, and Part 0.05 Sampling structured Gaussians.
-- [gaussx Part 6.02](#tutorials-gp-gaussx-6) Newton, Gauss–Newton and GGN diagonals, for the curvature one step at a time.
+- [gaussx Part 1.00](#tutorials-gp-gaussx-1) Operators, tags and dispatch, and Part 1.03 Randomised linear algebra, for the precision operator and the randomised eigendecomposition behind `low_rank`.
+- [gaussx Part 0.03](#tutorials-gp-gaussx-0) Cholesky, log-determinant and trace, and Part 0.02 Sampling structured Gaussians.
+- [gaussx Part 6.01](#tutorials-gp-gaussx-6) Newton, Gauss–Newton and GGN diagonals, for the curvature one step at a time.
 - [vardax Part 10.00](#tutorials-var-vardax-10) `LaplaceCovariance`, for the posterior of a variational analysis.
 
 (tutorials-optim-argminax-3)=
@@ -225,18 +216,16 @@ Comparing the posterior with the prior says how much of a retrieval the measurem
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The averaging kernel: how a retrieval sees the truth | — | new, on `averaging_kernel` | rows as smoothing functions, prior against measurement, `prior_cov` |
-| 01 | Degrees of freedom for signal, from one pixel to a swath | — | new, on `degrees_of_freedom`, `TraceEstimate` | exact trace against Hutchinson, standard error, `vmap` over pixels with split keys |
-| 02 | Information content in nats | — | new, on `information_content` | exact log-determinant against stochastic Lanczos quadrature (the `matfree` extra) |
-| 03 | The evidence at a minimum: comparing priors and forward models | — | new, on `evidence` | Laplace evidence, exact for a linear h, the prior width the data support |
+| 00 | The averaging kernel and degrees of freedom for signal, from one pixel to a swath | — | new, on `averaging_kernel`, `degrees_of_freedom`, `TraceEstimate` | rows as smoothing functions, prior against measurement, `prior_cov`, exact trace against Hutchinson, standard error, `vmap` over pixels with split keys |
+| 01 | Information content in nats, and the evidence at a minimum | — | new, on `information_content`, `evidence` | exact log-determinant against stochastic Lanczos quadrature (the `matfree` extra), Laplace evidence, exact for a linear h, the prior width the data support, comparing priors and forward models |
 
-**Note on 01.** The swath is a toy methane-column retrieval over a line of pixels, so a map of $d_s$ shows where the measurement decided the column and where the prior did.
+**Note on 00.** The swath is a toy methane-column retrieval over a line of pixels, so a map of $d_s$ shows where the measurement decided the column and where the prior did.
 
-**Note on 03.** `optimize_prior_precision`, which searches the prior precision that maximises the evidence, is taught in Part 8.00; this notebook checks `evidence` against the linear-Gaussian closed form and compares two forward models by it.
+**Note on 01.** `optimize_prior_precision`, which searches the prior precision that maximises the evidence, is taught in Part 8.00; this notebook checks `evidence` against the linear-Gaussian closed form and compares two forward models by it.
 
 **Links out**
-- [gaussx Part 0.07](#tutorials-gp-gaussx-0) Cholesky, log-determinant and trace, for Hutchinson's estimator, and [gaussx Part 5.03](#tutorials-gp-gaussx-5) Stochastic log-determinants, for Lanczos quadrature.
-- [vardax Part 4.05](#tutorials-var-vardax-4) 3DVar with a nonlinear H, which uses vardax's `AveragingKernel` in an assimilation.
+- [gaussx Part 0.03](#tutorials-gp-gaussx-0) Cholesky, log-determinant and trace, for Hutchinson's estimator, and [gaussx Part 5.01](#tutorials-gp-gaussx-5) Stochastic log-determinants, for Lanczos quadrature.
+- [vardax Part 4.01](#tutorials-var-vardax-4) 3DVar with a nonlinear H, which uses vardax's `AveragingKernel` in an assimilation.
 
 (tutorials-optim-argminax-4)=
 ### Part 4 · How does it move: the implicit adjoint (argminax.adjoint)
@@ -251,16 +240,15 @@ At a converged minimum the gradient vanishes for every $\vect{y}$ and $\gvect{\t
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The gain and ∂x̂/∂θ by the implicit function theorem | — | exists (part) G `quickstart`, on `GaussNewtonCG` under `jax.jacobian`, and `averaging_kernel` | one solve per direction, against finite differences, G H is the averaging kernel |
-| 01 | A minimiser as a layer: bilevel problems | — | new, on `hypergradient`, `BilevelSolution` | an outer loss through an inner argmin, learning the prior width, the inner solve's status |
-| 02 | An implicit adjoint that never raises, inside a sampler | — | new, on `safe_implicit_adjoint`, `TolerantLinearSolver` | a fixed point under NUTS, a failed solve becomes a rejected proposal |
+| 00 | The gain and ∂x̂/∂θ by the implicit function theorem, and a minimiser as a layer | — | exists (part) + new, G `quickstart`, on `GaussNewtonCG` under `jax.jacobian`, `averaging_kernel`, `hypergradient`, `BilevelSolution` | one solve per direction, against finite differences, G H is the averaging kernel, bilevel problems, an outer loss through an inner argmin, learning the prior width, the inner solve's status |
+| 01 | An implicit adjoint that never raises, inside a sampler | — | new, on `safe_implicit_adjoint`, `TolerantLinearSolver` | a fixed point under NUTS, a failed solve becomes a rejected proposal |
 
 **Note on 00.** The quickstart's "Implicit differentiation" section derives the identity, and its retrieval reports that the Jacobian agrees with the hand-computed $-\gmat{\Sigma}_{x \mid y} \nabla^2_{\vect{x}\gvect{\theta}} \mathcal{J}$ to $10^{-16}$; the notebook keeps that check and adds the link between the gain and the averaging kernel of Part 3.00.
 
 **Links out**
-- [gaussx Part 0.08](#tutorials-gp-gaussx-0) Differentiating through a solve, for the implicit-function step of a linear solve.
-- [pyrox Part 1.05](#tutorials-gp-pyrox-1) MAP and NUTS over hyperparameters, for the sampler that Part 4.02 runs inside.
-- [vardax Part 11.02](#tutorials-var-vardax-11) `assert_adjoint_calibrated`, a probe of ∂x*/∂y for a learned solver.
+- [gaussx Part 0.03](#tutorials-gp-gaussx-0) Differentiating through a solve, for the implicit-function step of a linear solve.
+- [pyrox Part 1.02](#tutorials-gp-pyrox-1) MAP and NUTS over hyperparameters, for the sampler that Part 4.01 runs inside.
+- [vardax Part 11.01](#tutorials-var-vardax-11) `assert_adjoint_calibrated`, a probe of ∂x*/∂y for a learned solver.
 
 **Part 5 · Adjoint variants (argminax), on another page.** A solver stopped after a fixed number of iterations, as in learned 4D-Var, is not at a stationary point, so the implicit adjoint of Part 4 does not apply; this part compares the implicit adjoint with a checkpointed unroll and shows `OneStep` and `KStep`, which differentiate the last iterate updates only, as the template for writing another adjoint.
 It has 2 notebooks, both from the variational master list `[var 12.3, 12.4]`, and its table is on [the variational page](#tutorials-var-argminax-5).
@@ -278,23 +266,19 @@ A latent Gaussian field with a non-Gaussian likelihood (counts, presence, extrem
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Damped Newton to the mode of a GMRF model | — | new, on `laplace_mode`, `LaplaceModeResult` | precision form, site likelihood, damping, the mode differentiated implicitly |
-| 01 | The covariance form: a GP with a non-Gaussian likelihood | — | new, on `laplace_mode_covariance`, `CovarianceLaplaceResult` | solves against K + Λ_site⁻¹, an iterative gaussx strategy, no N × N matrix |
-| 02 | The site form: Laplace for a Markov GP | — | new, on `laplace_mode_sites`, `SiteLaplaceResult` | a posterior-mean map, damped site naturals, a precision floor |
-| 03 | A differentiable fixed point over Gaussian sites | — | new, on `site_fixed_point`, `SiteFixedPoint` | expectation propagation and posterior-linearisation loops, one solve for the gradient |
+| 00 | Damped Newton to the mode: the precision and covariance forms | — | new, on `laplace_mode`, `LaplaceModeResult`, `laplace_mode_covariance`, `CovarianceLaplaceResult` | GMRF precision form, site likelihood, damping, the mode differentiated implicitly, a GP with a non-Gaussian likelihood, solves against K + Λ_site⁻¹, an iterative gaussx strategy, no N × N matrix |
+| 01 | Gaussian sites: Laplace for a Markov GP and a differentiable fixed point | — | new, on `laplace_mode_sites`, `SiteLaplaceResult`, `site_fixed_point`, `SiteFixedPoint` | a posterior-mean map, damped site naturals, a precision floor, expectation propagation and posterior-linearisation loops, one solve for the gradient |
 
-**Note on 00.** The prior is a gaussx `GaussianMRF` or `IntrinsicGMRF` and the likelihood a site-factorising gaussx likelihood, as the `laplace_mode` docstring names them; the notebook builds the smallest such model (counts on a lattice) and teaches the loop, and the model classes stay with gaussx and pyrox.
-
-**Note on 01.** Its default adjoint is `safe_implicit_adjoint` with GMRES (the `argminax.solve` docstring), so it follows Part 4.02.
+**Note on 00.** The prior is a gaussx `GaussianMRF` or `IntrinsicGMRF` and the likelihood a site-factorising gaussx likelihood, as the `laplace_mode` docstring names them; the notebook builds the smallest such model (counts on a lattice) and teaches the loop, and the model classes stay with gaussx and pyrox. The covariance form's default adjoint is `safe_implicit_adjoint` with GMRES (the `argminax.solve` docstring), so it follows Part 4.01.
 
 **Links out**
-- [gaussx Part 2](#tutorials-gp-gaussx-2) Operators of the precision form, and [gaussx Part 6.02 and 6.03](#tutorials-gp-gaussx-6) Newton steps and EP from the cavity up, for one step's algebra.
+- [gaussx Part 2](#tutorials-gp-gaussx-2) Operators of the precision form, and [gaussx Part 6.01](#tutorials-gp-gaussx-6) Newton, GGN diagonals and EP from the cavity up, for one step's algebra.
 - [gaussx Part 16](#tutorials-optim-gaussx-16) Latent Gaussian models, the pieces beside this loop: the likelihoods, the Laplace model at a mode, Gaussian sites and the INLA designs.
 - [pyrox Part 5](#tutorials-gp-pyrox-5) The precision form, for GMRF and SPDE priors as models.
-- [pyrox Part 10.02, 10.08 and 10.09](#tutorials-gp-pyrox-10) Laplace, INLA and non-Gaussian Markov GPs, for the models that call these loops.
+- [pyrox Part 10.01, 10.02 and 10.03](#tutorials-gp-pyrox-10) Laplace, INLA and non-Gaussian Markov GPs, for the models that call these loops.
 
 (tutorials-optim-gaussx-lgm)=
-## gaussx: latent Gaussian models, the mechanics beside Part 6 (3 notebooks)
+## gaussx: latent Gaussian models, the mechanics beside Part 6 (2 notebooks)
 
 (tutorials-optim-gaussx-16)=
 ### Part 16 · Latent Gaussian models: Laplace, sites and INLA mechanics (gaussx-infer)
@@ -311,20 +295,19 @@ gaussx holds the pieces of its approximation (the likelihood objects, the Laplac
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | The Laplace approximation of a latent Gaussian model | — | new, on `laplace_model`, `LaplaceModel`, `laplace_result`, `LaplaceResult`, `newton_update`, `BernoulliLikelihood`, `PoissonLikelihood` | mode, posterior precision and Laplace marginal, against the R-INLA fixture `bernoulli_rw2_vb` |
-| 01 | Gaussian sites under a covariance prior | — | new, on `site_posterior`, `SitePosterior`, `site_log_evidence`, `site_evidence_correction`, `split_diagonal` | pseudo-observations, the system K + diag(d), the evidence and its correction |
-| 02 | Over the hyperparameters: θ designs and the VB mean correction | — | new, on `theta_design`, `vb_mean_correction` | empirical Bayes, grid and CCD designs, a low-rank correction of the Laplace mean |
+| 01 | Gaussian sites and the hyperparameter design: evidence, θ designs and the VB mean correction | — | new, on `site_posterior`, `SitePosterior`, `site_log_evidence`, `site_evidence_correction`, `split_diagonal`, `theta_design`, `vb_mean_correction` | pseudo-observations, the system K + diag(d), the evidence and its correction, empirical Bayes, grid and CCD designs, a low-rank correction of the Laplace mean |
 
 **Note on 00.** `laplace_model` collects and checks the prior (a `GaussianMRF` or `IntrinsicGMRF`), the likelihood, the projector and the offset, and `LaplaceModel.newton` is one Newton step; the loop is argminax's `laplace_mode` (the docstring of `laplace_model`).
 
-**Note on 02.** The `"ccd"` design is the central composite design R-INLA uses, and the VB correction is checked against the same `bernoulli_rw2_vb` fixture, whose four fits differ only in the correction's subspace.
+**Note on 01.** The `"ccd"` design is the central composite design R-INLA uses, and the VB correction is checked against the same `bernoulli_rw2_vb` fixture, whose four fits differ only in the correction's subspace.
 
 **Links out**
 - [argminax Part 6.00](#tutorials-optim-argminax-6) Damped Newton to the mode of a GMRF model: `laplace_mode`, the Newton loop that 00 runs one step of.
-- pyrox Part 10.08 INLA and 10.02 Laplace ([the GP page](#tutorials-gp-pyrox-10)): the same approximations as pyrox-lgm models.
-- gaussx Part 6.02 Newton, Gauss–Newton and GGN diagonals, and 6.03 EP ([the GP page](#tutorials-gp-gaussx-6)): the curvature and the sites in their general form.
+- pyrox Part 10.02 INLA and 10.01 Laplace ([the GP page](#tutorials-gp-pyrox-10)): the same approximations as pyrox-lgm models.
+- gaussx Part 6.01 Newton, GGN diagonals and EP from the cavity up ([the GP page](#tutorials-gp-gaussx-6)): the curvature and the sites in their general form.
 
 (tutorials-optim-argminax-trained)=
-## argminax Track B: trained, not solved (Part 7, 6 notebooks)
+## argminax Track B: trained, not solved (Part 7, 3 notebooks)
 
 (tutorials-optim-argminax-7)=
 ### Part 7 · The Bayesian learning rule: a Gaussian in the optimiser (argminax.blr)
@@ -341,31 +324,28 @@ A model in training never reaches the minimum, so the transforms of `argminax.bl
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | From a point to a distribution: the rule, with gradient descent as its simplest case | — | new, from M `bayesian_learning_rule`, on `blr_diagonal` | variational objective, natural gradients, zero curvature is weight decay |
-| 01 | A drop-in for Adam: the diagonal rule | — | exists (part) N `blr_walkthrough`, on `blr_diagonal` | minibatch gradient, the squared gradient as an adaptive step, not a posterior width |
-| 02 | The exact curvature: one step to the Kalman measurement update | — | exists (part) N `blr_walkthrough`, M `bayesian_learning_rule`, on `blr_full_rank`, `blr_posterior` | α = 1 is the measurement update, the fixed point is the Laplace of `gauss_newton` |
-| 03 | IVON for deep networks | — | new, on `ivon`, `IVONState` | momentum, a running curvature, weight decay as the prior, a clipped step, effective sample size |
-| 04 | Newton's method and a fixed preconditioner as limits of the rule | — | new, on `newton`, `preconditioned_sgd`, `scale_by_preconditioner` | α = 1 and an indefinite Hessian, a fixed P in an optax chain |
-| 05 | What the variance means: curvature estimates, damping and diagnostics in training | — | exists (part) G `blr`, on `blr_posterior`, `averaging_kernel`, `degrees_of_freedom` | squared gradient against exact curvature, the β/α shift, Monte Carlo at a draw, d_s of a training state |
+| 00 | From a point to a distribution: the rule, and the diagonal rule as a drop-in for Adam | — | exists (part) + new, M `bayesian_learning_rule`, N `blr_walkthrough`, on `blr_diagonal` | variational objective, natural gradients, zero curvature is weight decay, minibatch gradient, the squared gradient as an adaptive step, not a posterior width |
+| 01 | The exact curvature: the Kalman step, the Laplace fixed point and what the variance means in training | — | exists (part) N `blr_walkthrough`, M `bayesian_learning_rule`, G `blr`, on `blr_full_rank`, `blr_posterior`, `averaging_kernel`, `degrees_of_freedom` | α = 1 is the measurement update, the fixed point is the Laplace of `gauss_newton`, squared gradient against exact curvature, the β/α shift, Monte Carlo at a draw, d_s of a training state |
+| 02 | IVON for deep networks, and Newton's method and a fixed preconditioner as limits of the rule | — | new, on `ivon`, `IVONState`, `newton`, `preconditioned_sgd`, `scale_by_preconditioner` | momentum, a running curvature, weight decay as the prior, a clipped step, effective sample size, α = 1 and an indefinite Hessian, a fixed P in an optax chain |
 
-**Note on 00.** The maths page's table "The same rule, other names" supplies the rows of this notebook (gradient descent with weight decay, RMSprop-like scaling, Vprop, Newton, the Laplace approximation, the Kalman step), and its code block `code-blr-gradient-descent` checks the first of them against `blr_diagonal(curvature="identity")`.
+**Note on 00.** The maths page's table "The same rule, other names" supplies the rows of the first part of this notebook (gradient descent with weight decay, RMSprop-like scaling, Vprop, Newton, the Laplace approximation, the Kalman step), and its code block `code-blr-gradient-descent` checks the first of them against `blr_diagonal(curvature="identity")`.
 
-**Note on 02.** The maths page's code block `code-blr-kalman` checks one full-rank step against the Kalman update written with the gain, and the architecture page's "One posterior" gate checks that the precision read by `blr_posterior` equals that of `gauss_newton` at the same point; both checks go in the notebook, which is where the two tracks meet on one problem.
+**Note on 01.** The maths page's code block `code-blr-kalman` checks one full-rank step against the Kalman update written with the gain, and the architecture page's "One posterior" gate checks that the precision read by `blr_posterior` equals that of `gauss_newton` at the same point; both checks go in the notebook, which is where the two tracks meet on one problem.
 
 **Note on the low-rank family.** `blr_low_rank` (SLANG) is taught in Part 8.01 with the full-rank transform on a Bayesian-NN problem, so it has no row here.
 
 **Links out**
-- [gaussx Part 0.02](#tutorials-gp-gaussx-0) Parameterisations: mean–covariance, natural, expectation, for the natural and expectation parameters the rule moves between.
-- [gaussx Part 6.04](#tutorials-gp-gaussx-6) Natural-gradient VI, for the same natural gradient without an optimiser.
+- [gaussx Part 0.01](#tutorials-gp-gaussx-0) Parameterisations: mean–covariance, natural, expectation, for the natural and expectation parameters the rule moves between.
+- [gaussx Part 6.02](#tutorials-gp-gaussx-6) Natural-gradient VI, for the same natural gradient without an optimiser.
 - [gaussx Part 7.01](#tutorials-bnn-gaussx-7) Sequential and online linear models with natural-parameter steps, for the single steps (`blr_diag_update`, `blr_full_update`) that these transforms iterate.
 - [pipekit-train Part 0](#tutorials-var-pipekit-train-5), for the training loop the transforms run in.
 
 **Part 8 · Gaussian posteriors at and around a minimum (argminax), on another page.** This part applies both tracks to problems from the Bayesian-NN master list: the Laplace approximation and its evidence for logistic regression (Parts 2, 3 and 6), low-rank and full-rank posteriors by the Bayesian learning rule (Part 7), and continual learning with one task's posterior as the next prior.
-It has 3 notebooks `[BNN B.10, D.17, D.47]`, and its table is on [the Bayesian-NN page](#tutorials-bnn-argminax-8).
+It has 2 notebooks `[BNN B.10, D.17, D.47]`, and its table is on [the Bayesian-NN page](#tutorials-bnn-argminax-8).
 Its continual-learning notebook waits on a prior that is not isotropic, which the transforms do not take yet (see [Missing](#tutorials-optim-missing)).
 
 (tutorials-optim-argminax-gradient-free)=
-## argminax: without a gradient (Part 9, 3 notebooks)
+## argminax: without a gradient (Part 9, 2 notebooks)
 
 (tutorials-optim-argminax-9)=
 ### Part 9 · Bayesian optimisation of a costly cost (argminax.bayesopt)
@@ -380,14 +360,13 @@ When one run of a model takes minutes, has no gradient or returns a noisy number
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Acquisitions as closed forms | — | new, on `expected_improvement`, `probability_of_improvement`, `lower_confidence_bound`, `Acquisition` | exploration against exploitation, the σ_c = 0 limits with finite gradients |
-| 01 | The ask/tell loop: calibrating one parameter of a costly model | — | exists G `bayesopt`, on `BayesOpt`, `BayesOptState`, `BayesOptResult` | uniform first runs, multistart BFGS on the acquisition, `run` against `ask` and `tell` |
-| 02 | Any surrogate with a mean and a variance | — | new, on `Surrogate` | the `predict(X) → (mean, variance)` protocol, a GP against another surrogate |
+| 00 | Acquisitions as closed forms, and the ask/tell loop calibrating one parameter of a costly model | — | exists (part) + new, G `bayesopt`, on `expected_improvement`, `probability_of_improvement`, `lower_confidence_bound`, `Acquisition`, `BayesOpt`, `BayesOptState`, `BayesOptResult` | exploration against exploitation, the σ_c = 0 limits with finite gradients, uniform first runs, multistart BFGS on the acquisition, `run` against `ask` and `tell` |
+| 01 | Any surrogate with a mean and a variance | — | new, on `Surrogate` | the `predict(X) → (mean, variance)` protocol, a GP against another surrogate |
 
-**Note on 01.** The guide's surrogate is pyrox-gp's `surrogate_fit`, since argminax holds no GP; the notebook uses it and links to pyrox for the GP itself.
+**Note on 00.** The guide's surrogate is pyrox-gp's `surrogate_fit`, since argminax holds no GP; the notebook uses it and links to pyrox for the GP itself.
 
 **Links out**
-- [pyrox Part 14.02](#tutorials-gp-pyrox-14) Bayesian optimisation: EI, UCB and Thompson sampling, for the GP surrogate and the acquisitions argminax does not have.
+- [pyrox Part 14.01](#tutorials-gp-pyrox-14) Bayesian optimisation: EI, UCB and Thompson sampling, for the GP surrogate and the acquisitions argminax does not have.
 
 (tutorials-optim-elsewhere)=
 ## Owned elsewhere
@@ -396,9 +375,9 @@ When one run of a model takes minutes, has no gradient or returns a noisy number
 - **gaussx, on the GP and Bayesian-NN pages**: one step's algebra (a Newton step, a learning-rule step, the Gauss–Newton operator), structured solves, log-determinants and randomised eigendecompositions are gaussx Parts 0, 1, 5 and 6 on [the GP page](#tutorials-gp-gaussx-0) and Part 7 on [the Bayesian-NN page](#tutorials-bnn-gaussx-7).
 - **filterax**: the ensemble Kalman analyses of gaussx-infer are taught through filterax's wrappers of the same names, in filterax [Parts 1 to 5](#tutorials-filter-filterax-1).
 - **integrix**: adjoints through time, the checkpointed backward sweeps of a forward run, are [integrix Part 14](#tutorials-var-integrix-14).
-- **pipekit-cycle**: the adjoint specs that `to_optimistix_adjoint` maps are [pipekit-cycle Part 0.04](#tutorials-var-pipekit-cycle-0).
-- **pyrox**: the GP and latent Gaussian models that call Part 6's loops ([pyrox Part 10](#tutorials-gp-pyrox-10)), the GP surrogate for Part 9 ([pyrox Part 14.02](#tutorials-gp-pyrox-14)), structured kernel interpolation as a GP model ([pyrox Part 4.02](#tutorials-gp-pyrox-4)) and last-layer Laplace ([pyrox Part 19](#tutorials-bnn-pyrox-19)).
-- **vardax**: its observation operators and optimal interpolation ([vardax Parts 1 and 4](#tutorials-var-vardax-1)), its posterior covariances ([vardax Part 10](#tutorials-var-vardax-10)) and the `solver_adjoint` dispatch of a learned solver ([vardax Part 8.03](#tutorials-var-vardax-8)).
+- **pipekit-cycle**: the adjoint specs that `to_optimistix_adjoint` maps are [pipekit-cycle Part 0.01](#tutorials-var-pipekit-cycle-0).
+- **pyrox**: the GP and latent Gaussian models that call Part 6's loops ([pyrox Part 10](#tutorials-gp-pyrox-10)), the GP surrogate for Part 9 ([pyrox Part 14.01](#tutorials-gp-pyrox-14)), structured kernel interpolation as a GP model ([pyrox Part 4.01](#tutorials-gp-pyrox-4)) and last-layer Laplace ([pyrox Part 19](#tutorials-bnn-pyrox-19)).
+- **vardax**: its observation operators and optimal interpolation ([vardax Parts 1 and 4](#tutorials-var-vardax-1)), its posterior covariances ([vardax Part 10](#tutorials-var-vardax-10)) and the `solver_adjoint` dispatch of a learned solver ([vardax Part 8.01](#tutorials-var-vardax-8)).
 - **functax**: the interpolation plans whose `Plan.to_gaussx()` feeds Part 17 are [functax Part 0](#tutorials-nf-functax-0) on the fields page.
 - **radtrax, plumax and the research notebook**: applied retrievals and assimilations, such as the methane single-overpass retrieval `[var 20.3]`, which the variational page keeps in the research notebook.
 

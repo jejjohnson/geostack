@@ -2,7 +2,7 @@
 title: "Bayesian neural networks: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Bayesian neural networks"
-description: "The tutorial map of the Bayesian linear models, basis functions, random features and Bayesian-NN master list: 71 notebooks owned by pyrox, gaussx, kernellib, geonnax, argminax and diagnostix."
+description: "The tutorial map of the Bayesian linear models, basis functions, random features and Bayesian-NN master list: 36 notebooks owned by pyrox, gaussx, kernellib, geonnax, argminax and diagnostix."
 label: "tutorials-bnn"
 date: "2026-12-08"
 keywords: ["tutorials", "Bayesian neural networks", "pyrox", "gaussx", "kernellib", "geonnax", "argminax", "diagnostix"]
@@ -11,7 +11,7 @@ keywords: ["tutorials", "Bayesian neural networks", "pyrox", "gaussx", "kernelli
 +++ {"part": "abstract"}
 
 This page maps the master list on Bayesian linear models, basis functions, random features and Bayesian neural networks (152 IDs) onto the libraries that will teach it.
-pyrox owns 60 notebooks, gaussx 3, geonnax 3, argminax 3, and kernellib and diagnostix one each; the fixed feature maps of A.6 are functax's and sit on [the fields page](#tutorials-nf-functax-1).
+pyrox owns 28 notebooks, gaussx 2, geonnax 2, argminax 2, and kernellib and diagnostix one each; the fixed feature maps of A.6 are functax's and sit on [the fields page](#tutorials-nf-functax-1).
 Many IDs are already placed on [the GP page](#tutorials-gp) and appear here only as pointers, and the applied case studies stay in the research notebook.
 Most of the missing features are Bayesian layers, samplers, post-hoc calibration and physics constraints.
 
@@ -19,11 +19,11 @@ Most of the missing features are Bayesian layers, samplers, post-hoc calibration
 
 The master list is `research_notebook/projects/bayesian_nns/TUTORIAL_MASTER_LIST.md`, and its owners were checked against the stack's capability indexes and each repo's `origin/main` on 8 December 2026.
 The status marks (port, new, exists, missing) and the source codes (R research notebook, P pyrox docs) are defined on [the map](#library-tutorials).
-Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.04, geonnax Part 10 and diagnostix Part 0.04.
-A pointer such as `pyrox Part 10.02` means that part of the merged series.
+Part numbers continue the series of the GP page and the map: pyrox Parts 15–23, gaussx Part 7, kernellib Part 4.02, geonnax Part 10 and diagnostix Part 0.03.
+A pointer such as `pyrox Part 10.01` means that part of the merged series.
 
 (tutorials-bnn-pyrox)=
-## pyrox: Bayesian neural networks and parametric Bayes (60 notebooks)
+## pyrox: Bayesian neural networks and parametric Bayes (28 notebooks)
 
 These parts assume [pyrox Part 1](#tutorials-gp-pyrox-1) on the GP page, which writes a model as a NumPyro program and runs MAP and NUTS on it; every network below is written the same way.
 
@@ -42,21 +42,14 @@ Bayesian linear regression in precision form is the model that fixed, random and
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Bayesian linear regression in precision form with `MultivariateNormalPrecision` | A.2 | port R `gaussian_processes/notebooks/10_ppl/numpyro_precision` | precision form, natural parameters, NumPyro model |
-| 01 | Empirical Bayes for linear models: type-II ML for the prior scale and the evidence | A.5 | new, on `last_layer_laplace`, `LastLayerLaplace.optimize_prior_precision` | type-II ML, evidence, prior scale; noise scale unverified |
-| 02 | Random Fourier features as a shallow network: fixed, learned and ensembled | A.9 | exists P `rff_as_neural_networks` | fixed, learned and ensembled frequencies |
-| 03 | Heteroscedastic RFF with a mean and log-noise head | A.11 | new, on `RBFFourierFeatures`, `GaussianRegressionHead` | mean head, log-noise head |
-| 04 | The arc-cosine kernel and its random features | C.3 | new, on `ArcCosineFourierFeatures` | infinite-width link, feature map of the kernel |
-| 05 | Shared spectral bases: Laplacian eigenfunctions behind VFF and HSGP | C.9 | new, on `HSGPFeatures`, `pyrox_gp._basis` | Laplacian eigenfunctions, spectral density, shared code |
-| 06 | Prior predictive checks for BNNs | C.7 | new | sample the prior, look at the functions |
+| 00 | Bayesian linear regression in precision form, with empirical Bayes for the prior scale | A.2, A.5 | port + new, R `gaussian_processes/notebooks/10_ppl/numpyro_precision`, on `MultivariateNormalPrecision`, `last_layer_laplace`, `LastLayerLaplace.optimize_prior_precision` | precision form, natural parameters, NumPyro model, type-II ML, evidence, prior scale; noise scale unverified |
+| 01 | Random Fourier features as a shallow network: fixed, learned, ensembled and heteroscedastic | A.9, A.11 | exists + new, P `rff_as_neural_networks`, on `RBFFourierFeatures`, `GaussianRegressionHead` | fixed, learned and ensembled frequencies, mean head, log-noise head |
+| 02 | Beyond Fourier features: the arc-cosine kernel and shared Laplacian eigenfunctions | C.3, C.9 | new, on `ArcCosineFourierFeatures`, `HSGPFeatures`, `pyrox_gp._basis` | infinite-width link, feature map of the kernel, Laplacian eigenfunctions, spectral density, shared code (VFF, HSGP) |
+| 03 | Prior predictive checks for BNNs | C.7 | new | sample the prior, look at the functions |
 
-**Note on 00.** The GP list calls it G `numpyro_precision` [GP 11.2], but the notebook is in the research notebook and the class now lives in pyrox-gauss.
+**Note on 00.** The GP list calls the precision-form notebook G `numpyro_precision` [GP 11.2], but the notebook is in the research notebook and the class now lives in pyrox-gauss. `last_layer_laplace` is exact for a linear head, and learning the noise scale is unverified.
 
-**Note on 01.** `last_layer_laplace` is exact for a linear head, and learning the noise scale is unverified.
-
-**Note on 04.** The kernel itself is missing in kernellib, see [the GP page](#tutorials-gp).
-
-**Note on 05.** A design-level item; the tutorial shows the shared code.
+**Note on 02.** The arc-cosine kernel itself is missing in kernellib, see [the GP page](#tutorials-gp). The shared spectral bases are a design-level item; the tutorial shows the shared code.
 
 (tutorials-bnn-pyrox-16)=
 ### Part 16 · Likelihoods and classification (pyrox core, pyrox-gp)
@@ -72,22 +65,14 @@ The Gaussian head is one likelihood among many, and swapping it for a robust, co
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Gaussian, Student-t and Laplace likelihoods: robust regression | A.18 | new, on `DistLikelihood`, `pyrox_gp.StudentTLikelihood` | heavy tails, robustness, ν |
-| 01 | Log-Gaussian Cox process: spatial point-process intensity | A.23 | new, on `pyrox_gp.PoissonLikelihood` or `pyrox_lgm.Poisson` | λ = exp f, Poisson counts, spatial intensity |
-| 02 | Warped regression with a Box–Cox transform | A.24 | new, on `WarpedGaussianLikelihood` | monotone bijection, Box–Cox |
-| 03 | Warped regression with a normalizing-flow bijection | A.25 | new, on `WarpedGaussianLikelihood` and gauss_flows bijections | flow bijection, change of variables |
-| 04 | Bayesian logistic regression, Bishop §4.5 | B.1 | new, on `DistLikelihood` | Bernoulli likelihood, Bishop §4.5 |
-| 05 | Probit against logit | B.2 | new | link function, Φ against σ |
-| 06 | Bayesian softmax regression | B.6 | new | categorical likelihood, softmax weights |
-| 07 | Ordinal regression with a cumulative link | B.8 | new | cumulative link, ordered thresholds (NumPyro distributions only) |
-| 08 | Multi-label classification: independent against structured priors | B.9 | new | independent labels against shared prior (NumPyro distributions only) |
-| 09 | Variational logistic and softmax regression | B.11 | new | mean-field and full-rank guides, ELBO |
-| 10 | HMC and NUTS for small Bayesian classifiers | B.12 | new | gradient-based sampling, small classifiers |
-| 11 | Random features with Bayesian logistic regression | B.14 | new | kernel classification, RFF features |
+| 00 | Beyond Gaussian noise: robust, count and warped likelihoods | A.18, A.23, A.24, A.25 | new, on `DistLikelihood`, `pyrox_gp.StudentTLikelihood`, `pyrox_gp.PoissonLikelihood` or `pyrox_lgm.Poisson`, `WarpedGaussianLikelihood` and gauss_flows bijections | heavy tails, robustness, ν, λ = exp f, Poisson counts, spatial intensity, monotone bijection, Box–Cox, flow bijection, change of variables |
+| 01 | Bayesian logistic, probit and softmax regression | B.1, B.2, B.6 | new, on `DistLikelihood` | Bernoulli likelihood, Bishop §4.5, link function, Φ against σ, categorical likelihood, softmax weights |
+| 02 | Ordinal and multi-label classification | B.8, B.9 | new | cumulative link, ordered thresholds, independent labels against shared prior (NumPyro distributions only) |
+| 03 | Inference for small Bayesian classifiers: variational guides, NUTS and random features | B.11, B.12, B.14 | new | mean-field and full-rank guides, ELBO, gradient-based sampling, small classifiers, kernel classification, RFF features |
 
-**Note on 03.** Whether `WarpedGaussianLikelihood` accepts a flow bijection is unverified.
+**Note on 00.** Whether `WarpedGaussianLikelihood` accepts a flow bijection is unverified.
 
-**Note on 05.** NumPyro distributions only, no pyrox name beyond `DistLikelihood`.
+**Note on 01.** The probit-against-logit comparison uses NumPyro distributions only, with no pyrox name beyond `DistLikelihood`.
 
 (tutorials-bnn-pyrox-17)=
 ### Part 17 · Point estimates, priors and tempering (pyrox core, pyrox-nn)
@@ -103,17 +88,13 @@ A point estimate is the posterior with its mass thrown away, so the part reads r
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | MLE against MAP on one architecture | D.1 | new, on `ensemble_map` | same architecture, prior-tuning sweep |
-| 01 | Regularisation as a prior: L2, L1 and elastic net | D.2 | new | L2 ↔ Gaussian, L1 ↔ Laplace, elastic net |
-| 02 | Prior elicitation: Gaussian, Laplace, horseshoe, mixture | D.44 | new, on `DenseVariational` | Gaussian, Laplace, horseshoe, mixture priors (user prior factory) |
-| 03 | Cold posteriors | D.42 | new | tempering the posterior, prior weight |
-| 04 | KL annealing and the β-tempered ELBO | A.32, D.43 | new | β on the KL term, annealing schedule |
-| 05 | Posterior predictive checks and residual diagnostics | D.45 | new | replicated data, residuals |
-| 06 | Bayesian model averaging, marginal likelihood, WAIC and LOO | D.46 | new | evidence, WAIC, LOO; BNN case unverified |
+| 00 | MLE, MAP and regularisation as a prior: L2, L1, elastic net and prior elicitation | D.1, D.2, D.44 | new, on `ensemble_map`, `DenseVariational` | same architecture, prior-tuning sweep, L2 ↔ Gaussian, L1 ↔ Laplace, elastic net, Gaussian, Laplace, horseshoe and mixture priors (user prior factory) |
+| 01 | Tempering: cold posteriors and the KL-annealed β-ELBO | D.42, A.32, D.43 | new | tempering the posterior, prior weight, β on the KL term, annealing schedule |
+| 02 | Checking the prior and the model: posterior predictive checks, model averaging, WAIC and LOO | D.45, D.46 | new | replicated data, residuals, evidence, WAIC, LOO; BNN case unverified |
 
-**Note on 03.** The tempering weight is `prior_weight` in the estimators.
+**Note on 01.** The tempering weight is `prior_weight` in the estimators.
 
-**Note on 06.** `pyrox_lgm.diagnostics` has WAIC and CPO for LGMs; PSIS is in integrix; for a BNN this is unverified.
+**Note on 02.** `pyrox_lgm.diagnostics` has WAIC and CPO for LGMs; PSIS is in integrix; for a BNN this is unverified.
 
 (tutorials-bnn-pyrox-18)=
 ### Part 18 · The regression masterclass in nine models (pyrox, pyrox-nn)
@@ -130,20 +111,12 @@ Nine models fit the same regression data, from exact Bayesian linear regression 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Model 1: Bayesian linear regression with polynomial features, exact and by NUTS | A.4, A.33 | new | exact against NUTS, polynomial basis |
-| 01 | Model 2: a MAP network by SVI with `AutoDelta` | A.34, A.43 | new | point estimate, AutoDelta, deterministic baseline |
-| 02 | Model 3: MC dropout as approximate Bayes | A.35, D.30 | new | dropout masks at test time |
-| 03 | Model 4: a small BNN by NUTS | A.36, D.21 | new | weight-space sampling, small network |
-| 04 | Model 5: SVR through random Fourier features | A.37 | new | BLR on random features |
-| 05 | Model 6: an RFF GP with a hierarchical prior on the signal variance | A.38, A.12 | new | hierarchical prior, signal variance |
-| 06 | Model 7: a deep GP by stacked random Fourier layers | A.39, C.5 | exists P `deep_random_fourier_features` | stacked random Fourier layers |
-| 07 | Model 8: last-layer Bayes, a linear head on penultimate features | A.40, D.27 | new | BLR on penultimate features |
-| 08 | Model 9: mean-field VI over all weights, Bayes by backprop | A.41, D.16 | new, on `DenseReparameterization` | Bayes by backprop, reparameterisation |
-| 09 | Calibration and predictive shootout across the nine models | A.42, H.9 | new | calibration, predictive scores across nine models |
-| 10 | The same nine models for classification | H.10 | new | same models, Bernoulli head |
-| 11 | The `EstimatorBase` facade | A.45 | new | estimator facade; code only, no notebook |
+| 00 | Fitting one regression four ways: exact, MAP, MC dropout and NUTS | A.4, A.33, A.34, A.43, A.35, D.30, A.36, D.21 | new | exact against NUTS, polynomial basis, point estimate, AutoDelta, deterministic baseline, dropout masks at test time, weight-space sampling, small network |
+| 01 | Random-feature models: SVR, a hierarchical RFF GP and a deep GP of stacked layers | A.37, A.38, A.12, A.39, C.5 | exists + new, P `deep_random_fourier_features` | BLR on random features, hierarchical prior, signal variance, stacked random Fourier layers |
+| 02 | Last-layer Bayes and Bayes by backprop | A.40, D.27, A.41, D.16 | new, on `DenseReparameterization` | BLR on penultimate features, Bayes by backprop, reparameterisation |
+| 03 | Calibration and predictive shootout across the nine models, for regression and classification | A.42, H.9, H.10, A.45 | new | calibration, predictive scores across nine models, same models with a Bernoulli head, `EstimatorBase` facade (code only, no notebook) |
 
-**Note on 02.** Pyrox dropped `MCDropout`; use `equinox.nn.Dropout` with `inference=False`.
+**Note on 00.** For the MC dropout model, pyrox dropped `MCDropout`; use `equinox.nn.Dropout` with `inference=False`.
 
 (tutorials-bnn-pyrox-19)=
 ### Part 19 · Posteriors of a trained network (pyrox-nn, pyrox-flows)
@@ -159,15 +132,13 @@ A Gaussian fitted at the MAP of a trained network is the cheapest posterior, and
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Last-layer Laplace | D.26 | new, on `last_layer_laplace` | Laplace on the head, Gaussian noise only (Gaussian noise only) |
-| 01 | Linearised Laplace predictive on a small network | D.10 | new, on `last_layer_laplace` with a filter selecting every weight | Jacobian of the network, dense for small nets |
-| 02 | Subnetwork inference | D.29 | new, on the `param_filter` of `last_layer_laplace` | Gaussian on a subset of weights |
-| 03 | Normalizing-flow posteriors over weights | D.18 | new, on `pyrox_flows.FlowGuide` | flexible q over weights, change of variables |
-| 04 | Reparameterisation tricks: local reparameterisation, flipout, weight norm | D.19 | new, on `DenseFlipout`, `DenseReparameterization` | local reparameterisation, flipout, weight norm |
+| 00 | Laplace on a trained network: the last layer, the linearised predictive and subnetworks | D.26, D.10, D.29 | new, on `last_layer_laplace`, its `param_filter` | Laplace on the head, Gaussian noise only, Jacobian of the network, dense for small nets, a filter selecting every weight, Gaussian on a subset of weights |
+| 01 | Normalizing-flow posteriors over weights | D.18 | new, on `pyrox_flows.FlowGuide` | flexible q over weights, change of variables |
+| 02 | Reparameterisation tricks: local reparameterisation, flipout, weight norm | D.19 | new, on `DenseFlipout`, `DenseReparameterization` | local reparameterisation, flipout, weight norm |
 
-**Note on 01.** The Jacobian is dense: small networks only.
+**Note on 00.** The linearised Jacobian is dense: small networks only.
 
-**Note on 04.** Local reparameterisation and weight norm are unverified.
+**Note on 02.** Local reparameterisation and weight norm are unverified.
 
 (tutorials-bnn-pyrox-20)=
 ### Part 20 · Bayesian layers (pyrox-nn, edward2-style)
@@ -184,13 +155,10 @@ Edward2-style layers put the uncertainty inside the architecture, each with its 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Variational dropout with learned rates | D.31 | new, on `DenseVariationalDropout` | learned per-weight rates |
-| 01 | Deterministic variational inference: analytic moment propagation | D.32 | new, on `DenseDVI` | analytic moments, no sampling |
-| 02 | Rank-1 layers and BatchEnsemble | D.33 | new, on `DenseRank1` | shared W, rank-1 members, BatchEnsemble |
-| 03 | Heteroscedastic output layers: low-rank plus diagonal noise | D.34 | new, on `MCSoftmaxDenseFA`, `MCSigmoidDenseFA` | factor-analysis noise, MC softmax and sigmoid |
-| 04 | Horseshoe shrinkage and ARD | D.35 | new, on `DenseHierarchical` | local and global shrinkage, ARD |
-| 05 | Noise contrastive priors | D.36 | new, on `NCPNormalOutput`, `DenseNCP` | prior on the outputs, noise contrastive |
-| 06 | Bayesian attention | D.41 | new, on `MultiHeadAttentionBE` | random attention weights; variational layer missing |
+| 00 | Variational dropout and deterministic variational inference | D.31, D.32 | new, on `DenseVariationalDropout`, `DenseDVI` | learned per-weight rates, analytic moments, no sampling |
+| 01 | Cheap uncertainty in the output: rank-1 layers, BatchEnsemble and heteroscedastic noise | D.33, D.34 | new, on `DenseRank1`, `MCSoftmaxDenseFA`, `MCSigmoidDenseFA` | shared W, rank-1 members, BatchEnsemble, factor-analysis noise, MC softmax and sigmoid |
+| 02 | Priors on weights and outputs: horseshoe shrinkage, ARD and noise contrastive priors | D.35, D.36 | new, on `DenseHierarchical`, `NCPNormalOutput`, `DenseNCP` | local and global shrinkage, ARD, prior on the outputs, noise contrastive |
+| 03 | Bayesian attention | D.41 | new, on `MultiHeadAttentionBE` | random attention weights; variational layer missing |
 
 (tutorials-bnn-pyrox-21)=
 ### Part 21 · Distance-aware uncertainty (pyrox-nn on geonnax)
@@ -205,11 +173,10 @@ A distance-aware output layer replaces the softmax head by a GP in feature space
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The random-feature GP output layer and its Laplace covariance | D.28, B.17 | new, on `RandomFeatureGaussianProcess`, `LaplaceRandomFeatureCovariance` | random features, Laplace covariance |
-| 01 | SNGP: spectral normalisation and the GP head, for classification | D.48, B.16 | new, on geonnax `SpectralNormalization` | bi-Lipschitz features, GP head, classification |
-| 02 | DUE: spectral normalisation and an inducing-point GP head | D.49 | new | spectral norm plus inducing-point GP |
+| 00 | SNGP: the random-feature GP output layer, its Laplace covariance and spectral normalisation | D.28, B.17, D.48, B.16 | new, on `RandomFeatureGaussianProcess`, `LaplaceRandomFeatureCovariance`, geonnax `SpectralNormalization` | random features, Laplace covariance, bi-Lipschitz features, GP head, classification |
+| 01 | DUE: spectral normalisation and an inducing-point GP head | D.49 | new | spectral norm plus inducing-point GP |
 
-**Note on 02.** That pyrox-gp's `SparseGPPrior` can sit on a network feature extractor is unverified.
+**Note on 01.** That pyrox-gp's `SparseGPPrior` can sit on a network feature extractor is unverified.
 
 (tutorials-bnn-pyrox-22)=
 ### Part 22 · Ensembles (pyrox core)
@@ -224,11 +191,10 @@ An ensemble of independently trained networks approximates the posterior by its 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Deep ensembles | E.1 | new, on `ensemble_map`, `ensemble_predict` | independent MAP fits, mixture of Gaussians |
-| 01 | Hyper-deep ensembles on rank-1 layers | E.6 | new | rank-1 members, hyperparameter sweep |
-| 02 | Deep ensembles against mean-field VI and Laplace: a calibration shootout | E.7 | new | ensembles, MFVI and Laplace on one scoreboard |
+| 00 | Deep ensembles, and hyper-deep ensembles on rank-1 layers | E.1, E.6 | new, on `ensemble_map`, `ensemble_predict` | independent MAP fits, mixture of Gaussians, rank-1 members, hyperparameter sweep |
+| 01 | Deep ensembles against mean-field VI and Laplace: a calibration shootout | E.7 | new | ensembles, MFVI and Laplace on one scoreboard |
 
-**Note on 01.** The substrate is `DenseRank1`; pipekit-train's `HyperSweep` is the sweep half.
+**Note on 00.** The substrate of the hyper-deep ensembles is `DenseRank1`; pipekit-train's `HyperSweep` is the sweep half.
 
 (tutorials-bnn-pyrox-23)=
 ### Part 23 · Bayesian neural fields (pyrox-nn)
@@ -242,32 +208,30 @@ A neural field is a network from coordinates to values, and putting a posterior 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A Bayesian SIREN | G.1 | exists P `siren_inr` | sine activations, mean-field weights unverified (the mean-field-weights part is unverified) |
-| 01 | A Bayesian INR by last-layer Laplace on a SIREN | G.2 | new | last-layer Laplace, uncertainty over an image |
-| 02 | The BNF layer family and the `BNFEstimator` runners | G.5 | new | BNF layers, estimator runners; code only, no notebook |
-| 03 | The Bayesian neural fields flagship demo | G.6 | new | flagship demo |
+| 00 | A Bayesian SIREN, and a Bayesian INR by last-layer Laplace | G.1, G.2 | exists + new, P `siren_inr` | sine activations, mean-field weights unverified, last-layer Laplace, uncertainty over an image |
+| 01 | The BNF layer family, the `BNFEstimator` runners and the flagship demo | G.5, G.6 | new | BNF layers, estimator runners (code only, no notebook), flagship demo |
 
 **Links out**
-- pyrox Part 10.02 Laplace, Part 10.03 Gauss–Newton: the mechanics behind Part 19.
-- pyrox Part 8.04 Guide families: the variational families used in Part 16.09 and Part 18.08.
-- pyrox Part 1.01 Three ways to write the moment form: the three model-writing patterns the masterclass reuses.
-- pyrox Part 13.01 Ensemble primitives and Part 13.02 Ensemble MAP and VI runners: the substrate of Part 22.
-- pyrox Part 9.00 Random-feature GPs, Part 9.01 Hilbert-space GPs, Part 9.02 Variational Fourier features: the GP side of Part 15 and Part 18.
-- pyrox Part 2.03 Deep kernels: the NN-warped alternative to Model 7.
-- pyrox Part 14.00 Scoring a GP's predictions: the scores used in Part 18.09 and Part 22.02.
-- gaussx Part 6.02 Newton, Gauss–Newton and GGN diagonals: the curvature objects behind Part 19.
-- gaussx Part 6.04 Natural-gradient VI: the natural-gradient step for Part 18.08.
-- gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: the closed form that Part 15 and Model 1 compare against.
+- pyrox Part 10.01 Laplace and its relatives, Gauss–Newton among them: the mechanics behind Part 19.
+- pyrox Part 8.02 Guide families: the variational families used in Part 16.03 and Part 18.02.
+- pyrox Part 1.00 Three ways to write the moment form: the three model-writing patterns the masterclass reuses.
+- pyrox Part 13.01 Ensemble primitives and runners: the substrate of Part 22.
+- pyrox Part 9.00 Random-feature and Hilbert-space GPs, and Part 9.01 Variational Fourier features: the GP side of Part 15 and Part 18.
+- pyrox Part 2.01 Deep kernels: the NN-warped alternative to the deep GP of Part 18.01.
+- pyrox Part 14.00 Scoring a GP's predictions: the scores used in Part 18.03 and Part 22.01.
+- gaussx Part 6.01 Newton, Gauss–Newton and GGN diagonals: the curvature objects behind Part 19.
+- gaussx Part 6.02 Natural-gradient VI: the natural-gradient step for Part 18.02.
+- gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: the closed form that Part 15 and Part 18.00 compare against.
 - kernellib Part 3.00 Random Fourier and orthogonal random features: the feature maps Part 15 builds on.
-- argminax Part 8.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.01 and Part 19.00.
-- diagnostix Part 0.04 Reliability diagrams and calibration error for regression and classification: how Part 18.09 and Part 22.02 are scored.
-- geonnax Part 10.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.03 and Part 20.03.
-- pipekit docs notebooks `pipekit_train_numpyro_svi`, `pipekit_train_numpyro_mcmc`, `pipekit_train_blackjax` (no numbered series): fitting the same Bayesian regression with three engines, for Part 18.00 and Part 18.03.
-- gauss_flows `gauss_flows_maps.bijections` (no numbered series): the bijections for Part 16.03 and Part 19.03.
-- integrix `pareto_smoothed_log_weights` (no numbered series): PSIS for Part 17.06.
+- argminax Part 8.00 Laplace and the evidence of a Gaussian model: the evidence behind Part 15.00 and Part 19.00.
+- diagnostix Part 0.03 Reliability diagrams and calibration error for regression and classification: how Part 18.03 and Part 22.01 are scored.
+- geonnax Part 10.00 Heteroscedastic regression heads: the deterministic heads under the Bayesian ones in Part 15.01 and Part 20.01.
+- pipekit docs notebooks `pipekit_train_numpyro_svi`, `pipekit_train_numpyro_mcmc`, `pipekit_train_blackjax` (no numbered series): fitting the same Bayesian regression with three engines, for Part 18.00.
+- gauss_flows `gauss_flows_maps.bijections` (no numbered series): the bijections for Part 16.00 and Part 19.01.
+- integrix `pareto_smoothed_log_weights` (no numbered series): PSIS for Part 17.02.
 
 (tutorials-bnn-gaussx)=
-## gaussx: the Gaussian and structured linear algebra (3 notebooks)
+## gaussx: the Gaussian and structured linear algebra (2 notebooks)
 
 (tutorials-bnn-gaussx-7)=
 ### Part 7 · Bayesian linear models (gaussx-infer)
@@ -283,16 +247,15 @@ A linear model with Gaussian noise and a Gaussian prior is a linear-Gaussian upd
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Bayesian linear regression as a linear-Gaussian update | A.1 | new, on `linear_gaussian_update`, `conditional` | linear-Gaussian update, conditional |
-| 01 | Sequential and online linear models with natural-parameter steps | A.3 | new, on `blr_diag_update`, `blr_full_update` | natural-parameter steps, damped learning rule |
-| 02 | Online logistic regression: a Laplace step with a rank-1 covariance update | B.5 | new | Laplace step, rank-1 covariance |
+| 01 | Sequential and online linear models: natural-parameter steps and a rank-1 logistic Laplace step | A.3, B.5 | new, on `blr_diag_update`, `blr_full_update` | natural-parameter steps, damped learning rule, Laplace step, rank-1 covariance |
 
-**Note on 01.** These are damped Bayesian-learning-rule steps; the Sherman–Morrison rank-1 form named in the master list is unverified, and gaussx Part 0.03 already covers sequential Bayesian updates.
+**Note on 01.** These are damped Bayesian-learning-rule steps; the Sherman–Morrison rank-1 form named in the master list is unverified, and gaussx Part 0.01 already covers sequential Bayesian updates.
 
 **Links out**
-- gaussx Part 0.03 Bayesian updates, sequential and batch: the Gaussian update this part builds on.
-- gaussx Part 0.02 Parameterisations: the natural form used in 4.01.
+- gaussx Part 0.01 Bayesian updates, sequential and batch: the Gaussian update this part builds on.
+- gaussx Part 0.01 Parameterisations: the natural form used in 7.01.
 - pyrox Part 15.00 Bayesian linear regression in precision form: the NumPyro version of the same model.
-- pyrox Part 16.04 Bayesian logistic regression: the likelihood side of 4.02.
+- pyrox Part 16.01 Bayesian logistic regression: the likelihood side of 7.01.
 
 (tutorials-bnn-kernellib)=
 ## kernellib: kernels and kernel methods (1 notebook)
@@ -308,7 +271,7 @@ Kernel ridge regression, MAP linear regression and the GP posterior mean are one
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 04 | Kernel ridge regression, MAP linear regression and the GP mean: three views of one estimator | A.17 | new, on `KRR`, `Falkon` | KRR, MAP-BLR, GP mean; Falkon for scale |
+| 02 | Kernel ridge regression, MAP linear regression and the GP mean: three views of one estimator | A.17 | new, on `KRR`, `Falkon` | KRR, MAP-BLR, GP mean; Falkon for scale |
 
 **Links out**
 - kernellib Part 4.00 Kernel ridge regression: the estimator itself.
@@ -316,7 +279,7 @@ Kernel ridge regression, MAP linear regression and the GP posterior mean are one
 - gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update: the MAP linear model view.
 
 (tutorials-bnn-geonnax)=
-## geonnax: deterministic network cores and encoders (3 notebooks)
+## geonnax: deterministic network cores and encoders (2 notebooks)
 
 (tutorials-bnn-geonnax-10)=
 ### Part 10 · Output heads and constraints
@@ -330,19 +293,18 @@ The deterministic output heads are the point-estimate side of the Bayesian ones:
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Heteroscedastic regression heads with the Gaussian NLL | A.19 | new, on `GaussianRegressionHead`, `HeteroscedasticHead` | mean and variance heads, Gaussian NLL |
-| 01 | Mixture density networks | A.20 | new, on `MixtureOfGaussiansDenseHead` | mixture of Gaussians, multimodal outputs |
-| 02 | Spectral normalisation and other regularisers read as priors | D.3 | new, on `SpectralNormalization` | spectral norm; Jacobian penalty missing |
+| 00 | Heteroscedastic and mixture-density output heads | A.19, A.20 | new, on `GaussianRegressionHead`, `HeteroscedasticHead`, `MixtureOfGaussiansDenseHead` | mean and variance heads, Gaussian NLL, mixture of Gaussians, multimodal outputs |
+| 01 | Spectral normalisation and other regularisers read as priors | D.3 | new, on `SpectralNormalization` | spectral norm; Jacobian penalty missing |
 
 **Links out**
-- pyrox Part 15.03 Heteroscedastic RFF with a mean and log-noise head: the Bayesian head.
-- pyrox Part 3.05 Heteroscedastic noise: the GP version of 10.00.
-- pyrox Part 21.01 SNGP: the use of spectral normalisation in a distance-aware model.
+- pyrox Part 15.01 Heteroscedastic RFF with a mean and log-noise head: the Bayesian head.
+- pyrox Part 3.02 Heteroscedastic noise: the GP version of 10.00.
+- pyrox Part 21.00 SNGP: the use of spectral normalisation in a distance-aware model.
 
 (tutorials-bnn-argminax)=
-## argminax: optimisation with uncertainty at the minimum (3 notebooks)
+## argminax: optimisation with uncertainty at the minimum (2 notebooks)
 
-argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so three rows go there, as Part 8 of [its series](#tutorials-optim).
+argminax owns the Laplace, evidence and Bayesian-learning-rule names (`argminax.curvature`, `argminax.diagnose`, `argminax.blr`), so two rows go there, as Part 8 of [its series](#tutorials-optim).
 
 (tutorials-bnn-argminax-8)=
 ### Part 8 · Gaussian posteriors at and around a minimum
@@ -358,17 +320,14 @@ A Gaussian at a minimum, its evidence and its natural-gradient refinements are o
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Laplace approximation of logistic regression | B.10 | new, on `laplace_mode`, `Laplace`, `evidence`, `optimize_prior_precision` | mode, Hessian, evidence, prior precision |
-| 01 | Low-rank and full-rank Gaussian posteriors by the Bayesian learning rule | D.17 | new, on `blr_low_rank`, `blr_full_rank`, `blr_posterior` | Bayesian learning rule, structured covariance |
-| 02 | Continual learning: the posterior of one task as the prior of the next | D.47 | new, on `argminax.blr` with `blr_posterior` | posterior as next prior; non-isotropic carry unverified |
+| 01 | Low-rank and full-rank Gaussian posteriors by the Bayesian learning rule, and continual learning | D.17, D.47 | new, on `blr_low_rank`, `blr_full_rank`, `blr_posterior`, `argminax.blr` | Bayesian learning rule, structured covariance, posterior of one task as the prior of the next; non-isotropic carry unverified |
 
-**Note on 01.** Existing notebook `blr_walkthrough` is the starting point.
-
-**Note on 02.** The prior is isotropic around a given mean, which is what carrying a posterior forward needs; whether a non-isotropic carry works is unverified.
+**Note on 01.** Existing notebook `blr_walkthrough` is the starting point for the low-rank and full-rank part. For continual learning, the prior is isotropic around a given mean, which is what carrying a posterior forward needs; whether a non-isotropic carry works is unverified.
 
 **Links out**
-- gaussx Part 6.02 Newton, Gauss–Newton and GGN diagonals: the curvature that Laplace uses.
-- gaussx Part 6.04 Natural-gradient VI: the same natural-gradient idea without an optimiser.
-- pyrox Part 10.02 Laplace: the GP use of the same machinery.
+- gaussx Part 6.01 Newton, Gauss–Newton and GGN diagonals: the curvature that Laplace uses.
+- gaussx Part 6.02 Natural-gradient VI: the same natural-gradient idea without an optimiser.
+- pyrox Part 10.01 Laplace: the GP use of the same machinery.
 - pyrox Part 19.00 Last-layer Laplace: the network use.
 
 (tutorials-bnn-diagnostix)=
@@ -386,13 +345,13 @@ A probabilistic prediction is calibrated when the stated confidence matches the 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 04 | Reliability diagrams and calibration error for regression and classification | F.1, B.18 | new, on `reliability`, `coverage`, `calibration_ranks`, `brier_score` | reliability, coverage, rank histogram, Brier; ECE unverified |
+| 03 | Reliability diagrams and calibration error for regression and classification | F.1, B.18 | new, on `reliability`, `coverage`, `calibration_ranks`, `brier_score` | reliability, coverage, rank histogram, Brier; ECE unverified |
 
-**Note on 04.** An ECE number is not a named score in diagnostix; unverified whether `reliability` returns it.
+**Note on 03.** An ECE number is not a named score in diagnostix; unverified whether `reliability` returns it.
 
 **Links out**
 - pyrox Part 14.00 Scoring a GP's predictions: the CRPS and coverage side.
-- pyrox Part 18.09 Calibration and predictive shootout across the nine models: the use of these scores.
+- pyrox Part 18.03 Calibration and predictive shootout across the nine models: the use of these scores.
 
 (tutorials-bnn-elsewhere)=
 ## Owned elsewhere (listed, not scoped)
@@ -404,23 +363,23 @@ Items [the GP page](#tutorials-gp) already places (flagged 🔁 in the master li
 - [A.10] SSGP, the sparse spectrum GP (not flagged, but pyrox Part 9.00's title names SSGP and [GP 7.7] is the same item) → pyrox Part 9.00
 - [A.13] VSSGP, a variational posterior over RFF frequencies (not flagged, same as [GP 7.17]) → pyrox Part 9.00
 - [A.14] Orthogonal random features (not flagged, same as [GP 7.11]) → kernellib Part 3.00
-- [A.15] HSGP → pyrox Part 9.01 [GP 7.12]
-- [A.16] Whitened SVGP as Bayesian linear regression → gaussx Part 6.05 (port G `whitened_svgp`), with pyrox Part 8.01
-- [A.44] Three-pattern regression masterclass → pyrox Part 1.01
-- [B.13] Expectation propagation for classification → pyrox Part 10.06
-- [C.4] Deep kernels → pyrox Part 2.03
-- [C.8] Pathwise sampling for BNNs → pyrox Part 11.00 and gaussx Part 6.06 (the BNN case, sampling from `LastLayerLaplace`, has no sampler yet; `predict` returns moments)
-- [D.4] Laplace mechanics → pyrox Part 10.02
-- [D.5] Gauss–Newton → pyrox Part 10.03
-- [D.6] Quasi-Newton site updates → pyrox Part 10.04
-- [D.7] Posterior linearisation → pyrox Part 10.05
-- [D.8] Hutchinson Hessian and GGN diagonals → gaussx Part 6.02
-- [D.13] Moment-matching predictive, unscented → gaussx Part 6.01
-- [D.14] Variational guides → pyrox Part 8.04
-- [D.15] Natural-gradient VI → gaussx Part 6.04
+- [A.15] HSGP → pyrox Part 9.00 [GP 7.12]
+- [A.16] Whitened SVGP as Bayesian linear regression → gaussx Part 6.02 (port G `whitened_svgp`), with pyrox Part 8.01
+- [A.44] Three-pattern regression masterclass → pyrox Part 1.00
+- [B.13] Expectation propagation for classification → pyrox Part 10.02
+- [C.4] Deep kernels → pyrox Part 2.01
+- [C.8] Pathwise sampling for BNNs → pyrox Part 11.00 and gaussx Part 6.03 (the BNN case, sampling from `LastLayerLaplace`, has no sampler yet; `predict` returns moments)
+- [D.4] Laplace mechanics → pyrox Part 10.01
+- [D.5] Gauss–Newton → pyrox Part 10.01
+- [D.6] Quasi-Newton site updates → pyrox Part 10.01
+- [D.7] Posterior linearisation → pyrox Part 10.01
+- [D.8] Hutchinson Hessian and GGN diagonals → gaussx Part 6.01
+- [D.13] Moment-matching predictive, unscented → gaussx Part 6.00
+- [D.14] Variational guides → pyrox Part 8.02
+- [D.15] Natural-gradient VI → gaussx Part 6.02
 - [E.2] Ensemble primitives → pyrox Part 13.01
-- [E.3] EnsembleMAP and EnsembleVI runners → pyrox Part 13.02
-- [E.4] Ensemble runner by vmap over PRNG keys (not flagged; it is the same code as the runners, shipped as `EnsembleMAP` and `EnsembleVI`) → pyrox Part 13.02
+- [E.3] EnsembleMAP and EnsembleVI runners → pyrox Part 13.01
+- [E.4] Ensemble runner by vmap over PRNG keys (not flagged; it is the same code as the runners, shipped as `EnsembleMAP` and `EnsembleVI`) → pyrox Part 13.01
 - [F.3] NLPD, CRPS and coverage diagnostics → pyrox Part 14.00
 
 Items [the fields page](#tutorials-nf) places:
@@ -431,7 +390,7 @@ Applied case studies, which stay in the research notebook (`projects/bayesian_nn
 
 - [H.1] Last-layer Bayesian NN on the UCI regression suite (needs data downloads)
 - [H.2] Deep RFF on geophysical and climate data (port and extend P `deep_random_fourier_features`)
-- [H.3] The scalable spectral GP demo, 5k points, dense GP against VFF (a benchmark of pyrox Part 9.02)
+- [H.3] The scalable spectral GP demo, 5k points, dense GP against VFF (a benchmark of pyrox Part 9.01)
 - [H.4] BNN emulator for a numerical simulator
 - [H.5] Bayesian PINN for Burgers, heat and shallow water (waits on the missing PINN losses)
 - [H.6] Bayesian operator learning with DeepONet or FNO (geonnax has deterministic `FNO`, `SFNO`; a Bayesian spectral layer and a DeepONet are missing)

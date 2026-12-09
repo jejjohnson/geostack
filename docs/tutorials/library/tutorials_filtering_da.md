@@ -11,7 +11,7 @@ keywords: ["tutorials", "filtering", "data assimilation", "filterax", "vardax", 
 +++ {"part": "abstract"}
 
 This page maps the filtering master list onto the libraries that will teach it.
-filterax owns 82 notebooks, vardax 2, pipekit-cycle 1 and diagnostix 3.
+filterax owns 40 notebooks, vardax 2, pipekit-cycle 1 and diagnostix 2.
 Several sections are owned elsewhere (gaussx and the research notebook), and nine groups of sections are missing.
 The ownership rule and the merged series of every library are on [the map](#library-tutorials).
 
@@ -24,7 +24,7 @@ Status marks (**port**, **new**, **exists**, **missing**) and source codes are d
 The master list marks every tutorial as a gap, but several now exist as code or notebooks: filterax ships a particle filter and tempered SMC (`filterax.smc`), ROAD-EnKF (`filterax.differentiable.road_enkf_loss_and_grad`) and its diagnostics (`filterax.utils`).
 
 (tutorials-filter-filterax)=
-## filterax: ensemble Kalman filters, smoothers, processes and SMC (82 notebooks)
+## filterax: ensemble Kalman filters, smoothers, processes and SMC (40 notebooks)
 
 filterax's primitives (`kalman_gain`, `inflate_rtps`, `ledoit_wolf_shrinkage`, `ensemble_covariance`, and so on) are thin wrappers that import `gaussx_infer` and `gaussx_linalg`, which export functions of the same names.
 The filterax tutorials teach the filterax names, and each links to the gaussx part for the algebra underneath.
@@ -45,8 +45,7 @@ A filter is the recursive Bayes update of a state-space model, and the forecast,
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | The filtering problem from scratch: filtering, smoothing, forecasting | 0.1 | new | filtering, smoothing, forecasting; Bayes recursion |
-| 01 | Anatomy of one DA cycle: forecast, analysis, inflate | 0.5 | new | forecast, analysis, inflate; sample collapse |
-| 02 | Why ensembles: sample-covariance rank and when an ensemble beats a parametric filter | 0.6 | new | rank of the sample covariance; ensemble against parametric |
+| 01 | Anatomy of one DA cycle, and why ensembles | 0.5, 0.6 | new | forecast, analysis, inflate; sample collapse; rank of the sample covariance; ensemble against parametric |
 
 (tutorials-filter-filterax-1)=
 ### Part 1 · Layer 0 primitives (filterax, gaussx)
@@ -63,17 +62,10 @@ The ensemble filters are assembled from a few primitives: anomalies, a gain, per
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Ensemble mean, anomalies and sample covariance | 1.1 | new, G `ensemble_kalman` covers the gaussx side | anomalies, Bessel-corrected covariance, low-rank form |
-| 01 | Cross-covariance for a nonlinear observation operator | 1.2 | new | cross-covariance without a linearised H |
-| 02 | The ensemble Kalman gain | 1.4 | new | gain from anomalies |
-| 03 | Innovation covariance with structured R: diagonal, low-rank, Toeplitz, Kronecker | 1.5, 11.2 | new | S = CHH + R; diagonal, low-rank, Toeplitz, Kronecker R |
-| 04 | Predictive log-likelihood as the training signal | 1.6, 7.9 | new | log p(y) from the innovation; training signal |
-| 05 | Perturbed observations and R-aware sampling | 1.7 | new | draws from R; diagonal fast path; fixed key |
-| 06 | Localisation tapers and `localize` | 1.8, 1.9 | new | Gaspari–Cohn, Gaussian, SOAR tapers; hard cutoff |
-| 07 | Adaptive localisation | 1.10, 6.5 | new | radius adapted from the ensemble |
-| 08 | Multiplicative and additive inflation | 1.11 | new | multiplicative against additive; posterior covariance λ²P |
-| 09 | Relaxation: RTPS and RTPP | 1.12 | new | relaxation to prior spread or perturbations |
-| 10 | Adaptive inflation and Ledoit–Wolf shrinkage | 1.13, 6.6, 6.7 | new | adaptive λ; blend sample covariance with a structured target |
+| 00 | Ensemble anomalies, cross-covariance and the Kalman gain | 1.1, 1.2, 1.4 | new, G `ensemble_kalman` covers the gaussx side | anomalies, Bessel-corrected covariance, low-rank form; cross-covariance without a linearised H; gain from anomalies |
+| 01 | Innovation covariance with structured R, and the predictive log-likelihood | 1.5, 11.2, 1.6, 7.9 | new | S = CHH + R; diagonal, low-rank, Toeplitz, Kronecker R; log p(y) from the innovation; training signal |
+| 02 | Perturbed observations and localisation | 1.7, 1.8, 1.9, 1.10, 6.5 | new | draws from R; diagonal fast path; fixed key; Gaspari–Cohn, Gaussian, SOAR tapers; hard cutoff; adaptive radius |
+| 03 | Inflation: multiplicative, additive, relaxation and adaptive | 1.11, 1.12, 1.13, 6.6, 6.7 | new | multiplicative against additive; posterior covariance λ²P; RTPS, RTPP; adaptive λ; Ledoit–Wolf shrinkage |
 
 (tutorials-filter-filterax-2)=
 ### Part 2 · Sequential filters (filterax)
@@ -90,16 +82,10 @@ Every sequential filter is one analysis step of the same cycle; they differ in h
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Stochastic EnKF | 2.1 | new | perturbed observations; Monte Carlo gain noise |
-| 01 | ETKF | 2.2 | new | deterministic square root in ensemble space |
-| 02 | EnSRF in batch form | 2.3 | new | batch EnSRF; no observation perturbation |
-| 03 | Serial EnSRF | 2.4 | new | observations assimilated one at a time |
-| 04 | ESTKF | 2.5 | new | ESTKF in the reduced ensemble space |
-| 05 | LETKF | 2.6 | new | local analyses vmapped over grid points |
-| 06 | LETKF: hard cutoff against taper only | 2.7 | new | hard cutoff against taper; Gaspari–Cohn reaches 2r |
-| 07 | ETKF with mean-preserving random rotation | 2.8 | new | rotation counters preferred-direction drift |
-| 08 | SquareRootKF, the parametric reference | 2.9 | new | PSD by construction; Kalman reference |
-| 09 | Choosing a filter | 2.10 | new | selection guide: cost, rank, nonlinearity |
+| 00 | Stochastic EnKF and ETKF | 2.1, 2.2 | new | perturbed observations; Monte Carlo gain noise; deterministic square root in ensemble space |
+| 01 | EnSRF in batch and serial form | 2.3, 2.4 | new | batch EnSRF; no observation perturbation; observations one at a time |
+| 02 | ESTKF and LETKF: local analyses, hard cutoff against taper | 2.5, 2.6, 2.7 | new | ESTKF in the reduced ensemble space; local analyses vmapped over grid points; hard cutoff against taper; Gaspari–Cohn reaches 2r |
+| 03 | Rotation, the parametric reference and choosing a filter | 2.8, 2.9, 2.10 | new | mean-preserving rotation; SquareRootKF, PSD by construction; Kalman reference; selection guide: cost, rank, nonlinearity |
 
 (tutorials-filter-filterax-3)=
 ### Part 3 · Forecast–analysis loops (filterax)
@@ -114,14 +100,10 @@ The loops wrap a filter in four protocols so that a JAX model, an observation op
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The protocol family: dynamics, observation operator, inflator, localiser, scheduler | 3.1 | new | protocol family; vmap over members |
-| 01 | Plugging in a JAX dynamics model | 3.2 | new | user JAX model as dynamics |
-| 02 | Plugging in a nonlinear observation operator | 3.3 | new | nonlinear H; cross-covariance by ensemble |
-| 03 | The ETKF loop end to end, with likelihood logging | 3.4 | new | forecast, analyse, log likelihood |
-| 04 | EnSRF against StochasticEnKF in the loop | 3.5 | new | perturbed against square-root in the loop |
-| 05 | LETKF with state and observation coordinates | 3.6 | new | state and observation coordinates |
-| 06 | Inflators in the loop, and additive noise with a key per cycle | 3.7, 3.8 | new | inflator hook; additive noise key per cycle |
-| 07 | Independent keys per window | 3.9 | new | independent keys per window |
+| 00 | The protocol family and plugging in a JAX dynamics model | 3.1, 3.2 | new | protocol family; vmap over members; user JAX model as dynamics |
+| 01 | Nonlinear observation operators and the ETKF loop end to end | 3.3, 3.4 | new | nonlinear H; cross-covariance by ensemble; forecast, analyse, log likelihood |
+| 02 | EnSRF against StochasticEnKF, and LETKF with coordinates, in the loop | 3.5, 3.6 | new | perturbed against square-root in the loop; state and observation coordinates |
+| 03 | Inflators, additive noise and independent keys per window | 3.7, 3.8, 3.9 | new | inflator hook; additive noise key per cycle; independent keys per window |
 
 (tutorials-filter-filterax-4)=
 ### Part 4 · Smoothers (filterax)
@@ -136,13 +118,9 @@ A smoother runs a backward pass over the filter output so that earlier states us
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | EnKS | 4.1 | new | backward recursion; smoother gain |
-| 01 | EnsembleRTS | 4.2 | new | Rauch–Tung–Striebel in ensemble form |
-| 02 | FixedLagSmoother | 4.3 | new | lag window; bounded memory |
-| 03 | EnsembleSqrtSmoother | 4.4 | new | symmetric root applied to anomalies |
-| 04 | IES, the iterative ensemble smoother | 4.5 | new | prior-anchored iteration; Chen–Oliver |
-| 05 | Choosing a smoother: offline or online, memory budget | 4.6 | new | offline against online; memory budget |
-| 06 | Online fixed-lag smoothing with a rolling buffer | 12.8 | new | rolling buffer; online fixed lag |
+| 00 | EnKS, EnsembleRTS and the square-root smoother | 4.1, 4.2, 4.4 | new | backward recursion; smoother gain; Rauch–Tung–Striebel in ensemble form; symmetric root applied to anomalies |
+| 01 | Fixed-lag smoothing, offline and online | 4.3, 12.8 | new | lag window; bounded memory; rolling buffer; online fixed lag |
+| 02 | IES and choosing a smoother | 4.5, 4.6 | new | prior-anchored iteration; Chen–Oliver; offline against online; memory budget |
 
 (tutorials-filter-filterax-5)=
 ### Part 5 · Ensemble Kalman processes (filterax, optax)
@@ -157,16 +135,12 @@ Ensemble Kalman processes use the same covariances to invert or sample a paramet
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | EKI | 5.1 | new | ensemble inversion; tempered noise |
-| 01 | TEKI | 5.2 | new | Tikhonov-regularised EKI |
-| 02 | GNKI | 5.3 | new | Gauss–Newton form |
-| 03 | ETKI | 5.4 | new | transform form |
-| 04 | SparseInversion | 5.5 | new | sparsity-promoting inversion |
-| 05 | EKS as an ergodic sampler and as ensemble VI | 5.6, 10.8 | new | ergodic sampler; ensemble VI |
-| 06 | UKI and its sigma points | 5.7, 5.8 | new | sigma points; second-moment match |
-| 07 | Schedulers: fixed, data-misfit, EKS-stable, and past `algo_time` 1 | 5.9, 5.10 | new | fixed, data-misfit, EKS-stable steps; algo-time 1 |
+| 00 | EKI and its variants: TEKI, GNKI, ETKI, SparseInversion | 5.1, 5.2, 5.3, 5.4, 5.5 | new | ensemble inversion; tempered noise; Tikhonov-regularised EKI; Gauss–Newton form; transform form; sparsity-promoting inversion |
+| 01 | EKS as an ergodic sampler and as ensemble VI | 5.6, 10.8 | new | ergodic sampler; ensemble VI |
+| 02 | UKI and its sigma points | 5.7, 5.8 | new | sigma points; second-moment match |
+| 03 | Schedulers: fixed, data-misfit, EKS-stable, and past `algo_time` 1 | 5.9, 5.10 | new | fixed, data-misfit, EKS-stable steps; algo-time 1 |
 
-**Note on 06.** `filterax.processes.sigma_points` verified; gaussx also exports `sigma_points`, see Links out.
+**Note on 02.** `filterax.processes.sigma_points` verified; gaussx also exports `sigma_points`, see Links out.
 
 (tutorials-filter-filterax-6)=
 ### Part 6 · Localisation and inflation: why (filterax)
@@ -180,10 +154,8 @@ The two repairs of an ensemble filter, localisation and inflation, are each a re
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Spurious correlations and sample-covariance rank | 6.1 | new | spurious correlations; rank |
-| 01 | R-localisation against B-localisation | 6.2 | new | R-localisation against B-localisation |
-| 02 | Filter divergence | 6.3 | new | collapse, rejection, drift |
-| 03 | Multiplicative against RTPS against RTPP | 6.4 | new | three inflation methods compared |
+| 00 | Spurious correlations, sample-covariance rank, and R- against B-localisation | 6.1, 6.2 | new | spurious correlations; rank; R-localisation against B-localisation |
+| 01 | Filter divergence, and multiplicative against RTPS against RTPP | 6.3, 6.4 | new | collapse, rejection, drift; three inflation methods compared |
 
 (tutorials-filter-filterax-7)=
 ### Part 7 · Diagnostics of a filter (filterax, diagnostix)
@@ -199,11 +171,9 @@ Diagnostics say whether a filter is alive and consistent using only its innovati
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Ensemble spread and RMSE: is the filter alive | 7.1 | new, on `ensemble_spread`, `rmse_vs_truth` | spread against RMSE; alive or collapsed |
-| 01 | Innovation chi-squared and normalised innovations | 7.3 | new | χ² test of normalised innovations |
-| 02 | The Desroziers diagnostic | 7.4 | new | observation error check from innovations |
-| 03 | Degrees of freedom for signal | 7.7 | new, on `dfs_from_ensemble`, `dfs_from_gain` | information the observations carry |
-| 04 | Effective sample size and weight degeneracy | 7.8 | new, on `effective_ensemble_size`, `weight_entropy` | weight degeneracy; weight entropy |
+| 00 | Ensemble spread, RMSE and innovation chi-squared: is the filter alive and consistent | 7.1, 7.3 | new, on `ensemble_spread`, `rmse_vs_truth` | spread against RMSE; alive or collapsed; χ² test of normalised innovations |
+| 01 | The Desroziers diagnostic and degrees of freedom for signal | 7.4, 7.7 | new, on `dfs_from_ensemble`, `dfs_from_gain` | observation error check from innovations; information the observations carry |
+| 02 | Effective sample size and weight degeneracy | 7.8 | new, on `effective_ensemble_size`, `weight_entropy` | weight degeneracy; weight entropy |
 
 (tutorials-filter-filterax-8)=
 ### Part 8 · Differentiable data assimilation (filterax, optax)
@@ -219,18 +189,12 @@ A filter written as a pure function can be unrolled as a scan and differentiated
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Why differentiable | 8.1 | new | gradients through a pure filter |
-| 01 | Gradients through stochastic and deterministic filters: the eigh degeneracy | 8.2 | new | stochastic against deterministic; eigh degeneracy |
-| 02 | The scan, vmap and remat idiom of `differentiable_assimilate` | 8.3 | new | scan, vmap, remat |
-| 03 | Carry dtypes and extension keyword arguments | 8.4 | new | dtype of carry; extension arguments |
-| 04 | Pattern A: learn the dynamics, including a 100-step end-to-end run | 8.5, 12.9 | new | learn the dynamics; long end-to-end run |
-| 05 | Pattern B: learn the observation operator | 8.6 | new | learn H through the likelihood |
-| 06 | Pattern C: meta-learn inflation, localisation radius and R | 8.7 | new | meta-learn inflation, radius, R |
-| 07 | Checkpoint placement and adjoints | 8.8 | new, on `RecursiveCheckpointAdjoint`, `TruncatedAdjoint` | binomial checkpointing; truncated adjoint |
-| 08 | ROAD-EnKF | 8.9 | new | O(1) memory, approximate gradient |
-| 09 | NLL, MSE, CRPS and spread–skill as losses | 8.10 | new | NLL, MSE, CRPS, spread–skill |
+| 00 | Why differentiable, and the eigh degeneracy of the deterministic filters | 8.1, 8.2 | new | gradients through a pure filter; stochastic against deterministic; eigh degeneracy |
+| 01 | The scan, vmap and remat idiom of `differentiable_assimilate`, with carry dtypes | 8.3, 8.4 | new | scan, vmap, remat; dtype of carry; extension arguments |
+| 02 | Learning patterns A, B and C: dynamics, observation operator, inflation, radius and R | 8.5, 12.9, 8.6, 8.7 | new | learn the dynamics; long end-to-end run; learn H through the likelihood; meta-learn inflation, radius, R |
+| 03 | Checkpointing, ROAD-EnKF and the training losses | 8.8, 8.9, 8.10 | new, on `RecursiveCheckpointAdjoint`, `TruncatedAdjoint` | binomial checkpointing; truncated adjoint; O(1) memory, approximate gradient; NLL, MSE, CRPS, spread–skill |
 
-**Note on 08.** The master list says not implemented; `road_enkf_grad_step` and `road_enkf_loss_and_grad` are exported.
+**Note on 03.** The master list says ROAD-EnKF is not implemented; `road_enkf_grad_step` and `road_enkf_loss_and_grad` are exported.
 
 (tutorials-filter-filterax-9)=
 ### Part 9 · optax integration (filterax, optax)
@@ -244,11 +208,8 @@ Each ensemble Kalman process is exposed as an optax gradient transformation, so 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | `filterax.optax.eki` as a gradient transform | 9.1 | new | EKI as a transform |
-| 01 | `filterax.optax.eks` | 9.2 | new | ergodic sampler transform |
-| 02 | `filterax.optax.uki` | 9.3 | new | UKI as a transform |
-| 03 | Composing with `optax.chain` | 9.4 | new | chain with schedules and clipping |
-| 04 | Hybrid SGD and EKI with `multi_transform` | 9.5 | new | SGD and EKI by parameter group |
+| 00 | `filterax.optax.eki`, `eks` and `uki` as gradient transforms | 9.1, 9.2, 9.3 | new | EKI, ergodic sampler and UKI as transforms |
+| 01 | Composing with `optax.chain`, and hybrid SGD and EKI with `multi_transform` | 9.4, 9.5 | new | chain with schedules and clipping; SGD and EKI by parameter group |
 
 (tutorials-filter-filterax-10)=
 ### Part 10 · Particle filters and sequential Monte Carlo (filterax, integrix)
@@ -262,21 +223,16 @@ Particle filters weight and resample instead of linearising, and the variational
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Bootstrap particle filter | 10.3 | new, on `smc.particle_filter`, `smc.bootstrap` | weights, resampling, ESS |
-| 01 | Auxiliary and guided particle filters | 10.4 | new, on `smc.auxiliary`, `smc.guided` | auxiliary and guided proposals |
-| 02 | Tempered SMC against EKI | 10.5 | exists F `smc_tempered_vs_eki` | likelihood tempering; compared with EKI |
-| 03 | Variational SMC: a learned proposal trained on the log-evidence | 10.6 | new | learned proposal; log-evidence gradient |
-| 04 | Filtering variational objectives on Lorenz | 10.7 | new | per-step bound on Lorenz |
-| 05 | An amortised filter trained through `differentiable_assimilate` | 10.10 | new | encoder from observations; amortised |
-| 06 | Localised particle filter on Lorenz-96 | no master ID | exists F `smc_lorenz96_localized` | local weights; Lorenz-96 |
+| 00 | Bootstrap, auxiliary and guided particle filters | 10.3, 10.4 | new, on `smc.particle_filter`, `smc.bootstrap`, `smc.auxiliary`, `smc.guided` | weights, resampling, ESS; auxiliary and guided proposals |
+| 01 | Tempered SMC against EKI, and a localised particle filter on Lorenz-96 | 10.5, no master ID | exists F `smc_tempered_vs_eki`, F `smc_lorenz96_localized` | likelihood tempering; compared with EKI; local weights; Lorenz-96 |
+| 02 | Variational SMC and filtering variational objectives | 10.6, 10.7 | new | learned proposal; log-evidence gradient; per-step bound on Lorenz |
+| 03 | An amortised filter trained through `differentiable_assimilate` | 10.10 | new | encoder from observations; amortised |
 
 **Note on 00.** The master list says not in core; it is.
 
-**Note on 03.** The pieces are `AbstractProposal` and the gradient policies of `smc._gradients`; a learned-proposal example is not in the code, unverified.
+**Note on 02.** The pieces are `AbstractProposal` and the gradient policies of `smc._gradients`; a learned-proposal example is not in the code, unverified. The same caveat applies to the filtering variational objectives.
 
-**Note on 04.** Same caveat as 03.
-
-**Note on 05.** Needs an encoder from geonnax; no filterax code for the encoder, unverified.
+**Note on 03.** Needs an encoder from geonnax; no filterax code for the encoder, unverified.
 
 (tutorials-filter-filterax-11)=
 ### Part 11 · Integration (filterax, pipekit)
@@ -313,22 +269,22 @@ The standard benchmarks show where each filter wins on a chaotic system and on a
 **Note on 02.** A toy PDE written in the notebook; no PDE library needed, unverified whether finitevolX should supply it.
 
 **Links out**
-- gaussx Part 0.06 Covariance updates and the Joseph form: the update every filter here uses, and why the symmetric form is not enough.
-- gaussx Part 0.03 Bayesian updates, sequential and batch: the conjugate update that Part 0 and Part 1 build on.
-- gaussx Part 0.02 Parameterisations: information against covariance form, for the filters that carry a precision.
-- gaussx Part 1.04 Woodbury: the solve behind the ensemble gain with a diagonal R.
-- gaussx Part 3.00 Toeplitz and Part 1.02 Kronecker sums: structured R in Part 1.03.
+- gaussx Part 0.02 Covariance updates and the Joseph form: the update every filter here uses, and why the symmetric form is not enough.
+- gaussx Part 0.01 Bayesian updates, sequential and batch: the conjugate update that Part 0 and Part 1 build on.
+- gaussx Part 0.01 Parameterisations: information against covariance form, for the filters that carry a precision.
+- gaussx Part 1.02 Woodbury: the solve behind the ensemble gain with a diagonal R.
+- gaussx Part 3.00 Toeplitz and Part 1.01 Kronecker sums: structured R in Part 1.01.
 - gaussx Part 6.00 Integrators: the unscented transform behind UKI and its sigma points.
-- gaussx Part 4.00 Kalman filter and RTS smoother, Part 4.04 Parallel and square-root filters, Part 4.06 Nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
+- gaussx Part 4.00 Kalman filter and RTS smoother, Part 4.02 Parallel and square-root filters, Part 4.03 Nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
 - kernellib Part 8.01 Great-circle and sphere kernels, tapering and localisation: the taper functions that filterax's localisation imports from `kernellib`.
-- diagnostix Part 0 Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.09.
-- vardax Part 4.03 3D-Var and the Kalman filter and Part 5.04 4D-Var against differentiable EnKF: 3D-Var as a Kalman update and 4D-Var against differentiable EnKF.
-- pipekit-cycle Part 0.05 Composing a cycle: the cycle that runs a filterax filter in Part 11.
-- pyrox Part 7.01 Markov GPs with Kalman filtering and Part 7.06 State-space models beyond GPs (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
+- diagnostix Part 0 Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.03.
+- vardax Part 4.01 3DVar and Part 5.02 4D-Var against differentiable EnKF: 3D-Var as a Kalman update and 4D-Var against differentiable EnKF.
+- pipekit-cycle Part 0.02 Composing a cycle: the cycle that runs a filterax filter in Part 11.
+- pyrox Part 7.00 Markov GPs with Kalman filtering and Part 7.03 State-space models beyond GPs (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
 - pyrox Part 13.01 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
 - integrix (no numbered series yet): `effective_sample_size` and the `resample_*` functions, the same quantities as `smc.ESSTrigger` and the resamplers in Part 10.
 - pipekit-train (no numbered series for this yet): the training loops that Part 8's learning patterns plug into.
-- geonnax (no numbered series for this yet): the encoders and MLP decoders used in Part 3.02, Part 8.05 and Part 10.05.
+- geonnax (no numbered series for this yet): the encoders and MLP decoders used in Part 3.01, Part 8.02 and Part 10.03.
 
 (tutorials-filter-vardax)=
 ## vardax: variational data assimilation (2 notebooks)
@@ -347,7 +303,7 @@ These two come from the filter master list; the rest of vardax's series is on [t
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 03 | 3D-Var and the Kalman filter: the same analysis with B = P^f | 0.7 | port R `assimilation/02_threedvar`, R `plume_simulation/notebooks/assimilation/00_3dvar_derivation.md` | same analysis with B = P^f |
+| 01 | 3D-Var and the Kalman filter: the same analysis with B = P^f | 0.7 | port R `assimilation/02_threedvar`, R `plume_simulation/notebooks/assimilation/00_3dvar_derivation.md` | same analysis with B = P^f |
 
 (tutorials-filter-vardax-5)=
 ### Part 5 · Strong-constraint 4DVar (vardax)
@@ -360,13 +316,13 @@ These two come from the filter master list; the rest of vardax's series is on [t
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 04 | 4D-Var with adjoints, and how differentiable EnKF compares | 0.8 | port R `assimilation/03_strong_4dvar` | adjoint gradient; comparison with differentiable EnKF |
+| 02 | 4D-Var with adjoints, and how differentiable EnKF compares | 0.8 | port R `assimilation/03_strong_4dvar` | adjoint gradient; comparison with differentiable EnKF |
 
-**Note on 04.** The vardax `StrongFourDVar`; the comparison table is new.
+**Note on 02.** The vardax `StrongFourDVar`; the comparison table is new.
 
 **Links out**
-- filterax Part 2.01 ETKF and Part 8.00 Why differentiable: the ensemble side of the comparison.
-- gaussx Part 0.03 Bayesian updates: why the Kalman update and the 3D-Var minimum are the same number.
+- filterax Part 2.00 Stochastic EnKF and ETKF and Part 8.00 Why differentiable, and the eigh degeneracy of the deterministic filters: the ensemble side of the comparison.
+- gaussx Part 0.01 Bayesian updates: why the Kalman update and the 3D-Var minimum are the same number.
 - gaussx Part 4.00 Kalman filter and RTS smoother: the sequential form that 3D-Var reproduces.
 
 (tutorials-filter-pipekit-cycle)=
@@ -383,17 +339,17 @@ An assimilation cycle is a composition of analysis steps, and the cycle package 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 05 | Sequential, graph and cycle composition of analysis steps | 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | sequential, graph, cycle composition |
+| 02 | Sequential, graph and cycle composition of analysis steps | 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | sequential, graph, cycle composition |
 
-**Note on 05.** Written as docs tutorials, not notebooks; they use `EnsembleDACycle`, `CallableForward`, `EnsembleInflator`.
+**Note on 02.** Written as docs tutorials, not notebooks; they use `EnsembleDACycle`, `CallableForward`, `EnsembleInflator`.
 
 **Links out**
-- filterax Part 3.03 The ETKF loop end to end and Part 11.00 A filterax filter as a pipekit analysis step: the analysis step that the cycle runs.
-- filterax Part 5.00 EKI: the `IterativeProcess` family of the cycle package.
-- vardax Part 4.03 3D-Var and the Kalman filter and Part 5.04 4D-Var against differentiable EnKF: `DACycle` and `SmootherCycle` as the variational counterparts.
+- filterax Part 3.01 Nonlinear observation operators and the ETKF loop end to end and Part 11.00 A filterax filter as a pipekit analysis step: the analysis step that the cycle runs.
+- filterax Part 5.00 EKI and its variants: the `IterativeProcess` family of the cycle package.
+- vardax Part 4.01 3DVar and Part 5.02 4D-Var against differentiable EnKF: `DACycle` and `SmootherCycle` as the variational counterparts.
 
 (tutorials-filter-diagnostix)=
-## diagnostix: ensemble skill scores (3 notebooks)
+## diagnostix: ensemble skill scores (2 notebooks)
 
 (tutorials-filter-diagnostix-0)=
 ### Part 0 · Probabilistic skill scores (diagnostix)
@@ -407,19 +363,18 @@ Ensemble forecasts are scored on reliability, sharpness and distribution, and th
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Rank histograms and reliability | 7.2 | new, on `rank_histogram`, `reliability` | rank histogram; reliability diagram |
-| 01 | Spread–skill | 7.5 | new, on `spread_skill` | spread against error |
-| 02 | CRPS and calibration beyond Gaussianity | 7.6 | new, on `crps`, `crps_gaussian`, `coverage` | CRPS; coverage; non-Gaussian calibration |
+| 00 | Rank histograms, reliability and spread–skill | 7.2, 7.5 | new, on `rank_histogram`, `reliability`, `spread_skill` | rank histogram; reliability diagram; spread against error |
+| 01 | CRPS and calibration beyond Gaussianity | 7.6 | new, on `crps`, `crps_gaussian`, `coverage` | CRPS; coverage; non-Gaussian calibration |
 
 **Links out**
-- filterax Part 7.00 Ensemble spread and RMSE and Part 7.01 Innovation chi-squared: the filter-side diagnostics (innovations, Desroziers) that diagnostix does not hold.
-- filterax Part 8.09 NLL, MSE, CRPS and spread–skill as losses: the same scores used as training signals.
+- filterax Part 7.00 Ensemble spread, RMSE and innovation chi-squared and Part 7.01 The Desroziers diagnostic and degrees of freedom for signal: the filter-side diagnostics (innovations, Desroziers) that diagnostix does not hold.
+- filterax Part 8.03 Checkpointing, ROAD-EnKF and the training losses: the same scores used as training signals.
 - pyrox Part 14.00 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
 
 (tutorials-filter-elsewhere)=
 ## Owned elsewhere
 
-- **gaussx** (placed by the GP list, not placed again): sequential Bayesian inference as natural-form addition [0.2] is gaussx Part 0.03; Kalman filter from scratch [0.3] is gaussx Part 4.00; Joseph-form update [0.4] is gaussx Part 0.06; information against covariance form [0.9] is gaussx Part 0.02; low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx Part 1.04.
+- **gaussx** (placed by the GP list, not placed again): sequential Bayesian inference as natural-form addition [0.2] is gaussx Part 0.01; Kalman filter from scratch [0.3] is gaussx Part 4.00; Joseph-form update [0.4] is gaussx Part 0.02; information against covariance form [0.9] is gaussx Part 0.01; low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx Part 1.04.
 - **Research notebook** (applied case studies): plume dispersion DA with a matched filter feeding an EnKF [12.4], TROPOMI/EMIT/GHGSat-style multi-instrument retrieval [12.5], inverse heat conduction by EKI [12.6], subsurface history matching with IES [12.7].
 
 (tutorials-filter-missing)=

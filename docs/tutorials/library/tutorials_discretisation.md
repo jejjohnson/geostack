@@ -2,7 +2,7 @@
 title: "Discretising fields: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Discretising fields"
-description: "How a field is held as samples on a geometry or as coefficients in a basis, and each operation on it as a linear map with an adjoint: 45 notebooks from functax, in two tracks (grid operations and coefficient operations) that meet on the sphere and in one methane overpass."
+description: "How a field is held as samples on a geometry or as coefficients in a basis, and each operation on it as a linear map with an adjoint: 24 notebooks from functax, in two tracks (grid operations and coefficient operations) that meet on the sphere and in one methane overpass."
 label: "tutorials-disc"
 date: "2026-12-08"
 keywords: ["tutorials", "discretisation", "interpolation", "regridding", "adjoints", "transforms", "filters", "the sphere", "functax"]
@@ -12,8 +12,8 @@ keywords: ["tutorials", "discretisation", "interpolation", "regridding", "adjoin
 
 A continuous field is stored as numbers in one of two ways: as samples on a geometry, or as coefficients in a basis.
 This page teaches the operations that move a field between those forms and between grids, each read as a linear map with an adjoint that is built once and applied many times.
-functax owns all 45 notebooks: 28 on the samples track (geometry, interpolation plans, scattered data, derivative read-outs, filters and grid transfer), 12 on the coefficients track (projection and transforms) and 5 where the two meet (the sphere and a methane overpass).
-Of the 45 rows, one exists in functax's guides (F `methane`) and 44 are new.
+functax owns all 24 notebooks: 14 on the samples track (geometry, interpolation plans, scattered data, derivative read-outs, filters and grid transfer), 6 on the coefficients track (projection and transforms) and 4 where the two meet (the sphere and a methane overpass).
+Of the 24 rows, one exists in functax's guides (F `methane`) and 23 are new.
 Eight items are owned elsewhere and five are missing from the stack.
 
 +++
@@ -91,11 +91,11 @@ The nonlinear plans give the tangent map at the data with `linearize`, and the n
 (tutorials-disc-before)=
 ## Before this page
 
-functax Parts 0 to 2 (a field as a function, fixed bases, parametrised bases; 13 notebooks) open the curriculum and are taught on [the fields page](#tutorials-nf-functax) as the first steps of [one expansion](#tutorials-nf-one-expansion): start at [Part 0](#tutorials-nf-functax-0), [Part 1](#tutorials-nf-functax-1) and [Part 2](#tutorials-nf-functax-2).
+functax Parts 0 to 2 (a field as a function, fixed bases, parametrised bases; 6 notebooks) open the curriculum and are taught on [the fields page](#tutorials-nf-functax) as the first steps of [one expansion](#tutorials-nf-one-expansion): start at [Part 0](#tutorials-nf-functax-0), [Part 1](#tutorials-nf-functax-1) and [Part 2](#tutorials-nf-functax-2).
 functax Part 7 (quadrature rules as data) is the integration step of the same five operations and is taught on [the integration page](#tutorials-integ-functax-7).
 
 (tutorials-disc-samples)=
-## Track 1, samples: geometry, plans, filters and transfer (28 notebooks)
+## Track 1, samples: geometry, plans, filters and transfer (14 notebooks)
 
 (tutorials-disc-functax-3)=
 ### Part 3 · Geometry: where the samples live (functax.geometry)
@@ -112,15 +112,12 @@ functax's geometry carries no CRS, so a reader reprojects first and then builds 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Axes: periodic, closed, uneven and in time | — | new, on `Axis` | `period=`, `closed=`, `edges=`, `epoch=`; strictly monotone axes |
-| 01 | Rasters without a CRS: the affine kernels | — | new, on `AffineGrid`, `to_pixel`, `from_pixel`, `pixel_centres`, `window`, `slice_transform` | pixel centres at integers, the NumPy-only install, x64 for metres |
-| 02 | From a model grid to a satellite swath: rectilinear and curvilinear grids | — | new, on `RectilinearGrid`, `CurvilinearGrid`, `locate_curvilinear` | tensor grids, a coordinate per node, nearest cell then Newton steps |
-| 03 | Point sets, padding and metrics | — | new, on `Points`, `Metric`, `pairwise_distance`, `geodesic_distance`, `chord_distance` | Euclidean, chord and geodesic; `valid` padding to trace a fixed size |
-| 04 | Triangle meshes: P1 elements, vertex areas and interpolation | — | new, on `icosphere`, `p1_matrices`, `p1_interpolation`, `mesh_vertex_areas` | barycentric weights, lumped mass, stiffness entries |
+| 00 | Axes, rasters and grids: periodic and uneven axes, affine kernels without a CRS, rectilinear and curvilinear grids | — | new, on `Axis`, `AffineGrid`, `to_pixel`, `from_pixel`, `pixel_centres`, `window`, `slice_transform`, `RectilinearGrid`, `CurvilinearGrid`, `locate_curvilinear` | `period=`, `closed=`, `edges=`, `epoch=`; strictly monotone axes, pixel centres at integers, the NumPy-only install, x64 for metres, tensor grids, a coordinate per node, nearest cell then Newton steps |
+| 01 | Point sets, padding, metrics and triangle meshes | — | new, on `Points`, `Metric`, `pairwise_distance`, `geodesic_distance`, `chord_distance`, `icosphere`, `p1_matrices`, `p1_interpolation`, `mesh_vertex_areas` | Euclidean, chord and geodesic; `valid` padding to trace a fixed size, P1 elements, barycentric weights, lumped mass, stiffness entries |
 
-**Note on 01.** The affine kernels live in `functax.geometry.affine`, which runs on NumPy alone; the notebook shows the same calls on NumPy and JAX arrays and the `MissingExtraError` a NumPy-only install raises for the rest of `functax.geometry`.
+**Note on 00.** The affine kernels live in `functax.geometry.affine`, which runs on NumPy alone; the notebook shows the same calls on NumPy and JAX arrays and the `MissingExtraError` a NumPy-only install raises for the rest of `functax.geometry`.
 
-**Links out.** kernellib Part 7.02 Mesh kernels from finite elements ([the GP page](#tutorials-gp-kernellib-7)) and pyrox Part 5.01 SPDE Matérn on a mesh ([the GP page](#tutorials-gp-pyrox-5)) use the mesh matrices of 04; geotoolz ([the data page](#tutorials-data)) owns the CRS, reprojection and the raster carriers that hold an `AffineGrid`.
+**Links out.** kernellib Part 7.01 Mesh kernels from finite elements ([the GP page](#tutorials-gp-kernellib-7)) and pyrox Part 5.00 SPDE Matérn on a mesh ([the GP page](#tutorials-gp-pyrox-5)) use the mesh matrices of 01; geotoolz ([the data page](#tutorials-data)) owns the CRS, reprojection and the raster carriers that hold an `AffineGrid`.
 
 (tutorials-disc-functax-4)=
 ### Part 4 · Interpolation plans: a read-out and its adjoint (functax.interp)
@@ -138,19 +135,13 @@ Its adjoint is written by hand and exact, which is what an observation operator 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A scheme frozen into a plan: H, Hᵀ and the dot-product test | — | new, on `Plan`, `Nearest`, `Linear`, `plan.operator()` | build once on the host, flat row-major fields, the lineax view |
-| 01 | Local schemes: nearest, linear, Keys cubic and B-splines | — | new, on `Cubic`, `BSpline`, `Tensor`, `BandedPrefilter`, `spline_poles` | taps per axis, the prefilter as the fit, one scheme per axis |
-| 02 | Policies: off the domain, missing data, edges and extents | — | new, on `Policies`, `plan.valid`, `OutsideDomainError` | nan, clamp, extrapolate, raise; renormalise; cells against nodes |
-| 03 | One axis: splines, monotone cubics and nonlinear plans | — | new, on `CubicSpline`, `Pchip`, `Akima`, `Steffen`, `NonlinearPlan` | overshoot, slopes from the data, `linearize` for the tangent map |
-| 04 | Composing, windowing, caching and exporting plans | — | new, on `compose`, `ComposedPlan`, `WindowedPlan`, `plan_key`, `plan.serialize()`, `plan.to_gaussx()` | product stencils, a window of the target, content keys |
-| 05 | Targets that move: an `Interpolant` for particles in a scan | — | new, on `Interpolant`, `scheme.fit` | locate inside the trace, Lagrangian particles, the same stencil as a plan |
-| 06 | Writing a scheme: stencils, bases, fits and read-outs | — | new, on `Stencil`, `LocalScheme`, `Basis`, `tensor_stencil`, `Fit`, `Readout` | the extension points, a hand-written adjoint checked by the dot-product test |
+| 00 | A scheme frozen into a plan: H, Hᵀ and the dot-product test, with local schemes | — | new, on `Plan`, `Nearest`, `Linear`, `plan.operator()`, `Cubic`, `BSpline`, `Tensor`, `BandedPrefilter`, `spline_poles` | build once on the host, flat row-major fields, the lineax view, nearest, linear, Keys cubic and B-splines, taps per axis, the prefilter as the fit, one scheme per axis |
+| 01 | Policies and one-axis schemes: off the domain, missing data, splines, monotone cubics and nonlinear plans | — | new, on `Policies`, `plan.valid`, `OutsideDomainError`, `CubicSpline`, `Pchip`, `Akima`, `Steffen`, `NonlinearPlan` | nan, clamp, extrapolate, raise; renormalise; cells against nodes, overshoot, slopes from the data, `linearize` for the tangent map |
+| 02 | Composing, windowing, exporting and writing plans, and targets that move | — | new, on `compose`, `ComposedPlan`, `WindowedPlan`, `plan_key`, `plan.serialize()`, `plan.to_gaussx()`, `Interpolant`, `scheme.fit`, `Stencil`, `LocalScheme`, `Basis`, `tensor_stencil`, `Fit`, `Readout` | product stencils, a window of the target, content keys, locate inside the trace, Lagrangian particles, the extension points, a hand-written adjoint checked by the dot-product test |
 
-**Note on 00.** Part 0.02 on the fields page introduces plans from F `interpolation`; this part takes each piece in turn.
+**Note on 00.** Part 0.01 on the fields page introduces plans from F `interpolation`; this part takes each piece in turn. `Cubic` and `BSpline` plans from an `AffineGrid` source raise `IndexError` (functax#178), so the notebook builds its raster as a `RectilinearGrid` and links the issue where it does.
 
-**Note on 01.** `Cubic` and `BSpline` plans from an `AffineGrid` source raise `IndexError` (functax#178), so the notebook builds its raster as a `RectilinearGrid` and links the issue where it does.
-
-**Links out.** vardax Part 1 Observation operators ([the variational page](#tutorials-var-vardax-1)), where a plan is the H of every method and the adjoint test is 1.04; pipekit-cycle Part 0 Protocols and adjoints ([the variational page](#tutorials-var-pipekit-cycle-0)); pyrox Part 4.02 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)), which uses interpolation weights like those `plan.to_gaussx()` exports.
+**Links out.** vardax Part 1 Observation operators ([the variational page](#tutorials-var-vardax-1)), where a plan is the H of every method and the adjoint test is 1.02; pipekit-cycle Part 0 Protocols and adjoints ([the variational page](#tutorials-var-pipekit-cycle-0)); pyrox Part 4.01 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)), which uses interpolation weights like those `plan.to_gaussx()` exports.
 
 (tutorials-disc-functax-5)=
 ### Part 5 · Scattered data: gridding, kernels and kriging (functax.interp)
@@ -167,14 +158,12 @@ Binning turns out to be the adjoint of sampling, and kriging reads a plan as a G
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Triangulation and inverse distance | — | new, on `Delaunay`, `InverseDistance` | barycentric weights, the k nearest sources, the scipy extra |
-| 01 | Binning and cloud-in-cell: binning is the adjoint of sampling | — | new, on `Binning`, `BinningPlan`, `TransposedStencil` | mean, sum and count; linear weights; empty cells against zeros |
-| 02 | RBF interpolation: thin-plate splines, compact kernels and local solves | — | new, on `RBF`, `Polyharmonic`, `Wendland`, `KernelSolve`, `KernelReadout` | polynomial tail, smoothing, `neighbors=` for local systems |
-| 03 | Kriging, and the Gaussian reading of a plan | — | new, on `Kriging`, `GaussianPlan`, `KernelCovariance`, `BrownianBridge` | simple, ordinary and universal; nugget; variance and samples; linear interpolation as a bridge |
+| 00 | Triangulation, inverse distance, binning and cloud-in-cell: binning is the adjoint of sampling | — | new, on `Delaunay`, `InverseDistance`, `Binning`, `BinningPlan`, `TransposedStencil` | barycentric weights, the k nearest sources, the scipy extra, mean, sum and count; linear weights; empty cells against zeros |
+| 01 | RBF interpolation and kriging, and the Gaussian reading of a plan | — | new, on `RBF`, `Polyharmonic`, `Wendland`, `KernelSolve`, `KernelReadout`, `Kriging`, `GaussianPlan`, `KernelCovariance`, `BrownianBridge` | polynomial tail, smoothing, `neighbors=` for local systems, simple, ordinary and universal; nugget; variance and samples; linear interpolation as a bridge |
 
-**Note on 00 to 03.** F `gridding`, which Part 0.04 restyles, has one section per scheme; these notebooks take each scheme as an operator, with its adjoint or its variance.
+**Note on 00 and 01.** F `gridding`, which Part 0.01 restyles, has one section per scheme; these notebooks take each scheme as an operator, with its adjoint or its variance.
 
-**Links out.** kernellib Part 8 Geostatistics ([the GP page](#tutorials-gp-kernellib-8)), for variograms and the kernels kriging takes; vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same kernel solve is the BLUE; pyrox Part 3 exact GP regression ([the GP page](#tutorials-gp-pyrox-3)), for the model behind 03.
+**Links out.** kernellib Part 8 Geostatistics ([the GP page](#tutorials-gp-kernellib-8)), for variograms and the kernels kriging takes; vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same kernel solve is the BLUE; pyrox Part 3 exact GP regression ([the GP page](#tutorials-gp-pyrox-3)), for the model behind 01.
 
 (tutorials-disc-functax-6)=
 ### Part 6 · Differentiate: derivative read-outs and derivatives of functions (functax.interp, functax.diffops)
@@ -192,10 +181,9 @@ Finite differences on grids belong to gridax, finitevolX and spectraldiffx, taug
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Derivative plans: H′ from the same stencil | — | new, on `plan.derivative`, `DerivativePlan`, `NonlinearDerivativePlan` | slopes at targets, the order, gradient observations with an adjoint |
-| 01 | Vector calculus on a callable field | — | new, on `gradient`, `divergence`, `curl2d`, `jacobian_field`, `laplacian` | one point in, `jax.vmap` over points, Helmholtz identities as checks |
-| 02 | Calculus on the sphere: surface gradient, east and north, Laplace–Beltrami | — | new, on `surface_grad`, `surface_grad_enu`, `laplace_beltrami`, `real_spherical_harmonics`, `harmonic_degrees` | tangent projection, −ℓ(ℓ+1) checked on each harmonic |
+| 01 | Vector calculus on a callable field, and on the sphere | — | new, on `gradient`, `divergence`, `curl2d`, `jacobian_field`, `laplacian`, `surface_grad`, `surface_grad_enu`, `laplace_beltrami`, `real_spherical_harmonics`, `harmonic_degrees` | one point in, `jax.vmap` over points, Helmholtz identities as checks, tangent projection, −ℓ(ℓ+1) checked on each harmonic |
 
-**Links out.** geonnax Part 2.03 Derivative supervision ([the fields page](#tutorials-nf-geonnax-2)) and vardax Part 17 Physics penalties ([the fields page](#tutorials-nf-vardax-17)) use 01 on networks; kernellib Part 9 Derivatives and vector fields ([the GP page](#tutorials-gp-kernellib-9)) for the kernel view; gridax and spectraldiffx ([the PDE page](#tutorials-pde)) for derivatives on grids.
+**Links out.** geonnax Part 2.01 Derivative supervision ([the fields page](#tutorials-nf-geonnax-2)) and vardax Part 17 Physics penalties ([the fields page](#tutorials-nf-vardax-17)) use 01 on networks; kernellib Part 9 Derivatives and vector fields ([the GP page](#tutorials-gp-kernellib-9)) for the kernel view; gridax and spectraldiffx ([the PDE page](#tutorials-pde)) for derivatives on grids.
 
 (tutorials-disc-functax-10)=
 ### Part 10 · Filters: smoothing as an operator with an exact adjoint (functax.filter)
@@ -212,14 +200,11 @@ Nonlinear filters have no plan.
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Separable smoothing on a grid: Gaussian, box and any taps | — | new, on `gaussian_filter`, `box_filter`, `correlate1d`, `gaussian_kernel`, `BOUNDARIES` | widths in cells, a boundary per axis, wrap in longitude, SciPy parity |
-| 01 | Gaps and coasts: masks as normalised convolution, and local moments | — | new, on `gaussian_filter` with `mask=`, `local_moments` | the gap rule, `min_weight`, windowed mean and variance |
-| 02 | Filter plans and their adjoints: a point-spread function in a retrieval | — | new, on `GaussianFilter`, `BoxFilter`, `Correlation`, `FilterPlan`, `SeparableFilterPlan` | `self_adjoint`, edges and masks break symmetry, `jax.grad` through the adjoint |
-| 03 | Fourier filters: wide kernels, multipliers and band-pass | — | new, on `fft_filter`, `band_pass`, `FFTFilter`, `FourierFilterPlan` | O(N log N) for any kernel, periodic multipliers, wavenumber bands |
-| 04 | Filters in time: windowed sinc, Butterworth and zero phase | — | new, on `fir_taps`, `fir_filtfilt`, `butterworth_sos`, `sos_filtfilt` | cutoff as a fraction of Nyquist, forward and backward, the scipy extra |
-| 05 | Nonlinear filters: median, percentile, bilateral and any window reduction | — | new, on `median_filter`, `percentile_filter`, `bilateral_filter`, `window_map`, `sliding_windows` | no adjoint, edges kept, the memory of the window stack and `chunk=` |
+| 00 | Smoothing on a grid: Gaussian, box and any taps, with gaps and coasts as normalised convolution | — | new, on `gaussian_filter` with `mask=`, `box_filter`, `correlate1d`, `gaussian_kernel`, `BOUNDARIES`, `local_moments` | widths in cells, a boundary per axis, wrap in longitude, SciPy parity, the gap rule, `min_weight`, windowed mean and variance |
+| 01 | Filter plans and their adjoints: a point-spread function in a retrieval | — | new, on `GaussianFilter`, `BoxFilter`, `Correlation`, `FilterPlan`, `SeparableFilterPlan` | `self_adjoint`, edges and masks break symmetry, `jax.grad` through the adjoint |
+| 02 | Fourier, time and nonlinear filters: wide kernels, band-pass, zero phase, median and bilateral | — | new, on `fft_filter`, `band_pass`, `FFTFilter`, `FourierFilterPlan`, `fir_taps`, `fir_filtfilt`, `butterworth_sos`, `sos_filtfilt`, `median_filter`, `percentile_filter`, `bilateral_filter`, `window_map`, `sliding_windows` | O(N log N) for any kernel, periodic multipliers, wavenumber bands, cutoff as a fraction of Nyquist, forward and backward, the scipy extra, no adjoint, edges kept, the memory of the window stack and `chunk=` |
 
-**Links out.** gaussx Part 3.01 Circulant operators ([the GP page](#tutorials-gp-gaussx-3)), for why an FFT filter is diagonal on a periodic grid; geonnax Part 7.00 ([the fields page](#tutorials-nf-geonnax-7)), which uses `fft_filter` as the first multiplier before learning one.
+**Links out.** gaussx Part 3.00 Circulant operators ([the GP page](#tutorials-gp-gaussx-3)), for why an FFT filter is diagonal on a periodic grid; geonnax Part 7.00 ([the fields page](#tutorials-nf-geonnax-7)), which uses `fft_filter` as the first multiplier before learning one.
 
 (tutorials-disc-functax-11)=
 ### Part 11 · Transfer: between grids and resolutions (functax.interp, functax.transfer)
@@ -237,17 +222,16 @@ Between a fine grid and a coarse one nested in it, the restriction must be the a
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Conservative remapping on rectilinear, curvilinear and spherical cells | — | new, on `Conservative`, `overlap_weights_1d`, `overlap_band`, `OverlapBand` | totals kept, per-axis overlaps, clipped quadrilaterals, renormalise under a mask |
-| 01 | Nested grids: prolongation, restriction and the mass-weighted adjoint | — | new, on `coarsen_grid`, `NESTINGS`, `Transfer`, `interpolating_transfer`, `conservative_transfer` | vertex and cell nesting, `scale="mass"` against `scale=1.0`, integrals kept |
-| 02 | The Galerkin coarse operator and a two-grid solve | — | new, on `Transfer.galerkin`, `galerkin_product` | R A P, symmetric only on uniform masses, a coarse-grid correction for a Poisson problem |
+| 01 | Nested grids: prolongation, restriction, the mass-weighted adjoint and a two-grid solve | — | new, on `coarsen_grid`, `NESTINGS`, `Transfer`, `interpolating_transfer`, `conservative_transfer`, `Transfer.galerkin`, `galerkin_product` | vertex and cell nesting, `scale="mass"` against `scale=1.0`, integrals kept, R A P, symmetric only on uniform masses, a coarse-grid correction for a Poisson problem |
 
 **Note on 00.** `Conservative(sphere=True)` builds its cells in float32 when x64 is off (functax#177), so the notebook turns x64 on before any import, as every functax notebook does.
 
-**Note on 02.** The fine operator is passed in as a lineax operator; the notebook writes a five-point Laplacian for it, and the multigrid solvers themselves belong to gridax and finitevolX.
+**Note on 01.** The fine operator is passed in as a lineax operator; the notebook writes a five-point Laplacian for it, and the multigrid solvers themselves belong to gridax and finitevolX.
 
 **Links out.** gridax and finitevolX ([the PDE page](#tutorials-pde)), for multigrid solvers and Arakawa-staggered transfers; geotoolz ([the data page](#tutorials-data)), for regridding xarray data on these plans.
 
 (tutorials-disc-coeffs)=
-## Track 2, coefficients: projection and transforms (12 notebooks)
+## Track 2, coefficients: projection and transforms (6 notebooks)
 
 (tutorials-disc-functax-8)=
 ### Part 8 · Project: fits from data to coefficients (functax.project)
@@ -264,12 +248,10 @@ The Galerkin projector is self-adjoint in the rule's inner product, the variatio
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Projection as an operator | — | new, on `galerkin`, `least_squares`, `gauss_legendre` | P² = P, self-adjoint in the rule's inner product, residual orthogonal to the basis, batched fits |
-| 01 | The variational fit: a plan, a roughness and a matrix-free solve | — | new, on `Variational`, `plan.operator()` | H and L as lineax operators, CG, nothing densified |
-| 02 | Choosing the smoothing weight, and differentiating through the fit | — | new, on `Variational` with `jax.grad` | implicit differentiation by lineax, held-out pixels |
-| 03 | Gap filling: Laplace and biharmonic inpainting | — | new, on `fill_gaps`, `Binning` | harmonic against biharmonic fills, periodic edges, bin then fill |
+| 00 | Projection and the variational fit: a plan, a roughness and a matrix-free solve | — | new, on `galerkin`, `least_squares`, `gauss_legendre`, `Variational`, `plan.operator()` | P² = P, self-adjoint in the rule's inner product, residual orthogonal to the basis, batched fits, H and L as lineax operators, CG, nothing densified |
+| 01 | Choosing the smoothing weight, differentiating through the fit, and gap filling | — | new, on `Variational` with `jax.grad`, `fill_gaps`, `Binning` | implicit differentiation by lineax, held-out pixels, harmonic against biharmonic fills, periodic edges, bin then fill |
 
-**Note on 01.** The roughness L is the caller's lineax operator; F `methane` writes first differences by hand, and a library difference operator comes from gridax or finitevolX.
+**Note on 00.** The roughness L is the caller's lineax operator; F `methane` writes first differences by hand, and a library difference operator comes from gridax or finitevolX.
 
 **Links out.** vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same normal equations carry a prior covariance in place of $\lambda \mat{L}^\top \mat{L}$; pyrox Part 5 The precision form ([the GP page](#tutorials-gp-pyrox-5)), which reads $\lambda \mat{L}^\top \mat{L}$ as a GMRF precision; gaussx Part 5 Iterative solvers ([the GP page](#tutorials-gp-gaussx-5)).
 
@@ -290,23 +272,17 @@ In the right basis many operators become diagonal, so smoothing and fractional L
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Analysis and synthesis as a pair: Chebyshev in one and two dimensions | — | new, on `ChebyshevTransform1D`, `ChebyshevTransform2D`, `chebyshev_nodes` | Lobatto against Gauss nodes, node order, spectral convergence |
-| 01 | Coefficients read anywhere: Fourier resampling and Chebyshev series as plans | — | new, on `Fourier`, `FourierReadout`, `Chebyshev`, `ChebyshevInterpolant`, `clenshaw` | band-limited resampling, a series as an interpolant with an adjoint |
-| 02 | The spherical-harmonic transform: band limits, aliasing and the power spectrum | — | new, on `SphericalHarmonicTransform`, `gauss_legendre_grid`, `harmonic_degrees` | analysis as ΦᵀW, ℓ_max against the grid, C_ℓ by degree |
-| 03 | Operators diagonal in a basis: smoothers and fractional Laplacians as multipliers | — | new, on `fourier_basis`, `fourier_eigenvalues`, `SphericalHarmonicTransform`, `harmonic_degrees` | eigenpairs, f(λ) multipliers, heat smoothing on the sphere |
-| 04 | Scattered samples to a spectrum: the nonuniform Fourier transform | — | new, on `nonuniform_rfft`, `nonuniform_irfft` | quadrature weights at the samples, truncation, gaps |
-| 05 | Multiscale on the sphere: the needlet wavelet transform | — | new, on `SphericalWaveletTransform`, `needlet_window` | squared windows partition unity, scale bands, a tight frame |
-| 06 | Wavelets in time: the continuous wavelet transform of a series | — | new, on `cwt`, `icwt`, `Mother`, `wavelet_scales`, `cone_of_influence` | Morlet, Paul and DoG; scale against period; detrend first; reconstructed bands |
-| 07 | Directional wavelets on a field: local wavenumber spectra and cross-spectra | — | new, on `cwt_2d`, `wavelet_cross_spectrum_2d`, `cone_of_influence_2d`, `scale_to_wavenumber` | scale and angle, masks and edges, local coherence of two fields |
+| 00 | Analysis and synthesis as a pair: Chebyshev and Fourier transforms, and series as plans | — | new, on `ChebyshevTransform1D`, `ChebyshevTransform2D`, `chebyshev_nodes`, `Fourier`, `FourierReadout`, `Chebyshev`, `ChebyshevInterpolant`, `clenshaw` | Lobatto against Gauss nodes, node order, spectral convergence, band-limited resampling, a series as an interpolant with an adjoint |
+| 01 | Spherical harmonics, multipliers and needlets: band limits, spectra and operators diagonal in a basis | — | new, on `SphericalHarmonicTransform`, `gauss_legendre_grid`, `harmonic_degrees`, `fourier_basis`, `fourier_eigenvalues`, `SphericalWaveletTransform`, `needlet_window` | analysis as ΦᵀW, ℓ_max against the grid, C_ℓ by degree, eigenpairs, f(λ) multipliers, heat smoothing on the sphere, squared windows partition unity, scale bands, a tight frame |
+| 02 | Scattered samples to a spectrum: the nonuniform Fourier transform | — | new, on `nonuniform_rfft`, `nonuniform_irfft` | quadrature weights at the samples, truncation, gaps |
+| 03 | Wavelets in time and on a field: the continuous wavelet transform and directional spectra | — | new, on `cwt`, `icwt`, `Mother`, `wavelet_scales`, `cone_of_influence`, `cwt_2d`, `wavelet_cross_spectrum_2d`, `cone_of_influence_2d`, `scale_to_wavenumber` | Morlet, Paul and DoG; scale against period; detrend first; reconstructed bands, scale and angle, masks and edges, local coherence of two fields |
 
-**Note on 02.** Part 1.05 on the fields page introduces the transforms as compression; this part treats them as operators, and the scattered-point case stays a least-squares fit, because no fast transform at scattered points exists.
-
-**Note on 03.** This is the idea geonnax's spectral operators learn: geonnax Part 7.00 starts from a filter as a multiplier and Part 7.01 learns the multiplier.
+**Note on 01.** Part 1.02 on the fields page introduces the transforms as compression; this part treats them as operators, and the scattered-point case stays a least-squares fit, because no fast transform at scattered points exists. This is the idea geonnax's spectral operators learn: geonnax Part 7.00 starts from a filter as a multiplier and learns the multiplier.
 
 **Links out.** geonnax Part 7 Spectral operators ([the fields page](#tutorials-nf-geonnax-7)) and Part 8 Local and multiscale operators ([the fields page](#tutorials-nf-geonnax-8)); kernellib Part 1 The spectral view ([the GP page](#tutorials-gp-kernellib-1)), for Laplace eigenfunctions and kernels on the sphere; pyrox Part 6 The spectral form ([the GP page](#tutorials-gp-pyrox-6)); gaussx Part 3 Toeplitz and circulant ([the GP page](#tutorials-gp-gaussx-3)); spectraldiffx ([the PDE page](#tutorials-pde)) for spectral derivatives on grids.
 
 (tutorials-disc-meet)=
-## Where the tracks meet: the sphere and one overpass (5 notebooks)
+## Where the tracks meet: the sphere and one overpass (4 notebooks)
 
 (tutorials-disc-functax-12)=
 ### Part 12 · The sphere: point sets, rules, scattered data and regions (functax.geometry, functax.quad, functax.basis)
@@ -323,13 +299,12 @@ Each point set comes with weights and an exactness degree, a kernel read through
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Point sets on the sphere and what each integrates exactly | — | new, on `fibonacci_sphere`, `gauss_legendre_grid`, `healpix_grid`, `latlon_grid`, `icosphere`, `sphere_gauss_legendre`, `sphere_latlon`, `sphere_healpix`, `sphere_fibonacci` | equal weights against exactness, the radius as an argument |
-| 01 | Scattered data on the sphere: neighbours, kernels and kriging by chord distance | — | new, on `Points`, `RBF`, `Kriging`, `Wendland`, `spherical_rbf_basis` | unit vectors in, chord against geodesic, positive definiteness kept |
-| 02 | Regions: polygons, masks, areas and Slepian bases of a region | — | new, on `spherical_polygon_mask`, `spherical_polygon_area`, `slepian_region_basis`, `slepian_polar_gap_basis`, `shannon_number` | a basin or a footprint as a region, concentration, the polar gap |
+| 00 | Point sets and scattered data on the sphere: what each integrates exactly, neighbours, kernels and kriging by chord distance | — | new, on `fibonacci_sphere`, `gauss_legendre_grid`, `healpix_grid`, `latlon_grid`, `icosphere`, `sphere_gauss_legendre`, `sphere_latlon`, `sphere_healpix`, `sphere_fibonacci`, `Points`, `RBF`, `Kriging`, `Wendland`, `spherical_rbf_basis` | equal weights against exactness, the radius as an argument, unit vectors in, chord against geodesic, positive definiteness kept |
+| 01 | Regions: polygons, masks, areas and Slepian bases of a region | — | new, on `spherical_polygon_mask`, `spherical_polygon_area`, `slepian_region_basis`, `slepian_polar_gap_basis`, `shannon_number` | a basin or a footprint as a region, concentration, the polar gap |
 
-**Note on 01.** A `RadialKernel` measures Euclidean distance in the coordinates as given, so on unit vectors it is a chord-distance kernel; `Points(metric="chord")` makes the neighbour search agree.
+**Note on 00.** A `RadialKernel` measures Euclidean distance in the coordinates as given, so on unit vectors it is a chord-distance kernel; `Points(metric="chord")` makes the neighbour search agree.
 
-**Links out.** kernellib Part 1.03 Kernels on the sphere ([the GP page](#tutorials-gp-kernellib-1)) and Part 8.01 Great-circle and sphere kernels ([the GP page](#tutorials-gp-kernellib-8)); pyrox Part 9.03 Spherical-harmonic and Slepian inducing features ([the GP page](#tutorials-gp-pyrox-9)); geophysix (no numbered series yet), for the ellipsoid and Earth constants that functax takes as arguments.
+**Links out.** kernellib Part 1.01 Kernels on the sphere ([the GP page](#tutorials-gp-kernellib-1)) and Part 8.01 Great-circle and sphere kernels ([the GP page](#tutorials-gp-kernellib-8)); pyrox Part 9.01 Spherical-harmonic and Slepian inducing features ([the GP page](#tutorials-gp-pyrox-9)); geophysix (no numbered series yet), for the ellipsoid and Earth constants that functax takes as arguments.
 
 (tutorials-disc-functax-13)=
 ### Part 13 · One overpass, five operations: mapping methane (functax)

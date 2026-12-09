@@ -2,7 +2,7 @@
 title: "Gaussianization: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Gaussianization"
-description: "The Gaussianization master list placed in the libraries that teach it: gauss_flows on its own curriculum, plus 11 rbig, 4 pyrox-flows, 2 kernellib and 1 diagnostix notebooks, with what is owned elsewhere and what is missing."
+description: "The Gaussianization master list placed in the libraries that teach it: gauss_flows on its own curriculum, plus 6 rbig, 2 pyrox-flows, 2 kernellib and 1 diagnostix notebooks, with what is owned elsewhere and what is missing."
 label: "tutorials-gauss"
 date: "2026-12-08"
 keywords: ["tutorials", "gaussianization", "gauss_flows", "rbig", "pyrox-flows", "kernellib", "diagnostix"]
@@ -11,7 +11,7 @@ keywords: ["tutorials", "gaussianization", "gauss_flows", "rbig", "pyrox-flows",
 +++ {"part": "abstract"}
 
 This page maps the Gaussianization master list onto the libraries that will teach it.
-gauss_flows owns most of the sections and keeps its own curriculum numbering, rbig owns 11 notebooks, pyrox-flows 4 (pyrox Part 24), kernellib 2 and diagnostix 1.
+gauss_flows owns most of the sections and keeps its own curriculum numbering, rbig owns 6 notebooks, pyrox-flows 2 (pyrox Part 24), kernellib 2 and diagnostix 1.
 gaussx owns none, and its Gaussian and Kalman tutorials are linked out from the sections below.
 The fairness and geoscience case studies and one Keras repo are owned elsewhere, and eight groups of features are missing, so their tutorials are reported and not written.
 
@@ -92,8 +92,7 @@ Rotations are the between-coordinate half of Gaussianization, mixing information
 | 2.A | The rotation zoo | 2.1, 2.2 | exists `02_rotations/00_rotation_zoo` | PCA, ICA, random and Picard rotations, why rotation matters |
 | 2.B | Householder products and trainable orthogonals | 2.3, 2.4 | exists `02_rotations/01_householder_orthogonal` | Householder products, Cayley parameterisation, log-det zero |
 | 2.C | Fixed rotations and PCA warm starts | 2.5, 2.6 | exists `02_rotations/02_fixed_pca_warmstart` | fixed PCA rotation, Householder warm start from a target Q |
-| 2.D | The invertible 1×1 convolution | 2.7 | exists `02_rotations/03_conv1x1_actnorm` | per-pixel orthogonal mixer, LU parameterisation, log-det from the diagonal |
-| 2.E | ActNorm | 2.8 | exists `02_rotations/03_conv1x1_actnorm` | data-dependent affine initialisation, log-det Σ log of s |
+| 2.D, 2.E | The invertible 1×1 convolution and ActNorm | 2.7, 2.8 | exists `02_rotations/03_conv1x1_actnorm` | per-pixel orthogonal mixer, LU parameterisation, log-det from the diagonal, data-dependent affine initialisation, log-det Σ log of s |
 
 (tutorials-gauss-gauss_flows-3)=
 ### Part 3 · Iterative Gaussianization (RBIG) (gauss_flows)
@@ -175,8 +174,7 @@ A continuous-time Gaussianization is a flow ODE whose pushforward at the end tim
 | 6.A | FFJORD on two moons | 6.1 | exists `06_continuous_time/00_ffjord_two_moons` | flow ODE, instantaneous change of variables, log-det as an integral; flat F `05_ffjord_2d` is the older version |
 | 6.B | Hutchinson's trace estimator | 6.2 | exists `06_continuous_time/01_hutchinson_trace` | Rademacher trace estimator, variance |
 | 6.C | The matrix-exponential flow | 6.3 | exists `06_continuous_time/02_matrix_exponential_flow` | linear neural flow, closed-form log-det from tr(A); flat F `06_matrix_exponential_neural_flow` is the older version |
-| 6.D | Latent ODEs and the Gaussian they ask for | 6.4 | exists `06_continuous_time/03_latent_ode_gaussianization` | encode, latent ODE, decode, Gaussian latent state |
-| 11.E | Latent ODE Gaussianization for irregular series | 11.7 | exists, the same notebook as 6.D | latent ODE for irregular series |
+| 6.D, 11.E | Latent ODEs and the Gaussian they ask for, also for irregular series | 6.4, 11.7 | exists `06_continuous_time/03_latent_ode_gaussianization` | encode, latent ODE, decode, Gaussian latent state, irregular series |
 
 **Note on 11.7.** Spirals observed at irregular times; the page's 11.E has no separate link yet.
 
@@ -224,8 +222,7 @@ Relaxing strict invertibility trades exactness for reach, and this part covers t
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 9.B | Augmented Gaussianization through an auxiliary lift | 9.2 | new, on `Augment` and `SurVAEFlow` | lift x to (x, u), Gaussianize the joint, stochastic inverse |
-| 9.H | When non-invertibility helps: which downstream uses survive | 9.11 | new, a recap on the surjection and flow names | which downstream uses survive non-invertibility |
+| 9.B, 9.H | Augmented Gaussianization through an auxiliary lift, and when non-invertibility helps | 9.2, 9.11 | new, on `Augment`, `SurVAEFlow` and the surjection and flow names | lift x to (x, u), Gaussianize the joint, stochastic inverse, which downstream uses survive |
 
 (tutorials-gauss-gauss_flows-10)=
 ### Part 10 · Non-Euclidean Gaussianization (gauss_flows)
@@ -256,11 +253,9 @@ A series is Gaussianized one timestep at a time, then modelled by a linear proce
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 11.A | Per-timestep marginal Gaussianization | 11.1 | new, on the marginal bijections | per-timestep CDF, stationarity |
+| 11.A, 11.G | Per-timestep marginals and the dyadic time-squeeze | 11.1, 11.9 | new, on the marginal bijections and `HaarWavelet` | per-timestep CDF, stationarity, dyadic time-squeeze, Haar in time |
 | 11.D | AR(p) on a Gaussianized series, with closed-form forecasting | 11.6 | new, on `LinearGaussianSSM` and `normalizing_kalman_filter` | Gaussianize, fit AR(p) in latent space, closed-form likelihood and forecast |
-| 11.G | Dyadic time-squeeze and Haar-in-time | 11.9 | new, on `HaarWavelet` | dyadic time-squeeze, Haar in time |
-| 11.H | Anomaly detection by log-probability under the Gaussianized AR model | 11.10 | new, on 11.6 | anomaly score negative log conditional density of x_t |
-| 11.H | Changepoint detection in latent space | 11.11 | new, on 11.6 | drift of the running mean of ‖z_t‖² |
+| 11.H | Anomaly and changepoint detection in the Gaussianized AR model | 11.10, 11.11 | new, on 11.6 | anomaly score negative log conditional density of x_t, drift of the running mean of ‖z_t‖² |
 
 **Note on 11.9.** The 1-D Haar acts on the last axis; a time-squeeze through `Squeeze` is unverified.
 
@@ -277,11 +272,8 @@ Images and fields add locality and translation symmetry, and multiscale rearrang
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 12.A | Squeeze and unsqueeze as a multiscale step | 12.1 | new, on `Squeeze` | (H, W, C) to (H/2, W/2, 4C), multiscale step |
-| 12.B | The invertible 1×1 convolution in image flows | 12.2 | new, on `Invertible1x1Conv` | per-pixel channel mixing in image flows |
-| 12.B | The Haar wavelet bijector | 12.3 | new, on `HaarWavelet` | averages and differences, orthogonal multiresolution |
-| 12.C | Patch-based Gaussianization flow | 12.4 | new, a flow on flattened patches, with geotoolz-patcher for the tiling | flow on p × p patches, tiling |
-| 12.C | Patch stationarity diagnostics and overlap-add inference | 12.5 | new, on geotoolz-patcher's overlap-add recipe | stationarity, receptive field, overlap-add aggregation |
+| 12.A, 12.B | Squeeze, the invertible 1×1 convolution and the Haar wavelet in image flows | 12.1, 12.2, 12.3 | new, on `Squeeze`, `Invertible1x1Conv` and `HaarWavelet` | (H, W, C) to (H/2, W/2, 4C), per-pixel channel mixing, averages and differences, orthogonal multiresolution |
+| 12.C | Patch-based Gaussianization flow, with stationarity diagnostics and overlap-add inference | 12.4, 12.5 | new, a flow on flattened patches, with geotoolz-patcher for the tiling and its overlap-add recipe | flow on p × p patches, tiling, stationarity, receptive field, overlap-add aggregation |
 | 12.E | Spatial random-field Gaussianization | 12.8 | new, on `GMRFBase` over a gaussx Gaussian field | field on a grid as one observation, Gaussian-process-like latent |
 
 (tutorials-gauss-gauss_flows-15)=
@@ -297,8 +289,7 @@ A flow pretrained and frozen on a dataset becomes a differentiable independence 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 15.A | Why Gaussianization makes independence easy | 15.1 | new | independence by zero covariance, joint Gaussian caveat |
-| 15.C | The pretrain-and-freeze workflow | 15.2 | port K `05_fair_gauss_pretrain`, on `fit_gaussianization_flow` | pretrain a flow, freeze it, use as a loss |
-| 15.C | Diagnostics of a frozen flow: NLL curve, QQ, skew and kurtosis, invertibility | 15.6 | port K `05_fair_gauss_pretrain` | NLL curve, QQ, skew and kurtosis, invertibility |
+| 15.C | The pretrain-and-freeze workflow, with diagnostics of a frozen flow | 15.2, 15.6 | port K `05_fair_gauss_pretrain`, on `fit_gaussianization_flow` | pretrain a flow, freeze it, use as a loss, NLL curve, QQ, skew and kurtosis, invertibility |
 
 (tutorials-gauss-gauss_flows-16)=
 ### Part 16 · Plug-and-play priors with Gaussianization (gauss_flows)
@@ -312,8 +303,7 @@ In the Gaussianized latent space the prior's proximal operator is closed form, s
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 16.B | The closed-form prox in the Gaussianized latent space | 16.2 | new, on a flow's forward and inverse | latent-space prox z/(1 + 1/τ), pull-back update |
-| 16.B | The score of a Gaussianization prior | 16.3 | new, on the flow's log-density and `jax.grad` | score of a Gaussianized prior, log-density gradient |
+| 16.B | The closed-form prox and the score of a Gaussianization prior | 16.2, 16.3 | new, on a flow's forward and inverse, its log-density and `jax.grad` | latent-space prox z/(1 + 1/τ), pull-back update, score of a Gaussianized prior, log-density gradient |
 
 (tutorials-gauss-gauss_flows-17)=
 ### Part 17 · Filtering and data assimilation (gauss_flows)
@@ -328,13 +318,9 @@ Gaussianize the state, the observation or a quantity of interest, run a closed-f
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 17.A | The normalizing Kalman filter in closed form | 17.1 | new, on `normalizing_kalman_filter` | Kalman in z-space, invert, posterior log-density |
-| 17.B | Observation Gaussianization for non-Gaussian likelihoods | 17.3 | new, on the per-timestep observation warp of `normalizing_kalman_filter` | observation warp T_y, linearised observation operator |
-| 17.B | Quantity-of-interest Gaussianization for posterior summaries | 17.4 | new | quantity-of-interest warp, trivially invertible |
-| 17.B | State, observation or quantity of interest: when each wins | 17.5 | new, a decision recap | state, observation or QoI, decision recap |
+| 17.A, 17.E | The normalizing Kalman filter in closed form, with sequential updates in latent space | 17.1, 17.8 | new, on `normalizing_kalman_filter` | Kalman in z-space, invert, posterior log-density, sequential Bayes in latent space |
+| 17.B, 17.D | Observation and quantity-of-interest Gaussianization for non-Gaussian likelihoods | 17.3, 17.4, 17.5, 17.7 | new, on the per-timestep observation warp of `normalizing_kalman_filter` and `TransformFilter` | observation warp T_y, linearised observation operator, quantity-of-interest warp, trivially invertible, state, observation or QoI decision recap, Poisson, Bernoulli or heavy-tailed likelihood made Gaussian |
 | 17.C | The Gaussianized ensemble Kalman filter | 17.6 | new, on `ConjugateTransformFilter` and `rbig_conjugate_filter` | EnKF analysis in z-space, push back by T⁻¹ |
-| 17.D | Gaussianization for non-Gaussian observation likelihoods in assimilation | 17.7 | new, on `TransformFilter` | Poisson, Bernoulli or heavy-tailed likelihood made Gaussian |
-| 17.E | Sequential Bayesian updates in latent space | 17.8 | new | sequential Bayes in latent space |
 | 17.F | Gaussianized filter against the EKF, the UKF and the particle filter | 17.9 | new, a benchmark across gauss_flows, gaussx-infer and filterax | benchmark against EKF, UKF and particle filter |
 
 (tutorials-gauss-gauss_flows-20)=
@@ -348,19 +334,18 @@ Flow quality is read from likelihood, calibration and round-trip error. This par
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 20.A | NLL and bits per dimension | 20.1 | new, on `negative_log_likelihood` | NLL, bits per dimension |
-| 20.D | Round-trip invertibility tests for deep stacks | 20.4 | new | round-trip tolerance in deep stacks; overlaps 0.9, which is merged |
+| 20.A, 20.D | NLL, bits per dimension and round-trip invertibility tests for deep stacks | 20.1, 20.4 | new, on `negative_log_likelihood` | NLL, bits per dimension, round-trip tolerance in deep stacks; overlaps 0.9, which is merged |
 
 **Links out** (background a reader needs from other repositories)
-- gaussx Part 0.00 The multivariate Gaussian, and 0.01 Quadratic forms, entropy and KL: the Gaussian target and its entropy behind Parts 0 and 14.
-- gaussx Part 0.09 Jitter, safe Cholesky and conditioning: the same numerical care as 0.D.
-- gaussx Part 5.03 Stochastic log-determinants: Hutchinson and SLQ, the other side of 6.B.
+- gaussx Part 0.00 The multivariate Gaussian, with its quadratic forms, entropy and KL: the Gaussian target and its entropy behind Parts 0 and 14.
+- gaussx Part 0.03 Jitter, safe Cholesky and conditioning: the same numerical care as 0.D.
+- gaussx Part 5.01 Stochastic log-determinants: Hutchinson and SLQ, the other side of 6.B.
 - gaussx Part 3.00 Toeplitz: the FFT view behind the Haar bijector in 12.B.
-- gaussx Part 0.03 Bayesian updates: the natural-parameter update that 17.E carries into latent space.
-- gaussx Part 4.00 Kalman filter and RTS smoother, and 4.06 Nonlinear filters: the filters that Part 17 wraps in a warp and compares against.
-- pyrox Part 9.03 Spherical-harmonic and Slepian inducing features: the GP side of 10.B.
+- gaussx Part 0.01 Bayesian updates: the natural-parameter update that 17.E carries into latent space.
+- gaussx Part 4.00 Kalman filter and RTS smoother, and 4.03 Nonlinear filters: the filters that Part 17 wraps in a warp and compares against.
+- pyrox Part 9.01 Spherical-harmonic and Slepian inducing features: the GP side of 10.B.
 - pyrox Part 4.00 Kronecker GPs on grids: the Gaussian random field that 12.E Gaussianizes towards.
-- pyrox Part 7.01 Markov GPs with Kalman filtering and 7.05 Changepoints, streaming and latent temporal GPs: the GP counterparts of 11.D and 11.H.
+- pyrox Part 7.00 Markov GPs with Kalman filtering and 7.02 Changepoints, streaming and latent temporal GPs: the GP counterparts of 11.D and 11.H.
 - pyrox Part 24 (below, pyrox-flows): the NumPyro bridges that gauss_flows no longer carries.
 - rbig Part 1 Information-theoretic estimation: the RBIG-way estimators that 0.E and the `info_theory` module point to.
 - kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the independence and two-sample tools next to 0.E and Part 15.
@@ -370,7 +355,7 @@ Flow quality is read from likelihood, calibration and round-trip error. This par
 - pipekit-train (no numbered series checked): the training loop that the merged notebooks already use.
 
 (tutorials-gauss-rbig)=
-## rbig: rotation-based iterative Gaussianization and its information measures (11 notebooks)
+## rbig: rotation-based iterative Gaussianization and its information measures (6 notebooks)
 
 rbig's docs are 25 flat notebooks (`01_marginal_transforms` to `25_residual_diagnostics`).
 Only the ones the master list names carry an ID here, and part and notebook numbers below are the new series.
@@ -404,15 +389,10 @@ Once the Gaussianization has run, entropy, mutual information and KL decompose i
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Entropy and negentropy | 14.1 | exists B `06_information_theory` | entropy and negentropy from the Gaussianized residual |
-| 01 | Mutual information and total correlation | 14.2 | new, on `mutual_information_rbig`, `total_correlation_rbig` | mutual information and total correlation from the residual |
-| 02 | Empirical KL divergence | 14.3 | new, on `kl_divergence_rbig` | KL between empirical distributions by change of variables |
-| 03 | One-dimensional dependence, RBIG-MI against HSIC and MMD | 14.4 | exists B `09_dependence_1d` | RBIG-MI against HSIC and MMD in 1-D |
-| 04 | Two-dimensional dependence | 14.5 | exists B `10_dependence_2d` | two-dimensional dependence cases |
-| 05 | Real-world information-theoretic pipelines | 14.6 | exists B `11_real_world_it` | real-data information-theoretic pipelines |
-| 06 | Dimensionality reduction by Gaussianization | 14.7 | exists B `13_dimensionality_reduction` | dimensionality reduction by Gaussianization |
-| 07 | Bias and variance of RBIG-based estimators | 14.8 | new | plug-in bias, effective sample size in high d |
-| 08 | Cross-validation and bootstrap for estimator confidence intervals | 20.5 | new | jackknife and bootstrap intervals for estimators |
+| 00 | Entropy, negentropy, mutual information, total correlation and KL | 14.1, 14.2, 14.3 | exists B `06_information_theory` + new, on `mutual_information_rbig`, `total_correlation_rbig`, `kl_divergence_rbig` | entropy and negentropy from the Gaussianized residual, mutual information and total correlation, KL between empirical distributions by change of variables |
+| 01 | Dependence in one and two dimensions, RBIG-MI against HSIC and MMD | 14.4, 14.5 | exists B `09_dependence_1d` and `10_dependence_2d` | RBIG-MI against HSIC and MMD in 1-D, two-dimensional dependence cases |
+| 02 | Real-world information-theoretic pipelines and dimensionality reduction | 14.6, 14.7 | exists B `11_real_world_it` and `13_dimensionality_reduction` | real-data information-theoretic pipelines, dimensionality reduction by Gaussianization |
+| 03 | Bias, variance and confidence intervals of RBIG-based estimators | 14.8, 20.5 | new | plug-in bias, effective sample size in high d, jackknife and bootstrap intervals |
 
 rbig notebooks that have no master-list ID and are not scoped here: `01_marginal_transforms`, `03_rbig_walkthrough`, `04_rbig_demo`, `05_rbig_loss`, `07_boundary_issues`, `08_rotation_choices` (these overlap gauss_flows Parts 1 to 3), the sliced-Gaussianization set `14` to `18`, and the applications `19` to `25` (outliers, negentropy reduction, MI feature selection, clustering, Bayes classifier, `24_fairness_transform`, residual diagnostics).
 
@@ -420,12 +400,12 @@ rbig notebooks that have no master-list ID and are not scoped here: `01_marginal
 - gauss_flows Part 3.A The canonical RBIG loop, and 3.C Rotation choices: the algorithm and the rotations that every rbig notebook assumes.
 - gauss_flows Part 0.E Gaussianity diagnostics: negentropy and the QQ checks that 14.1 builds on.
 - gauss_flows `info_theory` module and flat F `10_information_theory`: the flow-based Monte-Carlo estimators, the alternative to the RBIG-way ones in Part 1.
-- gaussx Part 0.01 Quadratic forms, entropy and KL: the Gaussian closed forms that the estimators are checked against.
-- kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the competitors in 03.
+- gaussx Part 0.00 Quadratic forms, entropy and KL: the Gaussian closed forms that the estimators are checked against.
+- kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the competitors in 01.
 - geotoolz-patcher: patch extraction for the image and climate-tensor notebooks.
 
 (tutorials-gauss-pyrox)=
-## pyrox: normalizing flows in NumPyro (4 notebooks)
+## pyrox: normalizing flows in NumPyro (2 notebooks)
 
 pyrox-flows (`packages/pyrox-flows`, 0.0.1) holds the NumPyro bridges that left gauss_flows: `flow_to_numpyro`, `FlowGuide`, `NumpyroBase`.
 The GP list's pyrox series stops at Part 14 and the Bayesian-NN list takes Parts 15 to 23, so this is Part 24.
@@ -442,22 +422,20 @@ A Gaussianization flow becomes a NumPyro distribution, and through it a likeliho
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A Gaussianization flow as a NumPyro distribution | 19.1 | new, on `flow_to_numpyro` | flow as a NumPyro distribution, likelihood, prior or guide |
-| 01 | Flow priors in Bayesian hierarchical models | 19.2 | new, on `flow_to_numpyro` and `NumpyroBase` | flow priors in hierarchical models |
-| 02 | Flow guides for SVI, beyond mean-field | 19.3 | new, on `FlowGuide` | flow guides, beyond mean-field |
-| 03 | The three bridges together, with pyrox | 19.4 | new | likelihood, prior and guide bridges together |
+| 00 | A Gaussianization flow as a NumPyro distribution, likelihood and prior | 19.1, 19.2 | new, on `flow_to_numpyro` and `NumpyroBase` | flow as a NumPyro distribution, likelihood, prior or guide, flow priors in hierarchical models |
+| 01 | Flow guides for SVI, and the three bridges together with pyrox | 19.3, 19.4 | new, on `FlowGuide` | flow guides, beyond mean-field, likelihood, prior and guide bridges together |
 
 **Links out**
 - gauss_flows Part 4.A NLL training, and 5.A The coupling pattern: the flow that is being wrapped.
 - gauss_flows Part 7.A Three ways to condition a flow: the conditional flows that the bridges take as priors.
-- pyrox Part 8.04 Guide families: the other SVI guides that `FlowGuide` is compared with.
-- pyrox Part 1.01 Three ways to write the moment form, and 13.00 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
+- pyrox Part 8.02 Guide families: the other SVI guides that `FlowGuide` is compared with.
+- pyrox Part 1.00 Three ways to write the moment form, and 13.00 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
 
 (tutorials-gauss-kernellib)=
 ## kernellib: additions to Part 5 · Kernel statistics (2 notebooks)
 
-The GP list's kernellib Part 5 has 00 to 04.
-Its 5.03 takes one more ID here and 5.05 is new; only these two lines are on this page.
+The GP list's kernellib Part 5 has 00 and 01.
+Its 5.01 takes one more ID here and 5.02 is new; only these two lines are on this page.
 
 (tutorials-gauss-kernellib-5)=
 ### Part 5 · Kernel statistics, additions (kernellib)
@@ -471,14 +449,14 @@ Two further kernel statistics sit next to HSIC and MMD, one that compares repres
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 5.03 | CKA and representation similarity | 15.5 | exists K `representation_similarity` and K `dependence_penalties` | cosine-normalised cross-covariance, representation similarity, fairness baseline |
-| 5.05 | MMD and energy distance as sample-quality metrics | 20.3 | new, on `mmd_squared` and `energy_distance` | MMD and energy distance on samples; shares Part 5.01 |
+| 5.01 | CKA and representation similarity | 15.5 | exists K `representation_similarity` and K `dependence_penalties` | cosine-normalised cross-covariance, representation similarity, fairness baseline |
+| 5.02 | MMD and energy distance as sample-quality metrics | 20.3 | new, on `mmd_squared` and `energy_distance` | MMD and energy distance on samples; shares Part 5.01 |
 
 **Note on 15.5.** CKA as the fairness baseline; the CKA side only, the comparison with a Gaussianized loss is unverified.
 
 **Links out**
 - gauss_flows Part 0.E Gaussianity diagnostics: the energy distance used as a joint Gaussianity test.
-- rbig Part 1.03 One-dimensional dependence: RBIG-MI against HSIC and MMD.
+- rbig Part 1.01 Dependence in one and two dimensions: RBIG-MI against HSIC and MMD.
 
 (tutorials-gauss-diagnostix)=
 ## diagnostix: scores and metrics (1 notebook)
@@ -495,7 +473,7 @@ A flow is checked by whether its predicted distribution is calibrated, which PIT
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 0.03 | PIT, coverage and QQ diagnostics for flows | 20.2 | new, on `coverage`, `rank_histogram`, `calibration_ranks`, `rank_uniformity` | PIT, coverage, rank histograms, QQ in latent space |
+| 0.02 | PIT, coverage and QQ diagnostics for flows | 20.2 | new, on `coverage`, `rank_histogram`, `calibration_ranks`, `rank_uniformity` | PIT, coverage, rank histograms, QQ in latent space |
 
 **Note on 20.2.** The QQ side exists in gauss_flows 0.E; a PIT function by that name is not in `diagnostix.skill`.
 

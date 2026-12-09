@@ -2,7 +2,7 @@
 title: "Numerical linear algebra: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Linear algebra"
-description: "The numerical linear algebra of the stack rebuilt around one Gaussian log-density whose two costly terms are a solve and a log-determinant: 19 gaussx notebooks on sparse and intrinsic precisions, state space beyond the filter, sketching, spectra and stochastic estimates, BayesCG and GP predictions at scale, with what is owned elsewhere and what is missing."
+description: "The numerical linear algebra of the stack rebuilt around one Gaussian log-density whose two costly terms are a solve and a log-determinant: 11 gaussx notebooks on sparse and intrinsic precisions, state space beyond the filter, sketching, spectra and stochastic estimates, BayesCG and GP predictions at scale, with what is owned elsewhere and what is missing."
 label: "tutorials-linalg"
 date: "2026-12-08"
 keywords: ["tutorials", "linear algebra", "gaussx", "sparse Cholesky", "GMRF", "sketching", "randomised SVD", "Lanczos", "Hutch++", "BayesCG", "state space"]
@@ -12,7 +12,7 @@ keywords: ["tutorials", "linear algebra", "gaussx", "sparse Cholesky", "GMRF", "
 
 Almost everything numerical in the stack comes down to one Gaussian log-density, whose two costly terms are a solve and a log-determinant with one covariance.
 This page follows that density through two tracks, the exact track that keeps the covariance as an operator whose structure gives a cheap solve, and the products-only track that sees it through matrix-vector products, by random sketches, Lanczos and probe estimates and a probabilistic solver.
-gaussx owns all 19 notebooks, in six parts: sparse and intrinsic precisions (3), state space beyond the filter (4), sketching and randomised factorisations (5), spectra, matrix functions and stochastic estimates (4), BayesCG (1) and GP predictions at scale (2).
+gaussx owns all 11 notebooks, in six parts: sparse and intrinsic precisions (2), state space beyond the filter (2), sketching and randomised factorisations (3), spectra, matrix functions and stochastic estimates (2), BayesCG (1) and GP predictions at scale (1).
 The foundations (gaussx Parts 0 to 5) are on the Gaussian-process page, and the elliptic solves, the latent Gaussian models and the retrievals are on the PDE and optimisation pages.
 Four items are owned elsewhere and four are missing.
 
@@ -81,7 +81,7 @@ Part numbers are the library's own, so the order on the page is not the numeric 
 **Geoscience reading.** A background covariance in data assimilation is the same object as a GP prior, a streamfunction inversion is the same solve as the posterior mean of an SPDE field, and a satellite retrieval's averaging kernel is the same Schur complement as a GP's posterior covariance, which is why one library serves all three.
 
 (tutorials-linalg-gaussx)=
-## gaussx: exact structure, then products only (19 notebooks)
+## gaussx: exact structure, then products only (11 notebooks)
 
 (tutorials-linalg-gaussx-10)=
 ### Part 10 · Sparse and intrinsic precisions (gaussx-linalg, gaussx-infer)
@@ -100,17 +100,16 @@ Part 2 covered the banded case and the SPDE precision; this part covers general 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Sparse Cholesky: analyse once, factor under jit | — | new, on `SparsityPattern`, `SparseOperator`, `symbolic_cholesky`, `sparse_cholesky`, `SparseCholeskySolver` | fill-in, RCM and AMD orderings, solve, log-det and diag(Λ⁻¹) through one factor |
-| 01 | Structure matrices in time and space, and intrinsic fields | — | new, on `iid_precision`, `ar1_precision`, `rw1_structure`, `rw2_structure`, `besag_structure`, `generalized_variance_scale`, `pseudo_logdet`, `IntrinsicGMRF` | rank deficiency, scaling to unit generalised variance, an improper density |
-| 02 | Hard constraints and the BYM2 model | — | new, on `ConstrainedGMRF`, `bym2_precision`, `BYM2GMRF` | sum-to-zero by kriging, structured and unstructured area effects |
+| 01 | Intrinsic fields, hard constraints and the BYM2 model | — | new, on `iid_precision`, `ar1_precision`, `rw1_structure`, `rw2_structure`, `besag_structure`, `generalized_variance_scale`, `pseudo_logdet`, `IntrinsicGMRF`, `ConstrainedGMRF`, `bym2_precision`, `BYM2GMRF` | rank deficiency, scaling to unit generalised variance, an improper density, sum-to-zero by kriging, structured and unstructured area effects |
 
 **Note on 00.** `symbolic_cholesky` runs once on the host and is cached per pattern; the numeric factorisation runs under `jit`, `grad` and `vmap`, and `"amd"` ordering or the `"cholmod"` backend need `scikit-sparse` (its docstring).
 
-**Note on 02.** The checks are the R-INLA fixtures `scripts/golden/inla/scotland_bym2.json` and `scotland_scale.json`, which the gaussx tests already compare against.
+**Note on 01.** The checks are the R-INLA fixtures `scripts/golden/inla/scotland_bym2.json` and `scotland_scale.json`, which the gaussx tests already compare against.
 
 **Links out**
-- gaussx Part 2.01 Selected inversion and 2.02 The SPDE precision ([the GP page](#tutorials-gp-gaussx-2)): the banded case this part generalises.
-- pyrox Part 5.02 Areal GMRFs ([the GP page](#tutorials-gp-pyrox-5)): CAR, ICAR, Leroux and BYM2 as pyrox-lgm models.
-- kernellib Part 7.01 Graph Laplacians ([the GP page](#tutorials-gp-kernellib-7)): the graph whose Laplacian is a Besag structure matrix.
+- gaussx Part 2.00 Selected inversion and 2.01 The SPDE precision ([the GP page](#tutorials-gp-gaussx-2)): the banded case this part generalises.
+- pyrox Part 5.01 Areal GMRFs ([the GP page](#tutorials-gp-pyrox-5)): CAR, ICAR, Leroux and BYM2 as pyrox-lgm models.
+- kernellib Part 7.00 Graph Laplacians ([the GP page](#tutorials-gp-kernellib-7)): the graph whose Laplacian is a Besag structure matrix.
 - gaussx Part 16 ([the optimisation page](#tutorials-optim-gaussx-16)): the latent Gaussian models that put a likelihood on these fields.
 
 (tutorials-linalg-gaussx-15)=
@@ -127,17 +126,15 @@ A question about a whole path (the longest exceedance of a threshold, a maximum 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Joint path draws: forward filtering, backward sampling | — | new, on `rts_sample` | path statistics such as an exceedance length, the draws' moments against `rts_smoother` |
-| 01 | Between and before the observations: interpolation and fixed-point smoothing | — | new, on `rts_interpolate`, `conditional_interpolate`, `fixed_point_init`, `fixed_point_step`, `FixedPointState` | a marginal at an unobserved time, an initial state refined as data arrive |
-| 02 | Irregular time steps: discretising a linear SDE exactly | — | new, on `discretize_mfd`, `discretize_mfd_sequence`, `SDEParams`, `MaternSDE` | one matrix exponential per step, an undamped oscillator where the stationary route fails |
-| 03 | Integrated Wiener priors, the prior of an ODE filter | — | new, on `IntegratedWienerSDE`, `preconditioned_transition` | the q-times integrated Wiener process, a step-independent preconditioned transition |
+| 00 | Joint path draws, interpolation and fixed-point smoothing | — | new, on `rts_sample`, `rts_interpolate`, `conditional_interpolate`, `fixed_point_init`, `fixed_point_step`, `FixedPointState` | path statistics such as an exceedance length, the draws' moments against `rts_smoother`, a marginal at an unobserved time, an initial state refined as data arrive |
+| 01 | Exact discretisation of a linear SDE, and integrated Wiener priors | — | new, on `discretize_mfd`, `discretize_mfd_sequence`, `SDEParams`, `MaternSDE`, `IntegratedWienerSDE`, `preconditioned_transition` | one matrix exponential per step, an undamped oscillator where the stationary route fails, the q-times integrated Wiener process, a step-independent preconditioned transition |
 
-**Note on 02.** `discretize_mfd` needs no stationary covariance, so it is defined for every $\mat{F}_c$, including one with an eigenvalue pair $\pm i\omega$ where the Lyapunov route of `SDEKernel.discretise` has no unique solution (its docstring); the check is `sde_autocovariance` on a stationary kernel.
+**Note on 01.** `discretize_mfd` needs no stationary covariance, so it is defined for every $\mat{F}_c$, including one with an eigenvalue pair $\pm i\omega$ where the Lyapunov route of `SDEKernel.discretise` has no unique solution (its docstring); the check is `sde_autocovariance` on a stationary kernel.
 
 **Links out**
 - gaussx Part 4 ([the GP page](#tutorials-gp-gaussx-4)): the filter, smoother and square-root steps this part builds on.
-- pyrox Part 7.00 Matérn and the SDE kernel zoo, and 7.01 Markov GPs ([the GP page](#tutorials-gp-pyrox-7)): the SDE kernels as GP priors.
-- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver built on 03.
+- pyrox Part 7.00 Markov GPs: SDE kernels and Kalman filtering ([the GP page](#tutorials-gp-pyrox-7)): the SDE kernels as GP priors.
+- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver built on 01.
 - filterax Part 4 Smoothers ([the filtering page](#tutorials-filter-filterax-4)): the ensemble smoothers, whose members are path draws like those of 00.
 
 (tutorials-linalg-gaussx-9)=
@@ -157,21 +154,19 @@ gaussx-sketch builds the sketches and every factorisation from products or singl
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Sketching matrices: what a sketch keeps and what it costs | — | new, on `GaussianSketch`, `OrthonormalSketch`, `SRHTSketch`, `hadamard_transform`, `SparseSignSketch`, `RowSamplingSketch` | distortion against sketch size, cost of applying S, flattening the leverage |
-| 01 | Tall least squares: sketch-and-solve and sketch-and-precondition | — | new, on `sketch_and_solve`, `SketchAndPrecondLSMR`, `LSMRSolver` | a residual within a factor, an O(ε) solution, a sketch as a preconditioner |
-| 02 | The range finder, QB and the randomised SVD: EOFs of a long record | — | new, on `range_finder`, `qb`, `randomized_svd`, `randomized_eigh` | oversampling, power iterations, error against the dense SVD |
-| 03 | PSD matrices from products and from columns: Nyström and pivoted Cholesky | — | new, on `nystrom_factors`, `randomized_nystrom`, `rp_cholesky` | one pass of products against k columns, the trace error, landmarks |
-| 04 | Keeping real columns and rows: interpolative and CUR decompositions | — | new, on `column_id`, `ColumnID`, `cur`, `CUR` | a low rank made of chosen stations or time steps |
+| 00 | Sketching matrices and tall least squares: sketch-and-solve and sketch-and-precondition | — | new, on `GaussianSketch`, `OrthonormalSketch`, `SRHTSketch`, `hadamard_transform`, `SparseSignSketch`, `RowSamplingSketch`, `sketch_and_solve`, `SketchAndPrecondLSMR`, `LSMRSolver` | distortion against sketch size, cost of applying S, flattening the leverage, a residual within a factor, an O(ε) solution, a sketch as a preconditioner |
+| 01 | The range finder, QB and the randomised SVD: EOFs of a long record | — | new, on `range_finder`, `qb`, `randomized_svd`, `randomized_eigh` | oversampling, power iterations, error against the dense SVD |
+| 02 | Nyström, pivoted Cholesky, and interpolative and CUR decompositions | — | new, on `nystrom_factors`, `randomized_nystrom`, `rp_cholesky`, `column_id`, `ColumnID`, `cur`, `CUR` | one pass of products against k columns, the trace error, landmarks, a low rank made of chosen stations or time steps |
 
-**Note on 01.** The tall problem is a long series fitted with many regressors (a trend, seasonal harmonics and covariates), where $M \gg N$; `sketch_and_solve` is a function with an $O(\varepsilon)$ solution, and `SketchAndPrecondLSMR` uses it as a warm start and solves to tolerance (its docstring).
+**Note on 00.** The tall problem is a long series fitted with many regressors (a trend, seasonal harmonics and covariates), where $M \gg N$; `sketch_and_solve` is a function with an $O(\varepsilon)$ solution, and `SketchAndPrecondLSMR` uses it as a warm start and solves to tolerance (its docstring).
 
-**Note on 03.** The pivots of `rp_cholesky` make $\mat{L}_k \mat{L}_k^\top$ the column Nyström approximation on those columns, so they double as inducing points; `randomized_nystrom` returns the same approximation as a gaussx-linalg operator.
+**Note on 02.** The pivots of `rp_cholesky` make $\mat{L}_k \mat{L}_k^\top$ the column Nyström approximation on those columns, so they double as inducing points; `randomized_nystrom` returns the same approximation as a gaussx-linalg operator.
 
 **Links out**
-- gaussx Part 1.07 Randomised linear algebra ([the GP page](#tutorials-gp-gaussx-1)): the overview this part expands.
-- gaussx Part 5.01 Preconditioned CG and BBMM ([the GP page](#tutorials-gp-gaussx-5)): the Nyström and pivoted-Cholesky preconditioners built from 03.
-- kernellib Part 3.02 Nyström and landmark selection ([the GP page](#tutorials-gp-kernellib-3)): the kernel-side reading of 03.
-- functax Part 1.03 Bases from data ([the fields page](#tutorials-nf-functax-1)): `eof_basis`, the EOFs that 02 computes at scale.
+- gaussx Part 1.03 Randomised linear algebra ([the GP page](#tutorials-gp-gaussx-1)): the overview this part expands.
+- gaussx Part 5.00 Preconditioned CG and BBMM ([the GP page](#tutorials-gp-gaussx-5)): the Nyström and pivoted-Cholesky preconditioners built from 02.
+- kernellib Part 3.01 Nyström and landmark selection ([the GP page](#tutorials-gp-kernellib-3)): the kernel-side reading of 02.
+- functax Part 1.01 Bases from data ([the fields page](#tutorials-nf-functax-1)): `eof_basis`, the EOFs that 01 computes at scale.
 
 (tutorials-linalg-gaussx-12)=
 ### Part 12 · Spectra, matrix functions and stochastic estimates (gaussx-linalg)
@@ -189,19 +184,17 @@ With products only, each is a Lanczos or probe estimate, and gaussx returns the 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Eigenpairs at scale and spectral bounds | — | new, on `eig`, `eig_with_info`, `EigInfo`, `eigvals`, `eigh_generalized`, `estimate_spectral_bounds` | smallest and largest pairs by Lanczos, a generalised problem, how the iteration ended |
-| 01 | Functions of an operator: f(A)v by Lanczos and in a known eigenbasis | — | new, on `matrix_function`, `KrylovFunction`, `SpectralFunction` | a diffusion operator exp(−tL) as a covariance, against a dense eigendecomposition |
-| 02 | Traces and diagonals with error bars | — | new, on `trace`, `trace_with_info`, `diag`, `diag_with_info`, `trace_and_diag`, `EstimateInfo`, `KeyedSolver` | Hutchinson, Hutch++ and XTrace, a standard error per estimate, a fixed key |
-| 03 | Posterior variance maps: the diagonal of an inverse | — | new, on `diag_inv`, `diag_inv_with_info`, `diag_inv_structured`, `gauss_newton_operator` | exact from structure, estimated from probes otherwise, an analysis-error map |
+| 00 | Eigenpairs, spectral bounds and functions of an operator | — | new, on `eig`, `eig_with_info`, `EigInfo`, `eigvals`, `eigh_generalized`, `estimate_spectral_bounds`, `matrix_function`, `KrylovFunction`, `SpectralFunction` | smallest and largest pairs by Lanczos, a generalised problem, how the iteration ended, a diffusion operator exp(−tL) as a covariance against a dense eigendecomposition |
+| 01 | Traces and diagonals with error bars, and posterior variance maps | — | new, on `trace`, `trace_with_info`, `diag`, `diag_with_info`, `trace_and_diag`, `EstimateInfo`, `KeyedSolver`, `diag_inv`, `diag_inv_with_info`, `diag_inv_structured`, `gauss_newton_operator` | Hutchinson, Hutch++ and XTrace, a standard error per estimate, a fixed key, the diagonal of an inverse exact from structure and estimated from probes, an analysis-error map |
 
-**Note on 01.** `matrix_function` dispatches on structure: a diagonal or block-diagonal operator gives f of its entries or blocks, an operator with a factored eigenbasis (`KroneckerSum`, `Kronecker`, `DiagonalizedOperator`) gives a `SpectralFunction`, and any other symmetric operator a `KrylovFunction` (its docstring).
+**Note on 00.** `matrix_function` dispatches on structure: a diagonal or block-diagonal operator gives f of its entries or blocks, an operator with a factored eigenbasis (`KroneckerSum`, `Kronecker`, `DiagonalizedOperator`) gives a `SpectralFunction`, and any other symmetric operator a `KrylovFunction` (its docstring).
 
-**Note on 02.** `trace` takes `algorithm="hutchinson"`, `"hutchpp"` or `"xtrace"`; the notebook compares their errors at an equal number of products.
+**Note on 01.** `trace` takes `algorithm="hutchinson"`, `"hutchpp"` or `"xtrace"`; the notebook compares their errors at an equal number of products.
 
 **Links out**
-- gaussx Part 0.07 Cholesky, log-determinant and trace, Part 5.03 Stochastic log-determinants and Part 5.04 Roots ([the GP page](#tutorials-gp-gaussx-5)): the estimates and the square root this part continues.
+- gaussx Part 0.03 Cholesky, log-determinant and trace, Part 5.01 MINRES, stochastic log-determinants and matrix roots ([the GP page](#tutorials-gp-gaussx-5)): the estimates and the square root this part continues.
 - kernellib Part 6.01 Laplacian eigenmaps ([the GP page](#tutorials-gp-kernellib-6)): a generalised eigenproblem as an embedding.
-- vardax Part 10 Posterior uncertainty ([the variational DA page](#tutorials-var-vardax-10)): the analysis-error variances that 03 computes.
+- vardax Part 10 Posterior uncertainty ([the variational DA page](#tutorials-var-vardax-10)): the analysis-error variances that 01 computes.
 
 (tutorials-linalg-gaussx-13)=
 ### Part 13 · Probabilistic linear solvers: BayesCG (gaussx-infer)
@@ -220,9 +213,9 @@ A solve stopped after a few iterations is not wrong but uncertain, and BayesCG s
 **Note on 00.** `BayesCGSolver` is a solver strategy whose `solve` returns the posterior mean and whose log-determinant is SLQ, so it can be passed as `solver=` wherever gaussx takes one; it does not raise when it runs out of steps, because the unconverged iterate is the point (its docstring).
 
 **Links out**
-- gaussx Part 0.04 Conditionals and the Schur complement ([the GP page](#tutorials-gp-gaussx-0)): the update BayesCG applies one direction at a time.
+- gaussx Part 0.01 Conditionals and the Schur complement ([the GP page](#tutorials-gp-gaussx-0)): the update BayesCG applies one direction at a time.
 - vardax Part 10 Posterior uncertainty ([the variational DA page](#tutorials-var-vardax-10)): `LaplaceCovariance` with a `BayesCGSolver`, and `bayes_cg_marginals`.
-- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver on the prior of [Part 15.03](#tutorials-linalg-gaussx-15).
+- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver on the prior of [Part 15.01](#tutorials-linalg-gaussx-15).
 
 (tutorials-linalg-gaussx-14)=
 ### Part 14 · GP predictions at scale: caches and stochastic variances (gaussx-infer)
@@ -237,21 +230,20 @@ A GP prediction reuses one training solve for every test point, so what matters 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Factor once, predict many: prediction caches and LOVE's error bound | — | new, on `build_prediction_cache`, `PredictionCache`, `predict_mean`, `predict_variance`, `love_cache`, `love_residual`, `love_variance_error_bound` | the cached solve, Lanczos order against the variance over-estimate |
-| 01 | Predictive variances by probes: SPV and SBPV | — | new, on `predictive_variance_spv`, `predictive_variance_sbpv`, `selected_inverse` | unbiased variances with an error per test point, against the exact sparse route |
+| 00 | Prediction caches and LOVE's error bound, and predictive variances by probes | — | new, on `build_prediction_cache`, `PredictionCache`, `predict_mean`, `predict_variance`, `love_cache`, `love_residual`, `love_variance_error_bound`, `predictive_variance_spv`, `predictive_variance_sbpv`, `selected_inverse` | the cached solve, Lanczos order against the variance over-estimate, unbiased variances with an error per test point, against the exact sparse route |
 
-**Note on 00.** pyrox Part 3.03 teaches LOVE and leave-one-out as part of a GP model (port of G `love_crossval`); this notebook teaches the cache and the bound that says when the Lanczos order is too small.
+**Note on 00.** pyrox Part 3.01 teaches LOVE and leave-one-out as part of a GP model (port of G `love_crossval`); this notebook teaches the cache and the bound that says when the Lanczos order is too small.
 
 **Links out**
-- pyrox Part 3.03 Anatomy of the predictive ([the GP page](#tutorials-gp-pyrox-3)): LOVE, `leave_one_out_cv` and calibration in a model.
-- gaussx Part 2.01 Selected inversion ([the GP page](#tutorials-gp-gaussx-2)): the exact route 01 is checked against.
-- gaussx Part 12.02 (below): the probe estimators these variances specialise.
+- pyrox Part 3.01 Anatomy of the predictive ([the GP page](#tutorials-gp-pyrox-3)): LOVE, `leave_one_out_cv` and calibration in a model.
+- gaussx Part 2.00 Selected inversion ([the GP page](#tutorials-gp-gaussx-2)): the exact route 00 is checked against.
+- gaussx Part 12.01 (below): the probe estimators these variances specialise.
 
 (tutorials-linalg-elsewhere)=
 ## Owned elsewhere
 
 - **filterax**: the ensemble Kalman analyses of gaussx-infer (`ensemble_covariance`, `ensemble_cross_covariance`, `ensemble_kalman_gain`, `localized_kalman_gain`, `ledoit_wolf_shrinkage`, `enkf_analysis`, `etkf_analysis`, `etkf_transform`, `ensemble_rts_step`, `inflate_multiplicative`, `inflate_rtps`, `inflate_rtpp`, `eki_step`, `tikhonov_augment`, `discrepancy_step_size`) are taught through filterax's wrappers of the same names, in filterax [Parts 1 to 5](#tutorials-filter-filterax-1); G `ensemble_kalman` is ported to filterax Part 12.00.
-- **pyrox, as GP models**: LOVE and leave-one-out (`love_cache`, `love_variance`, `leave_one_out_cv`) in pyrox Part 3.03 (port G `love_crossval`); Kronecker GPs (`kronecker_mll`, `kronecker_posterior_predictive`) in pyrox Parts 4.00 and 4.01 (port G `gp_2d_grid`, G `structured_gp`); OILMM (`oilmm_project`, `oilmm_back_project`) in pyrox Part 2.04; uncertain inputs in pyrox Part 12.00 (port G `uncertainty_propagation`). All on [the GP page](#tutorials-gp-pyrox).
+- **pyrox, as GP models**: LOVE and leave-one-out (`love_cache`, `love_variance`, `leave_one_out_cv`) in pyrox Part 3.01 (port G `love_crossval`); Kronecker GPs (`kronecker_mll`, `kronecker_posterior_predictive`) in pyrox Parts 4.00 and 4.01 (port G `gp_2d_grid`, G `structured_gp`); OILMM (`oilmm_project`, `oilmm_back_project`) in pyrox Part 2.01; uncertain inputs in pyrox Part 12.00 (port G `uncertainty_propagation`). All on [the GP page](#tutorials-gp-pyrox).
 - **pyrox, the SDE kernel algebra**: `SumSDE`, `ProductSDE`, `PeriodicSDE`, `QuasiPeriodicSDE`, `CosineSDE` and `ConstantSDE` in pyrox Part 7.00 Matérn and the SDE kernel zoo (exists P `ssm/markov_gp_sde_kernels`).
 - **pyrox-gauss**: the NumPyro distributions that moved out of gaussx.
 

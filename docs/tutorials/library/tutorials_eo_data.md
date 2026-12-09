@@ -2,7 +2,7 @@
 title: "From archive to analysis-ready data: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Archive to analysis-ready data"
-description: "The tutorials that take data from an archive to an analysis-ready field, built on one idea, a pipeline of operators along the data levels L0 to L5: 115 notebooks from pipekit-ops and pipekit-array (the operator and arrays by dim name), a raster track (geotoolz-array, -ops, -patcher, -products, -catalog, -cloud) and an xarray track (xrtoolz-ops, xrtoolz-products), with the level transition each part teaches, what is owned elsewhere and what is missing."
+description: "The tutorials that take data from an archive to an analysis-ready field, built on one idea, a pipeline of operators along the data levels L0 to L5: 68 notebooks from pipekit-ops and pipekit-array (the operator and arrays by dim name), a raster track (geotoolz-array, -ops, -patcher, -products, -catalog, -cloud) and an xarray track (xrtoolz-ops, xrtoolz-products), with the level transition each part teaches, what is owned elsewhere and what is missing."
 label: "tutorials-data"
 date: "2026-12-08"
 keywords: ["tutorials", "curriculum", "master list", "data levels", "pipekit", "geotoolz", "xrtoolz", "GeoArray", "operators", "named arrays", "raster", "xarray", "catalogue", "patching", "overlap-add", "satellite products", "cloud storage", "remote sensing"]
@@ -13,7 +13,7 @@ keywords: ["tutorials", "curriculum", "master list", "data levels", "pipekit", "
 This page teaches how data gets from an archive to a field that is ready to analyse, and it is organised by the data levels L0 to L5: each transition (calibrate and geolocate, retrieve, grid, map, derive) is one composition of operators, and the page orders its parts so that a reader meets the operator first, the raster track next and the xarray track last.
 pipekit-ops and pipekit-array are the base: the operator and its composition, and arrays by dim name.
 geotoolz and xrtoolz build every step of the path (find, fetch, read, tile, operate, stitch, write, score) on them.
-pipekit-ops owns 15 notebooks, pipekit-array 9, geotoolz-array 8, geotoolz-ops 25, geotoolz-patcher 15, geotoolz-products 7, geotoolz-catalog 7, geotoolz-cloud 3, xrtoolz-ops 23 and xrtoolz-products 3, 115 in all.
+pipekit-ops owns 8 notebooks, pipekit-array 6, geotoolz-array 4, geotoolz-ops 15, geotoolz-patcher 9, geotoolz-products 5, geotoolz-catalog 4, geotoolz-cloud 1, xrtoolz-ops 14 and xrtoolz-products 2, 68 in all.
 Training, evaluation, the model registry and the JAX bridge of pipekit are on [the experiments page](#tutorials-exp), and the assimilation cycles of pipekit-cycle are on [the variational page](#tutorials-var-pipekit-cycle).
 The retrievals, the formulas behind the operators and the applied case studies are owned elsewhere, and the features the docs list as proposed are listed as missing.
 
@@ -120,7 +120,7 @@ The carrier splits the geotoolz packages into two tracks, and the switch sits wh
 | Typical job | calibrate, mask, reproject, tile | anomalies, budgets, spectra, scores |
 | Packages | geotoolz-array, -ops, -patcher, -products, -catalog, -cloud | xrtoolz-ops, xrtoolz-products |
 
-**Why the switch is at L2 to L3.** The data-levels convention puts a retrieved variable on the sensor's own grid, with gaps, at L2, and the gridding or gap filling that puts it on a regular grid at the step from L2 to L3. Up to L2 a scene is one image with one transform and one CRS, and the work is per pixel and per patch, which a `GeoArray` carries; from L3 a field is a cube with named time, depth and ensemble dims, which xarray carries. geotoolz-array Part 3 and xrtoolz-ops Part 10 are the crossings, and geotoolz-patcher Part 1.02, geotoolz-catalog Part 2.01 and xrtoolz-ops Part 4.01 are the other hybrids, each read after both tracks' foundations.
+**Why the switch is at L2 to L3.** The data-levels convention puts a retrieved variable on the sensor's own grid, with gaps, at L2, and the gridding or gap filling that puts it on a regular grid at the step from L2 to L3. Up to L2 a scene is one image with one transform and one CRS, and the work is per pixel and per patch, which a `GeoArray` carries; from L3 a field is a cube with named time, depth and ensemble dims, which xarray carries. geotoolz-array Part 3 and xrtoolz-ops Part 10 are the crossings, and geotoolz-patcher Part 1.01, geotoolz-catalog Part 2.00 and xrtoolz-ops Part 4.00 are the other hybrids, each read after both tracks' foundations.
 
 **Which parts teach which transition.** The levels are those of the course hub's table of transitions ([the course hub's table of transitions](#tbl-course-hub-levels)), and the table below says where this page teaches each, from the kind of operation to the parts that carry it and the part of it that is owned elsewhere.
 
@@ -128,7 +128,7 @@ The carrier splits the geotoolz packages into two tracks, and the switch sits wh
 | --- | --- | --- |
 | L0 → L1, calibrate and geolocate | geotoolz-array Parts 0–1 (a scene's grid, a swath's own geolocation), geotoolz-ops Part 1 (counts to radiance, reflectance and brightness temperature) and Part 4 (sensor geometry before the scene is on a map), geotoolz-products Parts 0–2 (readers that calibrate) | the geometry and SAR physics, radiomax |
 | L1 → L2, retrieve | geotoolz-ops Part 2 (indices), Part 3 (quality flags and masks) and Part 8 (learning on pixels) | the inversions: linear retrievals in [gaussx Part 17](#tutorials-optim-gaussx-17) and nonlinear ones on [the optimisation page](#tutorials-optim), with the forward models in `radtrax.geo` and `plumax.geo` |
-| L2 → L3, grid | geotoolz-ops Part 4 (reproject, resample, mosaic) and Part 7 (composites over time), xrtoolz-ops Part 4.01 (gridding along-track data), the crossings geotoolz-array Part 3 and xrtoolz-ops Part 10 | the interpolation plans and conservative weights, functax |
+| L2 → L3, grid | geotoolz-ops Part 4 (reproject, resample, mosaic) and Part 7 (composites over time), xrtoolz-ops Part 4.00 (gridding along-track data), the crossings geotoolz-array Part 3 and xrtoolz-ops Part 10 | the interpolation plans and conservative weights, functax |
 | L3 → L4, map | geotoolz-ops Part 6 (restoration, filling gaps), xrtoolz-ops Part 4 (gaps and regridding) | optimal interpolation and learned mapping, vardax |
 | L4 → L5, derive | xrtoolz-ops Part 2 (anomalies and extremes), Parts 5–7 (spectra, ocean and atmosphere, budgets), geotoolz-ops Part 9 (objects) | skill scores, spectra and budgets, diagnostix; extreme-value fits, xtremax |
 | Around every transition | pipekit-ops and pipekit-array Parts 0–5 (the operator), geotoolz-catalog and geotoolz-cloud (find and fetch, before L0 is a file in memory), geotoolz-patcher (scale), geotoolz-ops Part 10 (display), xrtoolz-ops Part 8 (scores) and Part 9, xrtoolz-products (gridded archives by name) | |
@@ -143,7 +143,7 @@ The table follows the part descriptions of the draft lists and the hub's wording
 
 
 (tutorials-data-pipekit-ops)=
-## pipekit-ops: operators and their composition (15 notebooks)
+## pipekit-ops: operators and their composition (8 notebooks)
 
 (tutorials-data-pipekit-ops-0)=
 ### Part 0 · An operator and its composition (pipekit-ops)
@@ -158,12 +158,10 @@ A pipeline is built from one contract, so the part writes one step, chains steps
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | One step: an `Operator` and its config | — | exists G `concepts.md` | `_apply`, `get_config`, a carrier the framework never inspects |
-| 01 | Chains: the pipe, `Sequential` and the toolz functions | — | exists (part) G `core-tour.md` | `Sequential`, `pipe`, `compose`, `compose_left`, `juxt` |
-| 02 | Graphs: named inputs, fan-out and fan-in | — | exists (part) T `anomaly-graph.md` | `Graph`, `Input`, `Node`, `Fanout` |
-| 03 | Shapes before data | — | exists G `concepts.md`, Q `quickstart-ops.md` | `Signature`, `compute_output_signature`, `AssertSignature`, `summary` |
+| 00 | Writing a step and chaining steps | — | exists G `concepts.md`, G `core-tour.md` | `_apply`, `get_config`, a carrier the framework never inspects, `Sequential`, `pipe`, `compose`, `compose_left`, `juxt` |
+| 01 | Graphs, and shapes before data | — | exists T `anomaly-graph.md`, G `concepts.md`, Q `quickstart-ops.md` | `Graph`, `Input`, `Node`, `Fanout`, `Signature`, `compute_output_signature`, `AssertSignature`, `summary` |
 
-**Note on 01.** The toolz functions are there for readers who think in toolz; G `background/toolz.md` says why operators are classes, and the notebook links to it rather than repeating it.
+**Note on 00.** The toolz functions are there for readers who think in toolz; G `background/toolz.md` says why operators are classes, and the notebook links to it rather than repeating it.
 
 (tutorials-data-pipekit-ops-1)=
 ### Part 1 · Plumbing, control, checks and observers (pipekit-ops)
@@ -178,10 +176,8 @@ Most of a real pipeline is not the science step but what surrounds it: reshaping
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Dict and list plumbing without a `Lambda` | — | exists (part) G `core-tour.md` | `Get`, `GetIn`, `Pick`, `Merge`, `Filter`, `GroupBy`, `SortBy` |
-| 01 | Decisions and failures inside a pipeline | — | exists (part) T `etl-regions.md`, T `anomaly-graph.md` | `Branch`, `Switch`, `When`, `Try`, `Coalesce`, `Retry`, `Timeout`, `RateLimit`, `Until` |
-| 02 | Checks that fail loudly, or set inputs aside | — | exists (part) T `etl-regions.md` | `AssertThat`, `AssertShape`, `AssertDType`, `Quarantine`, `QCError` |
-| 03 | Looking without changing the flow | — | exists (part) G `core-tour.md` | `Tap`, `Snapshot`, `ShapeTrace`, `Profile`, `Histogram`, `Log` |
+| 00 | Plumbing and decisions inside a pipeline | — | exists (part) G `core-tour.md`, T `etl-regions.md`, T `anomaly-graph.md` | `Get`, `GetIn`, `Pick`, `Merge`, `Filter`, `GroupBy`, `SortBy`, `Branch`, `Switch`, `When`, `Try`, `Coalesce`, `Retry`, `Timeout`, `RateLimit`, `Until` |
+| 01 | Checks that fail loudly, and looking without changing the flow | — | exists (part) T `etl-regions.md`, G `core-tour.md` | `AssertThat`, `AssertShape`, `AssertDType`, `Quarantine`, `QCError`, `Tap`, `Snapshot`, `ShapeTrace`, `Profile`, `Histogram`, `Log` |
 
 (tutorials-data-pipekit-ops-2)=
 ### Part 2 · Many inputs: maps, executors and caches (pipekit-ops)
@@ -195,8 +191,7 @@ One operator over many items is a map, and the executor that runs it (threads, p
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | One operator over many items: `Map`, its executors, `Prefetch` and `Fold` | — | exists (part) T `etl-regions.md` | `Map`, `ThreadMap`, `ProcessMap`, `AsyncMap`, `BatchedMap`, `executor_scope`, `MapError`, `Failed` |
-| 01 | Caches and stores | — | exists (part) T `anomaly-graph.md`, T `etl-regions.md` | `Cache`, `Memoize`, `Store`, `MemoryStore`, `DirectoryStore`, `store_scope` |
+| 00 | Many inputs: maps, executors and caches | — | exists (part) T `etl-regions.md`, T `anomaly-graph.md` | `Map`, `ThreadMap`, `ProcessMap`, `AsyncMap`, `BatchedMap`, `executor_scope`, `MapError`, `Failed`, `Cache`, `Memoize`, `Store`, `MemoryStore`, `DirectoryStore`, `store_scope` |
 
 (tutorials-data-pipekit-ops-3)=
 ### Part 3 · Configuration is data (pipekit-ops)
@@ -210,8 +205,7 @@ Every operator records its class and arguments, so a pipeline is written as JSON
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A pipeline as JSON, and its content hash | — | exists G `concepts.md`, Q `quickstart-ops.md` | `dumps`, `loads`, `pipeline_hash`, `forbid_in_yaml`, `assert_round_trip` |
-| 01 | Pipelines from users, and pipelines from older versions | — | exists (part) G `patterns.md` (pattern 9) | `loads_sandboxed`, `register`, `allowed`, `from_state_sandboxed`, `upgrade_state` |
+| 00 | Configuration as data: a pipeline as JSON, sandboxed and upgraded | — | exists G `concepts.md`, Q `quickstart-ops.md`, G `patterns.md` (pattern 9) | `dumps`, `loads`, `pipeline_hash`, `forbid_in_yaml`, `assert_round_trip`, `loads_sandboxed`, `register`, `allowed`, `from_state_sandboxed`, `upgrade_state` |
 
 **Note on 00.** `assert_round_trip` lives in `pipekit_ops.testing`, imported on its own; the notebook ends with it as the check a library runs on every operator it ships.
 
@@ -241,8 +235,7 @@ pipekit-ops reaches a carrier's named dims and its array backend without importi
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A carrier of your own: named-array adapters | — | new | `NamedArrayAdapter`, `LabelledAdapter`, `register_adapter`, `register_lazy_adapter`, `get_adapter`, `signature_of` |
-| 01 | Where data moves: backends, guards and the jit report | — | exists G `guards.md` | `backend_of`, `to_backend`, `guard`, `report_move`, `jit_report`, `is_traced` |
+| 00 | Carriers, backends and the jit report | — | exists G `guards.md` + new | `NamedArrayAdapter`, `LabelledAdapter`, `register_adapter`, `register_lazy_adapter`, `get_adapter`, `signature_of`, `backend_of`, `to_backend`, `guard`, `report_move`, `jit_report`, `is_traced` |
 
 **Note on 00.** The two model protocols of the core, `Predictor` and `FittableTransformer`, close the notebook: they are how a pipeline accepts a scikit-learn-style model without importing its library, the same structural idea as the adapters.
 
@@ -251,7 +244,7 @@ pipekit-ops reaches a carrier's named dims and its array backend without importi
 - geotoolz-ops Part 0 ([below](#tutorials-data-geotoolz-ops-0)), for the geospatial operators (readers, patchers, band maths) written on this contract.
 
 (tutorials-data-pipekit-array)=
-## pipekit-array: arrays by dim name, on any backend (9 notebooks)
+## pipekit-array: arrays by dim name, on any backend (6 notebooks)
 
 (tutorials-data-pipekit-array-0)=
 ### Part 0 · Arrays by dim name (pipekit-array)
@@ -266,11 +259,10 @@ An Earth-observation cube has axes with meanings (time, band, row, column), and 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A cube by dim name: `DimArray` and the core functions | — | exists Q `quickstart-array.md` | `DimArray`, `isel`, `sel`, `reduce`, `transpose`, `rename`, a band by its label |
-| 01 | Windows, shifts and algebra along a dim | — | exists (part) G `tour-array.md` | `window`, `coarsen`, `diff`, `shift`, `roll`, `cumreduce`, `quantile`, `dot`, `where` |
-| 02 | The operator twins: one chain on NumPy, JAX, xarray and under `jit` | — | exists Q `quickstart-array.md` | `Coarsen`, `Diff`, `Reduce`, `from_xarray`, `summary` before data |
+| 00 | A cube by dim name: functions, windows and algebra | — | exists Q `quickstart-array.md`, G `tour-array.md` | `DimArray`, `isel`, `sel`, `reduce`, `transpose`, `rename`, a band by its label, `window`, `coarsen`, `diff`, `shift`, `roll`, `cumreduce`, `quantile`, `dot`, `where` |
+| 01 | The operator twins: one chain on NumPy, JAX, xarray and under `jit` | — | exists Q `quickstart-array.md` | `Coarsen`, `Diff`, `Reduce`, `from_xarray`, `summary` before data |
 
-**Note on 02.** `pipekit_array.Reduce` reduces over named dims and `pipekit_ops.Reduce` is a left fold over a list; the notebook imports both packages under their own names, as the quickstart does.
+**Note on 01.** `pipekit_array.Reduce` reduces over named dims and `pipekit_ops.Reduce` is a left fold over a list; the notebook imports both packages under their own names, as the quickstart does.
 
 (tutorials-data-pipekit-array-1)=
 ### Part 1 · Formulas on plain arrays (pipekit-array)
@@ -299,11 +291,10 @@ A plain array function is wrapped once and runs on every carrier, a carrier too 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | One kernel on every carrier: `KernelOp` and `elementwise` | — | exists (part) Q `quickstart-array.md` | `KernelSpec`, `KernelOp`, `elementwise`, `run_kernel` |
-| 01 | Along a dim and in padded chunks | — | exists T `padded-batches.md` | `batch`, `Padded`, `ApplyAlong`, `BatchAlong`, `MapOver` |
-| 02 | A scikit-learn model over named dims | — | exists T `sklearn-named-dims.md` | `Estimator`, `to_rows`, `from_rows`, the five NaN policies |
+| 00 | Kernels along a dim and in padded chunks | — | exists Q `quickstart-array.md`, T `padded-batches.md` | `KernelSpec`, `KernelOp`, `elementwise`, `run_kernel`, `batch`, `Padded`, `ApplyAlong`, `BatchAlong`, `MapOver` |
+| 01 | A scikit-learn model over named dims | — | exists T `sklearn-named-dims.md` | `Estimator`, `to_rows`, `from_rows`, the five NaN policies |
 
-**Note on 02.** The einx bridge (`pipekit_array.bridges.einx`: `rearrange`, `reduce`, `einsum`, `repeat`, `Einx`) ends the notebook as the other way to write a table from a cube, by a pattern over dim names.
+**Note on 01.** The einx bridge (`pipekit_array.bridges.einx`: `rearrange`, `reduce`, `einsum`, `repeat`, `Einx`) ends the notebook as the other way to write a table from a cube, by a pattern over dim names.
 
 (tutorials-data-pipekit-array-3)=
 ### Part 3 · A library on pipekit-array (pipekit-array)
@@ -317,17 +308,16 @@ A library built on pipekit-array has to know what happens when backends meet and
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Carriers and backends: what joins, what moves, what stays lazy | — | exists G `guides/carriers-and-backends.md` | NumPy joins JAX, NaN as the caller's choice, dask stays lazy, PyTorch needs `compat` |
-| 01 | The test kit of a library on pipekit-array | — | exists G `guides/library-on-pipekit-array.md` | `assert_backends_agree`, `assert_traces`, `check_kernel_op`, `check_adapter`, `assert_adjoint`, `assert_taylor`, `assert_matches_oracle` |
+| 00 | A library on pipekit-array: carriers, backends and the test kit | — | exists G `guides/carriers-and-backends.md`, G `guides/library-on-pipekit-array.md` | NumPy joins JAX, NaN as the caller's choice, dask stays lazy, PyTorch needs `compat`, `assert_backends_agree`, `assert_traces`, `check_kernel_op`, `check_adapter`, `assert_adjoint`, `assert_taylor`, `assert_matches_oracle` |
 
 **Links out (pipekit-array)**
 - pipekit-ops Part 5.00 (above), for the adapter a carrier of your own registers.
-- pipekit-jax Part 0.01 ([the experiments page](#tutorials-exp-pipekit-jax-0)), for `to_jax`, which turns a `KernelOp` holding arrays into one whose arrays are pytree leaves.
-- geotoolz-patcher Part 0 ([below](#tutorials-data-geotoolz-patcher-0)), for cutting a georeferenced scene into patches before Part 2.01.
+- pipekit-jax Part 0.00 ([the experiments page](#tutorials-exp-pipekit-jax-0)), for `to_jax`, which turns a `KernelOp` holding arrays into one whose arrays are pytree leaves.
+- geotoolz-patcher Part 0 ([below](#tutorials-data-geotoolz-patcher-0)), for cutting a georeferenced scene into patches before Part 2.00.
 - gridax ([the PDE page](#tutorials-pde)), geophysix and radiomax (no numbered series yet), formula libraries built on the `arrays` area of Part 1.
 
 (tutorials-data-geotoolz-array)=
-## geotoolz-array: values carried with their grid (8 notebooks)
+## geotoolz-array: values carried with their grid (4 notebooks)
 
 (tutorials-data-geotoolz-array-0)=
 ### Part 0 · A scene is an array on a grid (geotoolz-array)
@@ -341,9 +331,7 @@ Extra leading dims are named (bands with wavelengths, times, levels, variables),
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A scene and its grid | — | exists (part) A `concepts.md` | `GeoArray`, `Grid`, `pixel_coords`, `footprint`, CRS and transform |
-| 01 | Named dims and their coordinates | — | exists A `concepts.md` | `SpectralAxis`, `TimeAxis`, `VerticalAxis`, `VariableAxis`, `sel`, `isel`, `LabelError` |
-| 02 | Windows, padding and joins | — | exists (part) A `concepts.md` | `crop`, `pad`, `read_window`, `write_window`, `PixelWindow`, `stack`, `concat`, `combine`, `map_over`, `valid_mask` |
+| 00 | A scene on its grid: dims, coordinates and windows | — | exists A `concepts.md` | `GeoArray`, `Grid`, `pixel_coords`, `footprint`, CRS and transform, `SpectralAxis`, `TimeAxis`, `VerticalAxis`, `VariableAxis`, `sel`, `isel`, `LabelError`, `crop`, `pad`, `read_window`, `write_window`, `PixelWindow`, `stack`, `concat`, `combine`, `map_over`, `valid_mask` |
 
 (tutorials-data-geotoolz-array-1)=
 ### Part 1 · Swaths and points (geotoolz-array)
@@ -357,8 +345,7 @@ Both are carriers of their own, so an operator can say which geometry it accepts
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A swath on its own geolocation | — | exists A `notebooks/swath_averaging_kernels.ipynb` | `GeoSwath`, `SwathGrid`, `CurvilinearGrid`, `to_geoswath` |
-| 01 | Scattered points | — | new | `GeoPoints`, `PointAxis`, `pad_points`, `GeoPointsAdapter` |
+| 00 | Swaths and scattered points | — | exists A `notebooks/swath_averaging_kernels.ipynb` + new | `GeoSwath`, `SwathGrid`, `CurvilinearGrid`, `to_geoswath`, `GeoPoints`, `PointAxis`, `pad_points`, `GeoPointsAdapter` |
 
 (tutorials-data-geotoolz-array-2)=
 ### Part 2 · Types that name their dims, and JAX (geotoolz-array)
@@ -371,8 +358,7 @@ The same carrier goes into JAX and back, and the cost of doing so is precision: 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Types that name their dims | — | exists A `concepts.md` | `GeoMap`, `GeoImage`, `GeoImageSeries`, `GeoPatches`, `GeoTracks`, `check_dims`, `DimsError`, `kind_of`, `matches` |
-| 01 | Into JAX and back | — | exists A `how-to/when-to-jit.md` | `to_jax`, `to_numpy`, `X64Error`, `GeoArrayTraceError`, jit at the edge |
+| 00 | Dim-named types, and into JAX and back | — | exists A `concepts.md`, A `how-to/when-to-jit.md` | `GeoMap`, `GeoImage`, `GeoImageSeries`, `GeoPatches`, `GeoTracks`, `check_dims`, `DimsError`, `kind_of`, `matches`, `to_jax`, `to_numpy`, `X64Error`, `GeoArrayTraceError`, jit at the edge |
 
 (tutorials-data-geotoolz-array-3)=
 ### Part 3 · Crossings: xarray, georeader and functax (geotoolz-array)
@@ -393,7 +379,7 @@ Read it after xrtoolz-ops Part 0.
 - functax Part 3 Geometry ([the discretisation page](#tutorials-disc-functax-3)), for the grids that `Grid.to_functax` returns.
 
 (tutorials-data-geotoolz-ops)=
-## geotoolz-ops: operators on a scene (25 notebooks)
+## geotoolz-ops: operators on a scene (15 notebooks)
 
 (tutorials-data-geotoolz-ops-0)=
 ### Part 0 · An operator on a scene (geotoolz-ops)
@@ -407,12 +393,10 @@ Sources and sinks are operators too, a pipeline can join scenes only if their gr
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | One step on a scene | — | exists (part) O `concepts.md`, O `notebooks/operators_lake_tahoe.ipynb`; port R `03_operators_lake_tahoe` | `DNToReflectance`, `NDVI`, `wrap_like`, `resolve_band` |
-| 01 | Several carriers in one graph | — | exists (part) O `how-to/branching-pipelines.md` | `ApplyMask`, `CombineMasks`, `dNBR`, `require_grid_match`, `GridMismatchError` |
-| 02 | Sources and sinks | — | exists (part) O `io.md` | `ReadWindow`, `ReadBounds`, `ReadToCRS`, `LoadFromSTAC`, `ReadNetCDF`, `WriteCOG`, `WriteGeoTIFF`, `WriteZarr`, `SourceOperator`, `SinkOperator` |
-| 03 | An operator of your own | — | exists O `how-to/define-an-operator.md` | `Operator`, `wrap_filled`, `restore_fill`, `forbid_in_yaml`, `check_operator` |
+| 00 | One step on a scene, and several carriers in one graph | — | exists (part) O `concepts.md`, O `notebooks/operators_lake_tahoe.ipynb`, O `how-to/branching-pipelines.md`; port R `03_operators_lake_tahoe` | `DNToReflectance`, `NDVI`, `wrap_like`, `resolve_band`, `ApplyMask`, `CombineMasks`, `dNBR`, `require_grid_match`, `GridMismatchError` |
+| 01 | Sources, sinks and an operator of your own | — | exists O `io.md`, O `how-to/define-an-operator.md` | `ReadWindow`, `ReadBounds`, `ReadToCRS`, `LoadFromSTAC`, `ReadNetCDF`, `WriteCOG`, `WriteGeoTIFF`, `WriteZarr`, `SourceOperator`, `SinkOperator`, `Operator`, `wrap_filled`, `restore_fill`, `forbid_in_yaml`, `check_operator` |
 
-**Note on 01.** R `01_composition_core` and `02_pipeline_idioms` teach pipekit's names (`Sequential`, `Graph`, `Branch`) on scenes; they port to pipekit-ops, and this notebook keeps only the grid checks that a multi-input graph needs.
+**Note on 00.** R `01_composition_core` and `02_pipeline_idioms` teach pipekit's names (`Sequential`, `Graph`, `Branch`) on scenes; they port to pipekit-ops, and this notebook keeps only the grid checks that a multi-input graph needs.
 
 (tutorials-data-geotoolz-ops-1)=
 ### Part 1 · Radiometry (geotoolz-ops)
@@ -427,8 +411,7 @@ A dark-object subtraction is the simplest atmospheric correction and the first a
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | From counts to reflectance | — | new | `DNToRadiance`, `RadianceToDN`, `RadianceToReflectance`, `ReflectanceToRadiance`, `EarthSunDistanceCorrection`, `ComputeSZA`, `IntegratedIrradiance` |
-| 01 | Brightness temperature and a first atmospheric correction | — | new | `BTFromRadiance`, `DOS1`, `SimpleAtmosphericCorrection`, `ToFloat32` |
+| 00 | Radiometry: from counts to reflectance and brightness temperature | — | new | `DNToRadiance`, `RadianceToDN`, `RadianceToReflectance`, `ReflectanceToRadiance`, `EarthSunDistanceCorrection`, `ComputeSZA`, `IntegratedIrradiance`, `BTFromRadiance`, `DOS1`, `SimpleAtmosphericCorrection`, `ToFloat32` |
 
 (tutorials-data-geotoolz-ops-2)=
 ### Part 2 · Bands and spectral indices (geotoolz-ops)
@@ -443,8 +426,7 @@ For an imaging spectrometer the spectrum itself is the object: its continuum is 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Bands and normalised differences | — | exists (part) O `notebooks/operators_lake_tahoe.ipynb`; port R `04_image_processing_caldor` | `SelectBands`, `StackBands`, `SplitBands`, `BandMath`, `NormalizedDifference`, `NBR`, `dNBR`, `kNDVI`, `AppendIndex` |
-| 01 | Spectra: continuum, binning and response functions | — | new | `ContinuumRemoval`, `SpectralBinning`, `SpectralSmoothing`, `ApplySRF`, `BandRatio` |
+| 00 | Bands, normalised differences and spectra | — | exists (part) O `notebooks/operators_lake_tahoe.ipynb`; port R `04_image_processing_caldor` + new | `SelectBands`, `StackBands`, `SplitBands`, `BandMath`, `NormalizedDifference`, `NBR`, `dNBR`, `kNDVI`, `AppendIndex`, `ContinuumRemoval`, `SpectralBinning`, `SpectralSmoothing`, `ApplySRF`, `BandRatio` |
 
 (tutorials-data-geotoolz-ops-3)=
 ### Part 3 · Quality flags and masks (geotoolz-ops)
@@ -458,8 +440,7 @@ Masks also come from geometry (a polygon, a box, the land) and from terrain, and
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Decoding quality bits | — | exists (part) O `notebooks/operators_lake_tahoe.ipynb` | `DecodeBitmask`, `mask_from_qa_bits`, `S2SCL`, `SCL`, `S2QA60`, `LandsatQA_PIXEL`, `MaskClouds`, `MaskNoData`, `SENSOR_QA_REGISTRY` |
-| 01 | Masks from geometry and terrain | — | exists (part) O `concepts.md` | `PolygonMask`, `BBoxMask`, `LandMask`, `SlopeMask`, `InvertMask`, `DilateMask`, `BufferMask`, `CleanMask`, `CombineMasks` |
+| 00 | Quality flags and masks from bits, geometry and terrain | — | exists (part) O `notebooks/operators_lake_tahoe.ipynb`, O `concepts.md` | `DecodeBitmask`, `mask_from_qa_bits`, `S2SCL`, `SCL`, `S2QA60`, `LandsatQA_PIXEL`, `MaskClouds`, `MaskNoData`, `SENSOR_QA_REGISTRY`, `PolygonMask`, `BBoxMask`, `LandMask`, `SlopeMask`, `InvertMask`, `DilateMask`, `BufferMask`, `CleanMask`, `CombineMasks` |
 
 (tutorials-data-geotoolz-ops-4)=
 ### Part 4 · Geometry: onto a new grid (geotoolz-ops)
@@ -474,12 +455,10 @@ The same plans move values between rasters, swaths and points, and sensor geomet
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Reproject and resample | — | new | `Reproject`, `ReprojectLike`, `Resample`, `ResampleLike`, `Resize`, `CropToBounds`, `CropTo`, `PadTo` |
-| 01 | Mosaics, rasters and vectors | — | new | `Mosaic`, `Rasterize`, `RasterizeLike`, `Vectorize`, `Tile`, `Stitch`, `SlidingWindow` |
-| 02 | Between rasters, swaths and points | — | new | `InterpAt`, `interp_at`, `coordinate_plan`, `RasterToPoints`, `PointsToRaster`, `SwathToGrid`, `RasterToRasterLike` |
-| 03 | Sensor geometry and radar terrain correction | — | exists (part) O `how-to/sar-terrain-correction.md` | `Georeference`, `BowtieCorrection`, `GeostationaryParallaxCorrect`, `AntimeridianSplit`, `TerrainCorrect`, `ToEllipsoidal` |
+| 00 | Onto a new grid: reproject, resample, mosaic and rasterize | — | new | `Reproject`, `ReprojectLike`, `Resample`, `ResampleLike`, `Resize`, `CropToBounds`, `CropTo`, `PadTo`, `Mosaic`, `Rasterize`, `RasterizeLike`, `Vectorize`, `Tile`, `Stitch`, `SlidingWindow` |
+| 01 | Between rasters, swaths and points, and sensor geometry | — | exists (part) O `how-to/sar-terrain-correction.md` + new | `InterpAt`, `interp_at`, `coordinate_plan`, `RasterToPoints`, `PointsToRaster`, `SwathToGrid`, `RasterToRasterLike`, `Georeference`, `BowtieCorrection`, `GeostationaryParallaxCorrect`, `AntimeridianSplit`, `TerrainCorrect`, `ToEllipsoidal` |
 
-**Note on 03.** The radar geometry (zero-Doppler coordinates, facet areas, shadow and layover profiles) is radiomax's; the notebook calls `TerrainCorrect` on a small synthetic DEM and links radiomax for the derivation.
+**Note on 01.** The radar geometry (zero-Doppler coordinates, facet areas, shadow and layover profiles) is radiomax's; the notebook calls `TerrainCorrect` on a small synthetic DEM and links radiomax for the derivation.
 
 (tutorials-data-geotoolz-ops-5)=
 ### Part 5 · Derivatives that respect masks (geotoolz-ops)
@@ -505,8 +484,7 @@ Radar speckle, detector stripes and sensor noise are removed before any index is
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Denoise, despeckle and destripe | — | new | `GaussianDenoise`, `MedianDenoise`, `BilateralDenoise`, `NLMeans`, `DespeckleLee`, `DespeckleFrost`, `DestripeColumn`, `MomentMatching`, `MNF`, `DenoisePCA` |
-| 01 | Fill gaps and replace outliers | — | new | `GapFillNearest`, `GapFillIDW`, `GapFillLaplacian`, `GapFillInpaintBiharmonic`, `OutlierMask`, `ReplaceOutliers` |
+| 00 | Restoration: denoise, fill gaps and replace outliers | — | new | `GaussianDenoise`, `MedianDenoise`, `BilateralDenoise`, `NLMeans`, `DespeckleLee`, `DespeckleFrost`, `DestripeColumn`, `MomentMatching`, `MNF`, `DenoisePCA`, `GapFillNearest`, `GapFillIDW`, `GapFillLaplacian`, `GapFillInpaintBiharmonic`, `OutlierMask`, `ReplaceOutliers` |
 
 (tutorials-data-geotoolz-ops-7)=
 ### Part 7 · Composites over time (geotoolz-ops)
@@ -533,9 +511,8 @@ Training patches are augmented with flips, rotations and simulated clouds, haze 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Scalers fitted on a scene | — | exists O `normalization.md` | `StandardScaler`, `RobustScaler`, `MinMaxScaler`, `PerBandStats`, `fit`, `transform`, `inverse`, `HistogramMatch` |
-| 01 | Estimators over pixels | — | new | `SklearnOp`, `GeoArrayEstimator`, `PixelwisePCA`, `PixelwiseKMeans`, `PixelwiseIsolationForest`, `ModelOp`, `cube_to_samples`, `CHWtoHWC` |
-| 02 | Augmentation for training patches | — | port R `06_ml_patches_augment` | `augment.Compose`, `RandomFlip`, `RandomRotate90`, `RandomCrop`, `SimulatedClouds`, `AtmosphericHaze`, `SpeckleNoise`, `CutMix` |
+| 00 | Scalers and estimators fitted on a scene | — | exists O `normalization.md` + new | `StandardScaler`, `RobustScaler`, `MinMaxScaler`, `PerBandStats`, `fit`, `transform`, `inverse`, `HistogramMatch`, `SklearnOp`, `GeoArrayEstimator`, `PixelwisePCA`, `PixelwiseKMeans`, `PixelwiseIsolationForest`, `ModelOp`, `cube_to_samples`, `CHWtoHWC` |
+| 01 | Augmentation for training patches | — | port R `06_ml_patches_augment` | `augment.Compose`, `RandomFlip`, `RandomRotate90`, `RandomCrop`, `SimulatedClouds`, `AtmosphericHaze`, `SpeckleNoise`, `CutMix` |
 
 (tutorials-data-geotoolz-ops-9)=
 ### Part 9 · Image analysis: edges, segments and objects (geotoolz-ops)
@@ -548,8 +525,7 @@ A burn scar, a field or a plume is an object, found by edges, thresholds or segm
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Edges, blobs, thresholds and segments | — | new | `Canny`, `StructureTensor`, `BlobLoG`, `PeakLocalMax`, `Threshold`, `otsu_threshold`, `SLIC`, `Felzenszwalb`, `Watershed` |
-| 01 | Objects and their measures | — | new | `LabelConnectedComponents`, `RegionProps`, `regionprops_to_crs_units`, `FindContours`, `SkeletonLength`, `MaskNMS`, `MergeNearbyInstances` |
+| 00 | Image analysis: edges, segments, objects and their measures | — | new | `Canny`, `StructureTensor`, `BlobLoG`, `PeakLocalMax`, `Threshold`, `otsu_threshold`, `SLIC`, `Felzenszwalb`, `Watershed`, `LabelConnectedComponents`, `RegionProps`, `regionprops_to_crs_units`, `FindContours`, `SkeletonLength`, `MaskNMS`, `MergeNearbyInstances` |
 
 (tutorials-data-geotoolz-ops-10)=
 ### Part 10 · Display (geotoolz-ops)
@@ -583,10 +559,10 @@ This part measures the reach that {eq}`eq-data-reach` needs and ends where geoto
 - pipekit-array Part 2 Kernels, chunks and estimators ([this page](#tutorials-data-pipekit-array-2)), for `Estimator`, the stack's one scikit-learn bridge, which `GeoArrayEstimator` wraps.
 - functax Part 4 Interpolation plans ([the discretisation page](#tutorials-disc-functax-4)) and Part 5 Scattered data ([the discretisation page](#tutorials-disc-functax-5)), for the plans behind `interp_at`, `coordinate_plan` and `GapFillIDW`.
 - functax Part 10 Filters ([the discretisation page](#tutorials-disc-functax-10)), for masked smoothing as normalised convolution.
-- radiomax (no numbered series yet), for the Sun, Earth–Sun and SAR geometry that Parts 1 and 4.03 call; radtrax (`radtrax.geo`) and plumax (`plumax.geo`), for the matched filter, SBMP and plume operators that left `geoops`.
+- radiomax (no numbered series yet), for the Sun, Earth–Sun and SAR geometry that Parts 1 and 4.01 call; radtrax (`radtrax.geo`) and plumax (`plumax.geo`), for the matched filter, SBMP and plume operators that left `geoops`.
 
 (tutorials-data-geotoolz-patcher)=
-## geotoolz-patcher: split, apply, combine (15 notebooks)
+## geotoolz-patcher: split, apply, combine (9 notebooks)
 
 (tutorials-data-geotoolz-patcher-0)=
 ### Part 0 · Split, apply, combine (geotoolz-patcher)
@@ -600,24 +576,22 @@ The window decides how seams are hidden, and `ApplyToChips` turns any `geoops` o
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Patches and their merge | — | exists P `concepts.md`, P `quickstart.md` | `SpatialPatcher`, `RasterField`, `Patch`, `Rectangular`, `RegularStride`, `OverlapAdd`, `split`, `merge`, `merge_to_field`, `with_data` |
-| 01 | Windows that hide the seams | — | exists (part) P `notebooks/patcher_lake_tahoe.ipynb`; port R `patching/01_intro` | `Boxcar`, `Hann`, `Tukey`, `Gaussian`, `TriangularWindow`, `Custom` |
-| 02 | An operator over every patch | — | exists O `patch_ops.md`; port R `05_patching_grids` | `GridSampler`, `ApplyToChips`, `MergePatches`, `PatchReachWarning`, `axis_envelope`, `from_config` |
+| 00 | Patches, their merge and the windows that hide the seams | — | exists P `concepts.md`, P `quickstart.md`, P `notebooks/patcher_lake_tahoe.ipynb`; port R `patching/01_intro` | `SpatialPatcher`, `RasterField`, `Patch`, `Rectangular`, `RegularStride`, `OverlapAdd`, `split`, `merge`, `merge_to_field`, `with_data`, `Boxcar`, `Hann`, `Tukey`, `Gaussian`, `TriangularWindow`, `Custom` |
+| 01 | An operator over every patch | — | exists O `patch_ops.md`; port R `05_patching_grids` | `GridSampler`, `ApplyToChips`, `MergePatches`, `PatchReachWarning`, `axis_envelope`, `from_config` |
 
 (tutorials-data-geotoolz-patcher-1)=
 ### Part 1 · Samplers, geometries and fields (geotoolz-patcher)
 
 A patch need not be a rectangle on a regular stride: it can be a jittered or random anchor, a disk of neighbours on a graph, a cap on the sphere or a polygon, and the field it is cut from can be an xarray cube, a dask array, a vector table or a raster reprojected on the fly.
-Notebook 02 is a hybrid with the xarray track.
+Notebook 01 is a hybrid with the xarray track.
 
 **Key equations**
 - Anchors: a regular stride $t$ gives $\lfloor (N - \ell) / t \rfloor + 1$ patches along an axis of length $N$, a jittered stride perturbs each anchor, and Poisson-disk sampling keeps anchors at least a radius apart
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Samplers | — | port R `patching/03_sampling` | `RegularStride`, `JitteredStride`, `Random`, `PoissonDisk`, `Explicit`, `ExplicitCoords`, `AlongTrack` |
-| 01 | Geometries beyond the rectangle | — | port R `patching/02_geometries` | `KNNGraph`, `RadiusGraph`, `SphericalCap`, `PolygonIntersection`, `ByIndex`, `PointDomain`, `VectorDomain` |
-| 02 | Fields: xarray, dask, vectors and reprojection | — | port R `patching/04_backends`; exists (part) P `recipes/mixed-crs.md`, P `recipes/xarray-nd-patching.md` | `XarrayField`, `RioXarrayField`, `DaskField`, `GeoPandasField`, `XvecField`, `ReprojectingRasterField`, `GridDomain`, `RasterDomain` |
+| 00 | Samplers and geometries beyond the rectangle | — | port R `patching/03_sampling`, R `patching/02_geometries` | `RegularStride`, `JitteredStride`, `Random`, `PoissonDisk`, `Explicit`, `ExplicitCoords`, `AlongTrack`, `KNNGraph`, `RadiusGraph`, `SphericalCap`, `PolygonIntersection`, `ByIndex`, `PointDomain`, `VectorDomain` |
+| 01 | Fields: xarray, dask, vectors and reprojection | — | port R `patching/04_backends`; exists (part) P `recipes/mixed-crs.md`, P `recipes/xarray-nd-patching.md` | `XarrayField`, `RioXarrayField`, `DaskField`, `GeoPandasField`, `XvecField`, `ReprojectingRasterField`, `GridDomain`, `RasterDomain` |
 
 (tutorials-data-geotoolz-patcher-2)=
 ### Part 2 · Aggregations (geotoolz-patcher)
@@ -630,8 +604,7 @@ The merge is a choice: a mean for regression, a vote for classes, an inverse-var
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Merging overlaps | — | new | `Mean`, `Sum`, `Variance`, `Max`, `HardVote`, `SoftVote`, `InvVarWeightedMean`, `Median`, `Mode`, `Learned` |
-| 01 | Statistics over a whole scene in one pass | — | exists P `recipes/global-statistics.md` | `MeanStd`, `MinMax`, `ApproxQuantile`, `Reservoir`, `StreamingHistogram` |
+| 00 | Aggregations: merging overlaps and whole-scene statistics | — | exists P `recipes/global-statistics.md` + new | `Mean`, `Sum`, `Variance`, `Max`, `HardVote`, `SoftVote`, `InvVarWeightedMean`, `Median`, `Mode`, `Learned`, `MeanStd`, `MinMax`, `ApproxQuantile`, `Reservoir`, `StreamingHistogram` |
 
 (tutorials-data-geotoolz-patcher-3)=
 ### Part 3 · Time (geotoolz-patcher)
@@ -644,8 +617,7 @@ A forecast or a change detector needs patches in time: a lookback of past frames
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Temporal and spatio-temporal patchers | — | exists P `recipes/temporal-patching.md`; port R `patching/05_time` | `TemporalPatcher`, `FixedLookback`, `LookbackHorizon`, `MultiScale`, `PhaseWindow`, `ExponentialDecay`, `Fold`, `Forecast`, `SpatioTemporalPatcher` |
-| 01 | Stencils in time | — | exists P `recipes/temporal-stencils.md` | `TimeStencil`, `Stencil`, `StencilGeometry`, `StencilSampler`, `valid_origin_points`, `coord_step`, `exact_quotient` |
+| 00 | Time: temporal patchers and stencils | — | exists P `recipes/temporal-patching.md`, P `recipes/temporal-stencils.md`; port R `patching/05_time` | `TemporalPatcher`, `FixedLookback`, `LookbackHorizon`, `MultiScale`, `PhaseWindow`, `ExponentialDecay`, `Fold`, `Forecast`, `SpatioTemporalPatcher`, `TimeStencil`, `Stencil`, `StencilGeometry`, `StencilSampler`, `valid_origin_points`, `coord_step`, `exact_quotient` |
 
 (tutorials-data-geotoolz-patcher-4)=
 ### Part 4 · Several sources at one anchor (geotoolz-patcher)
@@ -669,8 +641,7 @@ An output larger than memory is merged into a zarr store or a COG one patch at a
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Streaming overlap-add | — | exists P `recipes/streaming-overlap-add.md`; port R `patching/06_streaming` | `OverlapAdd(streaming=True)`, a zarr target, `writer="cog"`, hierarchical patching |
-| 01 | Prefetch, cache, errors and resume | — | exists (part) P `patching/async-prefetch.md`, P `recipes/patch-cache.md`, P `recipes/on-error-policies.md`, P `recipes/journal-and-resume.md` | `asplit`, `AsyncSpatialPatcher`, `prefetch_iterable`, `CogField`, `PatchCache`, `OnErrorPolicy`, `PatchErrorRecord`, `PatchJournal`, `PatcherHook`, `parallel_map`, `to_dask_bag` |
+| 00 | Long runs: streaming, prefetch, cache and resume | — | exists P `recipes/streaming-overlap-add.md`, P `patching/async-prefetch.md`, P `recipes/patch-cache.md`, P `recipes/on-error-policies.md`, P `recipes/journal-and-resume.md`; port R `patching/06_streaming` | `OverlapAdd(streaming=True)`, a zarr target, `writer="cog"`, hierarchical patching, `asplit`, `AsyncSpatialPatcher`, `prefetch_iterable`, `CogField`, `PatchCache`, `OnErrorPolicy`, `PatchErrorRecord`, `PatchJournal`, `PatcherHook`, `parallel_map`, `to_dask_bag` |
 
 (tutorials-data-geotoolz-patcher-6)=
 ### Part 6 · Patches for learning (geotoolz-patcher)
@@ -682,10 +653,9 @@ Patches become batches for a vectorised model and datasets for a training loop, 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Batches of patches for vmap | — | exists P `recipes/xarray-nd-patching.md`; port R `patching/recipes/jax_vmap` | `IndexedPatchView`, `batch_split`, `PatchBatch`, `unbatch`, `stack_patches` |
-| 01 | Datasets for training | — | exists (part) O `patch_ops.md`; port R `patching/recipes/torch_dataset` | `StratifiedSample`, `BalancedSampler`, `XarrayWindowDataset`, `BlockBatches` |
+| 00 | Patches for learning: batches and datasets | — | exists P `recipes/xarray-nd-patching.md`, O `patch_ops.md`; port R `patching/recipes/jax_vmap`, R `patching/recipes/torch_dataset` | `IndexedPatchView`, `batch_split`, `PatchBatch`, `unbatch`, `stack_patches`, `StratifiedSample`, `BalancedSampler`, `XarrayWindowDataset`, `BlockBatches` |
 
-**Note on 01.** R `patching/recipes/grain` belongs to pipekit-train Part 1, which teaches Grain as a data source; this notebook stops at the dataset object.
+**Note on 00.** R `patching/recipes/grain` belongs to pipekit-train Part 1, which teaches Grain as a data source; this notebook stops at the dataset object.
 
 **Links out (geotoolz-patcher)**
 - pipekit-ops Part 2 Maps, executors and caches ([this page](#tutorials-data-pipekit-ops-2)), for the executors behind `parallel_map` and for caching in general.
@@ -694,7 +664,7 @@ Patches become batches for a vectorised model and datasets for a training loop, 
 - gauss_flows Part 12 ([the Gaussianisation page](#tutorials-gauss-gauss_flows-12)), whose patch-wise rows use this overlap-add.
 
 (tutorials-data-geotoolz-products)=
-## geotoolz-products: product readers (7 notebooks)
+## geotoolz-products: product readers (5 notebooks)
 
 (tutorials-data-geotoolz-products-0)=
 ### Part 0 · A reader is a raster source (geotoolz-products)
@@ -707,9 +677,8 @@ Recipes (a true-colour composite, an NDVI) are operators shipped with the reader
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Reading a window | — | exists D `concepts.md` | `RasterSource`, `AsyncRasterSource`, `ProductReader`, `toy_sensor.Reader`, `read_window`, `read_from_bounds`, `load`, `track` |
-| 01 | Recipes on a product | — | exists D `concepts.md` | `stack`, `goes.recipes.TRUE_COLOR`, `goes.TrueColor`, `goes.NDVI` |
-| 02 | Writing a reader | — | exists D `product-readers.md` | `toy_sensor.SwathReader`, the reader protocol |
+| 00 | Reading a window and recipes on a product | — | exists D `concepts.md` | `RasterSource`, `AsyncRasterSource`, `ProductReader`, `toy_sensor.Reader`, `read_window`, `read_from_bounds`, `load`, `track`, `stack`, `goes.recipes.TRUE_COLOR`, `goes.TrueColor`, `goes.NDVI` |
+| 01 | Writing a reader | — | exists D `product-readers.md` | `toy_sensor.SwathReader`, the reader protocol |
 
 (tutorials-data-geotoolz-products-1)=
 ### Part 1 · Geostationary imagers (geotoolz-products)
@@ -722,8 +691,7 @@ GOES and Himawari image a full disc every few minutes from 35 786 km, and neithe
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | GOES | — | exists D `notebooks/goes_mesoscale.ipynb`, D `goes.md` | `goes.Reader`, `goes.Calibration`, `goes.SyntheticGreen`, `goes.ParallaxCorrect`, `goes.L2Reader`, `goes.MaskClouds` |
-| 01 | Himawari | — | exists D `notebooks/himawari_japan.ipynb`, D `himawari.md` | `himawari.Reader`, `himawari.HybridGreen`, `himawari.read_header`, `himawari.ParallaxCorrect`, `himawari.NaturalColor` |
+| 00 | Geostationary imagers: GOES and Himawari | — | exists D `notebooks/goes_mesoscale.ipynb`, D `goes.md`, D `notebooks/himawari_japan.ipynb`, D `himawari.md` | `goes.Reader`, `goes.Calibration`, `goes.SyntheticGreen`, `goes.ParallaxCorrect`, `goes.L2Reader`, `goes.MaskClouds`, `himawari.Reader`, `himawari.HybridGreen`, `himawari.read_header`, `himawari.ParallaxCorrect`, `himawari.NaturalColor` |
 
 (tutorials-data-geotoolz-products-2)=
 ### Part 2 · A plume catalogue and a radar product (geotoolz-products)
@@ -741,10 +709,10 @@ Carbon Mapper publishes methane and carbon dioxide plumes with their images, and
 **Note on 00.** The Carbon Mapper API needs an account; the notebook reads a few plumes and caches them, and the plume analysis itself is plumax's.
 
 **Links out (geotoolz-products)**
-- radiomax (no numbered series yet), for the geostationary view geometry behind `ParallaxCorrect` and the SAR geometry that geotoolz-ops Part 4.03 continues.
+- radiomax (no numbered series yet), for the geostationary view geometry behind `ParallaxCorrect` and the SAR geometry that geotoolz-ops Part 4.01 continues.
 
 (tutorials-data-geotoolz-catalog)=
-## geotoolz-catalog: an index of files (7 notebooks)
+## geotoolz-catalog: an index of files (4 notebooks)
 
 (tutorials-data-geotoolz-catalog-0)=
 ### Part 0 · A catalogue is an index of files (geotoolz-catalog)
@@ -758,9 +726,8 @@ Catalogues combine by set algebra, and vector files are catalogued like rasters.
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A query is a slice on a grid | — | exists C `concepts.md`, C `how-to/grid-alignment.md` | `GeoSlice`, `grid`, `shape`, `align=`, `count_steps`, `is_grid_aligned`, `GridAlignmentWarning` |
-| 01 | Build, query and load | — | exists C `quickstart.md`; port R `catalog/01_intro` | `build_raster_catalog`, `query`, `load_raster`, `load_raster_timeseries`, `to_geoparquet`, `open_catalog` |
-| 02 | Set algebra and vector catalogues | — | exists (part) C `concepts.md`; port R `catalog/03_set_algebra` | `intersect`, `union`, `where`, `build_vector_catalog`, `load_vector` |
+| 00 | A query is a slice on a grid: build, query and load | — | exists C `concepts.md`, C `how-to/grid-alignment.md`, C `quickstart.md`; port R `catalog/01_intro` | `GeoSlice`, `grid`, `shape`, `align=`, `count_steps`, `is_grid_aligned`, `GridAlignmentWarning`, `build_raster_catalog`, `query`, `load_raster`, `load_raster_timeseries`, `to_geoparquet`, `open_catalog` |
+| 01 | Set algebra and vector catalogues | — | exists (part) C `concepts.md`; port R `catalog/03_set_algebra` | `intersect`, `union`, `where`, `build_vector_catalog`, `load_vector` |
 
 (tutorials-data-geotoolz-catalog-1)=
 ### Part 1 · Remote archives (geotoolz-catalog)
@@ -772,14 +739,13 @@ A catalogue is built from a STAC search, NASA's CMR or Earthdata without downloa
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | STAC, CMR and the patcher | — | exists C `how-to/stac-ingestion.md`, C `how-to/staging.md`, C `how-to/catalog-to-patcher.md`, C `notebooks/end_to_end_lake_tahoe.ipynb`; port R `catalog/05_patching_bridge` | `from_stac_search`, `STACSource`, `CMRSource`, `EarthAccessSource`, `CatalogBundle`, `stage`, `field_for`, `CatalogDomain` |
-| 01 | Archives larger than memory | — | exists C `how-to/large-archives.md`; port R `catalog/02_backends`, R `catalog/04_duckdb` | `DuckDBGeoCatalog`, `StreamingParquetWriter`, `append_files`, `sort_geoparquet`, `sql`, `materialize`, the `geocatalog` CLI |
+| 00 | Remote archives, and archives larger than memory | — | exists C `how-to/stac-ingestion.md`, C `how-to/staging.md`, C `how-to/catalog-to-patcher.md`, C `notebooks/end_to_end_lake_tahoe.ipynb`, C `how-to/large-archives.md`; port R `catalog/05_patching_bridge`, R `catalog/02_backends`, R `catalog/04_duckdb` | `from_stac_search`, `STACSource`, `CMRSource`, `EarthAccessSource`, `CatalogBundle`, `stage`, `field_for`, `CatalogDomain`, `DuckDBGeoCatalog`, `StreamingParquetWriter`, `append_files`, `sort_geoparquet`, `sql`, `materialize`, the `geocatalog` CLI |
 
 (tutorials-data-geotoolz-catalog-2)=
 ### Part 2 · Matchups and model states (geotoolz-catalog)
 
 A validation pairs observations from two sensors, or a sensor and a model, that overlap in space and time, and a model archive is a catalogue of analyses, forecasts and ensemble members indexed by initial time and lead.
-Notebook 01 is a hybrid: it loads model states as xarray.
+Notebook 00 is a hybrid: its model-state half loads model states as xarray.
 
 **Key equations**
 - Overlap: $\mathrm{IoU} = \lvert A \cap B \rvert / \lvert A \cup B \rvert$ for two footprints, with a time tolerance on top
@@ -787,15 +753,14 @@ Notebook 01 is a hybrid: it loads model states as xarray.
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Matchups between sensors | — | exists C `how-to/matchup.md` | `matchup`, `Intersects`, `IouAtLeast`, `CentroidWithin`, `NearestInTime`, `WithinWindow`, `MatchupRow` |
-| 01 | Analyses, forecasts and ensembles | — | exists C `how-to/model-states.md` | `build_state_catalog`, `build_xarray_catalog`, `load_xarray`, `forecasts`, `ensemble_at`, `latest_analysis`, `lead_window`, `load_states` |
+| 00 | Matchups, analyses, forecasts and ensembles | — | exists C `how-to/matchup.md`, C `how-to/model-states.md` | `matchup`, `Intersects`, `IouAtLeast`, `CentroidWithin`, `NearestInTime`, `WithinWindow`, `MatchupRow`, `build_state_catalog`, `build_xarray_catalog`, `load_xarray`, `forecasts`, `ensemble_at`, `latest_analysis`, `lead_window`, `load_states` |
 
 **Links out (geotoolz-catalog)**
 - pipekit-ops Part 3 Configuration is data ([this page](#tutorials-data-pipekit-ops-3)), for the hash that names a query and its pipeline.
 - pipekit-cycle Part 1 Assimilation cycles ([the variational page](#tutorials-var-pipekit-cycle-1)), for the cycle that reads the model states of 2.01.
 
 (tutorials-data-geotoolz-cloud)=
-## geotoolz-cloud: one client pool for every store (3 notebooks)
+## geotoolz-cloud: one client pool for every store (1 notebooks)
 
 (tutorials-data-geotoolz-cloud-0)=
 ### Part 0 · One client pool for every store (geotoolz-cloud)
@@ -808,15 +773,13 @@ S3, Google Cloud Storage, Azure and HTTP are one object-store API with credentia
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Stores, keys and credentials | — | exists S `concepts.md`, S `how-to/move-files.md`, S `how-to/credentials.md`, S `notebooks/geocloud_tour.ipynb` | `get_obstore`, `object_key`, `mount`, `download`, `sync`, `sign`, `set_credentials`, `load_credentials`, `gdal_access`, `redact` |
-| 01 | Cloud-optimised GeoTIFFs | — | exists S `how-to/read-cogs.md`, S `how-to/write-cogs.md` | `CogSource`, `AsyncCogReader`, `read_from_window`, `read_from_bounds`, `write_cog` |
-| 02 | Caches, fsspec, NetCDF and HDF | — | exists S `how-to/cache.md`, S `how-to/fsspec.md`, S `how-to/hdf.md` | `localize`, `LocalCache`, `filesystem`, `GeoCloudFileSystem`, `read_netcdf`, `read_hdf`, `PackedVariable` |
+| 00 | One client pool for every store: keys, COGs and caches | — | exists S `concepts.md`, S `how-to/move-files.md`, S `how-to/credentials.md`, S `notebooks/geocloud_tour.ipynb`, S `how-to/read-cogs.md`, S `how-to/write-cogs.md`, S `how-to/cache.md`, S `how-to/fsspec.md`, S `how-to/hdf.md` | `get_obstore`, `object_key`, `mount`, `download`, `sync`, `sign`, `set_credentials`, `load_credentials`, `gdal_access`, `redact`, `CogSource`, `AsyncCogReader`, `read_from_window`, `read_from_bounds`, `write_cog`, `localize`, `LocalCache`, `filesystem`, `GeoCloudFileSystem`, `read_netcdf`, `read_hdf`, `PackedVariable` |
 
 **Links out (geotoolz-cloud)**
 - pipekit-ops Part 2 Maps, executors and caches ([this page](#tutorials-data-pipekit-ops-2)), for `Store` and caches of operator outputs, which `LocalCache` complements for files.
 
 (tutorials-data-xrtoolz-ops)=
-## xrtoolz-ops: operators on xarray fields (23 notebooks)
+## xrtoolz-ops: operators on xarray fields (14 notebooks)
 
 (tutorials-data-xrtoolz-ops-0)=
 ### Part 0 · Operators on xarray (xrtoolz-ops)
@@ -828,10 +791,9 @@ An `xrops` operator takes a `Dataset` or a `DataArray` and returns one, dispatch
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | An operator on a Dataset | — | exists X `notebooks/operators_pipeline_demo.ipynb`, X `notebooks/sequential_summary_demo.ipynb` | `xrops.Operator`, `RemoveMean`, `remove_mean`, `Signature`, `summary` |
-| 01 | Trees, dask and packing | — | exists (part) X `dask.md` | `Augment`, `ApplyToEach`, `pack_dataset`, `unpack_dataset`, `ReduceDims`, `DataTree` dispatch |
+| 00 | An operator on a Dataset, trees and dask | — | exists X `notebooks/operators_pipeline_demo.ipynb`, X `notebooks/sequential_summary_demo.ipynb`, X `dask.md` | `xrops.Operator`, `RemoveMean`, `remove_mean`, `Signature`, `summary`, `Augment`, `ApplyToEach`, `pack_dataset`, `unpack_dataset`, `ReduceDims`, `DataTree` dispatch |
 
-**Note on 01.** The configurations of `Augment` and `ApplyToEach` can be read but not replayed into a constructor; the notebook says so and leaves the gap to Missing.
+**Note on 00.** The configurations of `Augment` and `ApplyToEach` can be read but not replayed into a constructor; the notebook says so and leaves the gap to Missing.
 
 (tutorials-data-xrtoolz-ops-1)=
 ### Part 1 · Conventions, regions and masks (xrtoolz-ops)
@@ -843,8 +805,7 @@ Gridded products disagree on coordinate names, longitude ranges and time encodin
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Coordinates by convention | — | new | `ValidateCoords`, `ValidateLongitude`, `ValidateTime`, `DecodeCFTime`, `RenameToCFStandardNames`, `RenameCoords`, `lon_360_to_180` |
-| 01 | Regions, subsets and masks | — | new | `SubsetBBox`, `SubsetTime`, `SubsetToRegion`, `RegionSpec`, `REGIONS`, `Footprint`, `ReprojectMatch`, `utm_crs_for`, `AddLandMask`, `AddOceanMask`, `ApplyMask` |
+| 00 | Conventions, regions and masks | — | new | `ValidateCoords`, `ValidateLongitude`, `ValidateTime`, `DecodeCFTime`, `RenameToCFStandardNames`, `RenameCoords`, `lon_360_to_180`, `SubsetBBox`, `SubsetTime`, `SubsetToRegion`, `RegionSpec`, `REGIONS`, `Footprint`, `ReprojectMatch`, `utm_crs_for`, `AddLandMask`, `AddOceanMask`, `ApplyMask` |
 
 (tutorials-data-xrtoolz-ops-2)=
 ### Part 2 · Climatologies, anomalies and extremes (xrtoolz-ops)
@@ -857,10 +818,9 @@ A sea-surface temperature anomaly is the field minus its climatology for that da
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Climatology and anomaly | — | new | `CalculateClimatology`, `CalculateClimatologySmoothed`, `RemoveClimatology`, `AddClimatology`, `calculate_anomaly` |
-| 01 | Block maxima and threshold exceedances | — | new | `block_maxima`, `block_minima`, `pot_threshold`, `pot_exceedances`, `pp_counts` |
+| 00 | Climatologies, anomalies and extremes | — | new | `CalculateClimatology`, `CalculateClimatologySmoothed`, `RemoveClimatology`, `AddClimatology`, `calculate_anomaly`, `block_maxima`, `block_minima`, `pot_threshold`, `pot_exceedances`, `pp_counts` |
 
-**Note on 01.** The notebook extracts the samples; fitting a GEV or a GPD to them is xtremax's.
+**Note on 00.** The notebook extracts the samples; fitting a GEV or a GPD to them is xtremax's.
 
 (tutorials-data-xrtoolz-ops-3)=
 ### Part 3 · Calculus on coordinates (xrtoolz-ops)
@@ -879,7 +839,7 @@ Derivatives of a gridded field take their metrics from its coordinates, metres o
 ### Part 4 · Gaps, gridding and regridding (xrtoolz-ops)
 
 Satellite fields have gaps, along-track altimetry is a set of points, and two products sit on different grids, so this part fills, grids and regrids.
-Notebook 01 is the step from L2 to L3, the second crossing of the tracks.
+Notebook 00 includes the step from L2 to L3, the second crossing of the tracks.
 
 **Key equations**
 - Masked smoothing: $(G * (m \odot x)) / (G * m)$ for a Gaussian $G$ and a validity mask $m$, left missing where the weight is below a floor
@@ -887,11 +847,10 @@ Notebook 01 is the step from L2 to L3, the second crossing of the tracks.
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Filling gaps and smoothing with masks | — | exists (part) X `notebooks/nan_aware_smoothing.ipynb` | `FillNaNLaplacian`, `FillNaNBiharmonic`, `FillNaNIDW`, `FillNaNRBF`, `FillNaNClimatology`, `FillNaNTemporal`, `GaussianSmoothMasked`, `LowpassFilter`, `fir_filter` |
-| 01 | Points and tracks onto grids, grids onto tracks | — | exists (part) X `notebooks/cmems_ssh_products.ipynb`, X `notebooks/ocean_alongtrack_ssh.ipynb` | `Bin2D`, `PointsToGrid`, `IDWToGrid`, `KDEToGrid`, `GriddataToGrid`, `SampleAtPoints`, `AlongTrack`, `SpaceTimeGrid` |
-| 02 | Regridding and vertical remapping | — | new | `RegridConservative`, `RegridLike`, `Coarsen`, `Refine`, `ToPressureLevels`, `ToSigma`, `ToIsopycnal`, `RemapAxis`, `ResampleTime` |
+| 00 | Gaps and gridding: filling, smoothing and points onto grids | — | exists (part) X `notebooks/nan_aware_smoothing.ipynb`, X `notebooks/cmems_ssh_products.ipynb`, X `notebooks/ocean_alongtrack_ssh.ipynb` | `FillNaNLaplacian`, `FillNaNBiharmonic`, `FillNaNIDW`, `FillNaNRBF`, `FillNaNClimatology`, `FillNaNTemporal`, `GaussianSmoothMasked`, `LowpassFilter`, `fir_filter`, `Bin2D`, `PointsToGrid`, `IDWToGrid`, `KDEToGrid`, `GriddataToGrid`, `SampleAtPoints`, `AlongTrack`, `SpaceTimeGrid` |
+| 01 | Regridding and vertical remapping | — | new | `RegridConservative`, `RegridLike`, `Coarsen`, `Refine`, `ToPressureLevels`, `ToSigma`, `ToIsopycnal`, `RemapAxis`, `ResampleTime` |
 
-**Note on 00 and 01.** Their sources import removed `xrtoolz` paths. Notebook 00 is rewritten on the current names, and 01, whose sources read CMEMS products, on synthetic along-track samples of a known field; the product tours stay in the research notebook.
+**Note on 00.** Their sources import removed `xrtoolz` paths. Notebook 00 is rewritten on the current names, and 01, whose sources read CMEMS products, on synthetic along-track samples of a known field; the product tours stay in the research notebook.
 
 (tutorials-data-xrtoolz-ops-5)=
 ### Part 5 · Spectra and modes (xrtoolz-ops)
@@ -904,8 +863,7 @@ A field's power spectrum says which scales carry its energy and its slope names 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Spectra and wavelets | — | new | `PowerSpectrum`, `isotropic_power_spectrum`, `CrossSpectrum`, `Coherence`, `RotarySpectrum`, `fit_spectral_slope`, `WaveletScalogram`, `WaveletSignificance`, `dominant_period_map` |
-| 01 | Modes: EOF, PCA, ICA, NMF and k-means | — | new | `eof`, `eof_project`, `eof_reconstruct`, `pca`, `ica`, `nmf`, `kmeans` |
+| 00 | Spectra, wavelets and modes | — | new | `PowerSpectrum`, `isotropic_power_spectrum`, `CrossSpectrum`, `Coherence`, `RotarySpectrum`, `fit_spectral_slope`, `WaveletScalogram`, `WaveletSignificance`, `dominant_period_map`, `eof`, `eof_project`, `eof_reconstruct`, `pca`, `ica`, `nmf`, `kmeans` |
 
 (tutorials-data-xrtoolz-ops-6)=
 ### Part 6 · Ocean and atmosphere (xrtoolz-ops)
@@ -920,11 +878,10 @@ Sea-surface height gives geostrophic currents and eddies, temperature and salini
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Geostrophy and eddies | — | exists (part) X `notebooks/ocean_kinematics_glorys_duacs.ipynb` | `coriolis_parameter`, `Streamfunction`, `GeostrophicVelocities`, `RelativeVorticity`, `OkuboWeiss`, `StrainMagnitude`, `EddyKineticEnergy`, `CalculateSSHAlongtrack` |
-| 01 | Density and stratification | — | exists (part) X `notebooks/ocean_stratification_glorys.ipynb` | `density_from_ts`, `BruntVaisalaFrequency`, `MixedLayerDepth`, `LapseRate`, `Advection`, `PotentialVorticityBarotropic` |
-| 02 | Winds and columns | — | new | `WindSpeed`, `WindDirection`, `WindComponents`, `ColumnIntegral`, `PBLHeightBulkRichardson`, `DryAirColumn`, `MixingRatioToColumn`, `ApplyColumnAveragingKernel` |
+| 00 | Geostrophy, eddies, density and stratification | — | exists (part) X `notebooks/ocean_kinematics_glorys_duacs.ipynb`, X `notebooks/ocean_stratification_glorys.ipynb` | `coriolis_parameter`, `Streamfunction`, `GeostrophicVelocities`, `RelativeVorticity`, `OkuboWeiss`, `StrainMagnitude`, `EddyKineticEnergy`, `CalculateSSHAlongtrack`, `density_from_ts`, `BruntVaisalaFrequency`, `MixedLayerDepth`, `LapseRate`, `Advection`, `PotentialVorticityBarotropic` |
+| 01 | Winds and columns | — | new | `WindSpeed`, `WindDirection`, `WindComponents`, `ColumnIntegral`, `PBLHeightBulkRichardson`, `DryAirColumn`, `MixingRatioToColumn`, `ApplyColumnAveragingKernel` |
 
-**Note on 00 and 01.** Both sources import removed `xrtoolz` paths and compare GLORYS with DUACS; the notebooks are rewritten on a synthetic Gaussian eddy and a synthetic profile, and the comparison stays in the research notebook.
+**Note on 00.** Both sources import removed `xrtoolz` paths and compare GLORYS with DUACS; the notebooks are rewritten on a synthetic Gaussian eddy and a synthetic profile, and the comparison stays in the research notebook.
 
 (tutorials-data-xrtoolz-ops-7)=
 ### Part 7 · Budgets (xrtoolz-ops)
@@ -949,10 +906,8 @@ A reconstruction is scored by its error by region and lead time, by the scales i
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Errors by region and by lead time | — | exists (part) X `notebooks/validation_v1_scales.ipynb` | `RMSE`, `Bias`, `Correlation`, `R2Score`, `MaskedMetric`, `EvaluateByRegion`, `SkillByLeadTime`, `RegionScores` |
-| 01 | Scores by scale | — | exists (part) X `notebooks/validation_v1_psd_plots.ipynb` | `PSDScore`, `psd_score`, `resolved_scale`, `FrequencyBandSkill`, `WaveletPSDScore`, `SegmentedPSDScore`, `BandLimitedRMSE` |
-| 02 | Structure, ensembles and distributions | — | exists (part) X `notebooks/validation_v2_data_representation.ipynb` | `SSIM`, `GradientDifference`, `PhaseShiftError`, `CRPS`, `RankHistogram`, `SpreadSkillRatio`, `EnsembleCoverage`, `EnergyDistance`, `Wasserstein1` |
-| 03 | Physical consistency and events | — | exists (part) X `notebooks/validation_v4_process.ipynb` | `GeostrophicBalanceError`, `DivergenceError`, `DensityInversionFraction`, `PVConservationError`, `MaskIoU`, `InstanceF1AtIoU`, `CentroidDisplacement`, `DieboldMariano` |
+| 00 | Errors by region, lead time and scale | — | exists (part) X `notebooks/validation_v1_scales.ipynb`, X `notebooks/validation_v1_psd_plots.ipynb` | `RMSE`, `Bias`, `Correlation`, `R2Score`, `MaskedMetric`, `EvaluateByRegion`, `SkillByLeadTime`, `RegionScores`, `PSDScore`, `psd_score`, `resolved_scale`, `FrequencyBandSkill`, `WaveletPSDScore`, `SegmentedPSDScore`, `BandLimitedRMSE` |
+| 01 | Structure, ensembles, physical consistency and events | — | exists (part) X `notebooks/validation_v2_data_representation.ipynb`, X `notebooks/validation_v4_process.ipynb` | `SSIM`, `GradientDifference`, `PhaseShiftError`, `CRPS`, `RankHistogram`, `SpreadSkillRatio`, `EnsembleCoverage`, `EnergyDistance`, `Wasserstein1`, `GeostrophicBalanceError`, `DivergenceError`, `DensityInversionFraction`, `PVConservationError`, `MaskIoU`, `InstanceF1AtIoU`, `CentroidDisplacement`, `DieboldMariano` |
 
 **Note on Part 8.** All four sources import removed `xrtoolz` paths; each is rewritten on a synthetic truth and a perturbed reconstruction, as the current capstone (`validation_v6_capstone.ipynb`) already is.
 
@@ -966,8 +921,7 @@ A trained model is an operator on a dataset, patch-wise when the domain is large
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Models and features on xarray | — | exists X `notebooks/inference_modelop_demo.ipynb`, X `notebooks/sklearn_patchwise_recipe.ipynb` | `ModelOp`, `SklearnModelOp`, `JaxModelOp`, `XarrayEstimator`, `TreeMode`, `FourierFeatures`, `CyclicalEncode`, `EncodeTimeCyclical` |
-| 01 | Panels for a validation report | — | exists X `notebooks/validation_v6_capstone.ipynb` | `SpatialMapPanel`, `LeadTimeSkillPanel`, `PSDIsotropicScorePanel`, `HovmollerPanel`, `FacetPanel`, `EventVerificationPanel` |
+| 00 | Models, features and validation panels | — | exists X `notebooks/inference_modelop_demo.ipynb`, X `notebooks/sklearn_patchwise_recipe.ipynb`, X `notebooks/validation_v6_capstone.ipynb` | `ModelOp`, `SklearnModelOp`, `JaxModelOp`, `XarrayEstimator`, `TreeMode`, `FourierFeatures`, `CyclicalEncode`, `EncodeTimeCyclical`, `SpatialMapPanel`, `LeadTimeSkillPanel`, `PSDIsotropicScorePanel`, `HovmollerPanel`, `FacetPanel`, `EventVerificationPanel` |
 
 **Note on 00.** Both sources import removed `xrtoolz` paths and are rewritten on the current names.
 
@@ -986,14 +940,14 @@ The last hybrid: `lift` applies a `geoops` geometry operator (`Reproject`, `Resa
 **Links out (xrtoolz-ops)**
 - pipekit-ops Parts 0 and 5 ([this page](#tutorials-data-pipekit-ops-0), [Part 5](#tutorials-data-pipekit-ops-5)), for the operator that `xrops.Operator` extends and for backends.
 - pipekit-evaluate Part 0 A score is a tagged value ([the experiments page](#tutorials-exp-pipekit-evaluate-0)), for collecting the scores of Part 8 in a report.
-- diagnostix Part 0 ([the filtering page](#tutorials-filter-diagnostix-0)), for rank histograms, spread–skill and CRPS derived, which Part 8.02 calls.
+- diagnostix Part 0 ([the filtering page](#tutorials-filter-diagnostix-0)), for rank histograms, spread–skill and CRPS derived, which Part 8.01 calls.
 - functax Part 10 Filters ([the discretisation page](#tutorials-disc-functax-10)) and Part 11 Transfer between grids ([the discretisation page](#tutorials-disc-functax-11)), for the masked filters and the conservative weights behind Part 4.
 - vardax Part 4 Optimal interpolation ([the variational page](#tutorials-var-vardax-4)) and functax Part 5 ([the discretisation page](#tutorials-disc-functax-5)), for gridding along-track data by OI and kriging rather than binning.
 - geonnax Part 1 ([the fields page](#tutorials-nf-geonnax-1)), for the coordinate encodings that `FourierFeatures` and `CyclicalEncode` feed.
-- xtremax and gridax (no numbered series yet), for fitting the extremes of Part 2.01 and for the staggered-grid operators behind the calculus of Part 3.
+- xtremax and gridax (no numbered series yet), for fitting the extremes of Part 2.00 and for the staggered-grid operators behind the calculus of Part 3.
 
 (tutorials-data-xrtoolz-products)=
-## xrtoolz-products: gridded archives by name (3 notebooks)
+## xrtoolz-products: gridded archives by name (2 notebooks)
 
 (tutorials-data-xrtoolz-products-0)=
 ### Part 0 · Archives and the variable registry (xrtoolz-products)
@@ -1005,14 +959,13 @@ A request names a variable, a box and a time range; a registry maps the variable
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A request and the variable registry | — | exists X `packages/reader.md` | `Request`, `BBox`, `TimeRange`, `Variable`, `REGISTRY`, `resolve`, `apply_cf_attrs`, `validate_dataset`, `ValidationReport` |
-| 01 | Copernicus Marine, CDS and AEMET | — | exists (part) X `packages/reader.md` | `CMEMSSource`, `load_cmems`, `CDSSource`, `load_cds`, `AemetSource`, `CATALOG`, `describe`, `CMEMSCredentials` |
-| 02 | Methane L2 products | — | exists X `recipes/tropomi_ch4_screen.md`, X `recipes/methane_plume_products.md` | `open_tropomi_ch4_l2`, `LocalL2Source`, `open_emit_ch4_l2b`, `open_ghgsat_ch4_l2`, `open_av3_ch4_l2b`, `plume_outline` |
+| 00 | Requests, the variable registry and Copernicus Marine, CDS and AEMET | — | exists X `packages/reader.md` | `Request`, `BBox`, `TimeRange`, `Variable`, `REGISTRY`, `resolve`, `apply_cf_attrs`, `validate_dataset`, `ValidationReport`, `CMEMSSource`, `load_cmems`, `CDSSource`, `load_cds`, `AemetSource`, `CATALOG`, `describe`, `CMEMSCredentials` |
+| 01 | Methane L2 products | — | exists X `recipes/tropomi_ch4_screen.md`, X `recipes/methane_plume_products.md` | `open_tropomi_ch4_l2`, `LocalL2Source`, `open_emit_ch4_l2b`, `open_ghgsat_ch4_l2`, `open_av3_ch4_l2b`, `plume_outline` |
 
-**Note on 01.** The archives need accounts; the notebook requests a small box over a few days and caches it, and the product tours of X `notebooks/cmems_oc_products.ipynb`, `cmems_sss_products.ipynb` and `cmems_sst_products.ipynb` stay in the research notebook.
+**Note on 00.** The archives need accounts; the notebook requests a small box over a few days and caches it, and the product tours of X `notebooks/cmems_oc_products.ipynb`, `cmems_sss_products.ipynb` and `cmems_sst_products.ipynb` stay in the research notebook.
 
 **Links out (xrtoolz-products)**
-- geotoolz-catalog Part 2.01 (above), for model archives indexed as catalogues rather than requested by name.
+- geotoolz-catalog Part 2.00 (above), for model archives indexed as catalogues rather than requested by name.
 - radtrax and plumax (no numbered series yet), for retrieving and quantifying the methane that 02 only reads.
 
 (tutorials-data-elsewhere)=
@@ -1025,7 +978,7 @@ A request names a variable, a box and a time range; a registry maps the variable
 - **Formulas behind the operators**: radiomax (solar, geostationary and SAR geometry), functax (interpolation plans, filters, conservative weights), diagnostix (skill scores, spectra, budgets, columns) and gridax (grid operators).
 - **Retrievals and plume operators**: the matched filter and SBMP in `radtrax.geo`, the plume operators in `plumax.geo`.
 - **Extreme-value fits**: xtremax. **Optimal interpolation**: vardax Part 4, on [the variational page](#tutorials-var-vardax-4). **Kriging**: functax Part 5, on [the discretisation page](#tutorials-disc-functax-5).
-- **Window datasets of xarray cubes**: `XarrayWindowDataset` moved to geotoolz-patcher, as `geopatcher.integrations.train.XarrayWindowDataset`, and is taught there (Part 6.01).
+- **Window datasets of xarray cubes**: `XarrayWindowDataset` moved to geotoolz-patcher, as `geopatcher.integrations.train.XarrayWindowDataset`, and is taught there (Part 6.00).
 - **Applied case studies**: the CMEMS product tours (`cmems_oc_products`, `cmems_sss_products`, `cmems_sst_products`), GLORYS against DUACS, the Gulf Stream validations and R `07_deployment_shapes` go to the research notebook.
 - **Dropped**: X `notebooks/example_demo.ipynb` is a template leftover with no content of its own.
 - **Guides that stay guides**: of pipekit, `getting-started.md`, `patterns.md`, `background/toolz.md` and `background/array-api.md`; of geotoolz, G `geostack.md`, `capabilities.md` and `agents.md`, P `patching.md`, `decisions.md` and `observability.md`, C `cli.md`, `vocabulary.md`, `schema-versions.md` and `logging.md`, the API pages, and the design pages, which the notebooks cite rather than repeat.

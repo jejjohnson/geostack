@@ -2,7 +2,7 @@
 title: "Running experiments: the tutorial map"
 subtitle: "GeoStack · library tutorials · 8 December 2026"
 short_title: "Running experiments"
-description: "The experiment master list rebuilt around one loop, fit, score, store, with a fit as a stateful operator and the whole loop as a JAX pytree: 26 notebooks across pipekit-train, pipekit-evaluate, pipekit-experiment and pipekit-jax, with what is owned elsewhere and what is missing."
+description: "The experiment master list rebuilt around one loop, fit, score, store, with a fit as a stateful operator and the whole loop as a JAX pytree: 15 notebooks across pipekit-train, pipekit-evaluate, pipekit-experiment and pipekit-jax, with what is owned elsewhere and what is missing."
 label: "tutorials-exp"
 date: "2026-12-08"
 keywords: ["tutorials", "experiments", "training loops", "hyperparameter sweeps", "benchmarks", "model registry", "content hash", "JAX", "scan", "pipekit-train", "pipekit-evaluate", "pipekit-experiment", "pipekit-jax"]
@@ -12,7 +12,7 @@ keywords: ["tutorials", "experiments", "training loops", "hyperparameter sweeps"
 
 An experiment compares what a model predicts with a reference and decides what to run next, so every experiment is the same loop: fit a model, score it against the reference, and store it with its score.
 This page follows that loop and places each step in the pipekit package that owns it: a fit is a stateful operator, a score is a tagged value, a stored model is addressed by its hash, and the operators are JAX pytrees so the whole loop runs under `jit` and `scan`.
-pipekit-train owns 13 notebooks here (the loop, its data, its losses and sweeps, the Bayesian backends and the Keras and multi-device backends), pipekit-evaluate 4, pipekit-experiment 4 and pipekit-jax 5, 26 in all.
+pipekit-train owns 8 notebooks here (the loop, its data, its losses and sweeps, the Bayesian backends and the Keras and multi-device backends), pipekit-evaluate 2, pipekit-experiment 2 and pipekit-jax 3, 15 in all.
 pipekit-train Part 5 (two notebooks) is on [the variational page](#tutorials-var-pipekit-train-5), and the foundation, pipekit-ops and pipekit-array, is on [the data page](#tutorials-data).
 The algorithms the loops call, the metrics they collect and the probabilistic models they fit are owned elsewhere, and the features pipekit's own docs list as not built are listed as missing.
 
@@ -86,7 +86,7 @@ The packages split along the stateful form, and pipekit-jax joins them.
 **The loop as one program.** pipekit-jax makes the operators pytrees, so a rollout of $n$ steps compiles to one `jax.lax.scan` and `jax.grad` goes through it, and a trained model travels as weights in the registry.
 
 (tutorials-exp-pipekit-train)=
-## pipekit-train: a fit as a stateful operator (13 notebooks)
+## pipekit-train: a fit as a stateful operator (8 notebooks)
 
 (tutorials-exp-pipekit-train-0)=
 ### Part 0 · A fit as an operator (pipekit-train)
@@ -101,8 +101,7 @@ A training run minimises a loss over a dataset and returns two things, the train
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | `TrainingLoop` end to end: an MLP regression | — | exists N `pipekit_train_quickstart` | `ArrayDataset`, `MSE`, `EquinoxModelOp`, `TrainingLoop`, the artifact |
-| 01 | An emulator from a simulator, and a posterior read the other way | — | exists T `train-emulator.md`, Q `quickstart-train.md` | `SimulationDataset`, a seed per sample, `invert=True` for an amortised posterior |
+| 00 | A fit as an operator: an MLP, an emulator and an amortised posterior | — | exists N `pipekit_train_quickstart`, T `train-emulator.md`, Q `quickstart-train.md` | `ArrayDataset`, `MSE`, `EquinoxModelOp`, `TrainingLoop`, the artifact, `SimulationDataset`, a seed per sample, `invert=True` for an amortised posterior |
 
 (tutorials-exp-pipekit-train-1)=
 ### Part 1 · Training data and its hash (pipekit-train)
@@ -117,8 +116,7 @@ A dataset yields input–target pairs and has a content hash, so a run records e
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
 | 00 | Datasets and their hashes: arrays, iterables and a cache | — | new | `ArrayDataset`, `IterableDataset`, `CachedDataset`, `content_hash`, `simulator_version` |
-| 01 | From a forward model to training pairs, and back into the cycle | — | exists N `pipekit_train_cycle_handoff` | `SimulationDataset` over a `ForwardModel`, the emulator as a `NeuralForward` |
-| 02 | Feeding the loop from a Grain pipeline | — | exists T `train-grain.md` | an iterable of batches, resuming, worker processes |
+| 01 | Simulations as training pairs, and feeding the loop from Grain | — | exists N `pipekit_train_cycle_handoff`, T `train-grain.md` | `SimulationDataset` over a `ForwardModel`, the emulator as a `NeuralForward`, an iterable of batches, resuming, worker processes |
 
 (tutorials-exp-pipekit-train-2)=
 ### Part 2 · Losses, callbacks and sweeps (pipekit-train)
@@ -133,9 +131,8 @@ The loss says what is minimised, the callbacks say what happens around each step
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Losses, and objectives a `Loss` cannot say | — | new | `MSE`, `NLL`, `KL`, `Composite`, `call_loss` with a fresh key per batch, `TrainTask` |
-| 01 | Callbacks, writers and the run record | — | new | `ValidationStep`, `EarlyStopping`, `Checkpoint`, `History`, `JSONLWriter`, `LogToExperiment` |
-| 02 | Sweeping the learning rate and the width | — | exists (part) Q `quickstart-train.md` | `HyperSweep`, `ParameterGrid`, `SweepResult`, `select_mode` |
+| 00 | Losses, objectives, callbacks and the run record | — | new | `MSE`, `NLL`, `KL`, `Composite`, `call_loss` with a fresh key per batch, `TrainTask`, `ValidationStep`, `EarlyStopping`, `Checkpoint`, `History`, `JSONLWriter`, `LogToExperiment` |
+| 01 | Sweeping the learning rate and the width | — | exists (part) Q `quickstart-train.md` | `HyperSweep`, `ParameterGrid`, `SweepResult`, `select_mode` |
 
 (tutorials-exp-pipekit-train-3)=
 ### Part 3 · Bayesian backends (pipekit-train)
@@ -149,9 +146,8 @@ The same loop fits a probabilistic model when the objective is a NumPyro model i
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | SVI through the loop, with NumPyro | — | exists N `pipekit_train_numpyro_svi` | `NumpyroTask`, `backend="numpyro-svi"`, `NumpyroPredictiveOp`, the ELBO curve |
-| 01 | NUTS through the loop, with NumPyro | — | exists N `pipekit_train_numpyro_mcmc` | `backend="numpyro-mcmc"`, posterior draws, `predictive_draws` |
-| 02 | NUTS from another library, with BlackJAX | — | exists N `pipekit_train_blackjax` | `BlackjaxTask`, `BlackjaxPredictiveOp`, NumPyro as the log-density bridge |
+| 00 | SVI and NUTS through the loop, with NumPyro | — | exists N `pipekit_train_numpyro_svi`, N `pipekit_train_numpyro_mcmc` | `NumpyroTask`, `backend="numpyro-svi"`, `NumpyroPredictiveOp`, the ELBO curve, `backend="numpyro-mcmc"`, posterior draws, `predictive_draws` |
+| 01 | NUTS from another library, with BlackJAX | — | exists N `pipekit_train_blackjax` | `BlackjaxTask`, `BlackjaxPredictiveOp`, NumPyro as the log-density bridge |
 
 (tutorials-exp-pipekit-train-4)=
 ### Part 4 · Keras and many devices (pipekit-train)
@@ -164,10 +160,9 @@ One optimiser config trains the same model under Equinox and under Keras 3's `co
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | The Keras backend: one config, two trainers | — | exists N `pipekit_train_keras` | `KerasTask`, `KerasModelOp`, `EquinoxLayer` |
-| 01 | Data-parallel training with a `ShardingSpec` | — | new | `ShardingSpec`, `shard_train_state`, a mesh of devices |
+| 00 | One config on Keras and on many devices | — | exists N `pipekit_train_keras` + new | `KerasTask`, `KerasModelOp`, `EquinoxLayer`, `ShardingSpec`, `shard_train_state`, a mesh of devices |
 
-**Note on 01.** Multi-host training is in the docstring of `ShardingSpec` (ADR D12); whether the notebook can show it on one machine, rather than several local devices, is unverified.
+**Note on 00.** Multi-host training is in the docstring of `ShardingSpec` (ADR D12); whether the notebook can show it on one machine, rather than several local devices, is unverified.
 
 
 **Part 5 · Variational models in a TrainingLoop (pipekit-train).**
@@ -184,7 +179,7 @@ Its two notebooks are on [the variational page](#tutorials-var-pipekit-train-5),
 
 
 (tutorials-exp-pipekit-evaluate)=
-## pipekit-evaluate: scores against a reference (4 notebooks)
+## pipekit-evaluate: scores against a reference (2 notebooks)
 
 (tutorials-exp-pipekit-evaluate-0)=
 ### Part 0 · A score is a tagged value (pipekit-evaluate)
@@ -198,8 +193,7 @@ An evaluation is a set of values, each tagged with what was scored, what kind of
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Scorers and their tags: unit, lens and stage | — | exists Q `quickstart-evaluate.md` | `Scorer`, `MetricScorer`, `tags_of`, `ScorerTags`, `Unit`, `Lens`, `Stage` |
-| 01 | The evaluation report: filter, diff and hash | — | exists (part) Q `quickstart-evaluate.md` | `evaluate`, `EvaluationReport`, `ReportEntry`, `Estimate` and `from_estimate` |
+| 00 | Scorers, tags and the evaluation report | — | exists Q `quickstart-evaluate.md` | `Scorer`, `MetricScorer`, `tags_of`, `ScorerTags`, `Unit`, `Lens`, `Stage`, `evaluate`, `EvaluationReport`, `ReportEntry`, `Estimate` and `from_estimate` |
 
 (tutorials-exp-pipekit-evaluate-1)=
 ### Part 1 · The benchmark ladder (pipekit-evaluate)
@@ -213,8 +207,7 @@ A benchmark scores every method of a task in a cell of data level, inference run
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Cells, rungs and references: an oracle and an amortised head | — | exists Q `quickstart-evaluate.md` | `Task`, `Estimator`, `Benchmark`, `Cell`, `ReferenceRule`, `ReferenceSource` |
-| 01 | The complexity axis, and ranking methods | — | new | `Axis`, `BenchmarkReport`, `to_report`, `rank`, `CovarianceEstimate` |
+| 00 | The benchmark ladder: cells, rungs, the complexity axis and ranking | — | exists Q `quickstart-evaluate.md` + new | `Task`, `Estimator`, `Benchmark`, `Cell`, `ReferenceRule`, `ReferenceSource`, `Axis`, `BenchmarkReport`, `to_report`, `rank`, `CovarianceEstimate` |
 
 **Links out (pipekit-evaluate)**
 - diagnostix Part 0 Probabilistic skill scores, on [the filtering page](#tutorials-filter-diagnostix-0), for the ensemble scores a `MetricScorer` wraps.
@@ -222,7 +215,7 @@ A benchmark scores every method of a task in a cell of data level, inference run
 - plumax Part 0, on [the variational page](#tutorials-var-plumax-0), for a plume model that a `Task` can take as its simulator.
 
 (tutorials-exp-pipekit-experiment)=
-## pipekit-experiment: a model stored under its hash (4 notebooks)
+## pipekit-experiment: a model stored under its hash (2 notebooks)
 
 (tutorials-exp-pipekit-experiment-0)=
 ### Part 0 · A model stored under its hash (pipekit-experiment)
@@ -236,8 +229,7 @@ A stored model is the state of an operator and its weight bytes, addressed by th
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Store, load and verify: the content address | — | exists Q `quickstart-experiment.md`, T `inference.md` (part) | `LocalModelRegistry`, `store`, `load`, `load_weights`, `HashMismatchError`, `forbid_in_yaml` |
-| 01 | Promotion and rollback by tag, locally and on an object store | — | exists (part) Q `quickstart-experiment.md`, G `patterns.md` (pattern 8) | `tag`, `resolve_tag`, `S3ModelRegistry`, `ModelRegistry` |
+| 00 | Store, load and verify, then promote by tag | — | exists Q `quickstart-experiment.md`, T `inference.md` (part), G `patterns.md` (pattern 8) | `LocalModelRegistry`, `store`, `load`, `load_weights`, `HashMismatchError`, `forbid_in_yaml`, `tag`, `resolve_tag`, `S3ModelRegistry`, `ModelRegistry` |
 
 (tutorials-exp-pipekit-experiment-1)=
 ### Part 1 · Runs and their records (pipekit-experiment)
@@ -251,17 +243,16 @@ A run records its config, its metrics and its files, and the artifact of a train
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | Trackers, runs and the records of a run | — | exists (part) Q `quickstart-experiment.md`, T `train-emulator.md` | `ExperimentTracker`, `Run`, `RunMetrics`, `RunArtifacts`, `TrainingArtifact`, `InferenceArtifact`, `provenance`, `StepStore`, `FanoutWriter` |
-| 01 | Bridges to DVC, Hydra and Metaflow | — | exists (part) Q `quickstart-experiment.md` | `DVCDatasetVersioning`, `HydraConfigLoader`, `MetaflowStepAdapter` |
+| 00 | Runs, their records and the bridges to DVC, Hydra and Metaflow | — | exists (part) Q `quickstart-experiment.md`, T `train-emulator.md` | `ExperimentTracker`, `Run`, `RunMetrics`, `RunArtifacts`, `TrainingArtifact`, `InferenceArtifact`, `provenance`, `StepStore`, `FanoutWriter`, `DVCDatasetVersioning`, `HydraConfigLoader`, `MetaflowStepAdapter` |
 
 **Note on 00.** No concrete tracker ships; the notebook writes an in-memory one, as the quickstart does, and that is the whole point of a structural protocol.
 
 **Links out (pipekit-experiment)**
 - pipekit-ops Part 3, on [the data page](#tutorials-data-pipekit-ops-3), for the state record and the hash the registry stores under.
-- [pipekit-train Part 2.01](#tutorials-exp-pipekit-train-2), for `Checkpoint(registry=...)` and `LogToExperiment`, the two callbacks that write here.
+- [pipekit-train Part 2.00](#tutorials-exp-pipekit-train-2), for `Checkpoint(registry=...)` and `LogToExperiment`, the two callbacks that write here.
 
 (tutorials-exp-pipekit-jax)=
-## pipekit-jax: operators as JAX pytrees (5 notebooks)
+## pipekit-jax: operators as JAX pytrees (3 notebooks)
 
 (tutorials-exp-pipekit-jax-0)=
 ### Part 0 · Operators that are pytrees (pipekit-jax)
@@ -275,8 +266,7 @@ A `JaxOperator` is both a pipekit operator and an Equinox module, so its config 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | A `JaxOperator`: config as JSON, fields as leaves | — | exists Q `quickstart-jax.md` | `JaxOperator`, static fields, `converter=jnp.asarray`, `check_jax_operator` |
-| 01 | Gradients through a `Sequential` and a `Graph`, and kernels on JAX | — | exists (part) Q `quickstart-jax.md`, T `pipekit-under-jit.md` | pytree registration on import, `to_jax`, `JaxKernelOp` |
+| 00 | A `JaxOperator`: config as JSON, fields as leaves, gradients through a pipeline | — | exists Q `quickstart-jax.md`, T `pipekit-under-jit.md` | `JaxOperator`, static fields, `converter=jnp.asarray`, `check_jax_operator`, pytree registration on import, `to_jax`, `JaxKernelOp` |
 
 (tutorials-exp-pipekit-jax-1)=
 ### Part 1 · A rollout under one scan (pipekit-jax)
@@ -291,8 +281,7 @@ A Python loop of $n$ steps unrolls under `jit`, so compile time and memory grow 
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
-| 00 | `ScanCycle`: one compiled rollout, checkpoints and truncated gradients | — | exists Q `quickstart-jax.md`, T `pipekit-under-jit.md` | `ScanCycle`, `run` and its history, `checkpoint=True`, `truncate=m` |
-| 01 | Ensembles and trajectories: `EnsembleScanCycle` and `Rollout` | — | exists (part) T `pipekit-under-jit.md` | `vmap` over members, `state_axis`, `save_every` |
+| 00 | A rollout under one scan: `ScanCycle`, ensembles and trajectories | — | exists Q `quickstart-jax.md`, T `pipekit-under-jit.md` | `ScanCycle`, `run` and its history, `checkpoint=True`, `truncate=m`, `vmap` over members, `state_axis`, `save_every` |
 
 (tutorials-exp-pipekit-jax-2)=
 ### Part 2 · A trained JAX model in the registry (pipekit-jax)
