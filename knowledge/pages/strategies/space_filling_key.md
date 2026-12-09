@@ -49,6 +49,12 @@ Settings: `bits_per_axis` = `16`.
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: morton, z-order, geohash, quadkey, hilbert.
+Functax has a HEALPix grid, which is a grid and not a key.
+
 ## Other notations
 
 ```numpy

@@ -48,6 +48,17 @@ Settings: `method` = `bilinear`.
 | memory | `3*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**spaceml-org/georeader** (GeoStack), read.
+- [`read_reproject`](https://github.com/spaceml-org/georeader/blob/6065dd4311f63cefce7a7a712cca0b3f0f65e89b/georeader/read.py#L1348) in `georeader/read.py`
+
+How the code differs from this entry:
+georeader is spaceml-org's library, which GeoStack pins and does not own.
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`Reproject`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/operators.py#L294) in `packages/geotoolz-ops/src/geoops/geom/_src/operators.py`
+
 ## Other notations
 
 ```tex

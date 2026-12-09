@@ -47,6 +47,15 @@ And that the result covers everything seen so far, with no forgetting.
 | memory | `3` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/radtrax** (GeoModels), read.
+- [`WelfordAccumulator`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/streaming.py#L60) in `src/radtrax/retrieval/matched_filter/streaming.py`
+- [`streaming_background`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/streaming.py#L195) in `src/radtrax/retrieval/matched_filter/streaming.py`
+
+How the code differs from this entry:
+It accumulates a mean vector and a covariance matrix, not a scalar mean and variance, and two accumulators can be merged.
+
 ## Other notations
 
 ```tex

@@ -48,6 +48,11 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 | memory | `T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: cusum, change point.
+
 ## Other notations
 
 ```tex

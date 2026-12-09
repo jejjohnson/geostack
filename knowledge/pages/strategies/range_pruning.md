@@ -48,6 +48,14 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 | memory | `C*B` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**spaceml-org/georeader** (GeoStack), read.
+- [`read_from_bounds`](https://github.com/spaceml-org/georeader/blob/6065dd4311f63cefce7a7a712cca0b3f0f65e89b/georeader/read.py#L667) in `georeader/read.py`
+
+How the code differs from this entry:
+It reads the window of a raster that a bounding box covers. georeader is spaceml-org's library, which GeoStack pins and does not own.
+
 ## Other notations
 
 ```tex

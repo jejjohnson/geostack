@@ -45,6 +45,15 @@ H = h − N(λ, φ)
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`ToEllipsoidal`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/operators.py#L4143) in `packages/geotoolz-ops/src/geoops/geom/_src/operators.py`
+- [`geoid_undulation`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/datum.py#L37) in `packages/geotoolz-ops/src/geoops/geom/_src/datum.py`
+
+How the code differs from this entry:
+The operator goes the other way, from a height above the geoid to one above the ellipsoid; geoid_undulation gives the geoid's height for both.
+
 ## Other notations
 
 ```tex

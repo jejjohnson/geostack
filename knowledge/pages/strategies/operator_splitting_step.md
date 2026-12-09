@@ -46,6 +46,14 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 | memory | `2*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`split_explicit_step`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_split_explicit.py#L88) in `src/integrix/_src/march/_split_explicit.py`
+
+How the code differs from this entry:
+It splits fast from slow terms and sub-steps the fast ones, which is one kind of splitting; it is not the symmetric three-part step of the entry.
+
 ## Other notations
 
 ```tex

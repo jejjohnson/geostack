@@ -42,7 +42,7 @@ A step of [`maximum_likelihood`](maximum_likelihood.md), [`variational_assimilat
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`LaplaceCovariance`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/posterior/laplace.py#L27) in `src/vardax/_src/posterior/laplace.py`
 - [`GaussNewtonHessian`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/posterior/gauss_newton.py#L21) in `src/vardax/_src/posterior/gauss_newton.py`
 

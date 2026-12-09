@@ -44,6 +44,11 @@ y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`Stitch`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/operators.py#L1244) in `packages/geotoolz-ops/src/geoops/geom/_src/operators.py`
+
 ## Other notations
 
 ```tex

@@ -47,6 +47,21 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`elbo`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py#L321) in `packages/gaussx-infer/src/gaussx_infer/_quadrature/_expectations.py`
+- [`variational_elbo_mc`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_gp/_elbo.py#L111) in `packages/gaussx-infer/src/gaussx_infer/_gp/_elbo.py`
+
+How the code differs from this entry:
+It evaluates the objective; the optimisation over the family is NumPyro's or the caller's.
+
+**jejjohnson/pyrox** (GeoML), read.
+- [`svgp_elbo`](https://github.com/jejjohnson/pyrox/blob/ef0ce2bf19f53bf4556421b607f30fcc9c36859a/packages/pyrox-gp/src/pyrox_gp/_inference.py#L164) in `packages/pyrox-gp/src/pyrox_gp/_inference.py`
+
+How the code differs from this entry:
+It evaluates the objective; the optimisation over the family is NumPyro's or the caller's.
+
 ## Other notations
 
 ```tex

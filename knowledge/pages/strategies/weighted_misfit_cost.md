@@ -40,7 +40,7 @@ A step of [`variational_assimilation`](variational_assimilation.md).
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`point_obs_cost`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/obs_operators/point.py#L62) in `src/vardax/_src/obs_operators/point.py`
 - [`strong_variational_cost`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/costs.py#L397) in `src/vardax/_src/costs.py`
 

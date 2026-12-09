@@ -45,6 +45,12 @@ d_i = min_{j ∈ mask} ‖s_i − s_j‖
 | memory | `3*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: distance_transform, distance to.
+Scipy's is called inline in geoops (qa, sar) and is nobody's function.
+
 ## Other notations
 
 ```tex

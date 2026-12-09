@@ -49,6 +49,11 @@ Settings: `level` = `0.0`.
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`FindContours`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/measure/_src/operators.py#L204) in `packages/geotoolz-ops/src/geoops/measure/_src/operators.py`
+
 ## Other notations
 
 ```tex

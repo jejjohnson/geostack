@@ -47,6 +47,12 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 | memory | `N*M` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/gaussx** (Core), read.
+- [`kalman_gain`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py#L729) in `packages/gaussx-infer/src/gaussx_infer/_ssm/_kalman.py`
+- [`etkf_analysis`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_ensemble/_etkf.py#L205) in `packages/gaussx-infer/src/gaussx_infer/_ensemble/_etkf.py`
+
 ## Other notations
 
 ```tex

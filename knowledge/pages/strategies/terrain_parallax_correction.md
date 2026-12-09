@@ -47,6 +47,14 @@ That for a plume or a cloud the height is not the terrain's, and is usually not 
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`GeostationaryParallaxCorrect`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/operators.py#L1878) in `packages/geotoolz-ops/src/geoops/geom/_src/operators.py`
+
+How the code differs from this entry:
+It is written for a geostationary view and a cloud-top height, not for a slant view from low orbit over terrain.
+
 ## Other notations
 
 ```tex

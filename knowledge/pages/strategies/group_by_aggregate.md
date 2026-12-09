@@ -48,6 +48,14 @@ y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
 | memory | `2*G` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/pipekit** (Core), read.
+- [`GroupBy`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-ops/src/pipekit_ops/operators/_seq.py#L275) in `packages/pipekit-ops/src/pipekit_ops/operators/_seq.py`
+
+How the code differs from this entry:
+It groups items by a key and returns the groups; the reduction of each group is a second operator.
+
 ## Other notations
 
 ```tex

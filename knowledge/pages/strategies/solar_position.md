@@ -46,6 +46,15 @@ cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination an
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`compute_sza`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/radiometry/_src/solar.py#L46) in `packages/geotoolz-ops/src/geoops/radiometry/_src/solar.py`
+- [`ComputeSZA`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/radiometry/_src/operators.py#L636) in `packages/geotoolz-ops/src/geoops/radiometry/_src/operators.py`
+
+How the code differs from this entry:
+Only the zenith angle is computed, not the azimuth.
+
 ## Other notations
 
 ```tex

@@ -45,6 +45,14 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/gridax** (GeoNumerics), read.
+- [`_run_lengths`](https://github.com/jejjohnson/gridax/blob/2cf8a41614a919467a82dcadf4097eed6cdce7ea/packages/gridax/src/gridax/_src/mask/base.py#L49) in `packages/gridax/src/gridax/_src/mask/base.py`
+
+How the code differs from this entry:
+A private helper that measures runs along a mask; it is not exported.
+
 ## Other notations
 
 ```numpy

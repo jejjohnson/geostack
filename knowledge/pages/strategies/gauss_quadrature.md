@@ -46,6 +46,20 @@ Settings: `nodes` = `8`.
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`sphere_gauss_legendre`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/quad/_sphere.py#L99) in `src/functax/_src/quad/_sphere.py`
+
+How the code differs from this entry:
+The Legendre rule is built for latitude on the sphere; there is no plain rule on an interval.
+
+**jejjohnson/gaussx** (Core), read.
+- [`gauss_hermite_points`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_quadrature/_quadrature.py#L22) in `packages/gaussx-infer/src/gaussx_infer/_quadrature/_quadrature.py`
+
+How the code differs from this entry:
+A Hermite rule, for expectations under a Gaussian.
+
 ## Other notations
 
 ```tex

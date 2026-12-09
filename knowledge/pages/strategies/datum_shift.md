@@ -47,6 +47,12 @@ x′ = t + (1 + s) R x, with R the rotation by the three small angles
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: helmert, datum.
+Geoops' datum module is the vertical datum only.
+
 ## Other notations
 
 ```tex

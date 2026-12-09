@@ -45,6 +45,11 @@ max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every
 | memory | `3*M` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: max flow, min cut, maximum_flow.
+
 ## Other notations
 
 ```tex

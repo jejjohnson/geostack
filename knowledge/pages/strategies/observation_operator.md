@@ -38,6 +38,6 @@ A step of [`iterative_least_squares`](iterative_least_squares.md), [`variational
 
 ## In GeoStack
 
-**jejjohnson/vardax** (Core), read.
+**jejjohnson/vardax** (GeoML), read.
 - [`GridPointObs`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/obs_operators/point.py#L171) in `src/vardax/_src/obs_operators/point.py`
 - [`InterpObs`](https://github.com/jejjohnson/vardax/blob/1b3e9be72a32fc7aa85dbe2fe88d3546abe651dd/src/vardax/_src/obs_operators/interp_obs.py#L18) in `src/vardax/_src/obs_operators/interp_obs.py`

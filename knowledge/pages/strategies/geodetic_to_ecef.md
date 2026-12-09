@@ -45,6 +45,14 @@ x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) 
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`lonlat_to_ecef`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/geometry/_frames.py#L111) in `src/functax/_src/geometry/_frames.py`
+
+**jejjohnson/geophysix** (GeoNumerics), read.
+- [`geodetic_to_ecef`](https://github.com/jejjohnson/geophysix/blob/fd978d0b1c163fe0af0cac6cad4f3ae6cb8cbeda/src/geophysix/_src/earth/geodetic.py#L174) in `src/geophysix/_src/earth/geodetic.py`
+
 ## Other notations
 
 ```tex

@@ -47,6 +47,11 @@ And every index is paid for at every write.
 | memory | `H` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: range scan, b-tree.
+
 ## Other notations
 
 ```tex

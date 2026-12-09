@@ -46,6 +46,12 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 | memory | `3*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`hillshade`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/viz/_src/array.py#L246) in `packages/geotoolz-ops/src/geoops/viz/_src/array.py`
+- [`Hillshade`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/viz/_src/operators.py#L634) in `packages/geotoolz-ops/src/geoops/viz/_src/operators.py`
+
 ## Other notations
 
 ```tex

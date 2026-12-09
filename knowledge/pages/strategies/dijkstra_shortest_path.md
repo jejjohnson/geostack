@@ -45,6 +45,12 @@ d(v) = min over paths from s to v of Σ_e w_e
 | memory | `3*N` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: dijkstra, shortest path, least cost.
+Scipy's shortest_path is called inside manipy's Isomap.
+
 ## Other notations
 
 ```tex

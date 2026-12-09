@@ -46,6 +46,14 @@ Settings: `shape` = `3x3`.
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`OpenMask`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/mask/_src/operators.py#L552) in `packages/geotoolz-ops/src/geoops/mask/_src/operators.py`
+
+How the code differs from this entry:
+It is an operator on a GeoArray mask and applies over the trailing spatial axes; the shape is a square of a given size.
+
 ## Other notations
 
 ```tex

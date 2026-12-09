@@ -45,6 +45,11 @@ And that the saving comes from the answer being small: a query that overlaps mos
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: interval, overlaps.
+
 ## Other notations
 
 ```tex

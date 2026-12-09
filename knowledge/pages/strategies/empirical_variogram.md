@@ -46,6 +46,12 @@ And that it is half the mean squared difference, a factor of two that goes missi
 | memory | `n**2` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/kernellib** (GeoML), read.
+- [`empirical_variogram`](https://github.com/jejjohnson/kernellib/blob/85f1b946087606a6d2e0dafd5dffb2d8d623ccc9/src/kernellib/_geo/_variogram.py#L88) in `src/kernellib/_geo/_variogram.py`
+- [`fit_variogram`](https://github.com/jejjohnson/kernellib/blob/85f1b946087606a6d2e0dafd5dffb2d8d623ccc9/src/kernellib/_geo/_variogram.py#L286) in `src/kernellib/_geo/_variogram.py`
+
 ## Other notations
 
 ```tex

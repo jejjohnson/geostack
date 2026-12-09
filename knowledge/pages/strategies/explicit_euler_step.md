@@ -46,6 +46,12 @@ x_{t+1} = x_t + Δt f(x_t)
 | memory | `2*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`euler_step`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_erk.py#L294) in `src/integrix/_src/march/_erk.py`
+- [`ForwardEulerDfx`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/march/_erk.py#L56) in `src/integrix/_src/march/_erk.py`
+
 ## Other notations
 
 ```tex

@@ -47,6 +47,11 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 | memory | `2*n` | illustrative |
 | accuracy | `0.01` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: bloom.
+
 ## Other notations
 
 ```tex

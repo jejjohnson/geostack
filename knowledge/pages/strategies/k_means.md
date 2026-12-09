@@ -47,6 +47,14 @@ Settings: `k` = `3`.
 | memory | `2*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`PixelwiseKMeans`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/learn/_src/operators.py#L366) in `packages/geotoolz-ops/src/geoops/learn/_src/operators.py`
+
+How the code differs from this entry:
+A wrapper that runs scikit-learn's k-means on the pixels of a GeoArray, each pixel a point in band space.
+
 ## Other notations
 
 ```tex

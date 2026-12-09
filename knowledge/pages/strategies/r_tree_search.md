@@ -44,6 +44,12 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: r-tree, strtree, sindex, spatial index.
+An STRtree is built inline in geocatalog's matchup.
+
 ## Other notations
 
 ```tex

@@ -45,6 +45,14 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/integrix** (Core), read.
+- [`importance`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/expect/_expectation.py#L231) in `src/integrix/_src/expect/_expectation.py`
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`ess_report`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/population/_src/importance.py#L267) in `src/plumax/population/_src/importance.py`
+
 ## Other notations
 
 ```tex

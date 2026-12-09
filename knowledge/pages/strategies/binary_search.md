@@ -45,6 +45,12 @@ i(q) = min{ i : a_i ≥ q }
 | memory | `m` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: searchsorted, bisect, binary search.
+Searchsorted is called inline in 33 files and is nobody's function.
+
 ## Other notations
 
 ```tex

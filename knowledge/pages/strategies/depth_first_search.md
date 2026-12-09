@@ -44,6 +44,11 @@ visit(v): mark v, then visit each unmarked neighbour of v in turn
 | memory | `2*N` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: depth first, dfs.
+
 ## Other notations
 
 ```scipy

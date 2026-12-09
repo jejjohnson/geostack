@@ -46,6 +46,14 @@ y_i = Σ_j k_j x_{i−j}
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`gaussian_filter`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/filter/_separable.py#L237) in `src/functax/_src/filter/_separable.py`
+
+**jejjohnson/integrix** (Core), read.
+- [`convolution`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/operator/_integral.py#L460) in `src/integrix/_src/operator/_integral.py`
+
 ## Other notations
 
 ```tex

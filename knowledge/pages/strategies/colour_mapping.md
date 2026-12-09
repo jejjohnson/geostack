@@ -47,6 +47,11 @@ Settings: `ramp` = `viridis`.
 | memory | `4*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`ApplyColormap`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/viz/_src/operators.py#L517) in `packages/geotoolz-ops/src/geoops/viz/_src/operators.py`
+
 ## Other notations
 
 ```tex

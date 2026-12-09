@@ -45,6 +45,12 @@ stale = the changed nodes and every node a path leads to from one of them
 | memory | `2*N` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: incremental, stale, invalidate.
+The repository uses DVC for this, outside the stack.
+
 ## Other notations
 
 ```tex

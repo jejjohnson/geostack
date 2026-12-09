@@ -8,6 +8,7 @@ import itertools
 from geokb._src import costs
 from geokb._src.entries import (
     LAYERS,
+    SEED,
     Entry,
     KnowledgeBase,
     application,
@@ -54,7 +55,6 @@ COURSES = (
 )
 # Where one word can live: one entry serves every scale it names.
 SCALES = ("in_memory", "at_rest", "distributed")
-SEED = "seed"
 
 
 def validate(knowledge_base: KnowledgeBase) -> list[str]:

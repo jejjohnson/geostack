@@ -44,6 +44,12 @@ TAI = UTC + ΔAT(date);  GPS = TAI − 19 s
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: leap second, tai, gps time.
+Plumax's TimeAxis counts UTC seconds from a start.
+
 ## Other notations
 
 ```tex

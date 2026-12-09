@@ -48,6 +48,17 @@ dx_p/dt = u(x_p, t)
 | memory | `T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/plumax** (GeoModels), read.
+- [`simulate_lagrangian`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/lagrangian/_src/concentration.py#L39) in `src/plumax/lagrangian/_src/concentration.py`
+
+How the code differs from this entry:
+It returns the concentration field the particles make, not their paths.
+
+**jejjohnson/tracerax** (GeoNumerics), read.
+- [`ParticleStep`](https://github.com/jejjohnson/tracerax/blob/102c6ded6f72d2dcd3cab9b6313ace710c1743dd/src/tracerax/_src/particles/step.py#L16) in `src/tracerax/_src/particles/step.py`
+
 ## Other notations
 
 ```tex

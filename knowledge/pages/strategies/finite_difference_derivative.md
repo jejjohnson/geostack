@@ -45,6 +45,15 @@ And that noise is amplified by one over the spacing.
 | memory | `P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/gridax** (GeoNumerics), read.
+- [`gradient`](https://github.com/jejjohnson/gridax/blob/2cf8a41614a919467a82dcadf4097eed6cdce7ea/packages/gridax/src/gridax/_src/operators/calculus.py#L163) in `packages/gridax/src/gridax/_src/operators/calculus.py`
+- [`difference`](https://github.com/jejjohnson/gridax/blob/2cf8a41614a919467a82dcadf4097eed6cdce7ea/packages/gridax/src/gridax/_src/operators/moves.py#L77) in `packages/gridax/src/gridax/_src/operators/moves.py`
+
+How the code differs from this entry:
+On a staggered grid the difference lands on the faces, so it is second order with a stencil of two cells and no centred stencil is needed.
+
 ## Other notations
 
 ```tex

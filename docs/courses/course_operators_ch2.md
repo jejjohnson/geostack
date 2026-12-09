@@ -445,17 +445,18 @@ With the source four cells from the upwind face, 0.03 % was missing after 400 s:
 :alt: Two panels. The first plots the largest value on the grid against the step number on a logarithmic axis; with a step of 8 seconds it stays at one, and with 9 seconds it climbs in a straight line to ten to the eleventh. The second plots the methane on the grid against time; with a wrap-around boundary it follows the line of rate times time up to 1,200 kilograms, and with an outflow boundary it levels off at about 200.
 
 Left, the same run with a step under and over the limit.
-Right, the methane on the grid with the boundary of the chapter card's solution and with an outflow boundary.
+Right, the methane on the grid with the boundary the chapter card's solution had before this chapter, and with an outflow boundary.
 :::
 
 **The step.** [](#eq-course-operators-ch2-built-limit) gives 8.6 s.
 At 8 s the run settled on the steady plume.
 At 9 s it reached $3 \times 10^{11}$ times the steady peak in 400 steps, growing by a factor of 1.098 per step, where [](#eq-course-operators-ch2-built-factor) gives 1.1.
 
-**The boundary.** The chapter card's solution takes neighbours with `jnp.roll`, which joins each edge of the grid to the opposite one.
-Run as the card has it, for 4,000 s on a 3 km square, the air crosses the grid 5.3 times and no methane ever leaves: the grid holds 1,200 kg, the rate times the time.
+**The boundary.** The chapter card's solution took its neighbours with `jnp.roll`, which joins each edge of the grid to the opposite one.
+Run as the card had it, for 4,000 s on a 3 km square, the air crosses the grid 5.3 times and no methane ever leaves: the grid holds 1,200 kg, the rate times the time.
 With an outflow boundary it levels off at 203 kg.
 The card asks to "step it to steady state", and with that boundary there is none.
+The card's code now pads its edges instead, with clean air coming in upwind, and settles at the same 203 kg.
 
 **The upwind face.** An outflow condition on every face, the upwind one included, is a quieter version of the same mistake.
 The air then blows the edge cell's own value back in, a uniform field has no tendency at all, and $\mat{L}$ has no inverse.
@@ -528,9 +529,9 @@ Building the chapter changed the knowledge base it was built from.
 
 **`model_trajectory`: a TeX notation.** A course page shows equations, and the entry had its own only in Unicode.
 
-It also found a fault in the chapter card.
+It also found a fault in the chapter card, now corrected.
 
-**The card's solution wraps around.** It takes neighbours with `jnp.roll` and so has no steady state to step to. The page shows it; the card's code is not changed in this pull request.
+**The card's solution wrapped around.** It took neighbours with `jnp.roll` and so had no steady state to step to. The card now pads its edges: clean air in upwind, zero gradient on the others.
 
 Three things the chapter needed and the knowledge base does not have.
 

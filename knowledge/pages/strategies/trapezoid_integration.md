@@ -45,6 +45,14 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`trapezoid`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/quad/_rules.py#L220) in `src/functax/_src/quad/_rules.py`
+
+**jejjohnson/integrix** (Core), read.
+- [`cumulative`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/scan/_cumulative.py#L27) in `src/integrix/_src/scan/_cumulative.py`
+
 ## Other notations
 
 ```tex

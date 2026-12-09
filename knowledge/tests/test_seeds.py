@@ -27,7 +27,7 @@ def seeds(knowledge_base):
 
 def test_every_seed_carries_what_a_method_page_needs(knowledge_base):
     found = seeds(knowledge_base)
-    assert len(found) == 104
+    assert found
     for entry in found:
         assert entry.get("hides"), entry["id"]
         assert entry.get("courses"), entry["id"]

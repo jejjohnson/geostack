@@ -538,14 +538,19 @@ Plume transport as local operators on a grid. $c$ is the concentration, $u$ the 
 # advection: −u ∂c/∂x by first-order upwind (u > 0)   [kg m⁻³ s⁻¹]
 # (N_x, N_y) → (N_x, N_y)
 def advection(conc, wind_speed, dx):
-    return -wind_speed * (conc - jnp.roll(conc, 1, axis=0)) / dx
+    # clean air enters through the upwind edge
+    upwind = jnp.pad(conc, ((1, 0), (0, 0)))[:-1]
+    return -wind_speed * (conc - upwind) / dx
 
 
 # diffusion: ∇·(K ∇c) by the five-point Laplacian   [kg m⁻³ s⁻¹]
 # (N_x, N_y) → (N_x, N_y)
 def diffusion(conc, diffusivity, dx):
-    neighbours = sum(jnp.roll(conc, s, a) for s in (1, -1) for a in (0, 1))
-    return diffusivity * (neighbours - 4 * conc) / dx**2
+    # zero gradient at every edge: nothing diffuses through it
+    padded = jnp.pad(conc, 1, mode="edge")
+    across = padded[1:-1, 2:] + padded[1:-1, :-2]
+    along = padded[2:, 1:-1] + padded[:-2, 1:-1]
+    return diffusivity * (along + across - 4 * conc) / dx**2
 
 
 # step: cⁿ⁺¹ = cⁿ + Δt (advection + diffusion + s)   [kg m⁻³]

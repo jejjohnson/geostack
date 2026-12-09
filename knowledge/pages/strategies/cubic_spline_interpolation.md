@@ -47,6 +47,15 @@ s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## In GeoStack
+
+**jejjohnson/functax** (Core), read.
+- [`Cubic`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/interp/_schemes.py#L438) in `src/functax/_src/interp/_schemes.py`
+- [`BSpline`](https://github.com/jejjohnson/functax/blob/10b76c9164f2381fd867fcf5c58bec3c5ae089b3/src/functax/_src/interp/_schemes.py#L474) in `src/functax/_src/interp/_schemes.py`
+
+How the code differs from this entry:
+Scheme objects on a regular grid: a local cubic and a B-spline with a prefilter, not a spline through unevenly spaced knots.
+
 ## Other notations
 
 ```scipy

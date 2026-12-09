@@ -47,6 +47,12 @@ Settings: `z` = `4.0`.
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: standard error.
+Integrix returns a standard error with each expectation, and no test helper uses one.
+
 ## Other notations
 
 ```tex

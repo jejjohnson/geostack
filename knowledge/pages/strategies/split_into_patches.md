@@ -46,6 +46,14 @@ Settings: `size` = `256`, `margin` = `16`.
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+**jejjohnson/geotoolz** (GeoStack), read.
+- [`SlidingWindow`](https://github.com/jejjohnson/geotoolz/blob/d66f30608ea1e6c9394b67b78811dbf30a3e9fae/packages/geotoolz-ops/src/geoops/geom/_src/operators.py#L1215) in `packages/geotoolz-ops/src/geoops/geom/_src/operators.py`
+
+**jejjohnson/pipekit** (Core), read.
+- [`BatchAlong`](https://github.com/jejjohnson/pipekit/blob/b2f3043b25388484aac58bde956f8eb982ccdf2d/packages/pipekit-array/src/pipekit_array/operators/_map.py#L96) in `packages/pipekit-array/src/pipekit_array/operators/_map.py`
+
 ## Other notations
 
 ```numpy

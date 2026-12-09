@@ -46,6 +46,11 @@ find(a) = find(b) exactly when a and b have been joined, directly or through oth
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: union find, disjoint set.
+
 ## Other notations
 
 ```scipy

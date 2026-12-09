@@ -44,6 +44,12 @@ y_i = Σ_{j ∈ nz(i)} A_ij x_j
 | memory | `2*Z` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: sparse, bcoo, csr, spmv.
+Sparse arrays are used inline in gridax's multigrid and xrops' regridding, and no function is the product.
+
 ## Other notations
 
 ```tex

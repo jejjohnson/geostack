@@ -44,6 +44,12 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
 
+## In GeoStack
+
+Searched for and not found.
+Searched: The four capability indexes and the source of the libraries under references/, at their pinned commits, for: radix, sort.
+Pipekit's SortBy is the comparison sort of sort_by_key.
+
 ## Other notations
 
 ```numpy
