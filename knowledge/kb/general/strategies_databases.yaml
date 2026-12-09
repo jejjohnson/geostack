@@ -11,7 +11,6 @@
   part: strategy
   rung: primitive
   verb: accumulation
-  status: seed
   courses:
     - {name: databases, chapter: 1, family: tables_and_the_core_operations}
     - {name: databases, chapter: 9, family: hierarchies}
@@ -123,7 +122,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: databases, chapter: 12, family: spatial_and_spatiotemporal_queries}
   scales: [in_memory, at_rest]
@@ -138,6 +136,7 @@
   contract:
     inputs:
       boxes: {dims: ["{stored}", bound], units: "{length}"}
+      query: {dims: [bound], units: "{length}"}
     outputs:
       candidates: {dims: ["{hit}"], units: "1"}
   satisfies:
@@ -194,7 +193,6 @@
   part: strategy
   rung: algorithm
   verb: select
-  status: seed
   courses:
     - {name: databases, chapter: 15, family: indexes_in_practice}
   scales: [at_rest]

@@ -51,6 +51,7 @@ Settings: `max_distance` = `2000.0`, `candidates` = `10`.
 
 ## Where it is used
 
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives one_partner_or_none).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

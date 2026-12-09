@@ -28,9 +28,9 @@ s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `positions` | ({element}) | `{length}` |
+| input | `positions` | ({element}) | `{coordinate}` |
 | input | `values` | ({element}) | `{value}` |
-| input | `queries` | ({query}) | `{length}` |
+| input | `queries` | ({query}) | `{coordinate}` |
 | output | `estimate` | ({query}) | `{value}` |
 
 ## What it can answer

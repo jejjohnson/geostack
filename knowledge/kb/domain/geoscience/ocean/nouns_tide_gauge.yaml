@@ -1,0 +1,83 @@
+# Domain layer, geoscience, ocean: nouns of the two tide-gauge sentences.
+# A gauge record has gaps, so it carries the time of each reading; the hourly series has none.
+- id: gauge_reading_times
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The time of each reading of a tide gauge, in seconds from the start of the record.
+  dims: [reading]
+  declares: {units: "s"}
+- id: gauge_reading_levels
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The sea level at each reading of a tide gauge, above the gauge's own zero.
+  dims: [reading]
+  declares: {units: "m"}
+- id: gauge_record
+  layer: domain
+  part: noun
+  summary: The readings of a tide gauge as they were made, with the gaps the instrument left.
+  parts: {times: gauge_reading_times, levels: gauge_reading_levels}
+  main: levels
+- id: hourly_times
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Every hour of the record, in seconds from its start, with none missing.
+  dims: [time]
+  declares: {units: "s"}
+- id: hourly_sea_level
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The sea level at a tide gauge at every hour of the record.
+  declares: {units: "m"}
+- id: sea_level_spectrum
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: How much of the variance of the sea level each frequency carries.
+  dims: [frequency]
+  declares: {units: "m2"}
+- id: dominant_tide_frequencies
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: Which frequencies of the spectrum carry the most variance, strongest first.
+  dims: [peak]
+  declares: {units: "1"}
+# --- for the trend sentence ---
+- id: month_of_record
+  layer: domain
+  part: noun
+  is: time_labels
+  summary: The month each hour falls in, counted from the start of the record.
+  declares: {units: "1"}
+- id: monthly_sea_level
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The mean sea level at a tide gauge in every month of the record.
+  dims: [month]
+  declares: {units: "m"}
+# The time is counted in years from the middle of the record, as a plain number, so
+# that every column is a number and the weight of the time column is metres per year.
+- id: trend_basis
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: >-
+    What the fit may use to explain each month: a constant, the time in years from the
+    middle of the record, and the cosine and sine of the time of year.
+  dims: [month, feature]
+  declares: {units: "1"}
+- id: sea_level_trend_weights
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: >-
+    How much of each column of the basis the monthly sea level holds; the weight of the
+    time column is the rise in metres per year.
+  dims: [feature]
+  declares: {units: "m"}

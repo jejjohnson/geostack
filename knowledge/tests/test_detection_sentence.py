@@ -39,6 +39,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "peak_exceedance_test": "admitted",
         "connected_excess_test": "admitted",
         "learned_scene_classifier": "undetermined",
+        # A change in a series over time, not a signal in one scene.
+        "cusum_change_point": "wrong_answer",
     }
 
 

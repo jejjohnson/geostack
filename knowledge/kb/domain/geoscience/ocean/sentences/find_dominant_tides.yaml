@@ -1,0 +1,43 @@
+# The ninth sentence. It stresses readings that are not evenly spaced, an answer in
+# frequency and not in time, and a chain whose first step can spoil the last.
+id: find_dominant_tides
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a year of readings of a tide gauge, with gaps, name the five frequencies at which
+  the sea level varies most.
+
+answer:
+  kind: ordered_list
+  criterion: largest_k
+  needs: [reading_times]
+
+given:
+  gauge_record: {}
+  hourly_times: {}
+
+# What "varies most" leaves out here: which tide each frequency is, and what the weather
+# did to the sea level, which is in the spectrum too.
+residue: [tide_names, storm_surge, gauge_datum]
+
+# T hours in the year.
+sizes: {T: 8760}
+
+budgets:
+  time_seconds: 60
+context: workstation_16gb
+
+parses:
+  - id: fill_then_spectrum_then_rank
+    status: accepted
+    connective: then
+    clauses:
+      - fill_gauge_gaps
+      - estimate_sea_level_spectrum
+      - rank_tide_frequencies
+
+alternatives:
+  - Fit a cosine and a sine at each known tidal frequency to the readings as they are, by least squares, which needs no filling of gaps.
+  - Keep only the frequencies that are higher than both their neighbours before ranking, so that one tide is not counted twice.
+  - Fill a long gap with a tidal prediction and not a straight line, which flattens every tide inside the gap.

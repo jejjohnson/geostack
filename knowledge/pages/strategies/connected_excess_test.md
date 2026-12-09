@@ -63,6 +63,7 @@ On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 2 of 200 
 ## Where it is used
 
 - `detect_methane_plume`, clause `detect_plume`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
 ## In GeoStack
 

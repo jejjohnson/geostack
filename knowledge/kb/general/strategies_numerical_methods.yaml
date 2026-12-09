@@ -123,7 +123,6 @@
   part: strategy
   rung: algorithm
   verb: estimation
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -140,8 +139,8 @@
   math: "β̂ = argmin_β ‖y − X β‖² = (XᵀX)⁻¹ Xᵀ y"
   contract:
     inputs:
-      features: {dims: [sample, feature], units: "{value}"}
-      targets: {dims: [sample], units: "{signal}"}
+      features: {dims: ["{sample}", feature], units: "{value}"}
+      targets: {dims: ["{sample}"], units: "{signal}"}
     outputs:
       weights: {dims: [feature], units: "{signal}"}
   satisfies:
@@ -177,9 +176,9 @@
   math: "s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_i) = f_i"
   contract:
     inputs:
-      positions: {dims: ["{element}"], units: "{length}"}
+      positions: {dims: ["{element}"], units: "{coordinate}"}
       values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{length}"}
+      queries: {dims: ["{query}"], units: "{coordinate}"}
     outputs:
       estimate: {dims: ["{query}"], units: "{value}"}
   satisfies:
@@ -494,7 +493,6 @@
   part: strategy
   rung: algorithm
   verb: estimate_statistics
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 19, family: frequency}
   scales: [in_memory]
@@ -512,6 +510,7 @@
       series: {dims: [time], units: "{value}"}
     outputs:
       power: {dims: ["{frequency}"], units: "{value}2"}
+  settings: {segment_length: 256, overlap: 0.5}
   satisfies:
     - {answer: function, criterion: variance_per_frequency}
   costs:

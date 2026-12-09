@@ -54,6 +54,7 @@ Settings: `max_distance` = `500.0`.
 
 ## Where it is used
 
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives one_partner_or_none).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (needs sources_well_separated = True; declared False).
 
 ## In GeoStack

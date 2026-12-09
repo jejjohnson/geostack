@@ -5,7 +5,7 @@ A problem is a sentence: it is parsed into clauses, and a method is chosen for e
 The same entries are meant to serve four uses: document, learn, decipher and improve.
 
 The design is in [docs/design/knowledge_base.md](../docs/design/knowledge_base.md).
-The seven sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
+The eleven sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
 
 This folder is self-contained: its own `pyproject.toml`, its own tests, and no import from the rest of the repository.
 The tools in `geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
@@ -24,7 +24,7 @@ kb/                          the knowledge base itself, as YAML entries
   implementation/            where GeoStack implements each strategy, by file, name and line
 pages/strategies/            one page per strategy, written from the entries
 geokb/                       tools: load, validate, select, render, browse, reuse
-tests/                       the seven sentences: entries, joins, selection, reuse
+tests/                       the eleven sentences: entries, joins, selection, reuse
 ```
 
 An application may build on the core, the general layer and the field's shared nouns, and never on another application.
@@ -47,7 +47,7 @@ pytest
 
 ## Status
 
-Seven sentences are written, checked and selected.
+Eleven sentences are written, checked and selected; the last four are the first to use methods seeded from the courses.
 
 | Sentence | Application | What it exercises |
 | --- | --- | --- |
@@ -58,6 +58,10 @@ Seven sentences are written, checked and selected.
 | Find every heatwave in 40 years of daily temperature on a grid: when it started, how long it lasted, how far it reached, how hot it got | extremes | time in the nouns, groups the data defines, an answer that is a table |
 | Say how often a given temperature is reached, at the start of a 40-year record and now, with an interval | extremes | two readings, four fitting methods for one clause, three ruled out by what the sentence declares |
 | Rank the facilities of a basin by how far the methane detected over them in a year is above what they reported | methane | records in place of fields, matching and ordering, a table as columns |
+| Say at which overpass the emission rate of one facility rose above what was usual in the year before | methane | a series with no grid, a method that keeps a running state |
+| Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps | ocean | readings that are not evenly spaced, an answer in frequency |
+| Say how fast the sea has been rising at a tide gauge, from 30 years of hourly sea level | ocean | a table operation ahead of a fit, an error the method cannot state |
+| List the scenes of a catalogue that were taken in one month and whose box meets a box around one site, newest first | catalogue | methods that live at rest, where the cost is what is read |
 
 Not there yet:
 

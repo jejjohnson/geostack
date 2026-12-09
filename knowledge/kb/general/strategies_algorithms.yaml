@@ -577,7 +577,6 @@
   part: strategy
   rung: algorithm
   verb: detect
-  status: seed
   courses:
     - {name: algorithms, chapter: 11, family: sequences}
   scales: [in_memory]
@@ -586,13 +585,16 @@
     Find when the level of a series shifted, by adding up its departures from a reference
     until the sum crosses a limit.
   hides: >-
-    The reference level and the limit, which trade late alarms against false ones. That it
+    The reference level and spread, and the limit, which trade late alarms against false
+    ones. The slack and the limit are counted in reference standard deviations. That it
     assumes one level before and one after: a slow drift or a seasonal cycle raises alarms
     with no change behind them.
-  math: "S_t = max(0, S_{t−1} + x_t − μ₀ − k); alarm at the first t with S_t > h"
+  math: "z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k); alarm at the first t with S_t > h"
   contract:
     inputs:
       series: {dims: [time], units: "{value}"}
+      mean: {dims: [], units: "{value}"}
+      variance: {dims: [], units: "{value}2"}
     outputs:
       alarm: {dims: [time], units: "1"}
   settings: {slack: 0.5, limit: 5.0}
@@ -606,8 +608,9 @@
   requires: [multiple_comparisons]
   notations:
     tex:
-      - "S_t = \\max(0, S_{t-1} + x_t - \\mu_0 - k)"
-    numpy: "s = max(0.0, s + x[t] - reference - slack)"
+      - "z_t = \\frac{x_t - \\mu_0}{\\sigma_0}"
+      - "S_t = \\max(0, S_{t-1} + z_t - k)"
+    numpy: "z = (series[t] - mean) / np.sqrt(variance); s = max(0.0, s + z - slack)"
   sources:
     - "Page (1954), Biometrika 41, 100–115"
 
@@ -651,7 +654,6 @@
   part: strategy
   rung: primitive
   verb: accumulation
-  status: seed
   courses:
     - {name: algorithms, chapter: 12, family: recursions_over_time}
   scales: [in_memory]
@@ -766,7 +768,6 @@
   part: strategy
   rung: primitive
   verb: estimation
-  status: seed
   courses:
     - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
     - {name: numerical_methods, chapter: 3, family: approximation_and_interpolation}
@@ -780,9 +781,9 @@
   math: "f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x ≤ x_{i+1}"
   contract:
     inputs:
-      positions: {dims: ["{element}"], units: "{length}"}
+      positions: {dims: ["{element}"], units: "{coordinate}"}
       values: {dims: ["{element}"], units: "{value}"}
-      queries: {dims: ["{query}"], units: "{length}"}
+      queries: {dims: ["{query}"], units: "{coordinate}"}
     outputs:
       estimate: {dims: ["{query}"], units: "{value}"}
   satisfies:

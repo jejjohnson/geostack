@@ -4,8 +4,6 @@ Also called: Welch spectrum, power spectrum.
 
 Taught in: numerical methods (chapter 19).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `estimate_statistics`, a kind of `estimation`.
@@ -33,6 +31,8 @@ P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments
 | input | `series` | (time) | `{value}` |
 | output | `power` | ({frequency}) | `{value}2` |
 
+Settings: `segment_length` = `256`, `overlap` = `0.5`.
+
 ## What it can answer
 
 | Answer | Criterion | Needs the sentence to declare |
@@ -46,6 +46,14 @@ P(f) = (1 / K) Σ_k |F[w x^(k)](f)|², over K tapered segments
 | time | `40*T` | illustrative |
 | memory | `2*T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives variance_per_frequency).
+- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives variance_per_frequency).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives variance_per_frequency). It is in the plan selection chose.
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: admitted. It is in the plan selection chose.
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives variance_per_frequency).
 
 ## In GeoStack
 

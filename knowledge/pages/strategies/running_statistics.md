@@ -4,8 +4,6 @@ Also called: Welford update, online mean and variance.
 
 Taught in: algorithms (chapter 12).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `accumulation`.
@@ -46,6 +44,14 @@ And that the result covers everything seen so far, with no forgetting.
 | time | `3*n` | illustrative |
 | memory | `3` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_and_variance_so_far).
+- `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_and_variance_so_far).
+- `find_emission_change`, clause `estimate_baseline_flux`: admitted. It is in the plan selection chose.
+- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives mean_and_variance_so_far).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives mean_and_variance_so_far).
 
 ## In GeoStack
 

@@ -1,7 +1,7 @@
-# Seven sentences, worked
+# Eleven sentences, worked
 
 This page is the evidence behind [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for seven problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for eleven problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -21,6 +21,10 @@ How the design came to its present form is in the repository's history and in th
 | Find heatwaves | 5, two of them inside groups | time in the nouns, groups the data defines, an answer that is a table |
 | Estimate a return period | 3 or 5, by reading | two readings, four methods for one clause, methods ruled out by what is declared |
 | Rank facilities | 5, one inside a group | records in place of fields, matching and ordering |
+| Find a change in an emission rate | 2, in a chain | a series with no grid, a method that keeps a running state, the first seeds that a clause binds |
+| Find the dominant tides | 3, in a chain | readings that are not evenly spaced, an answer in frequency |
+| Estimate a sea level trend | 2, in a chain | a table operation ahead of a fit, an error the method cannot state |
+| Find the scenes over a site | 3, in a chain | a fourth application, and methods whose cost is what is read |
 
 ## 1. Estimating a methane flux
 
@@ -661,7 +665,144 @@ Attribution, pairing what was detected with who emitted it, has no code in the s
 - No uncertainty is carried: the answer is an order with no statement of how sure it is.
 - Nothing computes.
 
-## Across the seven sentences
+## 8 to 11. Four sentences from the seeds
+
+The courses seeded 104 methods that no sentence used (see [Seeds from the courses](#design-knowledge-base-seeds)).
+These four sentences are the first to bind some of them: eight seeds lost their mark, and each kept the courses that teach it.
+They are short on purpose.
+Each is a question that is asked every week, and each was written to find out what a seed's contract was missing once a noun had to fill it.
+
+### 8. Finding a change in an emission rate
+
+> From two years of emission rates estimated at one facility, one per overpass, say at which overpass its emission rate rose above what was usual in the year before.
+
+```text
+rates of the year before, kg/h
+   │  estimate_baseline_flux (accumulation)
+   ▼
+usual rate and its variance
+   │  detect_flux_change (detect)  ◄── rates of the two years
+   ▼
+alarm at each overpass
+```
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| baseline | running statistics | admitted | the only one that gives a mean and a variance together |
+| baseline | sample mean, sample maximum, group by | wrong answer | each gives one number, and the detector needs a spread |
+| change | summed excess (CUSUM) | admitted | |
+| change | the three plume tests | wrong answer | they decide about one scene, at a stated false alarm rate, and not about a series |
+
+What the seed was missing: the detector's contract read a series and nothing else, with the reference level as a hidden setting.
+It now reads the mean and the variance the first clause writes, and counts its slack and its limit in reference standard deviations.
+With half a standard deviation of slack and a limit of five, rates that were independent and Gaussian would raise about one false alarm in 900 overpasses.
+
+### 9. Finding the dominant tides
+
+> From a year of readings of a tide gauge, with gaps, name the five frequencies at which the sea level varies most.
+
+```text
+readings, with their times
+   │  fill_gauge_gaps (estimation)  ◄── every hour of the year
+   ▼
+hourly sea level, m
+   │  estimate_sea_level_spectrum (estimate statistics)
+   ▼
+variance per frequency, m²
+   │  rank_tide_frequencies (ordering)
+   ▼
+five frequencies, strongest first
+```
+
+Linear interpolation, the averaged periodogram and the top-k of the ranking sentence are each the one method admitted for their clause.
+The cubic spline has the contract of the straight line and is not judged at all: it is still a seed, and selection does not see a seed.
+
+The setting that matters is the segment length of the periodogram.
+The two main semidiurnal tides have periods of 12.42 h and 12.00 h and beat every 14.8 days, so a segment shorter than that shows them as one.
+The binding sets segments of 30 days, which leaves 23 half-overlapping segments in a year.
+
+### 10. Estimating a sea level trend
+
+> From 30 years of hourly sea level at a tide gauge, say how fast the sea has been rising there, in metres per year.
+
+```text
+hourly sea level, m
+   │  average_sea_level_by_month (accumulation)  ◄── month of each hour
+   ▼
+monthly means, m
+   │  fit_sea_level_trend (estimation)  ◄── basis: constant, time, yearly cycle
+   ▼
+weights; the weight of the time column is the rise per year
+```
+
+The sentence supplies the basis of the fit as a noun: a constant, the time in years from the middle of the record, and a cosine and a sine of the time of year.
+The time is counted as a plain number of years, so that every column of the basis is a number and the weights are in metres.
+That is a workaround: a contract has one unit for all the features, and a fit whose columns have different units cannot be written.
+
+The sentence asks for no error, and says so in its residue.
+The misfits of one month and the next are alike, so the textbook error of a least squares weight would be too small, and no entry yet resamples months in blocks.
+
+### 11. Finding the scenes over a site
+
+> From a catalogue of two million scenes, list the ones that were taken in one month and whose box meets a small box around one site, newest first.
+
+```text
+catalogue: time and box of each scene
+   │  keep_scenes_in_month (select)
+   ▼
+catalogue, the month's rows
+   │  keep_scenes_over_site (matching)  ◄── box around the site
+   ▼
+catalogue, the rows whose box meets it
+   │  order_scenes_newest_first (ordering)
+   ▼
+scenes, newest first
+```
+
+This is the first sentence of a fourth application, `catalogue`: it is asked of the table that describes the data, and no pixel is read.
+A clause that keeps rows gives the catalogue back with fewer rows, as the selection of altimeter tracks does.
+
+Both of its seeds live at rest, and their costs say what that means.
+The index scan costs 20 + 2 H operations for H rows returned, so the two million rows of the table do not enter.
+The box search needed one more input than its seed had: the box that is asked about.
+
+"Over the site" is weaker in the entries than in speech.
+A box that meets the site's box may hold a footprint that misses the site, and the exact test is an alternative the sentence lists and does not run.
+
+### What they reused, and what they had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| Seeds bound | 8 | running statistics, summed excess, linear interpolation, periodogram, group by and aggregate, ordinary least squares, index range scan, R-tree search |
+| Contracts edited on binding | 4 | the detector reads a mean and a variance; the box search reads a query box; the fit's sample dim became a symbol; interpolation's coordinate is no longer called a length |
+| Older strategies reused | 2 | the sort and the top-k of the ranking sentence |
+| Added, domain | 23 nouns, 10 clauses, 4 sentences | 6 nouns and 2 clauses of methane, 11 and 5 of the ocean, 6 and 3 of the catalogue |
+| Added to the tool | 1 rule | a power after a unit symbol applies to the whole unit: the variance of a rate in kg/h is in (kg h-1)2 |
+
+Half of the seeds that were bound needed their contract changed.
+A contract written from a textbook says what the method computes, and leaves out what it has to be told.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| running statistics | radtrax `WelfordAccumulator`, `streaming_background` | read | a mean vector and a covariance matrix, not a scalar mean and variance |
+| linear interpolation | functax `Linear` | read | a scheme for a regular grid, not a function of positions and queries |
+| periodogram | xrtoolz `power_spectrum`, `cross_spectrum` | read | the first is one periodogram of the whole record; the second averages segments, and is written for two series |
+| group by and aggregate | pipekit `GroupBy` | read | it returns the groups; the reduction is a second operator |
+| ordinary least squares | functax `least_squares` | read | it has a ridge term, zero by default |
+| summed excess, index range scan, R-tree search | none | searched, not found | nothing in the stack finds a change in a series or searches an index |
+
+None of the four chains has been run: no bench scenario exists for them, and every accuracy is "to be measured".
+
+### Limits
+
+- Each sentence has one parse and one admitted method per clause, so selection chooses nothing yet. The rivals are still seeds: the cubic spline, the quantile-based baseline, the piece statistics that prune a table with no index.
+- A seed that is bound makes itself a rival in older sentences. Linear interpolation and least squares are now judged for the mapping clause of the sea level map, and get "wrong answer", because their verb is the core verb `estimation` and not a narrower one.
+- The change in an emission rate treats an overpass with no plume as no reading at all. It may be a rate under the detection limit, which is information the chain throws away.
+- A table that is filtered keeps its dim's name, so nothing in the entries says that the rows after a clause are fewer than before it.
+
+## Across the first seven sentences
 
 **What was shared.**
 The core lists, the cost axes and the chain rules served all seven; the fifth added a connective and made dims bindable, and the sixth and seventh used both.

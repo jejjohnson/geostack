@@ -1,0 +1,43 @@
+# The tenth sentence. It stresses a table operation ahead of a fit, a design matrix that
+# the sentence has to supply, and an answer whose error the method cannot state.
+id: estimate_sea_level_trend
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 30 years of hourly sea level at a tide gauge, say how fast the sea has been
+  rising there, in metres per year.
+
+answer:
+  kind: point_value
+  criterion: least_squared_misfit
+  needs: [time_of_each_month]
+
+given:
+  hourly_sea_level: {}
+  month_of_record: {}
+  trend_basis: {}
+
+# What "the sea has been rising" leaves out here: the land the gauge stands on moves
+# too, and no error is asked for. The misfits of one month and the next are alike, so
+# the textbook error of the fit would be too small.
+residue: [vertical_land_motion, air_pressure, error_of_the_rate]
+
+sizes: {T: 262980}
+
+budgets:
+  time_seconds: 60
+context: workstation_16gb
+
+parses:
+  - id: monthly_means_then_fit
+    status: accepted
+    connective: then
+    clauses:
+      - average_sea_level_by_month
+      - fit_sea_level_trend
+
+alternatives:
+  - Ask for an interval on the rate, from fits to resampled blocks of months, which keeps the likeness of one month to the next.
+  - Add a term in the square of the time, and ask whether the rise is speeding up.
+  - Take annual means and drop the yearly cycle from the basis.

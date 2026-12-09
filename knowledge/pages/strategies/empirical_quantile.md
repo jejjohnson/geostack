@@ -46,6 +46,9 @@ Settings: `q` = `0.9`.
 ## Where it is used
 
 - `estimate_heat_return_period`, clause `set_high_threshold`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives quantile_of_a_sample).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives quantile_of_a_sample).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives quantile_of_a_sample).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

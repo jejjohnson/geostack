@@ -1,0 +1,105 @@
+# Domain layer, geoscience, ocean: the clauses of the two tide-gauge sentences.
+- id: fill_gauge_gaps
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimation
+  text: estimate the sea level at every hour from the readings on either side of it
+  input: gauge_record
+  given: [hourly_times]
+  output: hourly_sea_level
+  preserves: []
+  answer: {kind: point_value, criterion: between_neighbours}
+  bindings:
+    linear_interpolation:
+      inputs:
+        positions: gauge_record.times
+        values: gauge_record.levels
+        queries: hourly_times
+      outputs: {estimate: hourly_sea_level}
+      units: {coordinate: "s", value: "m"}
+      dims: {element: [reading], query: [time]}
+      # m: the hours asked for, one year of them.
+      sizes: {m: 8760}
+
+- id: estimate_sea_level_spectrum
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: estimate how much of the variance of the sea level each frequency carries
+  input: hourly_sea_level
+  given: []
+  output: sea_level_spectrum
+  preserves: []
+  answer: {kind: function, criterion: variance_per_frequency}
+  bindings:
+    periodogram:
+      inputs: {series: hourly_sea_level}
+      outputs: {power: sea_level_spectrum}
+      units: {value: "m"}
+      dims: {frequency: [frequency]}
+      # Segments of 30 days: the two main semidiurnal tides, with periods of 12.42 h
+      # and 12.00 h, beat every 14.8 days, and a segment shorter than that merges them.
+      settings: {segment_length: 720, overlap: 0.5}
+
+- id: rank_tide_frequencies
+  layer: domain
+  part: clause
+  rung: step
+  verb: ordering
+  text: name the five frequencies that carry the most variance, strongest first
+  input: sea_level_spectrum
+  given: []
+  output: dominant_tide_frequencies
+  preserves: []
+  answer: {kind: ordered_list, criterion: largest_k}
+  bindings:
+    top_k_selection:
+      inputs: {keys: sea_level_spectrum}
+      outputs: {order: dominant_tide_frequencies}
+      units: {value: "m2"}
+      dims: {element: [frequency], kept: [peak]}
+      settings: {k: 5}
+      # n: the frequencies of one 720-hour segment.
+      sizes: {n: 361}
+
+- id: average_sea_level_by_month
+  layer: domain
+  part: clause
+  rung: step
+  verb: accumulation
+  text: average the hourly sea level over every month of the record
+  input: hourly_sea_level
+  given: [month_of_record]
+  output: monthly_sea_level
+  preserves: []
+  answer: {kind: point_value, criterion: one_value_per_group}
+  bindings:
+    group_by_aggregate:
+      inputs: {key: month_of_record, values: hourly_sea_level}
+      outputs: {reduced: monthly_sea_level}
+      units: {value: "m"}
+      dims: {element: [time], group: [month]}
+      # n: the hours of 30 years; G: their months.
+      sizes: {n: 262980, G: 360}
+
+- id: fit_sea_level_trend
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimation
+  text: find the straight line and the yearly cycle that leave the smallest squared misfit to the monthly means
+  input: monthly_sea_level
+  given: [trend_basis]
+  output: sea_level_trend_weights
+  preserves: []
+  answer: {kind: point_value, criterion: least_squared_misfit}
+  bindings:
+    ordinary_least_squares:
+      inputs: {features: trend_basis, targets: monthly_sea_level}
+      outputs: {weights: sea_level_trend_weights}
+      units: {value: "1", signal: "m"}
+      dims: {sample: [month]}
+      # n: the months; p: the columns of the basis.
+      sizes: {n: 360, p: 4}
