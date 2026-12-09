@@ -1,0 +1,24 @@
+<svg aria-label="Six triangles around one vertex. The dual cell of the vertex is the shaded region made by joining the midpoint of each edge to the centre of each triangle. Fluxes cross the faces of that region." height="215" role="img" viewBox="0 0 420 215" width="420" xmlns="http://www.w3.org/2000/svg"><style>svg{--paper: #F1F5F6;--panel: #E4ECEF;--ink: #0E1E28;--muted: #4E616C;--rule: #C6D3D9;--sea: #0A6B68;--sea-soft: #D3E7E5;--oracle: #985710;--oracle-soft: #F3E4CF;--code-bg: #E9EFF1;--unit: #5B4A9A;--unit-soft: #E6E2F3;--ex: #2F5E8C;--ex-soft: #DCE7F2;--display: "Archivo", "Helvetica Neue", Arial, sans-serif;--body: "Source Serif 4", "Iowan Old Style", Georgia, serif;--mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;--step: clamp(15.5px, 1.05vw + 12px, 17.5px);font-family:var(--display,system-ui,sans-serif)}@media (prefers-color-scheme:dark){svg{--paper: #0A141A;--panel: #12212A;--ink: #DAE5EA;--muted: #8DA1AB;--rule: #23353F;--sea: #52B9B1;--sea-soft: #12302F;--oracle: #E2A65C;--oracle-soft: #33240F;--code-bg: #0F1C23;--unit: #B3A6EC;--unit-soft: #221D3A;--ex: #86B4E2;--ex-soft: #132536;}}</style>
+<path d="M191.0 105.0 L191.0 128.7 L170.5 140.5 L150.0 152.3 L129.5 140.5 L109.0 128.7 L109.0 105.0 L109.0 81.3 L129.5 69.5 L150.0 57.7 L170.5 69.5 L191.0 81.3z" stroke-dasharray="5 3" stroke-width="1.4" style="fill:var(--sea-soft);stroke:var(--sea)"></path>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<path d="M150.0 105.0L232.0 105.0L191.0 176.0"></path>
+<path d="M150.0 105.0L191.0 176.0L109.0 176.0"></path>
+<path d="M150.0 105.0L109.0 176.0L68.0 105.0"></path>
+<path d="M150.0 105.0L68.0 105.0L109.0 34.0"></path>
+<path d="M150.0 105.0L109.0 34.0L191.0 34.0"></path>
+<path d="M150.0 105.0L191.0 34.0L232.0 105.0"></path>
+</g>
+<circle cx="191.0" cy="128.7" fill="currentColor" r="2.6"></circle>
+<circle cx="150.0" cy="152.3" fill="currentColor" r="2.6"></circle>
+<circle cx="109.0" cy="128.7" fill="currentColor" r="2.6"></circle>
+<circle cx="109.0" cy="81.3" fill="currentColor" r="2.6"></circle>
+<circle cx="150.0" cy="57.7" fill="currentColor" r="2.6"></circle>
+<circle cx="191.0" cy="81.3" fill="currentColor" r="2.6"></circle>
+<circle cx="232.0" cy="105.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="191.0" cy="176.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="109.0" cy="176.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="68.0" cy="105.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="109.0" cy="34.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="191.0" cy="34.0" r="4.5" stroke="currentColor" stroke-width="1.5" style="fill:var(--paper)"></circle>
+<circle cx="150.0" cy="105.0" r="5.5" style="fill:var(--sea)"></circle>
+<g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11.5"><text x="252" y="40">○ vertex</text><text x="252" y="64">— edge</text><text x="252" y="88">△ cell (a triangle)</text><text x="252" y="112">• centre of a cell</text><text style="fill:var(--sea)" x="252" y="136">┄ dual cell of the</text><text style="fill:var(--sea)" x="252" y="152">  middle vertex</text><text x="252" y="182">= a third of each</text><text x="252" y="198">  triangle around it</text></g></svg>

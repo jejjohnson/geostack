@@ -69,12 +69,15 @@ Each explainer goes to the section it explains ([](#am-decisions) AM-D5): a deri
 | Beer–Lambert | `7DTyZtY5vNNhA7MTrTXzUH` | `docs/geomodels/radtrax/00_beer_lambert.md` | `radtrax-beer-lambert` |
 | AutoMCU | `7jYJ2RDaufFXtEEnpKuj6X` | `docs/geomodels/radtrax/06_automcu.md` | `radtrax-automcu` |
 | Retrieval SNR budget | `MTLUQdicRVfbhuX1c6UJG2` | `docs/geomodels/radtrax/07_snr_budget.md` | `radtrax-snr-budget` |
+| Plume vetting | `S4fW31YDr6eNmHP99XNDME` | `docs/geomodels/radtrax/04_plume_vetting.md` | `rx4-…` (the page's own labels) |
+| Plume vetting: where it lives and how it lands | `56Vc4sngLeVKvbLpEGjNur` | `docs/geomodels/radtrax/05_plume_vetting_plan.md` | `rx5-…` |
 | Persistency as a marked, thinned point process | `9xP5LjkrrhxRANsuWthq5B` | `docs/geomodels/plumax/02_persistency.md` | `plumax-persistency` |
 | Quadratic forms | `SwtktBxqFg21yAyVpZZ9Gi` | `docs/background/quadratic_forms.md`, under the numerical-methods lens | `bg-quadratic-forms` |
 | Averaging kernel vs KISS-GP | `TZ8e1GTC22y16hUuUt7kp6` | `docs/background/ak_kissgp.md`, under the scientific ML lens | `bg-ak-kissgp` |
 
 The Beer–Lambert derivation moved: [the column retrieval page](../geomodels/radtrax/01_column_retrieval.md) starts from its result but does not derive it, so it is radtrax page 0.
-AutoMCU and the SNR budget are radtrax pages 6 and 7: pages 4 and 5 are kept for the plume vetting method and its plan, which follow the design page.
+AutoMCU and the SNR budget are radtrax pages 6 and 7: pages 4 and 5 are the plume vetting method and its plan, which follow the design page.
+The two vetting pages were written as MyST in October on a local branch that was never pushed; they are rebuilt from their rendered previews, and the notebook behind radtrax · 4 is not in this repository yet (its numbers are reproduced by the target notebook of radtrax#162).
 The persistency derivation, listed under the maths explainers before, is a plumax page; [the modeling cycle's persistency example](#bg-cycle-persistency) is its short version.
 Two items of the group stay behind ([](#am-left)): the non-detection case study and the learned-background whiteboard.
 
@@ -86,6 +89,7 @@ Two items of the group stay behind ([](#am-left)): the non-detection case study 
 | Dimensionality reduction via regression | `NvDjVH9P4oFQK5ys4iUDhx` | `docs/background/drr.md`, under the scientific ML lens | `bg-drr` |
 | Manifold learning | `Kq8DxFDzfHpNXQZHqzzufj` | `docs/background/manifold_learning.md`, under the scientific ML lens | `bg-manifold-learning` |
 | Navier–Stokes, nine ways | `22aDXBVUSNYirdxJCBq3gr` | `docs/background/navier_stokes.md`, under the mathematical modelling lens | `bg-navier-stokes` |
+| Energy-based models for geoscience inverse problems | `TjcopVa1hna4cDx4njfZ1x` | `docs/background/ebm.md`, under the scientific ML lens | `bg-ebm` |
 
 Reading the notation (`QBaBJZCftnATT2QEmsKo2i`) moved to group C: it is page 0 of the knowledge base's theory series, and every example on it points at the four theory pages, so it goes with them.
 
@@ -115,9 +119,23 @@ Pages made this way set `numbering: equation: false`, so the only equation numbe
 
 ### F. Design docs
 
-meshax design (`UE3KojsXC4V3ne7MmXxquU`), Interpolation Package Design (`UZgm9MPQU8dPzj4uzj2PS7`), filterax and vardax realignment (`T2codRWxDc9zGjNn1rWFHj`), GeoStack contracts (`YEn9S7qjKXfeLFRs9iG3Ef`), GeoBench catalogue (`JTGMfZaafTGNkr76cRm5fg`), Multiscale pipelines (`WS1jrfjZHpPJJE7FP4bL95`), Pluggable cell bases (`FTmLwr2fTrfA67myRBV3Nx`), ferreus_rbf vs gaussx and kernellib (`JQs5AUYfAmiCJbJEaf1pqg`), gridax: one canonical public form per operation (`VsnzuybQXkgRmynLy3Jtkf`), and the strategy "NumPy for setup, JAX for apply, dask for chunks" (`6hFbLrZ2HcQMfNLZme7S53`).
-The same reading decides GeoStack: vision and synthesis (`C5cgvY7437dWJ9RN3g3FjR`), the layer-map change brief (`Xn54RH7KC6eR3V3HQvX4DW`), the processing-levels pitch (`M7MXDTY5p4s6WcTf6JQLkJ`) and "L1 → L2: open, differentiable forward models" (`W8abHDG3W3fooWi1N9S6oB`), which may already be covered by the vision, layer-map and processing-levels pages.
-Each is read against the library design pages first: where a library page already says the same, the doc stays behind and the library page gains a line in its Sources note.
+Each doc was read against the code at the pins of 5 December 2026 and against the site's design pages ([](#am-decisions) AM-D4): a doc whose design has since been built, or that a site page already states, stays behind.
+
+| Doc | Source | Outcome |
+| --- | --- | --- |
+| meshax: the mesh as a discretisation | `UE3KojsXC4V3ne7MmXxquU` | migrated: `docs/design/libraries/meshax.md`, label `design-meshax`, under Library designs. meshax has no repository, so the design is still the proposal |
+| Porting manifold_learning | `UqKG4rdUFLG78YfQncut4y` | migrated: `docs/design/manifold_learning_port.md`, label `design-manifold-port`. None of its candidates has landed in kernellib or manipy |
+| GeoStack contracts | `YEn9S7qjKXfeLFRs9iG3Ef` | to migrate: not built and not on the site |
+| Pluggable cell bases | `FTmLwr2fTrfA67myRBV3Nx` | to migrate: not built and not on the site |
+| ferreus_rbf vs gaussx and kernellib | `JQs5AUYfAmiCJbJEaf1pqg` | to migrate: a proposal for kernellib and gaussx, not built |
+| Interpolation Package Design | `UZgm9MPQU8dPzj4uzj2PS7` | superseded: interpolation is functax's, as its [design page](libraries/functax.md) sets out |
+| gridax: one canonical public form per operation | `VsnzuybQXkgRmynLy3Jtkf` | superseded: built, and recorded as gridax's ADR 0001 (canonical functions) |
+| filterax and vardax realignment | `T2codRWxDc9zGjNn1rWFHj` | superseded: done in the two libraries' dependencies |
+| "NumPy for setup, JAX for apply, dask for chunks" | `6hFbLrZ2HcQMfNLZme7S53` | superseded: [](#bg-execution-roles) says it |
+| GeoBench catalogue | `JTGMfZaafTGNkr76cRm5fg` | superseded: the applications pages and the [GeoBench lens](#lens-geobench) |
+| GeoStack: vision and synthesis | `C5cgvY7437dWJ9RN3g3FjR` | superseded: [the vision page](vision.md) |
+| Multiscale pipelines | `WS1jrfjZHpPJJE7FP4bL95` | probably superseded by pipekit's graphs and the vision page; to confirm |
+| The layer-map change brief, the processing-levels pitch, "L1 → L2: open, differentiable forward models" | `Xn54RH7KC6eR3V3HQvX4DW`, `M7MXDTY5p4s6WcTf6JQLkJ`, `W8abHDG3W3fooWi1N9S6oB` | probably superseded by the layer map, the processing-levels and data-levels pages; to confirm |
 
 ### G. The pipekit rollouts
 
@@ -127,7 +145,7 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 ### What stays behind, and why
 
 - **Already on this site in another form:** Threads, Processes, Async (the parallelism page), the carrier docs (the carrier background pages), the neural-fields research (the neural fields design page), the geo data stack and pipekit reports (the reports), and the radtrax, pipekit and benchmarks drafts (their pages under GeoModels and Reports).
-- **Superseded:** the October geo-apps design plan (replaced by "geoapps: what to own, what to borrow").
+- **Superseded:** the October geo-apps design plan (replaced by "geoapps: what to own, what to borrow"); the six design docs of group F whose design has been built or is on a site page; and "Maths for Earth Scientists: from traditional labels to ours" (`MEf1aDxQYN4A6a9eB9ZkbJ`), whose argument, label table and "computation from day one" rule are already in course 1 ([](#course-maths-why), [](#course-maths-traditional)).
 - **Not about GeoStack:** recipes, household projects, and hiring documents. They are never migrated.
 - **Internal data:** the non-detection case study (`FoS6g8RkdiMwC9w8Yobczh`) is built on a snapshot of the MARS production database, with its table names and queries; it does not go on a public site.
 - **A whiteboard:** the learned-background whiteboard (`A6rgrgvXcoVSo4RWLmbBMJ`) keeps its notes in the artifact's database, not on a page; it stays where it is.
@@ -178,5 +196,6 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | Knowledge base | | waiting for a go-ahead |
 | Methane explainers (6 pages) | #398 | in review |
 | Maths explainers (4 pages) | #399 | in review |
-| Design docs | | waiting for a go-ahead |
+| Plume vetting (radtrax 4 and 5), energy-based models, meshax, porting manifold_learning | #401 | in review |
+| Design docs: contracts, cell bases, ferreus_rbf | | waiting for a go-ahead |
 | pipekit rollouts | | waiting for a go-ahead |
