@@ -70,11 +70,13 @@ Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geok
 ## In GeoStack
 
 **jejjohnson/plumax** (GeoModels), run.
-- [`CrossSectionalFlux`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L926) in `src/plumax/geo/_src/plume.py`
-- [`cross_plume_transects`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/transects.py#L90) in `src/plumax/geo/_src/transects.py`
-- [`transect_moments`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/transects.py#L224) in `src/plumax/geo/_src/transects.py`
+- [`CrossSectionalFlux`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L926) in `src/plumax/geo/_src/plume.py`
+- [`cross_plume_transects`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/transects.py#L90) in `src/plumax/geo/_src/transects.py`
+- [`transect_moments`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/transects.py#L224) in `src/plumax/geo/_src/transects.py`
 
-Run by the bench on `permian_point_source_v1`: relative error -0.14 to -0.09 on the baseline over 4 seeds (NumPy notation: -0.18 to -0.06).
+Run by the bench on `permian_point_source_v1`: the flux of the baseline, on the seeds the NumPy notation is measured on.
+Relative error on the baseline -0.2193 to -0.0857 over 8 seeds.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The code reads the column along each line by interpolation, so the result does not depend on how the wind is oriented to the pixel grid.

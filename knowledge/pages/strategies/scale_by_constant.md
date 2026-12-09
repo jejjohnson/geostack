@@ -50,11 +50,12 @@ Settings: `factor` = `None`.
 ## In GeoStack
 
 **jejjohnson/plumax** (GeoModels), run.
-- [`ppm_m_to_column_mass`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/_src/units.py#L59) in `src/plumax/_src/units.py`
-- [`convert_column_units`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L221) in `src/plumax/geo/_src/plume_array.py`
-- [`ColumnToMass`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L1105) in `src/plumax/geo/_src/plume.py`
+- [`ppm_m_to_column_mass`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/_src/units.py#L59) in `src/plumax/_src/units.py`
+- [`convert_column_units`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L221) in `src/plumax/geo/_src/plume_array.py`
+- [`ColumnToMass`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L1105) in `src/plumax/geo/_src/plume.py`
 
 Run by the bench on `permian_point_source_v1`: its factor for one ppm m is 6.7848e-7, the clause's to 0.01 %.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The code computes the factor from a pressure and a temperature, and defaults to 101 325 Pa and 288.15 K, which gives 6.785e-7 kg m-2 per ppm m.

@@ -69,7 +69,7 @@ Not there yet:
 
 - Most costs are illustrative. The accuracy of the two flux methods and of the two detection tests has been measured, each on one scenario.
 - Selection uses the bench's measured error for a chain when it has one, and each measurement is from one easy scenario.
-- Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib), but that run wrote no evidence file yet. The rest were made by reading the repositories at fixed commits.
+- Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules here hold, and each `ran` record names the metrics file the run wrote (`evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
 - Nine of the 57 general strategies serve two applications. Twenty-four have only ever served methane.
 - Nothing computes: the last three sentences are checked for their joins, their dims and their selection, and no code runs them.

@@ -52,14 +52,15 @@ A step of [`matched_filter`](matched_filter.md).
 ## In GeoStack
 
 **jejjohnson/radtrax** (GeoModels), run.
-- [`estimate_mean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L62) in `src/radtrax/retrieval/matched_filter/background.py`
-- [`estimate_cov_empirical`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L139) in `src/radtrax/retrieval/matched_filter/background.py`
-- [`estimate_cov_shrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L169) in `src/radtrax/retrieval/matched_filter/background.py`
-- [`estimate_cov_lowrank`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/background.py#L299) in `src/radtrax/retrieval/matched_filter/background.py`
-- [`EstimateMean`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L614) in `src/radtrax/geo/matched_filter.py`
-- [`EstimateCovShrunk`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L684) in `src/radtrax/geo/matched_filter.py`
+- [`estimate_mean`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/background.py#L62) in `src/radtrax/retrieval/matched_filter/background.py`
+- [`estimate_cov_empirical`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/background.py#L139) in `src/radtrax/retrieval/matched_filter/background.py`
+- [`estimate_cov_shrunk`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/background.py#L169) in `src/radtrax/retrieval/matched_filter/background.py`
+- [`estimate_cov_lowrank`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/background.py#L299) in `src/radtrax/retrieval/matched_filter/background.py`
+- [`EstimateMean`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/geo/matched_filter.py#L614) in `src/radtrax/geo/matched_filter.py`
+- [`EstimateCovShrunk`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/geo/matched_filter.py#L684) in `src/radtrax/geo/matched_filter.py`
 
 Run by the bench on `permian_point_source_v1`: the background of each of three passes; every variant behaves as expected.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The code offers more than the entry describes.

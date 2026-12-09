@@ -40,7 +40,7 @@ $$
 
 **Where the stack implements it**
 
-**`ime_flux`**, run in plumax: [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L802), [`plume_length`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L371), [`pixel_area`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L115).
+**`ime_flux`**, run in plumax: [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L802), [`plume_length`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L371), [`pixel_area`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L115).
 
 How the code differs: The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the downwind extent. The wind speed is expected to be the calibrated effective speed. The default uncertainty is 50 % of the flux, from Varon et al. (2018), which the entry now declares too. The mass sum and the mass balance are inside one operator; only the length is a function of its own.
 

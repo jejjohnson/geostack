@@ -133,9 +133,9 @@ def measured(
 
     With ``--geobench <checkout>``, every metrics file committed there is copied to
     ``evidence/geobench/`` with the commit it came from. Then every
-    ``measured_by`` record that names an evidence file gets the numbers that file
-    holds. Without ``--geobench``, only the second step runs, from the copies
-    already here.
+    ``measured_by`` record, and every implementation link's ``ran`` record, that
+    names an evidence file gets the numbers that file holds. Without
+    ``--geobench``, only the second step runs, from the copies already here.
     """
     if geobench is not None:
         for path in evidencing.copy_metrics(geobench, evidence / "geobench"):
@@ -150,6 +150,14 @@ def measured(
             fields = evidencing.measured_fields(record, copy["metrics"])
             evidencing.fill(root / strategy["_file"], strategy["id"], fields)
             logger.info(f"{strategy['id']}: from {record['evidence']}")
+    for link in entries.by_part(knowledge_base, "implementation"):
+        ran = link.get("ran", {})
+        if "evidence" not in ran or ran["evidence"] not in found:
+            continue
+        fields = evidencing.ran_fields(link, found[ran["evidence"]]["metrics"])
+        if fields:
+            evidencing.fill(root / link["_file"], link["id"], fields, record="ran")
+            logger.info(f"{link['id']}: from {ran['evidence']}")
     problems = evidencing.check(entries.load(root), found)
     for problem in problems:
         logger.error(problem)

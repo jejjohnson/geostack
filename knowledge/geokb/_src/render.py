@@ -179,6 +179,14 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
             ran = link["ran"]
             lines.append("")
             lines.append(f"Run by the bench on `{ran['scenario']}`: {ran['result']}.")
+            if "relative_error" in ran:
+                low, high = ran["relative_error"]
+                lines.append(
+                    f"Relative error on the baseline {low} to {high} over "
+                    f"{ran['seeds']} seeds."
+                )
+            if "evidence" in ran:
+                lines.append(f"Written from `evidence/{ran['evidence']}`.")
         if link.get("differs"):
             lines.append("")
             lines.append("How the code differs from this entry:")

@@ -74,11 +74,13 @@ Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geok
 ## In GeoStack
 
 **jejjohnson/plumax** (GeoModels), run.
-- [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L802) in `src/plumax/geo/_src/plume.py`
-- [`plume_length`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L371) in `src/plumax/geo/_src/plume_array.py`
-- [`pixel_area`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L115) in `src/plumax/geo/_src/plume_array.py`
+- [`IMEEstimate`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L802) in `src/plumax/geo/_src/plume.py`
+- [`plume_length`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L371) in `src/plumax/geo/_src/plume_array.py`
+- [`pixel_area`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L115) in `src/plumax/geo/_src/plume_array.py`
 
-Run by the bench on `permian_point_source_v1`: relative error -0.16 to -0.15 on the baseline over 4 seeds (NumPy notation: -0.21 to -0.13).
+Run by the bench on `permian_point_source_v1`: the flux of the baseline, on the seeds the NumPy notation is measured on.
+Relative error on the baseline -0.2118 to -0.1463 over 8 seeds.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the downwind extent.

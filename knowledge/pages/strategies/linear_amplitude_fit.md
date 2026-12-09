@@ -58,12 +58,13 @@ A step of [`matched_filter`](matched_filter.md).
 ## In GeoStack
 
 **jejjohnson/radtrax** (GeoModels), run.
-- [`apply_image`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L108) in `src/radtrax/retrieval/matched_filter/core.py`
-- [`apply_pixel`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/retrieval/matched_filter/core.py#L76) in `src/radtrax/retrieval/matched_filter/core.py`
-- [`score_std`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/_src/retrieval/score_noise.py#L33) in `src/radtrax/_src/retrieval/score_noise.py`
-- [`MatchedFilter`](https://github.com/jejjohnson/radtrax/blob/2b0a2ddfc1499987d383d0c215745d9b9c243268/src/radtrax/geo/matched_filter.py#L233) in `src/radtrax/geo/matched_filter.py`
+- [`apply_image`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/core.py#L108) in `src/radtrax/retrieval/matched_filter/core.py`
+- [`apply_pixel`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/retrieval/matched_filter/core.py#L76) in `src/radtrax/retrieval/matched_filter/core.py`
+- [`score_std`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/_src/retrieval/score_noise.py#L33) in `src/radtrax/_src/retrieval/score_noise.py`
+- [`MatchedFilter`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/geo/matched_filter.py#L233) in `src/radtrax/geo/matched_filter.py`
 
 Run by the bench on `permian_point_source_v1`: the column and its noise; the retrieved field agrees with the NumPy notation to 0.1 % of the noise.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 ## Other notations
 

@@ -1,9 +1,10 @@
 """Measurements the bench wrote, copied from geobench with the commit they came from.
 
-The bench (jejjohnson/geobench) writes one metrics file per scenario. A copy of
-each lives in ``knowledge/evidence/geobench/``, and a ``measured_by`` record that
-names it with ``evidence`` holds the numbers the file holds; nothing in such a
-record is typed by hand.
+The bench (jejjohnson/geobench) writes one metrics file per scenario, and one per
+scenario it runs with the GeoStack backend (under ``geostack/``). A copy of each
+lives in ``knowledge/evidence/geobench/``. A ``measured_by`` record that names it
+with ``evidence`` holds the numbers the file holds, and so does the ``ran`` record
+of an implementation link; nothing in such a record is typed by hand.
 """
 
 from __future__ import annotations
@@ -51,7 +52,7 @@ def copy_metrics(geobench: str | Path, out: str | Path) -> list[Path]:
             committed as it is.
     """
     geobench = Path(geobench)
-    files = sorted((geobench / METRICS).glob("*.json"))
+    files = sorted((geobench / METRICS).rglob("*.json"))
     if not files:
         raise EntryError(f"no metrics files under {geobench / METRICS}")
     commit = _git(geobench, "rev-parse", "HEAD")
@@ -64,7 +65,7 @@ def copy_metrics(geobench: str | Path, out: str | Path) -> list[Path]:
             "source": {"repo": BENCH, "commit": commit, "path": relative},
             "metrics": json.loads(path.read_text()),
         }
-        target = Path(out) / path.name
+        target = Path(out) / path.relative_to(geobench / METRICS)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(copy, indent=2) + "\n")
         written.append(target)
@@ -141,8 +142,53 @@ def measured_fields(record: Entry, metrics: dict[str, float]) -> dict[str, objec
     raise EntryError(f"no measured quantity this module reads in {record}")
 
 
+def ran_fields(link: Entry, metrics: dict[str, float]) -> dict[str, object]:
+    """The numbers a link's ``ran`` record holds, read from its metrics file.
+
+    Only a run that measured the link's strategy holds numbers: the relative error
+    of the baseline over seeds, as a flux ``measured_by`` record does.
+
+    Args:
+        link: One implementation link with a ``ran`` record.
+        metrics: The metrics of the file it names.
+
+    Returns:
+        The fields and their values, rounded to ``DIGITS``; empty for a run that
+        measured nothing.
+    """
+    ran = link["ran"]
+    if "relative_error" not in ran:
+        return {}
+    return measured_fields({"plan": [link["strategy"]], **ran}, metrics)
+
+
+def _check_run(link: Entry, found: dict[str, Entry]) -> list[str]:
+    ran = link["ran"]
+    name = ran["evidence"]
+    if name not in found:
+        return [f"{link['id']}: no evidence file {name}"]
+    metrics = found[name]["metrics"]
+    if Path(name).stem != ran["scenario"]:
+        return [f"{link['id']}: ran {ran['scenario']}, its evidence is {name}"]
+    if metrics["as_expected"] != metrics["variants"]:
+        return [f"{link['id']}: not every variant in {name} behaved as expected"]
+    try:
+        expected = ran_fields(link, metrics)
+    except EntryError as error:
+        return [f"{link['id']}: {error}"]
+    return [
+        f"{link['id']}: {field} is {ran.get(field)!r}, the evidence says {value!r}"
+        for field, value in expected.items()
+        if ran.get(field) != value
+    ]
+
+
 def check(knowledge_base: KnowledgeBase, found: dict[str, Entry]) -> list[str]:
-    """Every ``measured_by`` record that names evidence holds what its file holds.
+    """Every record that names evidence holds what its file holds.
+
+    A ``measured_by`` record holds the numbers its file holds. A ``ran`` record
+    names the file of the scenario it ran, in which every variant behaved as
+    expected, and holds the numbers it measured.
 
     Args:
         knowledge_base: The entries.
@@ -152,6 +198,9 @@ def check(knowledge_base: KnowledgeBase, found: dict[str, Entry]) -> list[str]:
         One line per record that names a missing file or disagrees with it.
     """
     problems = []
+    for link in by_part(knowledge_base, "implementation"):
+        if "evidence" in link.get("ran", {}):
+            problems += _check_run(link, found)
     for strategy in by_part(knowledge_base, "strategy"):
         for record in strategy.get("measured_by", []):
             name = record.get("evidence")
@@ -188,16 +237,23 @@ def _flow(value: object) -> str:
     return repr(value)
 
 
-def fill(path: str | Path, strategy: str, fields: dict[str, object]) -> None:
+def fill(
+    path: str | Path,
+    strategy: str,
+    fields: dict[str, object],
+    record: str = "measured_by",
+) -> None:
     """Write measured numbers into one strategy's record, keeping the file's text.
 
     Each field is a line ``      <field>: <value>`` of the strategy's single
-    ``measured_by`` record, which must exist; nothing else in the file changes.
+    ``measured_by`` record, or ``    <field>: <value>`` of an implementation
+    link's ``ran`` record, which must exist; nothing else in the file changes.
 
     Args:
-        path: The YAML file that holds the strategy.
+        path: The YAML file that holds the strategy or the link.
         strategy: Its id.
-        fields: From ``measured_fields``.
+        fields: From ``measured_fields`` or ``ran_fields``.
+        record: ``measured_by``, or ``ran`` for a link.
 
     Raises:
         EntryError: If the strategy is not in the file, has more than one record,
@@ -208,13 +264,15 @@ def fill(path: str | Path, strategy: str, fields: dict[str, object]) -> None:
     for index, block in enumerate(blocks):
         if not block.startswith(f"- id: {strategy}\n"):
             continue
-        if block.count("\n    - scenario: ") != 1:
-            raise EntryError(f"{strategy}: fill handles one measured_by record")
+        indent = " " * 6 if record == "measured_by" else " " * 4
+        start = "\n    - scenario: " if record == "measured_by" else "\n  ran:\n"
+        if block.count(start) != 1:
+            raise EntryError(f"{strategy}: fill handles one {record} record")
         for field, value in fields.items():
-            line = re.compile(rf"^      {field}: .*$", re.MULTILINE)
+            line = re.compile(rf"^{indent}{field}: .*$", re.MULTILINE)
             if len(line.findall(block)) != 1:
                 raise EntryError(f"{strategy}: its record has no line for {field}")
-            replacement = f"      {field}: {_flow(value)}"
+            replacement = f"{indent}{field}: {_flow(value)}"
             block = line.sub(lambda _, text=replacement: text, block)
         blocks[index] = block
         path.write_text("\n".join(blocks))
