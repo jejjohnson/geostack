@@ -245,6 +245,7 @@ The step-by-step for each is a skill (see "Recipes").
 | `tests/test_dependency_graph.py` | no cycle, no upward or same-tier edge, no undeclared import beyond `KNOWN`; the diagram in `README.md` and `docs/api/dependency_graph.md` is current |
 | `tests/test_skill_shelf.py` | the measured tables of the skill-shelf pages (`docs/design/skill_tree_<library>.md`) match the submodules; every public name of a shelf's library belongs to a unit; a dependent that subclasses a unit's name receives its card |
 | `tests/test_skill_tree.py` | the skill tree at the pins: no cycle; a "Builds on" block that a repository's `SKILL.md` carries equals what `scripts/skill_tree.py` generates; skills, descriptions and contract cards stay within their budgets; no skill names a skill of a repository that is not below it; every repository that another builds on has a contract card, and each `package.name` a card writes is public; a library's copy of the shelf check equals `scripts/templates/skill_shelf.py`; `.claude-plugin/marketplace.json` is current |
+| `tests/test_builds_on.py` | each repository's `builds-on` node (`scripts/builds_on.py`): parents are the edges no other edge reaches, ancestors imported directly keep their unit cards, a base repository's parents are the root standards; a node a repository carries is current (BO-1) and every node is within budget (BO-2) |
 | `tests/test_shelf_check.py` | the shelf check that every library with a shelf carries (`scripts/templates/skill_shelf.py`): its gates SH-1 to SH-3 on a library of one module and of two |
 | `pixi-lock.yml` | on a feature branch whose `pixi.toml`, submodules or `capabilities.py` changed: regenerates `pixi.lock` and the indexes and commits them |
 | ruff (`make lint`), ty (`make typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `scripts/` |
@@ -297,7 +298,10 @@ plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
 `style-python`, `style-math` and `style-code-sketch` house styles, and the
 `review` skill with its seven reviewers). It is generated
 (`make skill-tree`); the design is
-[`docs/design/skill_tree.md`](docs/design/skill_tree.md).
+[`docs/design/skill_tree.md`](docs/design/skill_tree.md). Inside the stack,
+where plugins from other repositories do not load, each repository carries
+one generated skill instead, `.claude/skills/builds-on/SKILL.md`: its parents,
+their cards and where their skills are (`scripts/builds_on.py`).
 
 ## Working in the repo
 
@@ -316,6 +320,7 @@ make capabilities         # regenerate the four capability indexes (one per laye
 make dependency-graph     # regenerate the dependency graph (README.md, docs/api/)
 make skill-shelves        # regenerate the measured tables of the skill-shelf pages
 make skill-tree           # regenerate the plugin marketplace and print the skill tree (scripts/skill_tree.py --write <repo> writes a repository's blocks)
+make builds-on            # check every repository's builds-on node (scripts/builds_on.py --write <repo> writes one, --preview DIR all)
 make docs                 # myst build --html  (into _build/html)
 make docs-serve           # myst start (live preview)
 make help                 # every target

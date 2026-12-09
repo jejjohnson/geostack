@@ -330,6 +330,8 @@ A skill tree can grow a cycle in three ways the import graph cannot, and each ha
 | ST-7 Cards name real symbols | every `package.name` a card writes in backticks is a public name, by a path that exists |
 | ST-8 One shelf check | every copy of `scripts/skill_shelf.py` that a library carries equals `scripts/templates/skill_shelf.py` here |
 | ST-6 Cards suffice | on 10 pyrox tasks that call gaussx without changing it, the agent opens the gaussx skill in at most 2 (proposed threshold) |
+| BO-1 Node current | a repository that carries `.claude/skills/builds-on/SKILL.md` carries exactly what `scripts/builds_on.py` generates ([](#st-inside)) |
+| BO-2 Node budget | every generated node is under 500 lines with a description under 1 536 characters |
 :::
 
 The 500-line and 1 536-character limits are Claude Code's documented recommendation and cap for skills.
@@ -421,6 +423,54 @@ The lines of a card that say what to keep and what never to do are read from eac
 **Not built yet.** The node is still the repository, so pyrox would carry the union of what its five packages use.
 ST-6 has no evaluation beyond the two runs recorded in jejagents#6.
 
+(st-inside)=
+## Inside the stack: one `builds-on` node per repository
+
+The marketplace serves projects that install a library's plugin.
+An agent working inside a stack repository gets none of it.
+A cloud session does not register the marketplaces a repository's `.claude/settings.json` declares, and a local one installs a plugin from another repository only after the folder is trusted and `claude plugin install <name>@geostack --scope project` has run for each one.
+What every session loads is the clone: its `CLAUDE.md`, `AGENTS.md` and `.claude/skills/`.
+
+So each repository carries one generated skill, `.claude/skills/builds-on/SKILL.md`, which is its node in the tree.
+`scripts/builds_on.py` writes it from the same edges, cards and unit measurements as the blocks.
+
+:::{table} What a node names.
+:label: tbl-st-node
+
+| Part | Holds |
+| --- | --- |
+| Parents | the edges no other edge of the repository already reaches (the transitive reduction), each with the card its dependents quote, a link to its use skill and a link to its own `builds-on` node |
+| Also imported directly | an ancestor that is not a parent but which the repository imports itself: the cards of the units it is measured using, else one line naming the parent it is reached through |
+| The top of the tree | geostack's root skills; a base repository lists them as its parents, every other node points at them in one line |
+| Used by | the repositories one generation below, as pointers |
+:::
+
+An agent climbs one generation at a time, so no node repeats what a parent's node says.
+Only the node's description is listed in every session; its body loads when a task reaches below the repository, and a parent's skill is fetched only when its card's last line applies.
+
+Running example: sesmax imports eleven repositories.
+Its parents are filterax, gridax and vardax.
+functax and gaussx are footnotes with the three and one units sesmax uses, and the other six are one line each, through the parent that reaches them.
+Strict reduction alone would drop 45 of the stack's 84 edges, including sesmax's own use of functax; the footnotes keep those calls one read away.
+
+A parent's skill is linked on its default branch, like the marketplace.
+A repository's `AGENTS.md` names its node in one line, for agents other than Claude Code.
+
+(st-missing)=
+### Where the missing skills go
+
+:::{table} Where a skill the tree lacks belongs.
+:label: tbl-st-missing
+
+| Skill | Where | Why there |
+| --- | --- | --- |
+| `repo-testing` (oracles, tolerances, gradient checks, hypothesis strategies, slow markers) | root plugin | applies in every repository; extends `style-python` §14 |
+| `jax-performance` (recompiles, static arguments, scans, memory, transform invariance) | root plugin | applies to every JAX library |
+| `numerical-stability` (log space, jitter, conditioning, float32 and float64) | root plugin | applies to every numerical library |
+| `repo-release-ci` (0.X.0 bumps, release-please, pin moves, CI triage) | root plugin | replaces the copies of `bump-upstream-pins` and `triage-ci-failure` in single repositories |
+| a use skill for pipekit, geophysix, argminax, gauss_flows and the nine others | `plugins/<repo>/` in each repository | a library's API is owned where its code is; fan-in order: pipekit and geophysix (9 dependents), argminax (5), gauss_flows (3) |
+:::
+
 (st-followups)=
 ## Follow-up reports
 
@@ -429,6 +479,10 @@ ST-6 has no evaluation beyond the two runs recorded in jejagents#6.
 - [ ] `docs(skills): a contract card for each of the eight repositories with a skill` — bottom-up, gaussx first; done for gaussx, finitevolX, geonnax, kernellib, spectraldiffx and xtremax, and geotoolz and pyrox wait on their per-package skills, which the generator now supports (#197)
 - [ ] `[EPIC] a use skill for each of the fifteen repositories without one` — bottom-up by tier: functax, pipekit and gauss_flows first
 - [ ] `[Design] capstone skills for the case studies` — which jobs get a skill and what they are called
+- [x] `feat(scripts): a builds-on node per repository, generated from the tree` — [](#st-inside), gates BO-1 and BO-2
+- [ ] `chore: write each repository's builds-on node and name it in its AGENTS.md` — one pull request per repository
+- [ ] `feat(pyrox): fold the pyrox-xtreme plugin into the pyrox plugin as a workspace skill` — the tree reads one plugin per repository
+- [ ] `feat(plugins): repo-testing, jax-performance, numerical-stability and repo-release-ci in the root plugin` — [](#st-missing)
 
 ## Relationships
 

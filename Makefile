@@ -57,7 +57,7 @@ RESET  := \033[0m
 .PHONY: help install lint format typecheck test test-cov \
 	precommit clean version docs docs-serve docs-deploy \
 	init gh-labels gh-sub gh-block gh-show capabilities \
-	dependency-graph skill-shelves skill-tree
+	dependency-graph skill-shelves skill-tree builds-on
 
 .DEFAULT_GOAL := help
 
@@ -178,6 +178,9 @@ skill-shelves: ## Regenerate the measured tables of the skill-shelf pages (docs/
 
 skill-tree: ## Regenerate the plugin marketplace (.claude-plugin/marketplace.json) and print the skill tree
 	uv run python scripts/skill_tree.py
+
+builds-on: ## Check every repository's builds-on node (scripts/builds_on.py --write <repo> writes one)
+	uv run python scripts/builds_on.py --check
 
 docs-deploy: ## Deploy documentation to GitHub Pages
 	BASE_URL=/geostack uv run --group docs myst build --html
