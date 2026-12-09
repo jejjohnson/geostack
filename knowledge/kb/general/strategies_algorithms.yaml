@@ -1,0 +1,906 @@
+# General layer: fundamentals seeded from the Algorithms course (docs/courses/course_algorithms.md).
+# `status: seed` marks a method that a course teaches and no sentence uses yet; the mark
+# comes off when a clause binds it. `courses` says where it is taught and under which
+# family; `scales` says where the one word lives (in memory, at rest, distributed).
+# Written from textbook knowledge: none has been run or measured here.
+# Costs are illustrative constants times the leading term; a logarithm cannot be written
+# in a cost expression, so it is folded into the constant.
+# Size symbols: n elements, m queries, P cells, N nodes, M edges, T time steps, K iterations, F flops per draw, k groups or kept items.
+- id: radix_sort
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: ordering
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
+  scales: [in_memory]
+  summary: >-
+    Put integer keys in order by sorting on one digit at a time, never comparing two keys.
+  hides: >-
+    That the keys must be integers, or map to integers in a way that keeps their order:
+    floats, negative numbers and strings each need their own mapping. And that the work
+    grows with the number of digits, so wide keys lose the advantage.
+  math: "π = the stable sort on digit 1, then on digit 2, …, then on digit d"
+  contract:
+    inputs:
+      keys: {dims: ["{element}"], units: "1"}
+    outputs:
+      order: {dims: ["{element}"], units: "1"}
+  satisfies:
+    - {answer: ordered_list, criterion: ascending_by_key}
+  costs:
+    time: {expr: "8*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "np.argsort(keys.astype(np.uint16), kind='stable')"
+
+- id: quickselect
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: ordering
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
+  scales: [in_memory]
+  summary: Find the k-th smallest value of a collection without sorting the rest.
+  hides: >-
+    That the pivot is drawn at random, so the linear time is an average and an unlucky run
+    is quadratic. And that it leaves the values on either side of the answer in no order.
+  math: "x_(k) = the value with k − 1 values at or below it"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      kth: {dims: [], units: "{value}"}
+  settings: {k: 1}
+  satisfies:
+    - {answer: point_value, criterion: order_statistic}
+  costs:
+    time: {expr: "4*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "x_{(k)} = \\min \\{ x : \\vert \\{ i : x_i \\le x \\} \\vert \\ge k \\}"
+    numpy: "np.partition(values, k - 1)[k - 1]"
+
+- id: binary_search
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: matching
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 4, family: ordering_and_selection}
+  scales: [in_memory]
+  summary: >-
+    Find where a value belongs in a sorted list by halving the range that can hold it.
+  hides: >-
+    That the list is sorted and stays sorted: on unsorted input it returns a position and
+    no error. And which end of a run of equal values it lands on.
+  math: "i(q) = min{ i : a_i ≥ q }"
+  contract:
+    inputs:
+      sorted_values: {dims: ["{element}"], units: "{value}"}
+      queries: {dims: ["{query}"], units: "{value}"}
+    outputs:
+      position: {dims: ["{query}"], units: "1"}
+  satisfies:
+    - {answer: assignment, criterion: insertion_position}
+  costs:
+    time: {expr: "20*m", basis: illustrative}
+    memory: {expr: "m", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "i(q) = \\min \\{ i : a_i \\ge q \\}"
+    numpy: "np.searchsorted(sorted_values, queries, side='left')"
+
+- id: kd_tree_search
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 5, family: spatial_search}
+  scales: [in_memory]
+  summary: >-
+    Find the stored points nearest to each query by descending a tree that halves space
+    along one coordinate at a time.
+  hides: >-
+    That it is fast only in a few dimensions; past about ten, nearly every branch has to
+    be opened. That distance is straight-line in the coordinates given, so longitude and
+    latitude need projecting first. And the build, which is paid once and again whenever
+    the points change.
+  math: "j(q) = argmin_j ‖q − p_j‖"
+  contract:
+    inputs:
+      points: {dims: ["{stored}", coord], units: "{length}"}
+      queries: {dims: ["{query}", coord], units: "{length}"}
+    outputs:
+      nearest: {dims: ["{query}"], units: "1"}
+  satisfies:
+    - {answer: assignment, criterion: nearest_stored_point}
+  costs:
+    time: {expr: "20*n + 40*m", basis: illustrative}
+    memory: {expr: "3*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "j(\\vect{q}) = \\mathrm{argmin}_j \\Vert \\vect{q} - \\vect{p}_j \\Vert_2"
+    scipy: "distance, nearest = spatial.cKDTree(points).query(queries, k=1)"
+
+- id: grid_index_search
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 5, family: spatial_search}
+  scales: [in_memory]
+  summary: >-
+    Find the stored points near each query by looking only in the query's grid cell and
+    the cells around it.
+  hides: >-
+    The cell size: too small and most cells are empty, too large and each cell is a full
+    scan. Points crowded into a few cells bring the full scan back there.
+  math: "candidates(q) = the points in the cells within r of cell(q)"
+  contract:
+    inputs:
+      points: {dims: ["{stored}", coord], units: "{length}"}
+      queries: {dims: ["{query}", coord], units: "{length}"}
+    outputs:
+      neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
+  settings: {cell_size: 1000.0}
+  satisfies:
+    - {answer: element_set, criterion: within_radius}
+  costs:
+    time: {expr: "2*n + 30*m", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    numpy: "cell = np.floor(points / cell_size).astype(np.int64)"
+
+- id: morphological_opening
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: filtering
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
+  scales: [in_memory]
+  summary: >-
+    Remove from a mask every piece too small to hold a given shape, by eroding it and then
+    dilating what is left.
+  hides: >-
+    The shape and its size, which decide what counts as noise. And that it also rounds the
+    corners and cuts the thin bridges of what it keeps.
+  math: "A ∘ B = (A ⊖ B) ⊕ B"
+  contract:
+    inputs:
+      mask: {dims: [cell], units: "1"}
+    outputs:
+      opened: {dims: [cell], units: "1"}
+  settings: {shape: "3x3"}
+  satisfies:
+    - {answer: element_set, criterion: pieces_that_hold_the_shape}
+  costs:
+    time: {expr: "18*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "A \\circ B = (A \\ominus B) \\oplus B"
+    scipy: "ndimage.binary_opening(mask, structure=np.ones((3, 3)))"
+
+- id: median_filter
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
+  scales: [in_memory]
+  summary: Replace each cell by the middle value of its neighbourhood.
+  hides: >-
+    The window size. That it is not linear: the median of a sum is not the sum of the
+    medians, so it cannot be swapped with an average or undone. It keeps edges, and it
+    removes anything narrower than half the window, signal included.
+  math: "y_i = median{ x_j : j ∈ N(i) }"
+  contract:
+    inputs:
+      field: {dims: [cell], units: "{value}"}
+    outputs:
+      smoothed: {dims: [cell], units: "{value}"}
+  settings: {size: 5}
+  satisfies:
+    - {answer: point_value, criterion: robust_local_value}
+  costs:
+    time: {expr: "60*P", basis: illustrative}
+    memory: {expr: "2*P", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "y_i = \\op{median} \\{ x_j : j \\in \\mathcal{N}(i) \\}"
+    scipy: "ndimage.median_filter(field, size=5)"
+
+- id: distance_transform
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: traversal
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 6, family: rasters}
+  scales: [in_memory]
+  summary: For every cell, the distance to the nearest cell of a mask.
+  hides: >-
+    Which distance. Counting steps to neighbours gives diamonds or squares, not circles;
+    the exact straight-line version is a different algorithm. And cell distances are
+    metres only on a grid of equal cells.
+  math: "d_i = min_{j ∈ mask} ‖s_i − s_j‖"
+  contract:
+    inputs:
+      mask: {dims: [cell], units: "1"}
+    outputs:
+      distance: {dims: [cell], units: "{length}"}
+  satisfies:
+    - {answer: point_value, criterion: distance_to_nearest}
+  costs:
+    time: {expr: "10*P", basis: illustrative}
+    memory: {expr: "3*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "d_i = \\min_{j \\in \\text{mask}} \\Vert \\vect{s}_i - \\vect{s}_j \\Vert_2"
+    scipy: "ndimage.distance_transform_edt(~mask) * cell_size"
+
+- id: breadth_first_search
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: traversal
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 7, family: graphs_and_networks}
+    - {name: databases, chapter: 10, family: networks}
+  scales: [in_memory, at_rest]
+  aliases: [recursive query, transitive closure]
+  summary: >-
+    Visit the nodes of a graph in order of how many edges they are from the start; on a
+    table of links it is a recursive query that finds everything reachable.
+  hides: >-
+    That every edge counts the same: it finds the fewest hops, not the shortest length.
+    And that it holds the whole current frontier in memory, which can be most of the
+    graph. At rest, a loop in the links makes the query run for ever unless the rows
+    already visited are remembered.
+  math: "d(v) = the fewest edges on a path from s to v"
+  contract:
+    inputs:
+      edges: {dims: ["{edge}", end], units: "1"}
+    outputs:
+      order: {dims: ["{node}"], units: "1"}
+  satisfies:
+    - {answer: ordered_list, criterion: by_hops_from_start}
+  costs:
+    time: {expr: "4*N + 4*M", basis: illustrative}
+    memory: {expr: "2*N", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "d(v) = \\min \\{ k : \\text{a path of } k \\text{ edges joins } s \\text{ to } v \\}"
+    scipy: "order, parent = sparse.csgraph.breadth_first_order(graph, start)"
+    sql: "WITH RECURSIVE up(id) AS (SELECT :start UNION SELECT r.upstream FROM reaches r JOIN up ON r.id = up.id) SELECT id FROM up"
+
+- id: depth_first_search
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: traversal
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 7, family: graphs_and_networks}
+  scales: [in_memory]
+  summary: >-
+    Visit the nodes of a graph by following one path as far as it goes before backing up.
+  hides: >-
+    That the order depends on which neighbour is taken first, so the same graph stored in
+    another order gives another answer. And that the path it finds to a node is not a
+    short one.
+  math: "visit(v): mark v, then visit each unmarked neighbour of v in turn"
+  contract:
+    inputs:
+      edges: {dims: ["{edge}", end], units: "1"}
+    outputs:
+      order: {dims: ["{node}"], units: "1"}
+  satisfies:
+    - {answer: ordered_list, criterion: by_discovery}
+  costs:
+    time: {expr: "4*N + 4*M", basis: illustrative}
+    memory: {expr: "2*N", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    scipy: "order, parent = sparse.csgraph.depth_first_order(graph, start)"
+
+- id: dijkstra_shortest_path
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: traversal
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 7, family: graphs_and_networks}
+  scales: [in_memory]
+  summary: >-
+    The cheapest route from one node to every other, when no edge has a negative cost.
+  hides: >-
+    That no cost is negative; with one, the answer is wrong and nothing says so. And what
+    the cost is: length, time and resistance give different routes, and the route is only
+    as good as the cost.
+  math: "d(v) = min over paths from s to v of Σ_e w_e"
+  contract:
+    inputs:
+      edges: {dims: ["{edge}", end], units: "1"}
+      cost: {dims: ["{edge}"], units: "{cost}"}
+    outputs:
+      least_cost: {dims: ["{node}"], units: "{cost}"}
+  satisfies:
+    - {answer: point_value, criterion: least_total_cost}
+  costs:
+    time: {expr: "20*M + 20*N", basis: illustrative}
+    memory: {expr: "3*N", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "d(v) = \\min_{\\text{paths } s \\to v} \\sum_{e \\in \\text{path}} w_e"
+    scipy: "cost = sparse.csgraph.dijkstra(graph, indices=start)"
+  sources:
+    - "Dijkstra (1959), Numerische Mathematik 1, 269–271"
+
+- id: max_flow
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: flow
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 7, family: graphs_and_networks}
+  scales: [in_memory]
+  summary: >-
+    The most that can be sent from a source to a sink through a network whose edges have
+    capacities.
+  hides: >-
+    That what flows is conserved at every node in between, and capacities are hard limits;
+    a network that leaks or stores is another problem. The answer equals the capacity of
+    the tightest cut, and the cut is often what was wanted.
+  math: "max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every other node"
+  contract:
+    inputs:
+      edges: {dims: ["{edge}", end], units: "1"}
+      capacity: {dims: ["{edge}"], units: "{rate}"}
+    outputs:
+      throughput: {dims: [], units: "{rate}"}
+  satisfies:
+    - {answer: point_value, criterion: maximum_throughput}
+  costs:
+    time: {expr: "M*N", basis: illustrative}
+    memory: {expr: "3*M", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\max \\sum_{e \\in \\delta^+(s)} f_e"
+      - "0 \\le f_e \\le c_e"
+    scipy: "sparse.csgraph.maximum_flow(capacity, source, sink).flow_value"
+
+- id: min_cost_flow
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: flow
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 7, family: graphs_and_networks}
+  scales: [in_memory]
+  summary: >-
+    Send a required amount through a network at the least total cost, within the capacity
+    of each edge.
+  hides: >-
+    That the cost of an edge is proportional to what flows on it. A fixed cost for using
+    an edge, or a cost that falls with volume, makes it a much harder problem.
+  math: "min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node"
+  contract:
+    inputs:
+      edges: {dims: ["{edge}", end], units: "1"}
+      capacity: {dims: ["{edge}"], units: "{rate}"}
+      unit_cost: {dims: ["{edge}"], units: "{cost}"}
+      supply: {dims: ["{node}"], units: "{rate}"}
+    outputs:
+      flow: {dims: ["{edge}"], units: "{rate}"}
+  satisfies:
+    - {answer: plan, criterion: least_total_cost}
+  costs:
+    time: {expr: "M*N*20", basis: illustrative}
+    memory: {expr: "4*M", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\min \\sum_e c_e f_e"
+      - "0 \\le f_e \\le u_e"
+    networkx: "flow = nx.min_cost_flow(graph)"
+
+- id: k_means
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: classification
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 9, family: clustering}
+  scales: [in_memory]
+  summary: >-
+    Split points into k groups by moving k centres until each point belongs to its nearest
+    centre.
+  hides: >-
+    The number k, which is given and not found. The start, which changes the answer. And
+    the shape it assumes: round groups of similar size in the units of the coordinates, so
+    a variable left unscaled decides the result.
+  math: "min over labels z and centres μ of Σ_i ‖x_i − μ_{z_i}‖²"
+  contract:
+    inputs:
+      points: {dims: ["{element}", feature], units: "{value}"}
+    outputs:
+      label: {dims: ["{element}"], units: "1"}
+  settings: {k: 3}
+  satisfies:
+    - {answer: assignment, criterion: nearest_centre}
+  costs:
+    time: {expr: "20*n*k", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - "\\min_{z, \\gvect{\\mu}} \\sum_i \\Vert \\vect{x}_i - \\gvect{\\mu}_{z_i} \\Vert_2^2"
+    scipy: "centres, label = cluster.vq.kmeans2(points, k, minit='++', seed=0)"
+
+- id: density_clustering
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: classification
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 9, family: clustering}
+  scales: [in_memory]
+  aliases: [DBSCAN]
+  summary: >-
+    Group the points that lie in crowded regions, and leave the points in sparse regions
+    without a label.
+  hides: >-
+    Two numbers, the radius and how many neighbours make a crowd, which together define
+    what a cluster is. One radius for the whole set, so groups of different density cannot
+    both be found. A point on a border goes to whichever group reaches it first.
+  math: "x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m; a cluster is a set of connected core points and their neighbours"
+  contract:
+    inputs:
+      points: {dims: ["{element}", feature], units: "{length}"}
+    outputs:
+      label: {dims: ["{element}"], units: "1"}
+  settings: {radius: 500.0, min_neighbours: 5}
+  satisfies:
+    - {answer: assignment, criterion: density_connected}
+  costs:
+    time: {expr: "40*n", basis: illustrative}
+    memory: {expr: "4*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\vert \\{ j : \\Vert \\vect{x}_i - \\vect{x}_j \\Vert_2 \\le \\varepsilon \\} \\vert \\ge m"
+    sklearn: "label = DBSCAN(eps=radius, min_samples=min_neighbours).fit_predict(points)"
+  sources:
+    - "Ester et al. (1996), Proc. KDD-96, 226–231"
+
+- id: dynamic_time_warping
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 11, family: sequences}
+  scales: [in_memory]
+  summary: >-
+    Align two series that show the same shape at different speeds, by stretching each in
+    time until they differ least.
+  hides: >-
+    That it aligns anything with anything: there is always a best alignment, even between
+    unrelated series. The window that limits the stretching is what keeps it honest. Its
+    distance is not a metric, so it cannot go into an index that needs one.
+  math: "D(i, j) = |a_i − b_j| + min(D(i−1, j), D(i, j−1), D(i−1, j−1))"
+  contract:
+    inputs:
+      first: {dims: ["{first}"], units: "{value}"}
+      second: {dims: ["{second}"], units: "{value}"}
+    outputs:
+      partner: {dims: ["{first}"], units: "1"}
+  satisfies:
+    - {answer: assignment, criterion: least_total_difference}
+  costs:
+    time: {expr: "3*n*m", basis: illustrative}
+    memory: {expr: "n*m", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [non_uniqueness]
+  notations:
+    tex:
+      - "D_{i,j} = \\vert a_i - b_j \\vert + \\min(D_{i-1,j}, D_{i,j-1}, D_{i-1,j-1})"
+    numpy: "D[i, j] = abs(a[i] - b[j]) + min(D[i - 1, j], D[i, j - 1], D[i - 1, j - 1])"
+
+- id: cusum_change_point
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: detect
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 11, family: sequences}
+  scales: [in_memory]
+  aliases: [CUSUM]
+  summary: >-
+    Find when the level of a series shifted, by adding up its departures from a reference
+    until the sum crosses a limit.
+  hides: >-
+    The reference level and the limit, which trade late alarms against false ones. That it
+    assumes one level before and one after: a slow drift or a seasonal cycle raises alarms
+    with no change behind them.
+  math: "S_t = max(0, S_{t−1} + x_t − μ₀ − k); alarm at the first t with S_t > h"
+  contract:
+    inputs:
+      series: {dims: [time], units: "{value}"}
+    outputs:
+      alarm: {dims: [time], units: "1"}
+  settings: {slack: 0.5, limit: 5.0}
+  satisfies:
+    - {answer: element_set, criterion: first_crossing}
+  costs:
+    time: {expr: "3*T", basis: illustrative}
+    memory: {expr: "T", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [multiple_comparisons]
+  notations:
+    tex:
+      - "S_t = \\max(0, S_{t-1} + x_t - \\mu_0 - k)"
+    numpy: "s = max(0.0, s + x[t] - reference - slack)"
+  sources:
+    - "Page (1954), Biometrika 41, 100–115"
+
+- id: prefix_sum
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 12, family: recursions_over_time}
+  scales: [in_memory, at_rest]
+  aliases: [cumulative sum, running total]
+  summary: >-
+    The running total of a sequence: each output is the sum of everything up to it.
+  hides: >-
+    That any window total is then one subtraction, which is the reason to build it. And
+    that the totals grow, so small values added late are lost to rounding in floats.
+  math: "S_i = Σ_{j ≤ i} x_j"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      running_total: {dims: ["{element}"], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: total_so_far}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "S_i = \\sum_{j \\le i} x_j"
+    numpy: "np.cumsum(values)"
+    sql: "SELECT sum(value) OVER (ORDER BY t) FROM series"
+
+- id: running_statistics
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 12, family: recursions_over_time}
+  scales: [in_memory]
+  aliases: [Welford update, online mean and variance]
+  summary: >-
+    Update a mean and a variance one value at a time, keeping three numbers and never the
+    data.
+  hides: >-
+    That the update is written so as not to subtract two large sums; the textbook formula
+    with a sum of squares loses the variance to rounding. And that the result covers
+    everything seen so far, with no forgetting.
+  math: "μ_n = μ_{n−1} + (x_n − μ_{n−1}) / n;  M_n = M_{n−1} + (x_n − μ_{n−1})(x_n − μ_n);  s² = M_n / (n − 1)"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      mean: {dims: [], units: "{value}"}
+      variance: {dims: [], units: "{value}2"}
+  satisfies:
+    - {answer: point_value, criterion: mean_and_variance_so_far}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "3", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\mu_n = \\mu_{n-1} + \\frac{x_n - \\mu_{n-1}}{n}"
+      - "M_n = M_{n-1} + (x_n - \\mu_{n-1})(x_n - \\mu_n)"
+    numpy: "delta = x - mean; mean += delta / n; m2 += delta * (x - mean)"
+  sources:
+    - "Welford (1962), Technometrics 4, 419–420"
+
+- id: exponential_smoothing
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 12, family: recursions_over_time}
+  scales: [in_memory]
+  summary: >-
+    Follow a series with an average that gives each older value a fixed fraction less
+    weight.
+  hides: >-
+    The fraction, which sets a memory of about one over it in steps. That it lags any
+    trend by that length. And the start value, which is remembered for as long.
+  math: "s_t = α x_t + (1 − α) s_{t−1}"
+  contract:
+    inputs:
+      series: {dims: [time], units: "{value}"}
+    outputs:
+      smoothed: {dims: [time], units: "{value}"}
+  settings: {alpha: 0.1}
+  satisfies:
+    - {answer: point_value, criterion: recency_weighted_mean}
+  costs:
+    time: {expr: "2*T", basis: illustrative}
+    memory: {expr: "T", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "s_t = \\alpha x_t + (1 - \\alpha) s_{t-1}"
+    pandas: "series.ewm(alpha=alpha, adjust=False).mean()"
+
+- id: conjugate_gradient
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: inversion
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 19, family: iterative_solvers}
+  scales: [in_memory]
+  summary: >-
+    Solve a linear system with a symmetric positive matrix using only products with that
+    matrix, improving the answer at every step.
+  hides: >-
+    That the matrix is symmetric and positive definite; without that it can fail quietly.
+    That the number of steps grows with the square root of the condition number, so the
+    preconditioner is usually the real method. And the rule for stopping.
+  math: "A x = b;  x_{k+1} = x_k + α_k p_k, with the p_k conjugate with respect to A"
+  contract:
+    inputs:
+      right_side: {dims: ["{unknown}"], units: "{signal}"}
+    outputs:
+      solution: {dims: ["{unknown}"], units: "{value}"}
+  settings: {rtol: 1e-06}
+  satisfies:
+    - {answer: point_value, criterion: residual_below_tolerance}
+  costs:
+    time: {expr: "30*K*n", basis: illustrative}
+    memory: {expr: "5*n", basis: illustrative}
+    accuracy: {expr: "0.000001", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\mat{A} \\vect{x} = \\vect{b}"
+      - "\\vect{x}_{k+1} = \\vect{x}_k + \\alpha_k \\vect{p}_k"
+    lineax: "lx.linear_solve(operator, b, solver=lx.CG(rtol=1e-6, atol=1e-6)).value"
+  sources:
+    - "Hestenes and Stiefel (1952), J. Res. Natl. Bur. Stand. 49, 409–436"
+
+- id: linear_interpolation
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
+  scales: [in_memory]
+  summary: >-
+    Estimate a value between two known ones by drawing a straight line between them.
+  hides: >-
+    That nothing happens between two samples that a straight line misses: a peak between
+    them is cut off. And what is done outside the range, where it either refuses or holds
+    the end value.
+  math: "f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x ≤ x_{i+1}"
+  contract:
+    inputs:
+      positions: {dims: ["{element}"], units: "{length}"}
+      values: {dims: ["{element}"], units: "{value}"}
+      queries: {dims: ["{query}"], units: "{length}"}
+    outputs:
+      estimate: {dims: ["{query}"], units: "{value}"}
+  satisfies:
+    - {answer: point_value, criterion: between_neighbours}
+  costs:
+    time: {expr: "20*m", basis: illustrative}
+    memory: {expr: "m", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "f(x) \\approx f_i + (f_{i+1} - f_i) \\frac{x - x_i}{x_{i+1} - x_i}"
+    numpy: "np.interp(queries, positions, values)"
+
+- id: monte_carlo_estimate
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 22, family: monte_carlo}
+  scales: [in_memory]
+  summary: Estimate an average over a distribution by averaging over random draws from it.
+  hides: >-
+    That the error falls only as one over the square root of the number of draws: a
+    hundred times the work for one more digit. That the draws must be independent, or the
+    stated error is too small. And that rare events that matter are rarely drawn.
+  math: "Î = (1 / n) Σ_i f(x_i), with x_i drawn from p;  se = s / √n"
+  contract:
+    inputs:
+      draws: {dims: [draw], units: "{value}"}
+    outputs:
+      estimate: {dims: [], units: "{value}"}
+      standard_error: {dims: [], units: "{value}"}
+  satisfies:
+    - {answer: distribution, criterion: mean_with_standard_error}
+  costs:
+    time: {expr: "n*F", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy, error_propagation]
+  notations:
+    tex:
+      - "\\hat{I} = \\frac{1}{n} \\sum_{i=1}^{n} f(\\vect{x}_i)"
+      - "\\op{se}(\\hat{I}) = \\frac{s}{\\sqrt{n}}"
+    numpy: "estimate = draws.mean(); standard_error = draws.std(ddof=1) / np.sqrt(draws.size)"
+
+- id: count_distinct_sketch
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: accumulation
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 23, family: sketching}
+  scales: [in_memory, distributed]
+  aliases: [HyperLogLog]
+  summary: >-
+    Estimate how many different values a stream holds, in a few kilobytes, from the
+    longest run of leading zeros seen among their hashes.
+  hides: >-
+    That the count is an estimate, good to a few percent set by the memory given. That two
+    sketches can be merged, which is why it is used. And that it counts distinct values
+    only: it cannot say which, or how often each came.
+  math: "n̂ = α_m m² / Σ_j 2^(−M_j), with M_j the longest run seen in register j of m"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "1"}
+    outputs:
+      distinct: {dims: [], units: "1"}
+  settings: {registers: 4096}
+  satisfies:
+    - {answer: cardinality, criterion: approximate_count}
+  costs:
+    time: {expr: "5*n", basis: illustrative}
+    memory: {expr: "4096", basis: illustrative}
+    accuracy: {expr: "0.02", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - "\\hat{n} = \\alpha_m m^2 \\left( \\sum_{j=1}^{m} 2^{-M_j} \\right)^{-1}"
+    sql: "SELECT approx_count_distinct(id) FROM events"
+  sources:
+    - "Flajolet et al. (2007), Proc. AofA, 137–156"
+
+- id: reservoir_sampling
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: filtering
+  status: seed
+  courses:
+    - {name: algorithms, chapter: 23, family: sketching}
+  scales: [in_memory]
+  summary: >-
+    Keep a fair sample of fixed size from a stream whose length is not known beforehand.
+  hides: >-
+    That every item ends in the sample with the same chance only if the replacement rule
+    is followed exactly. And that it samples items, so a stream with many readings from
+    one place gives a sample with many readings from that place.
+  math: "keep item t with probability k / t, in the place of a kept item drawn at random"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      sample: {dims: ["{kept}"], units: "{value}"}
+  settings: {k: 1000}
+  satisfies:
+    - {answer: element_set, criterion: uniform_sample}
+  costs:
+    time: {expr: "2*n", basis: illustrative}
+    memory: {expr: "k", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "P(\\text{item } t \\text{ is kept}) = \\frac{k}{t}"
+    python: "sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)"

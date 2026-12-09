@@ -17,7 +17,7 @@ from geokb._src.entries import (
     core_verb,
     flatten,
 )
-from geokb._src.validate import references
+from geokb._src.validate import bound_strategies, references
 
 
 TEMPLATE = Path(__file__).with_name("browser.html")
@@ -144,8 +144,9 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
 
     Returns:
         ``counts`` by part and layer, ``coverage`` of the strategies (one record per
-        thing a strategy can carry), ``links`` by status and by library, and the
-        ``applications`` with their sentences.
+        thing a strategy can carry), ``links`` by status and by library, the
+        ``applications`` with their sentences, the number of ``seeds`` and the
+        strategies per ``courses``.
 
     Examples:
         >>> strategy = {"id": "a", "part": "strategy", "layer": "general", "hides": "x"}
@@ -161,15 +162,20 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
     links = by_part(knowledge_base, "implementation")
     linked = {link["strategy"]: link["status"] for link in links}
     found = {link["strategy"] for link in links if link["status"] != "not_found"}
+    used = bound_strategies(knowledge_base)
     run = {link["strategy"] for link in links if link["status"] == "run"}
     tests = [
         ("Say what the name hides", lambda entry: bool(entry.get("hides"))),
         ("Have an equation to show", lambda entry: "tex" in entry.get("notations", {})),
-        ("Have a line of code", lambda entry: "numpy" in entry.get("notations", {})),
+        (
+            "Have a line of code",
+            lambda entry: bool(set(entry.get("notations", {})) - {"tex"}),
+        ),
         ("Were looked for in the stack", lambda entry: entry["id"] in linked),
         ("Are linked to code in the stack", lambda entry: entry["id"] in found),
         ("Were run through that code", lambda entry: entry["id"] in run),
         ("Have a measured result", lambda entry: bool(entry.get("measured_by"))),
+        ("Are used by a sentence", lambda entry: entry["id"] in used),
         ("Are taught in a built chapter", lambda entry: entry["id"] in taught),
     ]
     coverage = [{"label": label, **_share(strategies, test)} for label, test in tests]
@@ -184,8 +190,16 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
         applications.setdefault(application(sentence) or "general", []).append(
             sentence["id"]
         )
+    courses: dict[str, int] = {}
+    for strategy in strategies:
+        names = {course["name"] for course in strategy.get("courses", [])}
+        for name in names or {"none yet"}:
+            courses[name] = courses.get(name, 0) + 1
+    seeds = sum(1 for strategy in strategies if strategy.get("status") == "seed")
     return {
         "entries": len(knowledge_base),
+        "seeds": seeds,
+        "courses": courses,
         "counts": counts,
         "coverage": coverage,
         "links": {"status": status, "library": library},

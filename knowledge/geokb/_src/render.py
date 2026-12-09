@@ -203,6 +203,17 @@ def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
     parts = [f"# {name}", ""]
     if strategy.get("aliases"):
         parts += ["Also called: " + ", ".join(strategy["aliases"]) + ".", ""]
+    if strategy.get("courses"):
+        taught = ", ".join(
+            f"{course['name'].replace('_', ' ')} (chapter {course['chapter']})"
+            for course in strategy["courses"]
+        )
+        parts += [f"Taught in: {taught}.", ""]
+    if strategy.get("status") == "seed":
+        parts += ["A seed: a course teaches it, and no sentence uses it yet.", ""]
+    if strategy.get("scales"):
+        scales = ", ".join(scale.replace("_", " ") for scale in strategy["scales"])
+        parts += [f"Lives: {scales}.", ""]
     parts += [
         f"Verb: {verb_text}.",
         f"Rung: {strategy['rung']}.",

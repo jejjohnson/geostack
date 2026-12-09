@@ -105,7 +105,12 @@ def test_both_flux_methods_share_their_last_step(knowledge_base):
 def test_every_strategy_has_a_link_or_a_recorded_search(knowledge_base):
     links = entries.by_part(knowledge_base, "implementation")
     covered = {link["strategy"] for link in links}
-    strategies = {entry["id"] for entry in entries.by_part(knowledge_base, "strategy")}
+    # A seed comes from a course and has not been looked for in the stack yet.
+    strategies = {
+        entry["id"]
+        for entry in entries.by_part(knowledge_base, "strategy")
+        if entry.get("status") != "seed"
+    }
     assert strategies - covered == set()
 
 

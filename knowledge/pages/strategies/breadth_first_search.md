@@ -1,0 +1,62 @@
+# breadth_first_search
+
+Also called: recursive query, transitive closure.
+
+Taught in: algorithms (chapter 7), databases (chapter 10).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: in memory, at rest.
+
+Verb: `traversal`.
+Rung: primitive.
+Layer: general.
+
+Visit the nodes of a graph in order of how many edges they are from the start; on a table of links it is a recursive query that finds everything reachable.
+
+## What the name hides
+
+That every edge counts the same: it finds the fewest hops, not the shortest length.
+And that it holds the whole current frontier in memory, which can be most of the graph.
+At rest, a loop in the links makes the query run for ever unless the rows already visited are remembered.
+
+## In maths
+
+```text
+d(v) = the fewest edges on a path from s to v
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `edges` | ({edge}, end) | `1` |
+| output | `order` | ({node}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `ordered_list` | `by_hops_from_start` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `4*N + 4*M` | illustrative |
+| memory | `2*N` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['d(v) = \\min \\{ k : \\text{a path of } k \\text{ edges joins } s \\text{ to } v \\}']
+```
+
+```scipy
+order, parent = sparse.csgraph.breadth_first_order(graph, start)
+```
+
+```sql
+WITH RECURSIVE up(id) AS (SELECT :start UNION SELECT r.upstream FROM reaches r JOIN up ON r.id = up.id) SELECT id FROM up
+```

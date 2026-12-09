@@ -1,0 +1,63 @@
+# range_pruning
+
+Also called: chunked read, partition pruning, predicate pushdown.
+
+Taught in: data structures (chapter 19), databases (chapter 16).
+
+A seed: a course teaches it, and no sentence uses it yet.
+
+Lives: at rest.
+
+Verb: `select`, a kind of `filtering`.
+Rung: primitive.
+Layer: general.
+
+Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for.
+
+## What the name hides
+
+That the unit of work is the piece and not the value: one value costs a whole piece, fetched and decompressed.
+That the pieces were laid out when the data was written, for some other reader's pattern.
+And that a filter on anything but the layout's own columns, or on a function of them, reads everything with no warning.
+
+## In maths
+
+```text
+read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
+```
+
+## Contract
+
+|  | Name | Shape | Units |
+| --- | --- | --- | --- |
+| input | `piece_min` | ({piece}) | `{value}` |
+| input | `piece_max` | ({piece}) | `{value}` |
+| output | `read` | ({hit}) | `1` |
+
+## What it can answer
+
+| Answer | Criterion | Needs the sentence to declare |
+| --- | --- | --- |
+| `element_set` | `may_hold_a_match` | none |
+
+## Costs
+
+| Axis | Declared | Basis |
+| --- | --- | --- |
+| time | `C*B` | illustrative |
+| memory | `C*B` | illustrative |
+| accuracy | `0.0` | illustrative |
+
+## Other notations
+
+```tex
+['\\{ p : \\text{extent}(p) \\cap R \\ne \\emptyset \\}']
+```
+
+```xarray
+region = xr.open_zarr(store)[name].sel(time=slice(start, stop)).load()
+```
+
+```sql
+SELECT * FROM read_parquet('obs/*/*.parquet', hive_partitioning = true) WHERE year = 2024
+```

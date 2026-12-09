@@ -135,7 +135,8 @@ def select_clause(
 
     Algorithm:
         1. Candidates are the strategies whose verb matches the clause's verb:
-           the same narrower verb, or a core verb that covers it.
+           the same narrower verb, or a core verb that covers it. A seed, which a
+           course teaches and no sentence has used, is not a candidate.
         2. Wrong answer: the strategy has no mood with the clause's answer kind and
            criterion.
         3. Undetermined: a precondition of that mood reads a property the sentence
@@ -159,7 +160,7 @@ def select_clause(
     verdicts = []
     for strategy in by_part(knowledge_base, "strategy"):
         # A step with no `satisfies` cannot answer a clause on its own.
-        answers = bool(strategy.get("satisfies"))
+        answers = bool(strategy.get("satisfies")) and strategy.get("status") != "seed"
         if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
             verdicts.append(_judge(strategy, clause, sentence, context, repeat))
     order = {"admitted": 0}
