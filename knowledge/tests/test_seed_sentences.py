@@ -19,7 +19,7 @@ PLANS = {
         "group_by_aggregate",
         "top_k_selection",
     ),
-    "estimate_sea_level_trend": ("group_by_aggregate", "ordinary_least_squares"),
+    "estimate_sea_level_trend": ("group_by_aggregate", "residual_block_bootstrap"),
     "find_scenes_over_site": ("index_range_scan", "r_tree_search", "sort_by_key"),
 }
 PROMOTED = (
@@ -182,6 +182,55 @@ def test_the_fit_reads_the_readings_as_they_are(knowledge_base):
     binding = knowledge_base["fit_tidal_harmonics"]["bindings"]
     assert binding["ordinary_least_squares"]["dims"] == {"sample": ["reading"]}
     assert "hourly_times" not in knowledge_base["fit_tidal_harmonics"]["given"]
+
+
+def _trend_plans(knowledge_base, independent_errors):
+    changed = copy.deepcopy(knowledge_base)
+    sentence = changed["estimate_sea_level_trend"]
+    sentence["declares"]["independent_errors"] = independent_errors
+    return selection.select_sentence(changed, sentence)
+
+
+def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
+    verdicts, plans = _trend_plans(knowledge_base, False)
+    judged = verdicts["monthly_means_then_fit"]["fit_sea_level_trend"]
+    found = {verdict.strategy: verdict.verdict for verdict in judged}
+    assert found == {
+        "residual_block_bootstrap": "admitted",
+        "ordinary_least_squares": "wrong_answer",
+    }
+    assert [plan.strategies[-1] for plan in plans] == ["residual_block_bootstrap"]
+
+
+def test_with_independent_misfits_the_plain_fit_is_enough_and_faster(knowledge_base):
+    verdicts, plans = _trend_plans(knowledge_base, True)
+    assert [plan.feasible for plan in plans] == [True, True]
+    assert [plan.strategies[-1] for plan in plans] == [
+        "ordinary_least_squares",
+        "residual_block_bootstrap",
+    ]
+    judged = verdicts["monthly_means_then_fit"]["fit_sea_level_trend"]
+    seconds = {verdict.strategy: verdict.time_seconds for verdict in judged}
+    # time = B · 2 n p² against 2 n p²: the loop costs B = 1,000 fits.
+    loop, fit = seconds["residual_block_bootstrap"], seconds["ordinary_least_squares"]
+    assert loop == pytest.approx(1000 * fit)
+
+
+def test_the_block_bootstrap_is_a_loop_around_the_plain_fit(knowledge_base):
+    loop = knowledge_base["residual_block_bootstrap"]
+    assert loop["steps"] == ["ordinary_least_squares", "resample_with_replacement"]
+    binding = knowledge_base["fit_sea_level_trend"]["bindings"][loop["id"]]
+    # A run has to be much shorter than the record for there to be runs to draw.
+    assert binding["sizes"]["n"] >= 10 * binding["settings"]["block_length"]
+
+
+def test_a_fit_is_judged_only_where_a_fit_is_asked_for(knowledge_base):
+    # Its verb is `regress`, so it is no rival for a map or for a spectrum.
+    sentence = knowledge_base["map_sea_surface_height"]
+    verdicts, _ = selection.select_sentence(knowledge_base, sentence)
+    mapped = {verdict.strategy for verdict in verdicts["interpolate"]["map_sla"]}
+    assert "ordinary_least_squares" not in mapped
+    assert "linear_interpolation" in mapped
 
 
 def test_the_fit_reads_one_row_of_the_basis_per_month(knowledge_base):

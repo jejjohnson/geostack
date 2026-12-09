@@ -110,7 +110,8 @@ def test_a_fit_takes_two_steps_from_the_assimilation(knowledge_base):
     with_errors = knowledge_base["variational_assimilation_laplace"]["steps"]
     assert "laplace_covariance" in with_errors
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    assert rows[SENTENCE].shared_strategies == 2
+    # The third is the resampling, which the sea level trend also loops over.
+    assert rows[SENTENCE].shared_strategies == 3
 
 
 def test_the_annual_maxima_carry_their_years_along(knowledge_base):

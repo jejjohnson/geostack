@@ -892,3 +892,11 @@
   searched: >-
     Not searched for as a function: it is the subtraction of two arrays, which NumPy, JAX and xarray provide and no library of the stack wraps.
 
+
+- id: geostack.residual_block_bootstrap
+  layer: implementation
+  part: implementation
+  strategy: residual_block_bootstrap
+  status: not_found
+  searched: >-
+    The four capability indexes and the source of the libraries under references/, at their pinned commits, for "bootstrap", "block" with "resample", and "moving_block". The only hit is the start-up of a multistep integrator in integrix, which is another use of the word.

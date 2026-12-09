@@ -117,3 +117,16 @@
     time column is the rise in metres per year.
   dims: [feature]
   declares: {units: "m"}
+- id: sea_level_trend_draws
+  layer: domain
+  part: noun
+  kind: set
+  summary: Many plausible sets of the weights, each from a fit to the monthly means with their misfits drawn again.
+  dims: [draw, feature]
+  declares: {units: "m"}
+- id: sea_level_trend
+  layer: domain
+  part: noun
+  summary: The fitted weights of the trend, with draws that say how far each could be from its fitted value.
+  parts: {weights: sea_level_trend_weights, draws: sea_level_trend_draws}
+  main: weights

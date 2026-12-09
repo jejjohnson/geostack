@@ -40,9 +40,7 @@ x̂, v = g_θ(y, locations)
 
 ## Where it is used
 
-- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval_per_cell).
-- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `map_sea_surface_height`, clause `map_sla`: undetermined (needs trained_model_available, which the sentence does not declare).
 

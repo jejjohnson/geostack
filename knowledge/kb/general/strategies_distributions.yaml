@@ -174,6 +174,51 @@
   notations:
     scipy: "stats.bootstrap((sample,), fit, n_resamples=1000)"
 
+- id: residual_block_bootstrap
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: regress
+  courses:
+    - {name: maths, chapter: 8, family: measurement_and_error}
+  aliases: [moving block bootstrap]
+  scales: [in_memory]
+  summary: >-
+    A name for a loop around a fit: take the misfits of the fit, draw them again in runs
+    of neighbours, add them back to the fitted values, and fit again; the spread of the
+    fits is the error of the weights.
+  hides: >-
+    The length of a run, which has to be longer than the misfits remember and much shorter
+    than the record: too short and the interval is too narrow, too long and there are too
+    few runs to draw from. That the form of the model is taken as right, so a curve fitted
+    as a line gets a tight interval around the wrong slope. And that the samples must be
+    evenly spaced, or a run of neighbours means nothing.
+  math: "β̂ = fit(X, y);  r = y − X β̂;  y*_b = X β̂ + r*_b, with r*_b made of runs of L neighbours of r;  β_b = fit(X, y*_b),  b = 1 … B"
+  steps: [ordinary_least_squares, resample_with_replacement]
+  connective: for_each
+  contract:
+    inputs:
+      features: {dims: ["{sample}", feature], units: "{value}"}
+      targets: {dims: ["{sample}"], units: "{signal}"}
+    outputs:
+      weights: {dims: [feature], units: "{signal}"}
+      draws: {dims: [draw, feature], units: "{signal}"}
+  settings: {block_length: 24, resamples: 1000}
+  satisfies:
+    - {answer: distribution, criterion: calibrated_interval}
+  costs:
+    time: {expr: "B*2*n*p**2", basis: illustrative}
+    memory: {expr: "B*p + n*p", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "\\vect{r} = \\vect{y} - \\mat{X} \\hat{\\gvect{\\beta}}"
+      - "\\vect{y}^{(b)} = \\mat{X} \\hat{\\gvect{\\beta}} + \\vect{r}^{(b)}"
+    numpy: "starts = rng.integers(0, n - L + 1, size=n // L + 1); resampled = np.concatenate([residual[s:s + L] for s in starts])[:n]; draw = np.linalg.lstsq(features, fitted + resampled, rcond=None)[0]"
+  sources:
+    - "Künsch (1989), Ann. Statist. 17, 1217–1241"
 - id: posterior_sampling
   layer: general
   part: strategy

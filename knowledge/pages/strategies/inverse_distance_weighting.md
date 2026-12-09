@@ -41,9 +41,7 @@ Settings: `power` = `2`.
 
 ## Where it is used
 
-- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives weighted_average_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives weighted_average_per_cell).
-- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives weighted_average_per_cell).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
 

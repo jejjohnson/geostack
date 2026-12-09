@@ -23,7 +23,7 @@ How the design came to its present form is in the repository's history and in th
 | Rank facilities | 5, one inside a group | records in place of fields, matching and ordering |
 | Find a change in an emission rate | 2, in a chain | a series with no grid, a method that keeps a running state, the first seeds that a clause binds |
 | Find the dominant tides | 3, in two readings | readings that are not evenly spaced, an answer in frequency, two readings that the gaps decide between |
-| Estimate a sea level trend | 2, in a chain | a table operation ahead of a fit, an error the method cannot state |
+| Estimate a sea level trend | 2, in a chain | a table operation ahead of a fit, an error that the plain fit states wrongly |
 | Find the scenes over a site | 3, in a chain | a fourth application, and methods whose cost is what is read |
 
 ## 1. Estimating a methane flux
@@ -757,7 +757,7 @@ The binding sets segments of 30 days, which leaves 23 half-overlapping segments 
 
 ### 10. Estimating a sea level trend
 
-> From 30 years of hourly sea level at a tide gauge, say how fast the sea has been rising there, in metres per year.
+> From 30 years of hourly sea level at a tide gauge, say how fast the sea has been rising there, in metres per year, and how sure that is.
 
 ```text
 hourly sea level, m
@@ -766,15 +766,30 @@ hourly sea level, m
 monthly means, m
    │  fit_sea_level_trend (estimation)  ◄── basis: constant, time, yearly cycle
    ▼
-weights; the weight of the time column is the rise per year
+weights, and draws of them; the weight of the time column is the rise per year
 ```
 
 The sentence supplies the basis of the fit as a noun: a constant, the time in years from the middle of the record, and a cosine and a sine of the time of year.
 The time is counted as a plain number of years, so that every column of the basis is a number and the weights are in metres.
 That is a workaround: a contract has one unit for all the features, and a fit whose columns have different units cannot be written.
 
-The sentence asks for no error, and says so in its residue.
-The misfits of one month and the next are alike, so the textbook error of a least squares weight would be too small, and no entry yet resamples months in blocks.
+The sentence asks how sure the rate is, and two methods can say.
+Least squares has a textbook error for its weights, which counts every month as new information.
+The block bootstrap is a loop around the same fit: it draws the misfits again in runs of 24 neighbouring months, adds them back to the fitted values, and fits again, 1,000 times.
+
+A new property, `independent_errors`, decides between them.
+A warm year raises the sea level for months, so the sentence declares it false.
+
+| The sentence declares | Least squares | Block bootstrap |
+| --- | --- | --- |
+| misfits alike from month to month (`false`, as stored) | wrong answer: its interval would be too narrow | admitted, the one plan |
+| independent misfits (`true`) | admitted, and first | admitted, 1,000 times the cost of the fit |
+
+The bootstrap is a named method with two steps, least squares and resampling with replacement, as the bootstrap of the return period sentence is a loop around a likelihood fit.
+The stack has no block bootstrap; the search is recorded.
+
+What it hides is the length of a run.
+It has to be longer than the misfits remember and much shorter than the record, and nothing in the entries checks either.
 
 ### 11. Finding the scenes over a site
 
@@ -811,8 +826,9 @@ A box that meets the site's box may hold a footprint that misses the site, and t
 | Contracts edited on binding | 4 | the detector reads a mean and a variance; the box search reads a query box; the fit's sample dim became a symbol; interpolation's coordinate is no longer called a length |
 | Edited on second use | 2 | group by and aggregate names its reduction as a setting; linear interpolation needs the samples to be close enough |
 | Older strategies reused | 2 | the sort and the top-k of the ranking sentence |
-| Added, domain | 28 nouns, 13 clauses, 4 sentences | 6 nouns and 2 clauses of methane, 16 and 8 of the ocean, 6 and 3 of the catalogue |
-| Added, core | 1 property | `well_sampled` |
+| Added, domain | 30 nouns, 13 clauses, 4 sentences | 6 nouns and 2 clauses of methane, 18 and 8 of the ocean, 6 and 3 of the catalogue |
+| Added, core | 2 properties | `well_sampled`, `independent_errors` |
+| Added, general | 1 verb, 1 strategy | `regress`; the block bootstrap of the misfits of a fit |
 | Added to the tool | 1 rule | a power after a unit symbol applies to the whole unit: the variance of a rate in kg/h is in (kg h-1)2 |
 
 Half of the seeds that were bound needed their contract changed.
@@ -833,9 +849,9 @@ None of the four chains has been run: no bench scenario exists for them, and eve
 
 ### Limits
 
-- Three of the four sentences have one parse and one admitted method per clause, so selection chooses nothing there yet. The rivals are still seeds: the quantile-based baseline, the piece statistics that prune a table with no index. Only the tides have two readings.
+- Two of the four sentences have one parse and one admitted method per clause, so selection chooses nothing there yet: the change in an emission rate and the scenes over a site. Their rivals are still seeds or not written: a baseline from quantiles, the piece statistics that prune a table with no index.
 - The fit of the tides takes its list of eight tides and their frequencies from the sentence, inside the basis. Nothing checks that a year of readings can tell the listed tides apart.
-- A seed that is bound makes itself a rival in older sentences. Linear interpolation and least squares are now judged for the mapping clause of the sea level map, and get "wrong answer", because their verb is the core verb `estimation` and not a narrower one.
+- A method whose verb is a core verb is judged for every clause of that core. Least squares and linear interpolation were seeded under `estimation` and turned up as rivals for a spectrum and a quantile. They now have narrower verbs (`regress`, which is new, and `map`, of which "interpolate" was already an alias), so a fit is judged only where a fit is asked for. Thirteen seeds still carry `estimation`, and each will need the same on binding.
 - The change in an emission rate treats an overpass with no plume as no reading at all. It may be a rate under the detection limit, which is information the chain throws away.
 - A table that is filtered keeps its dim's name, so nothing in the entries says that the rows after a clause are fewer than before it.
 

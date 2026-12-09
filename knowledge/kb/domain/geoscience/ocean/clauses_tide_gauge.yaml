@@ -3,7 +3,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: estimation
+  verb: map
   text: estimate the sea level at every hour from the readings on either side of it
   input: gauge_record
   given: [hourly_times]
@@ -69,7 +69,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: estimation
+  verb: regress
   text: find how much of a cosine and a sine at each listed tidal frequency leaves the smallest squared misfit to the readings
   input: gauge_record
   given: [tidal_basis]
@@ -151,18 +151,27 @@
   layer: domain
   part: clause
   rung: step
-  verb: estimation
-  text: find the straight line and the yearly cycle that leave the smallest squared misfit to the monthly means
+  verb: regress
+  text: find the straight line and the yearly cycle that best fit the monthly means, and how far the slope could be from that
   input: monthly_sea_level
   given: [trend_basis]
-  output: sea_level_trend_weights
+  output: sea_level_trend
   preserves: []
-  answer: {kind: point_value, criterion: least_squared_misfit}
+  answer: {kind: distribution, criterion: calibrated_interval}
   bindings:
     ordinary_least_squares:
       inputs: {features: trend_basis, targets: monthly_sea_level}
-      outputs: {weights: sea_level_trend_weights}
+      outputs: {weights: sea_level_trend.weights}
       units: {value: "1", signal: "m"}
       dims: {sample: [month]}
       # n: the months; p: the columns of the basis.
       sizes: {n: 360, p: 4}
+    residual_block_bootstrap:
+      inputs: {features: trend_basis, targets: monthly_sea_level}
+      outputs: {weights: sea_level_trend.weights, draws: sea_level_trend.draws}
+      units: {value: "1", signal: "m"}
+      dims: {sample: [month]}
+      # Runs of two years of months: longer than a season or an El Niño year stays in
+      # the misfits, and 15 of them fit in the record.
+      settings: {block_length: 24, resamples: 1000}
+      sizes: {n: 360, p: 4, B: 1000}

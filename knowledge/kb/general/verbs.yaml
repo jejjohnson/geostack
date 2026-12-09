@@ -9,6 +9,7 @@
   is: estimation
   aliases: [interpolate, grid]
   intent: estimate a field on a grid from scattered observations
+- {id: regress, layer: general, part: verb, is: estimation, aliases: [fit a model], intent: estimate the weights of a model from samples of what goes into it and what comes out}
 - {id: estimate_statistics, layer: general, part: verb, is: estimation, intent: estimate the mean and spread of a population from samples of it}
 - {id: convert_units, layer: general, part: verb, is: transformation, intent: express the same values in other units}
 - {id: retrieve, layer: general, part: verb, is: inversion, intent: recover a quantity in each sample from that sample's own measurement}

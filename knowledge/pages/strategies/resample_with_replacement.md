@@ -27,7 +27,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Where it is used
 
-A step of [`bootstrap_interval`](bootstrap_interval.md).
+A step of [`bootstrap_interval`](bootstrap_interval.md), [`residual_block_bootstrap`](residual_block_bootstrap.md).
 
 ## In GeoStack
 

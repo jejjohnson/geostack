@@ -1,17 +1,22 @@
 # The tenth sentence. It stresses a table operation ahead of a fit, a design matrix that
-# the sentence has to supply, and an answer whose error the method cannot state.
+# the sentence has to supply, and an error that the plain fit states wrongly.
 id: estimate_sea_level_trend
 layer: domain
 part: sentence
 rung: recipe
 text: >-
   From 30 years of hourly sea level at a tide gauge, say how fast the sea has been
-  rising there, in metres per year.
+  rising there, in metres per year, and how sure that is.
 
 answer:
-  kind: point_value
-  criterion: least_squared_misfit
+  kind: distribution
+  criterion: calibrated_interval
   needs: [time_of_each_month]
+
+# A warm year or a windy season raises the sea level for months, so the misfit of one
+# month is like that of the next.
+declares:
+  independent_errors: false
 
 given:
   hourly_sea_level: {}
@@ -19,9 +24,8 @@ given:
   trend_basis: {}
 
 # What "the sea has been rising" leaves out here: the land the gauge stands on moves
-# too, and no error is asked for. The misfits of one month and the next are alike, so
-# the textbook error of the fit would be too small.
-residue: [vertical_land_motion, air_pressure, error_of_the_rate]
+# too, and so does the air pressure above it.
+residue: [vertical_land_motion, air_pressure]
 
 sizes: {T: 262980}
 
@@ -38,6 +42,6 @@ parses:
       - fit_sea_level_trend
 
 alternatives:
-  - Ask for an interval on the rate, from fits to resampled blocks of months, which keeps the likeness of one month to the next.
   - Add a term in the square of the time, and ask whether the rise is speeding up.
   - Take annual means and drop the yearly cycle from the basis.
+  - Model the misfits as a process with memory and fit its parameters with the trend, which gives an interval with no resampling.

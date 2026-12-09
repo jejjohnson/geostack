@@ -122,7 +122,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
+  verb: regress
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -145,6 +145,10 @@
       weights: {dims: [feature], units: "{signal}"}
   satisfies:
     - {answer: point_value, criterion: least_squared_misfit}
+    # The textbook error of the weights, s² (XᵀX)⁻¹, counts every sample as new information.
+    - answer: distribution
+      criterion: calibrated_interval
+      preconditions: {independent_errors: true}
   costs:
     time: {expr: "2*n*p**2", basis: illustrative}
     memory: {expr: "n*p", basis: illustrative}
@@ -160,7 +164,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
+  verb: map
   status: seed
   courses:
     - {name: numerical_methods, chapter: 3, family: approximation_and_interpolation}
