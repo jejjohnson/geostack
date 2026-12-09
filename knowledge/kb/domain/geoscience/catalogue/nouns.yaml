@@ -1,0 +1,44 @@
+# Domain layer, geoscience, catalogue: nouns. The catalogue is the table that says which
+# scenes exist, when each was taken and where it looks; no pixel is read to answer from it.
+# A table is a compound of columns that share a dim, so each column has its own units.
+- id: scene_rows
+  layer: domain
+  part: noun
+  kind: set
+  summary: The row of each scene in the catalogue.
+  dims: [scene]
+  declares: {units: "1"}
+- id: scene_times
+  layer: domain
+  part: noun
+  kind: set
+  summary: When each scene was taken, in seconds from a fixed instant.
+  dims: [scene]
+  declares: {units: "s"}
+- id: scene_boxes
+  layer: domain
+  part: noun
+  kind: geometry
+  summary: The smallest box of longitudes and latitudes that holds each scene's footprint, as its four bounds.
+  dims: [scene, bound]
+  declares: {units: "degree"}
+- id: scene_catalogue
+  layer: domain
+  part: noun
+  summary: One record per scene, with when it was taken and the box its footprint lies in.
+  parts: {rows: scene_rows, times: scene_times, boxes: scene_boxes}
+  main: rows
+- id: site_box
+  layer: domain
+  part: noun
+  kind: geometry
+  summary: A small box of longitudes and latitudes around the site that is asked about.
+  dims: [bound]
+  declares: {units: "degree"}
+- id: scene_listing
+  layer: domain
+  part: noun
+  kind: sequence
+  summary: The scenes that were kept, newest first.
+  dims: [scene]
+  declares: {units: "1"}

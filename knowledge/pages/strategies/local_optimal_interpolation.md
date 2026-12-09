@@ -52,6 +52,9 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 ## Where it is used
 
+- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `map_sla`: admitted. It is in the plan selection chose.
 

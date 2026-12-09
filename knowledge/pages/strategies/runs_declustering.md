@@ -51,6 +51,7 @@ Settings: `separation` = `1`.
 
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives one_per_cluster).
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_per_cluster).

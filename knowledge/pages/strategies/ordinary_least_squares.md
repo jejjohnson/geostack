@@ -4,8 +4,6 @@ Also called: linear regression.
 
 Taught in: numerical methods (chapter 2), maths (chapter 8), scientific ml (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `estimation`.
@@ -30,8 +28,8 @@ And that the quoted error of the weights is right only if the model is.
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `features` | (sample, feature) | `{value}` |
-| input | `targets` | (sample) | `{signal}` |
+| input | `features` | ({sample}, feature) | `{value}` |
+| input | `targets` | ({sample}) | `{signal}` |
 | output | `weights` | (feature) | `{signal}` |
 
 ## What it can answer
@@ -47,6 +45,19 @@ And that the quoted error of the weights is right only if the model is.
 | time | `2*n*p**2` | illustrative |
 | memory | `n*p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (asked for calibrated_interval; it gives least_squared_misfit).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives least_squared_misfit).
+- `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives least_squared_misfit).
+- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: admitted. It is in the plan selection chose.
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives least_squared_misfit). It is in the plan selection chose.
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives least_squared_misfit). It is in the plan selection chose.
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: admitted. It is in the plan selection chose.
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives least_squared_misfit).
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives least_squared_misfit).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives least_squared_misfit).
 
 ## In GeoStack
 

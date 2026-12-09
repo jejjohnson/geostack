@@ -11,9 +11,11 @@ It turns a geoscience problem into steps someone can act on, picks a justified m
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 
 Seven sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves, estimating how often a temperature is reached, and ranking facilities by methane they did not report.
+Four more, written on 9 Dec 2026, are the first to use methods that the courses seeded: finding when an emission rate changed, finding the dominant tides in a gauge record, estimating a sea level trend, and finding the scenes over a site in a catalogue.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
 This doc states the design the seven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
+What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
 
 ## Motivation
@@ -314,6 +316,10 @@ The second batch was 56 more, from the other courses: 24 from Numerical methods 
 Maths and Geo apps seeded nothing of their own: what they teach is already an entry, and those entries name them among their courses.
 Engineering seeded one, as the table above expects: it holds the rules for writing words down, and few methods.
 With this batch, 44 of the 59 strategies that came from sentences also say which course teaches them; they stay ordinary strategies, with no seed mark.
+
+The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96.
+Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
+So a seed's contract is a draft until its first binding, and changing it then is expected.
 
 Three things the courses teach did not fit and were left out: retrying a failed task, a transaction, and a schedule.
 None of them is a method for a verb; they are closer to connectives, which is the open question on code-only detail below.
@@ -920,15 +926,15 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 431, of twelve parts (scenarios are in geobench); 163 are strategies, 104 of them seeds from eleven courses |
+| Entries | `knowledge/kb/` | 603, of twelve parts (scenarios are in geobench); 163 are strategies, 96 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
-| Links to GeoStack code | `knowledge/kb/implementation/` | 188: 134 read, 46 searched and not found, and eight that the bench in geobench runs. Of the 104 seeds, 70 are in the stack and 34 are not |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 188: 134 read, 46 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 91 |
+| Tests | `pytest` | 120 |
 
 ## Gaps
 
@@ -1046,3 +1052,8 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A course may seed a strategy before a sentence needs it; a seed is marked, names its course, chapter and family, and is invisible to selection until a clause binds it | the courses name the fundamentals of each area, and waiting for two sentences to need a sort left the most basic verbs nearly empty |
 | 9 Dec 2026 | A strategy says at which scales it lives (in memory, at rest, distributed), and a word two courses teach at two scales is one entry | rule 7 had no field to be written in, and the first batch of seeds held five such doubles |
 | 9 Dec 2026 | A strategy that came from a sentence may also name the courses that teach it, without becoming a seed | grouping by course left every older strategy in one pile, and a seed that restated an older one would have been a second entry for one word |
+| 9 Dec 2026 | A seed's contract may be changed when a clause first binds it, and not after without a second sentence agreeing | four of the first eight seeds that were bound lacked an input or a dim symbol that only a noun made visible |
+| 9 Dec 2026 | A power written after a unit symbol applies to the whole unit, so a unit of several factors is put in parentheses there | the variance of a rate in kg/h was checked against `kg h-12` |
+| 9 Dec 2026 | A property `well_sampled` (no gap between two samples is longer than the shortest variation asked about), which linear interpolation needs | the tides sentence has two readings, and only the length of the gaps in the record decides between them |
+| 9 Dec 2026 | The reduction of a group-by is a setting of the method | its second use reduced a pair of weights to an amplitude, where the first took a mean |
+| 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |

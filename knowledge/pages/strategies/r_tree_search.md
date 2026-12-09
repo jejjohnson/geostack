@@ -2,8 +2,6 @@
 
 Taught in: databases (chapter 12).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, at rest.
 
 Verb: `matching`.
@@ -28,6 +26,7 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `boxes` | ({stored}, bound) | `{length}` |
+| input | `query` | (bound) | `{length}` |
 | output | `candidates` | ({hit}) | `1` |
 
 ## What it can answer
@@ -43,6 +42,11 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 | time | `20*n + 40*m` | illustrative |
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: admitted. It is in the plan selection chose.
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives boxes_overlap).
 
 ## In GeoStack
 

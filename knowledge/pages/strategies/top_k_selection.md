@@ -39,6 +39,9 @@ Settings: `k` = `10`.
 
 ## Where it is used
 
+- `find_dominant_tides`, clause `rank_tide_frequencies`: admitted. It is in the plan selection chose.
+- `find_dominant_tides`, clause `rank_tides`: admitted. It is in the plan selection chose.
+- `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives largest_k).
 - `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives largest_k).
 
 ## In GeoStack

@@ -1,0 +1,43 @@
+# The eleventh sentence, and the first of a fourth application: it is asked of the table
+# that describes the data and not of the data. It stresses methods that live at rest,
+# where the cost is what is read and not what is computed.
+id: find_scenes_over_site
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a catalogue of two million scenes, list the ones that were taken in one month
+  and whose box meets a small box around one site, newest first.
+
+answer:
+  kind: ordered_list
+  criterion: descending_by_key
+  needs: [acquisition_time, footprint_box]
+
+given:
+  scene_catalogue: {}
+  site_box: {}
+
+# What "over the site" leaves out here: a box that meets the site's box may hold a
+# footprint that misses the site, and a scene over the site may show only cloud.
+residue: [exact_footprint, cloud_cover, processing_level]
+
+sizes: {N: 2000000}
+
+budgets:
+  time_seconds: 5
+context: workstation_16gb
+
+parses:
+  - id: month_then_site_then_order
+    status: accepted
+    connective: then
+    clauses:
+      - keep_scenes_in_month
+      - keep_scenes_over_site
+      - order_scenes_newest_first
+
+alternatives:
+  - Search the boxes of the whole catalogue first, from a spatial index kept with the table, and then keep the month.
+  - Test the true footprint of each scene that is left against the site, since the box only says which scenes may see it.
+  - Skip the pieces of the table whose stored first and last times lie outside the month, where the table has no index on time.

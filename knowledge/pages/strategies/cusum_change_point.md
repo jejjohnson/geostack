@@ -4,8 +4,6 @@ Also called: CUSUM.
 
 Taught in: algorithms (chapter 11).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `detect`, a kind of `classification`.
@@ -16,13 +14,14 @@ Find when the level of a series shifted, by adding up its departures from a refe
 
 ## What the name hides
 
-The reference level and the limit, which trade late alarms against false ones.
+The reference level and spread, and the limit, which trade late alarms against false ones.
+The slack and the limit are counted in reference standard deviations.
 That it assumes one level before and one after: a slow drift or a seasonal cycle raises alarms with no change behind them.
 
 ## In maths
 
 ```text
-S_t = max(0, S_{t−1} + x_t − μ₀ − k); alarm at the first t with S_t > h
+z_t = (x_t − μ₀) / σ₀;  S_t = max(0, S_{t−1} + z_t − k); alarm at the first t with S_t > h
 ```
 
 ## Contract
@@ -30,6 +29,8 @@ S_t = max(0, S_{t−1} + x_t − μ₀ − k); alarm at the first t with S_t > h
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `series` | (time) | `{value}` |
+| input | `mean` | scalar | `{value}` |
+| input | `variance` | scalar | `{value}2` |
 | output | `alarm` | (time) | `1` |
 
 Settings: `slack` = `0.5`, `limit` = `5.0`.
@@ -48,6 +49,11 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 | memory | `T` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where it is used
+
+- `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives first_crossing).
+- `find_emission_change`, clause `detect_flux_change`: admitted. It is in the plan selection chose.
+
 ## In GeoStack
 
 Searched for and not found.
@@ -56,11 +62,13 @@ Searched: The four capability indexes and the source of the libraries under refe
 ## Other notations
 
 ```tex
-S_t = \max(0, S_{t-1} + x_t - \mu_0 - k)
+z_t = \frac{x_t - \mu_0}{\sigma_0}
+S_t = \max(0, S_{t-1} + z_t - k)
 ```
 
 ```numpy
-s = max(0.0, s + x[t] - reference - slack)
+z = (series[t] - mean) / np.sqrt(variance)
+s = max(0.0, s + z - slack)
 ```
 
 ## Concepts it rests on

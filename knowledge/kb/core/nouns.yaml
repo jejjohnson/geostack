@@ -27,4 +27,5 @@
 - {id: stationary, layer: core, part: property, type: boolean, summary: the distribution of the data does not change along the record}
 - {id: asymptotic_regime, layer: core, part: property, type: boolean, summary: the sample is large enough for large-sample error formulas to hold}
 - {id: sources_well_separated, layer: core, part: property, type: boolean, summary: "candidate sources lie farther apart than a signal travels, so the closest one is the likely one"}
+- {id: well_sampled, layer: core, part: property, type: boolean, summary: "no gap between two samples is longer than the shortest variation that is asked about"}
 - {id: footprints_available, layer: core, part: property, type: boolean, summary: the outline of each candidate source is given and not only one point}

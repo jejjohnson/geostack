@@ -33,6 +33,9 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         "optimal_interpolation": "infeasible",
         "inverse_distance_weighting": "wrong_answer",
         "learned_interpolator": "undetermined",
+        # Estimation methods the tide-gauge sentences use: neither gives an error.
+        "linear_interpolation": "wrong_answer",
+        "ordinary_least_squares": "wrong_answer",
     }
 
 

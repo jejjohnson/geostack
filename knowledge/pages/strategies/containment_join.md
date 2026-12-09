@@ -40,6 +40,7 @@ j(i) = the j with a_i ∈ B_j, or none
 
 ## Where it is used
 
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives one_partner_or_none).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (needs footprints_available = True; declared False).
 
 ## In GeoStack

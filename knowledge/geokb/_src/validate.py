@@ -4,6 +4,7 @@ parse."""
 from __future__ import annotations
 
 import itertools
+import re
 
 from geokb._src import costs
 from geokb._src.entries import (
@@ -350,9 +351,26 @@ def _accepted_dims(expected: list[str], binding: Entry, side: str) -> list[list[
 
 
 def _bound_units(template: str, units: dict[str, str]) -> str:
+    """Fill the unit symbols of a contract with what a binding says they are.
+
+    A power written after a symbol applies to the whole unit, so a unit of more
+    than one factor is put in parentheses there.
+
+    Examples:
+        >>> _bound_units("{value} / {length}", {"value": "K", "length": "m"})
+        'K / m'
+        >>> _bound_units("{value}2", {"value": "m"})
+        'm2'
+        >>> _bound_units("{value}2", {"value": "kg h-1"})
+        '(kg h-1)2'
+    """
     bound = template
     for symbol, value in units.items():
-        bound = bound.replace("{" + symbol + "}", value)
+        placeholder = "{" + symbol + "}"
+        if " " in value:
+            # (kg h-1)2, not kg h-12: the power is of the whole unit
+            bound = re.sub(re.escape(placeholder) + r"(?=\d)", f"({value})", bound)
+        bound = bound.replace(placeholder, value)
     return bound
 
 

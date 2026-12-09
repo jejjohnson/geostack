@@ -24,7 +24,7 @@ def test_every_domain_entry_is_filed_under_an_application_or_shared(knowledge_ba
         for entry in knowledge_base.values()
         if entry["layer"] == "domain"
     }
-    assert filed == {"extremes", "methane", "ocean", None}
+    assert filed == {"catalogue", "extremes", "methane", "ocean", None}
 
 
 def test_one_application_may_not_build_on_another(knowledge_base):

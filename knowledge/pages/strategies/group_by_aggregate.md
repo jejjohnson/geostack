@@ -4,8 +4,6 @@ Also called: roll-up.
 
 Taught in: databases (chapter 1), databases (chapter 9).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, at rest.
 
 Verb: `accumulation`.
@@ -34,6 +32,8 @@ y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
 | input | `values` | ({element}) | `{value}` |
 | output | `reduced` | ({group}) | `{value}` |
 
+Settings: `reduction` = `sum`.
+
 ## What it can answer
 
 | Answer | Criterion | Needs the sentence to declare |
@@ -47,6 +47,15 @@ y_g = ⊕_{i : k_i = g} x_i, for a reduction ⊕ such as a sum
 | time | `3*n` | illustrative |
 | memory | `2*G` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives one_value_per_group).
+- `estimate_sea_level_trend`, clause `average_sea_level_by_month`: admitted. It is in the plan selection chose.
+- `find_dominant_tides`, clause `combine_harmonic_pairs`: admitted. It is in the plan selection chose.
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for mean_and_variance_so_far; it gives one_value_per_group).
+- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives one_value_per_group).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_group).
 
 ## In GeoStack
 

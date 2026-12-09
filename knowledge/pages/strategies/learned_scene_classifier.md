@@ -40,6 +40,7 @@ Settings: `false_alarm_rate` = `None`.
 ## Where it is used
 
 - `detect_methane_plume`, clause `detect_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
 
 ## In GeoStack
 
