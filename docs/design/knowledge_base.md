@@ -317,7 +317,7 @@ Maths and Geo apps seeded nothing of their own: what they teach is already an en
 Engineering seeded one, as the table above expects: it holds the rules for writing words down, and few methods.
 With this batch, 44 of the 59 strategies that came from sentences also say which course teaches them; they stay ordinary strategies, with no seed mark.
 
-The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96.
+The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
 Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
 So a seed's contract is a draft until its first binding, and changing it then is expected.
 
@@ -926,15 +926,15 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 603, of twelve parts (scenarios are in geobench); 163 are strategies, 96 of them seeds from eleven courses; eleven are sentences |
+| Entries | `knowledge/kb/` | 617, of twelve parts (scenarios are in geobench); 166 are strategies, 95 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
-| Links to GeoStack code | `knowledge/kb/implementation/` | 188: 134 read, 46 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 191: 135 read, 48 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
 | Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
-| Tests | `pytest` | 120 |
+| Tests | `pytest` | 128 |
 
 ## Gaps
 
@@ -1056,4 +1056,8 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A power written after a unit symbol applies to the whole unit, so a unit of several factors is put in parentheses there | the variance of a rate in kg/h was checked against `kg h-12` |
 | 9 Dec 2026 | A property `well_sampled` (no gap between two samples is longer than the shortest variation asked about), which linear interpolation needs | the tides sentence has two readings, and only the length of the gaps in the record decides between them |
 | 9 Dec 2026 | The reduction of a group-by is a setting of the method | its second use reduced a pair of weights to an amplitude, where the first took a mean |
+| 9 Dec 2026 | A property `independent_errors`, which the textbook error of a least squares fit needs; the trend sentence asks for an interval and declares it false | a sentence that reports a rate with no error was the weakest of the eleven, and the plain fit's error is wrong for monthly sea level |
+| 9 Dec 2026 | A verb `regress` under estimation, and `map` for the two interpolations | a method filed under a core verb is a rival for every clause of that core; least squares was being judged for a spectrum |
+| 9 Dec 2026 | Each of the four seed sentences has a clause where two methods compete, decided by a declared property (`free_of_outliers`, `indexed_on_key`, with the two above) | a sentence with one admitted method per clause tests the entries and not selection |
+| 9 Dec 2026 | A strategy that is a step of a bound strategy counts as bound | `range_pruning` is used through the pruned scan; leaving it a seed would hide that |
 | 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |

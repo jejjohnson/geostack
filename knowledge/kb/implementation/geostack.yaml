@@ -892,3 +892,33 @@
   searched: >-
     Not searched for as a function: it is the subtraction of two arrays, which NumPy, JAX and xarray provide and no library of the stack wraps.
 
+
+- id: geostack.residual_block_bootstrap
+  layer: implementation
+  part: implementation
+  strategy: residual_block_bootstrap
+  status: not_found
+  searched: >-
+    The four capability indexes and the source of the libraries under references/, at their pinned commits, for "bootstrap", "block" with "resample", and "moving_block". The only hit is the start-up of a multistep integrator in integrix, which is another use of the word.
+
+- id: radtrax.median_and_mad
+  layer: implementation
+  part: implementation
+  strategy: median_and_mad
+  repo: jejjohnson/radtrax
+  commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_mean, line: 62}
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: _huber_mean, line: 110}
+  differs: >-
+    It works per band of a cube. The median is one of four choices of background mean, and the scaled median deviation only starts a Huber mean: no variance is returned.
+
+- id: geostack.pruned_scan
+  layer: implementation
+  part: implementation
+  strategy: pruned_scan
+  status: not_found
+  searched: >-
+    The four capability indexes and the source of the libraries under references/, at their pinned commits, for "prun", "row_group", "filters=", "pushdown" and "partition". geocatalog writes a catalogue in Hive partitions by year, month and day so that a reader can prune, and passes filters to its sources; nothing in the stack reads a table by its pieces' bounds.

@@ -653,7 +653,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: estimate_statistics
   courses:
     - {name: algorithms, chapter: 12, family: recursions_over_time}
   scales: [in_memory]
@@ -674,6 +674,10 @@
       variance: {dims: [], units: "{value}2"}
   satisfies:
     - {answer: point_value, criterion: mean_and_variance_so_far}
+    # One member far from the rest moves the mean, and moves the variance by its square.
+    - answer: point_value
+      criterion: usual_level_and_spread
+      preconditions: {free_of_outliers: true}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "3", basis: illustrative}
@@ -688,6 +692,44 @@
   sources:
     - "Welford (1962), Technometrics 4, 419–420"
 
+- id: median_and_mad
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: estimate_statistics
+  aliases: [robust location and scale, median absolute deviation]
+  scales: [in_memory]
+  summary: >-
+    The middle value of a sample, and a spread taken from the middle of the distances to
+    it, which a few extreme members cannot move.
+  hides: >-
+    The factor 1.4826, which makes the spread equal the standard deviation only for a
+    Gaussian sample. That half of the sample has to be ordinary: more extreme members
+    than that and the middle is one of them. And that it needs the whole sample at once,
+    where a mean can be kept up to date one member at a time.
+  math: "m = median(x);  s = 1.4826 · median|x − m|;  variance = s²"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      centre: {dims: [], units: "{value}"}
+      variance: {dims: [], units: "{value}2"}
+  satisfies:
+    - {answer: point_value, criterion: usual_level_and_spread}
+  costs:
+    time: {expr: "40*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - "m = \\op{median}(\\vect{x})"
+      - "s = 1.4826 \\op{median}(\\vert \\vect{x} - m \\vert)"
+    numpy: "centre = np.median(values); variance = (1.4826 * np.median(np.abs(values - centre))) ** 2"
+    scipy: "stats.median_abs_deviation(values, scale='normal')"
+  sources:
+    - "Hampel (1974), J. Am. Stat. Assoc. 69, 383–393"
 - id: exponential_smoothing
   layer: general
   part: strategy
@@ -767,7 +809,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: estimation
+  verb: map
   courses:
     - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
     - {name: numerical_methods, chapter: 3, family: approximation_and_interpolation}

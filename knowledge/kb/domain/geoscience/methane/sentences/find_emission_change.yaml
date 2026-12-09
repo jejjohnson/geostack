@@ -13,6 +13,11 @@ answer:
   criterion: first_crossing
   needs: [overpass_order]
 
+# A facility that vents now and then has a few rates in its reference year that are many
+# times the rest, and a mean and a variance would be set by those few.
+declares:
+  free_of_outliers: false
+
 given:
   reference_flux_series: {}
   facility_flux_series: {}
@@ -38,5 +43,4 @@ parses:
 
 alternatives:
   - Work on the logarithm of the rates, since their errors grow with the rate.
-  - Take the usual rate as a median and a spread from quantiles, so that one very large release in the reference year does not hide a later change.
   - Count the overpasses that saw no plume as rates under the detection limit, and test for a change in how often a plume is seen.

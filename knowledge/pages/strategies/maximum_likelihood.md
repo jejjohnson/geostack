@@ -63,9 +63,6 @@ A step of [`bootstrap_interval`](bootstrap_interval.md).
 
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (needs asymptotic_regime = True; declared False).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs asymptotic_regime = True; declared False).
-- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for least_squared_misfit; it gives best_estimate, calibrated_interval).
-- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate, calibrated_interval).
-- `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
 

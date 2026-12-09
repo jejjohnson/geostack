@@ -28,6 +28,21 @@
   summary: One record per scene, with when it was taken and the box its footprint lies in.
   parts: {rows: scene_rows, times: scene_times, boxes: scene_boxes}
   main: rows
+# A table kept as files is written in pieces, and each piece records the range of its keys.
+- id: scene_piece_first_times
+  layer: domain
+  part: noun
+  kind: set
+  summary: The earliest time among the scenes of each piece of the catalogue, as the piece records it.
+  dims: [piece]
+  declares: {units: "s"}
+- id: scene_piece_last_times
+  layer: domain
+  part: noun
+  kind: set
+  summary: The latest time among the scenes of each piece of the catalogue, as the piece records it.
+  dims: [piece]
+  declares: {units: "s"}
 - id: site_box
   layer: domain
   part: noun

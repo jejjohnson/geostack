@@ -13,14 +13,14 @@ from geokb._src import entries, selection, validate
 ROOT = Path(__file__).resolve().parent.parent / "kb"
 # Each sentence with the one chain it selects.
 PLANS = {
-    "find_emission_change": ("running_statistics", "cusum_change_point"),
+    "find_emission_change": ("median_and_mad", "cusum_change_point"),
     "find_dominant_tides": (
         "ordinary_least_squares",
         "group_by_aggregate",
         "top_k_selection",
     ),
-    "estimate_sea_level_trend": ("group_by_aggregate", "ordinary_least_squares"),
-    "find_scenes_over_site": ("index_range_scan", "r_tree_search", "sort_by_key"),
+    "estimate_sea_level_trend": ("group_by_aggregate", "residual_block_bootstrap"),
+    "find_scenes_over_site": ("pruned_scan", "r_tree_search", "sort_by_key"),
 }
 PROMOTED = (
     "running_statistics",
@@ -31,6 +31,7 @@ PROMOTED = (
     "ordinary_least_squares",
     "index_range_scan",
     "r_tree_search",
+    "range_pruning",
 )
 
 
@@ -184,6 +185,55 @@ def test_the_fit_reads_the_readings_as_they_are(knowledge_base):
     assert "hourly_times" not in knowledge_base["fit_tidal_harmonics"]["given"]
 
 
+def _trend_plans(knowledge_base, independent_errors):
+    changed = copy.deepcopy(knowledge_base)
+    sentence = changed["estimate_sea_level_trend"]
+    sentence["declares"]["independent_errors"] = independent_errors
+    return selection.select_sentence(changed, sentence)
+
+
+def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
+    verdicts, plans = _trend_plans(knowledge_base, False)
+    judged = verdicts["monthly_means_then_fit"]["fit_sea_level_trend"]
+    found = {verdict.strategy: verdict.verdict for verdict in judged}
+    assert found == {
+        "residual_block_bootstrap": "admitted",
+        "ordinary_least_squares": "wrong_answer",
+    }
+    assert [plan.strategies[-1] for plan in plans] == ["residual_block_bootstrap"]
+
+
+def test_with_independent_misfits_the_plain_fit_is_enough_and_faster(knowledge_base):
+    verdicts, plans = _trend_plans(knowledge_base, True)
+    assert [plan.feasible for plan in plans] == [True, True]
+    assert [plan.strategies[-1] for plan in plans] == [
+        "ordinary_least_squares",
+        "residual_block_bootstrap",
+    ]
+    judged = verdicts["monthly_means_then_fit"]["fit_sea_level_trend"]
+    seconds = {verdict.strategy: verdict.time_seconds for verdict in judged}
+    # time = B · 2 n p² against 2 n p²: the loop costs B = 1,000 fits.
+    loop, fit = seconds["residual_block_bootstrap"], seconds["ordinary_least_squares"]
+    assert loop == pytest.approx(1000 * fit)
+
+
+def test_the_block_bootstrap_is_a_loop_around_the_plain_fit(knowledge_base):
+    loop = knowledge_base["residual_block_bootstrap"]
+    assert loop["steps"] == ["ordinary_least_squares", "resample_with_replacement"]
+    binding = knowledge_base["fit_sea_level_trend"]["bindings"][loop["id"]]
+    # A run has to be much shorter than the record for there to be runs to draw.
+    assert binding["sizes"]["n"] >= 10 * binding["settings"]["block_length"]
+
+
+def test_a_fit_is_judged_only_where_a_fit_is_asked_for(knowledge_base):
+    # Its verb is `regress`, so it is no rival for a map or for a spectrum.
+    sentence = knowledge_base["map_sea_surface_height"]
+    verdicts, _ = selection.select_sentence(knowledge_base, sentence)
+    mapped = {verdict.strategy for verdict in verdicts["interpolate"]["map_sla"]}
+    assert "ordinary_least_squares" not in mapped
+    assert "linear_interpolation" in mapped
+
+
 def test_the_fit_reads_one_row_of_the_basis_per_month(knowledge_base):
     def by_hour(changed):
         changed["trend_basis"]["dims"] = ["time", "feature"]
@@ -208,11 +258,58 @@ def test_the_box_search_needs_the_box_it_is_asked_about(knowledge_base):
 
 
 def test_a_scan_of_the_index_costs_what_it_returns(knowledge_base):
-    sentence = knowledge_base["find_scenes_over_site"]
-    clause = knowledge_base["keep_scenes_in_month"]
-    verdict = selection.select_clause(knowledge_base, sentence, clause)[0]
+    seconds = _month_seconds(knowledge_base, True)
     # seconds = (20 + 2 H) / (flops per second): the two million rows do not enter
-    assert verdict.time_seconds == pytest.approx((20 + 2 * 28000) / 1.0e9)
+    assert seconds["index_range_scan"] == pytest.approx((20 + 2 * 28000) / 1.0e9)
+    # With no index, the bounds of 200 pieces and the rows of three are read.
+    assert seconds["pruned_scan"] == pytest.approx((2 * 200 + 2 * 30000) / 1.0e9)
+
+
+def _month_seconds(knowledge_base, indexed):
+    changed = copy.deepcopy(knowledge_base)
+    sentence = changed["find_scenes_over_site"]
+    sentence["declares"]["indexed_on_key"] = indexed
+    judged = selection.select_clause(changed, sentence, changed["keep_scenes_in_month"])
+    return {v.strategy: v.time_seconds for v in judged if v.verdict == "admitted"}
+
+
+def test_files_with_no_index_are_read_by_the_bounds_of_their_pieces(knowledge_base):
+    assert set(_month_seconds(knowledge_base, False)) == {"pruned_scan"}
+    assert set(_month_seconds(knowledge_base, True)) == {
+        "index_range_scan",
+        "pruned_scan",
+    }
+    # The pruning is a step of the scan, so it is used and no longer a seed.
+    assert knowledge_base["pruned_scan"]["steps"] == ["range_pruning"]
+
+
+def _baseline_methods(knowledge_base, free_of_outliers):
+    changed = copy.deepcopy(knowledge_base)
+    sentence = changed["find_emission_change"]
+    sentence["declares"]["free_of_outliers"] = free_of_outliers
+    _, plans = selection.select_sentence(changed, sentence)
+    return [plan.strategies[0] for plan in plans if plan.feasible]
+
+
+def test_rare_large_releases_rule_out_the_mean_as_the_usual_rate(knowledge_base):
+    assert _baseline_methods(knowledge_base, False) == ["median_and_mad"]
+    # With none, both will do, and the mean is cheaper: 3 n against 40 n operations.
+    assert _baseline_methods(knowledge_base, True) == [
+        "running_statistics",
+        "median_and_mad",
+    ]
+
+
+def test_either_baseline_writes_what_the_detector_reads(knowledge_base):
+    bindings = knowledge_base["estimate_baseline_flux"]["bindings"]
+    assert bindings["median_and_mad"]["outputs"] == {
+        "centre": "baseline_flux.mean",
+        "variance": "baseline_flux.variance",
+    }
+    assert (
+        bindings["running_statistics"]["outputs"]["variance"]
+        == (bindings["median_and_mad"]["outputs"]["variance"])
+    )
 
 
 def test_the_catalogue_is_an_application_of_its_own(knowledge_base):

@@ -4,13 +4,13 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: estimate_statistics
   text: find the usual emission rate of the facility over the year before, and how much it varied
   input: reference_flux_series
   given: []
   output: baseline_flux
   preserves: []
-  answer: {kind: point_value, criterion: mean_and_variance_so_far}
+  answer: {kind: point_value, criterion: usual_level_and_spread}
   bindings:
     running_statistics:
       inputs: {values: reference_flux_series}
@@ -18,6 +18,12 @@
       units: {value: "kg h-1"}
       dims: {element: [reference_time]}
       # n: the overpasses of the reference year that saw a plume.
+      sizes: {n: 60}
+    median_and_mad:
+      inputs: {values: reference_flux_series}
+      outputs: {centre: baseline_flux.mean, variance: baseline_flux.variance}
+      units: {value: "kg h-1"}
+      dims: {element: [reference_time]}
       sizes: {n: 60}
 
 - id: detect_flux_change

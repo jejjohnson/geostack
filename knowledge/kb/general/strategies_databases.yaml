@@ -214,7 +214,9 @@
     outputs:
       rows: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: key_in_range}
+    - answer: element_set
+      criterion: key_in_range
+      preconditions: {indexed_on_key: true}
   costs:
     time: {expr: "20 + 2*H", basis: illustrative}
     memory: {expr: "H", basis: illustrative}
@@ -226,6 +228,45 @@
       - "\\{ r : \\text{lo} \\le r.k \\le \\text{hi} \\}"
     sql: "SELECT * FROM obs WHERE t BETWEEN :start AND :stop"
 
+- id: pruned_scan
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: select
+  aliases: [zone map scan, min-max pruning, row-group skipping]
+  scales: [at_rest]
+  summary: >-
+    A name for two steps on a table kept in pieces with no index: skip every piece whose
+    stored smallest and largest key lie outside the range, then test each row of the
+    pieces that are left.
+  hides: >-
+    That it is only as good as the order the table was written in. If the rows were
+    written in order of the key, a narrow range meets a few pieces; if not, every piece
+    spans the whole range of keys and all of them are read, with no warning.
+  math: "P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i ≤ b}"
+  steps: [range_pruning]
+  connective: then
+  contract:
+    inputs:
+      key: {dims: ["{element}"], units: "{value}"}
+      piece_min: {dims: ["{piece}"], units: "{value}"}
+      piece_max: {dims: ["{piece}"], units: "{value}"}
+    outputs:
+      rows: {dims: ["{hit}"], units: "1"}
+  satisfies:
+    - {answer: element_set, criterion: key_in_range}
+  costs:
+    # P pieces whose bounds are compared, K rows in the pieces that are read.
+    time: {expr: "2*P + 2*K", basis: illustrative}
+    memory: {expr: "K", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [piece]}
+  requires: []
+  notations:
+    tex:
+      - "P = \\{ p : [a, b] \\cap [\\min_p, \\max_p] \\ne \\emptyset \\}"
+    python: 'rows = pq.read_table(path, filters=[("time", ">=", first), ("time", "<=", last)])'
+    sql: "SELECT * FROM read_parquet('scenes/*.parquet') WHERE time BETWEEN $first AND $last"
 - id: deduplicate_by_key
   layer: general
   part: strategy

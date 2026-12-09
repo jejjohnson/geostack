@@ -18,7 +18,7 @@
   layer: domain
   part: noun
   is: scalar_estimate
-  summary: The usual emission rate of the facility, as the mean over the reference year.
+  summary: The usual emission rate of the facility over the reference year, as a mean or as a middle value.
   declares: {units: "kg h-1"}
 - id: baseline_flux_variance
   layer: domain
@@ -29,7 +29,7 @@
 - id: baseline_flux
   layer: domain
   part: noun
-  summary: What is usual at the facility, as a mean emission rate and its variance.
+  summary: What is usual at the facility, as a usual emission rate and its variance.
   parts: {mean: baseline_flux_mean, variance: baseline_flux_variance}
   main: mean
 - id: emission_change_alarms

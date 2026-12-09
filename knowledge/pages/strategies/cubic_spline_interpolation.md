@@ -6,7 +6,7 @@ A seed: a course teaches it, and no sentence uses it yet.
 
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `map`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 

@@ -18,7 +18,6 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`prefix_sum`](prefix_sum.md) | primitive | The running total of a sequence: each output is the sum of everything up to it. |
 | [`pyramid_downsample`](pyramid_downsample.md) | algorithm | Build coarser copies of a grid by averaging blocks of cells, each level at half the resolution of the one below. |
 | [`region_summary`](region_summary.md) | primitive | A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value. |
-| [`running_statistics`](running_statistics.md) | primitive | Update a mean and a variance one value at a time, keeping three numbers and never the data. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
 | [`sample_mean`](sample_mean.md) | primitive | The average of a sample. |
 | [`stitch_patches`](stitch_patches.md) | algorithm | Put processed patches back into one array, blending them where they overlap. |
@@ -69,6 +68,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`linear_interpolation`](linear_interpolation.md) | primitive | Estimate a value between two known ones by drawing a straight line between them. |
 | [`local_optimal_interpolation`](local_optimal_interpolation.md) | algorithm | Optimal interpolation of each cell from its m nearest observations only. |
 | [`maximum_likelihood`](maximum_likelihood.md) | algorithm | A name for a loop and one last step: move the parameters downhill on the negative log-likelihood until it stops falling, then read their error from its curvature. |
+| [`median_and_mad`](median_and_mad.md) | primitive | The middle value of a sample, and a spread taken from the middle of the distances to it, which a few extreme members cannot move. |
 | [`median_filter`](median_filter.md) | algorithm | Replace each cell by the middle value of its neighbourhood. |
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
 | [`optimal_interpolation`](optimal_interpolation.md) | primitive | Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance. |
@@ -76,6 +76,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`periodogram`](periodogram.md) | algorithm | Estimate how the variance of a series is spread over frequencies, by averaging the squared Fourier amplitudes of overlapping, tapered segments. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`reproject_resample`](reproject_resample.md) | algorithm | Put a field on another grid: for each cell of the new grid, find where it falls on the old one and estimate a value there. |
+| [`residual_block_bootstrap`](residual_block_bootstrap.md) | algorithm | A name for a loop around a fit: take the misfits of the fit, draw them again in runs of neighbours, add them back to the fitted values, and fit again; the spread of the fits is the error of the weights. |
+| [`running_statistics`](running_statistics.md) | primitive | Update a mean and a variance one value at a time, keeping three numbers and never the data. |
 | [`sample_mean_covariance`](sample_mean_covariance.md) | primitive | Mean and covariance of a set of samples, taken as an estimate of the population they come from. |
 | [`spectral_derivative`](spectral_derivative.md) | algorithm | Differentiate a periodic field by multiplying each of its waves by its wavenumber. |
 | [`split_conformal_interval`](split_conformal_interval.md) | algorithm | Wrap any predictor in an interval that covers the truth with a chosen frequency, sized from the predictor's errors on held-out data. |
@@ -95,6 +97,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`minimum_run_length`](minimum_run_length.md) | primitive | Keep the marked steps of a sequence that sit in a run of at least L marked steps in a row. |
 | [`morphological_opening`](morphological_opening.md) | algorithm | Remove from a mask every piece too small to hold a given shape, by eroding it and then dilating what is left. |
 | [`nearest_observations`](nearest_observations.md) | primitive | The m points of a set that lie closest to a given location. |
+| [`pruned_scan`](pruned_scan.md) | algorithm | A name for two steps on a table kept in pieces with no index: skip every piece whose stored smallest and largest key lie outside the range, then test each row of the pieces that are left. |
 | [`range_pruning`](range_pruning.md) | primitive | Read only the pieces of a stored dataset (chunks, files or partitions) whose recorded extent can hold what was asked for. |
 | [`reservoir_sampling`](reservoir_sampling.md) | primitive | Keep a fair sample of fixed size from a stream whose length is not known beforehand. |
 | [`runs_declustering`](runs_declustering.md) | primitive | From each run of marked steps, keep the one with the largest value. |

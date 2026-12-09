@@ -4,8 +4,6 @@ Also called: chunked read, partition pruning, predicate pushdown.
 
 Taught in: data structures (chapter 19), databases (chapter 16), geo apps (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: at rest.
 
 Verb: `select`, a kind of `filtering`.
@@ -47,6 +45,17 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 | time | `C*B` | illustrative |
 | memory | `C*B` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+A step of [`pruned_scan`](pruned_scan.md).
+
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives may_hold_a_match).
+- `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives may_hold_a_match).
+- `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).
 
 ## In GeoStack
 
