@@ -37,6 +37,8 @@
   # at each source rate, and the false alarms in empty scenes.
   measured_by:
     - scenario: empty_and_leaking_scenes_v1
+      # Numbers below are written by python -m geokb measured from this file.
+      evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, peak_exceedance_test]
       axis: accuracy
@@ -87,11 +89,13 @@
     accuracy: {expr: data_dependent}
   measured_by:
     - scenario: empty_and_leaking_scenes_v1
+      # Numbers below are written by python -m geokb measured from this file.
+      evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, connected_excess_test]
       axis: accuracy
       scenes: 100
-      detection_rate: {25: 0.11, 30: 0.30, 40: 0.79, 50: 0.98, 60: 1.0}
+      detection_rate: {25: 0.11, 30: 0.3, 40: 0.79, 50: 0.98, 60: 1.0}
       source_rate_units: "kg h-1"
       false_alarms: "2 of 200 empty scenes"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}

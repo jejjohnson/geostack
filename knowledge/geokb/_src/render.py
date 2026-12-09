@@ -265,6 +265,12 @@ def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
         parts += ["## Costs", "", _costs(strategy), ""]
     if strategy.get("measured_by"):
         parts += ["What the bench measured:", "", _measured(strategy), ""]
+        cited = sorted(
+            {r["evidence"] for r in strategy["measured_by"] if "evidence" in r}
+        )
+        if cited:
+            files = ", ".join(f"`evidence/{name}`" for name in cited)
+            parts += [f"Written from {files} by `python -m geokb measured`.", ""]
     inside = [
         other["id"]
         for other in by_part(knowledge_base, "strategy")
