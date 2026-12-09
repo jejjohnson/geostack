@@ -23,7 +23,7 @@ kb/                          the knowledge base itself, as YAML entries
   contexts/                  where a sentence runs: memory, speed, languages
   implementation/            where GeoStack implements each strategy, by file, name and line
 pages/strategies/            one page per strategy, written from the entries
-geokb/                       tools: load, validate, select, render, reuse
+geokb/                       tools: load, validate, select, render, browse, reuse
 tests/                       the seven sentences: entries, joins, selection, reuse
 ```
 
@@ -39,6 +39,7 @@ pip install -e ".[dev]"
 python -m geokb validate   # references, layers, applications, bindings, and the joins of every parse
 python -m geokb select     # one verdict per strategy per clause, then the joint plans
 python -m geokb render     # one Markdown page per strategy, under pages/strategies/
+python -m geokb browse     # one HTML page to browse the entries and see coverage, under _build/ (not committed)
 python -m geokb reuse      # for each sentence, how much of what it reaches was already general
 python -m geokb fragment matched_filter   # a MyST block of one strategy, for a course page to include
 pytest

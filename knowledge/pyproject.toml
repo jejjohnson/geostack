@@ -15,6 +15,9 @@ dev = ["pytest", "ruff"]
 [tool.setuptools.packages.find]
 include = ["geokb*"]
 
+[tool.setuptools.package-data]
+geokb = ["_src/*.html"]
+
 [tool.ruff]
 # The repository's rules, with two exceptions for this folder.
 extend = "../pyproject.toml"

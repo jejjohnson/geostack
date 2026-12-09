@@ -1,4 +1,4 @@
-"""Command line: ``python -m geokb validate | select | render | reuse``."""
+"""Command line: ``python -m geokb validate | select | render | browse | reuse``."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ import cyclopts
 from loguru import logger
 
 from geokb._src import (
+    browse as browsing,
     entries,
     render as rendering,
     reuse as reusing,
@@ -92,6 +93,24 @@ def fragment(*names: str, out: Path = FRAGMENTS) -> None:
     for name in chosen:
         path = rendering.write_fragment(knowledge_base, name, out)
         logger.info(f"{path}")
+
+
+COURSES = DEFAULT_ROOT.parent.parent / "docs" / "courses"
+
+
+@app.command
+def browse(
+    out: Path = DEFAULT_ROOT.parent / "_build" / "browser.html",
+    courses: Path = COURSES,
+) -> None:
+    """Write one HTML page to browse the entries and see how complete they are.
+
+    The page is not committed: it is written under ``_build`` and holds the
+    entries as they are when the command runs.
+    """
+    knowledge_base = entries.load(DEFAULT_ROOT)
+    path = browsing.write_browser(knowledge_base, courses, out)
+    logger.info(f"{path}")
 
 
 @app.command
