@@ -43,7 +43,58 @@ def test_every_copy_names_the_bench_commit_it_came_from():
         source = found["source"]
         assert source["repo"] == "jejjohnson/geobench", name
         assert len(source["commit"]) == 40, name
-        assert source["path"] == f"results/metrics/kb/{Path(name).name}"
+        # geobench/<scenario>.json, or geobench/geostack/<scenario>.json
+        assert source["path"] == "results/metrics/kb/" + name.removeprefix("geobench/")
+
+
+def test_every_run_names_its_evidence(knowledge_base):
+    # A link counts as run only when the bench wrote the run down.
+    missing = [
+        link["id"]
+        for link in entries.by_part(knowledge_base, "implementation")
+        if link["status"] == "run" and "evidence" not in link["ran"]
+    ]
+    assert missing == []
+
+
+def _run(knowledge_base, link_id):
+    (link,) = [
+        link
+        for link in entries.by_part(knowledge_base, "implementation")
+        if link["id"] == link_id
+    ]
+    return link
+
+
+def test_a_run_that_disagrees_with_its_file_is_reported(knowledge_base):
+    found = evidence.load(EVIDENCE)
+    changed = copy.deepcopy(knowledge_base)
+    _run(changed, "plumax.ime_flux")["ran"]["relative_error"] = [-0.16, -0.15]
+    problems = evidence.check(changed, found)
+    assert problems == [
+        "plumax.ime_flux: relative_error is [-0.16, -0.15], "
+        "the evidence says [-0.2118, -0.1463]"
+    ]
+
+
+def test_a_run_must_cite_the_scenario_it_ran(knowledge_base):
+    found = evidence.load(EVIDENCE)
+    changed = copy.deepcopy(knowledge_base)
+    link = _run(changed, "kernellib.matern")
+    link["ran"]["evidence"] = "geobench/geostack/basin_xch4_field_v1.json"
+    assert evidence.check(changed, found) == [
+        "kernellib.matern: ran gulf_stream_like_field_v1, "
+        "its evidence is geobench/geostack/basin_xch4_field_v1.json"
+    ]
+
+
+def test_a_run_with_a_variant_not_as_expected_is_reported(knowledge_base):
+    found = copy.deepcopy(evidence.load(EVIDENCE))
+    found["geobench/geostack/gulf_stream_like_field_v1.json"]["metrics"][
+        "as_expected"
+    ] -= 1
+    problems = evidence.check(knowledge_base, found)
+    assert "kernellib.matern: not every variant in " in problems[-1]
 
 
 def test_a_record_that_disagrees_with_its_file_is_reported(knowledge_base):
@@ -107,15 +158,39 @@ def _git(folder: Path, *arguments: str) -> str:
     return done.stdout.strip()
 
 
+def test_fill_writes_a_run_record(tmp_path):
+    path = tmp_path / "links.yaml"
+    path.write_text(
+        "- id: a.flux\n"
+        "  status: run\n"
+        "  ran:\n"
+        "    scenario: s\n"
+        "    relative_error: null\n"
+        "    seeds: null\n"
+        "  symbols:\n"
+        "    - {path: p.py, name: f, line: 1}\n"
+    )
+    fields = {"relative_error": [-0.2, -0.1], "seeds": 8}
+    evidence.fill(path, "a.flux", fields, record="ran")
+    text = path.read_text()
+    assert "    relative_error: [-0.2, -0.1]\n    seeds: 8\n" in text
+    assert text.endswith("    - {path: p.py, name: f, line: 1}\n")
+
+
 def test_only_committed_metrics_are_copied(tmp_path):
     bench = tmp_path / "geobench"
     metrics = bench / "results" / "metrics" / "kb"
     metrics.mkdir(parents=True)
     (metrics / "s.json").write_text(json.dumps({"variants": 1.0}))
+    (metrics / "geostack").mkdir()
+    (metrics / "geostack" / "s.json").write_text(json.dumps({"variants": 3.0}))
     _git(bench, "init", "-q")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
     _git(bench, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "m")
-    (copy,) = evidence.copy_metrics(bench, tmp_path / "out")
+    nested, copy = evidence.copy_metrics(bench, tmp_path / "out")
+    # a run of another backend keeps its folder
+    assert nested == tmp_path / "out" / "geostack" / "s.json"
+    assert json.loads(nested.read_text())["source"]["path"].endswith("geostack/s.json")
     written = json.loads(copy.read_text())
     assert written["source"]["commit"] == _git(bench, "rev-parse", "HEAD")
     assert written["metrics"] == {"variants": 1.0}

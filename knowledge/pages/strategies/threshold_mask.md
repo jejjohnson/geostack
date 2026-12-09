@@ -61,11 +61,12 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 ## In GeoStack
 
 **jejjohnson/plumax** (GeoModels), run.
-- [`plume_mask`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume_array.py#L89) in `src/plumax/geo/_src/plume_array.py`
-- [`PlumeMask`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/geo/_src/plume.py#L376) in `src/plumax/geo/_src/plume.py`
-- [`dilate`](https://github.com/jejjohnson/plumax/blob/2a337fc68a48c6e2b15ed0570c6f9c4aafc48276/src/plumax/vetting/_src/morphology.py#L51) in `src/plumax/vetting/_src/morphology.py`
+- [`plume_mask`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L89) in `src/plumax/geo/_src/plume_array.py`
+- [`PlumeMask`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L376) in `src/plumax/geo/_src/plume.py`
+- [`dilate`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/vetting/_src/morphology.py#L51) in `src/plumax/vetting/_src/morphology.py`
 
 Run by the bench on `permian_point_source_v1`: every variant of the scenario behaves as expected with this mask.
+Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The threshold is an absolute number, Otsu's, or a percentile, not k background standard deviations.

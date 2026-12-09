@@ -833,7 +833,7 @@ The bench is a separate task from the knowledge base, and lives in the [geobench
 A scenario named in a `measured_by` record is a name only.
 
 No measured number in an entry is typed by hand.
-`python -m geokb measured --geobench <checkout>` copies each metrics file committed in a geobench checkout to `knowledge/evidence/geobench/`, with the commit it came from, and writes the numbers it holds into every `measured_by` record that names it under `evidence`.
+`python -m geokb measured --geobench <checkout>` copies each metrics file committed in a geobench checkout to `knowledge/evidence/geobench/`, with the commit it came from, and writes the numbers it holds into every `measured_by` record, and every `ran` record of a code link, that names it under `evidence`.
 A test fails when a record names no evidence, or holds other numbers than its file.
 So a measured error in selection traces to a file, and the file to the geobench commit whose `dvc.lock` pins the code, the scenario, the libraries and the knowledge base it ran against.
 
@@ -841,8 +841,11 @@ So a measured error in selection traces to a file, and the file to the geobench 
 | --- | --- | --- |
 | a flux strategy | `geobench/permian_point_source_v1.json` | `relative_error` (smallest and largest over the seeds), `seeds` |
 | a plume test | `geobench/empty_and_leaking_scenes_v1.json` | `detection_rate` per source rate, `scenes`, `false_alarms` |
+| a code link that ran a flux (`ran`) | `geobench/geostack/permian_point_source_v1.json` | `relative_error`, `seeds` |
+| any other code link that ran (`ran`) | `geobench/geostack/<scenario>.json` | none; the file must be the scenario the link names, with every variant as expected |
 
-The `ran` records of eight code links say that the bench ran the linked GeoStack code; they have no evidence file yet, because the GeoStack backend is not a stage in geobench, and the browser does not count them as run.
+The `ran` records of eight code links say that the bench ran the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
+The files under `geobench/geostack/` are those runs.
 
 ## Four uses: document, learn, decipher, improve
 
@@ -939,7 +942,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | --- | --- | --- |
 | Entries | `knowledge/kb/` | 617, of twelve parts (scenarios are in geobench); 166 are strategies, 95 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
-| Evidence | `knowledge/evidence/geobench/`, `python -m geokb measured` | four metrics files of geobench, with the commit they came from; the four `measured_by` records are written from them |
+| Evidence | `knowledge/evidence/geobench/`, `python -m geokb measured` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four `measured_by` records and the eight `ran` records are written from them |
 | Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
@@ -1076,3 +1079,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | The catalogue is a fourth application: sentences asked of the table that describes the data, with no pixel read | filed under methane or the ocean, the table of scenes would belong to one field, and the other could not build on it |
 | 9 Dec 2026 | Measured numbers are copied from the bench's committed metrics files with the commit they came from, never typed; a record names its file under `evidence` | the four records had been typed from log lines that nothing kept, so no one could say which run they came from |
 | 9 Dec 2026 | A link counts as run, and a strategy as measured, only with an evidence file | the progress bars counted claims; "Were run" falls from 7 to 0 until the GeoStack backend is a stage |
+| 9 Dec 2026 | A `ran` record names the GeoStack run of its scenario as evidence, and its link names the commit that ran | geobench's `kb_geostack` stage runs the code at this repository's submodule commits; "Were run" is 7 again, now from files. The links moved to those commits: the linked code is unchanged, and two gaussx lines moved |
