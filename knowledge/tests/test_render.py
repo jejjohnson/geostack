@@ -48,3 +48,31 @@ def test_pages_on_disk_are_up_to_date(knowledge_base):
     directory = REPOSITORY / "pages" / "strategies"
     for file_name, text in render.pages(knowledge_base).items():
         assert (directory / file_name).read_text(encoding="utf-8") == text, file_name
+
+
+def test_course_fragments_on_disk_are_up_to_date(knowledge_base):
+    """What a course page includes is what the entries say today."""
+    directory = REPOSITORY.parent / "docs" / "courses" / "shared" / "kb"
+    fragments = sorted(directory.glob("*.md"))
+    assert fragments, "no fragment found: run python -m geokb fragment <strategy>"
+    for path in fragments:
+        expected = render.strategy_fragment(knowledge_base, path.stem)
+        assert path.read_text(encoding="utf-8") == expected, path.name
+
+
+def test_a_fragment_shows_what_every_step_hides_and_where_it_is_coded(knowledge_base):
+    fragment = render.strategy_fragment(knowledge_base, "matched_filter")
+    assert fragment.startswith(render.FRAGMENT_NOTE)
+    assert "**`linear_amplitude_fit`.** That the signature is one vector" in fragment
+    assert "**1. `sample_mean_covariance`** (`estimate_statistics`)." in fragment
+    assert "**`linear_amplitude_fit`**, run in radtrax: [`apply_image`]" in fragment
+    # each equation is its own display block, in the site's macros
+    assert "$$\n\\gmat{\\Sigma}_y \\vect{w} = \\vect{t}\n$$" in fragment
+    assert "\\quad" not in fragment
+
+
+def test_a_fragment_has_no_table_and_no_list(knowledge_base):
+    """Long text in a table or a list item does not fit a phone; it is paragraphs."""
+    fragment = render.strategy_fragment(knowledge_base, "matched_filter")
+    assert "| --- |" not in fragment
+    assert not [line for line in fragment.splitlines() if line.startswith("- ")]

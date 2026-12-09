@@ -9,7 +9,9 @@ A name for two steps: estimate the background's mean and covariance from the sam
 ## What the name hides
 
 Where the background statistics come from.
-Here they come from the same samples that hold the signal, so most samples must be free of it, and a strong signal left in the statistics shrinks every estimate.
+Here they come from the same samples that hold the signal, so most samples must be free of it.
+Signal left in the mean is subtracted from every estimate.
+Signal left in the covariance costs nothing if it is unrelated to the background, and a fixed fraction of every estimate, weak or strong, if the signal sits over one kind of background more than another.
 
 ## Steps
 
@@ -73,6 +75,10 @@ It also has two other answers to "where does the background come from": one back
 
 ```numpy
 ((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))
+```
+
+```tex
+['\\hat{\\alpha} = \\frac{\\vect{t}^\\top \\gmat{\\Sigma}_y^{-1} (\\vect{y} - \\gvect{\\mu}_y)}{\\vect{t}^\\top \\gmat{\\Sigma}_y^{-1} \\vect{t}}']
 ```
 
 ## Concepts it rests on

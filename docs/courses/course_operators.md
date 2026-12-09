@@ -386,6 +386,10 @@ kappa_point = 1.0
 
 A linear machine treats two pushes the same as one push of their sum. That one rule lets you store it cleverly, run it backwards with its transpose, and solve it fast.
 
+:::{seealso}
+This chapter is built: [the matched filter as a whitened projection](#course-operators-ch1-built) has the derivation, a notebook that runs, and exercises.
+:::
+
 Builds on
 : [0 · Operator properties](#course-operators-ch0)
 
