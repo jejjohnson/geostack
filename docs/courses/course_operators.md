@@ -304,6 +304,10 @@ Chapter 0 gives the vocabulary for judging any operator. Chapters 1 to 5 sort op
 
 Before using a tool, read its label: does it bend, does it stretch, does it lose things you cannot get back? Operator properties are that label for every map a model is made of.
 
+:::{seealso}
+This chapter is built: [reading the label of the plume operator](#course-operators-ch0-built) has the six properties checked on one operator, a notebook that runs, and exercises.
+:::
+
 Builds on
 : nothing: start here
 
@@ -471,6 +475,10 @@ mismatch = jnp.dot(background_op.mv(u), v) - jnp.dot(u, background_op.transpose(
 **Core** · on grids, meshes and graphs · stages 3 · Air
 
 What happens here depends only on what is next door. Differential operators are the language of that rule, and physics is written in them.
+
+:::{seealso}
+This chapter is built: [a plume from five neighbours](#course-operators-ch2-built) has the stencils checked against autodiff, a notebook that runs on gridax, and exercises.
+:::
 
 Builds on
 : [0 · Operator properties](#course-operators-ch0)

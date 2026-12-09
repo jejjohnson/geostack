@@ -6,6 +6,11 @@ Layer: general.
 
 Rate of a steady source from the mass found per unit length downstream and the speed that carries it away.
 
+## What the name hides
+
+That the mass and the length must cover the same stretch of plume.
+A steady plume holds Q / U of mass per metre everywhere along itself, so over the full length of the mask the estimate is the true rate times the fraction of the plume's mass that the mask holds.
+
 ## In maths
 
 ```text
@@ -53,6 +58,10 @@ The balance is written twice, once inside each operator, and is not a function o
 The knowledge base says the two methods share this step; the code does not share it.
 
 ## Other notations
+
+```tex
+['\\lambda = \\frac{m}{L}', 'Q = U \\lambda']
+```
 
 ```numpy
 speed * mass / length

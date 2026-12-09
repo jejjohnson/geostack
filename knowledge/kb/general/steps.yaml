@@ -16,6 +16,8 @@
     outputs:
       total: {dims: [], units: "{total}"}
   notations:
+    tex:
+      - 'm = A \sum_{i \in \text{mask}} \Omega_i'
     numpy: "field[mask].sum() * cell_area"
     sql: "SELECT SUM(value) * :cell_area FROM field WHERE in_mask"
 
@@ -32,6 +34,8 @@
     outputs:
       length: {dims: [], units: "{length}"}
   notations:
+    tex:
+      - 'L = h N_\text{rows}'
     numpy: "cell_size * mask.any(axis=1).sum()"
 
 - id: transect_integrals
@@ -56,6 +60,12 @@
   summary: >-
     Rate of a steady source from the mass found per unit length downstream and the speed
     that carries it away.
+  # Measured in the operators course, chapter 0: 0.807 of the mass in the mask, 0.806 of the rate.
+  hides: >-
+    That the mass and the length must cover the same stretch of plume. A steady plume
+    holds Q / U of mass per metre everywhere along itself, so over the full length of the
+    mask the estimate is the true rate times the fraction of the plume's mass that the
+    mask holds.
   math: "Q = U λ,  λ = m / L"
   contract:
     inputs:
@@ -77,6 +87,9 @@
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, units_bookkeeping]
   notations:
+    tex:
+      - '\lambda = \frac{m}{L}'
+      - 'Q = U \lambda'
     numpy: "speed * mass / length"
 
 # --- steps of variational assimilation ---
@@ -89,6 +102,13 @@
   rung: model
   verb: forecast
   summary: The states a dynamical model passes through when started from a given initial state.
+  # Measured in the operators course, chapter 2, on advection–diffusion of a plume.
+  hides: >-
+    What one step of the model is made of, which decides three things. The step size has
+    a limit set by the stencil, and past it the trajectory grows without bound. The scheme
+    has errors of its own that act like physics nobody asked for: first-order upwind
+    advection adds a diffusivity of half the speed times the cell size. And the boundary
+    decides the budget: a domain that wraps around keeps what should have left.
   math: "x_t = f(x_{t−1}),  t = 1, …, T"
   contract:
     inputs:
@@ -98,6 +118,9 @@
   costs:
     time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
+  notations:
+    tex:
+      - '\vect{x}_t = f(\vect{x}_{t-1})'
 
 - id: observation_operator
   layer: general
