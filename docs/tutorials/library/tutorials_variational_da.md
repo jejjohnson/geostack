@@ -529,10 +529,18 @@ sesmax-core provides `sesmax_core.da.VardaxForwardModel` and `WindowOperator`; s
 The master list calls them `somax`.
 Parts 13 to 16 and 19 come from sesmax's own list and teach estimation with its problem objects (a control, its prior and its observations), Part 17 is this list's, and the simulation parts (0 to 12 and 18) are on [the PDE page](#tutorials-pde).
 
+Every estimate in sesmax minimises one cost over a window, with $\vect{z}$ the control (an initial state, a parameter or a forcing) and $\vect{x}_t(\vect{z})$ the model state it produces at time $t$:
+
+$$
+\mathcal{J}(\vect{z}) = \frac{1}{2} \Vert \vect{z} - \gvect{\mu}_z \Vert^2_{\gmat{\Sigma}_z^{-1}} + \frac{1}{2} \sum_{t \le T} \Vert \vect{y}_t - h_t(\vect{x}_t(\vect{z})) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}
+$$ (eq-var-sesmax-window-cost)
+
+where $\gvect{\mu}_z$ and $\gmat{\Sigma}_z$ are the prior mean and covariance of the control, $h_t$ the observation operators and $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{D_y \times D_y}$ the observation error covariance.
+
 (tutorials-var-sesmax-13)=
 ### Part 13 · A problem: one control, its prior and its observations (sesmax-experiment, sesmax-param, sesmax-ocean)
 
-Estimation of a state, a parameter or a forcing is one cost, [](#eq-sesmax-window-cost), over different unknowns, so the part builds the object that says what is known, what is unknown and how well: a window, the unknowns with their priors, read from the leaves that carry them, and observations at grid steps or at scattered places and times.
+Estimation of a state, a parameter or a forcing is one cost, [](#eq-var-sesmax-window-cost), over different unknowns, so the part builds the object that says what is known, what is unknown and how well: a window, the unknowns with their priors, read from the leaves that carry them, and observations at grid steps or at scattered places and times.
 
 **Key equations**
 - The whitened control: $\vect{z} = \gvect{\mu}_z + \gmat{\Sigma}_z^{1/2} \vect{w}$, so the prior term of $\mathcal{J}$ is $\frac{1}{2} \Vert \vect{w} \Vert^2$
@@ -657,7 +665,7 @@ Shallow-water and quasi-geostrophic models are the classic oceanographic testbed
 (tutorials-var-sesmax-19)=
 ### Part 19 · Learning the cost: prior scales by bilevel (sesmax-experiment)
 
-The scales of [](#eq-sesmax-window-cost) (a prior standard deviation, an error variance) are themselves unknown, and they can be learnt through the estimate they produce: the inner problem estimates the state, the outer one scores it on held-out observations, and the gradient passes through the inner minimum by the implicit function theorem.
+The scales of [](#eq-var-sesmax-window-cost) (a prior standard deviation, an error variance) are themselves unknown, and they can be learnt through the estimate they produce: the inner problem estimates the state, the outer one scores it on held-out observations, and the gradient passes through the inner minimum by the implicit function theorem.
 
 **Key equations**
 - The bilevel problem: $\hat{\gvect{\nu}} = \mathrm{argmin}_{\gvect{\nu}} \mathcal{L}(\hat{\vect{z}}(\gvect{\nu}))$ with $\hat{\vect{z}}(\gvect{\nu}) = \mathrm{argmin}_{\vect{z}} \mathcal{J}(\vect{z}; \gvect{\nu})$

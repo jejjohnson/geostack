@@ -439,7 +439,7 @@ For an imaging spectrometer the spectrum itself is the object: its continuum is 
 **Key equations**
 - Burn severity: $\mathrm{dNBR} = \mathrm{NBR}_{\mathrm{pre}} - \mathrm{NBR}_{\mathrm{post}}$, with $\mathrm{NBR} = \mathrm{ND}(\mathrm{NIR}, \mathrm{SWIR})$
 - Kernel NDVI: $\mathrm{kNDVI} = \tanh(\mathrm{NDVI}^2)$
-- Band from a spectrum: $L_k = \int L(\lambda) R_k(\lambda) d\lambda / \int R_k(\lambda) d\lambda$, with $R_k$ a Gaussian response of band $k$'s centre and width
+- Band from a spectrum: $L_k = \int L(\lambda) R_k(\lambda) \mathrm{d}\lambda / \int R_k(\lambda) \mathrm{d}\lambda$, with $R_k$ a Gaussian response of band $k$'s centre and width
 
 | # | Tutorial | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- |
