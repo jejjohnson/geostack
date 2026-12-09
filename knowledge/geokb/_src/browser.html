@@ -139,7 +139,7 @@ const WORDS = ["verb", "noun", "property", "concept", "answer", "axis", "connect
 const MACROS = {"\\vect": "\\mathbf{#1}", "\\mat": "\\mathbf{#1}", "\\gvect": "\\boldsymbol{#1}", "\\gmat": "\\boldsymbol{#1}", "\\op": "\\mathrm{#1}"};
 const STATUS = {run: ["good", "run"], read: ["wait", "read, not run"], not_found: ["miss", "not in the stack"]};
 const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", undetermined: "wait", unbound: "wait"};
-let state = {tab: "progress", id: null, query: "", trail: [], filter: {}};
+let state = {tab: "progress", id: null, query: "", trail: [], filter: {}, by: {}};
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
@@ -351,20 +351,53 @@ const METHOD_GROUPS = {
   status: ["Status", (entry) => entry.status === "seed" ? "seed, no sentence uses it" : "used by a sentence, or a step of one"],
 };
 
-function viewMethods() {
-  const by = state.by || "verb";
+const WORD_GROUPS = {
+  part: ["Part", (entry) => entry.part],
+  layer: ["Layer", (entry) => entry.layer],
+  application: ["Application", (entry) => entry.application || "shared by all"],
+};
+const SENTENCE_GROUPS = {
+  application: ["Application", (entry) => entry.application || "general"],
+  answer: ["Answer", (entry) => (entry.answer || {}).kind || "not said"],
+};
+const CODE_GROUPS = {
+  library: ["Library", (pair) => pair.item.library || "searched for, not found"],
+  status: ["Status", (pair) => (STATUS[pair.item.status] || ["", pair.item.status])[1]],
+  stack: ["Stack layer", (pair) => pair.item.stack_layer || "none"],
+  verb: ["Verb", (pair) => pair.method.core_verb],
+};
+
+function groupBy(options) {
+  // the row of buttons that chooses how a tab's list is grouped, and the chosen grouping
+  const chosen = options[state.by[state.tab]] ? state.by[state.tab] : Object.keys(options)[0];
   const pick = `<div class="filters" role="group" aria-label="Group by"><span class="soft" style="align-self:center">Group by</span>` +
-    Object.entries(METHOD_GROUPS).map(([key, [label]]) => `<button data-by="${key}" aria-pressed="${by === key}">${label}</button>`).join("") + `</div>`;
-  return pick + list(all("strategy"), METHOD_GROUPS[by][1]);
+    Object.entries(options).map(([key, [label]]) => `<button data-by="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("") + `</div>`;
+  return [pick, options[chosen][1]];
+}
+
+function viewMethods() {
+  const [pick, key] = groupBy(METHOD_GROUPS);
+  return pick + list(all("strategy"), key);
 }
 
 function viewCode() {
   const pairs = [];
-  for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item, library: item.library || "searched for, not found"});
-  return `<p class="soft">Every link from a method to code in the stack, by library.</p>` + groups(grouped(pairs, (pair) => pair.library), ({method, item}) => {
+  for (const method of all("strategy")) for (const item of method.links) pairs.push({method, item});
+  const [pick, key] = groupBy(CODE_GROUPS);
+  return `<p class="soft">Every link from a method to code in the stack.</p>` + pick + groups(grouped(pairs, key), ({method, item}) => {
     const [kind, label] = STATUS[item.status] || ["wait", item.status];
-    return `<button class="item" data-go="${esc(method.id)}"><span class="id">${esc(method.id)}</span><span class="row">${pill(label, kind)}${(item.symbols || []).slice(0, 3).map((symbol) => `<span class="id soft">${esc(symbol.name)}</span>`).join("")}</span></button>`;
+    return `<button class="item" data-go="${esc(method.id)}"><span class="id">${esc(method.id)}</span><span class="row">${pill(label, kind)}${item.library ? chip(item.library) : ""}${(item.symbols || []).slice(0, 3).map((symbol) => `<span class="id soft">${esc(symbol.name)}</span>`).join("")}</span></button>`;
   });
+}
+
+function viewWords() {
+  const [pick, key] = groupBy(WORD_GROUPS);
+  return pick + list(Object.values(E).filter((entry) => WORDS.includes(entry.part)), key);
+}
+
+function viewSentences() {
+  const [pick, key] = groupBy(SENTENCE_GROUPS);
+  return pick + list(all("sentence"), key);
 }
 
 function render() {
@@ -377,9 +410,9 @@ function render() {
     html = `<p class="soft">${hits.length} of ${P.entries} entries</p>` + list(hits.slice(0, 80));
   } else if (state.id) html = viewEntry(E[state.id]);
   else if (state.tab === "progress") html = viewProgress();
-  else if (state.tab === "sentences") html = list(all("sentence"), (entry) => entry.application || "general");
+  else if (state.tab === "sentences") html = viewSentences();
   else if (state.tab === "methods") html = viewMethods();
-  else if (state.tab === "words") html = list(Object.values(E).filter((entry) => WORDS.includes(entry.part)), (entry) => entry.part);
+  else if (state.tab === "words") html = viewWords();
   else html = viewCode();
   main.innerHTML = html;
 }
@@ -390,7 +423,7 @@ function back() { const last = state.trail.pop(); if (last) { state.tab = last.t
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by]");
   if (!target) return;
-  if (target.dataset.by) { state.by = target.dataset.by; state.filter.methods = ""; render(); }
+  if (target.dataset.by) { state.by[state.tab] = target.dataset.by; state.filter[state.tab] = ""; render(); }
   else if (target.dataset.filter !== undefined) { state.filter[state.tab] = target.dataset.filter; render(); }
   else if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
   else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: [], filter: state.filter, by: state.by}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }

@@ -65,7 +65,7 @@ def _links(knowledge_base: KnowledgeBase, name: str) -> list[dict[str, Any]]:
                 }
                 for symbol in link.get("symbols", [])
             ]
-        for key in ("differs", "searched", "ran"):
+        for key in ("differs", "searched", "ran", "stack_layer"):
             if key in link:
                 item[key] = _plain(link[key])
         links.append(item)
