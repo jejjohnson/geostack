@@ -1,0 +1,20 @@
+# Settings of the MARS detectors prototype (docs/design/prototypes/mars_detectors_jax.py),
+# whose measurements §8 of docs/design/mars_detectors_jax.md quotes.
+seed: 0
+model:
+  # MARS-S2L as released: 6 bands x 2 passes + MBMP + wind (u, v) + cloud mask
+  in_channels: 16
+  out_channels: 1
+  div_factor: 1
+input:
+  # the MARS-S2L training and test tiles are 200 x 200 pixels
+  tile_px: 200
+  batch: 2
+batchnorm:
+  # running statistics are randomised so that folding them into the convolutions
+  # is tested on non-trivial values (a fresh BatchNorm2d has mean 0 and var 1)
+  running_mean_scale: 0.1
+  running_var_low: 0.5
+  running_var_high: 2.0
+  eps: 1.0e-5
+threshold_probability: 0.5
