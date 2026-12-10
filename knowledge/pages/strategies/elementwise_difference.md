@@ -40,6 +40,9 @@ d_i = a_i − b_i
 
 ## Where it is used
 
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives difference_per_element).
+- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives difference_per_element).
+- `map_flood_extent`, clause `difference_backscatter`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

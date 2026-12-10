@@ -4,7 +4,7 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 10 Dec 2026, with eleven sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 10 Dec 2026, with twenty-four sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -13,8 +13,9 @@ It is kept as four books (Four books, below): a grammar (how concepts combine), 
 
 Seven sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves, estimating how often a temperature is reached, and ranking facilities by methane they did not report.
 Four more, written on 9 Dec 2026, are the first to use methods that the courses seeded: finding when an emission rate changed, finding the dominant tides in a gauge record, estimating a sea level trend, and finding the scenes over a site in a catalogue.
+Thirteen more, written on 10 Dec 2026, came from the applications, each from a paper: four for MARS methane (a detection probability, annual emissions from overpasses, a watchlist, a basin inversion), four for the ocean (currents, eddies, cloud gaps, a forecast), an attribution and a flood map for extreme events, and three for the labelling and review apps of geoapps.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the eleven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the twenty-four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -164,7 +165,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
-| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, ten criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, twelve criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
@@ -1060,7 +1061,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 617, of twelve parts (scenarios are in geobench); 166 are strategies, 95 of them seeds from eleven courses; eleven are sentences |
+| Entries | `knowledge/kb/` | 792, of twelve parts (scenarios are in geobench); 192 are strategies, 92 of them seeds from eleven courses; twenty-four are sentences, in six applications |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1131,9 +1132,11 @@ The first milestone, one real problem end to end, is passed seven times over.
 - [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
-- [ ] Grow the literature before the dictionary: write the next application's sentences first, and add entries only as they attest them.
+- [x] Grow the literature before the dictionary: write the next application's sentences first, and add entries only as they attest them (thirteen from the applications, each from a paper).
 - [x] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
 - [x] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
+- [ ] Let selection budget `latency` and `human_effort`, which the batch from the applications states and nothing compares.
+- [ ] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution.
 
 ## Open questions
 
@@ -1207,3 +1210,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 10 Dec 2026 | Four parts are renamed for what they are: `answer` → `question` (the kind of reply a sentence asks for), `axis` → `criterion` (what a method is judged on), `concept` → `principle` (a statement true of the world), `context` → `platform` (where a sentence is asked); inside a mood, `criterion` → `requirement`. Only verb, noun, property, clause, connective and question are grammar | the old names were not intuitive, and listing all of them as parts of speech hid which book each belongs to |
 | 10 Dec 2026 | Five rules set the boundaries between the knowledge base, the bench, the stack and the courses (The knowledge base and the bench); selection ranks on declared claims and bench numbers become pointers (`exercised_in`), both agreed and not built | a number from the referee rung that replaces a declared claim swaps an honest guess for an optimistic one, because the referee's world is the one the matched filter assumes |
 | 10 Dec 2026 | Built both: selection costs plans on declared claims only and attaches what the bench found as caveats with the scenario and its rung; `measured_by` and `ran` become `exercised_in` pointers, checked by `python -m geokb evidence` (was `measured`), and pages read the numbers from the mirror of the bench's files | rules 1 and 3 hold; the methane flux now selects the cross-sectional flux, since the mass enhancement's declared ±50 % is over the tolerance and a referee-rung number does not overrule it |
+| 10 Dec 2026 | Thirteen sentences from the applications, each from a paper: geoapps and floods become applications with folders of their own, and three verbs (`cluster`, `differentiate`, `track`), fourteen principles, two criteria (`latency`, `human_effort`) and 26 strategies join the vocabulary | to see how the knowledge base grows when the applications, not the courses, ask the questions; no new question kind was needed, and every new clause has a rival method that one declared property rules out |

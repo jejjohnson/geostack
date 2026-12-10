@@ -46,6 +46,7 @@ T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z �
 
 ## Where it is used
 
+- `attribute_heatwave_to_warming`, clause `read_probability_ratio`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `read_block_return_period`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `read_exceedance_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate). It is in the plan selection chose.
 

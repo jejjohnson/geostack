@@ -51,6 +51,7 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 
 ## Where it is used
 
+- `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (asked for difference_at_significance; it gives first_crossing).
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives first_crossing).
 - `find_emission_change`, clause `detect_flux_change`: admitted. It is in the plan selection chose.
 

@@ -45,10 +45,13 @@ Settings: `q` = `0.9`.
 
 ## Where it is used
 
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives quantile_of_a_sample).
 - `estimate_heat_return_period`, clause `set_high_threshold`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives quantile_of_a_sample).
 - `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives quantile_of_a_sample).
 - `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives quantile_of_a_sample).
 - `find_heatwave_events`, clause `estimate_heat_threshold`: admitted. It is in the plan selection chose.
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives quantile_of_a_sample).
 
 ## In GeoStack
 

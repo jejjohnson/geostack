@@ -24,7 +24,15 @@ def test_every_domain_entry_is_filed_under_an_application_or_shared(knowledge_ba
         for entry in knowledge_base.values()
         if entry["layer"] == "domain"
     }
-    assert filed == {"catalogue", "extremes", "methane", "ocean", None}
+    assert filed == {
+        "catalogue",
+        "extremes",
+        "floods",
+        "geoapps",
+        "methane",
+        "ocean",
+        None,
+    }
 
 
 def test_one_application_may_not_build_on_another(knowledge_base):
@@ -52,8 +60,11 @@ def test_the_column_map_added_no_strategy(knowledge_base):
     row = rows["map_methane_column"]
     assert row.general_strategies > 0
     assert row.shared_strategies == row.general_strategies
-    # What it brought is its own nouns and clauses, all filed under methane.
-    assert row.only_here == row.own
+    # What it brought is its own nouns and clauses, all filed under methane; the
+    # basin inversion now reuses the soundings and their selection.
+    assert row.only_here < row.own
+    inversion = reuse.reached(knowledge_base, knowledge_base["invert_basin_emissions"])
+    assert {"select_valid_soundings", "xch4_soundings"} <= inversion
 
 
 def test_the_earlier_methane_sentences_share_little_with_other_applications(

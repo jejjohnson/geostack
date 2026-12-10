@@ -1,0 +1,43 @@
+# The labelling app's quality question: two people labelled the same scenes. It stresses
+# agreement that chance alone would give when one label is everywhere.
+id: measure_labeller_agreement
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From two labellers' plume masks on the same two hundred scenes, say how far they agree
+  beyond chance, with an interval.
+
+question:
+  kind: distribution
+  requirement: agreement_beyond_chance
+  needs: [label_shares]
+
+declares:
+  # A plume covers a few per cent of a scene, so "background" agrees almost everywhere.
+  chance_agreement_negligible: false
+
+given:
+  labeller_masks: {}
+
+# What one agreement number leaves out: where on the plume they disagree (edges or whole
+# plumes), and whether either is right.
+residue: [where_they_disagree, which_is_right]
+
+# S scenes of 10 000 pixels.
+sizes: {S: 200}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: kappa_with_resampled_scenes
+    status: accepted
+    connective: then
+    clauses:
+      - score_labeller_agreement
+
+alternatives:
+  - Score each scene by the overlap of the two masks over their union, and report the share of scenes where they overlap well.
+  - Compare whole plumes, not pixels, so that a disagreement on an edge counts less than a missed plume.

@@ -1,0 +1,44 @@
+# The labelling app's planning question: what a person labels next. It stresses a cost
+# that is a person's time, and a sample that is no longer random.
+id: choose_scenes_to_label
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From ten thousand unlabelled scenes and the detector's score on each, pick the two
+  hundred whose labels would most improve the detector, within a day of one labeller's
+  time.
+
+question:
+  kind: element_set
+  requirement: most_informative_within_budget
+  needs: [labelling_budget]
+
+declares:
+  trained_model_available: true
+
+given:
+  unlabelled_scene_scores: {}
+
+# What the pick leaves out: how the detector is retrained, and a random share of scenes
+# kept aside to measure rates honestly.
+residue: [retraining, random_holdout_for_rates]
+
+sizes: {U: 10000}
+
+budgets:
+  time_seconds: 10
+  # Read by no selection rule yet: the human_effort criterion is declared on strategies only.
+  human_effort_hours: 8
+platform: workstation_16gb
+
+parses:
+  - id: least_confident_first
+    status: accepted
+    connective: then
+    clauses:
+      - pick_scenes_to_label
+
+alternatives:
+  - Pick from clusters of scenes so the two hundred are not near-copies of one hard case.
+  - Keep a random fifth of the budget for scenes picked at random, so the labelled set still measures how often plumes occur.

@@ -1,7 +1,7 @@
-# Eleven sentences, worked
+# Twenty-four sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for eleven problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for twenty-four problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -25,6 +25,19 @@ How the design came to its present form is in the repository's history and in th
 | Find the dominant tides | 3, in two readings | readings that are not evenly spaced, an answer in frequency, two readings that the gaps decide between |
 | Estimate a sea level trend | 2, in a chain | a table operation ahead of a fit, an error that the plain fit states wrongly |
 | Find the scenes over a site | 3, in a chain | a fourth application, and methods whose cost is what is read |
+| Estimate a detection probability | 2, in a chain | a yes-or-no outcome fitted on a ratio, an answer another sentence is given |
+| Estimate annual emissions from overpasses | 1 | an overpass with no plume as evidence, a model of a source that is not always on |
+| Group detections into sources | 3, one inside a group | clustering, an anti-join, an answer judged on its latency |
+| Invert a basin's emissions | 3, the first shared with the column map | a Jacobian of a transport model, an answer that says how much of it is the prior |
+| Derive geostrophic currents | 1 | a sentence that starts from another's answer, a balance that fails at the equator |
+| Track ocean eddies | 4, the last inside a group | the same feature on two days, the heatwave's steps in another application |
+| Fill cloud gaps | 2, in a chain | gaps that are not random, an error measured where the data are missing |
+| Forecast sea level | 2, in a chain | the first forecast, a reference forecast that costs nothing |
+| Attribute a heatwave to warming | 2, in a chain | a climate never observed, the return period's fit with another covariate |
+| Map a flood | 2, in a chain | a new sensor, a rare class that a threshold over the whole scene cannot see |
+| Compare two detectors | 1 | evidence that is paired, a test that ignores the pairing |
+| Measure labeller agreement | 1 | agreement that chance gives |
+| Choose scenes to label | 1 | a cost that is a person's time, a sample that is no longer random |
 
 ## 1. Estimating a methane flux
 
@@ -862,6 +875,231 @@ None of the four chains has been run: no bench scenario exists for them, and eve
 - A method whose verb is a core verb is judged for every clause of that core. Least squares and linear interpolation were seeded under `estimation` and turned up as rivals for a spectrum and a quantile. They now have narrower verbs (`regress`, which is new, and `map`, of which "interpolate" was already an alias), so a fit is judged only where a fit is asked for. Thirteen seeds still carry `estimation`, and each will need the same on binding.
 - The change in an emission rate treats an overpass with no plume as no reading at all. It may be a rate under the detection limit, which is information the chain throws away.
 - A table that is filtered keeps its dim's name, so nothing in the entries says that the rows after a clause are fewer than before it.
+
+## 12 to 24. A batch from the applications
+
+These thirteen came from the applications rather than from the courses: three or four questions each from MARS methane, ocean mapping and data assimilation, extreme events, and the labelling and review apps of geoapps.
+Each was taken from a paper, so its method has a citation before any entry was written.
+Two applications are new, `floods` and `geoapps`, each with its own folder under `domain/geoscience/`.
+Every clause below has at least two methods that compete, and in each a declared property or the answer asked for decides; changing that one declaration changes the plan, and a test does exactly that.
+
+### 12. Estimating a detection probability
+
+> From a year of overpasses of sources whose rates are known, each with the wind and whether a plume was detected, give the probability of detecting a plume as a function of source rate over wind speed.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| scale | ratio, element by element | admitted | the detection depends on the rate and the wind only through their ratio |
+| scale | difference, element by element | wrong answer | a difference, not a ratio |
+| fit | logistic regression | admitted | |
+| fit | share detected per bin | wrong answer | each bin needs enough overpasses, and the sentence declares the year is not `well_sampled` |
+| fit | least squares, block bootstrap of a fit | wrong answer | a line through yes and no is not a probability |
+
+From [Conrad, Tyner and Johnson (2023)](https://doi.org/10.1016/j.rse.2023.113499).
+The principle it added is `dimensionless_scaling`: one curve on the ratio, in place of one curve per wind speed.
+
+### 13. Estimating annual emissions from overpasses
+
+> From a year of overpasses of one facility, some with a plume and its rate and some with none, estimate the facility's mean emission rate over the year with an interval, allowing for plumes the satellite missed.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| estimate | thinned marked point process | admitted | the detection curve of sentence 12 is given (`detection_probability_known`) |
+| estimate | share of overpasses seen times the mean rate seen | wrong answer | one number, and an overpass with no plume counts as a zero |
+| estimate | the other statistics of a sample | wrong answer | each gives another statistic than an interval on a total |
+
+The first sentence whose given noun is another sentence's answer: the curve that sentence 12 fits.
+Undeclared, the curve leaves the point process undetermined.
+The persistence-weighted mean is [Cusworth et al. (2022)](https://doi.org/10.1073/pnas.2202338119)'s; the point process is in plumax's population package, and its Poisson process in pyrox's extremes subpackage.
+Two principles came with it, `intermittency` and `detection_bias`.
+
+### 14. Grouping detections into sources
+
+> From a month of plume detections over a basin by several satellites, group them into sources, one per emitting location, and within a day of the last overpass list the sources not already on the watchlist.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| cluster | density clustering | admitted | it needs no number of sources, and leaves a lone detection alone |
+| locate, per source | sample mean of the origins | admitted | |
+| flag | anti-join within a radius | admitted | |
+| flag | quality flag, run length | wrong answer | they keep what passes a test of its own values |
+
+The verb `cluster` is new, and density clustering ([Ester et al. 1996](https://dl.acm.org/doi/10.5555/3001460.3001507)) left the seeds when this sentence bound it; k-means, still a seed, moved to the same verb.
+The radius of the clustering and of the anti-join is one number, which `localisation_error` says has to cover the coarsest instrument's placing error.
+"Within a day" is the first use of the criterion `latency`, stated on the anti-join; selection does not budget it yet.
+
+### 15. Inverting a basin's emissions
+
+> From a month of TROPOMI-like soundings over a basin and a prior inventory, estimate the emissions of each 25 km cell with its posterior error, and say how many independent pieces of information the soundings gave.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| select | quality flag | admitted | the column map's clause, used as it is |
+| Jacobian | one transport run per cell | admitted | a forward model is declared available |
+| invert | analytical Bayesian inversion | admitted | linear, with a prior covariance declared |
+| invert | the plume flux methods | wrong answer | each gives one rate with an interval, not a value per cell |
+
+From [Jacob et al. (2016)](https://doi.org/10.5194/acp-16-14371-2016) and the analytical inversion of [Varon et al. (2022)](https://doi.org/10.5194/gmd-15-5787-2022).
+The Jacobian is 1000 transport runs, about 1000 s on the workstation, against 61 s for the inversion itself; the averaging kernel is part of the answer, and its trace is the number of independent pieces of information (`information_content`).
+Declared not linear, the inversion is ruled out and nothing else answers.
+
+### 16. Deriving geostrophic currents
+
+> From a daily map of sea level anomaly on a regular grid, compute the surface geostrophic currents and their errors, except within a few degrees of the equator.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| balance | f-plane geostrophy | admitted | the cells are declared `away_from_equator` |
+| balance | blended β-plane geostrophy | admitted | slower: a second derivative, and a blend near the equator |
+| balance | centred difference alone | wrong answer | a derivative, without the balance or its error |
+
+Its input is the map that sentence 2 writes.
+Both forms of geostrophy are named methods whose step is the centred difference, under the new verb `differentiate`; the difference left the seeds.
+Declared near the equator, only the blended form ([Lagerloef et al. 1999](https://doi.org/10.1029/1999JC900197)) is admitted: `dynamical_balance` says a balance fails where its leading term vanishes.
+
+### 17. Tracking ocean eddies
+
+> From a year of daily sea level anomaly maps, find every mesoscale eddy: when it was first seen, how long it lived, how large it grew and its peak anomaly, whose sign is its polarity.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| mark | above a reference, both signs | admitted | |
+| label each day | connected components | admitted | |
+| link | overlap with the day before | admitted | daily maps are declared `well_sampled`: an eddy overlaps itself from one day to the next |
+| link | nearest centroid within a radius | admitted | slower; the only one left when the frames are too far apart |
+| summarise, per eddy | region summary | admitted | |
+
+The mark, the labelling and the summary are the heatwave sentence's general steps, used by another application; the link is the new verb `track`.
+The heatwave sentence joined its days into one labelling of space and time; this one labels each day and links them, which is what [Chelton, Schlax and Samelson (2011)](https://doi.org/10.1016/j.pocean.2011.01.002) do, and what `identity_through_time` explains.
+
+### 18. Filling cloud gaps
+
+> Fill the cloud gaps in a month of daily sea surface temperature images of a coastal sea, and say how large the error is where clouds were.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| fill | EOF reconstruction (DINEOF) | admitted | |
+| error | hold out values in the shapes of real clouds | admitted | |
+| error | hold out values at random | wrong answer | the sentence declares the gaps not `missing_at_random` |
+
+From [Beckers and Rixen (2003)](https://doi.org/10.1175/1520-0426(2003)020%3C1839:ECADFF%3E2.0.CO;2).
+The reconstruction's step is the singular value decomposition, which left the seeds.
+`missing_not_at_random` is the principle behind the verdict: clouds come with the weather under them, so scattered held-out pixels with clear neighbours give an error far too small.
+
+### 19. Forecasting sea level
+
+> Forecast the sea level anomaly map ten days ahead from the maps of the last month, and say whether such forecasts, made from each day of the past year, beat persisting the latest map.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| forecast | linear inverse model | admitted | |
+| score | squared-error skill against persistence | admitted | |
+| score | difference, ratio | wrong answer | not a decision |
+
+The first sentence to use the verb `forecast`.
+Persistence is a step of the score and offers no answer of its own: it is the forecast that costs nothing, against which [Murphy (1988)](https://doi.org/10.1175/1520-0493(1988)116%3C2417:SSBOTM%3E2.0.CO;2) scores the rest (`reference_forecast`).
+
+### 20. Attributing a heatwave to warming
+
+> From 70 years of a region's hottest day each year and the global mean temperature, say how much more likely last summer's hottest day has become than in a climate 1.2 °C cooler, with an interval.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| fit | posterior sampling | admitted | |
+| fit | maximum likelihood | wrong answer | 70 maxima for four parameters are not `asymptotic_regime` |
+| fit | bootstrap | wrong answer | the record warms, so the years are not interchangeable |
+| fit | L-moments | wrong answer | no interval |
+| ratio | probability ratio, on every draw | admitted | |
+
+The return-period sentence's fit, with global warming as the covariate in place of time; the same three methods are ruled out for the same reasons.
+The protocol is [Philip et al. (2020)](https://doi.org/10.5194/ascmo-6-177-2020)'s, of which this is the observational step only; `counterfactual` says the answer rests on a model of a climate never observed.
+
+### 21. Mapping a flood
+
+> From a SAR scene taken after a flood and one taken before, map the newly flooded area, and say how sure each cell is.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| difference | difference, element by element | admitted | |
+| classify | two Gaussians fitted on tiles that hold both classes | admitted | |
+| classify | two Gaussians fitted on the whole scene | wrong answer | a flood over a few per cent of the scene leaves no second peak (`bimodal_histogram` false) |
+| classify | threshold mask, learned segmentation | wrong answer | a label, not a probability |
+
+From [Martinis, Twele and Voigt (2009)](https://doi.org/10.5194/nhess-9-303-2009), and the first sentence of the `floods` application and of a radar sensor.
+The principle is `bimodality`: a threshold separates two classes only where both are present.
+
+### 22. Comparing two detectors
+
+> From two detectors' decisions on the same labelled scenes, say whether the new one is right more often than the old one, with at most a 5 % chance of saying so wrongly.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| compare | McNemar's test | admitted | |
+| compare | two-proportion test | wrong answer | it needs independent samples, and the two are scored on the same scenes (`paired_samples`) |
+| compare | the plume tests, summed excess | wrong answer | each decides about one scene or one series |
+
+[Dietterich (1998)](https://doi.org/10.1162/089976698300017197) found McNemar's test the only one with an acceptable type I error when each method can be run once; `paired_comparison` says why.
+
+### 23. Measuring labeller agreement
+
+> From two labellers' plume masks on the same two hundred scenes, say how far they agree beyond chance, with an interval.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| agreement | Cohen's kappa, scenes resampled | admitted | |
+| agreement | share of pixels labelled alike | wrong answer | background covers most of every scene, so chance agreement is not negligible |
+
+From [Cohen (1960)](https://doi.org/10.1177/001316446002000104); the principle is `chance_agreement`.
+
+### 24. Choosing scenes to label
+
+> From ten thousand unlabelled scenes and the detector's score on each, pick the two hundred whose labels would most improve the detector, within a day of one labeller's time.
+
+| Clause | Method | Verdict | Why |
+| --- | --- | --- | --- |
+| pick | least confident first | admitted | |
+| pick | quality flag, run length, the other selections | wrong answer | they keep what passes a test, not what teaches most |
+
+From the survey of [Settles (2009)](https://minds.wisc.edu/handle/1793/60660).
+The first cost in the criterion `human_effort`: two hundred scenes at 2.4 minutes each are eight hours.
+`sampling_bias` is why the labelled set no longer says how often plumes occur.
+
+### What they reused, and what they had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| Seeds bound | 3 | density clustering, the centred difference (as a step of geostrophy), the singular value decomposition (as a step of the EOF reconstruction and the linear inverse model) |
+| Seeds moved to a new verb | 2 | k-means to `cluster`, the spectral derivative to `differentiate` |
+| Contracts edited on binding | 1 | density clustering reads coordinates, not features |
+| Older strategies reused | 13, with their steps | the heatwave's mark, labelling and summary for the eddies; the return period's three fits and their steps for the attribution; the quality flag for the inversion; the sample mean for the sources; the difference for the flood |
+| Added, domain | 61 nouns, 24 clauses, 13 sentences | methane 21, 8 and 4; ocean 21, 9 and 4; extremes 4, 2 and 1; floods 5, 2 and 1; geoapps 10, 3 and 3 |
+| Added, core | 2 criteria, 6 properties | `latency`, `human_effort`; `away_from_equator`, `missing_at_random`, `bimodal_histogram`, `detection_probability_known`, `paired_samples`, `chance_agreement_negligible` |
+| Added, general | 3 verbs, 14 principles, 26 strategies | `cluster`, `differentiate`, `track`; one or two principles per sentence (above) |
+
+No new question kind was needed: the eleven there already were cover all thirteen.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| logistic regression | plumax `LogisticPOD`, `LogLogisticPOD` | read | a family of detection models sampled with NumPyro, not fitted by maximum likelihood |
+| ratio, element by element | plumax `log_flux_wind_ratio` | read | the logarithm of the ratio |
+| thinned marked point process | plumax `tmtpp_iw_model`, `total_emission` | read | more than the entry: per-event evidence, a registry of intensities, a union of instruments |
+| f-plane geostrophy | xrops `geostrophic_velocities` | read | no error carried; nothing stops it at the equator |
+| EOF reconstruction | xrops `eof`, `eof_reconstruct` | read | the steps of DINEOF without its loop |
+| probability ratio | pyrox-xtreme `nonstationary_return_period` | read | return periods at given covariates; the ratio is the inverse ratio of two |
+| analytical inversion | radtrax `gauss_newton_posterior`, `averaging_kernel`, `degrees_of_freedom_for_signal` | read | a per-scene 3D-Var retrieval with a lazy Hessian; the averaging kernel and its trace are the same quantities |
+| skill score | xrops `rmse_skill_scores` | read | RMSE against the truth, with no reference forecast |
+| mixture over the whole scene | geoops `otsu_threshold`, `PixelwiseGMM` | read | one cut with no probability, or a mixture on every pixel |
+| the other 17 | none | searched, not found | nothing in the stack tracks features, anti-joins within a radius, holds out values to score a gap fill, compares two classifiers or raters, fits a linear inverse model, or chooses what to label |
+
+### Limits
+
+- Selection budgets only time, memory and accuracy. `latency` and `human_effort` are stated on strategies and in two sentences' budgets, and nothing compares them yet.
+- Every accuracy of the batch is "to be measured": no bench scenario exists for any of the thirteen.
+- Strategies whose verb is a core verb are judged for every clause of that core: the singular value decomposition, bound as a step, now shows as a wrong answer beside the methane flux's unit conversion and the return period's summary.
+- The persistence mean, the binned detection share and the random holdout are in the knowledge base to be ruled out. They are what is often done, and the knowledge base says why not here.
+- The attribution sentence is the observational step of the protocol only; the climate models it also asks for are in the residue.
 
 ## Across the first seven sentences
 

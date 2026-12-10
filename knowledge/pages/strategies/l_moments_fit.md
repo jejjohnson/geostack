@@ -45,6 +45,7 @@ Settings: `family` = `gaussian`.
 
 ## Where it is used
 
+- `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 

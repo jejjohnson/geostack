@@ -1,0 +1,31 @@
+# Domain layer, geoscience, ocean: nouns of the cloud gap-filling sentence.
+- id: sst_values
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: Daily sea surface temperature on a regular grid, where the sky was clear.
+  declares: {units: "K"}
+- id: sst_clear_mask
+  layer: domain
+  part: noun
+  is: label_time_grid_field
+  summary: Whether each cell on each day was seen through clear sky.
+  declares: {units: "1"}
+- id: sst_images
+  layer: domain
+  part: noun
+  summary: A month of daily sea surface temperature images, with where each one was clear.
+  parts: {values: sst_values, observed: sst_clear_mask}
+  main: values
+- id: sst_filled
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The same images with a value in every cell, the clouded ones filled.
+  declares: {units: "K"}
+- id: sst_gap_error
+  layer: domain
+  part: noun
+  is: scalar_estimate
+  summary: The typical error of a filled value where a cloud was.
+  declares: {units: "K"}

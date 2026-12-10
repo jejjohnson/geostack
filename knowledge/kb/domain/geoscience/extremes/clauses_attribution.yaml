@@ -1,0 +1,48 @@
+# Domain layer, geoscience, extremes: the clauses of the attribution sentence. The fit is
+# the return-period sentence's, with global warming in place of time as the covariate.
+- id: fit_maxima_against_warming
+  layer: domain
+  part: clause
+  rung: step
+  verb: fit_distribution
+  text: fit the distribution of the hottest days, letting its location move with global warming
+  input: hottest_day_by_year
+  given: []
+  output: gev_fit
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    maximum_likelihood: &warming_fit_binding
+      inputs: {sample: hottest_day_by_year.values, covariate: hottest_day_by_year.covariate}
+      outputs: {draws: gev_fit}
+      units: {value: "K", covariate: "K", parameter: "one per parameter"}
+      settings: {family: generalised_extreme_value, trend: linear_in_covariate}
+      dims: {sample: [year]}
+      # n values, p parameters; I iterations of a fit, B resamples, K draws of L gradients each.
+      sizes: {n: 70, p: 4, I: 200, B: 1000, K: 4000, L: 20}
+    bootstrap_interval: *warming_fit_binding
+    posterior_sampling: *warming_fit_binding
+
+- id: read_probability_ratio
+  layer: domain
+  part: clause
+  rung: step
+  verb: summarise_distribution
+  text: say how many times more likely a day this hot is now than in a climate cooler by the warming since then
+  input: gev_fit
+  given: [reference_level, warming_levels]
+  output: probability_ratio_draws
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    gev_probability_ratio:
+      inputs:
+        parameters: gev_fit
+        level: reference_level
+        covariate: warming_levels
+      outputs: {ratio: probability_ratio_draws}
+      units: {parameter: "one per parameter", value: "K", covariate: "K"}
+      dims: {epoch: [epoch]}
+      # One set of parameters gives one ratio; every draw gives the interval.
+      lifted_over: [draw]
+      sizes: {p: 4, draw: 4000}

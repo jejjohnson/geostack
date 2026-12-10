@@ -42,9 +42,12 @@ Settings: `good` = `0`.
 
 ## Where it is used
 
+- `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives all_that_pass).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives all_that_pass).
 - `find_heatwave_events`, clause `keep_persistent_heat`: unbound (no binding from the clause's nouns to its contract).
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives all_that_pass).
+- `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives all_that_pass).
+- `invert_basin_emissions`, clause `select_valid_soundings`: admitted. It is in the plan selection chose.
 - `map_methane_column`, clause `select_valid_soundings`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `select_valid_tracks`: admitted. It is in the plan selection chose.
 - `map_sea_surface_height`, clause `select_valid_tracks`: admitted. It is in the plan selection chose.

@@ -232,3 +232,33 @@
       - '\text{keep } \pi(1), \ldots, \pi(k)'
     numpy: "np.argpartition(-keys, k)[:k]"
     sql: "SELECT id FROM t ORDER BY key DESC LIMIT 10"
+
+- id: elementwise_ratio
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: combine
+  aliases: [scaled variable]
+  summary: Divide one collection by another, element by element, to get the ratio an outcome depends on.
+  hides: >-
+    That the two are aligned on the same elements, and that the denominator is never near
+    zero: a calm day with almost no wind sends the ratio to infinity.
+  math: "r_i = a_i / b_i"
+  contract:
+    inputs:
+      numerator: {dims: ["{element}"], units: "{top}"}
+      denominator: {dims: ["{element}"], units: "{bottom}"}
+    outputs:
+      ratio: {dims: ["{element}"], units: "{top} / ({bottom})"}
+  satisfies:
+    - {question: point_value, requirement: ratio_per_element}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [element]}
+  requires: [dimensionless_scaling, units_bookkeeping]
+  notations:
+    tex:
+      - 'r_i = a_i / b_i'
+    numpy: "ratio = numerator / denominator"

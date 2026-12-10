@@ -63,6 +63,13 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "ime_flux": "admitted",
         "steady_mass_balance": "unbound",
         "cross_sectional_flux": "admitted",
+        # words of later sentences, offered for the same verbs and ruled out by
+        # the answer they give: a grid of emissions, a probability per cell, a
+        # factorisation
+        "analytical_bayesian_inversion": "wrong_answer",
+        "split_based_mixture": "wrong_answer",
+        "global_mixture": "wrong_answer",
+        "singular_value_decomposition": "wrong_answer",
     }
 
 

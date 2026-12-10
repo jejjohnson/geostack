@@ -931,3 +931,256 @@
   status: not_found
   searched: >-
     The four capability indexes and the source of the libraries under references/, at their pinned commits, for "prun", "row_group", "filters=", "pushdown" and "partition". geocatalog writes a catalogue in Hive partitions by year, month and day so that a reader can prune, and passes filters to its sources; nothing in the stack reads a table by its pieces' bounds.
+
+# --- the December 2026 batch of sentences: read at the pinned commits ---
+- id: plumax.logistic_regression
+  layer: implementation
+  part: implementation
+  strategy: logistic_regression
+  repo: jejjohnson/plumax
+  commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/population/_src/pod.py, name: LogisticPOD, line: 241}
+    - {path: src/plumax/population/_src/pod.py, name: LogLogisticPOD, line: 296}
+    - {path: src/plumax/population/_src/fitting.py, name: run_mcmc, line: 174}
+  differs: >-
+    A family of probability-of-detection models (logistic in the rate, log-logistic, probit, complementary log-log, several covariates) whose parameters are sampled with NumPyro, not fitted by maximum likelihood.
+
+- id: plumax.elementwise_ratio
+  layer: implementation
+  part: implementation
+  strategy: elementwise_ratio
+  repo: jejjohnson/plumax
+  commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/population/_src/pod.py, name: log_flux_wind_ratio, line: 154}
+  differs: It returns the logarithm of the rate over the wind, the predictor of the detection models, not the ratio itself.
+
+- id: plumax.thinned_marked_point_process
+  layer: implementation
+  part: implementation
+  strategy: thinned_marked_point_process
+  repo: jejjohnson/plumax
+  commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/population/_src/fitting_iw.py, name: tmtpp_iw_model, line: 157}
+    - {path: src/plumax/population/_src/totals.py, name: total_emission, line: 188}
+  differs: >-
+    More than the entry: each event's rate enters through importance-weighted evidence from its own posterior, the intensity comes from a registry (diurnal, seasonal, renewal), and several instruments' detection probabilities combine as a union with their coverage. The Poisson process is pyrox-xtreme's.
+
+- id: geotoolz.f_plane_geostrophy
+  layer: implementation
+  part: implementation
+  strategy: f_plane_geostrophy
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/ocn/_src/kinematics.py, name: geostrophic_velocities, line: 164}
+  differs: >-
+    No error is carried from the height to the current. The Coriolis parameter is used wherever it is given, so nothing stops the division near the equator; an (f₀, β) tuple gives a β-plane f, not the equatorial form.
+
+- id: geotoolz.eof_reconstruction
+  layer: implementation
+  part: implementation
+  strategy: eof_reconstruction
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/transforms/_src/eof.py, name: eof, line: 10}
+    - {path: packages/xrtoolz-ops/src/xrops/transforms/_src/eof.py, name: eof_reconstruct, line: 118}
+  differs: >-
+    A decomposition and a reconstruction of a field, which are the steps of DINEOF, without the loop that fills the gaps and the choice of the number of modes by held-out values.
+
+- id: pyrox.gev_probability_ratio
+  layer: implementation
+  part: implementation
+  strategy: gev_probability_ratio
+  repo: jejjohnson/pyrox
+  commit: ef0ce2bf19f53bf4556421b607f30fcc9c36859a
+  stack_layer: GeoML
+  status: read
+  symbols:
+    - {path: packages/pyrox-xtreme/src/pyrox_xtreme/primitives/nonstationary.py, name: nonstationary_return_period, line: 137}
+  differs: It gives return periods at given values of the covariate; the probability ratio is the inverse ratio of two of them, not a function of its own.
+
+- id: radtrax.analytical_bayesian_inversion
+  layer: implementation
+  part: implementation
+  strategy: analytical_bayesian_inversion
+  repo: jejjohnson/radtrax
+  commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/var3d/diagnostics.py, name: gauss_newton_posterior, line: 89}
+    - {path: src/radtrax/retrieval/var3d/diagnostics.py, name: averaging_kernel, line: 170}
+    - {path: src/radtrax/retrieval/var3d/diagnostics.py, name: degrees_of_freedom_for_signal, line: 250}
+  differs: >-
+    A per-scene 3D-Var retrieval: the posterior is a Laplace approximation at the minimum and the averaging kernel a lazy operator from the Hessian, not a closed-form inversion of a grid of emissions with an explicit Jacobian. The averaging kernel and its trace are the same quantities.
+
+- id: geotoolz.mse_skill_score
+  layer: implementation
+  part: implementation
+  strategy: mse_skill_score
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/metrics/_src/composite.py, name: rmse_skill_scores, line: 15}
+  differs: >-
+    RMSE diagnostics of a prediction against one reference field (the truth); there is no reference forecast, such as persistence, against which the prediction's error is compared.
+
+- id: geotoolz.global_mixture
+  layer: implementation
+  part: implementation
+  strategy: global_mixture
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/geotoolz-ops/src/geoops/segment/_src/array.py, name: otsu_threshold, line: 61}
+    - {path: packages/geotoolz-ops/src/geoops/learn/_src/operators.py, name: PixelwiseGMM, line: 395}
+  differs: >-
+    Otsu's threshold over the whole array gives one cut and no probability; the pixelwise Gaussian mixture gives probabilities, fitted on every pixel. Neither cuts the scene into tiles that hold both classes.
+
+# --- the December 2026 batch: searched and not found ---
+- id: geostack.binned_detection_fraction
+  layer: implementation
+  part: implementation
+  strategy: binned_detection_fraction
+  status: not_found
+  searched: >-
+    plumax's population package at the commit above, for "bin", "histogram" and "fraction" among its detection-probability functions. Every model there is a smooth curve; none is a share per bin.
+
+- id: geostack.persistence_weighted_mean
+  layer: implementation
+  part: implementation
+  strategy: persistence_weighted_mean
+  status: not_found
+  searched: >-
+    plumax's population package, for "persistence" and "persistency". persistency.py holds expected counts, occurrence probabilities and waiting times of a point process, not the product of the share of overpasses seen and the mean rate seen.
+
+- id: geostack.blended_beta_plane_geostrophy
+  layer: implementation
+  part: implementation
+  strategy: blended_beta_plane_geostrophy
+  status: not_found
+  searched: >-
+    xrops (geotoolz) at the commit above, for "geostroph", "equator" and "beta". geostrophic_velocities takes a β-plane f but keeps the first-derivative form, which still divides by f; no second-derivative equatorial form and no blend.
+
+- id: geostack.overlap_tracking
+  layer: implementation
+  part: implementation
+  strategy: overlap_tracking
+  status: not_found
+  searched: >-
+    The source of the libraries under references/, for "track", "eddy", "link" and "overlap". xrops has eddy kinetic energy and geoops a feature-detection operator; nothing links features from one frame to the next.
+
+- id: geostack.nearest_centroid_tracking
+  layer: implementation
+  part: implementation
+  strategy: nearest_centroid_tracking
+  status: not_found
+  searched: The same search as for overlap tracking, plus "centroid"; nothing links features between frames.
+
+- id: geostack.distance_anti_join
+  layer: implementation
+  part: implementation
+  strategy: distance_anti_join
+  status: not_found
+  searched: >-
+    The source of the libraries under references/, for "sjoin", "anti", "within_distance" and "radius". The attribution code pairs plumes with their nearest facility; nothing keeps the points with no partner within a radius.
+
+- id: geostack.cloud_shaped_holdout
+  layer: implementation
+  part: implementation
+  strategy: cloud_shaped_holdout
+  status: not_found
+  searched: >-
+    geotoolz's restore and transforms modules and vardax, for "cross_valid", "holdout" and "held_out". The gap fillers (nearest, inverse distance, Laplacian, biharmonic) return no error.
+
+- id: geostack.random_holdout
+  layer: implementation
+  part: implementation
+  strategy: random_holdout
+  status: not_found
+  searched: The same search as for the cloud-shaped holdout; nothing holds out values to score a gap fill.
+
+- id: geostack.cohens_kappa
+  layer: implementation
+  part: implementation
+  strategy: cohens_kappa
+  status: not_found
+  searched: >-
+    The source of the libraries under references/, for "kappa", "cohen" and "agreement". The only kappas are parameters of a multi-output GP kernel in pyrox.
+
+- id: geostack.percent_agreement
+  layer: implementation
+  part: implementation
+  strategy: percent_agreement
+  status: not_found
+  searched: The same search as for Cohen's kappa; no agreement between two raters is computed anywhere in the stack.
+
+- id: geostack.mcnemar_test
+  layer: implementation
+  part: implementation
+  strategy: mcnemar_test
+  status: not_found
+  searched: The source of the libraries under references/, for "mcnemar", "paired" and "contingency"; nothing compares two classifiers.
+
+- id: geostack.two_proportion_z_test
+  layer: implementation
+  part: implementation
+  strategy: two_proportion_z_test
+  status: not_found
+  searched: The source of the libraries under references/, for "proportion" and "ztest"; nothing.
+
+- id: geostack.split_based_mixture
+  layer: implementation
+  part: implementation
+  strategy: split_based_mixture
+  status: not_found
+  searched: >-
+    geotoolz's segment and learn modules, for "split", "tile", "bimodal" and "ashman". Otsu's threshold and a pixelwise Gaussian mixture work on the whole array (see the link of global_mixture).
+
+- id: geostack.linear_inverse_model
+  layer: implementation
+  part: implementation
+  strategy: linear_inverse_model
+  status: not_found
+  searched: >-
+    xrops, vardax and filterax, for "linear_inverse", "propagator" and "lagged". xrops decomposes a field into EOFs; nothing fits an operator that carries their amplitudes forward.
+
+- id: geostack.persistence_forecast
+  layer: implementation
+  part: implementation
+  strategy: persistence_forecast
+  status: not_found
+  searched: The same search as for the linear inverse model, plus "persistence"; geotoolz's hits are about Carbon Mapper's source persistence, not a forecast.
+
+- id: geostack.perturbation_jacobian
+  layer: implementation
+  part: implementation
+  strategy: perturbation_jacobian
+  status: not_found
+  searched: >-
+    plumax and radtrax, for "jacobian". plumax's coupled fit takes the Jacobian of its stacked prediction by forward-mode differentiation (a private helper of fit_diagnostics), and radtrax's instruments have Jacobian methods; no transport model is run once per unknown.
+
+- id: geostack.uncertainty_sampling
+  layer: implementation
+  part: implementation
+  strategy: uncertainty_sampling
+  status: not_found
+  searched: The source of the libraries under references/, for "active", "acquisition", "uncertainty_sampling" and "query"; nothing chooses what to label.

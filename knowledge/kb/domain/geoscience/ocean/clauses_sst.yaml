@@ -1,0 +1,38 @@
+# Domain layer, geoscience, ocean: the clauses of the cloud gap-filling sentence.
+- id: reconstruct_under_clouds
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: fill the clouded cells from the patterns that the clear cells repeat in space and time
+  input: sst_images
+  given: []
+  output: sst_filled
+  preserves: []
+  question: {kind: point_value, requirement: best_estimate_per_cell}
+  bindings:
+    eof_reconstruction:
+      inputs: {values: sst_images.values, observed: sst_images.observed}
+      outputs: {filled: sst_filled}
+      units: {value: "K"}
+      # I iterations of r patterns over T days and N cells.
+      sizes: {I: 50, r: 10, T: 31, N: 20000}
+
+- id: estimate_gap_error
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: hide some clear cells, fill them again, and say how far the filled values are from the ones hidden
+  input: sst_filled
+  given: [sst_images]
+  output: sst_gap_error
+  preserves: []
+  question: {kind: point_value, requirement: error_where_missing}
+  bindings:
+    cloud_shaped_holdout: &gap_error_binding
+      inputs: {values: sst_images.values, observed: sst_images.observed, filled: sst_filled}
+      outputs: {error: sst_gap_error}
+      units: {value: "K"}
+      sizes: {R: 5, I: 50, r: 10, T: 31, N: 20000}
+    random_holdout: *gap_error_binding

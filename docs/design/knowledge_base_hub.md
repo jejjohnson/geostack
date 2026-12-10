@@ -52,20 +52,22 @@ It is an experiment in the geobench repository, and its results enter the encycl
 | --- | --- | --- | --- |
 | [The Lexicon](#design-knowledge-base-lexicon) | the knowledge base read as four books, with a progress board each; [open it](./pages/lexicon.html) | you want to browse the entries, or see how far each book has come | built; written from the entries at every docs build |
 | [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
-| [Eleven sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
+| [Twenty-four sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
 
 Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
 
 ## The literature
 
-Eleven sentences, in four applications:
+Twenty-four sentences, in six applications:
 
 | Application | Sentences |
 | --- | --- |
-| methane | estimate a flux; detect a plume; map a column; rank facilities by methane they did not report; find when an emission rate changed |
-| ocean | map sea level; find the dominant tides; estimate a sea level trend |
-| extremes | find heatwaves; estimate a return period |
+| methane | estimate a flux; detect a plume; map a column; rank facilities by methane they did not report; find when an emission rate changed; estimate a detection probability; estimate annual emissions from overpasses; group detections into sources for a watchlist; invert a basin's emissions |
+| ocean | map sea level; find the dominant tides; estimate a sea level trend; derive geostrophic currents; track eddies; fill cloud gaps; forecast sea level |
+| extremes | find heatwaves; estimate a return period; attribute a heatwave to warming |
+| floods | map a flood from two radar scenes |
+| geoapps | compare two detectors; measure labeller agreement; choose scenes to label |
 | catalogue | find the scenes over a site |
 
 An application may not build on another: what two of them share has to be an entry of the general layer.

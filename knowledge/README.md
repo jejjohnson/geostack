@@ -5,7 +5,7 @@ A problem is a sentence: it is parsed into clauses, and a method is chosen for e
 The same entries are meant to serve four uses: document, learn, decipher and improve.
 
 The design is in [docs/design/knowledge_base.md](../docs/design/knowledge_base.md).
-The eleven sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
+The twenty-four sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
 
 This folder is self-contained: its own `pyproject.toml`, its own tests, and no import from the rest of the repository.
 The tools in `geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
@@ -26,7 +26,7 @@ kb/                          the knowledge base itself, as YAML entries
 evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
 pages/strategies/            one page per strategy, written from the entries
 geokb/                       tools: load, validate, select, render, browse, reuse, evidence
-tests/                       the eleven sentences: entries, joins, selection, reuse
+tests/                       the twenty-four sentences: entries, joins, selection, reuse
 ```
 
 An application may build on the core, the general layer and the field's shared nouns, and never on another application.
@@ -49,7 +49,7 @@ pytest
 
 ## Status
 
-Eleven sentences are written, checked and selected; the last four are the first to use methods seeded from the courses.
+Twenty-four sentences are written, checked and selected: eleven from the first designs and the course seeds, and thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper.
 
 | Sentence | Application | What it exercises |
 | --- | --- | --- |
@@ -64,14 +64,28 @@ Eleven sentences are written, checked and selected; the last four are the first 
 | Name the five frequencies at which the sea level at a tide gauge varies most, from a year of readings with gaps of up to several days | ocean | readings that are not evenly spaced, two readings that the gaps decide between |
 | Say how fast the sea has been rising at a tide gauge, and how sure that is, from 30 years of hourly sea level | ocean | a table operation ahead of a fit, an error that the plain fit states wrongly |
 | List the scenes of a catalogue, kept as files, that were taken in one month and whose box meets a box around one site, newest first | catalogue | methods that live at rest, where the cost is what is read |
+| Give the probability of detecting a plume as a function of source rate over wind speed | methane | a yes-or-no outcome fitted on a ratio |
+| Estimate a facility's mean emission rate over a year of overpasses, allowing for plumes the satellite missed | methane | an overpass with no plume as evidence; the curve of the sentence above, given |
+| Group a month of detections into sources and list those not on the watchlist, within a day | methane | clustering, an anti-join, a latency |
+| Estimate the emissions of each cell of a basin from a month of soundings and an inventory, with the averaging kernel | methane | a transport Jacobian, an answer that says how much is the prior |
+| Compute the surface geostrophic currents and their errors from a sea level map, away from the equator | ocean | a sentence that starts from another's answer, a balance that fails at the equator |
+| Find every eddy in a year of daily sea level maps | ocean | the same feature on two days, the heatwave's steps in another application |
+| Fill the cloud gaps of a month of sea surface temperature images, and say how large the error is under the clouds | ocean | gaps that are not random |
+| Say whether ten-day forecasts of the sea level map beat persistence | ocean | the first forecast, a reference that costs nothing |
+| Say how much more likely last summer's hottest day has become than in a climate 1.2 °C cooler | extremes | a climate never observed |
+| Map a flood from two radar scenes, with how sure each cell is | floods | a rare class that a threshold over the whole scene cannot see |
+| Say whether a new detector is right more often than the old one on the same scenes | geoapps | paired evidence |
+| Say how far two labellers agree beyond chance | geoapps | agreement that chance gives |
+| Pick the two hundred scenes whose labels would most improve the detector, within a day of labelling | geoapps | a cost that is a person's time |
 
 Not there yet:
 
 - Most costs are illustrative. The bench has run the two flux methods and the two detection tests, each on one scenario at the referee rung; selection shows what it found beside a plan as a caveat and ranks on the declared costs.
 - Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules here hold, and each points at the metrics file the run wrote (`exercised_in`, `evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
-- Nine of the 57 general strategies serve two applications. Twenty-four have only ever served methane.
-- Nothing computes: the last three sentences are checked for their joins, their dims and their selection, and no code runs them.
+- Fourteen of the 98 general strategies that are not seeds serve two or more applications. Thirty-three have only ever served methane, and six are reached by no plan.
+- Nothing computes for most sentences: they are checked for their joins, their dims and their selection, and no code runs them. No bench scenario exists for the thirteen from the applications.
+- Selection budgets time, memory and accuracy only; `latency` and `human_effort` are stated and not compared.
 
 ## The bench is elsewhere
 

@@ -1,0 +1,31 @@
+# Domain layer, geoscience, floods: nouns of the flood mapping sentence.
+- id: sar_backscatter_after
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Radar backscatter of a SAR scene taken after the flood, in decibels, on the scene's grid.
+  declares: {units: "dB"}
+- id: sar_backscatter_before
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: Radar backscatter of a SAR scene of the same orbit taken before the flood, on the same grid.
+  declares: {units: "dB"}
+- id: sar_scene_pair
+  layer: domain
+  part: noun
+  summary: Two SAR scenes of the same place, after and before the flood.
+  parts: {after: sar_backscatter_after, before: sar_backscatter_before}
+  main: after
+- id: backscatter_change
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: How much the backscatter fell from before to after the flood in each cell; open water is dark, so a flood is a large fall.
+  declares: {units: "dB"}
+- id: flood_probability
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The probability that each cell is newly flooded.
+  declares: {units: "1"}

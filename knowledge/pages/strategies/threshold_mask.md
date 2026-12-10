@@ -57,6 +57,8 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 - `estimate_heat_return_period`, clause `mark_exceedances`: unbound (no binding from the clause's nouns to its contract).
 - `estimate_methane_flux`, clause `mask_plume`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `mark_hot_days`: unbound (no binding from the clause's nouns to its contract).
+- `map_flood_extent`, clause `classify_flooded_cells`: wrong answer (asked for probability_per_cell; it gives one_label_per_cell).
+- `track_ocean_eddies`, clause `mark_eddy_cells`: unbound (no binding from the clause's nouns to its contract).
 
 ## In GeoStack
 

@@ -54,7 +54,9 @@ Settings: `reduction` = `sum`.
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: admitted. It is in the plan selection chose.
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives one_value_per_group).
+- `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_group).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_group).
+- `track_ocean_eddies`, clause `summarise_eddy`: wrong answer (asked for records_with_attributes; it gives one_value_per_group).
 
 ## In GeoStack
 

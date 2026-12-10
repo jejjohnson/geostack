@@ -46,10 +46,13 @@ m = median(x);  s = 1.4826 · median|x − m|;  variance = s²
 
 ## Where it is used
 
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives usual_level_and_spread).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives usual_level_and_spread).
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives usual_level_and_spread).
 - `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives usual_level_and_spread).
 - `find_emission_change`, clause `estimate_baseline_flux`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives usual_level_and_spread).
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives usual_level_and_spread).
 
 ## In GeoStack
 

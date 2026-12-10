@@ -46,6 +46,7 @@ Q = U λ,  λ = m / L
 A step of [`cross_sectional_flux`](cross_sectional_flux.md), [`ime_flux`](ime_flux.md).
 
 - `estimate_methane_flux`, clause `quantify_flux`: unbound (no binding from the clause's nouns to its contract).
+- `invert_basin_emissions`, clause `invert_emissions_analytically`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
 

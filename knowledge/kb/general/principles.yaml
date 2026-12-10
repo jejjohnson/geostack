@@ -51,3 +51,73 @@
   part: principle
   statement: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
   reveals: [intervals that are too narrow, a rate of events that is too high]
+- id: dimensionless_scaling
+  layer: general
+  part: principle
+  statement: When an outcome depends on several quantities only through their ratio, the ratio is the variable to fit on, and data from different conditions line up along it.
+  reveals: [one curve per wind speed where one curve would do]
+- id: intermittency
+  layer: general
+  part: principle
+  statement: A source that emits only part of the time has a total set by how often it is on as much as by how strongly, so a mean over the times it was seen overstates it.
+  reveals: [annual totals far above inventories for sources seen once]
+- id: detection_bias
+  layer: general
+  part: principle
+  statement: An observation that saw nothing is not an observation of zero when the instrument misses weak signals, so the detected values are a biased sample of the true ones.
+  reveals: [totals that change with the detection limit of the instrument]
+- id: information_content
+  layer: general
+  part: principle
+  statement: Observations constrain only some combinations of the unknowns; the rest of the answer is the prior, and the averaging kernel says which is which.
+  reveals: [a map that looks like the inventory wherever the satellite saw little]
+- id: localisation_error
+  layer: general
+  part: principle
+  statement: Each instrument places a signal with its own error, so detections of one source by different instruments scatter by the coarsest of those errors.
+  reveals: [one source counted as several, or two sources merged]
+- id: dynamical_balance
+  layer: general
+  part: principle
+  statement: A diagnostic relation between fields, such as geostrophy, holds only where the terms it drops are small, and fails where its leading term vanishes.
+  reveals: [currents that grow without bound near the equator]
+- id: identity_through_time
+  layer: general
+  part: principle
+  statement: A feature seen at two times is the same feature only if it moved less than the distance to its neighbours, so the time between frames sets what can be tracked.
+  reveals: [tracks that jump between features, lifetimes that depend on the sampling]
+- id: missing_not_at_random
+  layer: general
+  part: principle
+  statement: When whether a value is missing depends on the value itself or on what causes it, the observed values are not a sample of the missing ones, and errors measured where data exist understate those where they do not.
+  reveals: [a gap-filled field that is too smooth or too warm under clouds]
+- id: reference_forecast
+  layer: general
+  part: principle
+  statement: A forecast is skilful only by comparison with a forecast that costs nothing, such as persistence or climatology, scored on the same cases.
+  reveals: [a low error that persistence also achieves]
+- id: bimodality
+  layer: general
+  part: principle
+  statement: A single threshold separates two classes only where the values of both are present and well separated; where one class is rare its peak is lost in the other.
+  reveals: [a threshold that changes with the size of the scene]
+- id: counterfactual
+  layer: general
+  part: principle
+  statement: A statement that something became more likely compares the world observed with one never observed, so it rests on a model of how the second differs.
+  reveals: [a probability ratio that changes with the covariate chosen]
+- id: sampling_bias
+  layer: general
+  part: principle
+  statement: A sample chosen for being informative is not a sample of the population, so rates and errors measured on it do not hold for the population.
+  reveals: [a detector that looks worse, or better, on the labelled set than in use]
+- id: chance_agreement
+  layer: general
+  part: principle
+  statement: Two raters who label at random still agree often when one label is common, so agreement means something only beyond what chance gives.
+  reveals: [high agreement on scenes that are almost all background]
+- id: paired_comparison
+  layer: general
+  part: principle
+  statement: Two methods scored on the same samples differ only where they disagree, so a test that treats the scores as independent wastes most of the evidence or overstates it.
+  reveals: [a difference called significant on one test set and not on another of the same size]

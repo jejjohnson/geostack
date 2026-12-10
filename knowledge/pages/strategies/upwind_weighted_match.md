@@ -53,6 +53,7 @@ Settings: `max_distance` = `2000.0`, `candidates` = `10`.
 
 - `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives one_partner_or_none).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: admitted. It is in the plan selection chose.
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives one_partner_or_none).
 
 ## In GeoStack
 

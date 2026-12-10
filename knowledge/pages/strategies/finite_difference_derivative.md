@@ -2,11 +2,9 @@
 
 Taught in: numerical methods (chapter 12), maths (chapter 6), operators (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `differentiate`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -45,6 +43,12 @@ And that noise is amplified by one over the spacing.
 | memory | `P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
 
+## Where it is used
+
+A step of [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md), [`f_plane_geostrophy`](f_plane_geostrophy.md).
+
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives second_order_in_the_spacing).
+
 ## In GeoStack
 
 **jejjohnson/gridax** (GeoNumerics), read.
@@ -63,3 +67,7 @@ On a staggered grid the difference lands on the faces, so it is second order wit
 ```numpy
 derivative = np.gradient(field, spacing, edge_order=2)
 ```
+
+## Sources
+
+- Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326: centred differences of altimetric sea level for surface currents
