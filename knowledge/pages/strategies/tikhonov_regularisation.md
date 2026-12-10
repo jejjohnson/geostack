@@ -37,13 +37,13 @@ Settings: `penalty` = `1.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `penalised_least_squares` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `m*n**2` | illustrative |
 | memory | `n**2` | illustrative |
@@ -67,6 +67,6 @@ Settings: `penalty` = `1.0`.
 estimate = np.linalg.solve(A.T @ A + penalty**2 * np.eye(A.shape[1]), A.T @ observed)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

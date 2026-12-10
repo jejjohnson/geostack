@@ -28,13 +28,13 @@ That the covariance of p channels needs many more than p samples to be estimated
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `sample_statistics` | `background_fraction` = {'min': 0.5} |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `P*C**2` | illustrative |
 | memory | `P*C + C**2` | illustrative |
@@ -79,6 +79,6 @@ mu = y.mean(axis=0)
 Sigma = np.cov(y, rowvar=False)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.

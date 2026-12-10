@@ -33,13 +33,13 @@ And that the saving comes from the answer being small: a query that overlaps mos
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `overlaps_the_query` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n + 20*m` | illustrative |
 | memory | `3*n` | illustrative |

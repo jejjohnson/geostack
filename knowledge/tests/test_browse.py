@@ -98,7 +98,9 @@ def test_every_declared_cost_is_a_claim_with_its_source(knowledge_base, data):
         for strategy in entries.by_part(knowledge_base, "strategy")
         for axis in strategy.get("costs", {})
     ]
-    found = [(c["about"], c["axis"]) for c in data["claims"] if c["source"] != "bench"]
+    found = [
+        (c["about"], c["criterion"]) for c in data["claims"] if c["source"] != "bench"
+    ]
     assert sorted(found) == sorted(declared)
     bench = [claim for claim in data["claims"] if claim["source"] == "bench"]
     assert bench and all(claim["scenario"] for claim in bench)

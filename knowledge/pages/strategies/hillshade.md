@@ -34,13 +34,13 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `illumination_per_cell` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `12*P` | illustrative |
 | memory | `3*P` | illustrative |

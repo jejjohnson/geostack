@@ -35,13 +35,13 @@ Settings: `rtol` = `1e-06`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `residual_below_tolerance` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `30*K*n` | illustrative |
 | memory | `5*n` | illustrative |

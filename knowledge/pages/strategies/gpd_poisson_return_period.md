@@ -31,13 +31,13 @@ T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ +
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `100*p` | illustrative |
 | memory | `p` | illustrative |
@@ -69,7 +69,7 @@ T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}
 1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `extreme_value_limit`: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
 - `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.

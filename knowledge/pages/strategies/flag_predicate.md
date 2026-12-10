@@ -28,13 +28,13 @@ Settings: `good` = `0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `all_that_pass` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M` | illustrative |
 | memory | `M` | illustrative |

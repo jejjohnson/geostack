@@ -32,13 +32,13 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `between_neighbours` | `well_sampled` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*m` | illustrative |
 | memory | `m` | illustrative |
@@ -68,6 +68,6 @@ f(x) \approx f_i + (f_{i+1} - f_i) \frac{x - x_i}{x_{i+1} - x_i}
 np.interp(queries, positions, values)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

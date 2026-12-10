@@ -28,13 +28,13 @@ labels = components of the graph whose nodes are marked elements and whose edges
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `one_group_per_connected_region` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*n` | illustrative |
 | memory | `2*n` | illustrative |

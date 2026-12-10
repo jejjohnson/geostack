@@ -10,7 +10,7 @@
   given: [calendar_year, year_index]
   output: annual_maxima
   preserves: []
-  answer: {kind: point_value, criterion: extreme_of_a_sample}
+  question: {kind: point_value, requirement: extreme_of_a_sample}
   bindings:
     sample_maximum:
       inputs: {values: regional_daily_temperature}
@@ -32,7 +32,7 @@
   given: []
   output: gev_fit
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     maximum_likelihood: &gev_fit_binding
       inputs: {sample: annual_maxima.values, covariate: annual_maxima.covariate}
@@ -55,7 +55,7 @@
   given: [reference_level, epoch_years]
   output: return_period_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     gev_return_period:
       inputs:
@@ -80,7 +80,7 @@
   given: []
   output: high_threshold
   preserves: []
-  answer: {kind: point_value, criterion: quantile_of_a_sample}
+  question: {kind: point_value, requirement: quantile_of_a_sample}
   bindings:
     empirical_quantile:
       inputs: {values: regional_daily_temperature}
@@ -100,7 +100,7 @@
   given: [regional_daily_temperature]
   output: exceedance_mask
   preserves: []
-  answer: {kind: assignment, criterion: one_label_per_cell}
+  question: {kind: assignment, requirement: one_label_per_cell}
   bindings:
     exceeds_reference:
       inputs: {field: regional_daily_temperature, reference: high_threshold}
@@ -119,7 +119,7 @@
   given: [regional_daily_temperature, time_in_years]
   output: cluster_peaks
   preserves: []
-  answer: {kind: element_set, criterion: one_per_cluster}
+  question: {kind: element_set, requirement: one_per_cluster}
   bindings:
     runs_declustering:
       inputs:
@@ -141,7 +141,7 @@
   given: []
   output: gpd_fit
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     maximum_likelihood: &gpd_fit_binding
       inputs: {sample: cluster_peaks.values, covariate: cluster_peaks.covariate}
@@ -164,7 +164,7 @@
   given: [reference_level, epoch_years]
   output: return_period_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     gpd_poisson_return_period:
       inputs:

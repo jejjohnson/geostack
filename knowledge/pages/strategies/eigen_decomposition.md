@@ -33,13 +33,13 @@ A v_k = λ_k v_k, with the v_k orthonormal
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `orthonormal_modes` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*n**3` | illustrative |
 | memory | `2*n**2` | illustrative |

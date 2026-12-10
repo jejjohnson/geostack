@@ -33,13 +33,13 @@ And every index is paid for at every write.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `key_in_range` | `indexed_on_key` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20 + 2*H` | illustrative |
 | memory | `H` | illustrative |

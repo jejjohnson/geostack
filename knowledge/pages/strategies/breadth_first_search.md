@@ -35,13 +35,13 @@ d(v) = the fewest edges on a path from s to v
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `ordered_list` | `by_hops_from_start` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |

@@ -32,13 +32,13 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `sum_of_unit_responses` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `N*M` | illustrative |
 | memory | `N*M` | illustrative |
@@ -68,6 +68,6 @@ y(\vect{x}_i) = \sum_j G(\vect{x}_i, \vect{s}_j) q_j
 response = green_operator(kernel, rule, receptors)(rates)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

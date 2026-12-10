@@ -33,14 +33,14 @@ And that the result covers everything seen so far, with no forgetting.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `mean_and_variance_so_far` | none |
 | `point_value` | `usual_level_and_spread` | `free_of_outliers` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `3` | illustrative |
@@ -75,7 +75,7 @@ mean += delta / n
 m2 += delta * (x - mean)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

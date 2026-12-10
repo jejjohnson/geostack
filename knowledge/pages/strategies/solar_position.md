@@ -34,13 +34,13 @@ cos θ_s = sin φ sin δ + cos φ cos δ cos h, with δ the Sun's declination an
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `sun_angles` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `200*n` | illustrative |
 | memory | `n` | illustrative |

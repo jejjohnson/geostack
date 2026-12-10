@@ -33,7 +33,7 @@
   # value, or the root of a sum of squares.
   settings: {reduction: sum}
   satisfies:
-    - {answer: point_value, criterion: one_value_per_group}
+    - {question: point_value, requirement: one_value_per_group}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*G", basis: illustrative}
@@ -70,7 +70,7 @@
       partner: {dims: ["{left}"], units: "1"}
   settings: {tolerance: "30min"}
   satisfies:
-    - {answer: assignment, criterion: latest_at_or_before}
+    - {question: assignment, requirement: latest_at_or_before}
   costs:
     time: {expr: "20*nl + 20*nr", basis: illustrative}
     memory: {expr: "nl + nr", basis: illustrative}
@@ -107,7 +107,7 @@
     outputs:
       partner: {dims: ["{left}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: equal_keys}
+    - {question: assignment, requirement: equal_keys}
   costs:
     time: {expr: "20*nl + 20*nr", basis: illustrative}
     memory: {expr: "nl + nr", basis: illustrative}
@@ -143,7 +143,7 @@
     outputs:
       candidates: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: boxes_overlap}
+    - {question: element_set, requirement: boxes_overlap}
   costs:
     time: {expr: "20*n + 40*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
@@ -178,7 +178,7 @@
       reduced: {dims: ["{element}"], units: "{value}"}
   settings: {frame: "7 days"}
   satisfies:
-    - {answer: point_value, criterion: one_value_per_row}
+    - {question: point_value, requirement: one_value_per_row}
   costs:
     time: {expr: "4*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -214,8 +214,8 @@
     outputs:
       rows: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - answer: element_set
-      criterion: key_in_range
+    - question: element_set
+      requirement: key_in_range
       preconditions: {indexed_on_key: true}
   costs:
     time: {expr: "20 + 2*H", basis: illustrative}
@@ -254,7 +254,7 @@
     outputs:
       rows: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: key_in_range}
+    - {question: element_set, requirement: key_in_range}
   costs:
     # P pieces whose bounds are compared, K rows in the pieces that are read.
     time: {expr: "2*P + 2*K", basis: illustrative}
@@ -289,7 +289,7 @@
     outputs:
       kept: {dims: ["{group}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: one_row_per_key}
+    - {question: element_set, requirement: one_row_per_key}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}

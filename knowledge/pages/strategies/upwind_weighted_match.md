@@ -37,13 +37,13 @@ Settings: `max_distance` = `2000.0`, `candidates` = `10`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `one_partner_or_none` | `wind_direction_known` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `100*nl*nr` | illustrative |
 | memory | `2*nr` | illustrative |
@@ -71,7 +71,7 @@ j(i) = \op{argmax}_{j : \Vert \vect{a}_i - \vect{b}_j \Vert \le d_\text{max}} w(
 partner = candidates[np.argmax(distance_weight * alignment_weight, axis=1)]
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

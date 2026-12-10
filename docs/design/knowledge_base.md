@@ -98,7 +98,7 @@ This doc pairs each grammar name with its keyword and drops the registry codes.
 | adverb | strategy |
 | language | notation |
 | mood | demanded answer |
-| concept | unit of mastery |
+| principle | unit of mastery |
 | method selection | selection |
 
 **Kept from jejknowledge:** method selection with one verdict per method, the residue check, keeping rejected methods, and the three causes of a dead end.
@@ -120,9 +120,9 @@ A word that passes no membership test stays out.
 | Adjective | property | changes which strategies are allowed; its value is declared on the problem | Gaussian noise, a declared prior covariance, a known wind direction |
 | Verb | action | an intent with no method and no cost | estimate, transform, invert; narrower: map, retrieve, detect |
 | Adverb | strategy | a method: a committed way of doing a verb, with a contract, costs and what it needs | by optimal interpolation, by a matched filter, by a threshold mask |
-| Mood | demanded answer | what answer is wanted, how it is judged correct, and by how much | a value with a calibrated interval; yes or no with at most one false alarm in a hundred |
+| Mood | the question asked | its kind, what counts as a good reply, and by how much | a value with a calibrated interval; yes or no with at most one false alarm in a hundred |
 | Connective | — | builds a phrase out of phrases | then, for each, given, until |
-| Concept | unit of mastery | one idea a learner holds or doesn't | sampling adequacy, the detection limit, units bookkeeping |
+| Principle | unit of mastery | a statement true of the world that explains why a method works or fails; one idea a learner holds or doesn't | sampling adequacy, the detection limit, units bookkeeping |
 
 Every word is also filed under a category (a knowledge area, below), for browsing only; categories play no part in selection.
 
@@ -130,13 +130,13 @@ Every word is also filed under a category (a knowledge area, below), for browsin
 A strategy is one method with one verb.
 Its settings are a field inside it, and its `rung` says how big it is (Syntax, below).
 
-**A mood has three parts: a kind, a criterion and parameters.**
-The kind is one of eleven (yes or no, a set, a value, a distribution, and so on).
-The criterion says how the answer is judged, and the parameters say by how much.
+**A mood has three parts: a question kind, a requirement and parameters.**
+The kind is one of eleven questions (yes or no, which ones, how much, how much and how sure, and so on).
+The requirement says what counts as a good reply, and the parameters say by how much.
 
 ```yaml
 # clause detect_plume
-answer: {kind: boolean, criterion: false_alarm_rate_at_most, params: {rate: 0.01}}
+question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
 ```
 
 The mood matters because the same noun and verb asked as a different question allow different strategies.
@@ -163,7 +163,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
-| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of answer, ten cost axes, four connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, ten criteria, four connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
@@ -470,8 +470,8 @@ A group key can then be one column, `attributed_plumes.facility`.
 
 There are two kinds of leaf, on different axes.
 A primitive is where *computation* bottoms out.
-A concept is where *understanding* bottoms out.
-Every strategy lists the concepts it requires.
+A principle is where *understanding* bottoms out.
+Every strategy lists the principles it requires.
 
 **What "then" cannot say.**
 It passes one noun along a straight chain.
@@ -524,8 +524,8 @@ Each one attaches to exactly one place in the grammar, decided by two questions:
 | Fact about the data | the problem | the noun | an adjective | property value | errors are Gaussian; the grid is uniform; concentrations are positive |
 | Demand on the answer | the problem | the result | the mood | demanded answer parameters | error below 2 cm; output non-negative; delivered daily |
 | Requirement of a method | the method's author | when it may be used | the adverb | strategy preconditions | optimal interpolation needs a declared covariance, and Gaussian noise if its variance is read as an interval |
-| System budget | the user or client | time, accuracy and other costs of the answer | the sentence | budgets on cost axes | results within an hour; a flux within 25 % |
-| Capacity | where it runs | what is available | the context | context fields | 16 GB of memory, no GPU, Python only |
+| System budget | the user or client | time, accuracy and other costs of the answer | the sentence | budgets on criteria | results within an hour; a flux within 25 % |
+| Capacity | where it runs | what is available | the platform | platform fields | 16 GB of memory, no GPU, Python only |
 | Agreement between steps | the syntax | each join | the connective | compatibility check | same frame, same grid, same units |
 
 **Hard and soft.**
@@ -549,13 +549,13 @@ As a soft preference, it becomes a penalty or prior inside a strategy, and the u
 ### System constraints
 
 Memory, speed, accuracy and the like are system constraints.
-They work the same way everywhere: every strategy declares its **costs** on a short, closed list of axes, as functions of the problem's sizes (N grid cells, M observations, T time steps), and the problem declares **budgets** on the same axes.
+They work the same way everywhere: every strategy declares its **costs** on a short, closed list of criteria, as functions of the problem's sizes (N grid cells, M observations, T time steps), and the problem declares **budgets** on the same criteria.
 Selection compares the two: a cost over a hard budget makes the strategy infeasible, and within budget the costs rank it.
 
-Ten axes are declared, in three groups, and two are derived.
-The list is closed, like the eleven verbs: a new axis is a deliberate decision, not something a single problem adds.
+Ten criteria are declared, in three groups, and two are derived.
+The list is closed, like the eleven verbs: a new criterion is a deliberate decision, not something a single problem adds.
 
-| Group | Axis | A strategy declares | A budget says | Over "then" | Over "for each" |
+| Group | Criterion | A strategy declares | A budget says | Over "then" | Over "for each" |
 | --- | --- | --- | --- | --- | --- |
 | Resources | Time | run time as a function of size, e.g. O(N³) for a dense solve | results within an hour | adds | multiplies by the count, divides by workers |
 | Resources | Memory | peak memory, e.g. O(N²) for a dense covariance | 16 GB per machine | the larger peak, if steps run one at a time | multiplies by workers |
@@ -567,29 +567,29 @@ The list is closed, like the eleven verbs: a new axis is a deliberate decision, 
 | Guarantees | Reproducibility | deterministic or not | bit-for-bit reruns | every step must be | every run must be |
 | Guarantees | Differentiability | gradients available or not | gradients for training | every step must be | every run must be |
 | Guarantees | Splittability | the dimensions it can be split along, such as tiles, time or ensemble members, or whether it streams | runs larger than memory | the intersection of the steps' splits | sets how "for each" can run in parallel |
-| Derived | Money | — | under €200 a month | computed from time, storage and I/O at the context's prices | computed |
-| Derived | Energy | — | a carbon budget | computed from time on the context's hardware | computed |
+| Derived | Money | — | under €200 a month | computed from time, storage and I/O at the platform's prices | computed |
+| Derived | Energy | — | a carbon budget | computed from time on the platform's hardware | computed |
 
 Money and energy are never declared by a strategy, because they depend on where it runs.
-They are computed from the resource axes and the context's prices and hardware.
+They are computed from the resource criteria and the platform's prices and hardware.
 
 Left out on purpose: maintainability and code quality (engineering rules, not selection), and data freshness ("within three hours of the overpass" is a time budget on the whole pipeline, measured from the data's arrival).
 
 **Costs compose through the syntax.**
-Because each connective has a rule for each axis, a whole pipeline's time, memory and accuracy can be computed from its steps and checked against the budget.
+Because each connective has a rule for each criterion, a whole pipeline's time, memory and accuracy can be computed from its steps and checked against the budget.
 A pipeline can then fail its budget even when every step passes its own, which is exactly the kind of finding a step-by-step check misses.
 
 **Correctness has two halves.**
-Whether the answer is the right *kind* of answer is the mood's correctness criterion, and breaking it is a wrong answer, never a cost.
-*How* accurate it is sits on the accuracy axis, as a budget.
+Whether the answer is the right *kind* of answer is the mood's requirement, and breaking it is a wrong answer, never a cost.
+*How* accurate it is sits on the accuracy criterion, as a budget.
 
-**Capacities live in the context.**
-A budget says what the answer may cost; the context says what is available: memory per machine, accelerators, languages, how many workers.
+**Capacities live in the platform.**
+A budget says what the answer may cost; the platform says what is available: memory per machine, accelerators, languages, how many workers.
 "Fits in memory" is a relation between the data's size and the machine, not a property of the data.
-So the context is an entry of its own, named by the sentence, and "fits in memory" is a check of a strategy's memory cost against it.
-The choice of notation falls out of the context too.
+So the platform is an entry of its own, named by the sentence, and "fits in memory" is a check of a strategy's memory cost against it.
+The choice of notation falls out of the platform too.
 
-In grammar terms: adjectives describe nouns, mood parameters qualify the question, preconditions belong to adverbs, budgets and the context are the setting of the sentence, and the compatibility check is agreement between its parts.
+In grammar terms: adjectives describe nouns, mood parameters qualify the question, preconditions belong to adverbs, budgets and the platform are the setting of the sentence, and the compatibility check is agreement between its parts.
 
 ## Selection
 
@@ -601,10 +601,10 @@ Then every strategy whose verb matches the clause's gets exactly one verdict, ch
 
 | Verdict | Meaning |
 | --- | --- |
-| wrong answer | it has no mood with the clause's kind and criterion, or a precondition of that mood is violated |
+| wrong answer | it has no mood with the clause's question kind and requirement, or a precondition of that mood is violated |
 | undetermined | a precondition reads a property the sentence left unknown |
 | unbound | it could answer, and the clause has no binding from its nouns to the strategy's contract |
-| infeasible | its declared time or memory is over the budget or the context on its own |
+| infeasible | its declared time or memory is over the budget or the platform on its own |
 | admitted | none of the above |
 
 A step that cannot answer a question by itself is not a candidate: a strategy with no moods, such as a masked sum, is never offered for a clause.
@@ -625,7 +625,7 @@ The verdict says which kind of "no" it is.
 For a sea level map with calibrated errors, plain 4D-Var is a wrong answer, and 4D-Var with a Laplace posterior answers the question and is infeasible in the time given: "not possible" and "possible, and too costly here" are different things to tell someone.
 
 **Stage two: plans for the whole chain.**
-The admitted strategies are combined, one per clause, and each combination is costed through a rule per axis.
+The admitted strategies are combined, one per clause, and each combination is costed through a rule per criterion.
 
 $$
 t = \sum_i n_i t_i
@@ -682,7 +682,7 @@ A problem parses top-down in three moves:
 
 1. **Sentence to clauses.** The intake step splits the problem into clauses joined by connectives, and lists the facts it dropped (the residue).
 2. **Clause to strategy.** Each clause is one input noun, a verb and a mood, and selection picks its strategy. Joins are type-checked.
-3. **Strategy to leaves.** The chosen strategy unfolds through its `steps` to primitives; each lists the concepts it requires.
+3. **Strategy to leaves.** The chosen strategy unfolds through its `steps` to primitives; each lists the principles it requires.
 
 If a clause has no allowed strategy, there are three causes, checked in order: it was parsed wrong, it can't be answered with the data given, or the library has a gap.
 
@@ -709,7 +709,7 @@ Swapping one strategy for another changes one line of a plan; the parse keeps it
 
 These rules keep the vocabulary small enough to stay coherent.
 
-1. **Closed lists at the top.** The eleven verbs, the kinds of answer, the noun kinds and the cost axes don't grow without review. Everything new is a narrower version of an existing word. One addition has been made, and is marked proposed: `quantity`, a noun with no dimensions, because a flux is none of the other eight kinds.
+1. **Closed lists at the top.** The eleven verbs, the question kinds, the noun kinds and the criteria don't grow without review. Everything new is a narrower version of an existing word. One addition has been made, and is marked proposed: `quantity`, a noun with no dimensions, because a flux is none of the other eight kinds.
 2. **Second use.** A word enters the vocabulary only when two sentences need it. Until then it lives inside its sentence. A seed from a course is the one exception, and it is marked as such until a clause binds it (see [Seeds from the courses](#design-knowledge-base-seeds)).
 3. **One word, many aliases.** regrid, resample and remap are one verb with aliases. An alias never gets its own entry.
 4. **A named method is an alias for a phrase.** It gets an entry that lists its steps and what it hides; it is never a basic word.
@@ -724,7 +724,7 @@ These rules keep the vocabulary small enough to stay coherent.
 
 Every word is one entry, stored once as YAML under `knowledge/kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
-Thirteen parts exist: verb, answer, axis, noun, property, connective, concept, strategy, clause, sentence, context, scenario and implementation.
+Thirteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, clause, sentence, platform, scenario and implementation.
 No scenario is stored here: scenarios are entries of the bench (see Evidence).
 
 A strategy, as stored (shortened):
@@ -755,11 +755,11 @@ contract:                      # on arrays; units may hold free symbols
 settings: {length: downwind_extent}
 
 satisfies:                     # moods it can answer, each with what it needs
-  - answer: point_value
-    criterion: best_estimate
+  - question: point_value
+    requirement: best_estimate
     preconditions: {wind_direction_known: true}
-  - answer: distribution
-    criterion: calibrated_interval
+  - question: distribution
+    requirement: calibrated_interval
     preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
 
 costs:                         # expressions in the sentence's size symbols
@@ -770,12 +770,12 @@ measured_by:                   # what the bench found, and for which chain
   - scenario: permian_point_source_v1
     variant: baseline
     plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
-    axis: accuracy
+    criterion: accuracy
     relative_error: [-0.21, -0.13]
     seeds: 8
 
 guarantees: {reproducibility: true, differentiability: false, splittability: []}
-requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # concepts
+requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # principles
 notations:
   numpy: "wind_speed * (column_mass[mask].sum() * cell_area) / plume_length"
 sources:
@@ -794,11 +794,11 @@ The other parts use fewer fields.
 | --- | --- |
 | noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
 | clause | `verb`, `input`, `given`, `output`, `preserves`, `answer`, `bindings` |
-| sentence | `text`, `answer`, `declares`, `given`, `residue`, `sizes`, `budgets`, `context`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
-| context | memory, bytes per number, arithmetic rate, workers, languages |
+| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
+| platform | memory, bytes per number, arithmetic rate, workers, languages |
 | scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
-| concept | `statement`, and `reveals`: what its absence looks like from outside |
+| principle | `statement`, and `reveals`: what its absence looks like from outside |
 
 **Links to code.**
 An implementation entry ties a strategy to the function that implements it, at a fixed commit, and says how the code differs from the entry.
@@ -820,7 +820,7 @@ differs: >-
 The `differs` text is where the knowledge base and the code correct each other: it changed two numbers in the entries, and it produced two design issues in plumax.
 
 **A known weakness.**
-A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, context).
+A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, platform).
 These should be two entries, since one problem is run many times.
 
 ## Evidence
@@ -898,7 +898,7 @@ The knowledge base turns a problem stated in someone else's words into one it ca
 The choice between them stays with the person who owns the problem.
 
 **Learning has two modes: study and explore.**
-A student studies: a goal, a path ordered by the concepts each word requires, exercises, and progress tracked.
+A student studies: a goal, a path ordered by the principles each word requires, exercises, and progress tracked.
 A scholar explores: no goal beyond understanding, no assessment, following links from one word to its neighbours across categories (where else does this verb appear, which strategies share this concept, how does this read in SQL and in JAX).
 Both change nothing in the vocabulary, so by the permission test they are one use.
 The difference is the shape of what they read: a path for study, the graph itself for exploration.
@@ -912,7 +912,7 @@ Nothing is authored as a page; every page is a query, so changing a word changes
 | View | Rendered for | Query | Status |
 | --- | --- | --- | --- |
 | Strategy page | document, learn | one strategy: its fields, its steps, what selection decides for it in each sentence, its code links, what the bench measured | built: `python -m geokb render` |
-| Course page | learn | all words in one category, ordered by the concepts they require, with sentences as exercises | not built |
+| Course page | learn | all words in one category, ordered by the principles they require, with sentences as exercises | not built |
 | Campaign page | learn, decipher | a set of sentences about one application, parsed and selected | not built |
 | Decision record | decipher | one sentence selected under a client's constraints, with every rejection and its reason | the `select` command prints it; no page |
 | Gap report | improve | clauses with no allowed strategy, recurring residue, links not found | not built |
@@ -984,9 +984,9 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Uncertainty that travels | a field goes through the chain with no uncertainty attached, so a reported interval treats a bias as noise | let a noun carry its error, at least as a declared property |
 | A clause that knows what comes next | the retrieval clause asks for physical units, which rules out an index that would have served detection | let a clause's answer depend on the clause that consumes it, or write a second clause |
 | Branching | "then" is a straight chain | a connective for steps that split and rejoin |
-| Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one axis, or report ties |
-| Criteria | a criterion is free text, and two that mean the same thing do not match | a closed list, like verbs |
-| An answer in every cell | no kind of answer says "a value in every pixel"; a criterion stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
+| Ranking feasible plans | time alone decides, so a few operations can choose between two plans | rank on more than one criterion, or report ties |
+| Requirements | a requirement is free text, and two that mean the same thing do not match | a closed list, like verbs |
+| A value in every cell | no question kind says "a value in every pixel"; a requirement stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
 | Gathering | `group by` gathers one result per group; after "for each satellite" the results are still treated as one set, and nothing says so | make `for each` gather as `group by` does |
 | The draw dim is a convention | lifting over a dim named `draw` is what turns a point answer into a distribution, and nothing declares which dims are samples | mark a dim as a sample on the noun that carries it |
 | A plan can mix forms | each clause is selected alone, so nothing checks that the method chosen for one clause fills what the method chosen for the next one reads | check a plan's bindings against each other, not only each against its contract |
@@ -1107,3 +1107,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A link counts as run, and a strategy as measured, only with an evidence file | the progress bars counted claims; "Were run" falls from 7 to 0 until the GeoStack backend is a stage |
 | 9 Dec 2026 | A `ran` record names the GeoStack run of its scenario as evidence, and its link names the commit that ran | geobench's `kb_geostack` stage runs the code at this repository's submodule commits; "Were run" is 7 again, now from files. The links moved to those commits: the linked code is unchanged, and two gaussx lines moved |
 | 10 Dec 2026 | The page that shows the knowledge base is the Lexicon, in four books with a board each; its dictionary counts the language only, and bench runs and measurements are claims in its encyclopedia | the bench's progress sat on the knowledge base's board, as if the language were incomplete without it |
+| 10 Dec 2026 | Four parts are renamed for what they are: `answer` → `question` (the kind of reply a sentence asks for), `axis` → `criterion` (what a method is judged on), `concept` → `principle` (a statement true of the world), `context` → `platform` (where a sentence is asked); inside a mood, `criterion` → `requirement`. Only verb, noun, property, clause, connective and question are grammar | the old names were not intuitive, and listing all of them as parts of speech hid which book each belongs to |

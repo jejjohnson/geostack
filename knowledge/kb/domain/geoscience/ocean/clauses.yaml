@@ -10,7 +10,7 @@
   given: []
   output: along_track_sla
   preserves: [frame]
-  answer: {kind: element_set, criterion: all_that_pass}
+  question: {kind: element_set, requirement: all_that_pass}
   bindings:
     flag_predicate:
       inputs: {values: along_track_sla.values, flags: along_track_sla.flags}
@@ -29,7 +29,7 @@
   given: [regional_grid]
   output: sla_map_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
   bindings:
     optimal_interpolation: &map_binding
       inputs:
@@ -53,7 +53,7 @@
   given: [regional_grid]
   output: sla_map_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
   bindings:
     variational_assimilation:
       inputs:

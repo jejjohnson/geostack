@@ -35,13 +35,13 @@ x′ = t + (1 + s) R x, with R the rotation by the three small angles
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `same_point_in_the_other_datum` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `n` | illustrative |

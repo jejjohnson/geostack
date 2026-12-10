@@ -37,13 +37,13 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `low_loss_on_held_out_data` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `K*B*F` | illustrative |
 | memory | `B*F` | illustrative |
@@ -68,6 +68,6 @@ updates, opt_state = optimiser.update(grads, opt_state)
 params = optax.apply_updates(params, updates)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

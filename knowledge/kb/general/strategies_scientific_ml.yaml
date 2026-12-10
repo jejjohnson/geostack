@@ -31,7 +31,7 @@
       params: {dims: [param], units: "1"}
   settings: {learning_rate: 0.001, batch_size: 64}
   satisfies:
-    - {answer: point_value, criterion: low_loss_on_held_out_data}
+    - {question: point_value, requirement: low_loss_on_held_out_data}
   costs:
     time: {expr: "K*B*F", basis: illustrative}
     memory: {expr: "B*F", basis: illustrative}
@@ -68,7 +68,7 @@
     outputs:
       estimate: {dims: [], units: "{value}"}
   satisfies:
-    - {answer: distribution, criterion: weighted_mean_with_effective_size}
+    - {question: distribution, requirement: weighted_mean_with_effective_size}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -106,7 +106,7 @@
     outputs:
       draws: {dims: [draw, param], units: "1"}
   satisfies:
-    - {answer: distribution, criterion: closest_in_the_family}
+    - {question: distribution, requirement: closest_in_the_family}
   costs:
     time: {expr: "K*n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -143,7 +143,7 @@
     outputs:
       score: {dims: [], units: "1"}
   satisfies:
-    - {answer: distribution, criterion: error_on_unseen_blocks}
+    - {question: distribution, requirement: error_on_unseen_blocks}
   costs:
     time: {expr: "B*K*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -182,7 +182,7 @@
       upper: {dims: ["{element}"], units: "{value}"}
   settings: {alpha: 0.1}
   satisfies:
-    - {answer: distribution, criterion: calibrated_interval}
+    - {question: distribution, requirement: calibrated_interval}
   costs:
     time: {expr: "20*n + 2*m", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -222,7 +222,7 @@
     outputs:
       score: {dims: ["{element}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: proper_score}
+    - {question: point_value, requirement: proper_score}
   costs:
     time: {expr: "n*k**2", basis: illustrative}
     memory: {expr: "n*k", basis: illustrative}
@@ -258,7 +258,7 @@
     outputs:
       action: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {answer: plan, criterion: least_expected_loss}
+    - {question: plan, requirement: least_expected_loss}
   costs:
     time: {expr: "n*k", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

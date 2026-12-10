@@ -37,13 +37,13 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `density_connected` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*n` | illustrative |
 | memory | `4*n` | illustrative |

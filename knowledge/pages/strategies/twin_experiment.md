@@ -34,13 +34,13 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `meta_answer` | `error_against_a_known_truth` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*F*N` | illustrative |
 | memory | `3*N` | illustrative |
@@ -63,6 +63,6 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 error = method(observe(truth) + noise) - truth
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

@@ -40,13 +40,13 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `one_label_per_cell` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*P` | illustrative |
 | memory | `2*P` | illustrative |
@@ -83,7 +83,7 @@ m = \op{dilate}_n(\op{largest}(\{ i : a_i > \op{median}(\vect{a}) + k \sigma \})
 labels, n = ndimage.label(a > k * sigma)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

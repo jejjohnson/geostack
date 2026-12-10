@@ -34,14 +34,14 @@ And that the quoted error of the weights is right only if the model is.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `least_squared_misfit` | none |
 | `distribution` | `calibrated_interval` | `independent_errors` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n*p**2` | illustrative |
 | memory | `n*p` | illustrative |
@@ -72,6 +72,6 @@ It has a ridge term β, zero by default, so one function is this entry and tikho
 weights, residual, rank, singular_values = np.linalg.lstsq(features, targets, rcond=None)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

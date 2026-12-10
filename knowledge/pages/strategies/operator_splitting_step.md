@@ -34,13 +34,13 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `second_order_in_the_step` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*F*N` | illustrative |
 | memory | `2*N` | illustrative |

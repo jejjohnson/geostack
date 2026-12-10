@@ -36,13 +36,13 @@ r = dM/dt − (Σ sources − Σ sinks − net outflow)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `what_the_terms_do_not_explain` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n` | illustrative |
 | memory | `n` | illustrative |
@@ -64,7 +64,7 @@ r = \frac{\mathrm{d}M}{\mathrm{d}t} - \left( \sum \text{sources} - \sum \text{si
 residual = storage_change - terms.sum()
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

@@ -11,7 +11,7 @@
   given: [scene_piece_first_times, scene_piece_last_times]
   output: scene_catalogue
   preserves: []
-  answer: {kind: element_set, criterion: key_in_range}
+  question: {kind: element_set, requirement: key_in_range}
   bindings:
     index_range_scan:
       inputs: {key: scene_catalogue.times}
@@ -42,7 +42,7 @@
   given: [site_box]
   output: scene_catalogue
   preserves: []
-  answer: {kind: element_set, criterion: boxes_overlap}
+  question: {kind: element_set, requirement: boxes_overlap}
   bindings:
     r_tree_search:
       inputs: {boxes: scene_catalogue.boxes, query: site_box}
@@ -62,7 +62,7 @@
   given: []
   output: scene_listing
   preserves: []
-  answer: {kind: ordered_list, criterion: descending_by_key}
+  question: {kind: ordered_list, requirement: descending_by_key}
   bindings:
     sort_by_key:
       inputs: {keys: scene_catalogue.times}

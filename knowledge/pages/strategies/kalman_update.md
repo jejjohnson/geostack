@@ -35,13 +35,13 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `minimum_variance_linear_estimate` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M**3 + N*M**2` | illustrative |
 | memory | `N*M` | illustrative |
@@ -66,7 +66,7 @@ gain = np.linalg.solve(H @ P @ H.T + R, H @ P).T
 analysis = forecast + gain @ (observed - H @ forecast)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 

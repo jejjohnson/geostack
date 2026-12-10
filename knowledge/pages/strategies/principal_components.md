@@ -37,13 +37,13 @@ Settings: `modes` = `10`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `most_variance_in_fewest_patterns` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*n*p**2` | illustrative |
 | memory | `2*n*p` | illustrative |
@@ -68,6 +68,6 @@ Settings: `modes` = `10`.
 left, stretch, patterns = np.linalg.svd(samples - samples.mean(axis=0), full_matrices=False)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

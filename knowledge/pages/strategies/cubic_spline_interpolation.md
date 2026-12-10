@@ -35,13 +35,13 @@ s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `smooth_through_every_value` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n + 20*m` | illustrative |
 | memory | `4*n` | illustrative |
@@ -67,6 +67,6 @@ s(x_i) = f_i, \text{ with } s, s^{\prime}, s^{\prime\prime} \text{ continuous}
 estimate = interpolate.CubicSpline(positions, values)(queries)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

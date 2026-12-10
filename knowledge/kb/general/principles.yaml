@@ -1,52 +1,53 @@
-# General layer: concepts. A concept is one idea a learner holds or doesn't.
+# General layer: principles. A principle is a statement true of the world that explains why a
+# method works or fails; a strategy `requires` the principles a user must hold to use it well.
 # `reveals` lists what going wrong looks like from outside; bench flaws point at these.
 - id: background_statistics
   layer: general
-  part: concept
+  part: principle
   statement: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
   reveals: [signal suppressed where the plume fills the scene]
 - id: linearisation
   layer: general
-  part: concept
+  part: principle
   statement: A linear model of a nonlinear measurement holds only while the signal is small.
   reveals: [strong signals underestimated]
 - id: non_uniqueness
   layer: general
-  part: concept
+  part: principle
   statement: Different causes can produce the same observation, so an inversion needs prior information to choose.
   reveals: [confident answer that changes with the first guess]
 - id: sampling_adequacy
   layer: general
-  part: concept
+  part: principle
   statement: A result computed from the sampled part of a field says nothing about the part that was not sampled.
   reveals: [total biased low when part of the field is hidden]
 - id: units_bookkeeping
   layer: general
-  part: concept
+  part: principle
   statement: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.
   reveals: [answer wrong by a constant factor]
 - id: error_propagation
   layer: general
-  part: concept
+  part: principle
   statement: The error of a product is dominated by its least certain factor.
   reveals: [interval far too narrow when one input is uncertain]
 - id: multiple_comparisons
   layer: general
-  part: concept
+  part: principle
   statement: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
   reveals: [false alarms that grow with the size of the scene]
 - id: detection_limit
   layer: general
-  part: concept
+  part: principle
   statement: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.
   reveals: [small sources reported as absent]
 - id: extreme_value_limit
   layer: general
-  part: concept
+  part: principle
   statement: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.
   reveals: [a return level that moves when the block length or the threshold is changed]
 - id: independence_of_extremes
   layer: general
-  part: concept
+  part: principle
   statement: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
   reveals: [intervals that are too narrow, a rate of events that is too high]

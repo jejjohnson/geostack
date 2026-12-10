@@ -37,13 +37,13 @@ Settings: `bits_per_axis` = `16`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `mostly_order_keeping` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*n` | illustrative |
 | memory | `n` | illustrative |

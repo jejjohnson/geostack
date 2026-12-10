@@ -35,13 +35,13 @@ Settings: `crs` = `EPSG:32630`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `planar_coordinates` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `60*n` | illustrative |
 | memory | `n` | illustrative |
@@ -64,6 +64,6 @@ k(\lambda, \varphi, \alpha) = k(\lambda, \varphi) \text{ for every direction } \
 x, y = Transformer.from_crs('EPSG:4326', 'EPSG:32630', always_xy=True).transform(lon, lat)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

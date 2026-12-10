@@ -31,13 +31,13 @@ Settings: `family` = `gaussian`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | `stationary` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `2*n` | illustrative |
@@ -64,6 +64,6 @@ Nothing found.
 l1, l2, l3 = sample_l_moments(np.sort(sample))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

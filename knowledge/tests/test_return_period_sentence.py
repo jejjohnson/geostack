@@ -128,10 +128,10 @@ def test_a_point_method_applied_to_every_draw_answers_with_a_distribution(
     sentence = knowledge_base[SENTENCE]
     clause = knowledge_base["read_block_return_period"]
     moods = knowledge_base["gev_return_period"]["satisfies"]
-    assert [(mood["answer"], mood["criterion"]) for mood in moods] == [
+    assert [(mood["question"], mood["requirement"]) for mood in moods] == [
         ("point_value", "best_estimate")
     ]
-    assert clause["answer"]["criterion"] == "calibrated_interval"
+    assert clause["question"]["requirement"] == "calibrated_interval"
     lifted = selection.select_clause(knowledge_base, sentence, clause)[0]
     assert (lifted.strategy, lifted.verdict) == ("gev_return_period", "admitted")
     # without the draws it is one answer, and the clause asked for an interval

@@ -10,9 +10,9 @@ text: >-
   the ones that were taken in one month and whose box meets a small box around one
   site, newest first.
 
-answer:
+question:
   kind: ordered_list
-  criterion: descending_by_key
+  requirement: descending_by_key
   needs: [acquisition_time, footprint_box]
 
 # Files of records have no index: each piece only records the range of its keys.
@@ -33,7 +33,7 @@ sizes: {N: 2000000}
 
 budgets:
   time_seconds: 5
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: month_then_site_then_order

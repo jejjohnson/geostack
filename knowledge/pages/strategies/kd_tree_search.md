@@ -34,13 +34,13 @@ j(q) = argmin_j ‖q − p_j‖
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `nearest_stored_point` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n + 40*m` | illustrative |
 | memory | `3*n` | illustrative |

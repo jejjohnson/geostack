@@ -33,13 +33,13 @@ And that noise is amplified by one over the spacing.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `second_order_in_the_spacing` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*P` | illustrative |
 | memory | `P` | illustrative |

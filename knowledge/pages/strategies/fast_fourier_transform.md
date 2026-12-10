@@ -35,13 +35,13 @@ X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_change_of_basis` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*T` | illustrative |
 | memory | `2*T` | illustrative |
@@ -72,6 +72,6 @@ coefficients = np.fft.rfft(samples)
 frequency = np.fft.rfftfreq(samples.size, d=step)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

@@ -30,13 +30,13 @@ x̂, v = g_θ(y, locations)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval_per_cell` | `trained_model_available` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `1e5*N` | illustrative |
 | memory | `1e3*N` | illustrative |
@@ -68,7 +68,7 @@ Whether they return an uncertainty was not checked.
 mean, variance = model(obs_values, obs_locations, grid_locations)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

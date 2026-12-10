@@ -89,9 +89,9 @@
       rate: {dims: [], units: "kg s-1"}
   settings: {}
   satisfies:
-    - {answer: point_value, criterion: best_estimate}
-    - answer: distribution
-      criterion: calibrated_interval
+    - {question: point_value, requirement: best_estimate}
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {wind_uncertainty_declared: true}
   costs:
     time: {expr: "1", basis: illustrative}
@@ -351,7 +351,7 @@
   # It answered only as a step of threshold_mask and connected_excess_test until the
   # heatwave sentence asked for the groups themselves.
   satisfies:
-    - {answer: assignment, criterion: one_group_per_connected_region}
+    - {question: assignment, requirement: one_group_per_connected_region}
   costs:
     time: {expr: "10*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}

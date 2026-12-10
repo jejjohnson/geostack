@@ -34,13 +34,13 @@ And that inputs with related errors need the whole covariance, not the variances
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `first_order_spread` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**2 * m` | illustrative |
 | memory | `n*m` | illustrative |
@@ -65,7 +65,7 @@ jacobian = jax.jacfwd(function)(mean)
 output_covariance = jacobian @ input_covariance @ jacobian.T
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

@@ -35,13 +35,13 @@ Settings: `tolerance` = `30min`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `latest_at_or_before` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*nl + 20*nr` | illustrative |
 | memory | `nl + nr` | illustrative |

@@ -9,7 +9,7 @@
   given: [facility_register, plume_wind_directions]
   output: attributed_plumes
   preserves: []
-  answer: {kind: assignment, criterion: one_partner_or_none}
+  question: {kind: assignment, requirement: one_partner_or_none}
   bindings:
     nearest_neighbour_match:
       inputs: {left: plume_detections.locations, right: facility_register.locations}
@@ -40,7 +40,7 @@
   given: []
   output: facility_detected_rates
   preserves: []
-  answer: {kind: point_value, criterion: mean_of_a_sample}
+  question: {kind: point_value, requirement: mean_of_a_sample}
   bindings:
     sample_mean:
       inputs: {values: attributed_plumes.rates}
@@ -61,7 +61,7 @@
   given: []
   output: facility_detected_annual
   preserves: []
-  answer: {kind: point_value, criterion: physical_units_per_cell}
+  question: {kind: point_value, requirement: physical_units_per_cell}
   bindings:
     scale_by_constant:
       inputs: {field: facility_detected_rates}
@@ -83,7 +83,7 @@
   given: [facility_register]
   output: facility_excess
   preserves: []
-  answer: {kind: point_value, criterion: difference_per_element}
+  question: {kind: point_value, requirement: difference_per_element}
   bindings:
     elementwise_difference:
       inputs: {minuend: facility_detected_annual, subtrahend: facility_register.reported}
@@ -102,7 +102,7 @@
   given: []
   output: facility_ranking
   preserves: []
-  answer: {kind: ordered_list, criterion: descending_by_key}
+  question: {kind: ordered_list, requirement: descending_by_key}
   bindings:
     sort_by_key:
       inputs: {keys: facility_excess}

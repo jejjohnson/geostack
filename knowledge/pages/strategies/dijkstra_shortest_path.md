@@ -33,13 +33,13 @@ d(v) = min over paths from s to v of Σ_e w_e
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `least_total_cost` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*M + 20*N` | illustrative |
 | memory | `3*N` | illustrative |

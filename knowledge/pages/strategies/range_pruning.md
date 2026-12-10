@@ -34,13 +34,13 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `may_hold_a_match` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `C*B` | illustrative |
 | memory | `C*B` | illustrative |

@@ -33,13 +33,13 @@ With many residuals a tiny, harmless pattern is found significant.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `residuals_are_not_noise` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `n` | illustrative |
@@ -61,6 +61,6 @@ Xrops has a private lag-one autocorrelation for wavelet significance.
 rho = np.correlate(r, r, mode='full')[r.size - 1 :] / (r @ r)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.

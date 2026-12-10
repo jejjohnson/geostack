@@ -8,9 +8,9 @@ text: >-
   Map the sea level anomaly on a regular grid from the along-track altimetry of several
   satellites, with a calibrated error in every cell.
 
-answer:
+question:
   kind: distribution
-  criterion: calibrated_interval_per_cell
+  requirement: calibrated_interval_per_cell
   needs: [measurement_noise, prior_covariance]
 
 declares:
@@ -32,7 +32,7 @@ sizes: {N: 40000, M: 20000, S: 4}
 # measured on the bench, not declared.
 budgets:
   time_seconds: 1800
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: interpolate

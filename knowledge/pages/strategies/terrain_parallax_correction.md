@@ -35,13 +35,13 @@ That for a plume or a cloud the height is not the terrain's, and is usually not 
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `ground_position` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*P` | illustrative |
 | memory | `2*P` | illustrative |
@@ -65,6 +65,6 @@ It is written for a geostationary view and a cloud-top height, not for a slant v
 shift = height * np.tan(np.deg2rad(view_zenith))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.

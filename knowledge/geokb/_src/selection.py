@@ -24,7 +24,7 @@ def _root_sum_square(values: list[float]) -> float:
     return math.sqrt(sum(value**2 for value in values))
 
 
-# How the costs of chained steps combine. An axis names its rule under `then`,
+# How the costs of chained steps combine. A criterion names its rule under `then`,
 # and a sentence may name another one under `compose` when the default does not
 # hold for its chain (correlated errors, say). A new rule is one line here.
 CHAIN_RULES = {
@@ -34,13 +34,13 @@ CHAIN_RULES = {
 }
 
 
-def chain_rule(knowledge_base: KnowledgeBase, sentence: Entry, axis: str) -> str:
-    """Name the rule that combines one axis over ``then`` for this sentence.
+def chain_rule(knowledge_base: KnowledgeBase, sentence: Entry, criterion: str) -> str:
+    """Name the rule that combines one criterion over ``then`` for this sentence.
 
-    The sentence's ``compose`` entry wins over the axis's own ``then`` rule.
+    The sentence's ``compose`` entry wins over the criterion's own ``then`` rule.
     """
-    override = sentence.get("compose", {}).get(axis)
-    return override or knowledge_base[axis]["then"]
+    override = sentence.get("compose", {}).get(criterion)
+    return override or knowledge_base[criterion]["then"]
 
 
 @dataclasses.dataclass(frozen=True)
@@ -53,7 +53,7 @@ class Verdict:
         verdict: ``admitted``, ``wrong_answer``, ``undetermined``, ``unbound`` or
             ``infeasible``.
         reason: One line a reader can act on.
-        time_seconds: Declared run time in this context, repeats included.
+        time_seconds: Declared run time on this platform, repeats included.
         memory_bytes: Declared peak memory.
         accuracy: Declared relative error, or ``None`` when it depends on the data.
     """
@@ -144,14 +144,14 @@ def select_clause(
         1. Candidates are the strategies whose verb matches the clause's verb:
            the same narrower verb, or a core verb that covers it. A seed, which a
            course teaches and no sentence has used, is not a candidate.
-        2. Wrong answer: the strategy has no mood with the clause's answer kind and
-           criterion.
+        2. Wrong answer: the strategy has no mood with the clause's question kind and
+           requirement.
         3. Undetermined: a precondition of that mood reads a property the sentence
            left unknown.
         4. Wrong answer: a precondition of that mood is violated.
         5. Unbound: the clause has no binding from its nouns to the strategy's
            contract.
-        6. Infeasible: the declared time or memory exceeds the budget or the context.
+        6. Infeasible: the declared time or memory exceeds the budget or the platform.
         7. Otherwise admitted.
 
     Args:
@@ -163,13 +163,13 @@ def select_clause(
     Returns:
         One verdict per candidate, admitted ones first and fastest first.
     """
-    context = knowledge_base[sentence["context"]]
+    platform = knowledge_base[sentence["platform"]]
     verdicts = []
     for strategy in by_part(knowledge_base, "strategy"):
         # A step with no `satisfies` cannot answer a clause on its own.
         answers = bool(strategy.get("satisfies")) and strategy.get("status") != SEED
         if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
-            verdicts.append(_judge(strategy, clause, sentence, context, repeat))
+            verdicts.append(_judge(strategy, clause, sentence, platform, repeat))
     order = {"admitted": 0}
     verdicts.sort(key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf))
     return verdicts
@@ -185,13 +185,13 @@ def select_parse(
 
     Per-clause selection alone is not enough: a chain can break a budget that every
     step meets on its own. So the admitted strategies are combined and each
-    combination is costed through the chain rules of the axes.
+    combination is costed through the chain rules of the criteria.
 
     time = Σ_i n_i time_i,  memory = max_i memory_i,  ε = √(Σ_i ε_i² + Σ_g ε_g²),
 
     where n_i is the number of times clause i repeats inside a ``for each``,
     ε_i is the relative error of clause i and ε_g that of a given noun.
-    These are the default rules of the axes. A sentence can replace any of them
+    These are the default rules of the criteria. A sentence can replace any of them
     by naming another rule from ``CHAIN_RULES`` under ``compose``.
 
     With ``evidence="measured"``, a chain the bench has run on a scenario of this
@@ -228,10 +228,10 @@ def select_parse(
         sentence["given"][noun].get("relative_uncertainty", 0.0) for noun in given
     ]
     budgets = sentence["budgets"]
-    memory_limit = knowledge_base[sentence["context"]]["memory_bytes"]
+    memory_limit = knowledge_base[sentence["platform"]]["memory_bytes"]
     combine = {
-        axis: CHAIN_RULES[chain_rule(knowledge_base, sentence, axis)]
-        for axis in ("time", "memory", "accuracy")
+        criterion: CHAIN_RULES[chain_rule(knowledge_base, sentence, criterion)]
+        for criterion in ("time", "memory", "accuracy")
     }
     plans = []
     for combination in itertools.product(*admitted):
@@ -263,7 +263,7 @@ def select_parse(
         if time_seconds > budgets["time_seconds"]:
             reason = f"time {time_seconds:.0f} s over {budgets['time_seconds']} s"
         elif memory_bytes > memory_limit:
-            reason = "memory over the context's capacity"
+            reason = "memory over the platform's capacity"
         elif known and tolerance is not None and accuracy > tolerance:
             reason = f"error {accuracy:.2f} over {tolerance}"
         plan = Plan(
@@ -318,13 +318,13 @@ def _judge(
     strategy: Entry,
     clause: Entry,
     sentence: Entry,
-    context: Entry,
+    platform: Entry,
     repeat: str | None,
 ) -> Verdict:
     name = strategy["id"]
-    asked = clause["answer"]
+    asked = clause["question"]
     binding = clause.get("bindings", {}).get(name)
-    wanted = (asked["kind"], asked["criterion"])
+    wanted = (asked["kind"], asked["requirement"])
     # A point method applied to every draw of a sample answers with a distribution.
     over_draws = binding is not None and DRAW in binding.get("lifted_over", [])
     if over_draws and wanted == INTERVAL:
@@ -332,11 +332,13 @@ def _judge(
     moods = [
         mood
         for mood in strategy.get("satisfies", [])
-        if (mood["answer"], mood["criterion"]) == wanted
+        if (mood["question"], mood["requirement"]) == wanted
     ]
     if not moods:
-        offered = ", ".join(mood["criterion"] for mood in strategy.get("satisfies", []))
-        reason = f"asked for {asked['criterion']}; it gives {offered}"
+        offered = ", ".join(
+            mood["requirement"] for mood in strategy.get("satisfies", [])
+        )
+        reason = f"asked for {asked['requirement']}; it gives {offered}"
         return Verdict(clause["id"], name, "wrong_answer", reason)
     declared = sentence.get("declares", {})
     for key, required in moods[0].get("preconditions", {}).items():
@@ -358,10 +360,10 @@ def _judge(
     declared_costs = {**strategy["costs"], **binding.get("costs", {})}
     # seconds = n · lifted · flops / (flops per second)
     flops = costs.evaluate(declared_costs["time"]["expr"], sizes)
-    time_seconds = repeats * lifted * flops / context["flops_per_second"]
+    time_seconds = repeats * lifted * flops / platform["flops_per_second"]
     # bytes = lifted · floats · (bytes per float): the lifted dims are held whole
     floats = costs.evaluate(declared_costs["memory"]["expr"], sizes)
-    memory_bytes = lifted * floats * context["bytes_per_float"]
+    memory_bytes = lifted * floats * platform["bytes_per_float"]
     accuracy_expression = declared_costs["accuracy"]["expr"]
     accuracy = None
     if accuracy_expression != costs.DATA_DEPENDENT:
@@ -370,7 +372,7 @@ def _judge(
     if time_seconds > sentence["budgets"]["time_seconds"]:
         reason = f"declared time {time_seconds:.0f} s is over the budget on its own"
         return Verdict(clause["id"], name, "infeasible", reason, *measured)
-    if memory_bytes > context["memory_bytes"]:
-        reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the context"
+    if memory_bytes > platform["memory_bytes"]:
+        reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the platform"
         return Verdict(clause["id"], name, "infeasible", reason, *measured)
     return Verdict(clause["id"], name, "admitted", "", *measured)

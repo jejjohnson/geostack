@@ -33,13 +33,13 @@ e = R(λ₀, φ₀) (x − x₀), with R the rotation that takes the Earth's axe
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `local_tangent_coordinates` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `12*n` | illustrative |
 | memory | `n` | illustrative |

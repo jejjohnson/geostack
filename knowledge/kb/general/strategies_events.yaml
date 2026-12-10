@@ -22,7 +22,7 @@
       quantile: {dims: [], units: "{value}"}
   settings: {q: 0.9}
   satisfies:
-    - {answer: point_value, criterion: quantile_of_a_sample}
+    - {question: point_value, requirement: quantile_of_a_sample}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -53,7 +53,7 @@
     outputs:
       above: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: one_label_per_cell}
+    - {question: assignment, requirement: one_label_per_cell}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -83,7 +83,7 @@
       marked: {dims: ["{step}"], units: "1"}
   settings: {min_length: 3}
   satisfies:
-    - {answer: element_set, criterion: all_that_pass}
+    - {question: element_set, requirement: all_that_pass}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -119,7 +119,7 @@
       peak: {dims: [], units: "{value}"}
   settings: {along: time}
   satisfies:
-    - {answer: element_set, criterion: records_with_attributes}
+    - {question: element_set, requirement: records_with_attributes}
   costs:
     time: {expr: "4*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

@@ -32,13 +32,13 @@ Settings: `along` = `time`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `records_with_attributes` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*n` | illustrative |
 | memory | `n` | illustrative |
@@ -74,6 +74,6 @@ a_\text{max} = \max_i a_i
 ndimage.labeled_comprehension(values, labels, index, np.max, float, np.nan)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

@@ -33,11 +33,11 @@
       flux: {dims: [], units: "kg s-1"}
   settings: {length: downwind_extent}
   satisfies:
-    - answer: point_value
-      criterion: best_estimate
+    - question: point_value
+      requirement: best_estimate
       preconditions: {wind_direction_known: true}
-    - answer: distribution
-      criterion: calibrated_interval
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
   costs:
     time: {expr: "4*P", basis: illustrative}
@@ -54,7 +54,7 @@
       sentence: estimate_methane_flux
       variant: baseline
       plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
-      axis: accuracy
+      criterion: accuracy
       relative_error: [-0.2057, -0.1344]
       seeds: 8
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
@@ -93,11 +93,11 @@
       flux: {dims: [], units: "kg s-1"}
   settings: {transects: 10}
   satisfies:
-    - answer: point_value
-      criterion: best_estimate
+    - question: point_value
+      requirement: best_estimate
       preconditions: {wind_direction_known: true}
-    - answer: distribution
-      criterion: calibrated_interval
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
   costs:
     time: {expr: "10*P", basis: illustrative}
@@ -113,7 +113,7 @@
       sentence: estimate_methane_flux
       variant: baseline
       plan: [matched_filter, scale_by_constant, threshold_mask, cross_sectional_flux]
-      axis: accuracy
+      criterion: accuracy
       relative_error: [-0.1779, -0.064]
       seeds: 8
   guarantees: {reproducibility: true, differentiability: false, splittability: []}

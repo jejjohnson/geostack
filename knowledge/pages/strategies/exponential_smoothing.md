@@ -35,13 +35,13 @@ Settings: `alpha` = `0.1`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `recency_weighted_mean` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*T` | illustrative |
 | memory | `T` | illustrative |

@@ -35,13 +35,13 @@ Settings: `z` = `4.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `within_sampling_error` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n` | illustrative |
 | memory | `n` | illustrative |
@@ -63,7 +63,7 @@ Integrix returns a standard error with each expectation, and no test helper uses
 passed = abs(draws.mean() - expected) <= 4.0 * draws.std(ddof=1) / np.sqrt(draws.size)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.

@@ -32,13 +32,13 @@ y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `weighted_blend` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*P` | illustrative |
 | memory | `2*P` | illustrative |

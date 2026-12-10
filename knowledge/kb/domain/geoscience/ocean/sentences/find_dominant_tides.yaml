@@ -8,9 +8,9 @@ text: >-
   From a year of readings of a tide gauge, with gaps of up to several days, name the
   five frequencies at which the sea level varies most.
 
-answer:
+question:
   kind: ordered_list
-  criterion: largest_k
+  requirement: largest_k
   needs: [reading_times]
 
 # A gap of days is far longer than a tide of half a day, so a straight line across it
@@ -33,7 +33,7 @@ sizes: {T: 8760}
 
 budgets:
   time_seconds: 60
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   # Any frequency can come out, and the gaps have to be filled first.

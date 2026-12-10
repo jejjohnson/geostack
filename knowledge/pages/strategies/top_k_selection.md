@@ -29,13 +29,13 @@ Settings: `k` = `10`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `ordered_list` | `largest_k` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `n` | illustrative |

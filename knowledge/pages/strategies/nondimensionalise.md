@@ -34,13 +34,13 @@ n quantities in k independent units give n − k dimensionless groups
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `dimensionless_groups` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**3` | illustrative |
 | memory | `n**2` | illustrative |
@@ -61,6 +61,6 @@ Searched: The four capability indexes and the source of the libraries under refe
 groups = pint.pi_theorem({'U': '[length]/[time]', 'L': '[length]', 'K': '[length]**2/[time]'})
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

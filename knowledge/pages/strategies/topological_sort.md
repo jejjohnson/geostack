@@ -32,13 +32,13 @@ an order π with π(u) < π(v) for every edge u → v
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `ordered_list` | `dependencies_first` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |

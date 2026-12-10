@@ -30,7 +30,7 @@
       patches: {dims: [patch, "{patch_cell}"], units: "{value}"}
   settings: {size: 256, margin: 16}
   satisfies:
-    - {answer: element_set, criterion: covering_with_margins}
+    - {question: element_set, requirement: covering_with_margins}
   costs:
     time: {expr: "2*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -63,7 +63,7 @@
     outputs:
       field: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: weighted_blend}
+    - {question: point_value, requirement: weighted_blend}
   costs:
     time: {expr: "4*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -103,7 +103,7 @@
     outputs:
       combined: {dims: [], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: same_in_any_order}
+    - {question: point_value, requirement: same_in_any_order}
   costs:
     time: {expr: "n*F / W", basis: illustrative}
     memory: {expr: "B", basis: illustrative}
@@ -140,7 +140,7 @@
     outputs:
       order: {dims: ["{node}"], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: dependencies_first}
+    - {question: ordered_list, requirement: dependencies_first}
   costs:
     time: {expr: "4*N + 4*M", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -176,7 +176,7 @@
     outputs:
       stored_result: {dims: ["{query}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: same_inputs_same_result}
+    - {question: assignment, requirement: same_inputs_same_result}
   costs:
     time: {expr: "100*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}
@@ -212,7 +212,7 @@
     outputs:
       stale: {dims: ["{node}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: downstream_of_a_change}
+    - {question: element_set, requirement: downstream_of_a_change}
   costs:
     time: {expr: "4*N + 4*M", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}

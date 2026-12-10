@@ -34,13 +34,13 @@ Settings: `k` = `1000`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `uniform_sample` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n` | illustrative |
 | memory | `k` | illustrative |
@@ -64,6 +64,6 @@ P(\text{item } t \text{ is kept}) = \frac{k}{t}
 sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

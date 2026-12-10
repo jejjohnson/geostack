@@ -23,7 +23,7 @@
       values: {dims: [obs], units: "{value}"}
   settings: {good: 0}
   satisfies:
-    - {answer: element_set, criterion: all_that_pass}
+    - {question: element_set, requirement: all_that_pass}
   costs:
     time: {expr: "M", basis: illustrative}
     memory: {expr: "M", basis: illustrative}
@@ -62,12 +62,12 @@
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null}
   satisfies:
     # The best linear estimate needs the covariance, not Gaussian errors.
-    - answer: point_value
-      criterion: best_linear_estimate_per_cell
+    - question: point_value
+      requirement: best_linear_estimate_per_cell
       preconditions: {prior_covariance_declared: true}
     # Reading the variance as a calibrated interval does need them.
-    - answer: distribution
-      criterion: calibrated_interval_per_cell
+    - question: distribution
+      requirement: calibrated_interval_per_cell
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
@@ -111,11 +111,11 @@
       variance: {dims: [cell], units: "{value}2"}
   settings: {kernel: matern32, length_scale: null, prior_variance: null, noise_variance: null, neighbours: 200}
   satisfies:
-    - answer: point_value
-      criterion: best_linear_estimate_per_cell
+    - question: point_value
+      requirement: best_linear_estimate_per_cell
       preconditions: {prior_covariance_declared: true}
-    - answer: distribution
-      criterion: calibrated_interval_per_cell
+    - question: distribution
+      requirement: calibrated_interval_per_cell
       preconditions: {prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "N*(M + m**3)", basis: illustrative}
@@ -154,7 +154,7 @@
       mean: {dims: [cell], units: "{value}"}
   settings: {power: 2}
   satisfies:
-    - {answer: point_value, criterion: weighted_average_per_cell}
+    - {question: point_value, requirement: weighted_average_per_cell}
   costs:
     time: {expr: "N*M", basis: illustrative}
     memory: {expr: "N + M", basis: illustrative}
@@ -190,8 +190,8 @@
       variance: {dims: [cell], units: "{value}2"}
   settings: {}
   satisfies:
-    - answer: distribution
-      criterion: calibrated_interval_per_cell
+    - question: distribution
+      requirement: calibrated_interval_per_cell
       preconditions: {trained_model_available: true}
   costs:
     time: {expr: "1e5*N", basis: illustrative}
@@ -242,8 +242,8 @@
   satisfies:
     # It returns one best state. An error estimate needs an ensemble or the Hessian,
     # which are separate strategies and are not in the library yet.
-    - answer: point_value
-      criterion: best_estimate_per_cell
+    - question: point_value
+      requirement: best_estimate_per_cell
       preconditions: {forward_model_available: true, prior_covariance_declared: true}
   costs:
     time: {expr: "2*K*T*F*N", basis: illustrative}
@@ -289,8 +289,8 @@
       variance: {dims: [cell], units: "{value}2"}
   settings: {max_iterations: 50, probes: 30, solver_iterations: 200}
   satisfies:
-    - answer: distribution
-      criterion: calibrated_interval_per_cell
+    - question: distribution
+      requirement: calibrated_interval_per_cell
       preconditions: {forward_model_available: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "2*K*T*F*N + Kp*Kc*2*T*F*N", basis: illustrative}

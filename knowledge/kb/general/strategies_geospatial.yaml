@@ -30,7 +30,7 @@
     outputs:
       orthometric_height: {dims: ["{element}"], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: height_above_the_geoid}
+    - {question: point_value, requirement: height_above_the_geoid}
   costs:
     time: {expr: "2*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -67,7 +67,7 @@
     outputs:
       shifted: {dims: ["{element}", axis], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: same_point_in_the_other_datum}
+    - {question: point_value, requirement: same_point_in_the_other_datum}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -102,7 +102,7 @@
       xy: {dims: ["{element}", coord], units: "m"}
   settings: {crs: "EPSG:32630"}
   satisfies:
-    - {answer: point_value, criterion: planar_coordinates}
+    - {question: point_value, requirement: planar_coordinates}
   costs:
     time: {expr: "60*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -140,7 +140,7 @@
       distance: {dims: ["{element}"], units: "m"}
       azimuth: {dims: ["{element}"], units: "degree"}
   satisfies:
-    - {answer: point_value, criterion: shortest_path_on_the_ellipsoid}
+    - {question: point_value, requirement: shortest_path_on_the_ellipsoid}
   costs:
     time: {expr: "200*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -177,7 +177,7 @@
     outputs:
       position: {dims: ["{element}", axis], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: earth_centred_coordinates}
+    - {question: point_value, requirement: earth_centred_coordinates}
   costs:
     time: {expr: "30*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -216,7 +216,7 @@
     outputs:
       enu: {dims: ["{element}", axis], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: local_tangent_coordinates}
+    - {question: point_value, requirement: local_tangent_coordinates}
   costs:
     time: {expr: "12*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -253,7 +253,7 @@
     outputs:
       xy: {dims: ["{element}", coord], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: map_coordinates_of_a_cell}
+    - {question: point_value, requirement: map_coordinates_of_a_cell}
   costs:
     time: {expr: "4*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -291,7 +291,7 @@
     outputs:
       shift: {dims: [cell], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: ground_position}
+    - {question: point_value, requirement: ground_position}
   costs:
     time: {expr: "20*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -329,7 +329,7 @@
       regridded: {dims: ["{new_cell}"], units: "{value}"}
   settings: {method: "bilinear"}
   satisfies:
-    - {answer: point_value, criterion: value_on_the_new_grid}
+    - {question: point_value, requirement: value_on_the_new_grid}
   costs:
     time: {expr: "60*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
@@ -364,7 +364,7 @@
     outputs:
       tai: {dims: ["{element}"], units: "s"}
   satisfies:
-    - {answer: point_value, criterion: same_instant_on_a_uniform_scale}
+    - {question: point_value, requirement: same_instant_on_a_uniform_scale}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -400,7 +400,7 @@
       zenith: {dims: ["{element}"], units: "degree"}
       azimuth: {dims: ["{element}"], units: "degree"}
   satisfies:
-    - {answer: point_value, criterion: sun_angles}
+    - {question: point_value, requirement: sun_angles}
   costs:
     time: {expr: "200*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

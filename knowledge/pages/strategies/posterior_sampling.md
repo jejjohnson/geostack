@@ -40,13 +40,13 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `K*L*p*10*n` | illustrative |
 | memory | `K*p + p*n` | illustrative |
@@ -76,6 +76,6 @@ The library gives the two families as NumPyro distributions; the model that ties
 MCMC(NUTS(model), num_warmup=1000, num_samples=4000).run(key, sample, covariate)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

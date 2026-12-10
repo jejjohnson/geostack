@@ -32,13 +32,13 @@ T(z; u) = 1 / (1 − G(z; μ₀ + μ₁ u, σ, ξ)),  G(z) = exp(−[1 + ξ (z �
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `100*p` | illustrative |
 | memory | `p` | illustrative |
@@ -69,6 +69,6 @@ G(z; \mu, \sigma, \xi) = \exp(-[1 + \xi (z - \mu) / \sigma]^{-1/\xi})
 1 / stats.genextreme.sf(level, -shape, loc=location, scale=scale)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `extreme_value_limit`: The largest of many values, and the excess over a high threshold, follow a known family only in the limit of many values or a high threshold.

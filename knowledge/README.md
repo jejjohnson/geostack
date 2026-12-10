@@ -14,14 +14,14 @@ The tools in `geokb/` only load, check and exercise the entries; the methods the
 
 ```text
 kb/                          the knowledge base itself, as YAML entries
-  core/                      closed lists: verbs, answer kinds, noun kinds, properties, cost axes, connectives
-  general/                   words any scientific computing uses: nouns, strategies, concepts
+  core/                      closed lists: verbs, question kinds, noun kinds, properties, criteria, connectives
+  general/                   words any scientific computing uses: nouns, strategies, principles
   domain/geoscience/         nouns that several applications share
     methane/                 one application: its nouns, strategies, clauses and sentences
     ocean/                   another
     extremes/                a third
     catalogue/               a fourth: questions asked of the table that describes the data
-  contexts/                  where a sentence runs: memory, speed, languages
+  platforms/                 where a sentence runs: memory, speed, languages
   implementation/            where GeoStack implements each strategy, by file, name and line
 evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
 pages/strategies/            one page per strategy, written from the entries

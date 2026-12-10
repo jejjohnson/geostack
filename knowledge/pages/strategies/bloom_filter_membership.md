@@ -35,13 +35,13 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `no_false_negatives` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `7*m` | illustrative |
 | memory | `2*n` | illustrative |

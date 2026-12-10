@@ -9,7 +9,7 @@
   given: [hourly_times]
   output: hourly_sea_level
   preserves: []
-  answer: {kind: point_value, criterion: between_neighbours}
+  question: {kind: point_value, requirement: between_neighbours}
   bindings:
     linear_interpolation:
       inputs:
@@ -32,7 +32,7 @@
   given: []
   output: sea_level_spectrum
   preserves: []
-  answer: {kind: function, criterion: variance_per_frequency}
+  question: {kind: function, requirement: variance_per_frequency}
   bindings:
     periodogram:
       inputs: {series: hourly_sea_level}
@@ -53,7 +53,7 @@
   given: []
   output: dominant_tide_frequencies
   preserves: []
-  answer: {kind: ordered_list, criterion: largest_k}
+  question: {kind: ordered_list, requirement: largest_k}
   bindings:
     top_k_selection:
       inputs: {keys: sea_level_spectrum}
@@ -75,7 +75,7 @@
   given: [tidal_basis]
   output: tidal_harmonic_weights
   preserves: []
-  answer: {kind: point_value, criterion: least_squared_misfit}
+  question: {kind: point_value, requirement: least_squared_misfit}
   bindings:
     ordinary_least_squares:
       inputs: {features: tidal_basis, targets: gauge_record.levels}
@@ -95,7 +95,7 @@
   given: [tide_of_feature]
   output: tidal_amplitudes
   preserves: []
-  answer: {kind: point_value, criterion: one_value_per_group}
+  question: {kind: point_value, requirement: one_value_per_group}
   bindings:
     group_by_aggregate:
       inputs: {key: tide_of_feature, values: tidal_harmonic_weights}
@@ -116,7 +116,7 @@
   given: []
   output: dominant_tides
   preserves: []
-  answer: {kind: ordered_list, criterion: largest_k}
+  question: {kind: ordered_list, requirement: largest_k}
   bindings:
     top_k_selection:
       inputs: {keys: tidal_amplitudes}
@@ -136,7 +136,7 @@
   given: [month_of_record]
   output: monthly_sea_level
   preserves: []
-  answer: {kind: point_value, criterion: one_value_per_group}
+  question: {kind: point_value, requirement: one_value_per_group}
   bindings:
     group_by_aggregate:
       inputs: {key: month_of_record, values: hourly_sea_level}
@@ -157,7 +157,7 @@
   given: [trend_basis]
   output: sea_level_trend
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     ordinary_least_squares:
       inputs: {features: trend_basis, targets: monthly_sea_level}

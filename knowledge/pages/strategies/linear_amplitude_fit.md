@@ -35,14 +35,14 @@ Settings: `ridge` = `0.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `physical_units_per_cell` | `linear_regime` = True |
 | `distribution` | `calibrated_interval` | `linear_regime` = True, `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `C**3 + 2*P*C` | illustrative |
 | memory | `P*C` | illustrative |
@@ -77,6 +77,6 @@ Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
 ((y - mu) @ solve(Sigma, t)) / (t @ solve(Sigma, t))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

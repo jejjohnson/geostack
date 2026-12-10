@@ -10,8 +10,8 @@
   given: []
   output: plume_detection
   preserves: []
-  # The first mood with a parameter: the criterion names what is bounded, `params` by how much.
-  answer: {kind: boolean, criterion: false_alarm_rate_at_most, params: {rate: 0.01}}
+  # The first mood with a parameter: the requirement names what is bounded, `params` by how much.
+  question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
   bindings:
     peak_exceedance_test:
       inputs: {field: column_enhancement_field}

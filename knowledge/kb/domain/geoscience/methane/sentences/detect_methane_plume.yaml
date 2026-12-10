@@ -9,9 +9,9 @@ text: >-
   Decide whether one hyperspectral scene holds a methane plume from a point source, with at
   most one false alarm in a hundred empty scenes.
 
-answer:
+question:
   kind: boolean
-  criterion: false_alarm_rate_at_most
+  requirement: false_alarm_rate_at_most
   params: {rate: 0.01}
   needs: []
 
@@ -35,7 +35,7 @@ sizes: {P: 1589760, C: 285}
 # on the bench, as a detection limit.
 budgets:
   time_seconds: 3600
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: retrieve_detect

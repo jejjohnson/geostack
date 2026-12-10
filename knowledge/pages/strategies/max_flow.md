@@ -33,13 +33,13 @@ max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `maximum_throughput` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M*N` | illustrative |
 | memory | `3*M` | illustrative |

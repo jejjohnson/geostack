@@ -34,13 +34,13 @@ x_{t+1} = x_t + Δt f(x_t)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `first_order_in_the_step` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `F*N` | illustrative |
 | memory | `2*N` | illustrative |

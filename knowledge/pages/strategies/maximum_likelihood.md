@@ -44,14 +44,14 @@ Settings: `family` = `gaussian`, `trend` = `none`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | none |
 | `distribution` | `calibrated_interval` | `asymptotic_regime` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `I*p*10*n` | illustrative |
 | memory | `p*n` | illustrative |
@@ -86,7 +86,7 @@ It returns no draws; it was not checked whether it returns a covariance to draw 
 optimize.minimize(negative_log_likelihood, initial, args=(sample, covariate))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

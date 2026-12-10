@@ -42,13 +42,13 @@ Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval` | `stationary` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `B*I*p*10*n` | illustrative |
 | memory | `B*p + p*n` | illustrative |
@@ -75,6 +75,6 @@ Nothing resamples a sample to get an interval.
 stats.bootstrap((sample,), fit, n_resamples=1000)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

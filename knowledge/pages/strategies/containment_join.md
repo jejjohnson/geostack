@@ -30,13 +30,13 @@ j(i) = the j with a_i ∈ B_j, or none
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `one_partner_or_none` | `footprints_available` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `50*nl` | illustrative |
 | memory | `2*nr` | illustrative |

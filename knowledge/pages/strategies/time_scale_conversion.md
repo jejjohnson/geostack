@@ -32,13 +32,13 @@ TAI = UTC + ΔAT(date);  GPS = TAI − 19 s
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `same_instant_on_a_uniform_scale` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `n` | illustrative |
@@ -61,6 +61,6 @@ t_\text{GPS} = t_\text{TAI} - 19
 tai = Time(utc, scale='utc').tai
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

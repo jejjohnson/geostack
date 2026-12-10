@@ -33,13 +33,13 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `weighted_mean_with_effective_size` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*F` | illustrative |
 | memory | `n` | illustrative |
@@ -65,6 +65,6 @@ weights = np.exp(log_weights - log_weights.max())
 estimate = weights @ values / weights.sum()
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

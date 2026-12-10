@@ -35,13 +35,13 @@ Settings: `segment_length` = `256`, `overlap` = `0.5`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `function` | `variance_per_frequency` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*T` | illustrative |
 | memory | `2*T` | illustrative |
@@ -73,7 +73,7 @@ power_spectrum is one periodogram of the whole record; cross_spectrum averages o
 frequency, power = signal.welch(series, fs=1.0 / step, nperseg=256)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

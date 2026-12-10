@@ -32,13 +32,13 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `block_mean` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*P` | illustrative |
 | memory | `2*P` | illustrative |
@@ -69,6 +69,6 @@ c^{(\ell+1)}_{i,j} = \frac{1}{4} \sum_{a, b \in \{0, 1\}} c^{(\ell)}_{2i+a, 2j+b
 coarse = field.coarsen(x=2, y=2, boundary='trim').mean()
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

@@ -33,13 +33,13 @@ H = h − N(λ, φ)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `height_above_the_geoid` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n` | illustrative |
 | memory | `n` | illustrative |
@@ -64,6 +64,6 @@ H = h - N(\lambda, \varphi)
 orthometric_height = ellipsoidal_height - geoid_height
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

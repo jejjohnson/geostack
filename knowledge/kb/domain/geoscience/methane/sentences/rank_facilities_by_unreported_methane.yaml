@@ -8,9 +8,9 @@ text: >-
   Rank the facilities of a basin by how far the methane detected over them in a year
   is above what they reported.
 
-answer:
+question:
   kind: ordered_list
-  criterion: descending_by_key
+  requirement: descending_by_key
   needs: [reported_emissions, wind_direction]
 
 declares:
@@ -34,7 +34,7 @@ sizes: {L: 3000, F: 800}
 
 budgets:
   time_seconds: 600
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: attribute_total_compare_rank

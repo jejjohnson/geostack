@@ -42,14 +42,14 @@ Settings: `transects` = `10`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | `wind_direction_known` = True |
 | `distribution` | `calibrated_interval` | `wind_direction_known` = True, `wind_uncertainty_declared` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*P` | illustrative |
 | memory | `2*P` | illustrative |
@@ -57,7 +57,7 @@ Settings: `transects` = `10`.
 
 What the bench measured:
 
-| Scenario | Variant | Axis | Relative error | Seeds |
+| Scenario | Variant | Criterion | Relative error | Seeds |
 | --- | --- | --- | --- | --- |
 | `permian_point_source_v1` | `baseline` | accuracy | -0.18 to -0.06 | 8 |
 
@@ -94,7 +94,7 @@ line_density = (column_mass * mask).sum(axis=1) * cell_size
 flux = wind_speed * line_density.mean()
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

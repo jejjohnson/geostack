@@ -35,13 +35,13 @@ p = log(e(h) / e(h / 2)) / log 2
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `certificate` | `observed_order_matches_the_design` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*F*P` | illustrative |
 | memory | `P` | illustrative |

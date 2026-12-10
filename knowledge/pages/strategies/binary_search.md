@@ -33,13 +33,13 @@ i(q) = min{ i : a_i ≥ q }
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `insertion_position` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*m` | illustrative |
 | memory | `m` | illustrative |

@@ -29,13 +29,13 @@ Settings: `false_alarm_rate` = `None`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `false_alarm_rate_at_most` | `trained_model_available` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2000*P` | illustrative |
 | memory | `50*P` | illustrative |
@@ -62,6 +62,6 @@ d = [g_{\gvect{\theta}}(\vect{a}) > \tau]
 decision = model(field) > threshold
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.

@@ -28,13 +28,13 @@ Settings: `absorbing_channel` = `None`, `reference_channel` = `None`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `relative_index_per_cell` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `P` | illustrative |
 | memory | `P` | illustrative |

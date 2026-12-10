@@ -30,7 +30,7 @@
     outputs:
       smoothed: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: same_weights_everywhere}
+    - {question: point_value, requirement: same_weights_everywhere}
   costs:
     time: {expr: "P*K", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -65,7 +65,7 @@
     outputs:
       response: {dims: [obs], units: "{signal}"}
   satisfies:
-    - {answer: point_value, criterion: sum_of_unit_responses}
+    - {question: point_value, requirement: sum_of_unit_responses}
   costs:
     time: {expr: "N*M", basis: illustrative}
     memory: {expr: "N*M", basis: illustrative}
@@ -104,7 +104,7 @@
       amplitudes: {dims: [sample, "{mode}"], units: "{value}"}
   settings: {modes: 10}
   satisfies:
-    - {answer: point_value, criterion: most_variance_in_fewest_patterns}
+    - {question: point_value, requirement: most_variance_in_fewest_patterns}
   costs:
     time: {expr: "10*n*p**2", basis: illustrative}
     memory: {expr: "2*n*p", basis: illustrative}
@@ -140,7 +140,7 @@
       estimate: {dims: ["{unknown}"], units: "{value}"}
   settings: {rank: 100}
   satisfies:
-    - {answer: point_value, criterion: least_squares_in_the_kept_directions}
+    - {question: point_value, requirement: least_squares_in_the_kept_directions}
   costs:
     time: {expr: "10*m*n**2", basis: illustrative}
     memory: {expr: "3*m*n", basis: illustrative}
@@ -179,7 +179,7 @@
       estimate: {dims: ["{unknown}"], units: "{value}"}
   settings: {penalty: 1.0}
   satisfies:
-    - {answer: point_value, criterion: penalised_least_squares}
+    - {question: point_value, requirement: penalised_least_squares}
   costs:
     time: {expr: "m*n**2", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}

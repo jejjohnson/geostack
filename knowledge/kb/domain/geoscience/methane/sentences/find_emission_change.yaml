@@ -8,9 +8,9 @@ text: >-
   From two years of emission rates estimated at one facility, one per overpass, say at
   which overpass its emission rate rose above what was usual in the year before.
 
-answer:
+question:
   kind: element_set
-  criterion: first_crossing
+  requirement: first_crossing
   needs: [overpass_order]
 
 # A facility that vents now and then has a few rates in its reference year that are many
@@ -31,7 +31,7 @@ sizes: {T: 150}
 
 budgets:
   time_seconds: 60
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: baseline_then_summed_excess

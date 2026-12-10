@@ -22,7 +22,7 @@ from geokb._src.entries import (
 )
 
 
-AXES = ("time", "memory", "accuracy")
+CRITERIA = ("time", "memory", "accuracy")
 
 
 def _sentences(text: str) -> str:
@@ -73,19 +73,21 @@ def _moods(strategy: Entry) -> str:
         needs = ", ".join(
             f"`{key}` = {value}" for key, value in mood.get("preconditions", {}).items()
         )
-        rows.append([f"`{mood['answer']}`", f"`{mood['criterion']}`", needs or "none"])
-    return _table(["Answer", "Criterion", "Needs the sentence to declare"], rows)
+        rows.append(
+            [f"`{mood['question']}`", f"`{mood['requirement']}`", needs or "none"]
+        )
+    return _table(["Question", "Requirement", "Needs the sentence to declare"], rows)
 
 
 def _costs(strategy: Entry) -> str:
     rows = []
-    for axis in AXES:
-        cost = strategy["costs"].get(axis)
+    for criterion in CRITERIA:
+        cost = strategy["costs"].get(criterion)
         if cost is None:
             continue
         basis = str(cost.get("basis", "")).replace("_", " ")
-        rows.append([axis, f"`{cost['expr']}`", basis])
-    return _table(["Axis", "Declared", "Basis"], rows)
+        rows.append([criterion, f"`{cost['expr']}`", basis])
+    return _table(["Criterion", "Declared", "Basis"], rows)
 
 
 def _detection_rates(record: Entry) -> str:
@@ -114,12 +116,12 @@ def _measured(strategy: Entry) -> str:
             [
                 f"`{record['scenario']}`",
                 f"`{record['variant']}`",
-                record["axis"],
+                record["criterion"],
                 f"{low:+.2f} to {high:+.2f}",
                 str(record["seeds"]),
             ]
         )
-    header = ["Scenario", "Variant", "Axis", "Relative error", "Seeds"]
+    header = ["Scenario", "Variant", "Criterion", "Relative error", "Seeds"]
     return _table(header, rows)
 
 
@@ -302,10 +304,10 @@ def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
         for language, code in notations.items():
             parts += [f"```{language}", *code_lines(language, code), "```", ""]
     if strategy.get("requires"):
-        parts += ["## Concepts it rests on", ""]
-        for concept in strategy["requires"]:
-            statement = knowledge_base[concept]["statement"]
-            parts.append(f"- `{concept}`: {statement}")
+        parts += ["## Principles it rests on", ""]
+        for principle in strategy["requires"]:
+            statement = knowledge_base[principle]["statement"]
+            parts.append(f"- `{principle}`: {statement}")
         parts.append("")
     if strategy.get("sources"):
         parts += ["## Sources", ""]

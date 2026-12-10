@@ -35,13 +35,13 @@ y = ⊕_p f(x_p), with ⊕ associative and commutative
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `same_in_any_order` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*F / W` | illustrative |
 | memory | `B` | illustrative |

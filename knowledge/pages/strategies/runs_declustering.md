@@ -35,13 +35,13 @@ Settings: `separation` = `1`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `one_per_cluster` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `2*n` | illustrative |
@@ -74,6 +74,6 @@ t^\star_R = \op{argmax}_{t \in R} x_t, \text{ for each run } R
 peaks = [values[run].max() for run in runs_of(marked)]
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `independence_of_extremes`: Extreme values come in runs, so the values above a threshold are not independent until one is kept from each run.
