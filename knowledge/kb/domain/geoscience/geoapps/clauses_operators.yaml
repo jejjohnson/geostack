@@ -1,0 +1,20 @@
+# Domain layer, geoscience, geoapps: the clause of the prolongation sentence taken from the
+# operators course (11 Dec 2026).
+- id: put_swir_on_the_visible_grid
+  layer: domain
+  part: clause
+  rung: step
+  verb: regrid
+  text: give each 10 m cell a value from the 20 m cells around it
+  input: sentinel2_swir_20m
+  given: []
+  output: sentinel2_swir_on_10m_grid
+  preserves: [frame]
+  question: {kind: point_value, requirement: value_on_the_new_grid}
+  bindings:
+    reproject_resample:
+      inputs: {field: sentinel2_swir_20m}
+      outputs: {regridded: sentinel2_swir_on_10m_grid}
+      units: {value: "1"}
+      dims: {new_cell: [fine_cell]}
+      sizes: {P: 30140100}

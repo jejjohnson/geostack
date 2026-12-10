@@ -1,7 +1,7 @@
-# Thirty-nine sentences, worked
+# Fifty-five sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for thirty-nine problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for fifty-five problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -38,6 +38,7 @@ How the design came to its present form is in the repository's history and in th
 | Compare two detectors | 1 | evidence that is paired, a test that ignores the pairing |
 | Measure labeller agreement | 1 | agreement that chance gives |
 | Choose scenes to label | 1 | a cost that is a person's time, a sample that is no longer random |
+| Sixteen sentences from the operators course | 1 each | solves, quadrature, convolutions direct and through the FFT, conservative fluxes, splitting, restriction and prolongation, Green's functions, regularisation, footprints by rows and by emulator, modes of variance and of frequency |
 | Fifteen sentences from the courses' tables of contents | 1 or 2 each | joins on time and on intervals, spatial indexes, graph walks, flows, sketches, sliding windows, reductions over more than memory holds |
 
 ## 1. Estimating a methane flux
@@ -1160,6 +1161,71 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 40 to 55. Sentences from the operators course
+
+The operators course follows one methane plume from the rock to the annual total, and every chapter sets methods against each other on that plume.
+These sixteen sentences take, for a chapter, the operation it is about, and bind the methods it compares: thirteen for methane, two for the ocean and one for the labelling app of geoapps.
+They bind fourteen methods the courses seeded and add six the chapters teach that the knowledge base did not have.
+
+| # | Sentence | From | Plan | What decides |
+| --- | --- | --- | --- | --- |
+| 40 | Divide the 85-band background covariance into the methane target signature | operators 1 | Cholesky solve | both admitted; a factor of n³ / 3 against 2 K n² for conjugate gradients on a dense matrix |
+| 41 | Estimate the background mean and covariance from 400 pixels, well enough to invert | operators 8 | shrinkage covariance | the sample covariance needs `samples_per_feature` of at least 10, and 400 pixels for 85 bands give 4.7 |
+| 42 | Give the column from methane's density at 50 retrieval levels | operators 3 | trapezoids | Gauss points need `evaluable_anywhere`; declared, they are cheaper and win |
+| 43 | Blur a simulated scene of a million pixels by a 3 by 3 point spread function | operators 3 | direct convolution | both admitted; 2 P w with w = 9 taps against 60 P through the FFT |
+| 44 | Convolve a 4096-point spectrum with a line shape 1001 taps wide | operators 3, 4 | FFT convolution | the same two, the other way round: the FFT's cost does not grow with the kernel |
+| 45 | Give how fast methane changes in each cell from what the wind carries across its faces, without making or losing any | operators 2 | flux divergence | finite differences answer to second order and do not keep the total |
+| 46 | Advance a plume an hour in 120 steps, advection and diffusion in turn, to within 1 % | operators 9 | symmetric (Strang) splitting | taking them in turn leaves an error of h = 0.05, over the tolerance; the symmetric order leaves h² |
+| 47 | Put a large-eddy column on cells eight times wider, keeping the mass | operators 5, 10 | block mean | interpolation onto the new grid does not keep the total |
+| 48 | Put a 20 m Sentinel-2 band on the tile's 10 m grid | operators 5 | reprojection | the block mean only coarsens; a value in every finer cell is asked for |
+| 49 | Give the column at 2500 pixels from 400 source rates and their stored unit plumes | operators 7 | Green's function superposition | it needs `linear_regime`, which a site's plume over hours has |
+| 50 | Recover the 400 source rates from the 2500 pixels, stably | operators 14 | Tikhonov | both admitted; the penalised normal equations cost a tenth of the full decomposition |
+| 51 | Give a week of a tower's hourly footprints over 10 000 cells, within six hours | operators 6, 7 | backward footprint | one forward run per cell takes 28 hours; one backward run per measurement, 28 minutes |
+| 52 | Give a year of footprints at four towers within a day, to within 10 % | operators 13 | footprint emulator | a backward run per measurement now takes four days; the emulator's stated 5 % meets the tolerance |
+| 53 | Find the 12 patterns that hold most of the variation of 300 simulated plumes | operators 11 | principal components | dynamic modes answer with one frequency per mode, not with variance |
+| 54 | Give the streamfunction of a basin from its vorticity on a million cells | operators 1, 2 | conjugate gradients | the Cholesky factor alone is a trillion numbers |
+| 55 | Find the patterns of twenty years of weekly sea surface temperature that each oscillate at one frequency | operators 11 | dynamic mode decomposition | principal components answer with variance, not with one frequency per mode |
+
+Several of these come in pairs that one change flips, and each flip is a test.
+The same convolution chooses its method by the width of the kernel (43 and 44), the same solve by the size and storage of the matrix (40 and 54), and the same footprint clause, shared by 51 and 52, by how many measurements there are and whether an emulator has been trained.
+Sentence 46 is the first where the declared error decides between two admitted methods: at a tolerance of 10 % the cheaper splitting wins again.
+Three new verbs were needed, each with its aliases: `solve` (a linear system, or the nearest stable answer to one), `regrid` (put a field on another grid) and `decompose` (write a field or a record as a sum of modes).
+The singular value decomposition, the Fourier transform and the eigendecomposition moved to `decompose`, and the convolution to `observe`, so that none of them is offered for every clause of their core verb.
+A clause between two grid fields used to have to keep the grid; one that regrids now keeps only the frame.
+
+### What they reused, and what they had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| Seeds bound | 14 | Cholesky solve, conjugate gradients, trapezoids, Gauss quadrature, the FFT (as the step of FFT convolution), convolution, flux divergence, the symmetric splitting step, the block mean, reprojection, Green's function superposition, principal components, Tikhonov, truncated SVD |
+| Contracts edited on binding | 5 | convolution and principal components take any dims, and principal components also gives its patterns; convolution's cost counts its taps; the splitting step is costed over T steps with an error of h²; Green's superposition needs a linear regime; Tikhonov's cost counts its factor |
+| Moods added to bound methods | 9 | shared moods, so that rivals meet: a positive definite solve (two), an integral of a profile (two), a stable least squares (two), a total kept by the block mean, the state after the steps, and an invertible covariance on the sample covariance |
+| Older strategies reused | 2 | the sample covariance and the perturbation Jacobian, as the rivals in 41, 51 and 52 |
+| Added, domain | 40 nouns, 15 clauses, 16 sentences | methane 31, 12 and 13; ocean 7, 2 and 2; geoapps 2, 1 and 1 |
+| Added, core | 4 properties | `evaluable_anywhere`, `symmetric_positive_definite`, `samples_per_feature`, `adjoint_available` |
+| Added, general | 3 verbs, 6 strategies | `solve`, `regrid`, `decompose`; FFT convolution, the Lie–Trotter step, the backward footprint, the footprint emulator, shrinkage covariance, dynamic mode decomposition |
+
+Four general strategies serve a second application through this batch: the two solves (methane and the ocean), reprojection (methane, as a rival, and geoapps) and the adjoint gradient, now a step of the backward footprint as well as of the ocean's variational analysis.
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| FFT convolution | functax `fft_filter`; integrix `convolution` | read | functax correlates (the kernel is not flipped) and says it pays only for wide kernels; integrix goes through the FFT only for a translation-invariant kernel |
+| shrinkage covariance | radtrax `estimate_cov_shrunk`, `shrink_covariance` | read | Ledoit–Wolf or the oracle approximating shrinkage, inside the matched filter's background; nothing in a lower layer |
+| backward footprint | plumax `compute_footprint` | read | one receptor's footprint by particles released backwards; no model adjoint |
+| footprint emulator | plumax `emulated_footprint`, `train_footprint_emulator` | read | trained through pipekit-train on particle footprints; its 5 % is the design's target, checked by `emulator_relative_error` |
+| Lie–Trotter step, dynamic mode decomposition | none | searched, not found | integrix's split-explicit step sub-steps one model's fast terms; the reduced-order code is principal components only |
+
+The fourteen seeds kept the links or searches they had as seeds.
+
+### Limits
+
+- The emulator's 5 % is plumax's target for its emulator, not a measurement, and the published emulator it follows was trained for each site; a measurement at a new tower may need training again.
+- Three chapters have no sentence: operator properties (0), neural operators (12) and optimisation as an operator (15). geonnax's neural operators have no entry yet, and chapter 10 is here only as a restriction, without its closures.
+- The eigendecomposition, the spectral derivative, the Kalman update and the explicit and implicit time steps stay seeds: the Kalman update needs a sentence where it and the variational analysis are both admitted, and its costs and theirs are not yet comparable.
+- Costs are illustrative: the choice between the two convolutions and between the two solves turns on constants nobody has measured, and the bench is where they would be.
 
 ## Across the first seven sentences
 

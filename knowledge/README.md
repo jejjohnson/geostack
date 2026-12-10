@@ -5,7 +5,7 @@ A problem is a sentence: it is parsed into clauses, and a method is chosen for e
 The same entries are meant to serve four uses: document, learn, decipher and improve.
 
 The design is in [docs/design/knowledge_base.md](../docs/design/knowledge_base.md).
-The thirty-nine sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
+The fifty-five sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
 
 This folder is self-contained: its own `pyproject.toml`, its own tests, and no import from the rest of the repository.
 The tools in `geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
@@ -26,7 +26,7 @@ kb/                          the knowledge base itself, as YAML entries
 evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
 pages/strategies/            one page per strategy, written from the entries
 geokb/                       tools: load, validate, select, render, browse, reuse, evidence
-tests/                       the thirty-nine sentences: entries, joins, selection, reuse
+tests/                       the fifty-five sentences: entries, joins, selection, reuse
 ```
 
 An application may build on the core, the general layer and the field's shared nouns, and never on another application.
@@ -49,7 +49,7 @@ pytest
 
 ## Status
 
-Thirty-nine sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, and fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses.
+Fifty-five sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, and sixteen from the chapters of the operators course.
 
 | Sentence | Application | What it exercises |
 | --- | --- | --- |
@@ -77,6 +77,7 @@ Thirty-nine sentences are written, checked and selected: eleven from the first d
 | Say whether a new detector is right more often than the old one on the same scenes | geoapps | paired evidence |
 | Say how far two labellers agree beyond chance | geoapps | agreement that chance gives |
 | Pick the two hundred scenes whose labels would most improve the detector, within a day of labelling | geoapps | a cost that is a person's time |
+| Sixteen operations from the operators course: a dense and a sparse solve, a column integral, convolutions narrow and wide, a conservative tendency, splitting, restriction and prolongation, unit plumes added and inverted, footprints by rows and by emulator, modes of variance and of one frequency | methane, ocean, geoapps | pairs that a kernel's width, a matrix's size, a tolerance or one declared property flips; fourteen seeds bound |
 | Fifteen operations from the courses' chapters: joins on time and on intervals, radius queries, graph walks, a cheapest flow, a sketch, sliding windows, a reduction over files, a rerun order, heights above the geoid | methane, extremes, catalogue, geoapps, ocean | methods the platform's memory or one declared property decides between; eighteen seeds bound |
 
 Not there yet:
@@ -84,7 +85,7 @@ Not there yet:
 - Most costs are illustrative. The bench has run the two flux methods and the two detection tests, each on one scenario at the referee rung; selection shows what it found beside a plan as a caveat and ranks on the declared costs.
 - Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules here hold, and each points at the metrics file the run wrote (`exercised_in`, `evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
-- Fourteen of the 122 general strategies that are not seeds serve two or more applications. Forty-nine have only ever served methane, and six are reached by no plan.
+- Eighteen of the 142 general strategies that are not seeds serve two or more applications. Sixty-five have only ever served methane, and six are reached by no plan.
 - Nothing computes for most sentences: they are checked for their joins, their dims and their selection, and no code runs them. No bench scenario exists for the thirteen from the applications.
 - Selection budgets time, memory and accuracy only; `latency` and `human_effort` are stated and not compared.
 

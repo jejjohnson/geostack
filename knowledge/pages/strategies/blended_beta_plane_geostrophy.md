@@ -55,6 +55,7 @@ Settings: `gravity` = `9.81`, `blend_width_degrees` = `2.2`.
 
 ## Where it is used
 
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives calibrated_interval_per_cell).
 - `derive_geostrophic_currents`, clause `derive_currents_from_sla`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack

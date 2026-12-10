@@ -1,0 +1,38 @@
+# From the operators course, composition and splitting (chapter 9): advection and
+# diffusion taken in turn, where the order of the splitting sets the error.
+id: advance_a_plume_by_splitting
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Advance a simulated plume an hour in 120 steps of 30 s, taking advection and turbulent
+  diffusion in turn, to within 1 % of an unsplit run.
+
+question:
+  kind: point_value
+  requirement: state_after_the_steps
+  needs: [time_step]
+
+given:
+  les_methane_concentration: {}
+  wind_on_faces: {}
+
+residue: [wind_changing_within_the_hour]
+
+sizes: {h: 0.05}
+
+budgets:
+  time_seconds: 60
+  relative_tolerance: 0.01
+platform: workstation_16gb
+
+parses:
+  - id: split
+    status: accepted
+    connective: then
+    clauses:
+      - advance_plume_an_hour
+
+alternatives:
+  - Halve the step and keep the cheaper splitting, which halves its error.
+  - Treat diffusion implicitly within each step, if the step is set by advection.

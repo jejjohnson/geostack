@@ -48,6 +48,7 @@ And that the result covers everything seen so far, with no forgetting.
 
 ## Where it is used
 
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives mean_and_variance_so_far, usual_level_and_spread).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives mean_and_variance_so_far, usual_level_and_spread).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives mean_and_variance_so_far, usual_level_and_spread).
 - `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives mean_and_variance_so_far, usual_level_and_spread).

@@ -53,6 +53,7 @@ Settings: `held_out_share` = `0.03`, `repeats` = `5`.
 
 ## Where it is used
 
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives error_where_missing).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives error_where_missing).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives error_where_missing).
 - `fill_cloud_gaps_sst`, clause `estimate_gap_error`: admitted. It is in the plan selection chose.

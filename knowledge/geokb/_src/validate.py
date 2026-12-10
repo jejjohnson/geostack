@@ -131,7 +131,8 @@ def check_parse(
     Algorithm:
         1. Residue check: the sentence's answer needs no fact the parse dropped.
         2. Join check: each clause's output noun is the next clause's input noun.
-        3. A clause between two grid fields keeps the frame and the grid.
+        3. A clause between two grid fields keeps the frame and the grid; one that
+           regrids keeps the frame.
         4. Every ``given`` noun is supplied by the sentence.
         5. The last clause is asked for the sentence's answer.
 
@@ -157,9 +158,12 @@ def check_parse(
         input_kind = noun_attribute(knowledge_base, clause["input"], "kind")
         output_kind = noun_attribute(knowledge_base, clause["output"], "kind")
         both_grids = input_kind == output_kind == "grid_field"
-        keeps = {"frame", "grid"} <= set(clause.get("preserves", []))
+        # Putting a field on another grid is what regridding is for: it keeps the frame.
+        kept = {"frame"} if clause["verb"] == "regrid" else {"frame", "grid"}
+        keeps = kept <= set(clause.get("preserves", []))
         if both_grids and not keeps:
-            problems.append(f"{where}: {clause['id']} does not keep the frame and grid")
+            missing = " and ".join(sorted(kept))
+            problems.append(f"{where}: {clause['id']} does not keep the {missing}")
         for noun in clause.get("given", []):
             if noun not in sentence.get("given", {}):
                 problems.append(

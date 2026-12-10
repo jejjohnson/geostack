@@ -1,0 +1,36 @@
+# From the operators course, reduced-order operators (chapter 11): modes of a record that
+# each have one frequency, which the patterns of most variance need not.
+id: oscillating_sst_modes
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From twenty years of weekly sea surface temperature anomalies in a basin, find the
+  patterns that each oscillate at one frequency and grow or decay at one rate.
+
+question:
+  kind: point_value
+  requirement: modes_with_one_frequency_each
+  needs: [sampling_interval]
+
+given:
+  weekly_sst_anomalies: {}
+
+residue: [seasonal_cycle_removed_before]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1800
+platform: workstation_16gb
+
+parses:
+  - id: dmd
+    status: accepted
+    connective: then
+    clauses:
+      - find_oscillating_sst_modes
+
+alternatives:
+  - Take the patterns of most variance and the spectra of their amplitudes, which mixes frequencies within a pattern.
+  - Stack lagged copies of the record before the decomposition, for an oscillation the grid cannot hold in one snapshot.

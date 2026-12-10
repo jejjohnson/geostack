@@ -2,8 +2,6 @@
 
 Taught in: operators (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `observe`, a kind of `transformation`.
@@ -34,7 +32,7 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `point_value` | `sum_of_unit_responses` | none |
+| `point_value` | `sum_of_unit_responses` | `linear_regime` = True |
 
 ## Costs
 
@@ -43,6 +41,15 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 | time | `N*M` | illustrative |
 | memory | `N*M` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives sum_of_unit_responses).
+- `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
+- `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
+- `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
+- `plume_from_unit_sources`, clause `superpose_unit_plumes`: admitted. It is in the plan selection chose.
+- `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: wrong answer (asked for same_weights_everywhere; it gives sum_of_unit_responses).
 
 ## In GeoStack
 

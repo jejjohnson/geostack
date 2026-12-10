@@ -4,11 +4,9 @@ Also called: ridge regression, damped least squares.
 
 Taught in: operators (chapter 14).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `inversion`.
+Verb: `solve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.
 
@@ -40,14 +38,21 @@ Settings: `penalty` = `1.0`.
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `penalised_least_squares` | none |
+| `point_value` | `stable_least_squares` | none |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `m*n**2` | illustrative |
+| time | `m*n**2 + n**3 / 3` | illustrative |
 | memory | `n**2` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `recover_rates_from_pixels`, clause `recover_source_rates`: admitted. It is in the plan selection chose.
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: wrong answer (asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares).
+- `whiten_matched_filter_target`, clause `whiten_target_against_background`: wrong answer (asked for solves_a_positive_definite_system; it gives penalised_least_squares, stable_least_squares).
 
 ## In GeoStack
 

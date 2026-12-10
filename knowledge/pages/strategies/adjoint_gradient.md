@@ -40,7 +40,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Where it is used
 
-A step of [`variational_assimilation`](variational_assimilation.md).
+A step of [`backward_footprint`](backward_footprint.md), [`variational_assimilation`](variational_assimilation.md).
 
 ## In GeoStack
 

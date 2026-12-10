@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: observe
   courses:
     - {name: operators, chapter: 3, family: non_local_integral_operators}
   scales: [in_memory]
@@ -25,14 +24,15 @@
   math: "y_i = Σ_j k_j x_{i−j}"
   contract:
     inputs:
-      field: {dims: [cell], units: "{value}"}
+      field: {dims: ["{element}"], units: "{value}"}
       kernel: {dims: ["{tap}"], units: "1"}
     outputs:
-      smoothed: {dims: [cell], units: "{value}"}
+      smoothed: {dims: ["{element}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
-    time: {expr: "P*K", basis: illustrative}
+    # w taps for each of P elements
+    time: {expr: "2*P*w", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
@@ -47,7 +47,6 @@
   part: strategy
   rung: algorithm
   verb: observe
-  status: seed
   courses:
     - {name: operators, chapter: 7, family: solution_operators}
   scales: [in_memory]
@@ -65,7 +64,9 @@
     outputs:
       response: {dims: [obs], units: "{signal}"}
   satisfies:
-    - {question: point_value, requirement: sum_of_unit_responses}
+    - question: point_value
+      requirement: sum_of_unit_responses
+      preconditions: {linear_regime: true}
   costs:
     time: {expr: "N*M", basis: illustrative}
     memory: {expr: "N*M", basis: illustrative}
@@ -81,8 +82,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: decompose
   courses:
     - {name: operators, chapter: 11, family: reduced_order_operators}
     - {name: scientific_ml, chapter: 2, family: bases}
@@ -99,9 +99,10 @@
   math: "X − x̄ = U S Vᵀ; the patterns are the rows of Vᵀ and the amplitudes the columns of U S"
   contract:
     inputs:
-      samples: {dims: [sample, feature], units: "{value}"}
+      samples: {dims: ["{sample}", "{feature}"], units: "{value}"}
     outputs:
-      amplitudes: {dims: [sample, "{mode}"], units: "{value}"}
+      patterns: {dims: ["{mode}", "{feature}"], units: "1"}
+      amplitudes: {dims: ["{sample}", "{mode}"], units: "{value}"}
   settings: {modes: 10}
   satisfies:
     - {question: point_value, requirement: most_variance_in_fewest_patterns}
@@ -120,8 +121,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: inversion
-  status: seed
+  verb: solve
   courses:
     - {name: operators, chapter: 14, family: inverse_operators_and_regularisation}
   scales: [in_memory]
@@ -141,6 +141,7 @@
   settings: {rank: 100}
   satisfies:
     - {question: point_value, requirement: least_squares_in_the_kept_directions}
+    - {question: point_value, requirement: stable_least_squares}
   costs:
     time: {expr: "10*m*n**2", basis: illustrative}
     memory: {expr: "3*m*n", basis: illustrative}
@@ -158,8 +159,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: inversion
-  status: seed
+  verb: solve
   courses:
     - {name: operators, chapter: 14, family: inverse_operators_and_regularisation}
   scales: [in_memory]
@@ -180,8 +180,10 @@
   settings: {penalty: 1.0}
   satisfies:
     - {question: point_value, requirement: penalised_least_squares}
+    - {question: point_value, requirement: stable_least_squares}
   costs:
-    time: {expr: "m*n**2", basis: illustrative}
+    # the normal matrix, m n², then its factor, n³ / 3
+    time: {expr: "m*n**2 + n**3 / 3", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
@@ -320,3 +322,257 @@
   sources:
     - "Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396"
     - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
+
+# --- methods the operators course teaches that its sentences needed (11 Dec 2026) ---
+- id: fft_convolution
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: observe
+  courses:
+    - {name: operators, chapter: 3, family: non_local_integral_operators}
+    - {name: operators, chapter: 4, family: change_of_basis}
+  scales: [in_memory]
+  aliases: [convolution theorem, fast convolution]
+  summary: >-
+    Convolve by going to Fourier space: transform the field and the kernel, multiply them
+    wave by wave, and transform back.
+  hides: >-
+    That the transform treats the record as periodic, so without padding the two ends wrap
+    onto each other. That its cost does not depend on the width of the kernel: it wins for
+    wide kernels and loses for a few taps. And that the samples are evenly spaced.
+  math: "k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)"
+  steps: [fast_fourier_transform]
+  contract:
+    inputs:
+      field: {dims: ["{element}"], units: "{value}"}
+      kernel: {dims: ["{tap}"], units: "1"}
+    outputs:
+      smoothed: {dims: ["{element}"], units: "{value}"}
+  satisfies:
+    - {question: point_value, requirement: same_weights_everywhere}
+  costs:
+    # two forward transforms and one inverse, about 20 P each, whatever the kernel's width
+    time: {expr: "60*P", basis: illustrative}
+    memory: {expr: "4*P", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - 'k \star x = \mathcal{F}^{-1}(\mathcal{F} k \cdot \mathcal{F} x)'
+    scipy: "smoothed = signal.fftconvolve(field, kernel, mode='same')"
+  sources:
+    - "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301"
+
+- id: lie_trotter_step
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: forecast
+  courses:
+    - {name: operators, chapter: 9, family: composition_and_splitting}
+  scales: [in_memory]
+  aliases: [Lie splitting, sequential splitting]
+  summary: >-
+    Advance a model with two processes by a full step of one and then a full step of the
+    other, over and over.
+  hides: >-
+    That the processes do not commute, so taking them in turn leaves an error of the order
+    of the step itself, however exact each sub-step. That the symmetric order costs one
+    more half-step per step and removes that order of error. And which process goes first,
+    which shifts the answer.
+  math: "x_{t+1} = e^(Δt B) e^(Δt A) x_t"
+  contract:
+    inputs:
+      state: {dims: [cell], units: "{value}"}
+    outputs:
+      next_state: {dims: [cell], units: "{value}"}
+  satisfies:
+    - {question: point_value, requirement: first_order_in_the_step}
+    - {question: point_value, requirement: state_after_the_steps}
+  costs:
+    # T steps of two sub-steps each; the error after a fixed time falls with h, the step
+    # over the fastest time scale of the processes.
+    time: {expr: "2*T*F*N", basis: illustrative}
+    memory: {expr: "2*N", basis: illustrative}
+    accuracy: {expr: "h", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\vect{x}_{t+1} = e^{\Delta t \mat{B}} e^{\Delta t \mat{A}} \vect{x}_t'
+    python: "state = step_b(step_a(state, step), step)"
+  sources:
+    - "Trotter (1959), Proc. Amer. Math. Soc. 10(4), 545–551"
+
+- id: backward_footprint
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: observe
+  courses:
+    - {name: operators, chapter: 6, family: nonlinear_operators_and_linearisation}
+    - {name: operators, chapter: 7, family: solution_operators}
+  scales: [in_memory]
+  aliases: [receptor-oriented Jacobian, adjoint Jacobian, influence function]
+  summary: >-
+    Build the matrix of how each observation responds to each unknown one observation at a
+    time: run the model backwards from the observation, by its adjoint or by releasing
+    particles back in time, and read off its sensitivity to every unknown at once.
+  hides: >-
+    One backward run per observation, so it pays when observations are few and unknowns
+    many, and the perturbation Jacobian pays in the opposite case. That a backward model
+    exists: an adjoint is as much code as the model, while a particle model runs backwards
+    by reversing time. And that the response is linear, so one run per row is the whole
+    row.
+  math: "K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i"
+  steps: [adjoint_gradient]
+  contract:
+    inputs:
+      locations: {dims: [obs, coord], units: "{length}"}
+    outputs:
+      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  satisfies:
+    - question: point_value
+      requirement: linear_response_matrix
+      preconditions: {adjoint_available: true}
+  costs:
+    # M backward runs of about R flops each, a forward run's cost.
+    time: {expr: "M*R", basis: illustrative}
+    memory: {expr: "M*E", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [obs]}
+  requires: [linearisation]
+  notations:
+    tex:
+      - '\mat{K}_{i \cdot} = \left( \frac{\partial F_i}{\partial \vect{x}} \right)^\top'
+    jax: "jacobian = jax.vmap(lambda i: jax.grad(lambda x: forward(x)[i])(prior))(jnp.arange(n_obs))"
+  sources:
+    - "Lin et al. (2003), J. Geophys. Res. 108(D16), 4493"
+
+- id: footprint_emulator
+  layer: general
+  part: strategy
+  rung: model
+  verb: observe
+  courses:
+    - {name: operators, chapter: 13, family: emulators_and_hybrid_models}
+  scales: [in_memory]
+  aliases: [emulated footprint, learned Jacobian]
+  summary: >-
+    Predict each observation's row of the Jacobian from the meteorology and where the
+    observation is, with a network trained on rows that the transport model computed.
+  hides: >-
+    The training rows, each one run of the transport model, and the meteorology they
+    covered: met outside it is extrapolation. An error that is a property of the training,
+    not of the method, and is known only from held-out runs. And that one network was
+    trained per site in the published case, so a new site or a satellite sounding may need
+    training again.
+  math: "K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model"
+  contract:
+    inputs:
+      locations: {dims: [obs, coord], units: "{length}"}
+    outputs:
+      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  satisfies:
+    - question: point_value
+      requirement: linear_response_matrix
+      preconditions: {trained_model_available: true}
+  costs:
+    # a small network's output for each of E cells, for each of M observations
+    time: {expr: "100*M*E", basis: illustrative}
+    memory: {expr: "M*E", basis: illustrative}
+    # plumax's stated target for its emulator, a relative Frobenius error under 5 %: a
+    # target to test against, not a measurement
+    accuracy: {expr: "0.05", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: true, splittability: [obs]}
+  requires: [linearisation, sampling_adequacy]
+  notations:
+    tex:
+      - '\mat{K}_{i \cdot} \approx g_{\gvect{\theta}}(\vect{u}_i, \vect{r}_i)'
+    plumax: "jacobian = emulated_footprint(emulator, met_context, receptors)"
+  sources:
+    - "Fillola et al. (2023), Geosci. Model Dev. 16, 1997–2009"
+
+- id: shrinkage_covariance
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: estimate_statistics
+  courses:
+    - {name: operators, chapter: 8, family: covariance_operators}
+  scales: [in_memory]
+  aliases: [Ledoit–Wolf, shrunk covariance]
+  summary: >-
+    Estimate a covariance from few samples by pulling the sample covariance part of the
+    way towards a scaled identity, by an amount estimated from the same samples.
+  hides: >-
+    The target it shrinks towards, which is an assumption: a scaled identity treats every
+    feature as equally noisy and uncorrelated. That the amount is chosen to make the
+    covariance close in a squared error, not to make its inverse good. And that it biases
+    the largest variances down and the smallest up.
+  math: "Σ̂ = (1 − λ) S + λ (tr S / p) I"
+  contract:
+    inputs:
+      samples: {dims: [cell, channel], units: "{signal}"}
+    outputs:
+      mean: {dims: [channel], units: "{signal}"}
+      covariance: {dims: [channel, channel], units: "{signal}2"}
+  satisfies:
+    - {question: point_value, requirement: invertible_covariance}
+  costs:
+    time: {expr: "2*P*C**2", basis: illustrative}
+    memory: {expr: "P*C + 2*C**2", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [background_statistics]
+  notations:
+    tex:
+      - '\hat{\gmat{\Sigma}} = (1 - \lambda) \mat{S} + \lambda \frac{\op{tr} \mat{S}}{p} \mat{I}'
+    sklearn: "covariance = LedoitWolf().fit(samples).covariance_"
+  sources:
+    - "Ledoit and Wolf (2004), J. Multivariate Anal. 88(2), 365–411"
+
+- id: dynamic_mode_decomposition
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: decompose
+  courses:
+    - {name: operators, chapter: 11, family: reduced_order_operators}
+  scales: [in_memory]
+  aliases: [DMD]
+  summary: >-
+    Find the patterns of a record that each oscillate at one frequency and grow or decay at
+    one rate, from the best linear map that carries each snapshot to the next.
+  hides: >-
+    That the record is close to linear dynamics, so a front that moves or a regime that
+    switches is smeared over many modes. That snapshots are evenly spaced in time. And the
+    rank of the truncation before the fit, which decides which modes appear and how noisy
+    their frequencies are.
+  math: "X₂ ≈ A X₁,  A = U_r Ã U_rᵀ,  Ã W = W Λ,  modes Φ = X₂ V_r S_r⁻¹ W"
+  steps: [singular_value_decomposition]
+  contract:
+    inputs:
+      snapshots: {dims: [time, "{feature}"], units: "{value}"}
+    outputs:
+      modes: {dims: ["{mode}", "{feature}"], units: "1"}
+      frequencies: {dims: ["{mode}"], units: "{frequency}"}
+      growth_rates: {dims: ["{mode}"], units: "{frequency}"}
+  settings: {rank: 20}
+  satisfies:
+    - {question: point_value, requirement: modes_with_one_frequency_each}
+  costs:
+    time: {expr: "10*N*T**2", basis: illustrative}
+    memory: {expr: "3*N*T", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - '\mat{X}_2 \approx \mat{A} \mat{X}_1'
+      - '\tilde{\mat{A}} = \mat{U}_r^\top \mat{X}_2 \mat{V}_r \mat{S}_r^{-1}'
+    numpy: "u, s, vt = np.linalg.svd(x1, full_matrices=False); a_tilde = u[:, :r].T @ x2 @ vt[:r].T / s[:r]; rates, w = np.linalg.eig(a_tilde)"
+  sources:
+    - "Schmid (2010), J. Fluid Mech. 656, 5–28"

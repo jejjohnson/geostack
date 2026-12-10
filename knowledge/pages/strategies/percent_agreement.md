@@ -45,6 +45,7 @@ Settings: `resample_by` = `scene`, `resamples` = `1000`.
 
 ## Where it is used
 
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives agreement_beyond_chance).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives agreement_beyond_chance).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives agreement_beyond_chance).
 - `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives agreement_beyond_chance).

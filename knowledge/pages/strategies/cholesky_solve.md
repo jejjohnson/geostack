@@ -2,11 +2,9 @@
 
 Taught in: numerical methods (chapter 2), operators (chapter 1).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `inversion`.
+Verb: `solve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.
 
@@ -35,6 +33,7 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_to_rounding` | none |
+| `point_value` | `solves_a_positive_definite_system` | `symmetric_positive_definite` = True |
 
 ## Costs
 
@@ -43,6 +42,12 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 | time | `n**3 / 3` | illustrative |
 | memory | `n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system).
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 333333333 s is over the budget on its own).
+- `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

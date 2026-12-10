@@ -306,8 +306,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: map
-  status: seed
+  verb: regrid
   courses:
     - {name: geospatial, chapter: 11, family: resampling_and_reprojection}
     - {name: operators, chapter: 5, family: change_of_domain}

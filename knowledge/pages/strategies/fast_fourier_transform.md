@@ -4,11 +4,9 @@ Also called: FFT.
 
 Taught in: numerical methods (chapter 5), maths (chapter 5), operators (chapter 4).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `decompose`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
@@ -46,6 +44,13 @@ X_k = Σ_{n=0}^{N−1} x_n e^(−2πi k n / N)
 | time | `20*T` | illustrative |
 | memory | `2*T` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+A step of [`fft_convolution`](fft_convolution.md).
+
+- `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives exact_change_of_basis).
+- `patterns_of_simulated_plumes`, clause `find_plume_patterns`: wrong answer (asked for most_variance_in_fewest_patterns; it gives exact_change_of_basis).
 
 ## In GeoStack
 

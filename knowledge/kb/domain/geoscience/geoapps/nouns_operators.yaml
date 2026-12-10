@@ -1,0 +1,15 @@
+# Domain layer, geoscience, geoapps: nouns of the sentence taken from the operators course
+# (11 Dec 2026): a prolongation, for the labelling app's view.
+- id: sentinel2_swir_20m
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The reflectance of one shortwave infrared band of a Sentinel-2 tile, on its 5490 by 5490 grid of 20 m.
+  declares: {units: "1"}
+- id: sentinel2_swir_on_10m_grid
+  layer: domain
+  part: noun
+  kind: grid_field
+  dims: [fine_cell]
+  summary: The same band on the tile's 10 m grid, under the visible bands.
+  declares: {units: "1"}

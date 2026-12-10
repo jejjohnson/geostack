@@ -19,7 +19,7 @@ The name stands for these steps, joined by `then`.
 
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
-| 1 | [`singular_value_decomposition`](singular_value_decomposition.md) | `transformation` | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
+| 1 | [`singular_value_decomposition`](singular_value_decomposition.md) | `decompose` | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
 
 ## In maths
 
@@ -52,6 +52,7 @@ Settings: `modes` = `30`, `fit_lag_days` = `1`, `lead_days` = `10`.
 
 ## Where it is used
 
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: wrong answer (asked for state_after_the_steps; it gives state_at_lead).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

@@ -1,0 +1,36 @@
+# From the operators course, non-local integral operators and transforms (chapters 3 and
+# 4): the same convolution with a kernel a thousand taps wide.
+id: radiance_at_instrument_resolution
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Convolve a line-by-line radiance spectrum of 4096 wavenumbers in the 2.3 µm window
+  with the spectrometer's line shape, 1001 taps wide and the same across the window.
+
+question:
+  kind: point_value
+  requirement: same_weights_everywhere
+  needs: [line_shape]
+
+given:
+  line_by_line_radiance: {}
+  instrument_line_shape_taps: {}
+
+residue: [line_shape_that_varies_across_the_detector]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: convolve
+    status: accepted
+    connective: then
+    clauses:
+      - convolve_with_line_shape
+
+alternatives:
+  - Sample at the band centres after convolving, which the band radiances of the matched filter need.

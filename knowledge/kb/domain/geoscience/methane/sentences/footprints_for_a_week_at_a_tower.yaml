@@ -1,0 +1,41 @@
+# From the operators course, linearisation and solution operators (chapters 6 and 7):
+# the Jacobian by rows, one backward run per observation, when observations are few.
+id: footprints_for_a_week_at_a_tower
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For a week of hourly measurements at one tower, give how much each rises for a unit
+  emission in each of 10 000 cells of the 1 km grid around it, within six hours.
+
+question:
+  kind: point_value
+  requirement: linear_response_matrix
+  needs: [transport_model]
+
+declares:
+  # A particle model runs backwards; no emulator has been trained for this site.
+  adjoint_available: true
+  forward_model_available: true
+  trained_model_available: false
+
+given:
+  tower_receptors: {}
+
+residue: [transport_model_error]
+
+sizes: {M: 168, E: 10000, R: 1.0e+10}
+
+budgets:
+  time_seconds: 21600
+platform: workstation_16gb
+
+parses:
+  - id: by_rows
+    status: accepted
+    connective: then
+    clauses:
+      - compute_tower_footprints
+
+alternatives:
+  - Compute the footprints in columns, one forward run per cell, which pays only when cells are fewer than measurements.

@@ -1,0 +1,36 @@
+# From the operators course, reduced-order operators (chapter 11): the patterns that most
+# of 300 simulated plumes share, the reduced basis of an emulator.
+id: patterns_of_simulated_plumes
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 300 simulated plumes on 2500 pixels, each with another wind and stability, find
+  the 12 patterns that hold most of their variation, and how much of each every plume
+  has.
+
+question:
+  kind: point_value
+  requirement: most_variance_in_fewest_patterns
+  needs: [number_of_patterns]
+
+given:
+  simulated_plume_snapshots: {}
+
+residue: [plumes_outside_the_simulated_conditions]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: reduce
+    status: accepted
+    connective: then
+    clauses:
+      - find_plume_patterns
+
+alternatives:
+  - Align the plumes on the wind direction first, so that a turn of the wind is not a pattern of its own.

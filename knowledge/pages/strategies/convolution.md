@@ -2,11 +2,9 @@
 
 Taught in: operators (chapter 3).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `observe`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -28,9 +26,9 @@ y_i = Σ_j k_j x_{i−j}
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `field` | (cell) | `{value}` |
+| input | `field` | ({element}) | `{value}` |
 | input | `kernel` | ({tap}) | `1` |
-| output | `smoothed` | (cell) | `{value}` |
+| output | `smoothed` | ({element}) | `{value}` |
 
 ## What it can answer
 
@@ -42,9 +40,18 @@ y_i = Σ_j k_j x_{i−j}
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `P*K` | illustrative |
+| time | `2*P*w` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `blur_a_simulated_scene`, clause `blur_by_point_spread`: admitted. It is in the plan selection chose.
+- `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
+- `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
+- `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
+- `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives same_weights_everywhere).
+- `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack
 

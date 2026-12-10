@@ -774,8 +774,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: inversion
-  status: seed
+  verb: solve
   courses:
     - {name: algorithms, chapter: 19, family: iterative_solvers}
     - {name: numerical_methods, chapter: 23, family: elliptic_and_implicit_solves}
@@ -796,7 +795,12 @@
   settings: {rtol: 1e-06}
   satisfies:
     - {question: point_value, requirement: residual_below_tolerance}
+    - question: point_value
+      requirement: solves_a_positive_definite_system
+      preconditions: {symmetric_positive_definite: true}
   costs:
+    # K products with a sparse matrix of about 30 non-zeros per row; a dense matrix
+    # costs n² per product, which a binding states.
     time: {expr: "30*K*n", basis: illustrative}
     memory: {expr: "5*n", basis: illustrative}
     accuracy: {expr: "0.000001", basis: illustrative}
