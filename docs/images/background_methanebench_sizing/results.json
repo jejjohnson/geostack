@@ -1,0 +1,45 @@
+{
+  "seed": 0,
+  "bias_pct": {
+    "psi=0.01": {
+      "alpha=0.01": 132.0,
+      "alpha=0.05": 660.0,
+      "alpha=0.08": 1056.0
+    },
+    "psi=0.05": {
+      "alpha=0.01": 25.3,
+      "alpha=0.05": 126.7,
+      "alpha=0.08": 202.7
+    },
+    "psi=0.1": {
+      "alpha=0.01": 12.0,
+      "alpha=0.05": 60.0,
+      "alpha=0.08": 96.0
+    },
+    "psi=0.25": {
+      "alpha=0.01": 4.0,
+      "alpha=0.05": 20.0,
+      "alpha=0.08": 32.0
+    }
+  },
+  "power": {
+    "emit_like": {
+      "zero_detection_years_pct": 54.6,
+      "relative_rmse_pct": {
+        "n=1": 154.6,
+        "n=10": 51.4,
+        "n=50": 24.2,
+        "n=200": 12.0
+      }
+    },
+    "s2_like": {
+      "zero_detection_years_pct": 79.1,
+      "relative_rmse_pct": {
+        "n=1": 328.1,
+        "n=10": 108.1,
+        "n=50": 45.3,
+        "n=200": 23.5
+      }
+    }
+  }
+}
