@@ -4,17 +4,18 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 8 Dec 2026 after seven sentences were written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 10 Dec 2026, with eleven sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
+It is kept as four books (Four books, below): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
 
 Seven sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves, estimating how often a temperature is reached, and ranking facilities by methane they did not report.
 Four more, written on 9 Dec 2026, are the first to use methods that the courses seeded: finding when an emission rate changed, finding the dominant tides in a gauge record, estimating a sea level trend, and finding the scenes over a site in a catalogue.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the seven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
-The bench that ran them against known truth is a separate task, kept in the geobench repository (see Evidence).
+This doc states the design the eleven run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
 
@@ -50,7 +51,7 @@ The knowledge base succeeds if each of these holds.
 5. **Serve four uses.** The same source lets a maintainer store and document, a student learn and apply, a consultant decipher and advise, and a researcher critique and improve.
 6. **Improve with use.** Whatever fails to parse or select becomes a finding, and reviewed findings change the vocabulary.
 7. **Stay small.** The top of the vocabulary is closed; growth happens underneath, and only on second use.
-8. **Prove it on known truth.** Every strategy, precondition, notation and sentence is exercised on simulated instances whose right answer is known.
+8. **Hold every claim to a source.** What the entries say of a method in the world (time, memory, accuracy) names where it comes from; the bench, a separate experiment, runs sentences on instances whose right answer is known, and what it finds comes back as claims.
 
 ## The design at a glance
 
@@ -71,11 +72,11 @@ flowchart TD
 | Section | Covers | Objective |
 | --- | --- | --- |
 | Starting point: jejknowledge | what is reused, added and parked | all |
-| The vocabulary, The lexicon, How GeoStack fits, Knowledge areas | the words and how they are grouped | 1, 7 |
+| The vocabulary, Layers of the vocabulary, Four books, How GeoStack fits, Knowledge areas | the words, how they are grouped, and the four kinds of knowledge they hold | 1, 7 |
 | Languages | math, contract and code for each strategy | 4 |
 | Syntax, Grain | rungs and connectives; how finely a word is split | 3 |
 | Constraints, Selection, Decomposition | where constraints live, choosing methods, breaking problems down | 1, 2, 3 |
-| Rules against bloat, Entry format, Evidence | keeping the vocabulary small, storing entries, recording what was measured | 4, 7, 8 |
+| Rules against bloat, Entry format, Bench results in the entries, The knowledge base and the bench | keeping the vocabulary small, storing entries, recording what the bench found, what the knowledge base, the bench, the stack and the courses each hold | 4, 7, 8 |
 | Four uses, Views | who uses it and what they see | 4, 5 |
 | Continuous improvement | how findings change the vocabulary | 6 |
 | What exists, Gaps, Next steps, Open questions, Decision log | what is built, what comes next and what is settled | — |
@@ -107,7 +108,7 @@ This doc pairs each grammar name with its keyword and drops the registry codes.
 Its three uses (teaching, consulting, research) are kept, and documenting is added as the first.
 
 **Parked:** the learner model (belief tracking per learner) and the twelve-discipline atlas.
-They are about 700 lines of spec over an implementation with four questions and eight concepts, and none of the three sentences needed them.
+They are about 700 lines of spec over an implementation with four questions and eight concepts, and none of the eleven sentences needed them.
 
 ## The vocabulary
 
@@ -155,7 +156,7 @@ hides: >-
   That the last step is an inversion, not an integral: it assumes the plume is steady ...
 ```
 
-## The lexicon: four layers
+## Layers of the vocabulary
 
 The vocabulary is layered from general to specific.
 Each layer only narrows the one above it: a domain word is a compound of general words, and nothing below can add to the core.
@@ -163,7 +164,7 @@ GeoStack is not a layer of its own; it is one domain plus one implementation (ne
 
 | Layer | Holds | Membership test | Examples | Changed by |
 | --- | --- | --- | --- | --- |
-| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, ten criteria, four connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
+| Core | the closed lists: eleven verbs, nine noun kinds, eleven kinds of question, ten criteria, five connectives | needed in every field | estimation, inversion; set, graph, grid field, quantity; a value with its uncertainty | research, after review |
 | General | narrower words that scientific computing in any field uses | makes sense to a numerical analyst who has never seen Earth data | map, retrieve, detect; scalar grid field, decision; optimal interpolation, matched filter, threshold mask | research for new words; documenting for strategies under them |
 | Domain | the words one field adds, mostly compounds of general words | needs the field to be understood | geoscience: hyperspectral scene, column enhancement, plume, along-track sea level | research for new words; documenting for examples |
 | Implementation | what one software stack provides: which function implements which strategy, at which commit | names a repo, file and line | GeoStack: `plumax.geo.IMEEstimate`, `vardax`, `radtrax`, `kernellib` | documenting |
@@ -250,6 +251,42 @@ Translated step by step it is a masked sum, a length, and a mass balance that is
 If a domain word can't be written as a compound, that is a finding: either a property is missing or the word is genuinely new.
 Eddies and heatwaves are still the open tests, because both are events in time, not shapes in space.
 
+## Four books
+
+The layers sort the vocabulary from general to specific; the books sort what the knowledge base holds by kind of knowledge.
+A language has four kinds of book, and today the knowledge base is mostly a dictionary, with a small grammar, little literature, and encyclopedic claims mixed into the dictionary's entries.
+
+- **Grammar** is the rules for combining words: the parts of speech (verb, noun, property, clause, connective, question), how clauses build a sentence, preconditions acting as agreement rules, and selection acting as the parser. It is small and closed, and changes only when a researcher shows, through review, that something cannot be said.
+- **Dictionary** is one entry per word: what the name hides (its meaning), its notations in TeX, NumPy, JAX and the rest (its translations), its preconditions (usage notes) and its links to the stack (cross-references). It is large and open, and the maintainer adds to it. An entry is attested when a sentence uses it or a chapter teaches it.
+- **Literature** is what has been said in the language: the sentences, the applications they belong to, the course chapters, and the papers a consultant parses into the language. Parsed and stored with their plans, it is a treebank: a corpus where every text carries its grammatical analysis.
+- **Encyclopedia** is what is true about the things the words name, in the world. "IME adds up the excess mass over the plume and divides by a length" is a dictionary definition; "IME reads 13 to 21 % low on a steady plume seen through a linear spectrometer" is an encyclopedic fact, and so is "IME's accuracy is about 0.5", whoever wrote it. Every claim has a source, a scope (the conditions under which it holds) and a date, and it can be wrong in a way a definition cannot.
+
+| Book | In the knowledge base on 10 Dec 2026 | Changed by |
+| --- | --- | --- |
+| Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
+| Dictionary | 166 strategies, 125 nouns, 27 verbs, 19 properties; every strategy says what its name hides and has an equation and code; 66 strategies are attested | the maintainer |
+| Literature | 11 sentences in four applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
+| Encyclopedia | 470 claims about methods: 391 illustrative, 55 that depend on the data, 12 from the bench, 1 code default, 11 not said | evidence: papers and the bench, each with its scope |
+
+```mermaid
+flowchart TD
+  A["Applications, courses<br/>new problems, chapters, papers to decipher"] -->|parsed into sentences| L["Literature<br/>sentences with their parses: a treebank"]
+  B["Bench and studies<br/>experiments at a named rung, published results"] -->|scoped claims| E["Encyclopedia<br/>claims with a source, a scope and a date"]
+  L -->|attests each entry| D["Dictionary<br/>one entry per word, cited by the literature using it"]
+  L -->|what fails to parse, after review| G["Grammar<br/>parts of speech, clauses, preconditions, selection"]
+  E -.->|claims about an entry| D
+```
+
+Literature drives the language side: it attests dictionary entries and, through review, forces changes to the grammar.
+Evidence drives the encyclopedia, whose claims point at the entries they are about without becoming part of them.
+The bench is not a fifth book: it is a laboratory that produces encyclopedic facts about one world at a time (The knowledge base and the bench, below).
+
+Each book is useful in a different way, and none in proportion to its size.
+The dictionary is the most used day to day (library docs, agents choosing a function, students looking up what a name hides), and its value grows with attestation, not with entries.
+The grammar is the most valuable and the least visible: it lets a sentence nobody wrote before still parse and select, and it is what selection, agents and the planner run on, which is why it moves slowly.
+The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it is the thinnest book, and the one to grow next.
+The encyclopedia is what decision makers want most and the most dangerous to get wrong: facts go stale, hold only under their conditions, and an idealised one reads like a guarantee.
+
 ## How GeoStack fits
 
 GeoStack is the geoscience domain plus one implementation of it.
@@ -269,9 +306,6 @@ GeoStack's three campaigns (methane, land extremes, ocean surface) are the domai
 A library may only implement words from its own lexicon layer or above.
 A Core library that imports a GeoNumerics library is implementing a general word with a domain dependency, which is a layering error.
 The tech-stack review found three such imports (kernellib and filterax import geophysix; filterax and vardax import diagnostix), so the lexicon turns an existing loose end into a checkable rule.
-
-Another stack fits the same way.
-A medical-imaging toolkit would reuse the core and general layers unchanged and add its own domain words (voxel, lesion) and implementation; the methane flux sentence and a tumour volume sentence would share every general verb.
 
 ## Knowledge areas (categories)
 
@@ -366,8 +400,41 @@ In memory is NumPy or JAX; at rest is SQL or DuckDB; served to users is Rust or 
 
 **Translations are checked, not trusted.**
 Two notations of one strategy must give the same output on the same input, within a tolerance set by the contract.
-Two cases of this exist, in the bench kept in geobench: with `--backend geostack` the methane bench runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
+The bench in geobench checks two today: the methane chain runs its steps through radtrax and plumax, and the sea level bench runs its mapping step through kernellib and gaussx, and tests compare each with the NumPy notation.
 Most strategies still have a single NumPy line.
+
+**One meaning, many forms.**
+The knowledge base has one language, and it is about meaning; Python, C++, TeX and SQL are notations, and they are about form.
+A matched filter is one concept, a whitened projection of each pixel's residual onto a target signature, and it can be written as an equation in TeX, a solve in JAX, a loop in C++ or a paragraph in English.
+Linguists draw this line between meaning and form, and machine translation builds on it with an interlingua, one representation of meaning that every language is translated into and out of; the knowledge base plays that role.
+
+```mermaid
+flowchart TD
+  M["The language: meaning<br/>matched filter: a whitened projection onto a target;<br/>needs independent errors"]
+  M --> T["TeX<br/>scene as Y ∈ ℝᴺˣᶜ<br/>ŵ = Σ⁻¹t / tᵀΣ⁻¹t"]
+  M --> J["JAX<br/>scene as Array[cell, channel]<br/>lx.linear_solve(Σ, t)"]
+  M --> C["C++<br/>scene as a 2-D mdspan<br/>cov.llt().solve(t)"]
+  M --> S["SQL<br/>scene as a table of pixel rows<br/>no natural form"]
+```
+
+Each notation needs a binding for the nouns (a noun as a type) and a spelling for the steps.
+That gives two kinds of rule, and their names are kept apart.
+**Grammar** is how concepts combine: a verb takes a noun with certain properties, and a precondition must hold for a strategy to apply; it decides whether a plan means something, and belongs to the language.
+**Syntax** is how symbols are arranged: indentation in Python, templates in C++, `\frac` in TeX; it decides whether a text is well formed in its notation, and belongs to each notation.
+A program can be well formed and still say something the grammar forbids, such as a matched filter on a scene whose errors are not independent; that is the gap the knowledge base exists to close.
+
+| Piece | Is | Lives in |
+| --- | --- | --- |
+| The concept | meaning: what a strategy is, its steps, its preconditions | a dictionary entry |
+| Its spellings | form: the same concept in TeX, NumPy, JAX, SQL, C++ | the entry's `notations` |
+| Bindings | how a noun becomes a type in each notation: a scene as a JAX array or an xarray DataArray, a catalogue as a SQL table, a field as a C++ `mdspan` | a glossary per notation (proposed; see Open questions) |
+| Each notation's own syntax and idioms | einx rather than `.T`, a solve rather than an inverse, macros in MyST | the style guides (`style-python`, `style-math`, `style-code-sketch`), not entries |
+| Real programs | texts written in a notation | the stack: literature in that notation, linked from the entries |
+
+Translation is not one to one.
+Some concepts have no natural form in some notations (a matched filter in SQL), and some features of a notation have no word in the language (C++ templates, Python decorators).
+The language needs a notation's feature only when it changes meaning or cost (precision, memory layout, laziness, parallelism), and those sit with the system constraints.
+In this design *language* means the knowledge base's own language only; Python, C++, TeX and the rest are *notations* everywhere.
 
 ## Syntax: rungs and connectives
 
@@ -719,13 +786,14 @@ These rules keep the vocabulary small enough to stay coherent.
 8. **Properties must bite.** A property is real only if it changes which strategies are allowed.
 9. **Domain nouns are compounds.** A plume or a heatwave is a general noun plus properties until proven otherwise.
 10. **Pages are generated.** No page restates a word; it links to it.
+11. **No entry without an attestation** (proposed). A lexicographer adds a word because it turns up in use, and every entry cites where: a strategy should cite a sentence that selects it or a chapter that teaches it. The 100 strategies no sentence uses today are not wrong but unattested; they would stay on a list of candidates rather than count as coverage. A chapter shows a word is worth knowing; a sentence shows it is needed.
 
 ## Entry format
 
 Every word is one entry, stored once as YAML under `knowledge/kb/`, and every page is generated from entries.
 One format serves all parts; fields that don't apply are left out.
 Thirteen parts exist: verb, question, criterion, noun, property, connective, principle, strategy, clause, sentence, platform, scenario and implementation.
-No scenario is stored here: scenarios are entries of the bench (see Evidence).
+No scenario is stored here: scenarios are entries of the bench (see Bench results in the entries).
 
 A strategy, as stored (shortened):
 
@@ -784,7 +852,7 @@ sources:
 
 Three fields carry most of what running the sentences taught.
 
-- **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), or `data_dependent` when no number can be declared and the bench must measure it. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the context's speed, so they can be compared with "within an hour".
+- **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), or `data_dependent` when no number can be declared and the bench must measure it. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the platform's speed, so they can be compared with "within an hour".
 - **`measured_by` names the plan.** The bench measures a chain, so the record says which one.
 - **`hides`.** What a reader of the name alone would get wrong.
 
@@ -793,7 +861,7 @@ The other parts use fewer fields.
 | Part | Its own fields |
 | --- | --- |
 | noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
-| clause | `verb`, `input`, `given`, `output`, `preserves`, `answer`, `bindings` |
+| clause | `verb`, `input`, `given`, `output`, `preserves`, `question`, `bindings` |
 | sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
 | platform | memory, bytes per number, arithmetic rate, workers, languages |
 | scenario | kept with the bench, in geobench |
@@ -823,7 +891,7 @@ The `differs` text is where the knowledge base and the code correct each other: 
 A sentence entry mixes the problem (its text and parses) with one run of it (sizes, budgets, platform).
 These should be two entries, since one problem is run many times.
 
-## Evidence
+## Bench results in the entries
 
 The entries state what a method costs; a measurement says whether that is true.
 A strategy records measurements under `measured_by`, each naming the sentence, the plan and the scenario it was made on, and selection prefers a measured error to a declared one.
@@ -849,17 +917,49 @@ The files under `geobench/geostack/` are those runs.
 
 ## The knowledge base and the bench
 
-The knowledge base is a language: it says what methods are, what they hide, when they apply and how they chain to answer a sentence, and its contents are true by definition, derivation or citation.
-The bench (geobench) is an experiment: it chooses a truth, simulates what an instrument would see, runs a plan and scores it, and its results are true of the world it built.
-The knowledge base holds no simulation, score or run; it points to bench results, labelled with their scenario and realism, and a bench number never replaces a claim on its own.
-Each keeps its own progress: the knowledge base counts what the language covers, and the bench counts what it has tested (geobench's results page).
+The knowledge base says what methods are and what they claim; the bench tests a claim in a world it builds; neither speaks for the other.
+The knowledge base is a language, and its contents are true by definition, derivation or citation.
+The bench (geobench) is an experiment: it chooses a truth, simulates what an instrument would see, runs a plan and scores it, and its results are true of the world it built, at the realism that world has, and no further.
+Around these two sit the stack, the code the knowledge base points to and the bench runs, and the courses, which teach the language.
 
-The knowledge base is shown as four books.
-The grammar is how concepts combine (parts of speech, clauses, preconditions, selection); it is small, and changes only through review.
-The dictionary is one entry per word and method (what the name hides, its notations, its usage, its links to the stack); an entry is attested when a sentence uses it or a chapter teaches it.
-The literature is what has been said: the sentences with their parses, the applications and the chapters; it drives the other two.
-The encyclopedia is every claim about a method in the world (time, memory, accuracy, how it behaved on the bench), each with its source.
-The meaning lives once in the language; Python, JAX, C++, SQL and TeX are notations, each with its own syntax (how symbols are arranged), and each needs bindings (how a noun becomes a type in it) and spellings (how a step is written).
+|  | Knowledge base | Bench | Stack | Courses |
+| --- | --- | --- | --- | --- |
+| Is | a language | an experiment | code | teaching |
+| Answers | what is this method, what does its name hide, when does it apply, how do methods chain to answer a question | how does this method behave in this world, at this realism | how do I run it | how do I learn to use it |
+| Holds | nouns, verbs, properties, strategies, sentences, preconditions, declared claims with their basis, links to code | scenarios, referees, observers, runners, metrics, realism labels | functions, classes, tests | chapters, exercises, generated blocks from the knowledge base |
+| Its truth is | by definition, derivation or citation | true of the world it built | true when its tests pass | true when it matches the knowledge base |
+| Grows by | new applications and sentences, decomposing named methods, reviewing the structure | new scenarios, climbing the realism ladder | new functions, closing gaps | new chapters that include more blocks |
+| Never holds | simulations, scores, its own measurements | definitions of methods, or numbers stripped of their realism | which method to choose | its own copy of a definition |
+| Lives in | geostack, `knowledge/` | geobench | each library's repository | geostack, `docs/courses/` |
+
+A bench result is only as true as the world that produced it, so every result carries its realism, on a ladder of three rungs.
+The first is a referee: today's scenarios, a steady Gaussian plume seen through a linear spectrometer with white noise, simple on purpose so that a mechanism can be isolated (the mask misses the faint edges, so the flux comes out low).
+The second is an independent model: real scenes with injected plumes, full radiative transfer, puff or LES plumes.
+The third is real truth: controlled releases.
+
+Five rules keep the pieces apart.
+
+1. **The knowledge base holds no simulation, score or run.** It may hold a pointer to a bench result, labelled with the scenario, its realism and the commit that produced it.
+2. **The bench defines no method.** It runs the plan the knowledge base selects through the code the knowledge base links. A step the bench needs and the knowledge base lacks is a gap in the knowledge base (or in a library), filed there.
+3. **A bench number never overrules a claim on its own.** A claim changes when a researcher reviews the evidence and writes a new claim with its basis, for example "measured in `permian_point_source_v1` at the referee rung".
+4. **Each piece keeps its own progress board.** The knowledge base counts what the language covers (the Lexicon, below); the bench counts what it has tested (geobench's results page).
+5. **A gap goes to its owner.** A missing word or precondition goes to the knowledge base; missing code goes to an issue in the library; a missing test goes to the bench as a scenario.
+
+```mermaid
+flowchart TD
+  K["Knowledge base<br/>the language: what methods are,<br/>what they claim, when they apply"]
+  K -->|generated blocks| C["Courses<br/>teach the language"]
+  K -->|plans and claims to test| B["Bench<br/>a chosen truth, a simulated instrument, a score"]
+  K -->|links to functions| S["Stack<br/>radtrax, plumax, kernellib, gaussx and the rest"]
+  B -->|runs the code| S
+  B -.->|evidence with its realism,<br/>after a researcher's review| K
+```
+
+Rule 4 holds since the Lexicon.
+Rules 1 and 3 are still crossed, as Bench results in the entries and Selection describe: selection lets a measured error replace a declared one, and `measured_by` and `ran` hold bench outcomes.
+None of that is wrong data, since the numbers are reproducible from a geobench commit; the problem is what they may do.
+A number from the referee rung that replaces a declared claim swaps an honest guess for an optimistic one, because the referee's world is the one the matched filter assumes.
+Two decisions of 10 Dec 2026 fix it, agreed and not built (Next steps): selection ranks on declared claims and shows bench results beside a plan as caveats with their realism, and `measured_by` and `ran` become pointers (`exercised_in`: scenario, realism, evidence file).
 
 ### The Lexicon
 
@@ -881,17 +981,18 @@ The other three read it, and all of them parse and select the same way.
 They differ in their goal, what they bring, what they get, and what they are allowed to change.
 That last column is why they are uses, not just views.
 
-| Use | Who | Goal | Brings | Gets | Rejected strategies become | May change |
-| --- | --- | --- | --- | --- | --- | --- |
-| Store and document | maintainer | one accurate record of what exists and how it works | a library, a method, a dataset, a worked example | library docs, agent skills, a searchable reference | the "when not to use this" notes | entries under existing words: new strategies, notations, examples, costs, links to code |
-| Learn and apply | student | parse and solve a problem on your own | a sentence, and where the learner is | lessons, exercises, a capstone | edge-case lessons | nothing in the vocabulary; only the learner's progress |
-| Decipher and advise | consultant | turn someone else's vague problem into a clear, answerable one | a client's problem in their own words, their constraints, their context | the parsed problem, what is missing or unanswerable as posed, and ranked options with trade-offs | the trade-offs, each with its reason | values for this engagement, with their source |
-| Critique and improve | researcher | a better vocabulary | sentences that fail to parse or select | findings: gaps, missing properties, new strategies | evidence for or against a strategy | the structure: new top-level words, axes, splits and merges, after review |
+| Use | Who | Goal | Brings | Gets | Rejected strategies become | Wants from the bench | May change |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Store and document | maintainer | one accurate record of what exists and how it works | a library, a method, a dataset, a worked example | library docs, agent skills, a searchable reference | the "when not to use this" notes | a pointer to where a strategy was exercised | entries under existing words: new strategies, notations, examples, costs, links to code |
+| Learn and apply | student | parse and solve a problem on your own | a sentence, and where the learner is | lessons, exercises, a capstone | edge-case lessons | illustrations, labelled with their realism | nothing in the vocabulary; only the learner's progress |
+| Decipher and advise | consultant | turn someone else's vague problem into a clear, answerable one | a client's problem in their own words, their constraints, their context | the parsed problem, what is missing or unanswerable as posed, and ranked options with trade-offs | the trade-offs, each with its reason | caveats beside the ranked options, labelled with their realism | values for this engagement, with their source |
+| Critique and improve | researcher | a better vocabulary | sentences that fail to parse or select | findings: gaps, missing properties, new strategies | evidence for or against a strategy | evidence that a claim or a precondition is wrong, cited as the reason for a change | the structure: new top-level words, axes, splits and merges, after review |
 
 Two uses write to the knowledge base, at different depths.
 Documenting fills in entries beneath the existing words and follows the rules against bloat.
 Research changes the structure itself, and only through review.
 Learning and deciphering keep their state on the side (the learner's progress, the client's measurements).
+The bench serves all four, always as evidence beside the language and never as part of it; the researcher reads it most closely.
 
 The consultant deciphers; the client decides.
 The knowledge base turns a problem stated in someone else's words into one it can answer, says what can't be answered with the data given, and ranks the options with their trade-offs.
@@ -957,6 +1058,7 @@ flowchart LR
 
 **Measure it.**
 Two numbers say whether the loop works: the share of incoming problems that parse and select fully should rise, and the rate of new top-level words should fall towards zero while the general and domain layers keep growing underneath.
+For the whole, the measure is questions answered, not entries written: sentences parsed and selected, applications deciphered, chapters taught. An entry nobody cites is a word nobody speaks.
 
 **Who runs the review.**
 The review step is the critique-and-improve use: findings collect from every parse, from every use, and only a reviewed finding changes the vocabulary.
@@ -1037,10 +1139,13 @@ The first milestone, one real problem end to end, is passed seven times over.
 - [ ] A sentence from outside remote sensing, such as a station time series, to test whether the nouns are tied to grids.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
+- [ ] Grow the literature before the dictionary: write the next application's sentences first, and add entries only as they attest them.
+- [ ] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
+- [ ] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
 
 ## Open questions
 
-- [ ] **Where do bindings live?** Inside the clause today. They could be entries of their own once many clauses share methods.
+- [ ] **Where do bindings live?** Inside the clause today. They could be entries of their own once many clauses share methods. Proposed: a glossary per notation, kept beside the language; a binding is neither the language (a scene means the same thing in every notation) nor the code (the code uses it and does not define it).
 - [ ] **How is a model stored?** A model is a strategy that needs fitted state. The three in the knowledge base are all "undetermined" in every sentence, because no trained model is declared, so nothing has tested the format.
 - [ ] **Where do events in time go?** Eddies, heatwaves and persistent emitters are not shapes in space.
 - [ ] **Where does code-only detail live?** Chunking, caching and IO have no math. Proposed: scale adverbs and orchestration connectives, never new verbs.
@@ -1108,3 +1213,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | A `ran` record names the GeoStack run of its scenario as evidence, and its link names the commit that ran | geobench's `kb_geostack` stage runs the code at this repository's submodule commits; "Were run" is 7 again, now from files. The links moved to those commits: the linked code is unchanged, and two gaussx lines moved |
 | 10 Dec 2026 | The page that shows the knowledge base is the Lexicon, in four books with a board each; its dictionary counts the language only, and bench runs and measurements are claims in its encyclopedia | the bench's progress sat on the knowledge base's board, as if the language were incomplete without it |
 | 10 Dec 2026 | Four parts are renamed for what they are: `answer` → `question` (the kind of reply a sentence asks for), `axis` → `criterion` (what a method is judged on), `concept` → `principle` (a statement true of the world), `context` → `platform` (where a sentence is asked); inside a mood, `criterion` → `requirement`. Only verb, noun, property, clause, connective and question are grammar | the old names were not intuitive, and listing all of them as parts of speech hid which book each belongs to |
+| 10 Dec 2026 | Five rules set the boundaries between the knowledge base, the bench, the stack and the courses (The knowledge base and the bench); selection ranks on declared claims and bench numbers become pointers (`exercised_in`), both agreed and not built | a number from the referee rung that replaces a declared claim swaps an honest guess for an optimistic one, because the referee's world is the one the matched filter assumes |

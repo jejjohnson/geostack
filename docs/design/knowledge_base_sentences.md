@@ -1,6 +1,6 @@
 # Eleven sentences, worked
 
-This page is the evidence behind [knowledge_base.md](knowledge_base.md).
+This page is the literature of [knowledge_base.md](knowledge_base.md).
 The design says how a problem is parsed, selected and checked; this page shows that happening for eleven problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
@@ -9,14 +9,14 @@ python -m geokb validate   # every entry and every stored parse
 python -m geokb select     # verdicts and plans for each sentence
 ```
 
-What a bench measured for each sentence, variant by variant, is kept with the bench in the [geobench](https://github.com/jejjohnson/geobench) repository (`dev` branch, `kb_bench/docs/results.md`).
+What a bench measured for each sentence, variant by variant, is kept with the bench in the [geobench](https://github.com/jejjohnson/geobench) repository (`main` branch, `docs/kb/results.md`).
 How the design came to its present form is in the repository's history and in the design doc's decision log, not here.
 
 | Sentence | Clauses | What it exercises |
 | --- | --- | --- |
-| Estimate a methane flux | 4, in a chain | joins, named methods, measured against declared error, code links that run |
+| Estimate a methane flux | 4, in a chain | joins, named methods, declared error, and what the bench found against it, code links that run |
 | Map sea level | 2, in two readings | parses that compete, moods that rule a method in or out, calibration |
-| Detect a plume | 2, one shared with the first | a yes-or-no answer, a mood with a parameter, an accuracy nobody can declare |
+| Detect a plume | 2, one shared with the first | a yes-or-no question, a mood with a parameter, an accuracy nobody can declare |
 | Map a methane column | 2, the shape of the second | reuse: whether another application can use the general methods unchanged |
 | Find heatwaves | 5, two of them inside groups | time in the nouns, groups the data defines, an answer that is a table |
 | Estimate a return period | 3 or 5, by reading | two readings, four methods for one clause, methods ruled out by what is declared |
@@ -142,17 +142,8 @@ With the wind's uncertainty set to 0.30, every clause still admits a strategy an
 | mass enhancement | plumax `IMEEstimate`, `plume_length` | run |
 | cross-sectional flux | plumax `CrossSectionalFlux` | run |
 
-With the bench's `--backend geostack` (in geobench), every step of the plan is executed by radtrax and plumax in place of NumPy.
-radtrax has the pieces of the matched filter and not the loop that re-estimates the background away from the plume, so the three passes stay in the bench.
-Its column agrees with the NumPy one to a thousandth of the noise.
-Every variant behaves as expected, and on the baseline the two backends agree:
-
-| Method | NumPy, 4 draws | plumax, 4 draws |
-| --- | --- | --- |
-| mass enhancement | −0.21 to −0.13 | −0.16 to −0.15 |
-| cross-sectional flux | −0.18 to −0.06 | −0.14 to −0.09 |
-
-These ranges are the same to two digits whether the retrieval runs in NumPy or in radtrax.
+The bench runs every link marked run, in geobench's `kb_geostack` stage; how the GeoStack chain compares with the NumPy one is on its results page.
+radtrax has the pieces of the matched filter and not the loop that re-estimates the background away from the plume, so the bench keeps that loop.
 
 plumax's unit factor for one ppm m is 6.7848e-7, the clause's to 0.01 %.
 
@@ -165,7 +156,6 @@ Where the code and the entries choose differently:
 | Threshold | k background standard deviations | absolute, Otsu or percentile |
 | Groups kept | the largest | every group above a minimum area |
 | Transects | relative to the mask | at a fixed spacing from a source position |
-| Error of the mass enhancement | measured, −0.21 to −0.13 on one scene | 50 % by default |
 
 Each row is a setting the strategy should expose.
 
@@ -176,7 +166,7 @@ plumax issues 484 and 485 propose the split and a common result type.
 ### Limits
 
 - The spectrometer is linear in the column, so the bench cannot show a matched filter underestimating a strong plume.
-- The measured errors are for one steady plume with a known wind, the easy case.
+- The bench's errors are for one steady plume with a known wind, the easy case.
 
 ## 2. Mapping sea level
 
@@ -277,7 +267,7 @@ And the minimiser, "quasi-Newton" in the entry, is BFGS by default.
 
 The method this sentence selects, local optimal interpolation, is the one with no GeoStack code.
 With `--backend geostack` the bench assembles it from what exists: a SciPy neighbour search, then kernellib's Matérn covariance and gaussx's Gaussian conditional for each cell, mapped over the cells.
-Its mean and variance agree with the NumPy notation to nine decimal places, and every variant scores the same.
+How it compares with the NumPy notation is on the bench's results page.
 
 ### Limits
 
@@ -301,10 +291,10 @@ column enhancement, ppm m
 yes or no
 ```
 
-The answer is the first with a parameter:
+The question is the first with a parameter:
 
 ```yaml
-answer: {kind: boolean, criterion: false_alarm_rate_at_most, params: {rate: 0.01}}
+question: {kind: boolean, requirement: false_alarm_rate_at_most, params: {rate: 0.01}}
 ```
 
 The sentence stores the tempting reading, "there is a plume if the flux is above zero", as a rejected parse made of the four clauses of the first sentence.
@@ -318,7 +308,7 @@ The reason behind both: a mask always marks something, so a flux can be computed
 | --- | --- | --- |
 | a verb | `detect`, a kind of classification | `mask` labels every cell; this labels the scene |
 | a noun | `decision`, and `plume_detection` | no noun held one yes or no |
-| two concepts | `multiple_comparisons`, `detection_limit` | what goes wrong here is not an error of size |
+| two principles | `multiple_comparisons`, `detection_limit` | what goes wrong here is not an error of size |
 | a step | `empirical_null_quantile` | a limit that comes from simulated noise, not from a formula |
 
 The core lists did not change.
@@ -389,17 +379,16 @@ map with error variance
 Selection gives the same answer as for sea level: one feasible plan, the flag filter then local optimal interpolation, at 15 s.
 Dense optimal interpolation is infeasible here too, at 222 656 s for 60 000 soundings.
 
-Three things did need changing, and none of them was a strategy:
+Two things did need changing, and neither was a strategy:
 
 - **The bindings are a copy.** `map_xch4` binds the same three strategies as `map_sla`, with other nouns and `ppb` for `m`. Nothing lets two clauses share a binding.
 - **A noun was in the wrong place.** The grid a map is asked on was filed under the ocean, and the rule that one application may not build on another refused it. It is now shared.
-- **The bench runner had sea level in its names.** It read `noise_m` and `standard_deviation_m`, and spoke of satellites. Its keys now carry no units, and it speaks of groups.
 
 ### Limits
 
 - The reuse was chosen to succeed: the same verb, the same question, another unit. It shows the mapping methods are general and says nothing about the retrieval, the mask or the detection tests.
 - Real soundings have errors that depend on surface brightness and aerosol, which a random field with white noise does not have.
-- No GeoStack code is run for this scenario yet, though the sea level backend would serve unchanged.
+- The bench runs the sea level backend on this scenario unchanged, in its `kb_geostack` stage.
 
 ## 5. Finding heatwaves
 
@@ -553,7 +542,7 @@ Nothing ranks the two readings but time, which says nothing here: the choice bet
 | Already there, from another application | 2 | the downhill update and the error from the curvature, both steps of the ocean's assimilation |
 | Already there, from the heatwave sentence | 2 | the quantile and the comparison, used here with no grouping |
 | Edited | 2 | the two assimilation steps: their dims became a symbol |
-| Added, general | 10 strategies, 3 nouns, 2 verbs, 2 concepts, 2 properties | none knows what a heatwave is |
+| Added, general | 10 strategies, 3 nouns, 2 verbs, 2 principles, 2 properties | none knows what a heatwave is |
 | Added, extremes | 16 nouns, 8 clauses, 1 sentence | |
 
 `group by` served a second time, for "each year".
@@ -618,7 +607,7 @@ facilities in order
 | | |
 | --- | --- |
 | Two core verbs | matching and ordering had no clause until now; of the eleven, only flow and simulation are still unused |
-| An answer kind | an ordered list |
+| A question kind | an ordered list |
 | A table as columns | `facility_register` is a compound of `facility_locations` in m and `reported_emissions` in t/yr, sharing the dim `[facility]` |
 | A group key that is a column | the average groups the plumes by `attributed_plumes.facility` |
 
@@ -877,7 +866,7 @@ None of the four chains has been run: no bench scenario exists for them, and eve
 ## Across the first seven sentences
 
 **What was shared.**
-The core lists, the cost axes and the chain rules served all seven; the fifth added a connective and made dims bindable, and the sixth and seventh used both.
+The core lists, the cost criteria and the chain rules served all seven; the fifth added a connective and made dims bindable, and the sixth and seventh used both.
 One clause, `retrieve_column`, is used by two sentences.
 Three steps are used by more than one named method: `steady_mass_balance` (both flux methods), `observation_operator` (4D-Var and iterative least squares), and `threshold_above_background` with `connected_components` (the threshold mask and the group test).
 The fourth sentence reuses whole methods across applications, the mapping ones.
@@ -898,4 +887,4 @@ Two steps of the iterative retrieval, `forward_jacobian` and `gauss_newton_updat
 
 **How far the numbers can be trusted.**
 Every time and memory cost is a count of operations turned into seconds with one hand-picked rate per machine.
-Accuracy has been measured for four chains, each on one scenario at the lowest rung of realism that still has physics in it.
+The bench has measured the accuracy of four chains, each on one scenario at the referee rung, the first of the three rungs of realism in [the design](knowledge_base.md) (a steady Gaussian plume seen through a linear spectrometer with white noise, the world the matched filter assumes); those numbers are claims in the encyclopedia, not costs the entries declare.

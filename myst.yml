@@ -113,7 +113,7 @@ project:
           children:
             - file: docs/design/knowledge_base.md
             - file: docs/design/knowledge_base_planning.md
-        - title: Evidence
+        - title: Literature
           children:
             - file: docs/design/knowledge_base_sentences.md
     - title: Applications
