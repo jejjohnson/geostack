@@ -143,7 +143,7 @@ The threshold table and the mask of hot days are never stored for the whole regi
 
 **How much it saves here.** Little: the two intermediates are 15 MB and 146 MB.
 On the whole archive the mask alone would be 15 GB, and the saving is the difference between fitting in memory and not.
-Fusion is worth its rule only when the intermediate is large next to the memory of the context.
+Fusion is worth its rule only when the intermediate is large next to the memory of the platform.
 
 **What it needs.** What each method reads along each dim (below), so that "no more than the pass holds" can be checked.
 
@@ -181,10 +181,12 @@ pipekit already has the operator (`Fold`, an associative fold over chunks).
 | What a method reads along each dim | `strategy.contract.inputs.<name>.reads` | `{time: whole}`, `{cell: point}`, `{time: {window: 3}}` | 1 and 2 |
 | Whether a reduction is a fold | `strategy.guarantees.fold` | `{state: "3"}`, as a cost expression | 3 |
 | How a noun is stored | `sentence.given.<noun>.stored` | `{chunks: {time: 31, cell: 14400}, bytes_per_value: 4}` | 1 |
-| Bytes read | a fourth cost axis, `read`, chained by adding | `{expr: "C*B", basis: illustrative}` | 1 |
+| Bytes read | a fourth cost criterion, `read`, chained by adding | `{expr: "C*B", basis: illustrative}` | 1 |
 | Selection as a clause | an ordinary clause, verb `select` | "keep the cells of the region" | 1 |
 | A rewrite | a new part, `rewrite` | below | all |
 | The physical plan | `python -m geokb plan <sentence>` | the table of passes above | none: it is the output |
+
+In the four books: `reads`, `fold` and `stored` are fields of dictionary entries; `select` is a verb, and `rewrite` would be grammar (open question 2); how much faster a fused pass runs would be a claim in the encyclopedia, with the bench as its source.
 
 `reads` has three values per dim, and a method that says nothing is taken to read the whole of every dim.
 
@@ -205,7 +207,7 @@ A rewrite is an entry like any other, so that it can be read, rendered and teste
   replacement: [connected_components, union_find]
   # A piece is a set of chunks; the first step is lifted over it.
   lifted_over: [piece]
-  condition: {memory: over_the_context}
+  condition: {memory: over_the_platform}
   preserves: exact
   hides: >-
     That the merge has to see both sides of every edge, so each piece is read with a margin
@@ -213,7 +215,7 @@ A rewrite is an entry like any other, so that it can be read, rendered and teste
 ```
 
 `preserves` says what the rewrite does to the answer: `exact`, `to_rounding` (a sum taken in another order), or `approximate` with a bound.
-A rewrite that changes the criterion of the answer is not a rewrite.
+A rewrite that changes what a clause asks (its question or its requirement) is not a rewrite.
 It is a second reading, and it belongs in the sentence as a parse (the two readings of the tides sentence are that case).
 
 ## What the planner would print
@@ -292,7 +294,7 @@ The first without the second is a table; the second without the first cannot tel
 ## Open questions
 
 1. Is selection always the first clause of a sentence over an archive, or a property of the given noun ("the region of interest") that the planner turns into a read?
-2. Is `rewrite` a thirteenth part of speech, or a kind of connective? A rewrite relates phrases, as "then" and "for each" do.
+2. Is `rewrite` a seventh part of speech, or a kind of connective? A rewrite relates phrases, as "then" and "for each" do.
 3. Does `reads` replace `splittability`? A method that reads `point` along a dim can be split along it, so one may be derived from the other.
 4. Should a pass be an entry that can be stored and measured, as a named method is, or only something the planner prints?
 5. Which engine is the first target: pipekit's own `Sequential`, `Map` and `Fold`, or an outside one?
@@ -303,14 +305,14 @@ The first without the second is a table; the second without the first cannot tel
 | --- | --- | --- |
 | P1 | The knowledge base plans and does not run | it knows why, an engine knows how large; mixing them repeats what Zax, dask and pipekit already do |
 | P2 | Commutation with a selection is derived from `lifted_over` and `reads`, and never stored on its own | a stored list of pairs that commute grows as the square of the methods |
-| P3 | A rewrite must keep the criterion of the answer; anything else is a parse | it keeps "fused" from meaning "a different method" |
-| P4 | `read`, in bytes, is a fourth cost axis | at rest it is the cost that decides, and operations do not see it |
+| P3 | A rewrite must keep what each clause asks; anything else is a parse | it keeps "fused" from meaning "a different method" |
+| P4 | `read`, in bytes, is a fourth cost criterion | at rest it is the cost that decides, and operations do not see it |
 | P5 | A fold is a guarantee of a method, with the size of its state | it is what lets a reduction run over chunks, and Zax and pipekit both have the primitive |
 
 ## Next steps
 
 1. Add `reads` to the five methods of the heatwave sentence and to the three of the catalogue sentence, and derive what commutes. No tool change is needed to check that the entries can carry it.
-2. Add the `read` axis and `stored` on a given noun; write the region selection as a clause of a new reading of the heatwave sentence, bound to `range_pruning`.
+2. Add the `read` criterion and `stored` on a given noun; write the region selection as a clause of a new reading of the heatwave sentence, bound to `range_pruning`.
 3. Write `python -m geokb plan` for pushdown only, and test it on the three rows of the table at the top of this page.
 4. Add `guarantees.fold` and the fusion rule, and extend the plan to passes.
 5. Write `join_in_pieces` as the first rewrite entry.
