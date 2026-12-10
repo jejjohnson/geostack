@@ -15,6 +15,9 @@ This page is the way in: what to read, in what order, and how to look at the ent
 
 +++
 
+The knowledge base says what methods are and what they claim; the bench, in the geobench repository, tests a claim in a world it builds; neither speaks for the other.
+The knowledge base is a language, true by definition, derivation or citation; the bench is an experiment, true of the world it built and no further.
+
 ## The idea in one picture
 
 A problem is a **sentence**.
@@ -47,12 +50,11 @@ It is an experiment in the geobench repository, and its results enter the encycl
 
 | Page | Holds | Read it when | State |
 | --- | --- | --- | --- |
-| [Boundaries](#design-knowledge-base-boundaries) | the knowledge base against the bench, the stack and the courses; the four books; meaning and form; who uses what | you want to know what belongs where | written; two of its three decisions are not built yet |
-| [The design](#design-knowledge-base) | the four books, how words compose, selection, the entry format, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
+| [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
 | [Eleven sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
 
-Read the first sentence of the worked page before the design if you have ten minutes, and the boundaries and then the design if you have an hour.
+Read the first sentence of the worked page before the design if you have ten minutes, and the design first if you have an hour.
 
 ## The literature
 
@@ -69,12 +71,26 @@ An application may not build on another: what two of them share has to be an ent
 
 ## Where it comes from and where it goes
 
-| Link | What crosses it |
-| --- | --- |
-| [The courses](#course-hub) to the knowledge base | each course names the fundamental methods of its subject, which enter as seeds until a sentence uses them (see [Seeds from the courses](#design-knowledge-base-seeds)) |
-| The knowledge base to the courses | a chapter includes a generated block of the method it teaches; the three built chapters of [Operators](#course-operators) each do |
-| The knowledge base to the stack | every method has a link to code that was read, or a recorded search that found nothing |
-| The knowledge base to the bench | geobench runs chains against a truth it built; each result comes back as a claim in the encyclopedia, labelled with its scenario (see [Boundaries](#design-knowledge-base-boundaries) for what it may and may not change) |
+Everything flows out of the knowledge base; the only thing that flows back is evidence, and only through review.
+
+```mermaid
+flowchart TD
+  K["Knowledge base<br/>the language: what methods are,<br/>what they claim, when they apply"]
+  K -->|generated blocks| C["Courses<br/>teach the language"]
+  K -->|plans and claims to test| B["Bench<br/>a chosen truth, a simulated instrument, a score"]
+  K -->|links to functions| S["Stack<br/>radtrax, plumax, kernellib, gaussx and the rest"]
+  B -->|runs the code| S
+  B -.->|evidence with its realism,<br/>after a researcher's review| K
+```
+
+| Piece | What crosses to or from the knowledge base | Never holds |
+| --- | --- | --- |
+| [The courses](#course-hub) | each course names the fundamental methods of its subject, which enter as seeds until a sentence uses them (see [Seeds from the courses](#design-knowledge-base-seeds)); a chapter includes a generated block of the method it teaches, as the three built chapters of [Operators](#course-operators) do | its own copy of a definition |
+| The stack | every method has a link to code that was read, or a recorded search that found nothing; a gap found in the code becomes an issue in its library | which method to choose |
+| The bench | geobench runs the selected chains against a truth it built; each result comes back as a claim in the encyclopedia, labelled with its scenario and realism; by the rules it never overrules a claim on its own, which selection does not obey yet | definitions of methods, or numbers stripped of their realism |
+| The knowledge base itself | | simulations, scores, its own measurements |
+
+The rules, and where the knowledge base still crosses them, are in [the design](#design-knowledge-base), under "The knowledge base and the bench".
 
 ## Look at it yourself
 

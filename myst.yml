@@ -111,7 +111,6 @@ project:
         - file: docs/design/knowledge_base_hub.md
         - title: Design
           children:
-            - file: docs/design/knowledge_base_boundaries.md
             - file: docs/design/knowledge_base.md
             - file: docs/design/knowledge_base_planning.md
         - title: Literature

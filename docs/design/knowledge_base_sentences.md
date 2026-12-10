@@ -887,4 +887,4 @@ Two steps of the iterative retrieval, `forward_jacobian` and `gauss_newton_updat
 
 **How far the numbers can be trusted.**
 Every time and memory cost is a count of operations turned into seconds with one hand-picked rate per machine.
-The bench has measured the accuracy of four chains, each on one scenario at the lowest rung of realism that still has physics in it; those numbers are claims in the encyclopedia, not costs the entries declare.
+The bench has measured the accuracy of four chains, each on one scenario at the referee rung, the first of the three rungs of realism in [the design](knowledge_base.md) (a steady Gaussian plume seen through a linear spectrometer with white noise, the world the matched filter assumes); those numbers are claims in the encyclopedia, not costs the entries declare.
