@@ -67,7 +67,7 @@ From that folder:
 ```bash
 python -m geokb validate   # every entry and every stored parse
 python -m geokb select     # verdicts and plans for each sentence
-python -m geokb browse     # one HTML page: entries, sentences, coverage
+python -m geokb lexicon    # the Lexicon: dictionary, encyclopedia, grammar, literature
 python -m geokb render     # one Markdown page per method
 ```
 

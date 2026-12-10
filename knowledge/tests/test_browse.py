@@ -1,4 +1,4 @@
-"""The browser page is built from the entries and holds all of them."""
+"""The Lexicon is built from the entries and holds all of them, as four books."""
 
 from __future__ import annotations
 
@@ -75,3 +75,42 @@ def test_the_page_holds_the_data_once(knowledge_base, data):
     # "</" is written "<\/" so that no entry can close the script element
     assert "</" not in page[start:end]
     assert json.loads(page[start:end]) == json.loads(json.dumps(data))
+
+
+def test_the_dictionary_board_counts_the_language_only(data):
+    # the bench's runs and measurements are claims in the encyclopedia, not bars here
+    labels = [line["label"] for line in data["progress"]["coverage"]]
+    assert not any(
+        "run" in label.lower() or "measured" in label.lower() for label in labels
+    )
+    assert labels[-1] == "Are attested: used by a sentence or taught"
+
+
+def test_a_strategy_is_attested_by_the_sentences_that_use_it(data):
+    # matched_filter is bound by a clause of both methane sentences
+    attested = data["entries"]["matched_filter"]["attested_by"]
+    assert {"detect_methane_plume", "estimate_methane_flux"} <= set(attested)
+
+
+def test_every_declared_cost_is_a_claim_with_its_source(knowledge_base, data):
+    declared = [
+        (strategy["id"], axis)
+        for strategy in entries.by_part(knowledge_base, "strategy")
+        for axis in strategy.get("costs", {})
+    ]
+    found = [(c["about"], c["axis"]) for c in data["claims"] if c["source"] != "bench"]
+    assert sorted(found) == sorted(declared)
+    bench = [claim for claim in data["claims"] if claim["source"] == "bench"]
+    assert bench and all(claim["scenario"] for claim in bench)
+
+
+def test_the_grammar_counts_what_the_literature_exercises(knowledge_base, data):
+    verbs = {verb["id"]: verb for verb in data["grammar"]["verbs"]}
+    assert set(verbs) == {v["id"] for v in entries.by_part(knowledge_base, "verb")}
+    # a narrower verb hangs under the verb it narrows
+    assert "retrieve" in verbs["inversion"]["narrower"]
+    exercised = {line["label"]: line for line in data["grammar"]["exercised"]}
+    used = exercised["Verbs a sentence uses"]
+    # retrieve is used by the methane sentences, and so is the core verb it narrows
+    assert "retrieve" not in used["missing"]
+    assert "inversion" not in used["missing"]

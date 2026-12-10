@@ -41,7 +41,7 @@ pip install -e ".[dev]"
 python -m geokb validate   # references, layers, applications, bindings, and the joins of every parse
 python -m geokb select     # one verdict per strategy per clause, then the joint plans
 python -m geokb render     # one Markdown page per strategy, under pages/strategies/
-python -m geokb browse     # one HTML page to browse the entries and see coverage, under _build/ (not committed)
+python -m geokb lexicon    # the Lexicon: one HTML page of the four books and their progress, under _build/ (not committed)
 python -m geokb reuse      # for each sentence, how much of what it reaches was already general
 python -m geokb fragment matched_filter   # a MyST block of one strategy, for a course page to include
 pytest

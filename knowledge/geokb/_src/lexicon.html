@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GeoStack knowledge base</title>
+<title>Lexicon · GeoStack knowledge base</title>
+<meta name="claude:search" content="The Lexicon of a knowledge base of geoscience computing methods, shown as four books: a dictionary of methods and words, an encyclopedia of claims with their sources, a grammar of how methods combine, and a literature of worked sentences with their parses. A reader searches entries, opens a method to see what its name hides, its equation and code, and follows progress boards per book. It looks like a mobile reference app with tabs.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
-/* Layout: one column for a phone; a sticky bar of five views; lists that open into one entry. */
+/* Layout: one column for a phone; a sticky bar of the four books and progress; lists that open into one entry. */
 :root {
   --paper: #f5f6f3;
   --card: #ffffff;
@@ -124,7 +125,7 @@ details.group .item { background: var(--paper); }
 <body>
 <header>
   <div class="bar">
-    <div class="top"><h1>GeoStack knowledge base</h1></div>
+    <div class="top"><h1>Lexicon <span class="soft" style="font-weight:400">· the GeoStack knowledge base</span></h1></div>
     <input id="search" type="search" placeholder="Search 0 entries by name or words" aria-label="Search entries">
   </div>
 </header>
@@ -133,19 +134,30 @@ details.group .item { background: var(--paper); }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 const DATA = /*DATA*/;
-const E = DATA.entries, P = DATA.progress;
-const TABS = [["progress", "Progress"], ["sentences", "Sentences"], ["methods", "Methods"], ["words", "Words"], ["code", "Code"]];
+const E = DATA.entries, P = DATA.progress, G = DATA.grammar, C = DATA.claims;
+const TABS = [["progress", "Progress"], ["dictionary", "Dictionary"], ["encyclopedia", "Encyclopedia"], ["grammar", "Grammar"], ["literature", "Literature"]];
+const SUBS = {dictionary: [["methods", "Methods"], ["words", "Words"], ["code", "Links to the stack"]]};
+// What each source of a claim means, as the encyclopedia explains it.
+const SOURCES = {
+  illustrative: ["wait", "illustrative", "an order of magnitude written to make selection run, not a measurement"],
+  data_dependent: ["wait", "depends on the data", "no single number holds; it depends on the data"],
+  code_default: ["wait", "a code default", "taken from a default value in the code"],
+  "not said": ["miss", "source not said", "no basis recorded"],
+  bench: ["good", "the bench", "measured in one of geobench's simulated worlds; true of that world"],
+};
 const WORDS = ["verb", "noun", "property", "concept", "answer", "axis", "connective"];
 const MACROS = {"\\vect": "\\mathbf{#1}", "\\mat": "\\mathbf{#1}", "\\gvect": "\\boldsymbol{#1}", "\\gmat": "\\boldsymbol{#1}", "\\op": "\\mathrm{#1}"};
-const STATUS = {run: ["good", "run"], read: ["wait", "read, not run"], not_found: ["miss", "not in the stack"]};
+const STATUS = {run: ["good", "linked"], read: ["good", "linked"], not_found: ["miss", "not in the stack"]};
 const VERDICT = {admitted: "good", infeasible: "miss", wrong_answer: "miss", undetermined: "wait", unbound: "wait"};
-let state = {tab: "progress", id: null, query: "", trail: [], filter: {}, by: {}};
+let state = {tab: "progress", id: null, query: "", trail: [], filter: {}, by: {}, sub: {}};
 
 const esc = (text) => String(text).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const all = (part) => Object.values(E).filter((entry) => entry.part === part);
 const link = (id, label) => E[id] ? `<button class="link" data-go="${esc(id)}">${esc(label || id)}</button>` : `<span class="id">${esc(label || id)}</span>`;
 const chip = (text, kind) => `<span class="chip ${kind || ""}">${esc(text)}</span>`;
 const pill = (text, kind) => `<span class="pill ${kind}">${esc(text)}</span>`;
+// a list keeps its own grouping and filter in each tab and each part of the dictionary
+const view = () => state.tab + "/" + (state.sub[state.tab] || "");
 const words = (text) => esc(String(text).replace(/_/g, " "));
 
 function math(tex) {
@@ -180,31 +192,30 @@ function meter(label, have, of, kind, unit) {
     `<div class="track"><i class="${kind || ""}" style="width:${share}%"></i></div></div>`;
 }
 
+function bars(lines, unit) {
+  // one meter per line; tap it to list what it does not count yet
+  return lines.map((line) => `<details><summary>${meter(line.label, line.have, line.of, "", unit)}<span class="more">${line.missing.length ? `${line.missing.length} do not yet: list them` : "all of them do"}</span></summary>` +
+    `<div class="row" style="padding-top:8px">${line.missing.map((id) => link(id)).join(" ")}</div></details>`).join("");
+}
+
 function viewProgress() {
   const methods = all("strategy").length, links = P.links.status;
   const linkTotal = Object.values(links).reduce((a, b) => a + b, 0);
-  let html = `<div class="tiles">` +
-    `<div class="tile"><b>${P.entries}</b><span>entries</span></div>` +
-    `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
-    `<div class="tile"><b>${methods}</b><span>methods, ${P.seeds} of them seeds</span></div>` +
-    `<div class="tile"><b>${linkTotal}</b><span>links to code, ${links.run || 0} run</span></div></div>`;
-  html += `<div class="card"><h3>How complete the methods are</h3><p class="soft">The base holds ${methods} methods. ${P.seeds} are seeds: a course teaches them and no sentence uses them yet. Each bar counts how many methods have one piece filled in. Tap a bar to list the methods that do not have it yet.</p>`;
-  for (const line of P.coverage) {
-    html += `<details><summary>${meter(line.label, line.have, line.of, "", "methods")}<span class="more">${line.missing.length ? `${line.missing.length} methods do not yet: list them` : "every method does"}</span></summary>` +
-      `<div class="row" style="padding-top:8px">${line.missing.map((id) => link(id)).join(" ")}</div></details>`;
-  }
-  html += `</div><div class="card"><h3>Links to code</h3>`;
-  for (const [key, [kind, label]] of Object.entries(STATUS)) html += meter(label, links[key] || 0, linkTotal, kind);
-  html += `<h3>By library</h3>`;
-  const libraries = Object.entries(P.links.library).sort((a, b) => b[1] - a[1]);
-  for (const [name, count] of libraries) html += meter(name === "nowhere" ? "searched for, not found" : name, count, linkTotal, name === "nowhere" ? "miss" : "");
-  html += `</div><div class="card"><h3>Methods by course</h3>`;
+  const linked = (links.read || 0) + (links.run || 0);
+  const readings = P.literature.readings, claimTotal = C.length;
+  let html = `<p class="soft">The knowledge base is a language, shown here as four books. Each has its own board. The bench's progress is not here: it is <a href="https://github.com/jejjohnson/geobench/blob/main/docs/kb/results.md" target="_blank" rel="noopener">geobench's results page</a>.</p>`;
+  html += `<div class="tiles">` +
+    `<div class="tile"><b>${methods}</b><span>methods in the dictionary</span></div>` +
+    `<div class="tile"><b>${all("sentence").length}</b><span>sentences in the literature</span></div>` +
+    `<div class="tile"><b>${G.verbs.length}</b><span>verbs in the grammar</span></div>` +
+    `<div class="tile"><b>${claimTotal}</b><span>claims in the encyclopedia</span></div></div>`;
+  html += `<div class="card"><h3>Dictionary</h3><p class="soft">Each bar counts how many of the ${methods} methods have one piece filled in. A method is attested when a sentence uses it or a chapter teaches it; ${P.seeds} are seeds, which a course teaches and no sentence uses yet.</p>${bars(P.coverage, "methods")}`;
+  html += `<h3>Links to the stack</h3>${meter("linked to code", linked, linkTotal, "good")}${meter("searched for, not in the stack", links.not_found || 0, linkTotal, "miss")}`;
+  html += `<h3>Links by library</h3>`;
+  for (const [name, count] of Object.entries(P.links.library).sort((a, b) => b[1] - a[1])) html += meter(name === "nowhere" ? "searched for, not found" : name, count, linkTotal, name === "nowhere" ? "miss" : "");
+  html += `<h3>Methods by course</h3>`;
   for (const [name, count] of Object.entries(P.courses).sort((a, b) => b[1] - a[1])) html += meter(name === "none yet" ? "no course yet (came from a sentence)" : words(name), count, methods);
-  html += `</div><div class="card"><h3>Sentences by application</h3>`;
-  for (const [name, ids] of Object.entries(P.applications)) {
-    html += `<div class="stack"><b>${esc(name)}</b>${ids.map((id) => `<div>${link(id)}<div class="soft">${esc(E[id].text)}</div></div>`).join("")}</div>`;
-  }
-  html += `</div><div class="card"><h3>Entries by part and layer</h3>`;
+  html += `<h3>Entries by part and layer</h3>`;
   const parts = Object.entries(P.counts).map(([part, layers]) => [part, layers, Object.values(layers).reduce((a, b) => a + b, 0)]).sort((a, b) => b[2] - a[2]);
   const most = parts[0][2];
   for (const [part, layers, total] of parts) {
@@ -212,7 +223,21 @@ function viewProgress() {
       Object.entries(layers).map(([layer, count]) => `<i class="${layer}" style="width:${100 * count / most}%" title="${esc(layer)} ${count}"></i>`).join("") + `</div></div>`;
   }
   html += `<div class="row">${["core", "general", "domain", "implementation"].map((layer) => chip(layer, layer)).join("")}</div></div>`;
-  return html;
+  html += `<div class="card"><h3>Literature</h3><p class="soft">What has been said in the language: sentences with their readings, and the chapters that teach the dictionary's blocks.</p><div class="tiles">` +
+    `<div class="tile"><b>${all("sentence").length}</b><span>sentences, in ${Object.keys(P.applications).length} applications</span></div>` +
+    `<div class="tile"><b>${readings.accepted || 0}</b><span>readings accepted</span></div>` +
+    `<div class="tile"><b>${readings.rejected || 0}</b><span>readings rejected</span></div>` +
+    `<div class="tile"><b>${P.literature.chapters.length}</b><span>chapters that teach blocks</span></div></div>`;
+  for (const [name, ids] of Object.entries(P.applications)) html += `<div class="stack"><b>${esc(name)}</b>${ids.map((id) => `<div>${link(id)}<div class="soft">${esc(E[id].text)}</div></div>`).join("")}</div>`;
+  html += `</div><div class="card"><h3>Grammar</h3><p class="soft">How much of the grammar the literature exercises. A word no sentence uses is either premature or a sign that the literature is missing.</p>${bars(P.grammar, "")}</div>`;
+  html += `<div class="card"><h3>Encyclopedia</h3><p class="soft">Every claim about a method (what it costs, how accurate it is, how it behaved), by where it comes from.</p>`;
+  for (const [source, count] of Object.entries(P.encyclopedia.by_source).sort((a, b) => b[1] - a[1])) {
+    const [kind, label] = SOURCES[source] || ["wait", source];
+    html += meter(label, count, claimTotal, kind, "claims");
+  }
+  html += `<h3>By what they are about</h3>`;
+  for (const [axis, count] of Object.entries(P.encyclopedia.by_axis).sort((a, b) => b[1] - a[1])) html += meter(words(axis), count, claimTotal, "", "claims");
+  return html + `</div>`;
 }
 
 function plans(parse) {
@@ -276,12 +301,14 @@ function viewStrategy(entry) {
     html += `</div>`;
   }
   if (entry.contract) html += `<div class="card"><h3>What goes in and comes out</h3>${["inputs", "outputs"].map((side) => `<b>${side}</b><dl>${Object.entries(entry.contract[side] || {}).map(([name, spec]) => `<dt>${words(name)}</dt><dd>${esc((spec.dims || []).length ? `[${spec.dims.join(", ")}]` : "one number")} <span class="soft">${esc(spec.units || "")}</span></dd>`).join("")}</dl>`).join("")}</div>`;
-  const facts = ["satisfies", "settings", "costs", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
+  const facts = ["satisfies", "settings", "guarantees", "requires"].filter((key) => entry[key] && Object.keys(entry[key]).length);
   if (facts.length) html += `<div class="card">${facts.map((key) => `<details><summary><b>${words(key)}</b> <span class="more">open</span></summary><div style="padding-top:8px">${value(entry[key])}</div></details>`).join("")}</div>`;
-  if ((entry.measured_by || []).length) html += `<div class="card"><h3>Measured</h3>${entry.measured_by.map((record) => value(record)).join("")}</div>`;
+  const about = C.filter((claim) => claim.about === entry.id);
+  if (about.length) html += `<div class="card"><h3>What is claimed about it</h3><p class="soft">From the encyclopedia: each claim with its source.</p>${about.map(claimRow).join("")}</div>`;
   const code = Object.entries(entry.notations || {}).filter(([name]) => name !== "tex");
   if (code.length) html += `<div class="card"><h3>In code</h3>${code.map(([name, lines]) => `<span class="soft">${words(name)}</span><pre>${esc([].concat(lines).join("\n"))}</pre>`).join("")}</div>`;
   if (entry.links.length) html += `<div class="card"><h3>Where the stack implements it</h3>${entry.links.map(codeLink).join("")}</div>`;
+  if (entry.attested_by.length) html += `<div class="card"><h3>Attested by</h3><p class="soft">The sentences that use it.</p><div class="row">${entry.attested_by.map((id) => link(id)).join(" ")}</div></div>`;
   if (entry.taught_in.length) html += `<div class="card"><h3>Taught in</h3>${entry.taught_in.map((chapter) => `<p>Operators course, ${esc(chapter.title)}</p>`).join("")}</div>`;
   if ((entry.sources || []).length) html += `<div class="card"><h3>Sources</h3>${entry.sources.map((text) => `<p>${esc(text)}</p>`).join("")}</div>`;
   return html;
@@ -293,7 +320,7 @@ function codeLink(item) {
     ((item.symbols || []).length ? `<div class="row">${item.symbols.map((symbol) => `<a class="id" href="${esc(symbol.url)}" target="_blank" rel="noopener">${esc(symbol.name)}</a>`).join(" ")}</div>` : "") +
     (item.differs ? `<p><span class="soft">How the code differs:</span> ${esc(item.differs)}</p>` : "") +
     (item.searched ? `<p><span class="soft">Searched:</span> ${value(item.searched)}</p>` : "") +
-    (item.ran ? `<div><span class="soft">Ran:</span> ${value(item.ran)}</div>` : "") + `</div>`;
+    `</div>`;
 }
 
 function viewGeneric(entry) {
@@ -318,7 +345,7 @@ function viewEntry(entry) {
 
 function groups(pairs, body) {
   // pairs: [name, items]; a row of buttons to choose one group, then one drop-down per group
-  const chosen = state.filter[state.tab] || "";
+  const chosen = state.filter[view()] || "";
   const names = pairs.map(([name]) => name);
   const total = new Set(pairs.flatMap(([, items]) => items)).size;
   let html = `<div class="filters" role="group" aria-label="Show">` +
@@ -369,10 +396,76 @@ const CODE_GROUPS = {
 
 function groupBy(options) {
   // the row of buttons that chooses how a tab's list is grouped, and the chosen grouping
-  const chosen = options[state.by[state.tab]] ? state.by[state.tab] : Object.keys(options)[0];
+  const chosen = options[state.by[view()]] ? state.by[view()] : Object.keys(options)[0];
   const pick = `<div class="filters" role="group" aria-label="Group by"><span class="soft" style="align-self:center">Group by</span>` +
     Object.entries(options).map(([key, [label]]) => `<button data-by="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("") + `</div>`;
   return [pick, options[chosen][1]];
+}
+
+function sourcePill(source) {
+  const [kind, label] = SOURCES[source] || ["wait", source];
+  return pill(label, kind);
+}
+
+function claimRow(claim) {
+  const [kind, label, meaning] = SOURCES[claim.source] || ["wait", claim.source, ""];
+  const where = claim.scenario ? `<span class="soft">in scenario <span class="id">${esc(claim.scenario)}</span>${claim.evidence ? `, from <span class="id">evidence/${esc(claim.evidence)}</span>` : ""}</span>` : "";
+  return `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px"><div class="row">${chip(words(claim.axis))}${pill(label, kind)}</div>` +
+    `<div>${typeof claim.value === "object" ? value(claim.value) : `<code>${esc(claim.value)}</code>`}</div>${where}<span class="soft" style="font-size:13px">${esc(meaning)}</span></div>`;
+}
+
+function subTabs(tab) {
+  const options = SUBS[tab], chosen = state.sub[tab] || options[0][0];
+  return [`<div class="filters" role="group" aria-label="Show">${options.map(([key, label]) => `<button data-sub="${key}" aria-pressed="${chosen === key}">${label}</button>`).join("")}</div>`, chosen];
+}
+
+function viewDictionary() {
+  const [pick, chosen] = subTabs("dictionary");
+  const intro = `<p class="soft">One entry per word and per method: what it means, how it is written in each notation, when it applies, and where the stack implements it.</p>`;
+  return intro + pick + (chosen === "methods" ? viewMethods() : chosen === "words" ? viewWords() : viewCode());
+}
+
+const CLAIM_GROUPS = {
+  source: ["Source", (claim) => (SOURCES[claim.source] || ["", claim.source])[1]],
+  axis: ["About", (claim) => words(claim.axis)],
+  verb: ["Verb", (claim) => E[claim.about] ? E[claim.about].core_verb : "unknown"],
+};
+
+function viewEncyclopedia() {
+  const [pick, key] = groupBy(CLAIM_GROUPS);
+  const intro = `<p class="soft">What is true of each method in the world: what it costs, how accurate it is, how it behaved when the bench ran it. A claim is only as good as its source, so every claim says where it comes from. A bench claim is true of the simulated world that produced it, not of real scenes.</p>`;
+  return intro + pick + groups(grouped(C, key), (claim) => `<button class="item" data-go="${esc(claim.about)}"><span class="id">${esc(claim.about)}</span>` +
+    `<span class="row">${chip(words(claim.axis))}${sourcePill(claim.source)}</span>` +
+    `<span class="soft">${typeof claim.value === "object" ? esc(Object.entries(claim.value).map(([k, v]) => `${k.replace(/_/g, " ")}: ${Array.isArray(v) ? v.join(" to ") : v}`).join("; ")) : esc(claim.value)}</span></button>`);
+}
+
+function viewGrammar() {
+  let html = `<p class="soft">How the words combine. Grammar decides whether a plan means something; the syntax of a notation (Python, TeX, SQL) only decides whether its text is well formed. The literature shows the grammar at work: open a sentence there to see its parse.</p>`;
+  html += `<div class="card"><h3>Parts of speech</h3><dl>${G.parts.map((part) => `<dt>${esc(part.part)} <span class="soft">· ${part.count}</span></dt><dd>${esc(part.what)}</dd>`).join("")}</dl></div>`;
+  const verb = Object.fromEntries(G.verbs.map((v) => [v.id, v]));
+  const verbBody = (v) => `<div class="stack" style="padding:6px 0;border-top:1px solid var(--line)"><div class="row">${link(v.id)}${v.strategies.length ? chip(`${v.strategies.length} methods`) : chip("no method yet")}</div>` +
+    `<span class="soft">${esc(v.intent)}</span>` +
+    (v.takes.length ? `<div class="stack">${v.takes.map(([input, output]) => `<div class="row">${link(input)}<span class="soft">→</span>${link(output)}</div>`).join("")}</div>` : `<span class="soft">no sentence uses it yet</span>`) + `</div>`;
+  html += `<div class="card"><h3>The verb tree</h3><p class="soft">The closed list of core verbs, the narrower verbs under each, and for each the nouns its clauses take and give in the literature.</p>`;
+  for (const core of G.verbs.filter((v) => !v.is)) {
+    const narrower = core.narrower.map((id) => verb[id]);
+    html += `<details class="group"><summary><span>${words(core.id)}</span><b>${narrower.length} narrower</b></summary><div class="stack">${verbBody(core)}${narrower.map(verbBody).join("")}</div></details>`;
+  }
+  html += `</div><div class="card"><h3>Properties</h3><p class="soft">Conditions that hold of data. A method's precondition needs one; a sentence declares which hold.</p>`;
+  for (const prop of G.properties) {
+    html += `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px">${link(prop.id)}<span class="soft">${esc(prop.summary)}</span>` +
+      `<div class="row"><span class="soft">needed by</span>${prop.needed_by.length ? prop.needed_by.map((id) => link(id)).join(" ") : '<span class="soft">no method</span>'}</div>` +
+      `<div class="row"><span class="soft">declared by</span>${prop.declared_by.length ? prop.declared_by.map((id) => link(id)).join(" ") : '<span class="soft">no sentence</span>'}</div></div>`;
+  }
+  html += `</div><div class="card"><h3>Gaps</h3><p class="soft">Words no sentence exercises yet.</p>${bars(P.grammar, "")}</div>`;
+  return html;
+}
+
+function viewLiterature() {
+  let html = `<p class="soft">What has been said in the language. Each sentence is stored with its readings: the parse into clauses, the verdict on every method in every clause, and the plans that fit. Together they are the treebank that attests the dictionary.</p>`;
+  html += viewSentences();
+  if (P.literature.chapters.length) html += `<div class="card"><h3>Chapters that teach blocks</h3>${P.literature.chapters.map((chapter) => `<div class="stack"><b>${esc(chapter.title)}</b><div class="row">${chapter.teaches.map((id) => link(id)).join(" ")}</div></div>`).join("")}</div>`;
+  return html;
 }
 
 function viewMethods() {
@@ -410,10 +503,10 @@ function render() {
     html = `<p class="soft">${hits.length} of ${P.entries} entries</p>` + list(hits.slice(0, 80));
   } else if (state.id) html = viewEntry(E[state.id]);
   else if (state.tab === "progress") html = viewProgress();
-  else if (state.tab === "sentences") html = viewSentences();
-  else if (state.tab === "methods") html = viewMethods();
-  else if (state.tab === "words") html = viewWords();
-  else html = viewCode();
+  else if (state.tab === "dictionary") html = viewDictionary();
+  else if (state.tab === "encyclopedia") html = viewEncyclopedia();
+  else if (state.tab === "grammar") html = viewGrammar();
+  else html = viewLiterature();
   main.innerHTML = html;
 }
 
@@ -421,12 +514,13 @@ function go(id) { state.trail.push({tab: state.tab, id: state.id, query: state.q
 function back() { const last = state.trail.pop(); if (last) { state.tab = last.tab; state.id = last.id; state.query = last.query; document.getElementById("search").value = last.query; render(); window.scrollTo(0, last.scroll); } else { state.id = null; render(); } }
 
 document.addEventListener("click", (event) => {
-  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by]");
+  const target = event.target.closest("[data-go], [data-tab], [data-back], [data-filter], [data-by], [data-sub]");
   if (!target) return;
-  if (target.dataset.by) { state.by[state.tab] = target.dataset.by; state.filter[state.tab] = ""; render(); }
-  else if (target.dataset.filter !== undefined) { state.filter[state.tab] = target.dataset.filter; render(); }
+  if (target.dataset.sub) { state.sub[state.tab] = target.dataset.sub; render(); }
+  else if (target.dataset.by) { state.by[view()] = target.dataset.by; state.filter[view()] = ""; render(); }
+  else if (target.dataset.filter !== undefined) { state.filter[view()] = target.dataset.filter; render(); }
   else if (target.dataset.go) { event.preventDefault(); go(target.dataset.go); }
-  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: [], filter: state.filter, by: state.by}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
+  else if (target.dataset.tab) { state = {tab: target.dataset.tab, id: null, query: "", trail: [], filter: state.filter, by: state.by, sub: state.sub}; document.getElementById("search").value = ""; render(); window.scrollTo(0, 0); }
   else back();
 });
 const search = document.getElementById("search");

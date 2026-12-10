@@ -101,17 +101,18 @@ COURSES = DEFAULT_ROOT.parent.parent / "docs" / "courses"
 
 
 @app.command
-def browse(
-    out: Path = DEFAULT_ROOT.parent / "_build" / "browser.html",
+def lexicon(
+    out: Path = DEFAULT_ROOT.parent / "_build" / "lexicon.html",
     courses: Path = COURSES,
 ) -> None:
-    """Write one HTML page to browse the entries and see how complete they are.
+    """Write the Lexicon: one HTML page of the dictionary, encyclopedia, grammar
+    and literature, with a progress board for each.
 
     The page is not committed: it is written under ``_build`` and holds the
     entries as they are when the command runs.
     """
     knowledge_base = entries.load(DEFAULT_ROOT)
-    path = browsing.write_browser(knowledge_base, courses, out)
+    path = browsing.write_lexicon(knowledge_base, courses, out)
     logger.info(f"{path}")
 
 
