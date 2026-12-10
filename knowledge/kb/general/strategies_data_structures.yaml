@@ -270,8 +270,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
-  status: seed
+  verb: regrid
   courses:
     - {name: data_structures, chapter: 18, family: multiscale_structures}
     - {name: operators, chapter: 10, family: coarse_graining}
@@ -292,6 +291,8 @@
       coarse: {dims: ["{coarse_cell}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: block_mean}
+    # The mean of a block times its area is the block's total, so totals are kept.
+    - {question: point_value, requirement: conserves_the_total}
   costs:
     time: {expr: "2*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}

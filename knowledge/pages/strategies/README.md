@@ -18,7 +18,6 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`masked_sum`](masked_sum.md) | primitive | Total of a field over the cells of a mask, times the cell area. |
 | [`negative_log_likelihood`](negative_log_likelihood.md) | primitive | One number for how badly a set of parameters explains a sample, under a chosen distribution family. |
 | [`prefix_sum`](prefix_sum.md) | primitive | The running total of a sequence: each output is the sum of everything up to it. |
-| [`pyramid_downsample`](pyramid_downsample.md) | algorithm | Build coarser copies of a grid by averaging blocks of cells, each level at half the resolution of the one below. |
 | [`region_summary`](region_summary.md) | primitive | A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value. |
 | [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md) | algorithm | A reduction over a sliding window from one pass: take the running total once, and each window's value is the difference of two totals. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
@@ -90,10 +89,10 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`persistence_weighted_mean`](persistence_weighted_mean.md) | primitive | Multiply the mean of the rates seen by the share of overpasses that saw the source: how often it is on, times how strongly. |
 | [`posterior_sampling`](posterior_sampling.md) | algorithm | Draw many sets of parameters, each in proportion to how well it explains the sample and how plausible it was beforehand; their spread is the error. |
 | [`random_holdout`](random_holdout.md) | algorithm | Hide observed values picked at random, fill them again, and take the misfit there as the error of the gaps. |
-| [`reproject_resample`](reproject_resample.md) | algorithm | Put a field on another grid: for each cell of the new grid, find where it falls on the old one and estimate a value there. |
 | [`residual_block_bootstrap`](residual_block_bootstrap.md) | algorithm | A name for a loop around a fit: take the misfits of the fit, draw them again in runs of neighbours, add them back to the fitted values, and fit again; the spread of the fits is the error of the weights. |
 | [`running_statistics`](running_statistics.md) | primitive | Update a mean and a variance one value at a time, keeping three numbers and never the data. |
 | [`sample_mean_covariance`](sample_mean_covariance.md) | primitive | Mean and covariance of a set of samples, taken as an estimate of the population they come from. |
+| [`shrinkage_covariance`](shrinkage_covariance.md) | algorithm | Estimate a covariance from few samples by pulling the sample covariance part of the way towards a scaled identity, by an amount estimated from the same samples. |
 | [`split_conformal_interval`](split_conformal_interval.md) | algorithm | Wrap any predictor in an interval that covers the truth with a chosen frequency, sized from the predictor's errors on held-out data. |
 | [`stochastic_gradient_descent`](stochastic_gradient_descent.md) | algorithm | Fit the parameters of a model to a large dataset by stepping downhill on the loss of a small random batch at a time. |
 | [`thinned_marked_point_process`](thinned_marked_point_process.md) | model | Model the emissions as events in time, each with a rate (its mark), seen only with the probability the detection curve gives for that rate; the posterior of how often events happen and how strong they are gives the total with an interval. |
@@ -188,6 +187,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
+| [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
 | [`model_trajectory`](model_trajectory.md) | model | The states a dynamical model passes through when started from a given initial state. |
 | [`operator_splitting_step`](operator_splitting_step.md) | algorithm | Advance a model with several processes by stepping each process alone, one after another, each with the method that suits it. |
@@ -203,20 +203,24 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`adjoint_gradient`](adjoint_gradient.md) | primitive | The gradient of the misfit with respect to the initial state, carried back through the model. |
 | [`affine_georeference`](affine_georeference.md) | primitive | Go between the row and column of a raster cell and its map coordinates with six numbers. |
+| [`backward_footprint`](backward_footprint.md) | algorithm | Build the matrix of how each observation responds to each unknown one observation at a time: run the model backwards from the observation, by its adjoint or by releasing particles back in time, and read off its sensitivity to every unknown at once. |
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
 | [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md) | algorithm | Geostrophy that holds across the equator: the f-plane form away from it, a form with the second derivative of height and the latitudinal change of f at it, blended with a weight that falls off over about two degrees. |
 | [`colour_mapping`](colour_mapping.md) | primitive | Turn each value of a field into a colour through a scale: limits, a normalisation, and a ramp of colours. |
 | [`continuous_ranked_probability_score`](continuous_ranked_probability_score.md) | primitive | Score a probabilistic forecast against what happened with one number that rewards being both sharp and right, in the units of the variable. |
 | [`convolution`](convolution.md) | primitive | Replace each value by a weighted sum of its neighbourhood, with the same weights everywhere. |
 | [`datum_shift`](datum_shift.md) | algorithm | Move coordinates from one geodetic datum to another with three shifts, three small rotations and a scale. |
+| [`dynamic_mode_decomposition`](dynamic_mode_decomposition.md) | algorithm | Find the patterns of a record that each oscillate at one frequency and grow or decay at one rate, from the best linear map that carries each snapshot to the next. |
 | [`ecef_to_enu`](ecef_to_enu.md) | primitive | Express a position as east, north and up from a reference point, by a shift and a rotation. |
 | [`eigen_decomposition`](eigen_decomposition.md) | algorithm | Find the directions a symmetric matrix only stretches, and by how much. |
 | [`elementwise_difference`](elementwise_difference.md) | primitive | Subtract one collection from another, element by element. |
 | [`elementwise_ratio`](elementwise_ratio.md) | primitive | Divide one collection by another, element by element, to get the ratio an outcome depends on. |
 | [`f_plane_geostrophy`](f_plane_geostrophy.md) | primitive | Turn the slope of the sea surface into the surface current that balances it, with gravity and the Coriolis parameter at each latitude, and carry the error of the height through the same slope. |
 | [`fast_fourier_transform`](fast_fourier_transform.md) | algorithm | Write evenly spaced samples as a sum of waves, and get the amplitude and phase of each. |
+| [`fft_convolution`](fft_convolution.md) | algorithm | Convolve by going to Fourier space: transform the field and the kernel, multiply them wave by wave, and transform back. |
 | [`finite_difference_derivative`](finite_difference_derivative.md) | primitive | Estimate a derivative on a grid from the difference between neighbouring values. |
 | [`flux_divergence`](flux_divergence.md) | algorithm | Change each cell by what crosses its faces, using one flux per face for the two cells that share it. |
+| [`footprint_emulator`](footprint_emulator.md) | model | Predict each observation's row of the Jacobian from the meteorology and where the observation is, with a network trained on rows that the transport model computed. |
 | [`forward_jacobian`](forward_jacobian.md) | primitive | How much each predicted measurement changes per unit change of each state element. |
 | [`geodesic_distance`](geodesic_distance.md) | algorithm | The length of the shortest path between two points on the ellipsoid, and the direction it leaves in. |
 | [`geodetic_to_ecef`](geodetic_to_ecef.md) | primitive | Turn longitude, latitude and height into Cartesian coordinates with their origin at the Earth's centre. |
@@ -233,6 +237,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`observation_operator`](observation_operator.md) | primitive | What the instruments would have measured if the state were the model's. |
 | [`perturbation_jacobian`](perturbation_jacobian.md) | algorithm | Build the matrix of how each observation responds to each unknown by running the forward model once with each unknown raised by a unit, and once without. |
 | [`principal_components`](principal_components.md) | algorithm | Find the few patterns that hold most of the variance of a dataset, and describe each sample by how much of each pattern it has. |
+| [`pyramid_downsample`](pyramid_downsample.md) | algorithm | Build coarser copies of a grid by averaging blocks of cells, each level at half the resolution of the one below. |
+| [`reproject_resample`](reproject_resample.md) | algorithm | Put a field on another grid: for each cell of the new grid, find where it falls on the old one and estimate a value there. |
 | [`run_length_encoding`](run_length_encoding.md) | primitive | Store a sequence as its values and how many times each repeats in a row. |
 | [`scale_by_constant`](scale_by_constant.md) | primitive | Multiply every value by one conversion factor. |
 | [`singular_value_decomposition`](singular_value_decomposition.md) | algorithm | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |

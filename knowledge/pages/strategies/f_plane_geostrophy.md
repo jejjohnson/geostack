@@ -55,6 +55,7 @@ Settings: `gravity` = `9.81`.
 
 ## Where it is used
 
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives calibrated_interval_per_cell).
 - `derive_geostrophic_currents`, clause `derive_currents_from_sla`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

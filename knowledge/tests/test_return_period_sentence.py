@@ -93,8 +93,6 @@ def test_a_reading_cannot_be_read_with_the_other_readings_formula(knowledge_base
         "gpd_poisson_return_period": "wrong_answer",
         # the attribution sentence's ratio, likewise one answer when not lifted
         "gev_probability_ratio": "wrong_answer",
-        # a factorisation, offered under the core verb transformation
-        "singular_value_decomposition": "wrong_answer",
     }
 
 

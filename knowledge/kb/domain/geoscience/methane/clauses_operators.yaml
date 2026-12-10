@@ -1,0 +1,257 @@
+# Domain layer, geoscience, methane: the clauses of the sentences taken from the operators
+# course (11 Dec 2026). Each clause binds the methods its chapter sets against each other.
+- id: whiten_target_against_background
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: solve the background covariance against the target signature
+  input: methane_target_signature
+  given: [background_radiance_covariance]
+  output: whitened_target
+  preserves: []
+  question: {kind: point_value, requirement: solves_a_positive_definite_system}
+  bindings:
+    cholesky_solve:
+      inputs: {right_side: methane_target_signature}
+      outputs: {solution: whitened_target}
+      units: {signal: "uW cm-2 sr-1 nm-1 ppb-1", value: "ppb-1 / (uW cm-2 sr-1 nm-1)"}
+      dims: {unknown: [channel]}
+      sizes: {n: 85}
+    conjugate_gradient:
+      inputs: {right_side: methane_target_signature}
+      outputs: {solution: whitened_target}
+      units: {signal: "uW cm-2 sr-1 nm-1 ppb-1", value: "ppb-1 / (uW cm-2 sr-1 nm-1)"}
+      dims: {unknown: [channel]}
+      # As many products as bands to converge in exact arithmetic.
+      sizes: {n: 85, K: 85}
+      costs:
+        # a dense covariance: each product is n² multiplications and additions
+        time: {expr: "2*K*n**2", basis: illustrative}
+
+- id: estimate_background_covariance
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: estimate the mean radiance and the band covariance of the background pixels, so that the covariance can be inverted
+  input: background_pixel_radiances
+  given: []
+  output: background_estimate
+  preserves: []
+  question: {kind: point_value, requirement: invertible_covariance}
+  bindings:
+    sample_mean_covariance: &background_binding
+      inputs: {samples: background_pixel_radiances}
+      outputs: {mean: background_estimate.mean, covariance: background_estimate.covariance}
+      units: {signal: "uW cm-2 sr-1 nm-1"}
+      sizes: {P: 400, C: 85}
+    shrinkage_covariance: *background_binding
+
+- id: integrate_profile_to_column
+  layer: domain
+  part: clause
+  rung: step
+  verb: integrate
+  text: add up the number density over the height of the atmosphere
+  input: methane_density_profile
+  given: [level_altitudes]
+  output: methane_column
+  preserves: []
+  question: {kind: point_value, requirement: integral_of_a_profile}
+  bindings:
+    trapezoid_integration:
+      inputs: {positions: level_altitudes, values: methane_density_profile}
+      outputs: {integral: methane_column}
+      units: {length: "m", density: "mol m-3", total: "mol m-2"}
+      dims: {element: [level]}
+      sizes: {n: 50}
+    gauss_quadrature:
+      inputs: {values_at_nodes: methane_density_profile}
+      outputs: {integral: methane_column}
+      units: {density: "mol m-3", total: "mol m-2"}
+      dims: {node: [level]}
+      sizes: {n: 50, F: 1}
+
+- id: blur_by_point_spread
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: blur the scene by the instrument's point spread function
+  input: simulated_column_scene
+  given: [point_spread_taps]
+  output: blurred_column_scene
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: same_weights_everywhere}
+  bindings:
+    convolution: &psf_binding
+      inputs: {field: simulated_column_scene, kernel: point_spread_taps}
+      outputs: {smoothed: blurred_column_scene}
+      units: {value: "ppb"}
+      dims: {element: [cell], tap: [tap]}
+      sizes: {P: 1000000, w: 9}
+    fft_convolution: *psf_binding
+
+- id: convolve_with_line_shape
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: convolve the spectrum with the instrument's line shape
+  input: line_by_line_radiance
+  given: [instrument_line_shape_taps]
+  output: instrument_resolution_radiance
+  preserves: []
+  question: {kind: point_value, requirement: same_weights_everywhere}
+  bindings:
+    convolution: &line_shape_binding
+      inputs: {field: line_by_line_radiance, kernel: instrument_line_shape_taps}
+      outputs: {smoothed: instrument_resolution_radiance}
+      units: {value: "uW cm-2 sr-1 (cm-1)-1"}
+      dims: {element: [wavenumber], tap: [tap]}
+      sizes: {P: 4096, w: 1001}
+    fft_convolution: *line_shape_binding
+
+- id: conservative_advection_tendency
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: take what the wind carries across each face, so that no methane is made or lost between cells
+  input: les_methane_concentration
+  given: [wind_on_faces]
+  output: methane_tendency
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: conserves_the_total}
+  bindings:
+    flux_divergence:
+      inputs: {field: les_methane_concentration, velocity: wind_on_faces}
+      outputs: {tendency: methane_tendency}
+      units: {value: "kg m-3"}
+      sizes: {P: 250000}
+
+- id: advance_plume_an_hour
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: advance the plume an hour in steps of 30 s, taking advection and turbulent diffusion in turn
+  input: les_methane_concentration
+  given: [wind_on_faces]
+  output: plume_concentration_after_an_hour
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    lie_trotter_step: &hour_binding
+      inputs: {state: les_methane_concentration}
+      outputs: {next_state: plume_concentration_after_an_hour}
+      units: {value: "kg m-3"}
+      # 120 steps of 30 s; about 20 flops a cell for each sub-step
+      sizes: {T: 120, F: 20, N: 250000}
+    operator_splitting_step: *hour_binding
+
+- id: coarsen_to_model_grid
+  layer: domain
+  part: clause
+  rung: step
+  verb: regrid
+  text: put the column on cells eight times wider, keeping the mass in each
+  input: les_column_fine
+  given: []
+  output: les_column_coarse
+  preserves: [frame]
+  question: {kind: point_value, requirement: conserves_the_total}
+  bindings:
+    pyramid_downsample:
+      inputs: {field: les_column_fine}
+      outputs: {coarse: les_column_coarse}
+      units: {value: "kg m-2"}
+      dims: {coarse_cell: [coarse_cell]}
+      sizes: {P: 4194304}
+    reproject_resample:
+      inputs: {field: les_column_fine}
+      outputs: {regridded: les_column_coarse}
+      units: {value: "kg m-2"}
+      dims: {new_cell: [coarse_cell]}
+      sizes: {P: 4194304}
+
+- id: superpose_unit_plumes
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: add up the stored plume of each source cell, each weighted by its rate
+  input: source_cell_rates
+  given: [unit_plumes]
+  output: pixel_enhancements
+  preserves: []
+  question: {kind: point_value, requirement: sum_of_unit_responses}
+  bindings:
+    green_function_superposition:
+      inputs: {sources: source_cell_rates}
+      outputs: {response: pixel_enhancements}
+      units: {rate: "kg s-1", signal: "ppb"}
+      dims: {source: [source]}
+      sizes: {N: 400, M: 2500}
+
+- id: recover_source_rates
+  layer: domain
+  part: clause
+  rung: step
+  verb: solve
+  text: recover the rate of each source cell from the pixels through the stored unit plumes, stably
+  input: pixel_enhancements
+  given: [unit_plumes]
+  output: source_rate_estimate
+  preserves: []
+  question: {kind: point_value, requirement: stable_least_squares}
+  bindings:
+    tikhonov_regularisation: &rates_binding
+      inputs: {observed: pixel_enhancements}
+      outputs: {estimate: source_rate_estimate}
+      units: {signal: "ppb", value: "kg s-1"}
+      dims: {unknown: [source]}
+      sizes: {m: 2500, n: 400}
+    truncated_svd_solve: *rates_binding
+
+- id: compute_tower_footprints
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: give for each hourly measurement how much it rises for a unit emission in each cell of the domain
+  input: tower_receptors
+  given: []
+  output: tower_footprints
+  preserves: []
+  question: {kind: point_value, requirement: linear_response_matrix}
+  # The sizes are the sentence's: one clause, a week at one tower or a year at four.
+  bindings:
+    perturbation_jacobian: &footprint_binding
+      inputs: {locations: tower_receptors}
+      outputs: {jacobian: tower_footprints}
+      units: {length: "m", signal: "ppb", rate: "kg h-1"}
+      dims: {unknown: [state]}
+    backward_footprint: *footprint_binding
+    footprint_emulator: *footprint_binding
+
+- id: find_plume_patterns
+  layer: domain
+  part: clause
+  rung: step
+  verb: decompose
+  text: find the few patterns that hold most of the variation among the simulated plumes
+  input: simulated_plume_snapshots
+  given: []
+  output: plume_modes
+  preserves: []
+  question: {kind: point_value, requirement: most_variance_in_fewest_patterns}
+  bindings:
+    principal_components:
+      inputs: {samples: simulated_plume_snapshots}
+      outputs: {patterns: plume_modes.patterns, amplitudes: plume_modes.amplitudes}
+      units: {value: "ppb"}
+      dims: {sample: [plume_run], feature: [pixel], mode: [mode]}
+      settings: {modes: 12}
+      sizes: {n: 300, p: 2500}

@@ -31,3 +31,6 @@
 - {id: differentiate, layer: general, part: verb, is: transformation, intent: compute how fast a field changes along a direction}
 - {id: track, layer: general, part: verb, is: matching, aliases: [link], intent: pair each feature at one time with the same feature at the next}
 - {id: propagate_uncertainty, layer: general, part: verb, is: estimation, aliases: [propagate errors], intent: carry the uncertainty of the inputs of a function to its output}
+- {id: solve, layer: general, part: verb, is: inversion, aliases: [solve a linear system], intent: "find the vector a known linear operator maps onto a given one, or the nearest that can be found stably"}
+- {id: regrid, layer: general, part: verb, is: transformation, aliases: [resample, coarsen, restrict], intent: put a field given on one grid onto another}
+- {id: decompose, layer: general, part: verb, is: transformation, aliases: [change of basis, modes], intent: "write a field, a record or an operator as a sum over modes, and give the modes and their weights"}

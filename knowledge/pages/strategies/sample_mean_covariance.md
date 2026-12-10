@@ -31,6 +31,7 @@ That the covariance of p channels needs many more than p samples to be estimated
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `sample_statistics` | `background_fraction` = {'min': 0.5} |
+| `point_value` | `invertible_covariance` | `samples_per_feature` = {'min': 10} |
 
 ## Costs
 
@@ -44,13 +45,14 @@ That the covariance of p channels needs many more than p samples to be estimated
 
 A step of [`matched_filter`](matched_filter.md).
 
-- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives sample_statistics).
-- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics).
-- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives sample_statistics).
-- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives sample_statistics).
-- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives sample_statistics).
-- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics).
-- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives sample_statistics).
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (needs samples_per_feature = {'min': 10}; declared 4.7).
+- `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives sample_statistics, invertible_covariance).
+- `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance).
+- `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives sample_statistics, invertible_covariance).
+- `find_dominant_tides`, clause `estimate_sea_level_spectrum`: wrong answer (asked for variance_per_frequency; it gives sample_statistics, invertible_covariance).
+- `find_emission_change`, clause `estimate_baseline_flux`: wrong answer (asked for usual_level_and_spread; it gives sample_statistics, invertible_covariance).
+- `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives sample_statistics, invertible_covariance).
+- `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives sample_statistics, invertible_covariance).
 
 ## In GeoStack
 

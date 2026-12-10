@@ -47,6 +47,7 @@ And that noise is amplified by one over the spacing.
 
 A step of [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md), [`f_plane_geostrophy`](f_plane_geostrophy.md).
 
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives second_order_in_the_spacing).
 - `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives second_order_in_the_spacing).
 
 ## In GeoStack

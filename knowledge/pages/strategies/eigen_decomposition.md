@@ -6,7 +6,7 @@ A seed: a course teaches it, and no sentence uses it yet.
 
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `decompose`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 

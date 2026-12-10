@@ -113,4 +113,5 @@ def test_the_forecast_is_the_first_sentence_to_use_the_verb(knowledge_base):
         for clause in entries.by_part(knowledge_base, "clause")
         if clause["verb"] == "forecast"
     ]
-    assert using == ["forecast_sla_ten_days"]
+    # the operators course's splitting step came later, for a plume an hour on
+    assert sorted(using) == ["advance_plume_an_hour", "forecast_sla_ten_days"]

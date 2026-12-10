@@ -2,11 +2,9 @@
 
 Taught in: operators (chapter 14).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `inversion`.
+Verb: `solve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.
 
@@ -38,6 +36,7 @@ Settings: `rank` = `100`.
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `least_squares_in_the_kept_directions` | none |
+| `point_value` | `stable_least_squares` | none |
 
 ## Costs
 
@@ -46,6 +45,12 @@ Settings: `rank` = `100`.
 | time | `10*m*n**2` | illustrative |
 | memory | `3*m*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `recover_rates_from_pixels`, clause `recover_source_rates`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: wrong answer (asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares).
+- `whiten_matched_filter_target`, clause `whiten_target_against_background`: wrong answer (asked for solves_a_positive_definite_system; it gives least_squares_in_the_kept_directions, stable_least_squares).
 
 ## In GeoStack
 

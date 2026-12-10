@@ -2,11 +2,9 @@
 
 Taught in: data structures (chapter 18), operators (chapter 10).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `accumulation`.
+Verb: `regrid`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
@@ -35,6 +33,7 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `block_mean` | none |
+| `point_value` | `conserves_the_total` | none |
 
 ## Costs
 
@@ -43,6 +42,11 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 | time | `2*P` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `coarsen_a_plume_to_a_model_grid`, clause `coarsen_to_model_grid`: admitted. It is in the plan selection chose.
+- `swir_on_the_visible_grid`, clause `put_swir_on_the_visible_grid`: wrong answer (asked for value_on_the_new_grid; it gives block_mean, conserves_the_total).
 
 ## In GeoStack
 

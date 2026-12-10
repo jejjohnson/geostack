@@ -4,11 +4,9 @@ Also called: regrid, warp.
 
 Taught in: geospatial (chapter 11), operators (chapter 5).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, distributed.
 
-Verb: `map`, a kind of `estimation`.
+Verb: `regrid`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
@@ -47,6 +45,11 @@ Settings: `method` = `bilinear`.
 | time | `60*P` | illustrative |
 | memory | `3*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `coarsen_a_plume_to_a_model_grid`, clause `coarsen_to_model_grid`: wrong answer (asked for conserves_the_total; it gives value_on_the_new_grid).
+- `swir_on_the_visible_grid`, clause `put_swir_on_the_visible_grid`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

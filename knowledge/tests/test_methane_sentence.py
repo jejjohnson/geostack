@@ -64,12 +64,11 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "steady_mass_balance": "unbound",
         "cross_sectional_flux": "admitted",
         # words of later sentences, offered for the same verbs and ruled out by
-        # the answer they give: a grid of emissions, a probability per cell, a
-        # factorisation
+        # the answer they give: a grid of emissions, a probability per cell (the
+        # factorisation that was offered here now has the narrower verb decompose)
         "analytical_bayesian_inversion": "wrong_answer",
         "split_based_mixture": "wrong_answer",
         "global_mixture": "wrong_answer",
-        "singular_value_decomposition": "wrong_answer",
         # the geoid's subtraction, offered for the same narrower verb
         "geoid_height_correction": "wrong_answer",
     }

@@ -44,6 +44,7 @@ Q̄ = (n_detected / n) · (1/n_detected) Σ_{i detected} q_i
 
 ## Where it is used
 
+- `background_covariance_from_few_pixels`, clause `estimate_background_covariance`: wrong answer (asked for invertible_covariance; it gives best_estimate).
 - `estimate_annual_emissions_from_overpasses`, clause `estimate_mean_emission_rate`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `set_high_threshold`: wrong answer (asked for quantile_of_a_sample; it gives best_estimate).
 - `fill_cloud_gaps_sst`, clause `estimate_gap_error`: wrong answer (asked for error_where_missing; it gives best_estimate).

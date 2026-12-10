@@ -4,8 +4,6 @@ Also called: Strang splitting.
 
 Taught in: numerical methods (chapter 21), operators (chapter 9).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `forecast`, a kind of `simulation`.
@@ -37,14 +35,20 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `second_order_in_the_step` | none |
+| `point_value` | `state_after_the_steps` | none |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3*F*N` | illustrative |
+| time | `3*T*F*N` | illustrative |
 | memory | `2*N` | illustrative |
-| accuracy | `data_dependent` | data dependent |
+| accuracy | `h**2` | illustrative |
+
+## Where it is used
+
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: admitted. It is in the plan selection chose.
+- `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps).
 
 ## In GeoStack
 

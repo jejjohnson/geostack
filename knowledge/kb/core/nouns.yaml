@@ -39,4 +39,8 @@
 - {id: paired_samples, layer: core, part: property, type: boolean, summary: "the two things compared were measured on the same samples"}
 - {id: chance_agreement_negligible, layer: core, part: property, type: boolean, summary: "two raters would rarely agree on a label by chance, because no label dominates"}
 - {id: evenly_spread, layer: core, part: property, type: boolean, summary: "the points are spread with roughly even density, so a fixed grid of cells holds about as many in each"}
+- {id: evaluable_anywhere, layer: core, part: property, type: boolean, summary: "the integrand can be computed at any point a rule asks for, not only where it was sampled"}
+- {id: symmetric_positive_definite, layer: core, part: property, type: boolean, summary: "the matrix of the system is symmetric and has only positive eigenvalues, as a covariance or a negative Laplacian with fixed boundaries does"}
+- {id: samples_per_feature, layer: core, part: property, type: number, summary: "how many samples there are for each feature whose covariance is estimated"}
+- {id: adjoint_available, layer: core, part: property, type: boolean, summary: "the model can be run backwards from an observation, by its adjoint or by releasing particles back in time"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}

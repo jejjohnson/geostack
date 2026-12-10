@@ -20,7 +20,7 @@ The name stands for these steps, joined by `until`.
 
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
-| 1 | [`singular_value_decomposition`](singular_value_decomposition.md) | `transformation` | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
+| 1 | [`singular_value_decomposition`](singular_value_decomposition.md) | `decompose` | Write a matrix as a rotation, a stretch along perpendicular directions, and another rotation. |
 
 ## In maths
 

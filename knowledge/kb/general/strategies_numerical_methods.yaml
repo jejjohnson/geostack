@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: inversion
-  status: seed
+  verb: solve
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: operators, chapter: 1, family: linear_structure}
@@ -31,6 +30,9 @@
       solution: {dims: ["{unknown}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: exact_to_rounding}
+    - question: point_value
+      requirement: solves_a_positive_definite_system
+      preconditions: {symmetric_positive_definite: true}
   costs:
     time: {expr: "n**3 / 3", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
@@ -48,7 +50,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
+  verb: decompose
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: operators, chapter: 0, family: operator_properties}
@@ -86,7 +88,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
+  verb: decompose
   status: seed
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
@@ -203,7 +205,6 @@
   part: strategy
   rung: primitive
   verb: integrate
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 4, family: quadrature}
     - {name: maths, chapter: 7, family: accumulation_and_subsurface}
@@ -224,6 +225,7 @@
       integral: {dims: [], units: "{total}"}
   satisfies:
     - {question: point_value, requirement: area_under_straight_segments}
+    - {question: point_value, requirement: integral_of_a_profile}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -240,7 +242,6 @@
   part: strategy
   rung: algorithm
   verb: integrate
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 4, family: quadrature}
   scales: [in_memory]
@@ -260,6 +261,9 @@
   settings: {nodes: 8}
   satisfies:
     - {question: point_value, requirement: exact_for_polynomials}
+    - question: point_value
+      requirement: integral_of_a_profile
+      preconditions: {evaluable_anywhere: true}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -275,8 +279,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: decompose
   courses:
     - {name: numerical_methods, chapter: 5, family: transforms}
     - {name: maths, chapter: 5, family: waves_and_oscillations}
@@ -390,8 +393,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: differentiate
   courses:
     - {name: numerical_methods, chapter: 13, family: finite_volumes}
     - {name: operators, chapter: 2, family: local_differential_operators}
@@ -609,7 +611,6 @@
   part: strategy
   rung: algorithm
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 21, family: splitting_and_semi_lagrangian}
     - {name: operators, chapter: 9, family: composition_and_splitting}
@@ -630,10 +631,13 @@
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: second_order_in_the_step}
+    - {question: point_value, requirement: state_after_the_steps}
   costs:
-    time: {expr: "3*F*N", basis: illustrative}
+    # T steps of three sub-steps each; the error after a fixed time falls with the
+    # square of h, the step over the fastest time scale of the processes.
+    time: {expr: "3*T*F*N", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
-    accuracy: {expr: data_dependent, basis: data_dependent}
+    accuracy: {expr: "h**2", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:

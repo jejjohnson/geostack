@@ -4,11 +4,9 @@ Also called: PCA, EOF analysis, proper orthogonal decomposition.
 
 Taught in: operators (chapter 11), scientific ml (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `decompose`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
@@ -30,8 +28,9 @@ X − x̄ = U S Vᵀ; the patterns are the rows of Vᵀ and the amplitudes the c
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `samples` | (sample, feature) | `{value}` |
-| output | `amplitudes` | (sample, {mode}) | `{value}` |
+| input | `samples` | ({sample}, {feature}) | `{value}` |
+| output | `patterns` | ({mode}, {feature}) | `1` |
+| output | `amplitudes` | ({sample}, {mode}) | `{value}` |
 
 Settings: `modes` = `10`.
 
@@ -48,6 +47,11 @@ Settings: `modes` = `10`.
 | time | `10*n*p**2` | illustrative |
 | memory | `2*n*p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives most_variance_in_fewest_patterns).
+- `patterns_of_simulated_plumes`, clause `find_plume_patterns`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

@@ -1245,3 +1245,83 @@
   status: not_found
   searched: >-
     xrtoolz and geotoolz, for "cumsum", "rolling" and "window"; cumulative sums appear only inside Otsu's threshold and a histogram normalisation, and rolling windows are left to xarray.
+
+# --- the sentences from the operators course (11 Dec 2026) ---
+- id: functax.fft_convolution
+  layer: implementation
+  part: implementation
+  strategy: fft_convolution
+  repo: jejjohnson/functax
+  commit: 10b76c9164f2381fd867fcf5c58bec3c5ae089b3
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/functax/_src/filter/_fft.py, name: fft_filter, line: 71}
+  differs: >-
+    A correlation, with the kernel not flipped (a convolution flips it first), padded so the circular product never wraps; its docstring says it pays only once the kernel is wide, which is what selection finds here.
+
+- id: integrix.fft_convolution
+  layer: implementation
+  part: implementation
+  strategy: fft_convolution
+  repo: jejjohnson/integrix
+  commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/integrix/_src/operator/_integral.py, name: convolution, line: 460}
+  differs: An integral operator built from a kernel function on a grid; it goes through the FFT only when the kernel is translation-invariant, and takes the taps from the kernel, not from a list.
+
+- id: radtrax.shrinkage_covariance
+  layer: implementation
+  part: implementation
+  strategy: shrinkage_covariance
+  repo: jejjohnson/radtrax
+  commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_cov_shrunk, line: 169}
+    - {path: src/radtrax/retrieval/matched_filter/background.py, name: shrink_covariance, line: 204}
+  differs: Ledoit–Wolf through scikit-learn or the oracle approximating shrinkage, inside the matched filter's background; the shrinkage itself is not in a lower layer.
+
+- id: plumax.backward_footprint
+  layer: implementation
+  part: implementation
+  strategy: backward_footprint
+  repo: jejjohnson/plumax
+  commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/lagrangian/_src/footprint.py, name: compute_footprint, line: 200}
+  differs: >-
+    One receptor's surface footprint by releasing particles backwards in a boundary layer, in s m² kg⁻¹; the matrix of every receptor is stacked by ensemble_footprints, and nothing runs a model's adjoint.
+
+- id: plumax.footprint_emulator
+  layer: implementation
+  part: implementation
+  strategy: footprint_emulator
+  repo: jejjohnson/plumax
+  commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
+  stack_layer: GeoModels
+  status: read
+  symbols:
+    - {path: src/plumax/lagrangian/_src/emulator.py, name: emulated_footprint, line: 463}
+    - {path: src/plumax/lagrangian/_src/emulator.py, name: train_footprint_emulator, line: 499}
+  differs: The network takes a met context and the receptor's horizontal position, and is trained through pipekit-train on footprints the particle model computed; its 5 % error is the design's target, checked by emulator_relative_error.
+
+- id: geostack.lie_trotter_step
+  layer: implementation
+  part: implementation
+  strategy: lie_trotter_step
+  status: not_found
+  searched: >-
+    integrix's march and pipekit-cycle, for "trotter", "lie" and "split"; integrix's split_explicit_step sub-steps the fast terms of one model, and no step takes two processes in turn.
+
+- id: geostack.dynamic_mode_decomposition
+  layer: implementation
+  part: implementation
+  strategy: dynamic_mode_decomposition
+  status: not_found
+  searched: The source of the libraries under references/, for "dmd", "dynamic_mode" and "koopman"; the reduced-order code is principal components (geotoolz's eof, vardax's eof_basis), and nothing fits a linear map between snapshots.

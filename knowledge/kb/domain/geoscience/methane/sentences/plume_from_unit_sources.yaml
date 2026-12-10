@@ -1,0 +1,40 @@
+# From the operators course, solution operators (chapter 7): a plume as the sum of the
+# plumes of unit sources, the Green's operator in matrix form.
+id: plume_from_unit_sources
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the emission rate of each of 400 source cells of a site and the stored plume of a
+  unit source in each, give the column enhancement at 2500 pixels.
+
+question:
+  kind: point_value
+  requirement: sum_of_unit_responses
+  needs: [unit_plumes]
+
+declares:
+  # Methane does not react on the scale of a site, and the plume is small.
+  linear_regime: true
+
+given:
+  source_cell_rates: {}
+  unit_plumes: {}
+
+residue: [wind_different_from_the_stored_one]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: superpose
+    status: accepted
+    connective: then
+    clauses:
+      - superpose_unit_plumes
+
+alternatives:
+  - Run the plume model again with all the sources at once, which needs no stored plumes and gives the same if it is linear.

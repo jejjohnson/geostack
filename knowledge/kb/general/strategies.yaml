@@ -79,6 +79,11 @@
     - question: point_value
       requirement: sample_statistics
       preconditions: {background_fraction: {min: 0.5}}
+    # A covariance to invert: with too few samples per channel the smallest directions
+    # are noise, and the inverse blows them up. Ten per channel is a rule of thumb.
+    - question: point_value
+      requirement: invertible_covariance
+      preconditions: {samples_per_feature: {min: 10}}
   costs:
     time: {expr: "P*C**2", basis: illustrative}
     memory: {expr: "P*C + C**2", basis: illustrative}

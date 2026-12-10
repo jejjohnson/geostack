@@ -4,11 +4,9 @@ Also called: finite-volume tendency.
 
 Taught in: numerical methods (chapter 13), operators (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `differentiate`, a kind of `transformation`.
 Rung: algorithm.
 Layer: general.
 
@@ -47,6 +45,11 @@ And the faces on the boundary.
 | time | `10*P` | illustrative |
 | memory | `3*P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: admitted. It is in the plan selection chose.
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives conserves_the_total).
 
 ## In GeoStack
 

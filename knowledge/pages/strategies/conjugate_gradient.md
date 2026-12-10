@@ -2,11 +2,9 @@
 
 Taught in: algorithms (chapter 19), numerical methods (chapter 23).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `inversion`.
+Verb: `solve`, a kind of `inversion`.
 Rung: algorithm.
 Layer: general.
 
@@ -38,6 +36,7 @@ Settings: `rtol` = `1e-06`.
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `residual_below_tolerance` | none |
+| `point_value` | `solves_a_positive_definite_system` | `symmetric_positive_definite` = True |
 
 ## Costs
 
@@ -46,6 +45,12 @@ Settings: `rtol` = `1e-06`.
 | time | `30*K*n` | illustrative |
 | memory | `5*n` | illustrative |
 | accuracy | `0.000001` | illustrative |
+
+## Where it is used
+
+- `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system).
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: admitted. It is in the plan selection chose.
+- `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack
 
