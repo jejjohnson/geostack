@@ -42,14 +42,14 @@ Settings: `ridge` = `0.0`, `background_passes` = `3`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `physical_units_per_cell` | `linear_regime` = True, `background_fraction` = {'min': 0.5} |
 | `distribution` | `calibrated_interval` | `linear_regime` = True, `background_fraction` = {'min': 0.5}, `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `P*C**2 + C**3 + 2*P*C` | illustrative |
 | memory | `P*C + C**2` | illustrative |
@@ -83,7 +83,7 @@ It also has two other answers to "where does the background come from": one back
 \hat{\alpha} = \frac{\vect{t}^\top \gmat{\Sigma}_y^{-1} (\vect{y} - \gvect{\mu}_y)}{\vect{t}^\top \gmat{\Sigma}_y^{-1} \vect{t}}
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `background_statistics`: A mean and covariance estimated from the data are only valid if most of the data carries no signal.
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

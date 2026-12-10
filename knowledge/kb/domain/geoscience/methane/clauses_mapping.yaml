@@ -11,7 +11,7 @@
   given: []
   output: xch4_soundings
   preserves: [frame]
-  answer: {kind: element_set, criterion: all_that_pass}
+  question: {kind: element_set, requirement: all_that_pass}
   bindings:
     flag_predicate:
       inputs: {values: xch4_soundings.values, flags: xch4_soundings.flags}
@@ -29,7 +29,7 @@
   given: [regional_grid]
   output: xch4_map_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval_per_cell}
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
   bindings:
     optimal_interpolation: &map_binding
       inputs:

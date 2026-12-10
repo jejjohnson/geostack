@@ -34,13 +34,13 @@ And that it is half the mean squared difference, a factor of two that goes missi
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `function` | `spatial_dependence` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n**2` | illustrative |
 | memory | `n**2` | illustrative |
@@ -62,7 +62,7 @@ And that it is half the mean squared difference, a factor of two that goes missi
 semivariance = 0.5 * np.bincount(lag_bin, weights=squared_difference) / np.bincount(lag_bin)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

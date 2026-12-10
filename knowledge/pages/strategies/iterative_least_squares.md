@@ -40,14 +40,14 @@ Settings: `max_iterations` = `10`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `physical_units_per_cell` | `forward_model_available` = True |
 | `distribution` | `calibrated_interval` | `forward_model_available` = True, `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `P*K*(F + C*S**2)` | illustrative |
 | memory | `P*C + C*S` | illustrative |
@@ -80,7 +80,7 @@ It also offers LBFGS and a dual solve in observation space.
 result = optimize.least_squares(residual, initial_state, method="lm")
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

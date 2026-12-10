@@ -33,13 +33,13 @@ d_i = min_{j ∈ mask} ‖s_i − s_j‖
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `distance_to_nearest` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*P` | illustrative |
 | memory | `3*P` | illustrative |

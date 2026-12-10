@@ -35,13 +35,13 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `closest_in_the_family` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `K*n*F` | illustrative |
 | memory | `n` | illustrative |
@@ -72,6 +72,6 @@ It evaluates the objective; the optimisation over the family is NumPyro's or the
 svi_result = SVI(model, AutoNormal(model), optax_to_numpyro(optimiser), Trace_ELBO()).run(key, steps, observed)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

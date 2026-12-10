@@ -35,13 +35,13 @@ x = a·col + b·row + c;  y = d·col + e·row + f
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `map_coordinates_of_a_cell` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*n` | illustrative |
 | memory | `n` | illustrative |

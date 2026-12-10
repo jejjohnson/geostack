@@ -30,7 +30,7 @@
     outputs:
       solution: {dims: ["{unknown}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: exact_to_rounding}
+    - {question: point_value, requirement: exact_to_rounding}
   costs:
     time: {expr: "n**3 / 3", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
@@ -71,7 +71,7 @@
     outputs:
       singular_values: {dims: ["{mode}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: orthogonal_factors}
+    - {question: point_value, requirement: orthogonal_factors}
   costs:
     time: {expr: "10*m*n**2", basis: illustrative}
     memory: {expr: "3*m*n", basis: illustrative}
@@ -106,7 +106,7 @@
     outputs:
       eigenvalues: {dims: ["{mode}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: orthonormal_modes}
+    - {question: point_value, requirement: orthonormal_modes}
   costs:
     time: {expr: "10*n**3", basis: illustrative}
     memory: {expr: "2*n**2", basis: illustrative}
@@ -144,10 +144,10 @@
     outputs:
       weights: {dims: [feature], units: "{signal}"}
   satisfies:
-    - {answer: point_value, criterion: least_squared_misfit}
+    - {question: point_value, requirement: least_squared_misfit}
     # The textbook error of the weights, s² (XᵀX)⁻¹, counts every sample as new information.
-    - answer: distribution
-      criterion: calibrated_interval
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {independent_errors: true}
   costs:
     time: {expr: "2*n*p**2", basis: illustrative}
@@ -186,7 +186,7 @@
     outputs:
       estimate: {dims: ["{query}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: smooth_through_every_value}
+    - {question: point_value, requirement: smooth_through_every_value}
   costs:
     time: {expr: "20*n + 20*m", basis: illustrative}
     memory: {expr: "4*n", basis: illustrative}
@@ -224,7 +224,7 @@
     outputs:
       integral: {dims: [], units: "{total}"}
   satisfies:
-    - {answer: point_value, criterion: area_under_straight_segments}
+    - {question: point_value, requirement: area_under_straight_segments}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -260,7 +260,7 @@
       integral: {dims: [], units: "{total}"}
   settings: {nodes: 8}
   satisfies:
-    - {answer: point_value, criterion: exact_for_polynomials}
+    - {question: point_value, requirement: exact_for_polynomials}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -298,7 +298,7 @@
     outputs:
       coefficients: {dims: ["{frequency}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: exact_change_of_basis}
+    - {question: point_value, requirement: exact_change_of_basis}
   costs:
     time: {expr: "20*T", basis: illustrative}
     memory: {expr: "2*T", basis: illustrative}
@@ -336,7 +336,7 @@
     outputs:
       semivariance: {dims: ["{lag}"], units: "{value}2"}
   satisfies:
-    - {answer: function, criterion: spatial_dependence}
+    - {question: function, requirement: spatial_dependence}
   costs:
     time: {expr: "2*n**2", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
@@ -374,7 +374,7 @@
     outputs:
       derivative: {dims: [cell], units: "{value} / {length}"}
   satisfies:
-    - {answer: point_value, criterion: second_order_in_the_spacing}
+    - {question: point_value, requirement: second_order_in_the_spacing}
   costs:
     time: {expr: "3*P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
@@ -412,7 +412,7 @@
     outputs:
       tendency: {dims: [cell], units: "{value} s-1"}
   satisfies:
-    - {answer: point_value, criterion: conserves_the_total}
+    - {question: point_value, requirement: conserves_the_total}
   costs:
     time: {expr: "10*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
@@ -446,7 +446,7 @@
     outputs:
       derivative: {dims: [cell], units: "{value} / {length}"}
   satisfies:
-    - {answer: point_value, criterion: exact_for_resolved_waves}
+    - {question: point_value, requirement: exact_for_resolved_waves}
   costs:
     time: {expr: "40*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -483,7 +483,7 @@
     outputs:
       path: {dims: [time, particle, coord], units: "m"}
   satisfies:
-    - {answer: point_value, criterion: path_of_each_parcel}
+    - {question: point_value, requirement: path_of_each_parcel}
   costs:
     time: {expr: "40*T*N", basis: illustrative}
     memory: {expr: "T*N", basis: illustrative}
@@ -519,7 +519,7 @@
       power: {dims: ["{frequency}"], units: "{value}2"}
   settings: {segment_length: 256, overlap: 0.5}
   satisfies:
-    - {answer: function, criterion: variance_per_frequency}
+    - {question: function, requirement: variance_per_frequency}
   costs:
     time: {expr: "40*T", basis: illustrative}
     memory: {expr: "2*T", basis: illustrative}
@@ -556,7 +556,7 @@
     outputs:
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: first_order_in_the_step}
+    - {question: point_value, requirement: first_order_in_the_step}
   costs:
     time: {expr: "F*N", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -592,7 +592,7 @@
     outputs:
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: fourth_order_in_the_step}
+    - {question: point_value, requirement: fourth_order_in_the_step}
   costs:
     time: {expr: "4*F*N", basis: illustrative}
     memory: {expr: "5*N", basis: illustrative}
@@ -629,7 +629,7 @@
     outputs:
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: second_order_in_the_step}
+    - {question: point_value, requirement: second_order_in_the_step}
   costs:
     time: {expr: "3*F*N", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -665,7 +665,7 @@
     outputs:
       next_field: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: stable_at_any_step}
+    - {question: point_value, requirement: stable_at_any_step}
   costs:
     time: {expr: "40*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
@@ -700,7 +700,7 @@
     outputs:
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: distribution, criterion: one_draw_of_the_path}
+    - {question: distribution, requirement: one_draw_of_the_path}
   costs:
     time: {expr: "2*F*N", basis: illustrative}
     memory: {expr: "3*N", basis: illustrative}
@@ -736,7 +736,7 @@
     outputs:
       next_state: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: stable_at_any_step}
+    - {question: point_value, requirement: stable_at_any_step}
   costs:
     time: {expr: "30*K*N", basis: illustrative}
     memory: {expr: "5*N", basis: illustrative}
@@ -774,7 +774,7 @@
     outputs:
       order: {dims: [], units: "1"}
   satisfies:
-    - {answer: certificate, criterion: observed_order_matches_the_design}
+    - {question: certificate, requirement: observed_order_matches_the_design}
   costs:
     time: {expr: "4*F*P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
@@ -812,7 +812,7 @@
     outputs:
       analysis_mean: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: distribution, criterion: minimum_variance_linear_estimate}
+    - {question: distribution, requirement: minimum_variance_linear_estimate}
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
     memory: {expr: "N*M", basis: illustrative}
@@ -854,7 +854,7 @@
     outputs:
       output_covariance: {dims: ["{output}", "{output}"], units: "{signal}2"}
   satisfies:
-    - {answer: distribution, criterion: first_order_spread}
+    - {question: distribution, requirement: first_order_spread}
   costs:
     time: {expr: "n**2 * m", basis: illustrative}
     memory: {expr: "n*m", basis: illustrative}
@@ -891,7 +891,7 @@
     outputs:
       index: {dims: ["{input}"], units: "1"}
   satisfies:
-    - {answer: point_value, criterion: share_of_output_variance}
+    - {question: point_value, requirement: share_of_output_variance}
   costs:
     time: {expr: "n*p*F", basis: illustrative}
     memory: {expr: "n*p", basis: illustrative}

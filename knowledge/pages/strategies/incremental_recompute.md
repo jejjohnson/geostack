@@ -33,13 +33,13 @@ stale = the changed nodes and every node a path leads to from one of them
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `downstream_of_a_change` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |

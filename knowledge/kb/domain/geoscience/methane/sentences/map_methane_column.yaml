@@ -8,9 +8,9 @@ text: >-
   Map the column-averaged methane over a basin on a regular grid from the soundings of
   several overpasses, with a calibrated error in every cell.
 
-answer:
+question:
   kind: distribution
-  criterion: calibrated_interval_per_cell
+  requirement: calibrated_interval_per_cell
   needs: [measurement_noise, prior_covariance]
 
 declares:
@@ -29,7 +29,7 @@ sizes: {N: 1849, M: 60000, S: 3}
 
 budgets:
   time_seconds: 1800
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: interpolate

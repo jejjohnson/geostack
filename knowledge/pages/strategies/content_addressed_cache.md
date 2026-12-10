@@ -35,13 +35,13 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `same_inputs_same_result` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `100*m` | illustrative |
 | memory | `m` | illustrative |

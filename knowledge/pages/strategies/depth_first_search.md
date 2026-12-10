@@ -32,13 +32,13 @@ visit(v): mark v, then visit each unmarked neighbour of v in turn
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `ordered_list` | `by_discovery` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |

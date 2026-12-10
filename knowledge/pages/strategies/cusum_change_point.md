@@ -37,13 +37,13 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `first_crossing` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*T` | illustrative |
 | memory | `T` | illustrative |
@@ -71,7 +71,7 @@ z = (series[t] - mean) / np.sqrt(variance)
 s = max(0.0, s + z - slack)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 

@@ -46,13 +46,13 @@ Settings: `max_iterations` = `50`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate_per_cell` | `forward_model_available` = True, `prior_covariance_declared` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*K*T*F*N` | illustrative |
 | memory | `T*N` | illustrative |
@@ -87,7 +87,7 @@ There are also weak-constraint and reduced-basis forms.
 analysis = optimize.minimize(cost, background, jac=jax.grad(cost), method="L-BFGS-B").x
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

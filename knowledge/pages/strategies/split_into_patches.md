@@ -34,13 +34,13 @@ Settings: `size` = `256`, `margin` = `16`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `covering_with_margins` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*P` | illustrative |
 | memory | `2*P` | illustrative |

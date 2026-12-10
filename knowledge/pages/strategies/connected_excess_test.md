@@ -40,13 +40,13 @@ Settings: `false_alarm_rate` = `None`, `k` = `2.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `false_alarm_rate_at_most` | `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*P*(S + 1)` | illustrative |
 | memory | `2*P` | illustrative |
@@ -85,7 +85,7 @@ labels, n = ndimage.label(a > median + k * sigma)
 np.bincount(labels.ravel())[1:].max() > n_star
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.

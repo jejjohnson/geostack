@@ -9,9 +9,9 @@ text: >-
   From 40 years of daily maximum temperature averaged over a region, say how often a
   given temperature is reached, at the start of the record and now, with an interval.
 
-answer:
+question:
   kind: distribution
-  criterion: calibrated_interval
+  requirement: calibrated_interval
   needs: [reference_level, trend]
 
 declares:
@@ -37,7 +37,7 @@ sizes: {T: 14610, Y: 40}
 
 budgets:
   time_seconds: 600
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: block_maxima

@@ -35,13 +35,13 @@ S_i = Var(E[y | x_i]) / Var(y)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `share_of_output_variance` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*p*F` | illustrative |
 | memory | `n*p` | illustrative |
@@ -63,7 +63,7 @@ S_i = \frac{\mathbb{V}[\mathbb{E}[y \mid x_i]]}{\mathbb{V}[y]}
 index = sobol.analyze(problem, outputs)['S1']
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

@@ -33,13 +33,13 @@ a* = argmin_a Σ_s L(a, s) p(s | y)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `plan` | `least_expected_loss` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*k` | illustrative |
 | memory | `n` | illustrative |

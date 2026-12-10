@@ -30,20 +30,23 @@ from geokb._src.validate import bound_strategies, references
 TEMPLATE = Path(__file__).with_name("lexicon.html")
 DATA_MARK = "/*DATA*/"
 # The parts a reader meets as plain vocabulary, in the order the page lists them.
-WORDS = ("verb", "noun", "property", "concept", "answer", "axis", "connective")
+WORDS = ("verb", "noun", "property", "question", "connective", "criterion", "principle")
 INCLUDE = re.compile(r"\{include\}\s+shared/kb/([a-z0-9_]+)\.md")
 SHORT_TITLE = re.compile(r'^short_title:\s*"?(.*?)"?\s*$', re.MULTILINE)
-# What each part of speech is, as the grammar view introduces it.
+# The parts of speech: how concepts combine, as the grammar view introduces them.
 PARTS = {
     "verb": "what is done: the action a clause performs",
     "noun": "what is computed on: data, with its parts",
     "property": "a condition that holds of data, which a method may need",
-    "connective": "how phrases join: one after another, or once per element",
-    "axis": "a dimension a method is judged on: time, memory, accuracy",
-    "answer": "the kind of thing a sentence asks for",
-    "concept": "a principle that explains why a method works or fails",
-    "clause": "one step of a sentence: a verb from one noun to another",
-    "context": "where a plan runs: memory, speed, the notations it can use",
+    "clause": "one verb with its nouns: what it acts on and what it produces",
+    "connective": "how clauses join: one after another, or once per element",
+    "question": "the kind of reply a sentence asks for: yes or no, how many, how much",
+}
+# The other parts are not grammar; each belongs with the book named here.
+NOT_GRAMMAR = {
+    "criterion": ("encyclopedia", "what a method is judged on: time, memory, accuracy"),
+    "principle": ("encyclopedia", "a statement true of the world that explains why"),
+    "platform": ("literature", "where a sentence is asked: memory, speed, notations"),
 }
 
 
@@ -202,7 +205,8 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
 
     Returns:
         ``parts`` (each part of speech with what it is and how many entries it
-        has), ``verbs`` (the verb tree: each verb with the verbs it narrows to,
+        has), ``other_parts`` (the parts that are not grammar, with their
+        book), ``verbs`` (the verb tree: each verb with the verbs it narrows to,
         the strategies that carry it out, and the nouns its clauses take and
         give), ``properties`` (each with the strategies whose preconditions
         need it and the sentences that declare it) and ``exercised`` (one bar
@@ -294,8 +298,13 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
         {"part": part, "what": what, "count": counts.get(part, 0)}
         for part, what in PARTS.items()
     ]
+    other_parts = [
+        {"part": part, "book": book, "what": what, "count": counts.get(part, 0)}
+        for part, (book, what) in NOT_GRAMMAR.items()
+    ]
     return {
         "parts": parts,
+        "other_parts": other_parts,
         "verbs": verbs,
         "properties": properties,
         "exercised": exercised,
@@ -314,27 +323,34 @@ def claims(knowledge_base: KnowledgeBase) -> list[dict[str, Any]]:
         knowledge_base: All entries.
 
     Returns:
-        One record per claim: ``about`` (the strategy), ``axis``, ``value``,
+        One record per claim: ``about`` (the strategy), ``criterion``, ``value``,
         ``source`` (the basis of a declared cost, or ``bench``) and, for the
         bench, the ``scenario`` and ``evidence`` file it came from.
     """
     found = []
     for strategy in by_part(knowledge_base, "strategy"):
-        for axis, cost in strategy.get("costs", {}).items():
+        for criterion, cost in strategy.get("costs", {}).items():
             found.append(
                 {
                     "about": strategy["id"],
-                    "axis": axis,
+                    "criterion": criterion,
                     "value": cost["expr"],
                     "source": cost.get("basis") or "not said",
                 }
             )
         for record in strategy.get("measured_by", []):
-            context = {"scenario", "evidence", "sentence", "variant", "plan", "axis"}
+            context = {
+                "scenario",
+                "evidence",
+                "sentence",
+                "variant",
+                "plan",
+                "criterion",
+            }
             found.append(
                 {
                     "about": strategy["id"],
-                    "axis": record.get("axis", "accuracy"),
+                    "criterion": record.get("criterion", "accuracy"),
                     "value": {k: v for k, v in record.items() if k not in context},
                     "source": "bench",
                     "scenario": record["scenario"],
@@ -348,7 +364,7 @@ def claims(knowledge_base: KnowledgeBase) -> list[dict[str, Any]]:
         found.append(
             {
                 "about": link["strategy"],
-                "axis": "behaviour of the linked code",
+                "criterion": "behaviour of the linked code",
                 "value": {
                     k: v for k, v in ran.items() if k not in ("scenario", "evidence")
                 },
@@ -435,10 +451,10 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
             chapter = chapters.setdefault(page["page"], {**page, "teaches": []})
             chapter["teaches"].append(name)
     by_source: dict[str, int] = {}
-    by_axis: dict[str, int] = {}
+    by_criterion: dict[str, int] = {}
     for claim in claims(knowledge_base):
         by_source[claim["source"]] = by_source.get(claim["source"], 0) + 1
-        by_axis[claim["axis"]] = by_axis.get(claim["axis"], 0) + 1
+        by_criterion[claim["criterion"]] = by_criterion.get(claim["criterion"], 0) + 1
     return {
         "entries": len(knowledge_base),
         "seeds": seeds,
@@ -452,7 +468,7 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
             "chapters": sorted(chapters.values(), key=lambda chapter: chapter["page"]),
         },
         "grammar": grammar(knowledge_base)["exercised"],
-        "encyclopedia": {"by_source": by_source, "by_axis": by_axis},
+        "encyclopedia": {"by_source": by_source, "by_criterion": by_criterion},
     }
 
 

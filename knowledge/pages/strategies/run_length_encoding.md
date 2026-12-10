@@ -33,13 +33,13 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `lossless_recoding` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `2*n` | illustrative |

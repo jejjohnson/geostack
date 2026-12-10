@@ -30,13 +30,13 @@ Settings: `min_length` = `3`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `all_that_pass` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `2*n` | illustrative |

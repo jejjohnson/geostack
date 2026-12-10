@@ -30,7 +30,7 @@
       passed: {dims: [], units: "1"}
   settings: {z: 4.0}
   satisfies:
-    - {answer: boolean, criterion: within_sampling_error}
+    - {question: boolean, requirement: within_sampling_error}
   costs:
     time: {expr: "2*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

@@ -37,13 +37,13 @@ slot(k) = h(k) mod m
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `exact_key_match` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n + 2*m` | illustrative |
 | memory | `3*n` | illustrative |

@@ -35,13 +35,13 @@ Settings: `rank` = `100`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `least_squares_in_the_kept_directions` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*m*n**2` | illustrative |
 | memory | `3*m*n` | illustrative |
@@ -65,7 +65,7 @@ It gives the truncated factors only; applying them as an inverse is left to the 
 estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 

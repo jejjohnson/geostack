@@ -46,13 +46,13 @@ Settings: `block_length` = `24`, `resamples` = `1000`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `B*2*n*p**2` | illustrative |
 | memory | `B*p + n*p` | illustrative |
@@ -82,7 +82,7 @@ resampled = np.concatenate([residual[s:s + L] for s in starts])[:n]
 draw = np.linalg.lstsq(features, fitted + resampled, rcond=None)[0]
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

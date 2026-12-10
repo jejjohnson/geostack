@@ -34,13 +34,13 @@ for each key g, keep argmax_{i : k_i = g} t_i
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `one_row_per_key` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `2*n` | illustrative |

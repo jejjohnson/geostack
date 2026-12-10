@@ -40,13 +40,13 @@ P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i �
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `key_in_range` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*P + 2*K` | illustrative |
 | memory | `K` | illustrative |

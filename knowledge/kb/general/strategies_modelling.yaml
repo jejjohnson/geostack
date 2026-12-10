@@ -30,7 +30,7 @@
     outputs:
       groups: {dims: ["{group}"], units: "1"}
   satisfies:
-    - {answer: point_value, criterion: dimensionless_groups}
+    - {question: point_value, requirement: dimensionless_groups}
   costs:
     time: {expr: "n**3", basis: illustrative}
     memory: {expr: "n**2", basis: illustrative}
@@ -67,7 +67,7 @@
     outputs:
       residual: {dims: [], units: "{rate}"}
   satisfies:
-    - {answer: point_value, criterion: what_the_terms_do_not_explain}
+    - {question: point_value, requirement: what_the_terms_do_not_explain}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -102,7 +102,7 @@
     outputs:
       structured: {dims: [], units: "1"}
   satisfies:
-    - {answer: boolean, criterion: residuals_are_not_noise}
+    - {question: boolean, requirement: residuals_are_not_noise}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -138,7 +138,7 @@
     outputs:
       error: {dims: [cell], units: "{value}"}
   satisfies:
-    - {answer: meta_answer, criterion: error_against_a_known_truth}
+    - {question: meta_answer, requirement: error_against_a_known_truth}
   costs:
     time: {expr: "2*F*N", basis: illustrative}
     memory: {expr: "3*N", basis: illustrative}

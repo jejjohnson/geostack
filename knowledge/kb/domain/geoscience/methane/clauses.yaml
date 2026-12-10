@@ -17,7 +17,7 @@
   given: [unit_absorption_spectrum]
   output: column_enhancement_field
   preserves: [frame, grid]
-  answer: {kind: point_value, criterion: physical_units_per_cell}
+  question: {kind: point_value, requirement: physical_units_per_cell}
   bindings:
     matched_filter:
       inputs: {samples: hyperspectral_scene, target: unit_absorption_spectrum}
@@ -41,7 +41,7 @@
   given: []
   output: column_mass_field
   preserves: [frame, grid]
-  answer: {kind: point_value, criterion: physical_units_per_cell}
+  question: {kind: point_value, requirement: physical_units_per_cell}
   bindings:
     scale_by_constant:
       inputs: {field: column_enhancement_field}
@@ -67,7 +67,7 @@
   given: []
   output: plume
   preserves: [frame, grid]
-  answer: {kind: assignment, criterion: one_label_per_cell}
+  question: {kind: assignment, requirement: one_label_per_cell}
   bindings:
     threshold_mask:
       inputs: {field: column_mass_field}
@@ -90,7 +90,7 @@
   given: [wind_estimate]
   output: flux_estimate
   preserves: []
-  answer: {kind: distribution, criterion: calibrated_interval}
+  question: {kind: distribution, requirement: calibrated_interval}
   bindings:
     ime_flux:
       inputs:

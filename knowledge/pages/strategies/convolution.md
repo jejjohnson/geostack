@@ -34,13 +34,13 @@ y_i = Σ_j k_j x_{i−j}
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `same_weights_everywhere` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `P*K` | illustrative |
 | memory | `2*P` | illustrative |

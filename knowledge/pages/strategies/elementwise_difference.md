@@ -26,13 +26,13 @@ d_i = a_i − b_i
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `difference_per_element` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n` | illustrative |
 | memory | `n` | illustrative |
@@ -57,6 +57,6 @@ d_i = a_i - b_i
 minuend - subtrahend
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

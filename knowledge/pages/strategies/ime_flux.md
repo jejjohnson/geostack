@@ -46,14 +46,14 @@ Settings: `length` = `downwind_extent`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | `wind_direction_known` = True |
 | `distribution` | `calibrated_interval` | `wind_direction_known` = True, `wind_uncertainty_declared` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*P` | illustrative |
 | memory | `2*P` | illustrative |
@@ -61,7 +61,7 @@ Settings: `length` = `downwind_extent`.
 
 What the bench measured:
 
-| Scenario | Variant | Axis | Relative error | Seeds |
+| Scenario | Variant | Criterion | Relative error | Seeds |
 | --- | --- | --- | --- | --- |
 | `permian_point_source_v1` | `baseline` | accuracy | -0.21 to -0.13 | 8 |
 
@@ -99,7 +99,7 @@ Q = \frac{U \op{IME}}{L}
 wind_speed * (column_mass[mask].sum() * cell_area) / plume_length
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

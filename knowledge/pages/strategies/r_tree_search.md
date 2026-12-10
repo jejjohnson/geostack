@@ -31,13 +31,13 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `boxes_overlap` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n + 40*m` | illustrative |
 | memory | `3*n` | illustrative |

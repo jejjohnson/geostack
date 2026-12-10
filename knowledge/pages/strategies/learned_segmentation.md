@@ -27,13 +27,13 @@ m = g_θ(a)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `one_label_per_cell` | `trained_model_available` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `1e4*P` | illustrative |
 | memory | `100*P` | illustrative |
@@ -60,6 +60,6 @@ m = g_{\gvect{\theta}}(\vect{a})
 mask = model(field) > 0.5
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

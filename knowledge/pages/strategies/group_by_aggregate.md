@@ -36,13 +36,13 @@ Settings: `reduction` = `sum`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `one_value_per_group` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `2*G` | illustrative |
@@ -82,6 +82,6 @@ t.groupby('key')['value'].sum()
 SELECT region, basin, sum(volume) FROM stations GROUP BY ROLLUP (region, basin)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

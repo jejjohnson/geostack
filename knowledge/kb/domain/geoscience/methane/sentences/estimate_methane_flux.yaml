@@ -8,9 +8,9 @@ text: Estimate the methane flux of a point source from one hyperspectral scene, 
 
 # What is asked of the whole sentence. `needs` are the facts the answer consumes;
 # the residue check rejects a parse that dropped any of them.
-answer:
+question:
   kind: distribution
-  criterion: calibrated_interval
+  requirement: calibrated_interval
   needs: [wind_speed, wind_uncertainty]
 
 # Facts the parse kept, as property values.
@@ -37,7 +37,7 @@ sizes: {P: 1589760, C: 285}
 budgets:
   time_seconds: 3600
   relative_tolerance: 0.25
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: retrieve_convert_mask_quantify

@@ -32,13 +32,13 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_to_rounding` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**3 / 3` | illustrative |
 | memory | `n**2` | illustrative |

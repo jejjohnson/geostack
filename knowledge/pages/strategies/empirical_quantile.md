@@ -31,13 +31,13 @@ Settings: `q` = `0.9`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `quantile_of_a_sample` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `2*n` | illustrative |
@@ -74,6 +74,6 @@ np.quantile(values, q)
 SELECT percentile_cont(0.9) WITHIN GROUP (ORDER BY value) FROM sample
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

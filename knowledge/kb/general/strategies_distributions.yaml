@@ -19,7 +19,7 @@
     outputs:
       maximum: {dims: [], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: extreme_of_a_sample}
+    - {question: point_value, requirement: extreme_of_a_sample}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -55,7 +55,7 @@
       positions: {dims: ["{kept}"], units: "{position}"}
   settings: {separation: 1}
   satisfies:
-    - {answer: element_set, criterion: one_per_cluster}
+    - {question: element_set, requirement: one_per_cluster}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -142,9 +142,9 @@
       draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none}
   satisfies:
-    - {answer: point_value, criterion: best_estimate}
-    - answer: distribution
-      criterion: calibrated_interval
+    - {question: point_value, requirement: best_estimate}
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {asymptotic_regime: true}
   costs:
     # I iterations, each a pass over n values for each of p parameters.
@@ -186,8 +186,8 @@
       draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none, resamples: 1000}
   satisfies:
-    - answer: distribution
-      criterion: calibrated_interval
+    - question: distribution
+      requirement: calibrated_interval
       preconditions: {stationary: true}
   costs:
     time: {expr: "B*I*p*10*n", basis: illustrative}
@@ -231,7 +231,7 @@
       draws: {dims: [draw, feature], units: "{signal}"}
   settings: {block_length: 24, resamples: 1000}
   satisfies:
-    - {answer: distribution, criterion: calibrated_interval}
+    - {question: distribution, requirement: calibrated_interval}
   costs:
     time: {expr: "B*2*n*p**2", basis: illustrative}
     memory: {expr: "B*p + n*p", basis: illustrative}
@@ -271,7 +271,7 @@
       draws: {dims: [draw, param], units: "{parameter}"}
   settings: {family: gaussian, trend: none, draws: 4000}
   satisfies:
-    - {answer: distribution, criterion: calibrated_interval}
+    - {question: distribution, requirement: calibrated_interval}
   costs:
     # K draws, each L gradient evaluations.
     time: {expr: "K*L*p*10*n", basis: illustrative}
@@ -304,8 +304,8 @@
       mean: {dims: [param], units: "{parameter}"}
   settings: {family: gaussian}
   satisfies:
-    - answer: point_value
-      criterion: best_estimate
+    - question: point_value
+      requirement: best_estimate
       preconditions: {stationary: true}
   costs:
     time: {expr: "20*n", basis: illustrative}
@@ -340,7 +340,7 @@
     outputs:
       period: {dims: ["{epoch}"], units: "{time}"}
   satisfies:
-    - {answer: point_value, criterion: best_estimate}
+    - {question: point_value, requirement: best_estimate}
   costs:
     time: {expr: "100*p", basis: illustrative}
     memory: {expr: "p", basis: illustrative}
@@ -374,7 +374,7 @@
     outputs:
       period: {dims: ["{epoch}"], units: "{time}"}
   satisfies:
-    - {answer: point_value, criterion: best_estimate}
+    - {question: point_value, requirement: best_estimate}
   costs:
     time: {expr: "100*p", basis: illustrative}
     memory: {expr: "p", basis: illustrative}

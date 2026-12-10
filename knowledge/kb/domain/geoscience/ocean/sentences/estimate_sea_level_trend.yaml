@@ -8,9 +8,9 @@ text: >-
   From 30 years of hourly sea level at a tide gauge, say how fast the sea has been
   rising there, in metres per year, and how sure that is.
 
-answer:
+question:
   kind: distribution
-  criterion: calibrated_interval
+  requirement: calibrated_interval
   needs: [time_of_each_month]
 
 # A warm year or a windy season raises the sea level for months, so the misfit of one
@@ -31,7 +31,7 @@ sizes: {T: 262980}
 
 budgets:
   time_seconds: 60
-context: workstation_16gb
+platform: workstation_16gb
 
 parses:
   - id: monthly_means_then_fit

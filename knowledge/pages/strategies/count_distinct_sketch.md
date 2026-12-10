@@ -37,13 +37,13 @@ Settings: `registers` = `4096`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `cardinality` | `approximate_count` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `5*n` | illustrative |
 | memory | `4096` | illustrative |

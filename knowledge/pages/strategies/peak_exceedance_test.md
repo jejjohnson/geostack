@@ -30,13 +30,13 @@ Settings: `false_alarm_rate` = `None`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `boolean` | `false_alarm_rate_at_most` | `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*P` | illustrative |
 | memory | `P` | illustrative |
@@ -80,7 +80,7 @@ z = \Phi^{-1}((1 - \alpha)^{1/N})
 (a.max() - np.median(a)) / sigma > norm.ppf((1 - alpha) ** (1 / a.size))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `multiple_comparisons`: A value that is rare in one cell is common somewhere among many cells, so a threshold must be set for the whole field.
 - `detection_limit`: A test with a fixed false-alarm rate misses signals below a size set by the noise, so no detection is not no source.

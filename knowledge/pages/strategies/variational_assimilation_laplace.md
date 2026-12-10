@@ -45,13 +45,13 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval_per_cell` | `forward_model_available` = True, `prior_covariance_declared` = True, `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*K*T*F*N + Kp*Kc*2*T*F*N` | illustrative |
 | memory | `T*N` | illustrative |
@@ -82,7 +82,7 @@ analysis = optimize.minimize(cost, background, jac=jax.grad(cost)).x
 covariance = jnp.linalg.inv(jax.hessian(cost)(analysis))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.
 - `linearisation`: A linear model of a nonlinear measurement holds only while the signal is small.

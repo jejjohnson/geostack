@@ -34,13 +34,13 @@ s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `shortest_path_on_the_ellipsoid` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `200*n` | illustrative |
 | memory | `n` | illustrative |

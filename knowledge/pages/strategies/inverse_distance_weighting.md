@@ -33,13 +33,13 @@ Settings: `power` = `2`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `weighted_average_per_cell` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `N*M` | illustrative |
 | memory | `N + M` | illustrative |
@@ -72,6 +72,6 @@ weights = distance**-power
 mean = weights @ obs_values / weights.sum(axis=1)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

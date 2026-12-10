@@ -33,13 +33,13 @@ A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `equal_keys` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*nl + 20*nr` | illustrative |
 | memory | `nl + nr` | illustrative |

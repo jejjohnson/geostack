@@ -24,16 +24,16 @@ from geokb._src.errors import KnowledgeBaseError
 
 PARTS = (
     "verb",
-    "answer",
-    "axis",
+    "question",
+    "criterion",
     "noun",
     "property",
     "connective",
-    "concept",
+    "principle",
     "strategy",
     "clause",
     "sentence",
-    "context",
+    "platform",
     "scenario",
     "implementation",
 )
@@ -140,10 +140,10 @@ def check_parse(
     """
     problems: list[str] = []
     where = f"{sentence['id']}/{parse['id']}"
-    answer = sentence["answer"]
-    dropped = set(answer.get("needs", [])) & set(sentence.get("residue", []))
+    question = sentence["question"]
+    dropped = set(question.get("needs", [])) & set(sentence.get("residue", []))
     if dropped:
-        problems.append(f"{where}: the answer needs dropped facts {sorted(dropped)}")
+        problems.append(f"{where}: the question needs dropped facts {sorted(dropped)}")
     clauses = [knowledge_base[name] for name, _ in flatten(parse)]
     for clause, following in itertools.pairwise(clauses):
         if clause["output"] != following["input"]:
@@ -165,9 +165,9 @@ def check_parse(
                 problems.append(
                     f"{where}: {clause['id']} is given {noun}, not supplied"
                 )
-    last = clauses[-1]["answer"]
-    asked = (answer["kind"], answer["criterion"])
-    if (last["kind"], last["criterion"]) != asked:
+    last = clauses[-1]["question"]
+    asked = (question["kind"], question["requirement"])
+    if (last["kind"], last["requirement"]) != asked:
         problems.append(f"{where}: the last clause does not answer the sentence")
     return problems
 
@@ -189,9 +189,9 @@ def references(entry: Entry) -> list[str]:
     names += list(entry.get("parts", {}).values())
     names += entry.get("requires", [])
     names += entry.get("steps", [])
-    names += [mood["answer"] for mood in entry.get("satisfies", [])]
+    names += [mood["question"] for mood in entry.get("satisfies", [])]
     if entry.get("part") == "clause":
-        names += [entry["input"], entry["output"], entry["answer"]["kind"]]
+        names += [entry["input"], entry["output"], entry["question"]["kind"]]
         names += entry.get("given", [])
         names += list(entry.get("bindings", {}))
         grouped = [b.get("grouped", {}) for b in entry.get("bindings", {}).values()]
@@ -268,15 +268,15 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
         for key in mood.get("preconditions", {}):
             if knowledge_base.get(key, {}).get("part") != "property":
                 problems.append(f"{name}: precondition {key!r} is not a known property")
-    for axis, cost in strategy.get("costs", {}).items():
-        if knowledge_base.get(axis, {}).get("part") != "axis":
-            problems.append(f"{name}: cost on unknown axis {axis!r}")
+    for criterion, cost in strategy.get("costs", {}).items():
+        if knowledge_base.get(criterion, {}).get("part") != "criterion":
+            problems.append(f"{name}: cost on unknown criterion {criterion!r}")
         if cost["expr"] == costs.DATA_DEPENDENT:
             continue
         try:
             costs.symbols(cost["expr"])
         except (SyntaxError, KnowledgeBaseError) as error:
-            problems.append(f"{name}: cost {axis} cannot be read ({error})")
+            problems.append(f"{name}: cost {criterion} cannot be read ({error})")
     return problems
 
 
@@ -402,14 +402,16 @@ def _check_bindings(knowledge_base: KnowledgeBase, clause: Entry) -> list[str]:
                 if units != noun_attribute(knowledge_base, noun, "units"):
                     problems.append(f"{where}: {argument} units differ from {noun}")
         key = binding.get("grouped", {}).get("by")
-        for axis, cost in binding.get("costs", {}).items():
-            if knowledge_base.get(axis, {}).get("part") != "axis":
-                problems.append(f"{where}: cost on unknown axis {axis!r}")
+        for criterion, cost in binding.get("costs", {}).items():
+            if knowledge_base.get(criterion, {}).get("part") != "criterion":
+                problems.append(f"{where}: cost on unknown criterion {criterion!r}")
             elif cost["expr"] != costs.DATA_DEPENDENT:
                 try:
                     costs.symbols(cost["expr"])
                 except (SyntaxError, KnowledgeBaseError) as error:
-                    problems.append(f"{where}: cost {axis} cannot be read ({error})")
+                    problems.append(
+                        f"{where}: cost {criterion} cannot be read ({error})"
+                    )
         read = (clause["input"], *clause.get("given", []))
         # The key may be one part of a compound noun: `attributed_plumes.facility`.
         if key is not None and key.partition(".")[0] not in read:

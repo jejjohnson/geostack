@@ -32,13 +32,13 @@ y_i = Σ_{j ∈ nz(i)} A_ij x_j
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_product` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*Z` | illustrative |
 | memory | `2*Z` | illustrative |

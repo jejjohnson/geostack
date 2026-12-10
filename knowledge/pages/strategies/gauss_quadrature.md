@@ -34,13 +34,13 @@ Settings: `nodes` = `8`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_for_polynomials` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*F` | illustrative |
 | memory | `n` | illustrative |

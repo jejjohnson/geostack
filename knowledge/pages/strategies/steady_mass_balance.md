@@ -28,14 +28,14 @@ Q = U λ,  λ = m / L
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_estimate` | none |
 | `distribution` | `calibrated_interval` | `wind_uncertainty_declared` = True |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `1` | illustrative |
 | memory | `1` | illustrative |
@@ -68,7 +68,7 @@ Q = U \lambda
 speed * mass / length
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

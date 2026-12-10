@@ -35,13 +35,13 @@ Settings: `cell_size` = `1000.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `within_radius` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n + 30*m` | illustrative |
 | memory | `2*n` | illustrative |

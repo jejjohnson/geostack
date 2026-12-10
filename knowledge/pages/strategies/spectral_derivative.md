@@ -32,13 +32,13 @@ For such fields the error falls faster than any power of the spacing, which no s
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_for_resolved_waves` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*P` | illustrative |
 | memory | `2*P` | illustrative |

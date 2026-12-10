@@ -31,7 +31,7 @@ Nothing on its own: it is a step inside other methods.
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `Kp*Kc*2*T*F*N` | illustrative |
 | memory | `T*N` | illustrative |

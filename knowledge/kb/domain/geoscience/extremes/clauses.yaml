@@ -11,7 +11,7 @@
   given: [calendar_day]
   output: heat_threshold
   preserves: []
-  answer: {kind: point_value, criterion: quantile_of_a_sample}
+  question: {kind: point_value, requirement: quantile_of_a_sample}
   bindings:
     empirical_quantile:
       inputs: {values: daily_temperature}
@@ -36,7 +36,7 @@
   given: [daily_temperature, calendar_day]
   output: hot_day_mask
   preserves: []
-  answer: {kind: assignment, criterion: one_label_per_cell}
+  question: {kind: assignment, requirement: one_label_per_cell}
   bindings:
     exceeds_reference:
       inputs: {field: daily_temperature, reference: heat_threshold}
@@ -58,7 +58,7 @@
   given: []
   output: heat_spell_mask
   preserves: [frame, grid]
-  answer: {kind: element_set, criterion: all_that_pass}
+  question: {kind: element_set, requirement: all_that_pass}
   bindings:
     minimum_run_length:
       inputs: {marked: hot_day_mask}
@@ -80,7 +80,7 @@
   given: []
   output: heatwave_labels
   preserves: [frame, grid]
-  answer: {kind: assignment, criterion: one_group_per_connected_region}
+  question: {kind: assignment, requirement: one_group_per_connected_region}
   bindings:
     connected_components:
       inputs: {above: heat_spell_mask}
@@ -100,7 +100,7 @@
   given: [daily_temperature]
   output: heatwave_events
   preserves: []
-  answer: {kind: element_set, criterion: records_with_attributes}
+  question: {kind: element_set, requirement: records_with_attributes}
   bindings:
     region_summary:
       inputs: {values: daily_temperature}

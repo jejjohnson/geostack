@@ -28,7 +28,7 @@
     outputs:
       order: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: ascending_by_key}
+    - {question: ordered_list, requirement: ascending_by_key}
   costs:
     time: {expr: "8*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -62,7 +62,7 @@
       kth: {dims: [], units: "{value}"}
   settings: {k: 1}
   satisfies:
-    - {answer: point_value, criterion: order_statistic}
+    - {question: point_value, requirement: order_statistic}
   costs:
     time: {expr: "4*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -96,7 +96,7 @@
     outputs:
       position: {dims: ["{query}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: insertion_position}
+    - {question: assignment, requirement: insertion_position}
   costs:
     time: {expr: "20*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}
@@ -133,7 +133,7 @@
     outputs:
       nearest: {dims: ["{query}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: nearest_stored_point}
+    - {question: assignment, requirement: nearest_stored_point}
   costs:
     time: {expr: "20*n + 40*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
@@ -169,7 +169,7 @@
       neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
   settings: {cell_size: 1000.0}
   satisfies:
-    - {answer: element_set, criterion: within_radius}
+    - {question: element_set, requirement: within_radius}
   costs:
     time: {expr: "2*n + 30*m", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -204,7 +204,7 @@
       opened: {dims: [cell], units: "1"}
   settings: {shape: "3x3"}
   satisfies:
-    - {answer: element_set, criterion: pieces_that_hold_the_shape}
+    - {question: element_set, requirement: pieces_that_hold_the_shape}
   costs:
     time: {expr: "18*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -238,7 +238,7 @@
       smoothed: {dims: [cell], units: "{value}"}
   settings: {size: 5}
   satisfies:
-    - {answer: point_value, criterion: robust_local_value}
+    - {question: point_value, requirement: robust_local_value}
   costs:
     time: {expr: "60*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -271,7 +271,7 @@
     outputs:
       distance: {dims: [cell], units: "{length}"}
   satisfies:
-    - {answer: point_value, criterion: distance_to_nearest}
+    - {question: point_value, requirement: distance_to_nearest}
   costs:
     time: {expr: "10*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
@@ -309,7 +309,7 @@
     outputs:
       order: {dims: ["{node}"], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: by_hops_from_start}
+    - {question: ordered_list, requirement: by_hops_from_start}
   costs:
     time: {expr: "4*N + 4*M", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -344,7 +344,7 @@
     outputs:
       order: {dims: ["{node}"], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: by_discovery}
+    - {question: ordered_list, requirement: by_discovery}
   costs:
     time: {expr: "4*N + 4*M", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
@@ -379,7 +379,7 @@
     outputs:
       least_cost: {dims: ["{node}"], units: "{cost}"}
   satisfies:
-    - {answer: point_value, criterion: least_total_cost}
+    - {question: point_value, requirement: least_total_cost}
   costs:
     time: {expr: "20*M + 20*N", basis: illustrative}
     memory: {expr: "3*N", basis: illustrative}
@@ -417,7 +417,7 @@
     outputs:
       throughput: {dims: [], units: "{rate}"}
   satisfies:
-    - {answer: point_value, criterion: maximum_throughput}
+    - {question: point_value, requirement: maximum_throughput}
   costs:
     time: {expr: "M*N", basis: illustrative}
     memory: {expr: "3*M", basis: illustrative}
@@ -455,7 +455,7 @@
     outputs:
       flow: {dims: ["{edge}"], units: "{rate}"}
   satisfies:
-    - {answer: plan, criterion: least_total_cost}
+    - {question: plan, requirement: least_total_cost}
   costs:
     time: {expr: "M*N*20", basis: illustrative}
     memory: {expr: "4*M", basis: illustrative}
@@ -492,7 +492,7 @@
       label: {dims: ["{element}"], units: "1"}
   settings: {k: 3}
   satisfies:
-    - {answer: assignment, criterion: nearest_centre}
+    - {question: assignment, requirement: nearest_centre}
   costs:
     time: {expr: "20*n*k", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -529,7 +529,7 @@
       label: {dims: ["{element}"], units: "1"}
   settings: {radius: 500.0, min_neighbours: 5}
   satisfies:
-    - {answer: assignment, criterion: density_connected}
+    - {question: assignment, requirement: density_connected}
   costs:
     time: {expr: "40*n", basis: illustrative}
     memory: {expr: "4*n", basis: illustrative}
@@ -567,7 +567,7 @@
     outputs:
       partner: {dims: ["{first}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: least_total_difference}
+    - {question: assignment, requirement: least_total_difference}
   costs:
     time: {expr: "3*n*m", basis: illustrative}
     memory: {expr: "n*m", basis: illustrative}
@@ -606,7 +606,7 @@
       alarm: {dims: [time], units: "1"}
   settings: {slack: 0.5, limit: 5.0}
   satisfies:
-    - {answer: element_set, criterion: first_crossing}
+    - {question: element_set, requirement: first_crossing}
   costs:
     time: {expr: "3*T", basis: illustrative}
     memory: {expr: "T", basis: illustrative}
@@ -643,7 +643,7 @@
     outputs:
       running_total: {dims: ["{element}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: total_so_far}
+    - {question: point_value, requirement: total_so_far}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -680,10 +680,10 @@
       mean: {dims: [], units: "{value}"}
       variance: {dims: [], units: "{value}2"}
   satisfies:
-    - {answer: point_value, criterion: mean_and_variance_so_far}
+    - {question: point_value, requirement: mean_and_variance_so_far}
     # One member far from the rest moves the mean, and moves the variance by its square.
-    - answer: point_value
-      criterion: usual_level_and_spread
+    - question: point_value
+      requirement: usual_level_and_spread
       preconditions: {free_of_outliers: true}
   costs:
     time: {expr: "3*n", basis: illustrative}
@@ -722,7 +722,7 @@
       centre: {dims: [], units: "{value}"}
       variance: {dims: [], units: "{value}2"}
   satisfies:
-    - {answer: point_value, criterion: usual_level_and_spread}
+    - {question: point_value, requirement: usual_level_and_spread}
   costs:
     time: {expr: "40*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -760,7 +760,7 @@
       smoothed: {dims: [time], units: "{value}"}
   settings: {alpha: 0.1}
   satisfies:
-    - {answer: point_value, criterion: recency_weighted_mean}
+    - {question: point_value, requirement: recency_weighted_mean}
   costs:
     time: {expr: "2*T", basis: illustrative}
     memory: {expr: "T", basis: illustrative}
@@ -797,7 +797,7 @@
       solution: {dims: ["{unknown}"], units: "{value}"}
   settings: {rtol: 1e-06}
   satisfies:
-    - {answer: point_value, criterion: residual_below_tolerance}
+    - {question: point_value, requirement: residual_below_tolerance}
   costs:
     time: {expr: "30*K*n", basis: illustrative}
     memory: {expr: "5*n", basis: illustrative}
@@ -837,8 +837,8 @@
       estimate: {dims: ["{query}"], units: "{value}"}
   satisfies:
     # A straight line across a gap longer than the variation flattens it.
-    - answer: point_value
-      criterion: between_neighbours
+    - question: point_value
+      requirement: between_neighbours
       preconditions: {well_sampled: true}
   costs:
     time: {expr: "20*m", basis: illustrative}
@@ -874,7 +874,7 @@
       estimate: {dims: [], units: "{value}"}
       standard_error: {dims: [], units: "{value}"}
   satisfies:
-    - {answer: distribution, criterion: mean_with_standard_error}
+    - {question: distribution, requirement: mean_with_standard_error}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -912,7 +912,7 @@
       distinct: {dims: [], units: "1"}
   settings: {registers: 4096}
   satisfies:
-    - {answer: cardinality, criterion: approximate_count}
+    - {question: cardinality, requirement: approximate_count}
   costs:
     time: {expr: "5*n", basis: illustrative}
     memory: {expr: "4096", basis: illustrative}
@@ -949,7 +949,7 @@
       sample: {dims: ["{kept}"], units: "{value}"}
   settings: {k: 1000}
   satisfies:
-    - {answer: element_set, criterion: uniform_sample}
+    - {question: element_set, requirement: uniform_sample}
   costs:
     time: {expr: "2*n", basis: illustrative}
     memory: {expr: "k", basis: illustrative}

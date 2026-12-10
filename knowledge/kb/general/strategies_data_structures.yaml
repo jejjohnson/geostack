@@ -28,7 +28,7 @@
     outputs:
       product: {dims: ["{row}"], units: "{signal}"}
   satisfies:
-    - {answer: point_value, criterion: exact_product}
+    - {question: point_value, requirement: exact_product}
   costs:
     time: {expr: "2*Z", basis: illustrative}
     memory: {expr: "2*Z", basis: illustrative}
@@ -68,7 +68,7 @@
     outputs:
       partner: {dims: ["{query}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: exact_key_match}
+    - {question: assignment, requirement: exact_key_match}
   costs:
     time: {expr: "2*n + 2*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
@@ -107,7 +107,7 @@
       maybe_present: {dims: ["{query}"], units: "1"}
   settings: {bits_per_value: 10, hashes: 7}
   satisfies:
-    - {answer: boolean, criterion: no_false_negatives}
+    - {question: boolean, requirement: no_false_negatives}
   costs:
     time: {expr: "7*m", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -144,7 +144,7 @@
     outputs:
       overlapping: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: overlaps_the_query}
+    - {question: element_set, requirement: overlaps_the_query}
   costs:
     time: {expr: "20*n + 20*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
@@ -179,7 +179,7 @@
     outputs:
       next: {dims: [], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: smallest_next}
+    - {question: ordered_list, requirement: smallest_next}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -219,7 +219,7 @@
       key: {dims: ["{element}"], units: "1"}
   settings: {bits_per_axis: 16}
   satisfies:
-    - {answer: point_value, criterion: mostly_order_keeping}
+    - {question: point_value, requirement: mostly_order_keeping}
   costs:
     time: {expr: "40*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -255,7 +255,7 @@
     outputs:
       group: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {answer: assignment, criterion: same_group}
+    - {question: assignment, requirement: same_group}
   costs:
     time: {expr: "5*n + 5*M", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -292,7 +292,7 @@
     outputs:
       coarse: {dims: ["{coarse_cell}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: block_mean}
+    - {question: point_value, requirement: block_mean}
   costs:
     time: {expr: "2*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -325,7 +325,7 @@
       run_value: {dims: ["{run}"], units: "1"}
       run_length: {dims: ["{run}"], units: "1"}
   satisfies:
-    - {answer: point_value, criterion: lossless_recoding}
+    - {question: point_value, requirement: lossless_recoding}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -365,7 +365,7 @@
     outputs:
       read: {dims: ["{hit}"], units: "1"}
   satisfies:
-    - {answer: element_set, criterion: may_hold_a_match}
+    - {question: element_set, requirement: may_hold_a_match}
   costs:
     time: {expr: "C*B", basis: illustrative}
     memory: {expr: "C*B", basis: illustrative}

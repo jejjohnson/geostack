@@ -36,13 +36,13 @@ dx_p/dt = u(x_p, t)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `path_of_each_parcel` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*T*N` | illustrative |
 | memory | `T*N` | illustrative |

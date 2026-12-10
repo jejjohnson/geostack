@@ -34,13 +34,13 @@ And that rare events that matter are rarely drawn.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `mean_with_standard_error` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n*F` | illustrative |
 | memory | `n` | illustrative |
@@ -63,7 +63,7 @@ estimate = draws.mean()
 standard_error = draws.std(ddof=1) / np.sqrt(draws.size)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `error_propagation`: The error of a product is dominated by its least certain factor.

@@ -1,7 +1,7 @@
-# A context says what is available where the sentence runs. Budgets say what the answer may cost.
+# A platform says what is available where the sentence runs. Budgets say what the answer may cost.
 id: workstation_16gb
 layer: implementation
-part: context
+part: platform
 summary: One workstation, no accelerator.
 memory_bytes: 1.6e+10
 bytes_per_float: 8

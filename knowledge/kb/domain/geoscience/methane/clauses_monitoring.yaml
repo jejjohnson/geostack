@@ -10,7 +10,7 @@
   given: []
   output: baseline_flux
   preserves: []
-  answer: {kind: point_value, criterion: usual_level_and_spread}
+  question: {kind: point_value, requirement: usual_level_and_spread}
   bindings:
     running_statistics:
       inputs: {values: reference_flux_series}
@@ -36,7 +36,7 @@
   given: [facility_flux_series]
   output: emission_change_alarms
   preserves: []
-  answer: {kind: element_set, criterion: first_crossing}
+  question: {kind: element_set, requirement: first_crossing}
   bindings:
     cusum_change_point:
       inputs:

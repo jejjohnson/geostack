@@ -24,8 +24,8 @@
       partner: {dims: ["{left}"], units: "1"}
   settings: {max_distance: 500.0}
   satisfies:
-    - answer: assignment
-      criterion: one_partner_or_none
+    - question: assignment
+      requirement: one_partner_or_none
       preconditions: {sources_well_separated: true}
   costs:
     time: {expr: "20*nl*nr", basis: illustrative}
@@ -62,8 +62,8 @@
     outputs:
       partner: {dims: ["{left}"], units: "1"}
   satisfies:
-    - answer: assignment
-      criterion: one_partner_or_none
+    - question: assignment
+      requirement: one_partner_or_none
       preconditions: {footprints_available: true}
   costs:
     time: {expr: "50*nl", basis: illustrative}
@@ -99,8 +99,8 @@
       partner: {dims: ["{left}"], units: "1"}
   settings: {max_distance: 2000.0, candidates: 10}
   satisfies:
-    - answer: assignment
-      criterion: one_partner_or_none
+    - question: assignment
+      requirement: one_partner_or_none
       preconditions: {wind_direction_known: true}
   costs:
     time: {expr: "100*nl*nr", basis: illustrative}
@@ -131,7 +131,7 @@
     outputs:
       mean: {dims: [], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: mean_of_a_sample}
+    - {question: point_value, requirement: mean_of_a_sample}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -159,7 +159,7 @@
     outputs:
       difference: {dims: ["{element}"], units: "{value}"}
   satisfies:
-    - {answer: point_value, criterion: difference_per_element}
+    - {question: point_value, requirement: difference_per_element}
   costs:
     time: {expr: "n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -187,7 +187,7 @@
     outputs:
       order: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {answer: ordered_list, criterion: descending_by_key}
+    - {question: ordered_list, requirement: descending_by_key}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -219,7 +219,7 @@
       order: {dims: ["{kept}"], units: "1"}
   settings: {k: 10}
   satisfies:
-    - {answer: ordered_list, criterion: largest_k}
+    - {question: ordered_list, requirement: largest_k}
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

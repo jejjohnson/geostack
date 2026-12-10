@@ -33,13 +33,13 @@ score = (1 / B) Σ_b L(model fitted without block b; block b)
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `error_on_unseen_blocks` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `B*K*F` | illustrative |
 | memory | `n` | illustrative |
@@ -60,6 +60,6 @@ Searched: The four capability indexes and the source of the libraries under refe
 scores = cross_val_score(model, features, targets, groups=block, cv=GroupKFold(n_splits=5))
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

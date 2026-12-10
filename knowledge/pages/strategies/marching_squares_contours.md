@@ -37,13 +37,13 @@ Settings: `level` = `0.0`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `element_set` | `where_the_field_equals_the_level` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `8*P` | illustrative |
 | memory | `2*P` | illustrative |

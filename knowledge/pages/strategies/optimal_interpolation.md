@@ -34,14 +34,14 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `best_linear_estimate_per_cell` | `prior_covariance_declared` = True |
 | `distribution` | `calibrated_interval_per_cell` | `prior_covariance_declared` = True, `noise` = gaussian |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M**3 + N*M**2` | illustrative |
 | memory | `M**2 + N*M` | illustrative |
@@ -97,7 +97,7 @@ The error variance comes from a separate posterior adapter.
 K_gX @ solve(K_XX + noise * eye(M), y)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `error_propagation`: The error of a product is dominated by its least certain factor.
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

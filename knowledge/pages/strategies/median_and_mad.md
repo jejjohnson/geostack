@@ -32,13 +32,13 @@ m = median(x);  s = 1.4826 · median|x − m|;  variance = s²
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `usual_level_and_spread` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `40*n` | illustrative |
 | memory | `2*n` | illustrative |
@@ -77,7 +77,7 @@ variance = (1.4826 * np.median(np.abs(values - centre))) ** 2
 stats.median_abs_deviation(values, scale='normal')
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 

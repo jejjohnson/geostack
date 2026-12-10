@@ -33,13 +33,13 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `area_under_straight_segments` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `n` | illustrative |
@@ -63,7 +63,7 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 integral = np.trapezoid(values, positions)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.
 - `units_bookkeeping`: Two fields can only be combined when their units agree, and a conversion carries its own assumptions.

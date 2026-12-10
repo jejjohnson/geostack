@@ -26,8 +26,8 @@
       decision: {dims: [], units: "1"}
   settings: {false_alarm_rate: null}
   satisfies:
-    - answer: boolean
-      criterion: false_alarm_rate_at_most
+    - question: boolean
+      requirement: false_alarm_rate_at_most
       preconditions: {noise: gaussian}
   costs:
     time: {expr: "3*P", basis: illustrative}
@@ -41,7 +41,7 @@
       evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, peak_exceedance_test]
-      axis: accuracy
+      criterion: accuracy
       scenes: 100
       detection_rate: {25: 0.01, 30: 0.09, 40: 0.46, 50: 0.89, 60: 1.0}
       source_rate_units: "kg h-1"
@@ -79,8 +79,8 @@
       decision: {dims: [], units: "1"}
   settings: {false_alarm_rate: null, k: 2.0}
   satisfies:
-    - answer: boolean
-      criterion: false_alarm_rate_at_most
+    - question: boolean
+      requirement: false_alarm_rate_at_most
       preconditions: {noise: gaussian}
   costs:
     # S fields of noise are thresholded and grouped to set the limit, then the scene itself.
@@ -93,7 +93,7 @@
       evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, connected_excess_test]
-      axis: accuracy
+      criterion: accuracy
       scenes: 100
       detection_rate: {25: 0.11, 30: 0.3, 40: 0.79, 50: 0.98, 60: 1.0}
       source_rate_units: "kg h-1"
@@ -126,8 +126,8 @@
       decision: {dims: [], units: "1"}
   settings: {false_alarm_rate: null}
   satisfies:
-    - answer: boolean
-      criterion: false_alarm_rate_at_most
+    - question: boolean
+      requirement: false_alarm_rate_at_most
       preconditions: {trained_model_available: true}
   costs:
     time: {expr: "2000*P", basis: illustrative}

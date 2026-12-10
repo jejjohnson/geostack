@@ -35,13 +35,13 @@ Settings: `k` = `3`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `nearest_centre` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n*k` | illustrative |
 | memory | `2*n` | illustrative |
@@ -65,6 +65,6 @@ A wrapper that runs scikit-learn's k-means on the pixels of a GeoArray, each pix
 centres, label = cluster.vq.kmeans2(points, k, minit='++', seed=0)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `non_uniqueness`: Different causes can produce the same observation, so an inversion needs prior information to choose.

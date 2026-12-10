@@ -36,13 +36,13 @@ Settings: `method` = `bilinear`.
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `value_on_the_new_grid` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `60*P` | illustrative |
 | memory | `3*P` | illustrative |
@@ -69,6 +69,6 @@ y_i = \sum_j w_{ij} x_j
 regridded = field.rio.reproject('EPSG:32630', resampling=Resampling.bilinear)
 ```
 
-## Concepts it rests on
+## Principles it rests on
 
 - `sampling_adequacy`: A result computed from the sampled part of a field says nothing about the part that was not sampled.

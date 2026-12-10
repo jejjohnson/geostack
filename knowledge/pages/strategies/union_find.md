@@ -34,13 +34,13 @@ find(a) = find(b) exactly when a and b have been joined, directly or through oth
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `assignment` | `same_group` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `5*n + 5*M` | illustrative |
 | memory | `2*n` | illustrative |

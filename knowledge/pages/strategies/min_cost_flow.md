@@ -35,13 +35,13 @@ min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `plan` | `least_total_cost` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M*N*20` | illustrative |
 | memory | `4*M` | illustrative |

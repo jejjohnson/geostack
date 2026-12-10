@@ -32,13 +32,13 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 
 ## What it can answer
 
-| Answer | Criterion | Needs the sentence to declare |
+| Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `ordered_list` | `ascending_by_key` | none |
 
 ## Costs
 
-| Axis | Declared | Basis |
+| Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `8*n` | illustrative |
 | memory | `2*n` | illustrative |
