@@ -847,6 +847,32 @@ So a measured error in selection traces to a file, and the file to the geobench 
 The `ran` records of eight code links say that the bench ran the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
 The files under `geobench/geostack/` are those runs.
 
+## The knowledge base and the bench
+
+The knowledge base is a language: it says what methods are, what they hide, when they apply and how they chain to answer a sentence, and its contents are true by definition, derivation or citation.
+The bench (geobench) is an experiment: it chooses a truth, simulates what an instrument would see, runs a plan and scores it, and its results are true of the world it built.
+The knowledge base holds no simulation, score or run; it points to bench results, labelled with their scenario and realism, and a bench number never replaces a claim on its own.
+Each keeps its own progress: the knowledge base counts what the language covers, and the bench counts what it has tested (geobench's results page).
+
+The knowledge base is shown as four books.
+The grammar is how concepts combine (parts of speech, clauses, preconditions, selection); it is small, and changes only through review.
+The dictionary is one entry per word and method (what the name hides, its notations, its usage, its links to the stack); an entry is attested when a sentence uses it or a chapter teaches it.
+The literature is what has been said: the sentences with their parses, the applications and the chapters; it drives the other two.
+The encyclopedia is every claim about a method in the world (time, memory, accuracy, how it behaved on the bench), each with its source.
+The meaning lives once in the language; Python, JAX, C++, SQL and TeX are notations, each with its own syntax (how symbols are arranged), and each needs bindings (how a noun becomes a type in it) and spellings (how a step is written).
+
+### The Lexicon
+
+`python -m geokb lexicon` writes the page that shows the books, one tab each, with progress as the landing page.
+
+| Tab | Shows |
+| --- | --- |
+| Progress | a board per book: the dictionary's coverage (hides, equation, code, linked, attested), the literature's sentences, readings and chapters, the grammar's verbs, nouns and properties that some sentence exercises, and the encyclopedia's claims by source |
+| Dictionary | methods, words and links to the stack; an entry page with its meaning, notations, contract, preconditions, links, attestations and the claims about it |
+| Encyclopedia | every claim, grouped by source, by what it is about or by verb |
+| Grammar | the parts of speech, the verb tree with the nouns each verb takes in the literature, the properties with who needs and who declares them, and the gaps |
+| Literature | the sentences by application with their parses, verdicts and plans, and the chapters that teach blocks |
+
 ## Four uses: document, learn, decipher, improve
 
 The same knowledge base serves four people.
@@ -948,7 +974,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 191: 135 read, 48 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
-| Browser | `python -m geokb browse` | one HTML page: every entry, each sentence with its verdicts and plans, and how complete the strategies are |
+| Lexicon | `python -m geokb lexicon` | one HTML page in four books (dictionary, encyclopedia, grammar, literature) with a progress board for each |
 | Tests | `pytest` | 141 |
 
 ## Gaps
@@ -1080,3 +1106,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 9 Dec 2026 | Measured numbers are copied from the bench's committed metrics files with the commit they came from, never typed; a record names its file under `evidence` | the four records had been typed from log lines that nothing kept, so no one could say which run they came from |
 | 9 Dec 2026 | A link counts as run, and a strategy as measured, only with an evidence file | the progress bars counted claims; "Were run" falls from 7 to 0 until the GeoStack backend is a stage |
 | 9 Dec 2026 | A `ran` record names the GeoStack run of its scenario as evidence, and its link names the commit that ran | geobench's `kb_geostack` stage runs the code at this repository's submodule commits; "Were run" is 7 again, now from files. The links moved to those commits: the linked code is unchanged, and two gaussx lines moved |
+| 10 Dec 2026 | The page that shows the knowledge base is the Lexicon, in four books with a board each; its dictionary counts the language only, and bench runs and measurements are claims in its encyclopedia | the bench's progress sat on the knowledge base's board, as if the language were incomplete without it |
