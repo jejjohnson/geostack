@@ -123,6 +123,7 @@ project:
             - file: docs/applications/sources.md
               children:
                 - file: docs/applications/campaign_methane.md
+                - file: docs/applications/methanebench.md
             - file: docs/applications/ocean_surface.md
               children:
                 - file: docs/applications/campaign_ocean_surface.md
