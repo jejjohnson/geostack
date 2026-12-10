@@ -8,10 +8,12 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, selection, validate
+from geokb._src import entries, evidence, selection, validate
 
 
-ROOT = Path(__file__).resolve().parent.parent / "kb"
+KNOWLEDGE = Path(__file__).resolve().parent.parent
+ROOT = KNOWLEDGE / "kb"
+BENCH = evidence.load(KNOWLEDGE / "evidence")
 
 
 @pytest.fixture(scope="module")
@@ -67,49 +69,52 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
 def test_best_plan_meets_the_sentence_budgets(knowledge_base):
     sentence = knowledge_base["estimate_methane_flux"]
     parse = _parse(sentence, "retrieve_convert_mask_quantify")
-    _, plans = selection.select_parse(knowledge_base, sentence, parse, "declared")
+    _, plans = selection.select_parse(knowledge_base, sentence, parse)
     best = plans[0]
     assert best.feasible
-    assert best.basis == "declared"
     assert best.strategies[-1] == "cross_sectional_flux"
     # ε = √(0.10² + 0.03² + 0² + 0.20² + 0.10²), the last term from the wind
     assert best.accuracy == pytest.approx(0.2468, abs=1e-4)
 
 
-def test_a_measured_chain_overrules_what_its_steps_declare(knowledge_base):
-    # The bench ran both chains on this sentence, wind exact: its worst error over
-    # the seeds is ε_chain (0.2057 and 0.1779 in the evidence files).
-    # ε = √(ε_chain² + 0.10²), the second term from the wind the sentence declares.
+def test_the_bench_adds_caveats_and_changes_no_cost(knowledge_base):
+    # Decision 2: plans are ranked on what the entries declare; what the bench
+    # found in its simulated world is attached to the plan, labelled with the world.
     sentence = knowledge_base["estimate_methane_flux"]
-    _, plans = selection.select_sentence(knowledge_base, sentence)
-    by_flux = {plan.strategies[-1]: plan for plan in plans}
-    assert {plan.basis for plan in plans} == {"measured"}
-    for flux, plan in by_flux.items():
-        (record,) = knowledge_base[flux]["measured_by"]
-        chain_error = max(abs(bound) for bound in record["relative_error"])
-        expected = (chain_error**2 + 0.10**2) ** 0.5
-        assert plan.accuracy == pytest.approx(expected, abs=1e-9)
-    assert by_flux["ime_flux"].accuracy == pytest.approx(0.2287, abs=1e-4)
-    assert by_flux["cross_sectional_flux"].accuracy == pytest.approx(0.2041, abs=1e-4)
-    assert all(plan.feasible for plan in plans)
+    _, declared = selection.select_sentence(knowledge_base, sentence)
+    _, with_bench = selection.select_sentence(knowledge_base, sentence, BENCH)
+    assert [p.accuracy for p in with_bench] == [p.accuracy for p in declared]
+    assert [p.strategies for p in with_bench] == [p.strategies for p in declared]
+    assert all(plan.caveats == () for plan in declared)
+    by_flux = {plan.strategies[-1]: plan for plan in with_bench}
+    assert by_flux["ime_flux"].caveats == (
+        "bench, permian_point_source_v1 (referee rung): "
+        "relative error -0.21 to -0.13 over 8 seeds",
+    )
+    assert (
+        by_flux["cross_sectional_flux"]
+        .caveats[0]
+        .startswith("bench, permian_point_source_v1 (referee rung): relative error")
+    )
 
 
-def test_a_measurement_counts_only_for_its_own_chain_and_sentence(knowledge_base):
+def test_a_caveat_counts_only_for_its_own_chain_and_sentence(knowledge_base):
     sentence = knowledge_base["estimate_methane_flux"]
     chain = ("matched_filter", "scale_by_constant", "threshold_mask", "ime_flux")
-    assert selection.measurement(knowledge_base, sentence, chain) is not None
+    assert selection.caveats(knowledge_base, sentence, chain, BENCH) != ()
     # another mask in the chain: the bench never ran it
     other = ("matched_filter", "scale_by_constant", "learned_segmentation", "ime_flux")
-    assert selection.measurement(knowledge_base, sentence, other) is None
+    assert selection.caveats(knowledge_base, sentence, other, BENCH) == ()
     # the same chain asked of another sentence
     elsewhere = knowledge_base["detect_methane_plume"]
-    assert selection.measurement(knowledge_base, elsewhere, chain) is None
+    assert selection.caveats(knowledge_base, elsewhere, chain, BENCH) == ()
 
 
 def test_the_code_default_error_rules_out_the_mass_enhancement(knowledge_base):
-    # plumax reports ±50 % for IMEEstimate; with that declared, the chain is over 25 %.
+    # plumax reports ±50 % for IMEEstimate; with that declared, the chain is over 25 %,
+    # and the bench's smaller error in one simulated world does not overrule it.
     sentence = knowledge_base["estimate_methane_flux"]
-    _, plans = selection.select_sentence(knowledge_base, sentence, "declared")
+    _, plans = selection.select_sentence(knowledge_base, sentence, BENCH)
     by_flux = {plan.strategies[-1]: plan for plan in plans}
     assert not by_flux["ime_flux"].feasible
     assert by_flux["ime_flux"].accuracy == pytest.approx(0.5205, abs=1e-4)
@@ -133,7 +138,7 @@ def test_a_sentence_can_name_its_own_error_rule(knowledge_base):
     sentence = copy.deepcopy(knowledge_base["estimate_methane_flux"])
     sentence["compose"] = {"accuracy": "add"}
     parse = _parse(sentence, "retrieve_convert_mask_quantify")
-    _, plans = selection.select_parse(knowledge_base, sentence, parse, "declared")
+    _, plans = selection.select_parse(knowledge_base, sentence, parse)
     plan = next(p for p in plans if p.strategies[-1] == "cross_sectional_flux")
     assert plan.accuracy == pytest.approx(0.43, abs=1e-9)
     assert not plan.feasible

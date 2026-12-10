@@ -55,17 +55,17 @@ Settings: `transects` = `10`.
 | memory | `2*P` | illustrative |
 | accuracy | `0.20` | illustrative |
 
-What the bench measured:
+## Where the bench exercised it
 
-| Scenario | Variant | Criterion | Relative error | Seeds |
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `permian_point_source_v1` | `baseline` | accuracy | -0.18 to -0.06 | 8 |
-
-Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geokb measured`.
+| `permian_point_source_v1` | referee | matched_filter → scale_by_constant → threshold_mask → cross_sectional_flux | relative error -0.18 to -0.06 over 8 seeds | `evidence/geobench/permian_point_source_v1.json` |
 
 ## Where it is used
 
-- `estimate_methane_flux`, clause `quantify_flux`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `estimate_methane_flux`, clause `quantify_flux`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 
@@ -74,9 +74,7 @@ Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geok
 - [`cross_plume_transects`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/transects.py#L90) in `src/plumax/geo/_src/transects.py`
 - [`transect_moments`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/transects.py#L224) in `src/plumax/geo/_src/transects.py`
 
-Run by the bench on `permian_point_source_v1`: the flux of the baseline, on the seeds the NumPy notation is measured on.
-Relative error on the baseline -0.2193 to -0.0857 over 8 seeds.
-Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
+Run by the bench on `permian_point_source_v1` (referee rung), calling CrossSectionalFlux; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The code reads the column along each line by interpolation, so the result does not depend on how the wind is oriented to the pixel grid.

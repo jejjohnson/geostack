@@ -1,4 +1,4 @@
-"""Measured numbers come from the bench's metrics files, never from a hand copy."""
+"""Entries point at bench runs; the numbers are read from the bench's metrics files."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, evidence
+from geokb._src import entries, evidence, validate
 from geokb._src.errors import EntryError
 
 
@@ -23,19 +23,23 @@ def knowledge_base() -> entries.KnowledgeBase:
     return entries.load(ROOT)
 
 
-def test_every_record_holds_what_its_evidence_file_holds(knowledge_base):
+def test_every_pointer_resolves(knowledge_base):
     assert evidence.check(knowledge_base, evidence.load(EVIDENCE)) == []
 
 
-def test_every_measurement_names_its_evidence(knowledge_base):
-    # No measured number in the knowledge base is typed by hand.
-    missing = [
-        strategy["id"]
-        for strategy in entries.by_part(knowledge_base, "strategy")
-        for record in strategy.get("measured_by", [])
-        if "evidence" not in record
-    ]
-    assert missing == []
+def test_no_entry_holds_a_bench_number(knowledge_base):
+    # Decision 3: an entry says where it was exercised; the numbers stay in the file.
+    allowed = {"scenario", "realism", "evidence", "sentence", "plan", "called"}
+    extra = {
+        holder["id"]: sorted(set(pointer) - allowed)
+        for holder, pointer in evidence.pointers(knowledge_base)
+        if set(pointer) - allowed
+    }
+    assert extra == {}
+    for strategy in entries.by_part(knowledge_base, "strategy"):
+        assert "measured_by" not in strategy, strategy["id"]
+    for link in entries.by_part(knowledge_base, "implementation"):
+        assert "ran" not in link, link["id"]
 
 
 def test_every_copy_names_the_bench_commit_it_came_from():
@@ -47,45 +51,36 @@ def test_every_copy_names_the_bench_commit_it_came_from():
         assert source["path"] == "results/metrics/kb/" + name.removeprefix("geobench/")
 
 
-def test_every_run_names_its_evidence(knowledge_base):
-    # A link counts as run only when the bench wrote the run down.
-    missing = [
-        link["id"]
-        for link in entries.by_part(knowledge_base, "implementation")
-        if link["status"] == "run" and "evidence" not in link["ran"]
-    ]
-    assert missing == []
+def test_a_link_that_ran_must_point_at_its_run(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    del changed["plumax.ime_flux"]["exercised_in"]
+    problems = validate.validate(changed)
+    assert "plumax.ime_flux: a link that ran must point at the bench run" in problems
 
 
-def _run(knowledge_base, link_id):
-    (link,) = [
-        link
-        for link in entries.by_part(knowledge_base, "implementation")
-        if link["id"] == link_id
-    ]
-    return link
-
-
-def test_a_run_that_disagrees_with_its_file_is_reported(knowledge_base):
+def test_a_pointer_must_cite_the_scenario_it_ran(knowledge_base):
     found = evidence.load(EVIDENCE)
     changed = copy.deepcopy(knowledge_base)
-    _run(changed, "plumax.ime_flux")["ran"]["relative_error"] = [-0.16, -0.15]
-    problems = evidence.check(changed, found)
-    assert problems == [
-        "plumax.ime_flux: relative_error is [-0.16, -0.15], "
-        "the evidence says [-0.2118, -0.1463]"
-    ]
-
-
-def test_a_run_must_cite_the_scenario_it_ran(knowledge_base):
-    found = evidence.load(EVIDENCE)
-    changed = copy.deepcopy(knowledge_base)
-    link = _run(changed, "kernellib.matern")
-    link["ran"]["evidence"] = "geobench/geostack/basin_xch4_field_v1.json"
+    (pointer,) = changed["kernellib.matern"]["exercised_in"]
+    pointer["evidence"] = "geobench/geostack/basin_xch4_field_v1.json"
     assert evidence.check(changed, found) == [
-        "kernellib.matern: ran gulf_stream_like_field_v1, "
+        "kernellib.matern: exercised in gulf_stream_like_field_v1, "
         "its evidence is geobench/geostack/basin_xch4_field_v1.json"
     ]
+
+
+def test_a_pointer_names_a_rung_of_realism(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["ime_flux"]["exercised_in"][0]["realism"] = "real"
+    problems = evidence.check(changed, evidence.load(EVIDENCE))
+    assert problems == ["ime_flux: realism 'real' is not a rung"]
+
+
+def test_a_missing_file_is_reported(knowledge_base):
+    changed = copy.deepcopy(knowledge_base)
+    changed["ime_flux"]["exercised_in"][0]["evidence"] = "geobench/nowhere.json"
+    problems = evidence.check(changed, evidence.load(EVIDENCE))
+    assert problems == ["ime_flux: no evidence file geobench/nowhere.json"]
 
 
 def test_a_run_with_a_variant_not_as_expected_is_reported(knowledge_base):
@@ -97,18 +92,28 @@ def test_a_run_with_a_variant_not_as_expected_is_reported(knowledge_base):
     assert "kernellib.matern: not every variant in " in problems[-1]
 
 
-def test_a_record_that_disagrees_with_its_file_is_reported(knowledge_base):
-    found = evidence.load(EVIDENCE)
+def test_a_file_without_the_plans_strategy_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["ime_flux"]["measured_by"][0]["relative_error"] = [-0.21, -0.13]
-    problems = evidence.check(changed, found)
+    changed["ime_flux"]["exercised_in"][0]["plan"][-1] = "cross_sectional_flux"
+    changed["ime_flux"]["exercised_in"][0]["evidence"] = (
+        "geobench/empty_and_leaking_scenes_v1.json"
+    )
+    changed["ime_flux"]["exercised_in"][0]["scenario"] = "empty_and_leaking_scenes_v1"
+    problems = evidence.check(changed, evidence.load(EVIDENCE))
     assert problems == [
-        "ime_flux: relative_error is [-0.21, -0.13], "
-        "the evidence says [-0.2057, -0.1344]"
+        "ime_flux: geobench/empty_and_leaking_scenes_v1.json "
+        "holds no measurement of cross_sectional_flux"
     ]
 
 
-def test_detection_fields_come_from_the_curve_and_the_empty_scenes():
+def test_a_pointer_reads_the_numbers_from_its_file(knowledge_base):
+    (pointer,) = knowledge_base["ime_flux"]["exercised_in"]
+    numbers = evidence.reading(pointer, "ime_flux", evidence.load(EVIDENCE))
+    assert numbers == {"relative_error": [-0.2057, -0.1344], "seeds": 8}
+    assert evidence.reading(pointer, "ime_flux", {}) is None
+
+
+def test_detection_numbers_come_from_the_curve_and_the_empty_scenes():
     metrics = {
         "measure.t.detection_rate.25": 0.11,
         "measure.t.detection_rate.30": 0.3,
@@ -116,39 +121,14 @@ def test_detection_fields_come_from_the_curve_and_the_empty_scenes():
         "measure.t.false_alarm_rate": 0.01,
         "measure.t.false_alarm_scenes": 200.0,
     }
-    record = {"plan": ["matched_filter", "t"], "detection_rate": {}}
-    assert evidence.measured_fields(record, metrics) == {
+    assert evidence.found("t", metrics) == {
         "scenes": 100,
         "detection_rate": {25: 0.11, 30: 0.3},
         "false_alarms": "2 of 200 empty scenes",
     }
-
-
-def test_a_file_without_the_strategy_is_an_error():
-    with pytest.raises(EntryError, match=r"no measure\.f\.relative_error"):
-        evidence.measured_fields({"plan": ["f"], "relative_error": None}, {})
-
-
-def test_fill_changes_only_the_record_lines(tmp_path):
-    path = tmp_path / "strategies.yaml"
-    before = [
-        "- id: a",
-        "  measured_by:",
-        "    - scenario: s",
-        "      relative_error: [0.0, 0.0]",
-        "      seeds: 1",
-        "  costs: {}",
-        "- id: b",
-        "  measured_by: []",
-    ]
-    path.write_text("\n".join(before) + "\n")
-    evidence.fill(path, "a", {"relative_error": [-0.2, -0.1], "seeds": 8})
-    after = list(before)
-    after[3] = "      relative_error: [-0.2, -0.1]"
-    after[4] = "      seeds: 8"
-    assert path.read_text() == "\n".join(after) + "\n"
-    with pytest.raises(EntryError, match="one measured_by record"):
-        evidence.fill(path, "b", {"seeds": 8})
+    assert evidence.summary(evidence.found("t", metrics)) == (
+        "never sees 90% of sources in the measured range"
+    )
 
 
 def _git(folder: Path, *arguments: str) -> str:
@@ -156,25 +136,6 @@ def _git(folder: Path, *arguments: str) -> str:
         ["git", "-C", str(folder), *arguments], capture_output=True, text=True
     )
     return done.stdout.strip()
-
-
-def test_fill_writes_a_run_record(tmp_path):
-    path = tmp_path / "links.yaml"
-    path.write_text(
-        "- id: a.flux\n"
-        "  status: run\n"
-        "  ran:\n"
-        "    scenario: s\n"
-        "    relative_error: null\n"
-        "    seeds: null\n"
-        "  symbols:\n"
-        "    - {path: p.py, name: f, line: 1}\n"
-    )
-    fields = {"relative_error": [-0.2, -0.1], "seeds": 8}
-    evidence.fill(path, "a.flux", fields, record="ran")
-    text = path.read_text()
-    assert "    relative_error: [-0.2, -0.1]\n    seeds: 8\n" in text
-    assert text.endswith("    - {path: p.py, name: f, line: 1}\n")
 
 
 def test_only_committed_metrics_are_copied(tmp_path):

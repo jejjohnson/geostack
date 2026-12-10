@@ -42,15 +42,19 @@ Settings: `false_alarm_rate` = `None`.
 | memory | `P` | illustrative |
 | accuracy | `data_dependent` |  |
 
-What the bench measured:
+## Where the bench exercised it
+
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
+| --- | --- | --- | --- | --- |
+| `empty_and_leaking_scenes_v1` | referee | matched_filter → peak_exceedance_test | sees 90% of sources from 60 kg h⁻¹ | `evidence/geobench/empty_and_leaking_scenes_v1.json` |
 
 | Source rate (kg h⁻¹) | 25 | 30 | 40 | 50 | 60 |
 | --- | --- | --- | --- | --- | --- |
 | Scenes detected | 1% | 9% | 46% | 89% | 100% |
 
 On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 0 of 200 empty scenes.
-
-Written from `evidence/geobench/empty_and_leaking_scenes_v1.json` by `python -m geokb measured`.
 
 ## Where it is used
 

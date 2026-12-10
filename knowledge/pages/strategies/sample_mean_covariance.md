@@ -59,8 +59,7 @@ A step of [`matched_filter`](matched_filter.md).
 - [`EstimateMean`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/geo/matched_filter.py#L614) in `src/radtrax/geo/matched_filter.py`
 - [`EstimateCovShrunk`](https://github.com/jejjohnson/radtrax/blob/8c49ff1da9b6603a3075e43f51f83ff84dd49b62/src/radtrax/geo/matched_filter.py#L684) in `src/radtrax/geo/matched_filter.py`
 
-Run by the bench on `permian_point_source_v1`: the background of each of three passes; every variant behaves as expected.
-Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
+Run by the bench on `permian_point_source_v1` (referee rung), calling estimate_mean, estimate_cov_empirical; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The code offers more than the entry describes.

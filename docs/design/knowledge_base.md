@@ -55,7 +55,7 @@ The knowledge base succeeds if each of these holds.
 
 ## The design at a glance
 
-A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain; measurements made elsewhere, on a bench, are recorded in the entries and overrule declared costs; four uses read the result.
+A vocabulary and a syntax parse a problem into steps; selection picks a method for each and costs the whole chain on what the entries declare; what a bench found elsewhere is shown beside a plan as a caveat, never as a cost; four uses read the result.
 
 ```mermaid
 flowchart TD
@@ -63,7 +63,7 @@ flowchart TD
   S["Syntax<br/>rungs, connectives"] --> P
   Q(["a problem in words"]) --> P["Parse<br/>problem to clauses, plus what was dropped"]
   P --> X["Select<br/>a verdict per method per clause, then plans for the chain"]
-  E(["Evidence<br/>measured on a bench, recorded in the entries"]) -- measured error --> X
+  E(["Evidence<br/>bench runs the entries point at"]) -. caveats .-> X
   X --> D["Document"] & L["Learn"] & C["Decipher"] & I["Improve"]
   D -- new entries --> V
   I -- reviewed findings --> V
@@ -718,21 +718,19 @@ compose: {accuracy: add}
 Plans of all accepted parses are ranked together, feasible ones first and fastest first.
 Two readings of one sentence can use different verbs, and a strategy has one verb, so "which method is best" is answered across parses, not inside a clause.
 
-**Measured evidence overrules declared numbers.**
-A chain the bench has run on a scenario of the same sentence is costed with what was measured:
+**Bench results are caveats, not costs.**
+A plan is costed with what the entries declare and nothing else.
+When the bench has run exactly that chain on a scenario of the same sentence, what it found is attached to the plan as a caveat, labelled with the scenario and its rung of realism, and read from the bench's file (Bench results in the entries).
+A run belongs to a whole plan, not to a step: the bench compares the end of the chain with the truth.
+A caveat never changes a rank or a verdict; rule 3 of The knowledge base and the bench says why.
 
-$$
-\varepsilon = \sqrt{ \varepsilon_\text{chain}^2 + \sum_g \varepsilon_g^2 }
-$$
-
-where $\varepsilon_\text{chain}$ is the largest relative error the bench measured for exactly that chain, with the given nouns exact.
-A measurement belongs to a whole plan, not to a step: the bench compares the end of the chain with the truth.
-A chain the bench has not run keeps its declared errors, and `--evidence declared` ignores the bench.
-
-| Plan for the methane flux ends in | Declared | Measured | Chosen under |
+| Plan for the methane flux ends in | Declared error | Bench caveat (`permian_point_source_v1`, referee) | Selection |
 | --- | --- | --- | --- |
-| mass enhancement | 0.52, over the 0.25 tolerance | 0.23 | measured |
-| cross-sectional flux | 0.25 | 0.21 | declared |
+| cross-sectional flux | 0.25 | relative error −0.18 to −0.06 over 8 seeds | chosen |
+| mass enhancement | 0.52, over the 0.25 tolerance | relative error −0.21 to −0.13 over 8 seeds | rejected |
+
+The mass enhancement's 0.52 is plumax's code default of ±50 %.
+The bench's smaller error holds in a world built the way the matched filter assumes, so it does not rescue the plan; a researcher who believes it holds more widely writes a new declared claim, with its basis.
 
 **What selection still cannot do.**
 When an accuracy cannot be written as one relative error, selection has nothing to compare with a budget.
@@ -834,13 +832,12 @@ costs:                         # expressions in the sentence's size symbols
   time:     {expr: "4*P", basis: illustrative}
   memory:   {expr: "2*P", basis: illustrative}
   accuracy: {expr: "0.5", basis: code_default}
-measured_by:                   # what the bench found, and for which chain
+exercised_in:                  # where the bench ran it; the numbers stay in the file
   - scenario: permian_point_source_v1
-    variant: baseline
+    realism: referee
+    evidence: geobench/permian_point_source_v1.json
+    sentence: estimate_methane_flux
     plan: [matched_filter, scale_by_constant, threshold_mask, ime_flux]
-    criterion: accuracy
-    relative_error: [-0.21, -0.13]
-    seeds: 8
 
 guarantees: {reproducibility: true, differentiability: false, splittability: []}
 requires: [sampling_adequacy, error_propagation, units_bookkeeping]   # principles
@@ -853,7 +850,7 @@ sources:
 Three fields carry most of what running the sentences taught.
 
 - **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), or `data_dependent` when no number can be declared and the bench must measure it. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the platform's speed, so they can be compared with "within an hour".
-- **`measured_by` names the plan.** The bench measures a chain, so the record says which one.
+- **`exercised_in` names the plan.** The bench runs a chain, so the pointer says which one, and holds no number.
 - **`hides`.** What a reader of the name alone would get wrong.
 
 The other parts use fewer fields.
@@ -893,26 +890,26 @@ These should be two entries, since one problem is run many times.
 
 ## Bench results in the entries
 
-The entries state what a method costs; a measurement says whether that is true.
-A strategy records measurements under `measured_by`, each naming the sentence, the plan and the scenario it was made on, and selection prefers a measured error to a declared one.
+The entries state what a method claims; the bench tests a claim in a world it builds.
+An entry holds no bench number.
+It holds a pointer, `exercised_in`, to each run: the scenario, its rung of realism, and the evidence file that run wrote; a strategy's pointer also names the sentence and the plan, and a code link's names what it called.
 
-The measurements come from a bench: scenarios with known truth that run a selected plan and score it.
+The runs come from a bench: scenarios with known truth that run a selected plan and score it.
 The bench is a separate task from the knowledge base, and lives in the [geobench](https://github.com/jejjohnson/geobench) repository: each scenario is a DVC stage there that writes a metrics file, committed, and nothing here imports its code.
-A scenario named in a `measured_by` record is a name only.
+A scenario named in a pointer is a name only.
 
-No measured number in an entry is typed by hand.
-`python -m geokb measured --geobench <checkout>` copies each metrics file committed in a geobench checkout to `knowledge/evidence/geobench/`, with the commit it came from, and writes the numbers it holds into every `measured_by` record, and every `ran` record of a code link, that names it under `evidence`.
-A test fails when a record names no evidence, or holds other numbers than its file.
-So a measured error in selection traces to a file, and the file to the geobench commit whose `dvc.lock` pins the code, the scenario, the libraries and the knowledge base it ran against.
+`knowledge/evidence/geobench/` mirrors those files.
+`python -m geokb evidence --geobench <checkout>` copies each metrics file committed in a geobench checkout there, with the commit it came from, and then checks every pointer: its rung is one of `referee`, `independent_model` and `real_truth`, its file is there and is its scenario's, a strategy's file holds a measurement of the plan's last step, and a code link's file has every variant as expected.
+Without `--geobench` it only checks; a test runs the same check.
+Every page that shows what the bench found (a strategy page, a caveat in selection, a claim in the Lexicon) reads the numbers from the mirror at the moment it is written, so a number traces to a file, and the file to the geobench commit whose `dvc.lock` pins the code, the scenario, the libraries and the knowledge base it ran against.
 
-| Record of | Evidence file | Fields written |
+| Pointer of | Evidence file | What is read from it |
 | --- | --- | --- |
-| a flux strategy | `geobench/permian_point_source_v1.json` | `relative_error` (smallest and largest over the seeds), `seeds` |
-| a plume test | `geobench/empty_and_leaking_scenes_v1.json` | `detection_rate` per source rate, `scenes`, `false_alarms` |
-| a code link that ran a flux (`ran`) | `geobench/geostack/permian_point_source_v1.json` | `relative_error`, `seeds` |
-| any other code link that ran (`ran`) | `geobench/geostack/<scenario>.json` | none; the file must be the scenario the link names, with every variant as expected |
+| a flux strategy | `geobench/permian_point_source_v1.json` | the relative error (smallest and largest over the seeds), and the seeds |
+| a plume test | `geobench/empty_and_leaking_scenes_v1.json` | the detection rate per source rate, the scenes, the false alarms |
+| a code link that ran | `geobench/geostack/<scenario>.json` | whether every variant behaved as expected |
 
-The `ran` records of eight code links say that the bench ran the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
+Eight code links point at a run of the linked GeoStack code, in geobench's `kb_geostack` stage: a pixi environment there installs each library at the commit this repository's submodule holds, so a link's `commit` is the code that ran.
 The files under `geobench/geostack/` are those runs.
 
 ## The knowledge base and the bench
@@ -955,11 +952,12 @@ flowchart TD
   B -.->|evidence with its realism,<br/>after a researcher's review| K
 ```
 
-Rule 4 holds since the Lexicon.
-Rules 1 and 3 are still crossed, as Bench results in the entries and Selection describe: selection lets a measured error replace a declared one, and `measured_by` and `ran` hold bench outcomes.
-None of that is wrong data, since the numbers are reproducible from a geobench commit; the problem is what they may do.
+Rule 4 holds since the Lexicon, and rules 1 and 3 since two decisions of 10 Dec 2026.
+Until then selection let a measured error replace a declared one, and the entries held the bench's numbers.
+The numbers were reproducible from a geobench commit; the problem was what they could do.
 A number from the referee rung that replaces a declared claim swaps an honest guess for an optimistic one, because the referee's world is the one the matched filter assumes.
-Two decisions of 10 Dec 2026 fix it, agreed and not built (Next steps): selection ranks on declared claims and shows bench results beside a plan as caveats with their realism, and `measured_by` and `ran` become pointers (`exercised_in`: scenario, realism, evidence file).
+Now selection ranks on declared claims and shows bench results beside a plan as caveats with their realism (Selection), and the entries hold pointers (`exercised_in`), with the numbers in the bench's files (Bench results in the entries).
+The choice for the methane flux moved from the mass enhancement to the cross-sectional flux as a result.
 
 ### The Lexicon
 
@@ -1006,7 +1004,7 @@ Nothing is authored as a page; every page is a query, so changing a word changes
 
 | View | Rendered for | Query | Status |
 | --- | --- | --- | --- |
-| Strategy page | document, learn | one strategy: its fields, its steps, what selection decides for it in each sentence, its code links, what the bench measured | built: `python -m geokb render` |
+| Strategy page | document, learn | one strategy: its fields, its steps, what selection decides for it in each sentence, its code links, where the bench exercised it and what it found | built: `python -m geokb render` |
 | Course page | learn | all words in one category, ordered by the principles they require, with sentences as exercises | not built |
 | Campaign page | learn, decipher | a set of sentences about one application, parsed and selected | not built |
 | Decision record | decipher | one sentence selected under a client's constraints, with every rejection and its reason | the `select` command prints it; no page |
@@ -1064,8 +1062,8 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | --- | --- | --- |
 | Entries | `knowledge/kb/` | 617, of twelve parts (scenarios are in geobench); 166 are strategies, 95 of them seeds from eleven courses; eleven are sentences |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
-| Evidence | `knowledge/evidence/geobench/`, `python -m geokb measured` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four `measured_by` records and the eight `ran` records are written from them |
-| Selection | `python -m geokb select` | verdicts, plans, chain rules, measured evidence |
+| Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
+| Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
@@ -1134,8 +1132,8 @@ The first milestone, one real problem end to end, is passed seven times over.
 - [ ] A course or campaign page, compared with the hand-kept one.
 - [ ] Split a sentence into the problem and a run of it.
 - [ ] Grow the literature before the dictionary: write the next application's sentences first, and add entries only as they attest them.
-- [ ] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
-- [ ] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
+- [x] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
+- [x] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
 
 ## Open questions
 
@@ -1208,3 +1206,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 10 Dec 2026 | The page that shows the knowledge base is the Lexicon, in four books with a board each; its dictionary counts the language only, and bench runs and measurements are claims in its encyclopedia | the bench's progress sat on the knowledge base's board, as if the language were incomplete without it |
 | 10 Dec 2026 | Four parts are renamed for what they are: `answer` → `question` (the kind of reply a sentence asks for), `axis` → `criterion` (what a method is judged on), `concept` → `principle` (a statement true of the world), `context` → `platform` (where a sentence is asked); inside a mood, `criterion` → `requirement`. Only verb, noun, property, clause, connective and question are grammar | the old names were not intuitive, and listing all of them as parts of speech hid which book each belongs to |
 | 10 Dec 2026 | Five rules set the boundaries between the knowledge base, the bench, the stack and the courses (The knowledge base and the bench); selection ranks on declared claims and bench numbers become pointers (`exercised_in`), both agreed and not built | a number from the referee rung that replaces a declared claim swaps an honest guess for an optimistic one, because the referee's world is the one the matched filter assumes |
+| 10 Dec 2026 | Built both: selection costs plans on declared claims only and attaches what the bench found as caveats with the scenario and its rung; `measured_by` and `ran` become `exercised_in` pointers, checked by `python -m geokb evidence` (was `measured`), and pages read the numbers from the mirror of the bench's files | rules 1 and 3 hold; the methane flux now selects the cross-sectional flux, since the mass enhancement's declared ±50 % is over the tolerance and a referee-rung number does not overrule it |

@@ -245,9 +245,10 @@ function plans(parse) {
   const feasible = parse.plans.filter((plan) => plan.feasible);
   const shown = (feasible.length ? feasible : parse.plans).slice(0, 3);
   return `<h3>${feasible.length ? "Plans that fit the budget" : "No plan fits the budget"}</h3>` + shown.map((plan) => {
-    const error = plan.note ? plan.note : plan.accuracy === null ? "error to be measured" : `error ${plan.accuracy.toFixed(2)} (${plan.basis})`;
+    const error = plan.accuracy === null ? "error to be measured" : `declared error ${plan.accuracy.toFixed(2)}`;
+    const caveats = plan.caveats.map((caveat) => `<span class="soft" style="font-size:13px">caveat: ${esc(caveat)}</span>`).join("");
     return `<div class="stack"><div class="row">${plan.strategies.map((id) => link(id)).join('<span class="soft">→</span>')}</div>` +
-      `<span class="soft">${Math.round(plan.time_seconds)} s, ${esc(error)}${plan.feasible ? "" : `; ${esc(plan.reason)}`}</span></div>`;
+      `<span class="soft">${Math.round(plan.time_seconds)} s, ${esc(error)}${plan.feasible ? "" : `; ${esc(plan.reason)}`}</span>${caveats}</div>`;
   }).join("");
 }
 
@@ -409,7 +410,7 @@ function sourcePill(source) {
 
 function claimRow(claim) {
   const [kind, label, meaning] = SOURCES[claim.source] || ["wait", claim.source, ""];
-  const where = claim.scenario ? `<span class="soft">in scenario <span class="id">${esc(claim.scenario)}</span>${claim.evidence ? `, from <span class="id">evidence/${esc(claim.evidence)}</span>` : ""}</span>` : "";
+  const where = claim.scenario ? `<span class="soft">in scenario <span class="id">${esc(claim.scenario)}</span>${claim.realism ? ` (${esc(words(claim.realism))} rung)` : ""}${claim.evidence ? `, from <span class="id">evidence/${esc(claim.evidence)}</span>` : ""}</span>` : "";
   return `<div class="stack" style="border-top:1px solid var(--line);padding-top:8px"><div class="row">${chip(words(claim.criterion))}${pill(label, kind)}</div>` +
     `<div>${typeof claim.value === "object" ? value(claim.value) : `<code>${esc(claim.value)}</code>`}</div>${where}<span class="soft" style="font-size:13px">${esc(meaning)}</span></div>`;
 }

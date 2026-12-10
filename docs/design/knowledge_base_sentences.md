@@ -119,14 +119,14 @@ For the mass enhancement: that the wind should be an effective speed for the who
 
 Two plans follow, and the tolerance is 25 %.
 
-| Plan ends in | Declared error of the chain | Measured | Feasible |
+| Plan ends in | Declared error of the chain | Feasible | Bench caveat (`permian_point_source_v1`, referee rung) |
 | --- | --- | --- | --- |
-| mass enhancement | √(0.10² + 0.03² + 0² + 0.50² + 0.10²) = 0.52 | √(0.21² + 0.10²) = 0.23 | by measurement only |
-| cross-sectional flux | √(0.10² + 0.03² + 0² + 0.20² + 0.10²) = 0.25 | √(0.18² + 0.10²) = 0.21 | both ways |
+| cross-sectional flux | √(0.10² + 0.03² + 0² + 0.20² + 0.10²) = 0.25 | yes, chosen | relative error −0.18 to −0.06 over 8 seeds |
+| mass enhancement | √(0.10² + 0.03² + 0² + 0.50² + 0.10²) = 0.52 | no | relative error −0.21 to −0.13 over 8 seeds |
 
-The declared terms are the retrieval, the conversion, the mask, the flux method and the wind.
-The measured figure replaces all but the wind, because the bench ran the whole chain with the wind exact.
-Selection uses the measured column and picks the mass enhancement, the faster plan by a small margin; `--evidence declared` picks the cross-section.
+The declared terms are the retrieval, the conversion, the mask, the flux method and the wind; the 0.50 for the mass enhancement is plumax's code default.
+Selection ranks on the declared column and picks the cross-section.
+The bench ran both whole chains with the wind exact, and what it found sits beside each plan as a caveat: the mass enhancement did better there than its declared ±50 %, but in a world built the way the matched filter assumes, so the number does not rescue the plan.
 
 A chain can break a budget that every step meets.
 With the wind's uncertainty set to 0.30, every clause still admits a strategy and no plan is feasible.

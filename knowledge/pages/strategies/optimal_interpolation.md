@@ -61,8 +61,7 @@ A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 - [`linear_gaussian_update`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py#L44) in `packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py`
 - [`conditional`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py#L143) in `packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py`
 
-Run by the bench on `gulf_stream_like_field_v1`: mean and variance of each cell agree with the NumPy notation to 1e-9; every variant scores the same.
-Written from `evidence/geobench/geostack/gulf_stream_like_field_v1.json`.
+Run by the bench on `gulf_stream_like_field_v1` (referee rung), calling conditional; what it found is in `evidence/geobench/geostack/gulf_stream_like_field_v1.json`.
 
 How the code differs from this entry:
 linear_gaussian_update returns the posterior covariance in Joseph form, as an operator.
@@ -71,8 +70,7 @@ The bench calls conditional, on the joint Gaussian of a cell and its nearest obs
 **jejjohnson/kernellib** (GeoML), run.
 - [`Matern`](https://github.com/jejjohnson/kernellib/blob/85f1b946087606a6d2e0dafd5dffb2d8d623ccc9/src/kernellib/_kernels/_stationary.py#L391) in `src/kernellib/_kernels/_stationary.py`
 
-Run by the bench on `gulf_stream_like_field_v1`: the covariance of each cell with its nearest observations.
-Written from `evidence/geobench/geostack/gulf_stream_like_field_v1.json`.
+Run by the bench on `gulf_stream_like_field_v1` (referee rung), calling Matern (nu = 1.5), gram; what it found is in `evidence/geobench/geostack/gulf_stream_like_field_v1.json`.
 
 How the code differs from this entry:
 This is the covariance function the strategy's kernel setting names, not the strategy.

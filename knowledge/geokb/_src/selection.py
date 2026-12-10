@@ -8,7 +8,7 @@ import itertools
 import math
 from typing import Any
 
-from geokb._src import costs
+from geokb._src import costs, evidence
 from geokb._src.entries import (
     SEED,
     Entry,
@@ -80,10 +80,10 @@ class Plan:
             depends on the data and has to be measured.
         feasible: Whether every cost that could be evaluated is within its budget.
         reason: Which budget failed, or an empty string.
-        basis: Where ``accuracy`` comes from: ``declared`` by the entries, or
-            ``measured`` by the bench on a scenario of this sentence.
-        note: What the bench measured when it is not a relative error, or an
-            empty string.
+        caveats: What the bench found when it ran exactly this chain on a scenario
+            of this sentence, one line per run, each naming the scenario and its
+            rung of realism. A caveat is shown beside the plan; it never changes
+            the plan's costs or whether it is feasible.
     """
 
     parse: str
@@ -93,37 +93,47 @@ class Plan:
     accuracy: float | None
     feasible: bool
     reason: str
-    basis: str = "declared"
-    note: str = ""
+    caveats: tuple[str, ...] = ()
 
 
-def measurement(
-    knowledge_base: KnowledgeBase, sentence: Entry, strategies: tuple[str, ...]
-) -> Entry | None:
-    """The bench's record for exactly this chain on a scenario of this sentence.
+def caveats(
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    strategies: tuple[str, ...],
+    bench: dict[str, Entry],
+) -> tuple[str, ...]:
+    """What the bench found for exactly this chain on a scenario of this sentence.
 
-    A measurement is of a whole plan, not of a step: the bench compares the end of
-    the chain with the truth. So a record counts only when its ``plan`` is this
-    chain, strategy for strategy, and it was measured for this sentence.
+    A bench run is of a whole plan, not of a step: the bench compares the end of
+    the chain with the truth. So a run counts only when its ``plan`` is this chain,
+    strategy for strategy, and it ran on this sentence. Its numbers are read from
+    the bench's file, and each line names the scenario and its rung of realism,
+    since a result is only as true as the world that produced it.
+
+    Args:
+        knowledge_base: All entries.
+        sentence: The sentence.
+        strategies: The chain, one strategy per clause.
+        bench: The mirror of the bench's files, from ``evidence.load``.
 
     Returns:
-        The record, or ``None`` when the bench has not run this chain.
+        One line per run, or nothing when the bench has not run this chain.
     """
+    lines = []
     for name in strategies:
-        for record in knowledge_base[name].get("measured_by", []):
-            same_sentence = record["sentence"] == sentence["id"]
-            if same_sentence and tuple(record.get("plan", ())) == strategies:
-                return record
-    return None
-
-
-def detection_limit(record: Entry, share: float = 0.9) -> str:
-    """Lowest source rate the record's curve detects in at least ``share`` of scenes."""
-    units = record.get("source_rate_units", "")
-    for source_rate, detected in sorted(record["detection_rate"].items()):
-        if detected >= share:
-            return f"sees {share:.0%} of sources from {source_rate} {units}"
-    return f"never sees {share:.0%} of sources in the measured range"
+        for pointer in knowledge_base[name].get("exercised_in", []):
+            same_sentence = pointer.get("sentence") == sentence["id"]
+            same_chain = tuple(pointer.get("plan", ())) == strategies
+            if not (same_sentence and same_chain):
+                continue
+            numbers = evidence.reading(pointer, strategies[-1], bench)
+            if numbers is None:
+                continue
+            where = (
+                f"{pointer['scenario']} ({pointer['realism'].replace('_', ' ')} rung)"
+            )
+            lines.append(f"bench, {where}: {evidence.summary(numbers)}")
+    return tuple(dict.fromkeys(lines))
 
 
 # The dim a sample of draws runs along, and the two moods lifting over it connects.
@@ -179,7 +189,7 @@ def select_parse(
     knowledge_base: KnowledgeBase,
     sentence: Entry,
     parse: Entry,
-    evidence: str = "measured",
+    bench: dict[str, Entry] | None = None,
 ) -> tuple[dict[str, list[Verdict]], list[Plan]]:
     """Choose one strategy per clause so that the whole chain meets the budgets.
 
@@ -194,20 +204,17 @@ def select_parse(
     These are the default rules of the criteria. A sentence can replace any of them
     by naming another rule from ``CHAIN_RULES`` under ``compose``.
 
-    With ``evidence="measured"``, a chain the bench has run on a scenario of this
-    sentence uses what was measured in place of what its steps declare:
-
-    ε = √(ε_chain² + Σ_g ε_g²),  ε_chain = the largest |relative error| measured,
-
-    since the bench ran the whole chain with the given nouns exact. A chain the
-    bench has not run keeps its declared errors. ``evidence="declared"`` ignores
-    the bench.
+    Plans are costed and ranked on what the entries declare, and only on that. A
+    chain the bench has run on a scenario of this sentence carries what it found as
+    caveats beside the plan: a bench number is true of the world that produced it,
+    and never overrules a declared claim on its own.
 
     Args:
         knowledge_base: All entries.
         sentence: The sentence.
         parse: One of its parses.
-        evidence: ``measured`` or ``declared``.
+        bench: The mirror of the bench's files, from ``evidence.load``; without
+            it, plans carry no caveats.
 
     Returns:
         The verdicts per clause, and every combination as a plan, feasible ones
@@ -244,18 +251,7 @@ def select_parse(
         # ε = √(Σ_i ε_i² + Σ_g ε_g²), known only if every ε_i is declared
         errors = [v.accuracy for v in combination] + given_errors
         strategies = tuple(v.strategy for v in combination)
-        basis, note = "declared", ""
-        record = None
-        if evidence == "measured":
-            record = measurement(knowledge_base, sentence, strategies)
-        if record is not None:
-            basis = "measured"
-            if "relative_error" in record:
-                # ε_chain = the largest |relative error| the bench measured
-                chain_error = max(abs(bound) for bound in record["relative_error"])
-                errors = [chain_error, *given_errors]
-            if "detection_rate" in record:
-                note = detection_limit(record)
+        found = caveats(knowledge_base, sentence, strategies, bench or {})
         known = all(error is not None for error in errors)
         accuracy = combine["accuracy"](errors) if known else None
         tolerance = budgets.get("relative_tolerance")
@@ -274,8 +270,7 @@ def select_parse(
             accuracy,
             not reason,
             reason,
-            basis,
-            note,
+            found,
         )
         plans.append(plan)
     plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
@@ -283,7 +278,9 @@ def select_parse(
 
 
 def select_sentence(
-    knowledge_base: KnowledgeBase, sentence: Entry, evidence: str = "measured"
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    bench: dict[str, Entry] | None = None,
 ) -> tuple[dict[str, dict[str, list[Verdict]]], list[Plan]]:
     """Select over every accepted parse of a sentence and rank the plans together.
 
@@ -300,7 +297,7 @@ def select_sentence(
         if parse["status"] != "accepted":
             continue
         parse_verdicts, parse_plans = select_parse(
-            knowledge_base, sentence, parse, evidence
+            knowledge_base, sentence, parse, bench
         )
         verdicts[parse["id"]] = parse_verdicts
         plans += parse_plans
