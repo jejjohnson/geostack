@@ -1,0 +1,21 @@
+# Domain layer, geoscience, ocean: the clause of the geostrophic current sentence. It
+# reads the map that map_sea_surface_height writes.
+- id: derive_currents_from_sla
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: turn the slope of the sea level map into the surface current that balances it, with its error
+  input: sla_map_estimate
+  given: []
+  output: geostrophic_current_estimate
+  preserves: [frame, grid]
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  bindings:
+    f_plane_geostrophy: &geostrophy_binding
+      inputs: {height: sla_map_estimate.mean, height_variance: sla_map_estimate.variance}
+      outputs:
+        velocity: geostrophic_current_estimate.mean
+        velocity_variance: geostrophic_current_estimate.variance
+      units: {height: "m", speed: "m s-1"}
+    blended_beta_plane_geostrophy: *geostrophy_binding

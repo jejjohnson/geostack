@@ -199,6 +199,9 @@ def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
     assert found == {
         "residual_block_bootstrap": "admitted",
         "ordinary_least_squares": "wrong_answer",
+        # the detection curves of the methane sentences: a probability, not a trend
+        "logistic_regression": "wrong_answer",
+        "binned_detection_fraction": "wrong_answer",
     }
     assert [plan.strategies[-1] for plan in plans] == ["residual_block_bootstrap"]
 

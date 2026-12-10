@@ -1,0 +1,63 @@
+# Domain layer, geoscience, methane: nouns of the detection-probability and
+# annual-emission sentences, which work on a year of overpasses rather than one scene.
+- id: overpass_detected
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: Whether a plume was detected at each overpass.
+  declares: {units: "1"}
+- id: overpass_release_rates
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: The emission rate of the source at each overpass, known independently of the satellite (a controlled release, or a metered source).
+  declares: {units: "kg h-1"}
+- id: overpass_estimated_rates
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: The emission rate estimated from the plume at each overpass that saw one, and nothing where none was seen.
+  declares: {units: "kg h-1"}
+- id: overpass_wind_speeds
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: The wind speed at the source at each overpass.
+  declares: {units: "m s-1"}
+- id: known_source_overpasses
+  layer: domain
+  part: noun
+  summary: A year of overpasses of sources whose rates are known, each with whether a plume was seen and the wind.
+  parts: {detected: overpass_detected, rates: overpass_release_rates, wind: overpass_wind_speeds}
+  main: rates
+- id: rate_over_wind
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [overpass]
+  summary: The source rate divided by the wind speed at each overpass, the amount of methane per metre of plume that the detection depends on.
+  declares: {units: "kg h-1 / (m s-1)"}
+- id: detection_probability_curve
+  layer: domain
+  part: noun
+  kind: set
+  dims: [param]
+  summary: The parameters of the curve that gives the probability of detecting a plume at each source rate over wind speed.
+  declares: {units: "one per parameter"}
+- id: facility_overpasses
+  layer: domain
+  part: noun
+  summary: A year of overpasses of one facility, each with whether a plume was seen, its estimated rate if so, and the wind.
+  parts: {detected: overpass_detected, rates: overpass_estimated_rates, wind: overpass_wind_speeds}
+  main: rates
+- id: annual_emission_rate_draws
+  layer: domain
+  part: noun
+  kind: set
+  dims: [draw]
+  summary: The facility's mean emission rate over the year, once for every draw of the model, so that their spread is the interval.
+  declares: {units: "kg h-1"}

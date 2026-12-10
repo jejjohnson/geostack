@@ -47,6 +47,7 @@ Settings: `power` = `2`.
 
 ## Where it is used
 
+- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives weighted_average_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives weighted_average_per_cell).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives weighted_average_per_cell).

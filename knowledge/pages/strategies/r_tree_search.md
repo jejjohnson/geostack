@@ -47,6 +47,7 @@ Boxes in longitude and latitude break at the antimeridian and at the poles.
 
 - `find_scenes_over_site`, clause `keep_scenes_over_site`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives boxes_overlap).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives boxes_overlap).
 
 ## In GeoStack
 

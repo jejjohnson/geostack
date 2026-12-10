@@ -27,3 +27,6 @@
 - {id: fit_distribution, layer: general, part: verb, is: estimation, intent: estimate the parameters of a distribution family from a sample of it}
 - {id: summarise_distribution, layer: general, part: verb, is: transformation, intent: read a quantity of interest off a fitted distribution}
 - {id: combine, layer: general, part: verb, is: transformation, intent: compute one value from the aligned values of several collections}
+- {id: cluster, layer: general, part: verb, is: classification, aliases: [group], intent: label elements so that those close together share a label, with no labels given in advance}
+- {id: differentiate, layer: general, part: verb, is: transformation, intent: compute how fast a field changes along a direction}
+- {id: track, layer: general, part: verb, is: matching, aliases: [link], intent: pair each feature at one time with the same feature at the next}

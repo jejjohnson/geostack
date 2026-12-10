@@ -103,7 +103,11 @@ def test_one_value_per_group_gains_the_group_dim(knowledge_base):
 
 def test_the_join_is_the_step_plume_detection_already_used(knowledge_base):
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    assert rows[SENTENCE].shared_strategies == 1
+    # The join, and since the eddy sentence the mark and the summary as well: the
+    # ocean tracks eddies with the heatwave's three general steps.
+    assert rows[SENTENCE].shared_strategies == 3
+    eddies = reuse.reached(knowledge_base, knowledge_base["track_ocean_eddies"])
+    assert {"connected_components", "exceeds_reference", "region_summary"} <= eddies
     assert "connected_components" in knowledge_base["connected_excess_test"]["steps"]
     assert "connected_components" in knowledge_base["threshold_mask"]["steps"]
 

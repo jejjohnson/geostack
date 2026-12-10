@@ -1,0 +1,43 @@
+# The first sentence of a new sensor (radar) and of the floods application. It stresses
+# a rare class that a scene-wide threshold cannot see.
+id: map_flood_extent
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a SAR scene taken after a flood and one taken before, map the newly flooded area,
+  and say how sure each cell is.
+
+question:
+  kind: distribution
+  requirement: probability_per_cell
+  needs: [scene_before]
+
+declares:
+  # The flood covers a few per cent of a 25 000 000-cell scene.
+  bimodal_histogram: false
+
+given:
+  sar_scene_pair: {}
+
+# What the backscatter change leaves out: water under trees or between buildings, which
+# radar sees as bright, and fields that look like water when smooth and dry.
+residue: [flooded_vegetation, urban_flooding, radar_shadow]
+
+sizes: {N: 25000000}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: change_then_mixture
+    status: accepted
+    connective: then
+    clauses:
+      - difference_backscatter
+      - classify_flooded_cells
+
+alternatives:
+  - Classify the scene after the flood alone, and remove permanent water with a reference map.
+  - Add a terrain model, so that cells high above the nearest drainage cannot be flooded.

@@ -1,0 +1,61 @@
+# Domain layer, geoscience, geoapps: the clauses of the labelling and review sentences.
+- id: compare_detectors_on_same_scenes
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: decide whether the new detector is right more often than the old one on the same scenes
+  input: detector_scores
+  given: []
+  output: detector_comparison
+  preserves: []
+  question: {kind: boolean, requirement: difference_at_significance}
+  bindings:
+    mcnemar_test: &paired_binding
+      inputs: {first_correct: detector_scores.new, second_correct: detector_scores.old}
+      outputs: {decision: detector_comparison}
+      units: {}
+      dims: {sample: [scene]}
+      sizes: {n: 400}
+    two_proportion_z_test: *paired_binding
+
+- id: score_labeller_agreement
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: say how far the two labellers' masks agree beyond what chance would give
+  input: labeller_masks
+  given: []
+  output: agreement_draws
+  preserves: []
+  question: {kind: distribution, requirement: agreement_beyond_chance}
+  bindings:
+    cohens_kappa: &agreement_binding
+      inputs: {first: labeller_masks.first, second: labeller_masks.second}
+      outputs: {agreement: agreement_draws}
+      units: {}
+      dims: {sample: [scene, cell]}
+      # B resamples of the scenes; n pixels in all.
+      sizes: {B: 1000, n: 2000000}
+    percent_agreement: *agreement_binding
+
+- id: pick_scenes_to_label
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: pick the scenes whose labels would teach the detector most, within the labelling budget
+  input: unlabelled_scene_scores
+  given: []
+  output: scenes_to_label
+  preserves: []
+  question: {kind: element_set, requirement: most_informative_within_budget}
+  bindings:
+    uncertainty_sampling:
+      inputs: {scores: unlabelled_scene_scores}
+      outputs: {chosen: scenes_to_label}
+      units: {}
+      dims: {element: [scene]}
+      settings: {budget: 200}
+      sizes: {n: 10000, k: 200}

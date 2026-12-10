@@ -50,7 +50,9 @@ Settings: `along` = `time`.
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives records_with_attributes).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives records_with_attributes).
 - `find_heatwave_events`, clause `summarise_heatwave`: admitted. It is in the plan selection chose.
+- `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives records_with_attributes).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives records_with_attributes).
+- `track_ocean_eddies`, clause `summarise_eddy`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

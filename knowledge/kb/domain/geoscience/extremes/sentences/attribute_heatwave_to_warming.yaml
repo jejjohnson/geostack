@@ -1,0 +1,49 @@
+# The attribution sentence: the return-period sentence's fit, read at two values of a
+# covariate, one of them a climate never observed.
+id: attribute_heatwave_to_warming
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 70 years of a region's hottest day each year and the global mean temperature,
+  say how much more likely last summer's hottest day has become than in a climate 1.2 °C
+  cooler, with an interval.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [reference_level, warming_levels]
+
+declares:
+  # The hottest days warm with the globe, so they are not draws from one distribution.
+  stationary: false
+  # 70 maxima for four parameters.
+  asymptotic_regime: false
+  trained_model_available: false
+
+given:
+  hottest_day_by_year: {}
+  reference_level: {}
+  warming_levels: {}
+
+# What the probability ratio leaves out: the climate models that the protocol also asks
+# for, and how far other causes than warming moved the hottest days.
+residue: [climate_model_ensemble, land_use_change, aerosol_forcing]
+
+sizes: {Y: 70}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: fit_then_compare_climates
+    status: accepted
+    connective: then
+    clauses:
+      - fit_maxima_against_warming
+      - read_probability_ratio
+
+alternatives:
+  - Fit the same distribution to each model of a climate ensemble with and without its forcing, and combine the ratios as the protocol does.
+  - Fit the threshold excesses of daily values in place of the annual maxima, as the return-period sentence's second reading does.

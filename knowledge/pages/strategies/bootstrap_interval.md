@@ -56,6 +56,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `resamples` = `1000`.
 
 ## Where it is used
 
+- `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (needs stationary = True; declared False).
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (needs stationary = True; declared False).
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (needs stationary = True; declared False).
 

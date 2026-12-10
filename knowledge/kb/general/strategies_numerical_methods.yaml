@@ -49,7 +49,6 @@
   part: strategy
   rung: algorithm
   verb: transformation
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: operators, chapter: 0, family: operator_properties}
@@ -354,8 +353,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: estimation
-  status: seed
+  verb: differentiate
   courses:
     - {name: numerical_methods, chapter: 12, family: finite_differences}
     - {name: maths, chapter: 6, family: rates_of_change}
@@ -385,6 +383,8 @@
     tex:
       - "\\frac{\\partial f}{\\partial x} \\approx \\frac{f_{i+1} - f_{i-1}}{2h}"
     numpy: "derivative = np.gradient(field, spacing, edge_order=2)"
+  sources:
+    - "Lagerloef et al. (1999), J. Geophys. Res. 104(C10), 23313–23326: centred differences of altimetric sea level for surface currents"
 
 - id: flux_divergence
   layer: general
@@ -428,7 +428,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
+  verb: differentiate
   status: seed
   courses:
     - {name: numerical_methods, chapter: 14, family: spectral_methods}

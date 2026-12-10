@@ -45,7 +45,9 @@ m = max_i x_i
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives extreme_of_a_sample).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives extreme_of_a_sample).
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives extreme_of_a_sample).
+- `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives extreme_of_a_sample).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives extreme_of_a_sample).
+- `track_ocean_eddies`, clause `summarise_eddy`: wrong answer (asked for records_with_attributes; it gives extreme_of_a_sample).
 
 ## In GeoStack
 

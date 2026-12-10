@@ -45,6 +45,7 @@ T(z; u) = 1 / (λ(u) [1 + ξ (z − z₀) / σ]^(−1/ξ)),  λ(u) = exp(β₀ +
 
 ## Where it is used
 
+- `attribute_heatwave_to_warming`, clause `read_probability_ratio`: wrong answer (asked for calibrated_interval; it gives best_estimate).
 - `estimate_heat_return_period`, clause `read_block_return_period`: wrong answer (asked for calibrated_interval; it gives best_estimate). A feasible plan uses it, but a faster one was chosen.
 - `estimate_heat_return_period`, clause `read_exceedance_return_period`: admitted. A feasible plan uses it, but a faster one was chosen.
 

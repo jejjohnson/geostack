@@ -472,7 +472,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: classification
+  verb: cluster
   status: seed
   courses:
     - {name: algorithms, chapter: 9, family: clustering}
@@ -508,8 +508,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: classification
-  status: seed
+  verb: cluster
   courses:
     - {name: algorithms, chapter: 9, family: clustering}
   scales: [in_memory]
@@ -524,7 +523,7 @@
   math: "x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m; a cluster is a set of connected core points and their neighbours"
   contract:
     inputs:
-      points: {dims: ["{element}", feature], units: "{length}"}
+      points: {dims: ["{element}", coord], units: "{length}"}
     outputs:
       label: {dims: ["{element}"], units: "1"}
   settings: {radius: 500.0, min_neighbours: 5}
@@ -960,3 +959,42 @@
     tex:
       - "P(\\text{item } t \\text{ is kept}) = \\frac{k}{t}"
     python: "sample = np.where(np.arange(k) == j, item, sample)  # j = rng.integers(0, t + 1)"
+
+# Choosing what a person labels next.
+- id: uncertainty_sampling
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  aliases: [active learning, least confident first]
+  summary: >-
+    Pick for labelling the samples the current model is least sure about, as many as the
+    labelling budget allows.
+  hides: >-
+    That the model's scores are honest probabilities, so that a score near one half means
+    unsure. That the samples it picks are the hard ones, so the labelled set no longer
+    says how often anything happens: rates measured on it are wrong. And that many picks at
+    once may all be near-copies of one hard case.
+  math: "pick the k samples with the smallest |s_i − 1/2|"
+  contract:
+    inputs:
+      scores: {dims: ["{element}"], units: "1"}
+    outputs:
+      chosen: {dims: ["{element}"], units: "1"}
+  settings: {budget: 200}
+  satisfies:
+    - {question: element_set, requirement: most_informative_within_budget}
+  costs:
+    time: {expr: "20*n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+    # k scenes at about 2.4 minutes each.
+    human_effort: {expr: "k/25", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [sampling_bias]
+  notations:
+    tex:
+      - 'S = \op{argmin}_{\vert S \vert = k} \sum_{i \in S} \vert s_i - 1/2 \vert'
+    numpy: "chosen = np.argsort(np.abs(scores - 0.5))[:budget]"
+  sources:
+    - "Settles (2009), Computer Sciences Technical Report 1648, University of Wisconsin–Madison"

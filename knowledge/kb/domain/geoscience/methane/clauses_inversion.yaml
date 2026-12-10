@@ -1,0 +1,47 @@
+# Domain layer, geoscience, methane: the clauses of the basin inversion sentence. The
+# soundings are selected as for the column map; the rest is new.
+- id: build_transport_jacobian
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: run the transport model once for each grid cell's emission, and record how much each sounding's column rises
+  input: xch4_soundings
+  given: []
+  output: transport_jacobian
+  preserves: []
+  question: {kind: point_value, requirement: linear_response_matrix}
+  bindings:
+    perturbation_jacobian:
+      inputs: {locations: xch4_soundings.coordinates}
+      outputs: {jacobian: transport_jacobian}
+      units: {length: "m", signal: "ppb", rate: "kg h-1"}
+      dims: {unknown: [state]}
+      # E state elements, each one transport run of R flops; M soundings.
+      sizes: {E: 1000, R: 1.0e+9, M: 60000}
+
+- id: invert_emissions_analytically
+  layer: domain
+  part: clause
+  rung: step
+  verb: quantify_source
+  text: combine the inventory with the soundings through the Jacobian, and give each cell's emission with its error and the averaging kernel
+  input: transport_jacobian
+  given: [xch4_soundings, prior_inventory]
+  output: posterior_emission_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  bindings:
+    analytical_bayesian_inversion:
+      inputs:
+        jacobian: transport_jacobian
+        observations: xch4_soundings.values
+        prior_mean: prior_inventory.mean
+        prior_variance: prior_inventory.variance
+      outputs:
+        posterior_mean: posterior_emission_estimate.mean
+        posterior_variance: posterior_emission_estimate.variance
+        averaging_kernel: posterior_emission_estimate.kernel
+      units: {signal: "ppb", rate: "kg h-1"}
+      dims: {unknown: [state]}
+      sizes: {E: 1000, M: 60000}

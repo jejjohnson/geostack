@@ -190,3 +190,133 @@
     tex:
       - "\\hat{\\vect{x}} = \\mathrm{argmin}_{\\vect{x}} \\Vert \\vect{y} - \\mat{A} \\vect{x} \\Vert_2^2 + \\lambda^2 \\Vert \\vect{x} \\Vert_2^2"
     numpy: "estimate = np.linalg.solve(A.T @ A + penalty**2 * np.eye(A.shape[1]), A.T @ observed)"
+
+# Filling gaps in a stack of images from the patterns the observed part repeats.
+- id: eof_reconstruction
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: map
+  aliases: [DINEOF, data interpolating empirical orthogonal functions]
+  summary: >-
+    Fill the gaps of a stack of images with a few patterns in space and time: start the
+    gaps at the mean, take the leading patterns of the whole stack, put back what they
+    give in the gaps, and repeat until the gaps stop changing; the number of patterns is
+    the one that best predicts values held out.
+  hides: >-
+    That a few patterns hold most of the variation, so small features that no pattern
+    carries are smoothed away. The number of patterns, chosen by cross-validation, which
+    is only as good as the held-out values are like the gaps. A stack with gaps that last
+    the whole record at some cells has nothing to fill them from.
+  math: "X⁽ᵏ⁺¹⁾ = M ⊙ X + (1 − M) ⊙ U_r S_r V_rᵀ,  U_r S_r V_rᵀ the rank-r SVD of X⁽ᵏ⁾"
+  steps: [singular_value_decomposition]
+  connective: until
+  contract:
+    inputs:
+      values: {dims: [time, cell], units: "{value}"}
+      observed: {dims: [time, cell], units: "1"}
+    outputs:
+      filled: {dims: [time, cell], units: "{value}"}
+  settings: {max_modes: 20, tolerance: 0.001}
+  satisfies:
+    - {question: point_value, requirement: best_estimate_per_cell}
+  costs:
+    time: {expr: "I*r*T*N", basis: illustrative}
+    memory: {expr: "2*T*N", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: [missing_not_at_random, sampling_adequacy]
+  notations:
+    tex:
+      - '\mat{X}^{(k+1)} = \mat{M} \odot \mat{X} + (1 - \mat{M}) \odot \mat{U}_r \mat{S}_r \mat{V}_r^\top'
+    numpy: "u, s, vt = np.linalg.svd(filled, full_matrices=False); filled = np.where(observed, values, (u[:, :r] * s[:r]) @ vt[:r])"
+  sources:
+    - "Beckers and Rixen (2003), J. Atmos. Oceanic Technol. 20(12), 1839–1856"
+
+# An inversion over a grid of sources: the Jacobian, one transport run per unknown, and
+# the Gaussian posterior it gives in closed form.
+- id: perturbation_jacobian
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: observe
+  aliases: [Jacobian by finite perturbation, emission sensitivity matrix]
+  summary: >-
+    Build the matrix of how each observation responds to each unknown by running the
+    forward model once with each unknown raised by a unit, and once without.
+  hides: >-
+    One forward run per unknown, which sets the cost and so the number of unknowns. That
+    the response is linear, so one perturbation per unknown is the whole Jacobian; for
+    methane over weeks it is. The forward model's own transport error, which stays in
+    every column.
+  math: "K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ"
+  contract:
+    inputs:
+      locations: {dims: [obs, coord], units: "{length}"}
+    outputs:
+      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+  satisfies:
+    - question: point_value
+      requirement: linear_response_matrix
+      preconditions: {forward_model_available: true}
+  costs:
+    # E forward runs of R flops each.
+    time: {expr: "E*R", basis: illustrative}
+    memory: {expr: "M*E", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{unknown}"]}
+  requires: [linearisation]
+  notations:
+    tex:
+      - 'K_{ij} = \frac{\partial y_i}{\partial x_j} \approx \frac{F(\vect{x} + \delta \vect{e}_j)_i - F(\vect{x})_i}{\delta}'
+    numpy: "jacobian = np.stack([(forward(prior + delta * unit[j]) - forward(prior)) / delta for j in range(n_state)], axis=1)"
+  sources:
+    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"
+
+- id: analytical_bayesian_inversion
+  layer: general
+  part: strategy
+  rung: model
+  verb: quantify_source
+  aliases: [analytical inversion, optimal estimation]
+  summary: >-
+    Combine a prior estimate of the unknowns with observations through a linear forward
+    model, in closed form: the posterior mean, its error variance, and the averaging
+    kernel that says how much of each unknown the observations set.
+  hides: >-
+    That the forward model is linear and every error Gaussian, so the posterior is too. The
+    prior and observation error covariances, which set how far the answer leaves the prior;
+    a common fix scales the observation term by a factor chosen by eye. The trace of the
+    averaging kernel counts the independent pieces of information, and every unknown not
+    among them is the prior again.
+  math: "x̂ = x_A + G (y − K x_A),  G = S_A Kᵀ (K S_A Kᵀ + S_O)⁻¹;  Ŝ = (Kᵀ S_O⁻¹ K + S_A⁻¹)⁻¹;  A = I − Ŝ S_A⁻¹;  DOFS = tr A"
+  contract:
+    inputs:
+      jacobian: {dims: [obs, "{unknown}"], units: "{signal} / ({rate})"}
+      observations: {dims: [obs], units: "{signal}"}
+      prior_mean: {dims: ["{unknown}"], units: "{rate}"}
+      prior_variance: {dims: ["{unknown}"], units: "{rate}2"}
+    outputs:
+      posterior_mean: {dims: ["{unknown}"], units: "{rate}"}
+      posterior_variance: {dims: ["{unknown}"], units: "{rate}2"}
+      averaging_kernel: {dims: ["{unknown}", "{unknown}"], units: "1"}
+  settings: {observation_error_ppb: 15.0, regularisation_factor: 1.0}
+  satisfies:
+    - question: distribution
+      requirement: calibrated_interval_per_cell
+      preconditions: {linear_regime: true, prior_covariance_declared: true}
+  costs:
+    time: {expr: "M*E**2 + E**3", basis: illustrative}
+    memory: {expr: "M*E + E**2", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [information_content, non_uniqueness, error_propagation]
+  notations:
+    tex:
+      - '\hat{\vect{x}} = \vect{x}_A + \mat{G} (\vect{y} - \mat{K} \vect{x}_A)'
+      - '\hat{\mat{S}} = (\mat{K}^\top \mat{S}_O^{-1} \mat{K} + \mat{S}_A^{-1})^{-1}'
+      - '\mat{A} = \mat{I} - \hat{\mat{S}} \mat{S}_A^{-1}'
+    numpy: "posterior_cov = np.linalg.inv(jac.T @ (jac / obs_var[:, None]) + np.diag(1 / prior_var)); kernel = np.eye(n) - posterior_cov / prior_var"
+  sources:
+    - "Jacob et al. (2016), Atmos. Chem. Phys. 16, 14371–14396"
+    - "Varon et al. (2022), Geosci. Model Dev. 15, 5787–5805"

@@ -54,6 +54,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 
 ## Where it is used
 
+- `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
 

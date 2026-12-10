@@ -411,3 +411,38 @@
     tex:
       - "\\cos \\theta_s = \\sin \\varphi \\sin \\delta + \\cos \\varphi \\cos \\delta \\cos h"
     numpy: "cos_zenith = np.sin(lat) * np.sin(declination) + np.cos(lat) * np.cos(declination) * np.cos(hour_angle)"
+
+# Keep what is not already known: points with nothing within a radius in a reference set.
+- id: distance_anti_join
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: select
+  aliases: [anti-join within a radius]
+  summary: >-
+    Keep the points of one set that have no point of a second set within a radius.
+  hides: >-
+    The radius, which has to cover how far apart two records of the same thing can be
+    placed, and so the coarsest placing error of the instruments; too small and a known
+    source looks new, too large and a new source near a known one is missed.
+  math: "keep i when min_j ‖x_i − y_j‖ > ρ"
+  contract:
+    inputs:
+      left: {dims: ["{left}", coord], units: "{length}"}
+      right: {dims: ["{right}", coord], units: "{length}"}
+    outputs:
+      kept: {dims: ["{left}"], units: "1"}
+  settings: {radius_m: 500.0}
+  satisfies:
+    - {question: element_set, requirement: none_within_radius}
+  costs:
+    time: {expr: "20*n + 20*m", basis: illustrative}
+    memory: {expr: "n + m", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+    latency: {expr: "1", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{left}"]}
+  requires: [localisation_error]
+  notations:
+    tex:
+      - '\min_j \Vert \vect{x}_i - \vect{y}_j \Vert_2 > \rho'
+    scipy: "distance, _ = cKDTree(right).query(left); kept = distance > radius"

@@ -1,0 +1,44 @@
+# The gap-filling sentence of a field whose gaps are not random: clouds come with
+# weather, so what is seen is not a sample of what is hidden.
+id: fill_cloud_gaps_sst
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Fill the cloud gaps in a month of daily sea surface temperature images of a coastal sea,
+  and say how large the error is where clouds were.
+
+question:
+  kind: point_value
+  requirement: error_where_missing
+  needs: [cloud_shapes]
+
+declares:
+  # Cloud cover comes with the weather that also cools or warms the sea under it.
+  missing_at_random: false
+
+given:
+  sst_images: {}
+
+# What the gap error leaves out: how the error varies from cell to cell, and the cells
+# that no clear day ever saw.
+residue: [error_per_cell, never_observed_cells]
+
+# T days, N cells.
+sizes: {T: 31, N: 20000}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: fill_then_hold_out
+    status: accepted
+    connective: then
+    clauses:
+      - reconstruct_under_clouds
+      - estimate_gap_error
+
+alternatives:
+  - Map each day on its own by optimal interpolation from its clear cells, with a covariance fitted to clear days.
+  - Give an error for every filled cell, from the spread of fills over several held-out masks.

@@ -44,6 +44,8 @@ b_i = [a_i > r]
 - `estimate_heat_return_period`, clause `mark_exceedances`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `estimate_methane_flux`, clause `mask_plume`: unbound (no binding from the clause's nouns to its contract).
 - `find_heatwave_events`, clause `mark_hot_days`: admitted. It is in the plan selection chose.
+- `map_flood_extent`, clause `classify_flooded_cells`: wrong answer (asked for probability_per_cell; it gives one_label_per_cell).
+- `track_ocean_eddies`, clause `mark_eddy_cells`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

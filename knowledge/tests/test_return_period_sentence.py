@@ -91,6 +91,10 @@ def test_a_reading_cannot_be_read_with_the_other_readings_formula(knowledge_base
         "gev_return_period": "admitted",
         # not bound here, so not applied to the draws: one answer, no interval
         "gpd_poisson_return_period": "wrong_answer",
+        # the attribution sentence's ratio, likewise one answer when not lifted
+        "gev_probability_ratio": "wrong_answer",
+        # a factorisation, offered under the core verb transformation
+        "singular_value_decomposition": "wrong_answer",
     }
 
 
@@ -110,8 +114,9 @@ def test_a_fit_takes_two_steps_from_the_assimilation(knowledge_base):
     with_errors = knowledge_base["variational_assimilation_laplace"]["steps"]
     assert "laplace_covariance" in with_errors
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    # The third is the resampling, which the sea level trend also loops over.
-    assert rows[SENTENCE].shared_strategies == 3
+    # The third is the resampling, which the sea level trend also loops over, and the
+    # fourth the threshold mark, which the eddy sentence uses.
+    assert rows[SENTENCE].shared_strategies == 4
 
 
 def test_the_annual_maxima_carry_their_years_along(knowledge_base):

@@ -54,9 +54,12 @@ P = {p : [min_p, max_p] ∩ [a, b] ≠ ∅};  S = {i ∈ rows(P) : a ≤ key_i �
 
 ## Where it is used
 
+- `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives key_in_range).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives key_in_range).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: admitted. It is in the plan selection chose.
+- `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives key_in_range).
+- `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives key_in_range).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives key_in_range).

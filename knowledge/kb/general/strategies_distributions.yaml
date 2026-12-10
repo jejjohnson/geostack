@@ -386,3 +386,43 @@
       - 'T(z; u) = \frac{1}{\lambda(u) [1 + \xi (z - z_0) / \sigma]^{-1/\xi}}'
       - '\lambda(u) = \exp(\beta_0 + \beta_1 u)'
     scipy: "1 / (rate * stats.genpareto.sf(level - threshold, shape, scale=scale))"
+
+# How much more likely an event became: the same fitted distribution, read at two values
+# of its covariate.
+- id: gev_probability_ratio
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: summarise_distribution
+  aliases: [probability ratio, risk ratio]
+  summary: >-
+    How many times more likely a block maximum above a level is at one value of the
+    covariate than at another, from the parameters of a generalised extreme value
+    distribution whose location moves with the covariate.
+  hides: >-
+    That the other climate is the fitted one with its covariate set lower, so the answer is
+    only as good as the linear shift with the covariate. When the level lies beyond the
+    upper end of one distribution the ratio is infinite. One set of parameters, one
+    answer: its error comes from applying it to every draw.
+  math: "PR = p₁ / p₀,  p_k = 1 − G(z; μ₀ + μ₁ u_k, σ, ξ)"
+  contract:
+    inputs:
+      parameters: {dims: [param], units: "{parameter}"}
+      level: {dims: [], units: "{value}"}
+      covariate: {dims: ["{epoch}"], units: "{covariate}"}
+    outputs:
+      ratio: {dims: [], units: "1"}
+  satisfies:
+    - {question: point_value, requirement: best_estimate}
+  costs:
+    time: {expr: "100*p", basis: illustrative}
+    memory: {expr: "p", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [extreme_value_limit, counterfactual]
+  notations:
+    tex:
+      - '\mathrm{PR} = \frac{1 - G(z; \mu_0 + \mu_1 u_1, \sigma, \xi)}{1 - G(z; \mu_0 + \mu_1 u_0, \sigma, \xi)}'
+    scipy: "ratio = stats.genextreme.sf(level, -shape, loc=loc0 + slope * now, scale=scale) / stats.genextreme.sf(level, -shape, loc=loc0 + slope * then, scale=scale)"
+  sources:
+    - "Philip et al. (2020), Adv. Stat. Clim. Meteorol. Oceanogr. 6, 177–203"

@@ -1,0 +1,49 @@
+# The first sentence that inverts for a whole field of sources through a transport
+# model, and says how much of its answer is the data and how much the prior.
+id: invert_basin_emissions
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a month of TROPOMI-like soundings over a basin and a prior inventory, estimate the
+  emissions of each 25 km cell with its posterior error, and say how many independent
+  pieces of information the soundings gave.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval_per_cell
+  needs: [averaging_kernel]
+
+declares:
+  # Methane's chemistry is slow over a month, so its columns respond linearly to emissions.
+  linear_regime: true
+  forward_model_available: true
+  prior_covariance_declared: true
+
+given:
+  xch4_soundings: {}
+  prior_inventory: {}
+
+# What the inversion leaves out: the methane entering the basin's boundaries, and the
+# transport model's own error, which a fixed observation error stands in for.
+residue: [boundary_conditions, transport_model_error]
+
+# E grid cells of the basin, M soundings.
+sizes: {E: 1000, M: 60000}
+
+budgets:
+  time_seconds: 7200
+platform: workstation_16gb
+
+parses:
+  - id: select_jacobian_invert
+    status: accepted
+    connective: then
+    clauses:
+      - select_valid_soundings
+      - build_transport_jacobian
+      - invert_emissions_analytically
+
+alternatives:
+  - Invert with a variational method and an adjoint, which needs no Jacobian and scales to many more cells, but gives no averaging kernel without extra work.
+  - Merge cells the soundings cannot tell apart before inverting, so that every unknown left is set by the data.

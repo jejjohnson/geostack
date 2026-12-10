@@ -70,6 +70,7 @@ Caveats, not costs: selection ranks plans on the declared numbers above, and eac
 ## Where it is used
 
 - `estimate_methane_flux`, clause `quantify_flux`: admitted. No plan with it is feasible: error 0.52 over 0.25.
+- `invert_basin_emissions`, clause `invert_emissions_analytically`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate, calibrated_interval).
 
 ## In GeoStack
 

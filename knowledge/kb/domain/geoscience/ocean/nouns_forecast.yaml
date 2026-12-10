@@ -1,0 +1,20 @@
+# Domain layer, geoscience, ocean: nouns of the sea level forecast sentence.
+- id: sla_record
+  layer: domain
+  part: noun
+  is: scalar_time_grid_field
+  summary: The daily maps of sea level anomaly up to the day a forecast starts.
+  declares: {units: "m"}
+- id: sla_hindcasts
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [start, cell]
+  summary: The map forecast ten days ahead from each day of the past year, as if it had been made then.
+  declares: {units: "m"}
+- id: forecast_beats_persistence
+  layer: domain
+  part: noun
+  is: decision
+  summary: Whether the forecasts have a smaller squared error than persisting the latest map, over the same days.
+  declares: {units: "1"}

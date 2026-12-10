@@ -32,3 +32,9 @@
 - {id: independent_errors, layer: core, part: property, type: boolean, summary: "the misfit of one sample says nothing about the misfit of the next"}
 - {id: well_sampled, layer: core, part: property, type: boolean, summary: "no gap between two samples is longer than the shortest variation that is asked about"}
 - {id: footprints_available, layer: core, part: property, type: boolean, summary: the outline of each candidate source is given and not only one point}
+- {id: away_from_equator, layer: core, part: property, type: boolean, summary: "every cell asked about lies far enough from the equator for the Coriolis parameter to dominate"}
+- {id: missing_at_random, layer: core, part: property, type: boolean, summary: "whether a value is missing does not depend on what the value would have been"}
+- {id: bimodal_histogram, layer: core, part: property, type: boolean, summary: "the values of the whole field fall into two well-separated groups"}
+- {id: detection_probability_known, layer: core, part: property, type: boolean, summary: "the probability that a source of a given rate is detected is given as a curve"}
+- {id: paired_samples, layer: core, part: property, type: boolean, summary: "the two things compared were measured on the same samples"}
+- {id: chance_agreement_negligible, layer: core, part: property, type: boolean, summary: "two raters would rarely agree on a label by chance, because no label dominates"}

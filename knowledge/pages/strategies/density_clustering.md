@@ -4,11 +4,9 @@ Also called: DBSCAN.
 
 Taught in: algorithms (chapter 9).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `classification`.
+Verb: `cluster`, a kind of `classification`.
 Rung: algorithm.
 Layer: general.
 
@@ -30,7 +28,7 @@ x_i is a core point when |{ j : ‖x_i − x_j‖ ≤ ε }| ≥ m; a cluster is 
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `points` | ({element}, feature) | `{length}` |
+| input | `points` | ({element}, coord) | `{length}` |
 | output | `label` | ({element}) | `1` |
 
 Settings: `radius` = `500.0`, `min_neighbours` = `5`.
@@ -48,6 +46,10 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 | time | `40*n` | illustrative |
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `group_detections_into_sources`, clause `cluster_plumes_into_sources`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

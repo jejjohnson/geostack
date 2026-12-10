@@ -35,6 +35,9 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         "learned_interpolator": "undetermined",
         # The straight line of the tides sentence maps too, and gives no error.
         "linear_interpolation": "wrong_answer",
+        # The gap filling of the sea surface temperature sentence fills a stack of
+        # images, and gives no error either.
+        "eof_reconstruction": "wrong_answer",
     }
 
 
