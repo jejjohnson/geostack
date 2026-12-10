@@ -98,18 +98,16 @@ def fragment(*names: str, out: Path = FRAGMENTS) -> None:
 
 
 COURSES = DEFAULT_ROOT.parent.parent / "docs" / "courses"
+LEXICON = DEFAULT_ROOT.parent.parent / "docs" / "design" / "pages" / "lexicon.html"
 
 
 @app.command
-def lexicon(
-    out: Path = DEFAULT_ROOT.parent / "_build" / "lexicon.html",
-    courses: Path = COURSES,
-) -> None:
+def lexicon(out: Path = LEXICON, courses: Path = COURSES) -> None:
     """Write the Lexicon: one HTML page of the dictionary, encyclopedia, grammar
     and literature, with a progress board for each.
 
-    The page is not committed: it is written under ``_build`` and holds the
-    entries as they are when the command runs.
+    The page is written where the docs link to it, and the docs build writes it
+    again each time; it is not committed. The same entries give the same bytes.
     """
     knowledge_base = entries.load(DEFAULT_ROOT)
     path = browsing.write_lexicon(knowledge_base, courses, out)

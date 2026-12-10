@@ -50,11 +50,12 @@ It is an experiment in the geobench repository, and its results enter the encycl
 
 | Page | Holds | Read it when | State |
 | --- | --- | --- | --- |
+| [The Lexicon](#design-knowledge-base-lexicon) | the knowledge base read as four books, with a progress board each; [open it](./pages/lexicon.html) | you want to browse the entries, or see how far each book has come | built; written from the entries at every docs build |
 | [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
 | [Eleven sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
 
-Read the first sentence of the worked page before the design if you have ten minutes, and the design first if you have an hour.
+Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
 
 ## The literature
 
@@ -104,7 +105,7 @@ python -m geokb lexicon    # the Lexicon: dictionary, encyclopedia, grammar, lit
 python -m geokb render     # one Markdown page per method
 ```
 
-`lexicon` writes one page for a phone or a laptop: a progress board, then a tab for each book.
-It is not part of this site, because it holds the entries as they are when the command runs.
+`lexicon` writes [the Lexicon](#design-knowledge-base-lexicon), one page for a phone or a laptop: a progress board, then a tab for each book.
+The docs build writes it from the entries at every push to `main`, so [the copy on this site](./pages/lexicon.html) is always current.
 
 The counts, the tests and what each command checks are in the last sections of [the design](#design-knowledge-base), under "What exists".

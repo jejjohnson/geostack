@@ -963,15 +963,9 @@ Two decisions of 10 Dec 2026 fix it, agreed and not built (Next steps): selectio
 
 ### The Lexicon
 
-`python -m geokb lexicon` writes the page that shows the books, one tab each, with progress as the landing page.
-
-| Tab | Shows |
-| --- | --- |
-| Progress | a board per book: the dictionary's coverage (hides, equation, code, linked, attested), the literature's sentences, readings and chapters, the grammar's verbs, nouns and properties that some sentence exercises, and the encyclopedia's claims by source |
-| Dictionary | methods, words and links to the stack; an entry page with its meaning, notations, contract, preconditions, links, attestations and the claims about it |
-| Encyclopedia | every claim, grouped by source, by what it is about or by verb |
-| Grammar | the parts of speech, the verb tree with the nouns each verb takes in the literature, the properties with who needs and who declares them, and the gaps |
-| Literature | the sentences by application with their parses, verdicts and plans, and the chapters that teach blocks |
+The Lexicon is the page that shows the knowledge base: one HTML file in the four books, one tab each, with a progress board per book as its landing page.
+Its dictionary counts the language only; bench runs and measurements are claims in its encyclopedia, and the bench's progress is geobench's results page.
+[The Lexicon](#design-knowledge-base-lexicon) says what each tab and board shows and how the page is written from the entries at every docs build.
 
 ## Four uses: document, learn, decipher, improve
 

@@ -109,6 +109,7 @@ project:
     - title: Knowledge base
       children:
         - file: docs/design/knowledge_base_hub.md
+        - file: docs/design/knowledge_base_lexicon.md
         - title: Design
           children:
             - file: docs/design/knowledge_base.md
