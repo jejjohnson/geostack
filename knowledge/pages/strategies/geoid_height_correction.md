@@ -2,8 +2,6 @@
 
 Taught in: geospatial (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `convert_units`, a kind of `transformation`.
@@ -44,6 +42,12 @@ H = h − N(λ, φ)
 | time | `2*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).
+- `heights_above_the_geoid`, clause `subtract_geoid`: admitted. It is in the plan selection chose.
+- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).
 
 ## In GeoStack
 

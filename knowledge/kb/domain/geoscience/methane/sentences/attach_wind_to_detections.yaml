@@ -1,0 +1,37 @@
+# From the databases course, time series (chapter 4), and the algorithms course,
+# irregular time (chapter 10): a join on time, where no two times are equal.
+id: attach_wind_to_detections
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a year of plume detections and an hourly wind record, give each detection the
+  wind valid at or before its time, if that wind is no older than an hour.
+
+question:
+  kind: assignment
+  requirement: latest_at_or_before
+  needs: [wind_record_times]
+
+given:
+  detection_times: {}
+  wind_record_times: {}
+
+residue: [wind_at_the_plume_height, interpolation_between_steps]
+
+sizes: {P: 5000, H: 8760}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: as_of
+    status: accepted
+    connective: then
+    clauses:
+      - attach_wind_steps
+
+alternatives:
+  - Interpolate the wind between the steps on either side, which needs both and gives a value no record holds.
+  - Join on the nearest step in either direction, which can use a wind from after the overpass.

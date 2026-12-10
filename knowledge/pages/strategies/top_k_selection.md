@@ -47,6 +47,7 @@ Settings: `k` = `10`.
 - `find_dominant_tides`, clause `rank_tides`: admitted. It is in the plan selection chose.
 - `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives largest_k).
 - `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives largest_k).
+- `rerun_after_an_input_changes`, clause `order_stale_steps`: wrong answer (asked for dependencies_first; it gives largest_k).
 
 ## In GeoStack
 

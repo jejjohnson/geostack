@@ -45,6 +45,7 @@ What happens to ties, and that an order says nothing about how far apart two nei
 - `find_dominant_tides`, clause `rank_tides`: wrong answer (asked for largest_k; it gives descending_by_key).
 - `find_scenes_over_site`, clause `order_scenes_newest_first`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `rank_facilities`: admitted. It is in the plan selection chose.
+- `rerun_after_an_input_changes`, clause `order_stale_steps`: wrong answer (asked for dependencies_first; it gives descending_by_key).
 
 ## In GeoStack
 

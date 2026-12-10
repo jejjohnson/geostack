@@ -1,0 +1,37 @@
+# From the algorithms course, sketching (chapter 23): a count over more values than
+# memory holds, where an answer within a few per cent is enough.
+id: count_sources_seen
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a decade of detections by every instrument, about twenty billion rows, say how
+  many distinct sources were seen, to within 2 %.
+
+question:
+  kind: cardinality
+  requirement: approximate_count
+  needs: [tolerance]
+
+given:
+  detection_source_ids: {}
+
+residue: [sources_never_detected]
+
+sizes: {D: 2.0e+10}
+
+budgets:
+  time_seconds: 3600
+  relative_tolerance: 0.02
+platform: workstation_16gb
+
+parses:
+  - id: count_distinct
+    status: accepted
+    connective: then
+    clauses:
+      - count_distinct_sources
+
+alternatives:
+  - Count per year and per instrument, and merge the sketches, which a hash set cannot do without its memory.
+  - Count exactly on a cluster, splitting the identifiers by hash.

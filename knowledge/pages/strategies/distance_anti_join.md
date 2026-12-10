@@ -45,8 +45,10 @@ Settings: `radius_m` = `500.0`.
 ## Where it is used
 
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives none_within_radius).
+- `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives none_within_radius).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives none_within_radius).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives none_within_radius).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: wrong answer (asked for no_false_negatives; it gives none_within_radius).
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives none_within_radius).
 - `group_detections_into_sources`, clause `flag_new_sources`: admitted. It is in the plan selection chose.
 - `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives none_within_radius).

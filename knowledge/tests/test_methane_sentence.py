@@ -70,6 +70,8 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "split_based_mixture": "wrong_answer",
         "global_mixture": "wrong_answer",
         "singular_value_decomposition": "wrong_answer",
+        # the geoid's subtraction, offered for the same narrower verb
+        "geoid_height_correction": "wrong_answer",
     }
 
 

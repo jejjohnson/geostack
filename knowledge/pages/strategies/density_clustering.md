@@ -50,6 +50,7 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 ## Where it is used
 
 - `group_detections_into_sources`, clause `cluster_plumes_into_sources`: admitted. It is in the plan selection chose.
+- `group_facilities_into_networks`, clause `group_by_pipelines`: wrong answer (asked for same_group; it gives density_connected).
 
 ## In GeoStack
 

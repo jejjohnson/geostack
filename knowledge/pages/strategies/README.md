@@ -8,6 +8,8 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`budget_residual`](budget_residual.md) | primitive | Add up everything that enters, leaves and is stored in a region, and see what is left over. |
 | [`count_distinct_sketch`](count_distinct_sketch.md) | algorithm | Estimate how many different values a stream holds, in a few kilobytes, from the longest run of leading zeros seen among their hashes. |
+| [`distributed_mean`](distributed_mean.md) | algorithm | A mean over more values than fit in memory: each worker reads its files and returns a sum and a count, and the pairs are added in any order. |
+| [`exact_distinct_count`](exact_distinct_count.md) | primitive | Put every value in a hash set and count the set. |
 | [`extent_along_direction`](extent_along_direction.md) | primitive | Length of a mask measured along one direction. |
 | [`gauss_quadrature`](gauss_quadrature.md) | algorithm | Integrate a smooth function from its values at a few chosen points, placed so that polynomials of high degree come out exact. |
 | [`group_by_aggregate`](group_by_aggregate.md) | primitive | Split rows by a key and reduce each group to one row. |
@@ -18,6 +20,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`prefix_sum`](prefix_sum.md) | primitive | The running total of a sequence: each output is the sum of everything up to it. |
 | [`pyramid_downsample`](pyramid_downsample.md) | algorithm | Build coarser copies of a grid by averaging blocks of cells, each level at half the resolution of the one below. |
 | [`region_summary`](region_summary.md) | primitive | A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value. |
+| [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md) | algorithm | A reduction over a sliding window from one pass: take the running total once, and each window's value is the difference of two totals. |
 | [`sample_maximum`](sample_maximum.md) | primitive | The largest value of a sample. |
 | [`sample_mean`](sample_mean.md) | primitive | The average of a sample. |
 | [`stitch_patches`](stitch_patches.md) | algorithm | Put processed patches back into one array, blending them where they overlap. |
@@ -79,6 +82,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`median_and_mad`](median_and_mad.md) | primitive | The middle value of a sample, and a spread taken from the middle of the distances to it, which a few extreme members cannot move. |
 | [`median_filter`](median_filter.md) | algorithm | Replace each cell by the middle value of its neighbourhood. |
 | [`monte_carlo_estimate`](monte_carlo_estimate.md) | algorithm | Estimate an average over a distribution by averaging over random draws from it. |
+| [`monte_carlo_propagation`](monte_carlo_propagation.md) | algorithm | Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw through the function, and taking the spread of the outputs. |
 | [`optimal_interpolation`](optimal_interpolation.md) | primitive | Best linear unbiased estimate of a zero-mean field from noisy point observations, with its error variance. |
 | [`ordinary_least_squares`](ordinary_least_squares.md) | algorithm | Fit the weights of a linear model by making the sum of squared misfits as small as it can be. |
 | [`percent_agreement`](percent_agreement.md) | primitive | The share of elements two raters label the same, with an interval from resampling the scenes. |
@@ -104,6 +108,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`bloom_filter_membership`](bloom_filter_membership.md) | algorithm | Test whether a value may be in a set, using a few bits per stored value: it can say yes wrongly, and never no wrongly. |
 | [`deduplicate_by_key`](deduplicate_by_key.md) | primitive | Keep one row for each key and drop the repeats. |
 | [`distance_anti_join`](distance_anti_join.md) | primitive | Keep the points of one set that have no point of a second set within a radius. |
+| [`exact_membership`](exact_membership.md) | primitive | Put every stored key in a hash set, and answer each query exactly. |
 | [`flag_predicate`](flag_predicate.md) | primitive | Keep the elements whose quality flag passes. |
 | [`index_range_scan`](index_range_scan.md) | algorithm | Fetch the rows whose key lies in a range by walking an ordered index, without reading the rest of the table. |
 | [`minimum_run_length`](minimum_run_length.md) | primitive | Keep the marked steps of a sequence that sit in a run of at least L marked steps in a row. |
@@ -149,6 +154,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | Strategy | Rung | What it does |
 | --- | --- | --- |
 | [`as_of_join`](as_of_join.md) | algorithm | Pair each row with the latest row of another table at or before its time. |
+| [`ball_tree_radius_query`](ball_tree_radius_query.md) | algorithm | Build a tree that splits the stored points into nested regions, then for each query visit only the regions that reach within the radius. |
 | [`binary_search`](binary_search.md) | primitive | Find where a value belongs in a sorted list by halving the range that can hold it. |
 | [`containment_join`](containment_join.md) | primitive | Pair each point with the outline it falls inside, or with none. |
 | [`content_addressed_cache`](content_addressed_cache.md) | primitive | Skip a computation when its result for the same inputs is already stored, by looking it up under a hash of those inputs. |

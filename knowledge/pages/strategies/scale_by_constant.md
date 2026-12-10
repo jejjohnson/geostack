@@ -45,6 +45,7 @@ Settings: `factor` = `None`.
 ## Where it is used
 
 - `estimate_methane_flux`, clause `convert_column_units`: admitted. It is in the plan selection chose.
+- `heights_above_the_geoid`, clause `subtract_geoid`: wrong answer (asked for height_above_the_geoid; it gives physical_units_per_cell).
 - `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

@@ -2,8 +2,6 @@
 
 Taught in: data structures (chapter 13).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `matching`.
@@ -29,7 +27,8 @@ And that the saving comes from the answer being small: a query that overlaps mos
 | --- | --- | --- | --- |
 | input | `start` | ({element}) | `{time}` |
 | input | `end` | ({element}) | `{time}` |
-| output | `overlapping` | ({hit}) | `1` |
+| input | `queries` | ({query}) | `{time}` |
+| output | `overlapping` | ({query}, {element}) | `1` |
 
 ## What it can answer
 
@@ -44,6 +43,15 @@ And that the saving comes from the answer being small: a query that overlaps mos
 | time | `20*n + 20*m` | illustrative |
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives overlaps_the_query).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives overlaps_the_query).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: admitted. It is in the plan selection chose.
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives overlaps_the_query).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives overlaps_the_query).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives overlaps_the_query).
 
 ## In GeoStack
 

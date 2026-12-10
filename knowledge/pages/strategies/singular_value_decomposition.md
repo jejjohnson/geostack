@@ -56,6 +56,7 @@ A step of [`eof_reconstruction`](eof_reconstruction.md), [`linear_inverse_model`
 - `estimate_heat_return_period`, clause `read_exceedance_return_period`: wrong answer (asked for calibrated_interval; it gives orthogonal_factors).
 - `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives orthogonal_factors).
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives orthogonal_factors).
+- `heights_above_the_geoid`, clause `subtract_geoid`: wrong answer (asked for height_above_the_geoid; it gives orthogonal_factors).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives orthogonal_factors).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives orthogonal_factors).
 - `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives orthogonal_factors).

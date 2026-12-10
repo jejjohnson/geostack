@@ -2,8 +2,6 @@
 
 Taught in: orchestration (chapter 12).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `ordering`.
@@ -43,6 +41,14 @@ an order π with π(u) < π(v) for every edge u → v
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `find_dominant_tides`, clause `rank_tide_frequencies`: wrong answer (asked for largest_k; it gives dependencies_first).
+- `find_dominant_tides`, clause `rank_tides`: wrong answer (asked for largest_k; it gives dependencies_first).
+- `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives dependencies_first).
+- `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives dependencies_first).
+- `rerun_after_an_input_changes`, clause `order_stale_steps`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

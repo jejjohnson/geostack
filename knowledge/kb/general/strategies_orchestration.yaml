@@ -80,7 +80,6 @@
   part: strategy
   rung: algorithm
   verb: accumulation
-  status: seed
   courses:
     - {name: orchestration, chapter: 9, family: task_graphs_and_distributed_runtimes}
     - {name: orchestration, chapter: 3, family: stream}
@@ -122,7 +121,6 @@
   part: strategy
   rung: algorithm
   verb: ordering
-  status: seed
   courses:
     - {name: orchestration, chapter: 12, family: orchestration_dags_schedules_and_backfills}
   scales: [in_memory]
@@ -194,7 +192,6 @@
   part: strategy
   rung: algorithm
   verb: traversal
-  status: seed
   courses:
     - {name: orchestration, chapter: 13, family: caching_and_incremental_recompute}
   scales: [at_rest]
@@ -224,3 +221,37 @@
       - "\\text{stale} = \\{ v : \\text{a path joins a changed node to } v \\}"
     networkx: "stale = nx.descendants(graph, changed) | {changed}"
     dvc: "dvc repro"
+
+- id: distributed_mean
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: accumulation
+  aliases: [mean by map and reduce]
+  summary: >-
+    A mean over more values than fit in memory: each worker reads its files and returns a
+    sum and a count, and the pairs are added in any order.
+  hides: >-
+    That the partial results combine in any order, which a sum and a count do and a median
+    does not. Floating-point sums in a different order give slightly different answers.
+  math: "x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p"
+  steps: [map_reduce]
+  connective: for_each
+  contract:
+    inputs:
+      values: {dims: ["{sample}"], units: "{value}"}
+    outputs:
+      mean: {dims: [], units: "{value}"}
+  satisfies:
+    - {question: point_value, requirement: mean_of_a_sample}
+  costs:
+    time: {expr: "2*n/W", basis: illustrative}
+    memory: {expr: "B", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{sample}"]}
+  requires: []
+  scales: [distributed]
+  notations:
+    tex:
+      - '\bar{x} = \frac{\sum_p S_p}{\sum_p n_p}'
+    dask: "mean = values.sum().compute() / values.size"

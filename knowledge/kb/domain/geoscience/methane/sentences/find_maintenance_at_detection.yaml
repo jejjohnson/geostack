@@ -1,0 +1,37 @@
+# From the data structures course, interval structures (chapter 13), and the databases
+# course, events and detections (chapter 8): which windows of time hold a moment.
+id: find_maintenance_at_detection
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each plume detection of a year, list the maintenance events reported at the
+  facilities whose time window contains the detection's time.
+
+question:
+  kind: element_set
+  requirement: overlaps_the_query
+  needs: [maintenance_reports]
+
+given:
+  detection_times: {}
+  maintenance_windows: {}
+
+residue: [unreported_maintenance, facility_of_each_event]
+
+sizes: {P: 5000, E: 3000}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: window_query
+    status: accepted
+    connective: then
+    clauses:
+      - find_maintenance_covering_detections
+
+alternatives:
+  - Join on the facility first, so only that facility's events are searched.
+  - Allow a margin of an hour on each side of a window, for clocks that disagree.

@@ -2,8 +2,6 @@
 
 Taught in: databases (chapter 19).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, at rest.
 
 Verb: `select`, a kind of `filtering`.
@@ -45,6 +43,20 @@ for each key g, keep argmax_{i : k_i = g} t_i
 | time | `20*n` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives one_row_per_key).
+- `deduplicate_delivered_detections`, clause `keep_latest_version`: admitted. It is in the plan selection chose.
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives one_row_per_key).
+- `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: wrong answer (asked for no_false_negatives; it gives one_row_per_key).
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives one_row_per_key).
+- `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives one_row_per_key).
+- `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
+- `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives one_row_per_key).
 
 ## In GeoStack
 

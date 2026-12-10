@@ -4,11 +4,9 @@ Also called: delta method.
 
 Taught in: numerical methods (chapter 29), maths (chapter 8), geospatial (chapter 16).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: primitive.
 Layer: general.
 
@@ -36,7 +34,7 @@ And that inputs with related errors need the whole covariance, not the variances
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `distribution` | `first_order_spread` | none |
+| `distribution` | `spread_through_a_function` | `linear_regime` = True |
 
 ## Costs
 
@@ -45,6 +43,10 @@ And that inputs with related errors need the whole covariance, not the variances
 | time | `n**2 * m` | illustrative |
 | memory | `n*m` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (needs linear_regime = True; declared False).
 
 ## In GeoStack
 

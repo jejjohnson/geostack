@@ -38,3 +38,5 @@
 - {id: detection_probability_known, layer: core, part: property, type: boolean, summary: "the probability that a source of a given rate is detected is given as a curve"}
 - {id: paired_samples, layer: core, part: property, type: boolean, summary: "the two things compared were measured on the same samples"}
 - {id: chance_agreement_negligible, layer: core, part: property, type: boolean, summary: "two raters would rarely agree on a label by chance, because no label dominates"}
+- {id: evenly_spread, layer: core, part: property, type: boolean, summary: "the points are spread with roughly even density, so a fixed grid of cells holds about as many in each"}
+- {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}

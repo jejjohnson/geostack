@@ -1,7 +1,7 @@
-# Twenty-four sentences, worked
+# Thirty-nine sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for twenty-four problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for thirty-nine problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -38,6 +38,7 @@ How the design came to its present form is in the repository's history and in th
 | Compare two detectors | 1 | evidence that is paired, a test that ignores the pairing |
 | Measure labeller agreement | 1 | agreement that chance gives |
 | Choose scenes to label | 1 | a cost that is a person's time, a sample that is no longer random |
+| Fifteen sentences from the courses' tables of contents | 1 or 2 each | joins on time and on intervals, spatial indexes, graph walks, flows, sketches, sliding windows, reductions over more than memory holds |
 
 ## 1. Estimating a methane flux
 
@@ -1100,6 +1101,65 @@ No new question kind was needed: the eleven there already were cover all thirtee
 - Strategies whose verb is a core verb are judged for every clause of that core: the singular value decomposition, bound as a step, now shows as a wrong answer beside the methane flux's unit conversion and the return period's summary.
 - The persistence mean, the binned detection share and the random holdout are in the knowledge base to be ruled out. They are what is often done, and the knowledge base says why not here.
 - The attribution sentence is the observational step of the protocol only; the climate models it also asks for are in the residue.
+
+## 25 to 39. Sentences from the courses' tables of contents
+
+The first eleven sentences were written from the design, and the next thirteen from the applications' papers.
+These fifteen were taken from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses: for a chapter, the operation a monitoring system or an archive runs every day that the chapter teaches.
+Each binds at least one method the course seeded, eighteen in all, and each keeps the course and chapter that teach it.
+Where these sentences differ from the rest is in what decides: a method's answer type, the platform's memory, or one declared property, rarely a declared error.
+
+| # | Sentence | From | Plan | What decides |
+| --- | --- | --- | --- | --- |
+| 25 | Give each plume detection the wind valid at or before its time, no older than an hour | databases ch. 4, algorithms ch. 10 | as-of join | exact-key joins (hash, sort-merge) give nothing, since no two times are equal |
+| 26 | For each of 60 000 soundings, list the facilities within 5 km | algorithms ch. 5, data structures ch. 15 | ball tree, radius query | a fixed grid of cells needs points `evenly_spread`, and facilities crowd; declared even, the grid is cheaper and wins |
+| 27 | List every node upstream of a leak on the pipeline network, nearest first by segments | algorithms ch. 7 | breadth-first search | depth-first search lists in the order it discovers, not by hops |
+| 28 | Group the facilities of a basin into the networks pipelines join | data structures ch. 16 | union-find | the only method that answers with one group per joined set |
+| 29 | Assign tomorrow's 8 overpass slots to 40 sites so the expected detections are most | algorithms ch. 7 and 16 | cheapest flow | maximum flow (still a seed) gives a throughput, not a plan |
+| 30 | Count the distinct sources in twenty billion detections, within 2 % | algorithms ch. 23 | count-distinct sketch | an exact hash set needs 480 GB on a 16 GB workstation; the sketch's 2 % meets the tolerance |
+| 31 | Give the variance of a plume's flux from the wind's error, when the effective wind is a logarithm of the wind | algorithms ch. 22, numerical methods ch. 29 | Monte Carlo propagation | the slope at the mean needs `linear_regime`, and the logarithm bends |
+| 32 | For each detection, list the maintenance events whose window contains its time | data structures ch. 13, databases ch. 8 | interval tree | the as-of join of sentence 25 gives the latest event before, not the one that holds the moment |
+| 33 | Keep one row per delivered detection, the one issued last | databases ch. 19 | deduplicate by key | the other selections keep what passes a test of its own values |
+| 34 | Give the mean of a decade of soundings, a hundred billion values in a hundred thousand files | orchestration ch. 9 | map and reduce | the plain mean holds every value: 800 GB |
+| 35 | Give each day the mean of the 31 days around it, at a Mediterranean buoy | algorithms ch. 12, databases ch. 13 | running totals | both admitted; one pass of running totals (3 n) beats reading each window again (31 n) |
+| 36 | Give each day the highest maximum of the 7 days ending on it, at a Spanish station | databases ch. 13 | window aggregate | running totals need an `invertible_reduction`, and a maximum cannot be undone |
+| 37 | Say which of five million offered scenes are certainly not among two billion archived | data structures ch. 12 | Bloom filter | an exact set needs 48 GB; the filter's false positives are allowed and its false negatives impossible |
+| 38 | When the wind product changes, list the pipeline's steps to rerun, each after what it reads | orchestration ch. 12 and 13 | incremental recompute, then topological sort | the two clauses each have one method; the other walks and sorts answer another order |
+| 39 | Give one cycle's along-track sea surface heights above the geoid, not the ellipsoid | geospatial ch. 2 | geoid correction | a scale by a constant changes units, and this is a subtraction of another field |
+
+Sentences 35 and 36 are the same clause shape with one property changed: a sum can be undone by a subtraction, a maximum cannot, and the faster method follows.
+Sentences 30, 34 and 37 are the first where the platform decides: the method that is right on a larger machine is ruled out by its memory here.
+Two verbs were narrowed on binding, as the seeds' limits below foresaw: union-find moved to `cluster`, and the two ways of carrying an error, with the sampler they share, to a new `propagate_uncertainty`, so that neither is offered for every clause of its core verb.
+
+### What they reused, and what they had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| Seeds bound | 18 | as-of join, breadth- and depth-first search, grid index, union-find, cheapest flow, count-distinct sketch, linear error propagation, Monte Carlo estimate, prefix sum, window aggregate, Bloom filter, interval tree, deduplicate by key, topological sort, incremental recompute, map and reduce, geoid correction |
+| Contracts edited on binding | 5 | the two walks read a start node; the interval tree reads the query times and answers per query; the grid index needs evenly spread points; linear error propagation answers the spread through a function, for a linear one; the window aggregate's cost counts the window |
+| Verbs narrowed | 4 strategies, 1 new verb | union-find to `cluster`; linear error propagation, Monte Carlo estimate and Monte Carlo propagation to `propagate_uncertainty` |
+| Older strategies reused | 1 | the sample mean, ruled out by memory in sentence 34 |
+| Added, domain | 41 nouns, 16 clauses, 15 sentences | methane 28, 10 and 10; extremes 4, 2 and 2; geoapps 4, 2 and 1; ocean 3, 1 and 1; catalogue 2, 1 and 1 |
+| Added, core | 2 properties | `evenly_spread`, `invertible_reduction` |
+| Added, general | 1 verb, 6 strategies | `propagate_uncertainty`; the ball tree's radius query, the exact distinct count, Monte Carlo propagation, the running window by prefix sums, exact membership, the distributed mean |
+
+### In the code
+
+| Method | GeoStack | Status | How it differs |
+| --- | --- | --- | --- |
+| ball tree radius query | xrops `_build_tree` | read | a private helper that builds a tree for nearest-neighbour interpolation; no radius query of its own |
+| Monte Carlo propagation | integrix `monte_carlo` | read | an expectation from draws already made; drawing and pushing through the function are the caller's |
+| distributed mean | pipekit `Map`, `Fold` | read | a general map and fold; the sum and count are the caller's |
+| exact distinct count, exact membership, running window by prefix sums | none | searched, not found | |
+
+The eighteen seeds kept the links or searches they had as seeds.
+
+### Limits
+
+- Most of these answers are exact, so their declared error is zero and selection ranks them by time and memory alone. Where two exact methods are both admitted (sentences 35, and 26 when the points are spread evenly) that is what the courses teach, and what the entries can say.
+- Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
+- A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
+- The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
 
 ## Across the first seven sentences
 

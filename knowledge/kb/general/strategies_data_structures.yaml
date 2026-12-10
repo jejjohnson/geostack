@@ -88,7 +88,6 @@
   part: strategy
   rung: algorithm
   verb: filtering
-  status: seed
   courses:
     - {name: data_structures, chapter: 12, family: hash_tables_and_approximate_sets}
   scales: [in_memory]
@@ -110,7 +109,8 @@
     - {question: boolean, requirement: no_false_negatives}
   costs:
     time: {expr: "7*m", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    # ten bits per stored key, counted in 8-byte floats
+    memory: {expr: "n/6", basis: illustrative}
     accuracy: {expr: "0.01", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
@@ -126,7 +126,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: data_structures, chapter: 13, family: search_trees_and_interval_structures}
   scales: [in_memory]
@@ -141,8 +140,9 @@
     inputs:
       start: {dims: ["{element}"], units: "{time}"}
       end: {dims: ["{element}"], units: "{time}"}
+      queries: {dims: ["{query}"], units: "{time}"}
     outputs:
-      overlapping: {dims: ["{hit}"], units: "1"}
+      overlapping: {dims: ["{query}", "{element}"], units: "1"}
   satisfies:
     - {question: element_set, requirement: overlaps_the_query}
   costs:
@@ -235,8 +235,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: classification
-  status: seed
+  verb: cluster
   courses:
     - {name: data_structures, chapter: 16, family: graphs_and_union_find}
   scales: [in_memory]
@@ -377,3 +376,30 @@
       - "\\{ p : \\text{extent}(p) \\cap R \\ne \\emptyset \\}"
     xarray: "region = xr.open_zarr(store)[name].sel(time=slice(start, stop)).load()"
     sql: "SELECT * FROM read_parquet('obs/*/*.parquet', hive_partitioning = true) WHERE year = 2024"
+
+- id: exact_membership
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: filtering
+  aliases: [hash set membership]
+  summary: Put every stored key in a hash set, and answer each query exactly.
+  hides: Memory for every stored key, which is what a Bloom filter trades for a few false positives.
+  math: "present(q) = [q ∈ K]"
+  contract:
+    inputs:
+      queries: {dims: ["{query}"], units: "1"}
+    outputs:
+      maybe_present: {dims: ["{query}"], units: "1"}
+  satisfies:
+    - {question: boolean, requirement: no_false_negatives}
+  costs:
+    time: {expr: "2*n + 2*m", basis: illustrative}
+    memory: {expr: "3*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\mathrm{present}(q) = [q \in K]'
+    python: "stored = set(keys); maybe_present = [query in stored for query in queries]"

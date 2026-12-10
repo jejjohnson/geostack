@@ -832,8 +832,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: estimation
-  status: seed
+  verb: propagate_uncertainty
   courses:
     - {name: numerical_methods, chapter: 29, family: forward_uq_and_sensitivity}
     - {name: maths, chapter: 8, family: measurement_and_error}
@@ -854,7 +853,9 @@
     outputs:
       output_covariance: {dims: ["{output}", "{output}"], units: "{signal}2"}
   satisfies:
-    - {question: distribution, requirement: first_order_spread}
+    - question: distribution
+      requirement: spread_through_a_function
+      preconditions: {linear_regime: true}
   costs:
     time: {expr: "n**2 * m", basis: illustrative}
     memory: {expr: "n*m", basis: illustrative}

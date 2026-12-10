@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `flow`.
@@ -46,6 +44,10 @@ min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node
 | time | `M*N*20` | illustrative |
 | memory | `4*M` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `plan_tomorrows_tasking`, clause `assign_slots_to_sites`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

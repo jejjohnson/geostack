@@ -50,8 +50,10 @@ Settings: `separation` = `1`.
 ## Where it is used
 
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives one_per_cluster).
+- `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives one_per_cluster).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives one_per_cluster).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: wrong answer (asked for no_false_negatives; it gives one_per_cluster).
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives one_per_cluster).
 - `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives one_per_cluster).
 - `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives one_per_cluster).

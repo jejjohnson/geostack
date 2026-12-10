@@ -52,7 +52,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: databases, chapter: 4, family: time_series}
   scales: [in_memory, at_rest]
@@ -161,7 +160,6 @@
   part: strategy
   rung: primitive
   verb: accumulation
-  status: seed
   courses:
     - {name: databases, chapter: 13, family: analytical_queries}
   scales: [in_memory, at_rest]
@@ -180,7 +178,8 @@
   satisfies:
     - {question: point_value, requirement: one_value_per_row}
   costs:
-    time: {expr: "4*n", basis: illustrative}
+    # w values in each window, read again for every row
+    time: {expr: "w*n", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
@@ -272,7 +271,6 @@
   part: strategy
   rung: primitive
   verb: select
-  status: seed
   courses:
     - {name: databases, chapter: 19, family: data_quality_and_constraints}
   scales: [in_memory, at_rest]

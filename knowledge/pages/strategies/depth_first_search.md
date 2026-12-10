@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `traversal`.
@@ -27,6 +25,7 @@ visit(v): mark v, then visit each unmarked neighbour of v in turn
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
+| input | `start` | scalar | `1` |
 | input | `edges` | ({edge}, end) | `1` |
 | output | `order` | ({node}) | `1` |
 
@@ -43,6 +42,13 @@ visit(v): mark v, then visit each unmarked neighbour of v in turn
 | time | `4*N + 4*M` | illustrative |
 | memory | `2*N` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives by_discovery).
+- `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives by_discovery).
+- `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives by_discovery).
+- `track_ocean_eddies`, clause `label_eddies_each_day`: wrong answer (asked for one_group_per_connected_region; it gives by_discovery).
 
 ## In GeoStack
 

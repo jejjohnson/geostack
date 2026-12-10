@@ -1,0 +1,41 @@
+# From the databases course's Spanish heat archive, analytical queries (chapter 13): a
+# sliding maximum, which no running total can give.
+id: rolling_maximum_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From fifty years of daily maximum temperature at a Spanish station, give for each day
+  the highest daily maximum of the seven days ending on it.
+
+question:
+  kind: point_value
+  requirement: one_value_per_row
+  needs: [window_length]
+
+declares:
+  # A maximum cannot be undone: the maximum of a window minus one day is not known from
+  # the maximum of the window.
+  invertible_reduction: false
+
+given:
+  station_daily_tmax: {}
+
+residue: [missing_days, station_moves]
+
+sizes: {T: 18262}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: sliding_max
+    status: accepted
+    connective: then
+    clauses:
+      - rolling_seven_day_max
+
+alternatives:
+  - Keep a queue of the days that can still be the maximum, which gives every window in one pass.
+  - Compute it in the database with a window function, which the archive serves.

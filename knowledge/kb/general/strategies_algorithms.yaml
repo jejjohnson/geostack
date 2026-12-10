@@ -150,7 +150,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: algorithms, chapter: 5, family: spatial_search}
   scales: [in_memory]
@@ -169,7 +168,9 @@
       neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
   settings: {cell_size: 1000.0}
   satisfies:
-    - {question: element_set, requirement: within_radius}
+    - question: element_set
+      requirement: within_radius
+      preconditions: {evenly_spread: true}
   costs:
     time: {expr: "2*n + 30*m", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -288,7 +289,6 @@
   part: strategy
   rung: primitive
   verb: traversal
-  status: seed
   courses:
     - {name: algorithms, chapter: 7, family: graphs_and_networks}
     - {name: databases, chapter: 10, family: networks}
@@ -305,6 +305,7 @@
   math: "d(v) = the fewest edges on a path from s to v"
   contract:
     inputs:
+      start: {dims: [], units: "1"}
       edges: {dims: ["{edge}", end], units: "1"}
     outputs:
       order: {dims: ["{node}"], units: "1"}
@@ -327,7 +328,6 @@
   part: strategy
   rung: primitive
   verb: traversal
-  status: seed
   courses:
     - {name: algorithms, chapter: 7, family: graphs_and_networks}
   scales: [in_memory]
@@ -340,6 +340,7 @@
   math: "visit(v): mark v, then visit each unmarked neighbour of v in turn"
   contract:
     inputs:
+      start: {dims: [], units: "1"}
       edges: {dims: ["{edge}", end], units: "1"}
     outputs:
       order: {dims: ["{node}"], units: "1"}
@@ -435,7 +436,6 @@
   part: strategy
   rung: algorithm
   verb: flow
-  status: seed
   courses:
     - {name: algorithms, chapter: 7, family: graphs_and_networks}
   scales: [in_memory]
@@ -625,7 +625,6 @@
   part: strategy
   rung: primitive
   verb: accumulation
-  status: seed
   courses:
     - {name: algorithms, chapter: 12, family: recursions_over_time}
   scales: [in_memory, at_rest]
@@ -854,8 +853,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: propagate_uncertainty
   courses:
     - {name: algorithms, chapter: 22, family: monte_carlo}
     - {name: numerical_methods, chapter: 6, family: probability}
@@ -891,7 +889,6 @@
   part: strategy
   rung: algorithm
   verb: accumulation
-  status: seed
   courses:
     - {name: algorithms, chapter: 23, family: sketching}
   scales: [in_memory, distributed]
@@ -998,3 +995,138 @@
     numpy: "chosen = np.argsort(np.abs(scores - 0.5))[:budget]"
   sources:
     - "Settles (2009), Computer Sciences Technical Report 1648, University of Wisconsin–Madison"
+
+# Added with the sentences from the courses' tables of contents (10 Dec 2026).
+- id: ball_tree_radius_query
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: matching
+  aliases: [tree radius query, KD-tree ball query]
+  summary: >-
+    Build a tree that splits the stored points into nested regions, then for each query
+    visit only the regions that reach within the radius.
+  hides: >-
+    A tree built once for many queries: for a few queries a scan is cheaper. The depth
+    adapts to how the points crowd, which is why it does not care whether they are evenly
+    spread, and a ball on a sphere needs a metric on the sphere, not on degrees.
+  math: "N(q) = { i : ‖x_i − q‖ ≤ r },  visiting a node only if its region lies within r of q"
+  contract:
+    inputs:
+      points: {dims: ["{stored}", coord], units: "{length}"}
+      queries: {dims: ["{query}", coord], units: "{length}"}
+    outputs:
+      neighbours: {dims: ["{query}", "{candidate}"], units: "1"}
+  settings: {radius_m: 5000.0, leaf_size: 40}
+  satisfies:
+    - {question: element_set, requirement: within_radius}
+  costs:
+    time: {expr: "20*n + 60*m", basis: illustrative}
+    memory: {expr: "3*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
+  requires: []
+  notations:
+    tex:
+      - 'N(q) = \{ i : \Vert \vect{x}_i - \vect{q} \Vert_2 \le r \}'
+    sklearn: "neighbours = BallTree(points).query_radius(queries, r=radius)"
+
+- id: exact_distinct_count
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: accumulation
+  aliases: [hash set count, count distinct]
+  summary: Put every value in a hash set and count the set.
+  hides: Memory that grows with the number of distinct values, which is what a sketch avoids.
+  math: "|{ v_i : i = 1, …, n }|"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "1"}
+    outputs:
+      distinct: {dims: [], units: "1"}
+  satisfies:
+    - {question: cardinality, requirement: approximate_count}
+    - {question: cardinality, requirement: exact_count}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "3*n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\vert \{ v_i \} \vert'
+    numpy: "distinct = len(np.unique(values))"
+
+- id: monte_carlo_propagation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: propagate_uncertainty
+  aliases: [sampling propagation]
+  summary: >-
+    Carry the uncertainty of inputs to an output by drawing inputs, pushing each draw
+    through the function, and taking the spread of the outputs.
+  hides: >-
+    The number of draws, which sets how well the spread is known: its error falls only
+    as one over the square root of the draws. Nothing about the function's shape is
+    assumed, so a curved function is handled, at the cost of many evaluations.
+  math: "x⁽ᵏ⁾ ~ p(x),  y⁽ᵏ⁾ = f(x⁽ᵏ⁾),  Σ_y ≈ (1/(K−1)) Σ_k (y⁽ᵏ⁾ − ȳ)(y⁽ᵏ⁾ − ȳ)ᵀ"
+  steps: [monte_carlo_estimate]
+  connective: for_each
+  contract:
+    inputs:
+      input_covariance: {dims: ["{input}", "{input}"], units: "{value}2"}
+    outputs:
+      output_covariance: {dims: ["{output}", "{output}"], units: "{signal}2"}
+  settings: {draws: 10000}
+  satisfies:
+    - {question: distribution, requirement: spread_through_a_function}
+  costs:
+    time: {expr: "K*F", basis: illustrative}
+    memory: {expr: "K", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: false, splittability: [draw]}
+  requires: [error_propagation, sampling_adequacy]
+  notations:
+    tex:
+      - 'y^{(k)} = f(\vect{x}^{(k)}), \vect{x}^{(k)} \sim p(\vect{x})'
+    numpy: "draws = rng.normal(mean, np.sqrt(variance), size=draws_n); spread = np.var(function(draws))"
+
+- id: running_window_by_prefix_sums
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: accumulation
+  aliases: [running mean by cumulative sums]
+  summary: >-
+    A reduction over a sliding window from one pass: take the running total once, and
+    each window's value is the difference of two totals.
+  hides: >-
+    That the reduction has an inverse: a sum minus a sum is a sum, a maximum minus a
+    maximum is nothing. With floats, a long running total loses digits, so a window far
+    from the start carries the rounding of everything before it.
+  math: "S_i = Σ_{j ≤ i} x_j,  W_i = S_i − S_{i−w}"
+  steps: [prefix_sum]
+  connective: then
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      reduced: {dims: ["{element}"], units: "{value}"}
+  settings: {frame: "31 days", reduction: mean}
+  satisfies:
+    - question: point_value
+      requirement: one_value_per_row
+      preconditions: {invertible_reduction: true}
+  costs:
+    time: {expr: "3*n", basis: illustrative}
+    memory: {expr: "2*n", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - 'W_i = S_i - S_{i-w}, S_i = \sum_{j \le i} x_j'
+    numpy: "total = np.concatenate([[0.0], np.cumsum(values)]); reduced = (total[w:] - total[:-w]) / w"
