@@ -30,3 +30,4 @@
 - {id: cluster, layer: general, part: verb, is: classification, aliases: [group], intent: label elements so that those close together share a label, with no labels given in advance}
 - {id: differentiate, layer: general, part: verb, is: transformation, intent: compute how fast a field changes along a direction}
 - {id: track, layer: general, part: verb, is: matching, aliases: [link], intent: pair each feature at one time with the same feature at the next}
+- {id: propagate_uncertainty, layer: general, part: verb, is: estimation, aliases: [propagate errors], intent: carry the uncertainty of the inputs of a function to its output}

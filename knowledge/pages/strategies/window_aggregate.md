@@ -2,8 +2,6 @@
 
 Taught in: databases (chapter 13).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, at rest.
 
 Verb: `accumulation`.
@@ -42,9 +40,23 @@ Settings: `frame` = `7 days`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `4*n` | illustrative |
+| time | `w*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_row).
+- `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives one_value_per_row).
+- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives one_value_per_row).
+- `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives one_value_per_row).
+- `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives one_value_per_row).
+- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives one_value_per_row).
+- `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_row).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_row).
+- `rolling_maximum_temperature`, clause `rolling_seven_day_max`: admitted. It is in the plan selection chose.
+- `smooth_buoy_temperature`, clause `running_mean_31_days`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `track_ocean_eddies`, clause `summarise_eddy`: wrong answer (asked for records_with_attributes; it gives one_value_per_row).
 
 ## In GeoStack
 

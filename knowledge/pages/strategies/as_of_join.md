@@ -2,8 +2,6 @@
 
 Taught in: databases (chapter 4).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, at rest.
 
 Verb: `matching`.
@@ -46,6 +44,15 @@ Settings: `tolerance` = `30min`.
 | time | `20*nl + 20*nr` | illustrative |
 | memory | `nl + nr` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `attach_wind_to_detections`, clause `attach_wind_steps`: admitted. It is in the plan selection chose.
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives latest_at_or_before).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives latest_at_or_before).
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives latest_at_or_before).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives latest_at_or_before).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives latest_at_or_before).
 
 ## In GeoStack
 

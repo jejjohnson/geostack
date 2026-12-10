@@ -1,0 +1,19 @@
+# Domain layer, geoscience, ocean: the clause of the geoid sentence.
+- id: subtract_geoid
+  layer: domain
+  part: clause
+  rung: step
+  verb: convert_units
+  text: subtract the geoid's height from the sea surface height at each point
+  input: ssh_above_ellipsoid
+  given: [geoid_heights_at_tracks]
+  output: ssh_above_geoid
+  preserves: []
+  question: {kind: point_value, requirement: height_above_the_geoid}
+  bindings:
+    geoid_height_correction:
+      inputs: {ellipsoidal_height: ssh_above_ellipsoid, geoid_height: geoid_heights_at_tracks}
+      outputs: {orthometric_height: ssh_above_geoid}
+      units: {}
+      dims: {element: [obs]}
+      sizes: {n: 500000}

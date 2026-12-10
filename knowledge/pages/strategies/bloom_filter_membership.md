@@ -2,8 +2,6 @@
 
 Taught in: data structures (chapter 12).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `filtering`.
@@ -44,8 +42,22 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `7*m` | illustrative |
-| memory | `2*n` | illustrative |
+| memory | `n/6` | illustrative |
 | accuracy | `0.01` | illustrative |
+
+## Where it is used
+
+- `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives no_false_negatives).
+- `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives no_false_negatives).
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives no_false_negatives).
+- `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: admitted. It is in the plan selection chose.
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives no_false_negatives).
+- `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives no_false_negatives).
+- `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
+- `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
 
 ## In GeoStack
 

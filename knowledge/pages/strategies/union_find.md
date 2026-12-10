@@ -4,11 +4,9 @@ Also called: disjoint sets.
 
 Taught in: data structures (chapter 16).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `classification`.
+Verb: `cluster`, a kind of `classification`.
 Rung: algorithm.
 Layer: general.
 
@@ -45,6 +43,11 @@ find(a) = find(b) exactly when a and b have been joined, directly or through oth
 | time | `5*n + 5*M` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `group_detections_into_sources`, clause `cluster_plumes_into_sources`: wrong answer (asked for density_connected; it gives same_group).
+- `group_facilities_into_networks`, clause `group_by_pipelines`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

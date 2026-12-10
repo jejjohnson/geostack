@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 5).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `matching`.
@@ -37,7 +35,7 @@ Settings: `cell_size` = `1000.0`.
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `element_set` | `within_radius` | none |
+| `element_set` | `within_radius` | `evenly_spread` = True |
 
 ## Costs
 
@@ -46,6 +44,15 @@ Settings: `cell_size` = `1000.0`.
 | time | `2*n + 30*m` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives within_radius).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (needs evenly_spread = True; declared False).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives within_radius).
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives within_radius).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives within_radius).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives within_radius).
 
 ## In GeoStack
 

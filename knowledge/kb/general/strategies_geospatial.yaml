@@ -11,7 +11,6 @@
   part: strategy
   rung: primitive
   verb: convert_units
-  status: seed
   courses:
     - {name: geospatial, chapter: 2, family: heights}
   scales: [in_memory]

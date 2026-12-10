@@ -2,11 +2,9 @@
 
 Taught in: algorithms (chapter 22), numerical methods (chapter 6).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -45,6 +43,12 @@ And that rare events that matter are rarely drawn.
 | time | `n*F` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+A step of [`monte_carlo_propagation`](monte_carlo_propagation.md).
+
+- `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives mean_with_standard_error).
 
 ## In GeoStack
 

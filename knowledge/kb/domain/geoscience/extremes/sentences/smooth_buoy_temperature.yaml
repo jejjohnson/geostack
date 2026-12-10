@@ -1,0 +1,42 @@
+# From the algorithms course's marine heatwaves, recursions over time (chapter 12), and
+# the databases course, analytical queries (chapter 13): a sliding mean, which one
+# running total gives for every window.
+id: smooth_buoy_temperature
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From thirty years of daily sea surface temperature at a Mediterranean buoy, give for
+  each day the mean of the 31 days centred on it, the smooth climatology a marine
+  heatwave is measured against.
+
+question:
+  kind: point_value
+  requirement: one_value_per_row
+  needs: [window_length]
+
+declares:
+  # A mean is a sum divided by a count, and a sum can be undone by a subtraction.
+  invertible_reduction: true
+
+given:
+  buoy_daily_sst: {}
+
+residue: [seasonal_cycle_by_calendar_day, missing_days]
+
+sizes: {T: 10958}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: sliding_mean
+    status: accepted
+    connective: then
+    clauses:
+      - running_mean_31_days
+
+alternatives:
+  - Average each calendar day over the thirty years first, then smooth across days, as the marine heatwave definition does.
+  - Fill the missing days before smoothing, or count only the days present in each window.

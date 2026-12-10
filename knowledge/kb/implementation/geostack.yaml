@@ -1184,3 +1184,64 @@
   strategy: uncertainty_sampling
   status: not_found
   searched: The source of the libraries under references/, for "active", "acquisition", "uncertainty_sampling" and "query"; nothing chooses what to label.
+
+# --- the sentences from the courses' tables of contents (10 Dec 2026) ---
+- id: geotoolz.ball_tree_radius_query
+  layer: implementation
+  part: implementation
+  strategy: ball_tree_radius_query
+  repo: jejjohnson/geotoolz
+  commit: d66f30608ea1e6c9394b67b78811dbf30a3e9fae
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/xrtoolz-ops/src/xrops/interpolate/_src/spatial.py, name: _build_tree, line: 17}
+  differs: >-
+    A private helper that builds scikit-learn's ball tree (haversine) or KD-tree for nearest-neighbour interpolation; no radius query is offered as a function of its own.
+
+- id: integrix.monte_carlo_propagation
+  layer: implementation
+  part: implementation
+  strategy: monte_carlo_propagation
+  repo: jejjohnson/integrix
+  commit: 8fe9a486f93dd6e439ed2d5d6af72b279b5304bc
+  stack_layer: GeoNumerics
+  status: read
+  symbols:
+    - {path: src/integrix/_src/expect/_expectation.py, name: monte_carlo, line: 67}
+  differs: An expectation from draws already made; drawing the inputs and pushing each through the function are the caller's.
+
+- id: pipekit.distributed_mean
+  layer: implementation
+  part: implementation
+  strategy: distributed_mean
+  repo: jejjohnson/pipekit
+  commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
+  stack_layer: GeoStack
+  status: read
+  symbols:
+    - {path: packages/pipekit-ops/src/pipekit_ops/execution/_map.py, name: Map, line: 254}
+    - {path: packages/pipekit-ops/src/pipekit_ops/execution/_map.py, name: Fold, line: 692}
+  differs: A general map over pieces and a fold of their results; the sum and the count that make a mean are the caller's operators.
+
+- id: geostack.exact_distinct_count
+  layer: implementation
+  part: implementation
+  strategy: exact_distinct_count
+  status: not_found
+  searched: The source of the libraries under references/, for "distinct", "nunique" and "unique("; the hits count unique time steps of one archive, and nothing counts distinct keys as a method.
+
+- id: geostack.exact_membership
+  layer: implementation
+  part: implementation
+  strategy: exact_membership
+  status: not_found
+  searched: The source of the libraries under references/, for "membership", "in_archive" and "seen"; the catalogue's ingest checks items one by one against its store, and offers no set to query.
+
+- id: geostack.running_window_by_prefix_sums
+  layer: implementation
+  part: implementation
+  strategy: running_window_by_prefix_sums
+  status: not_found
+  searched: >-
+    xrtoolz and geotoolz, for "cumsum", "rolling" and "window"; cumulative sums appear only inside Otsu's threshold and a histogram normalisation, and rolling windows are left to xarray.

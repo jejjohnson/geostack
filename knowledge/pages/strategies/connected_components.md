@@ -45,6 +45,8 @@ labels = components of the graph whose nodes are marked elements and whose edges
 A step of [`connected_excess_test`](connected_excess_test.md), [`threshold_mask`](threshold_mask.md).
 
 - `find_heatwave_events`, clause `join_into_heatwaves`: admitted. It is in the plan selection chose.
+- `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives one_group_per_connected_region).
+- `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives one_group_per_connected_region).
 - `track_ocean_eddies`, clause `label_eddies_each_day`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

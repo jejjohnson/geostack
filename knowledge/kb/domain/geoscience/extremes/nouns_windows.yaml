@@ -1,0 +1,26 @@
+# Domain layer, geoscience, extremes: nouns of the two sliding-window sentences, from the
+# algorithms course's marine heatwaves and the databases course's Spanish heat archive.
+- id: buoy_daily_sst
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: Thirty years of daily mean sea surface temperature at one Mediterranean buoy.
+  declares: {units: "K"}
+- id: sst_running_mean
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The mean of the 31 days centred on each day.
+  declares: {units: "K"}
+- id: station_daily_tmax
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: Fifty years of daily maximum temperature at one Spanish station.
+  declares: {units: "K"}
+- id: station_rolling_tmax
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: The highest daily maximum of the seven days ending on each day.
+  declares: {units: "K"}

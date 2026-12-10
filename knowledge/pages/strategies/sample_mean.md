@@ -42,12 +42,16 @@ x̄ = (1 / n) Σ_i x_i
 
 ## Where it is used
 
+- `average_basin_column_over_a_decade`, clause `average_decade_xch4`: infeasible (declared memory 800.0 GB is over the platform).
+- `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives mean_of_a_sample).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_of_a_sample).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives mean_of_a_sample).
 - `group_detections_into_sources`, clause `locate_sources`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: admitted. It is in the plan selection chose.
+- `rolling_maximum_temperature`, clause `rolling_seven_day_max`: wrong answer (asked for one_value_per_row; it gives mean_of_a_sample).
+- `smooth_buoy_temperature`, clause `running_mean_31_days`: wrong answer (asked for one_value_per_row; it gives mean_of_a_sample).
 - `track_ocean_eddies`, clause `summarise_eddy`: wrong answer (asked for records_with_attributes; it gives mean_of_a_sample).
 
 ## In GeoStack
