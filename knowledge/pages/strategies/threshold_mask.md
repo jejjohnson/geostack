@@ -65,8 +65,7 @@ Settings: `k` = `2.0`, `dilate` = `3`.
 - [`PlumeMask`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume.py#L376) in `src/plumax/geo/_src/plume.py`
 - [`dilate`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/vetting/_src/morphology.py#L51) in `src/plumax/vetting/_src/morphology.py`
 
-Run by the bench on `permian_point_source_v1`: every variant of the scenario behaves as expected with this mask.
-Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
+Run by the bench on `permian_point_source_v1` (referee rung), calling plume_mask, dilate; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The threshold is an absolute number, Otsu's, or a percentile, not k background standard deviations.

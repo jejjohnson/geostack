@@ -237,16 +237,17 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
         # A named method is translated into steps, and every step is an entry.
         if knowledge_base.get(step, {}).get("part") != "strategy":
             problems.append(f"{name}: step {step!r} is not a strategy entry")
-    for record in strategy.get("measured_by", []):
-        # The scenario is a name only: scenarios live with the bench, not here.
-        measured_for = knowledge_base.get(record.get("sentence"), {})
-        if measured_for.get("part") != "sentence":
-            problems.append(f"{name}: a measurement must name its sentence")
+    for record in strategy.get("exercised_in", []):
+        # A pointer only: the scenario lives with the bench, and its numbers in
+        # the bench's file, never in the entry.
+        exercised_for = knowledge_base.get(record.get("sentence"), {})
+        if exercised_for.get("part") != "sentence":
+            problems.append(f"{name}: a bench run must name its sentence")
         for step in record.get("plan", []):
             if knowledge_base.get(step, {}).get("part") != "strategy":
-                problems.append(f"{name}: measured plan names {step!r}")
+                problems.append(f"{name}: the plan the bench ran names {step!r}")
         if not record.get("plan"):
-            problems.append(f"{name}: a measurement must name the plan it was run on")
+            problems.append(f"{name}: a bench run must name the plan it ran")
     status = strategy.get("status")
     if status is not None and status != SEED:
         problems.append(f"{name}: unknown status {status!r}")
@@ -294,6 +295,8 @@ def _check_implementation(knowledge_base: KnowledgeBase, link: Entry) -> list[st
     for field in ("repo", "commit", "symbols"):
         if not link.get(field):
             problems.append(f"{name}: a link needs its {field}")
+    if link.get("status") == "run" and not link.get("exercised_in"):
+        problems.append(f"{name}: a link that ran must point at the bench run")
     return problems
 
 

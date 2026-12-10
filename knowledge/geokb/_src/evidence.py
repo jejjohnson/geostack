@@ -1,16 +1,18 @@
-"""Measurements the bench wrote, copied from geobench with the commit they came from.
+"""Where the bench exercised a method, and what it found there.
 
 The bench (jejjohnson/geobench) writes one metrics file per scenario, and one per
-scenario it runs with the GeoStack backend (under ``geostack/``). A copy of each
-lives in ``knowledge/evidence/geobench/``. A ``measured_by`` record that names it
-with ``evidence`` holds the numbers the file holds, and so does the ``ran`` record
-of an implementation link; nothing in such a record is typed by hand.
+scenario it runs with the GeoStack backend (under ``geostack/``). A copy of each,
+with the commit it came from, lives in ``knowledge/evidence/geobench/``: a mirror
+of the bench's files, not an entry. An entry points at a file with an
+``exercised_in`` record (the scenario, its realism and the file) and holds none of
+its numbers. Whoever shows the record, selection's caveats, a strategy's page or
+the Lexicon's encyclopedia, reads the numbers from the file, labelled with the
+scenario and its realism.
 """
 
 from __future__ import annotations
 
 import json
-import re
 import subprocess
 from pathlib import Path
 
@@ -20,8 +22,10 @@ from geokb._src.errors import EntryError
 
 BENCH = "jejjohnson/geobench"
 METRICS = Path("results") / "metrics" / "kb"
-# Rounding of a measured number in an entry: enough to tell two runs apart.
+# Rounding of a number the bench found, when it is shown: enough to tell two runs apart.
 DIGITS = 4
+# The rungs of realism a bench result can sit on, lowest first.
+REALISM = ("referee", "independent_model", "real_truth")
 
 
 def _git(checkout: Path, *arguments: str) -> str:
@@ -88,22 +92,19 @@ def load(folder: str | Path) -> dict[str, Entry]:
     }
 
 
-def measured_fields(record: Entry, metrics: dict[str, float]) -> dict[str, object]:
-    """The numbers a ``measured_by`` record holds, read from its metrics file.
+def found(strategy: str, metrics: dict[str, float]) -> dict[str, object]:
+    """What a metrics file says of one strategy, the last of the plan it ran.
 
-    The record measures the last strategy of its plan; a flux record holds the
-    baseline's relative error over seeds, a detection record its detection rate
-    per source rate and its false alarms.
+    A flux run holds the baseline's relative error over seeds; a detection run its
+    detection rate per source rate and its false alarms. A file that measured
+    nothing of the strategy says nothing of it.
 
     Args:
-        record: One ``measured_by`` record.
-        metrics: The metrics of the file it names.
+        strategy: The strategy, the last step of the plan the bench ran.
+        metrics: The metrics of one file.
 
     Returns:
-        The fields and their values, rounded to ``DIGITS``.
-
-    Raises:
-        EntryError: If the file holds no measurement of that strategy.
+        The numbers, rounded to ``DIGITS``, or an empty dict.
 
     Examples:
         >>> metrics = {
@@ -111,170 +112,115 @@ def measured_fields(record: Entry, metrics: dict[str, float]) -> dict[str, objec
         ...     "measure.f.relative_error.max": -0.13444,
         ...     "measure.f.relative_error.count": 8.0,
         ... }
-        >>> measured_fields({"plan": ["a", "f"], "relative_error": None}, metrics)
+        >>> found("f", metrics)
         {'relative_error': [-0.2057, -0.1344], 'seeds': 8}
+        >>> found("g", metrics)
+        {}
     """
-    strategy = record["plan"][-1]
     prefix = f"measure.{strategy}."
-    if "relative_error" in record:
-        key = prefix + "relative_error"
-        if key + ".min" not in metrics:
-            raise EntryError(f"the evidence holds no {key}")
+    key = prefix + "relative_error"
+    if key + ".min" in metrics:
         low = round(metrics[key + ".min"], DIGITS)
         high = round(metrics[key + ".max"], DIGITS)
         return {"relative_error": [low, high], "seeds": int(metrics[key + ".count"])}
-    if "detection_rate" in record:
-        key = prefix + "detection_rate."
-        rates = {
-            int(float(name[len(key) :])): round(value, DIGITS)
-            for name, value in metrics.items()
-            if name.startswith(key)
-        }
-        if not rates:
-            raise EntryError(f"the evidence holds no {key}*")
-        empty = int(metrics[prefix + "false_alarm_scenes"])
-        alarms = round(metrics[prefix + "false_alarm_rate"] * empty)
-        return {
-            "scenes": int(metrics[prefix + "scenes"]),
-            "detection_rate": dict(sorted(rates.items())),
-            "false_alarms": f"{alarms} of {empty} empty scenes",
-        }
-    raise EntryError(f"no measured quantity this module reads in {record}")
-
-
-def ran_fields(link: Entry, metrics: dict[str, float]) -> dict[str, object]:
-    """The numbers a link's ``ran`` record holds, read from its metrics file.
-
-    Only a run that measured the link's strategy holds numbers: the relative error
-    of the baseline over seeds, as a flux ``measured_by`` record does.
-
-    Args:
-        link: One implementation link with a ``ran`` record.
-        metrics: The metrics of the file it names.
-
-    Returns:
-        The fields and their values, rounded to ``DIGITS``; empty for a run that
-        measured nothing.
-    """
-    ran = link["ran"]
-    if "relative_error" not in ran:
+    key = prefix + "detection_rate."
+    rates = {
+        int(float(name[len(key) :])): round(value, DIGITS)
+        for name, value in metrics.items()
+        if name.startswith(key)
+    }
+    if not rates:
         return {}
-    return measured_fields({"plan": [link["strategy"]], **ran}, metrics)
+    empty = int(metrics[prefix + "false_alarm_scenes"])
+    alarms = round(metrics[prefix + "false_alarm_rate"] * empty)
+    return {
+        "scenes": int(metrics[prefix + "scenes"]),
+        "detection_rate": dict(sorted(rates.items())),
+        "false_alarms": f"{alarms} of {empty} empty scenes",
+    }
 
 
-def _check_run(link: Entry, found: dict[str, Entry]) -> list[str]:
-    ran = link["ran"]
-    name = ran["evidence"]
-    if name not in found:
-        return [f"{link['id']}: no evidence file {name}"]
-    metrics = found[name]["metrics"]
-    if Path(name).stem != ran["scenario"]:
-        return [f"{link['id']}: ran {ran['scenario']}, its evidence is {name}"]
-    if metrics["as_expected"] != metrics["variants"]:
-        return [f"{link['id']}: not every variant in {name} behaved as expected"]
-    try:
-        expected = ran_fields(link, metrics)
-    except EntryError as error:
-        return [f"{link['id']}: {error}"]
+def summary(numbers: dict[str, object], units: str = "kg h⁻¹") -> str:
+    """One line for what the bench found, as a caveat or a claim reads it.
+
+    Examples:
+        >>> summary({"relative_error": [-0.2057, -0.1344], "seeds": 8})
+        'relative error -0.21 to -0.13 over 8 seeds'
+        >>> summary({"detection_rate": {40: 0.46, 50: 0.89, 60: 1.0}})
+        'sees 90% of sources from 60 kg h⁻¹'
+        >>> summary({})
+        'every variant as expected'
+    """
+    if "relative_error" in numbers:
+        low, high = numbers["relative_error"]
+        return f"relative error {low:.2f} to {high:.2f} over {numbers['seeds']} seeds"
+    if "detection_rate" in numbers:
+        for rate, detected in sorted(numbers["detection_rate"].items()):
+            if detected >= 0.9:
+                return f"sees 90% of sources from {rate} {units}"
+        return "never sees 90% of sources in the measured range"
+    return "every variant as expected"
+
+
+def reading(
+    pointer: Entry, strategy: str, copies: dict[str, Entry]
+) -> dict[str, object] | None:
+    """What the file a pointer names says of a strategy, or ``None`` without it."""
+    copy = copies.get(pointer["evidence"])
+    if copy is None:
+        return None
+    return found(strategy, copy["metrics"])
+
+
+def pointers(knowledge_base: KnowledgeBase) -> list[tuple[Entry, Entry]]:
+    """Every ``exercised_in`` record, with the strategy or link that holds it."""
+    holders = by_part(knowledge_base, "strategy") + by_part(
+        knowledge_base, "implementation"
+    )
     return [
-        f"{link['id']}: {field} is {ran.get(field)!r}, the evidence says {value!r}"
-        for field, value in expected.items()
-        if ran.get(field) != value
+        (holder, pointer)
+        for holder in holders
+        for pointer in holder.get("exercised_in", [])
     ]
 
 
-def check(knowledge_base: KnowledgeBase, found: dict[str, Entry]) -> list[str]:
-    """Every record that names evidence holds what its file holds.
+def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
+    """Every pointer names a file that is there, of its scenario, at a known rung.
 
-    A ``measured_by`` record holds the numbers its file holds. A ``ran`` record
-    names the file of the scenario it ran, in which every variant behaved as
-    expected, and holds the numbers it measured.
+    A pointer of a strategy names the plan it ran, and its file must hold a
+    measurement of that plan's last strategy. A pointer of a code link names a file
+    in which every variant behaved as expected, or the link did not run as claimed.
 
     Args:
         knowledge_base: The entries.
-        found: The copies, from ``load``.
+        copies: The mirror, from ``load``.
 
     Returns:
-        One line per record that names a missing file or disagrees with it.
+        One line per pointer that is wrong.
     """
     problems = []
-    for link in by_part(knowledge_base, "implementation"):
-        if "evidence" in link.get("ran", {}):
-            problems += _check_run(link, found)
-    for strategy in by_part(knowledge_base, "strategy"):
-        for record in strategy.get("measured_by", []):
-            name = record.get("evidence")
-            if name is None:
-                continue
-            if name not in found:
-                problems.append(f"{strategy['id']}: no evidence file {name}")
-                continue
-            try:
-                expected = measured_fields(record, found[name]["metrics"])
-            except EntryError as error:
-                problems.append(f"{strategy['id']}: {error}")
-                continue
-            for field, value in expected.items():
-                if record.get(field) != value:
-                    problems.append(
-                        f"{strategy['id']}: {field} is {record.get(field)!r}, "
-                        f"the evidence says {value!r}"
-                    )
-    return problems
-
-
-def _flow(value: object) -> str:
-    if isinstance(value, dict):
-        return (
-            "{"
-            + ", ".join(f"{key}: {_flow(item)}" for key, item in value.items())
-            + "}"
-        )
-    if isinstance(value, list):
-        return "[" + ", ".join(_flow(item) for item in value) + "]"
-    if isinstance(value, str):
-        return json.dumps(value)
-    return repr(value)
-
-
-def fill(
-    path: str | Path,
-    strategy: str,
-    fields: dict[str, object],
-    record: str = "measured_by",
-) -> None:
-    """Write measured numbers into one strategy's record, keeping the file's text.
-
-    Each field is a line ``      <field>: <value>`` of the strategy's single
-    ``measured_by`` record, or ``    <field>: <value>`` of an implementation
-    link's ``ran`` record, which must exist; nothing else in the file changes.
-
-    Args:
-        path: The YAML file that holds the strategy or the link.
-        strategy: Its id.
-        fields: From ``measured_fields`` or ``ran_fields``.
-        record: ``measured_by``, or ``ran`` for a link.
-
-    Raises:
-        EntryError: If the strategy is not in the file, has more than one record,
-            or its record lacks one of the fields.
-    """
-    path = Path(path)
-    blocks = re.split(r"\n(?=- id: )", path.read_text())
-    for index, block in enumerate(blocks):
-        if not block.startswith(f"- id: {strategy}\n"):
+    for holder, pointer in pointers(knowledge_base):
+        name = holder["id"]
+        target = pointer.get("evidence")
+        if pointer.get("realism") not in REALISM:
+            problems.append(f"{name}: realism {pointer.get('realism')!r} is not a rung")
+        if target not in copies:
+            problems.append(f"{name}: no evidence file {target}")
             continue
-        indent = " " * 6 if record == "measured_by" else " " * 4
-        start = "\n    - scenario: " if record == "measured_by" else "\n  ran:\n"
-        if block.count(start) != 1:
-            raise EntryError(f"{strategy}: fill handles one {record} record")
-        for field, value in fields.items():
-            line = re.compile(rf"^{indent}{field}: .*$", re.MULTILINE)
-            if len(line.findall(block)) != 1:
-                raise EntryError(f"{strategy}: its record has no line for {field}")
-            replacement = f"{indent}{field}: {_flow(value)}"
-            block = line.sub(lambda _, text=replacement: text, block)
-        blocks[index] = block
-        path.write_text("\n".join(blocks))
-        return
-    raise EntryError(f"{strategy} is not in {path}")
+        scenario = pointer.get("scenario")
+        if Path(target).stem != scenario:
+            problems.append(
+                f"{name}: exercised in {scenario}, its evidence is {target}"
+            )
+            continue
+        metrics = copies[target]["metrics"]
+        if holder["part"] == "implementation":
+            if metrics["as_expected"] != metrics["variants"]:
+                problems.append(
+                    f"{name}: not every variant in {target} behaved as expected"
+                )
+        elif not found(pointer["plan"][-1], metrics):
+            problems.append(
+                f"{name}: {target} holds no measurement of {pointer['plan'][-1]}"
+            )
+    return problems

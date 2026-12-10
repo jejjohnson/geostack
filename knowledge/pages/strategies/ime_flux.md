@@ -59,17 +59,17 @@ Settings: `length` = `downwind_extent`.
 | memory | `2*P` | illustrative |
 | accuracy | `0.5` | code default |
 
-What the bench measured:
+## Where the bench exercised it
 
-| Scenario | Variant | Criterion | Relative error | Seeds |
+Caveats, not costs: selection ranks plans on the declared numbers above, and each finding holds for the world its scenario built.
+
+| Scenario | Realism | Plan | What the bench found | Evidence |
 | --- | --- | --- | --- | --- |
-| `permian_point_source_v1` | `baseline` | accuracy | -0.21 to -0.13 | 8 |
-
-Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geokb measured`.
+| `permian_point_source_v1` | referee | matched_filter → scale_by_constant → threshold_mask → ime_flux | relative error -0.21 to -0.13 over 8 seeds | `evidence/geobench/permian_point_source_v1.json` |
 
 ## Where it is used
 
-- `estimate_methane_flux`, clause `quantify_flux`: admitted. It is in the plan selection chose.
+- `estimate_methane_flux`, clause `quantify_flux`: admitted. No plan with it is feasible: error 0.52 over 0.25.
 
 ## In GeoStack
 
@@ -78,9 +78,7 @@ Written from `evidence/geobench/permian_point_source_v1.json` by `python -m geok
 - [`plume_length`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L371) in `src/plumax/geo/_src/plume_array.py`
 - [`pixel_area`](https://github.com/jejjohnson/plumax/blob/f7fdc8cefdc8d6a7903275a0136e3199d4e47e35/src/plumax/geo/_src/plume_array.py#L115) in `src/plumax/geo/_src/plume_array.py`
 
-Run by the bench on `permian_point_source_v1`: the flux of the baseline, on the seeds the NumPy notation is measured on.
-Relative error on the baseline -0.2118 to -0.1463 over 8 seeds.
-Written from `evidence/geobench/geostack/permian_point_source_v1.json`.
+Run by the bench on `permian_point_source_v1` (referee rung), calling IMEEstimate; what it found is in `evidence/geobench/geostack/permian_point_source_v1.json`.
 
 How the code differs from this entry:
 The plume length is the largest distance between plume pixels, or the length of the plume's skeleton, not the downwind extent.

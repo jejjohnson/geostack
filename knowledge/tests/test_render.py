@@ -6,10 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from geokb._src import entries, render
+from geokb._src import entries, evidence, render
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
+BENCH = evidence.load(REPOSITORY / "evidence")
 
 
 @pytest.fixture(scope="module")
@@ -24,12 +25,23 @@ def test_every_strategy_has_a_page(knowledge_base):
 
 
 def test_page_says_what_the_entries_say(knowledge_base):
-    page = render.strategy_page(knowledge_base, "ime_flux")
+    page = render.strategy_page(knowledge_base, "ime_flux", BENCH)
     assert "Also called: integrated mass enhancement, IME." in page
     assert "[`steady_mass_balance`](steady_mass_balance.md)" in page
     assert "| accuracy | `0.5` | code default |" in page
-    assert "It is in the plan selection chose." in page
+    # the declared ±50 % rules it out; the bench's smaller error is a caveat
+    assert "No plan with it is feasible" in page
+    assert "relative error -0.21 to -0.13 over 8 seeds" in page
+    assert "| `permian_point_source_v1` | referee |" in page
     assert "src/plumax/geo/_src/plume.py#L802" in page
+    chosen = render.strategy_page(knowledge_base, "cross_sectional_flux", BENCH)
+    assert "It is in the plan selection chose." in chosen
+
+
+def test_a_page_without_the_mirror_still_names_the_file(knowledge_base):
+    page = render.strategy_page(knowledge_base, "ime_flux")
+    assert "file not copied here" in page
+    assert "`evidence/geobench/permian_point_source_v1.json`" in page
 
 
 def test_a_step_page_says_it_answers_nothing_alone(knowledge_base):
@@ -46,7 +58,7 @@ def test_only_strategies_have_pages(knowledge_base):
 def test_pages_on_disk_are_up_to_date(knowledge_base):
     # Fails when an entry changed and `python -m geokb render` was not run.
     directory = REPOSITORY / "pages" / "strategies"
-    for file_name, text in render.pages(knowledge_base).items():
+    for file_name, text in render.pages(knowledge_base, BENCH).items():
         assert (directory / file_name).read_text(encoding="utf-8") == text, file_name
 
 

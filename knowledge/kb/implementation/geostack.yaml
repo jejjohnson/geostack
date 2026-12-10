@@ -1,8 +1,9 @@
 # Implementation layer: where GeoStack implements each strategy.
 #
 # Every link was made by reading the source at the commit given.
-# `status: run` marks the links the bench executes (geobench's kb_geostack stage), with what
-# it measured under `ran` and the metrics file it wrote under `ran.evidence`. The rest are `read`: checked by eye, never executed.
+# `status: run` marks the links the bench executes (geobench's kb_geostack stage), with
+# an `exercised_in` record that points at the scenario, its realism and the metrics file it wrote;
+# what the run found is read from that file. The rest are `read`: checked by eye, never executed.
 #   strategy     the entry this code implements
 #   stack_layer  the GeoStack layer of the repository
 #   symbols      file, name and line of each function or class, at `commit`
@@ -19,11 +20,11 @@
   commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "estimate_mean, estimate_cov_empirical"
-    result: "the background of each of three passes; every variant behaves as expected"
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "estimate_mean, estimate_cov_empirical"
   symbols:
     - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_mean, line: 62}
     - {path: src/radtrax/retrieval/matched_filter/background.py, name: estimate_cov_empirical, line: 139}
@@ -44,11 +45,11 @@
   commit: 8c49ff1da9b6603a3075e43f51f83ff84dd49b62
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "apply_image, score_std"
-    result: "the column and its noise; the retrieved field agrees with the NumPy notation to 0.1 % of the noise"
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "apply_image, score_std"
   symbols:
     - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_image, line: 108}
     - {path: src/radtrax/retrieval/matched_filter/core.py, name: apply_pixel, line: 76}
@@ -117,11 +118,11 @@
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "convert_column_units"
-    result: "its factor for one ppm m is 6.7848e-7, the clause's to 0.01 %"
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "convert_column_units"
   symbols:
     - {path: src/plumax/_src/units.py, name: ppm_m_to_column_mass, line: 59}
     - {path: src/plumax/geo/_src/plume_array.py, name: convert_column_units, line: 221}
@@ -140,11 +141,11 @@
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "plume_mask, dilate"
-    result: "every variant of the scenario behaves as expected with this mask"
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "plume_mask, dilate"
   symbols:
     - {path: src/plumax/geo/_src/plume_array.py, name: plume_mask, line: 89}
     - {path: src/plumax/geo/_src/plume.py, name: PlumeMask, line: 376}
@@ -162,13 +163,11 @@
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "IMEEstimate"
-    result: "the flux of the baseline, on the seeds the NumPy notation is measured on"
-    relative_error: [-0.2118, -0.1463]
-    seeds: 8
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "IMEEstimate"
   symbols:
     - {path: src/plumax/geo/_src/plume.py, name: IMEEstimate, line: 802}
     - {path: src/plumax/geo/_src/plume_array.py, name: plume_length, line: 371}
@@ -188,13 +187,11 @@
   commit: f7fdc8cefdc8d6a7903275a0136e3199d4e47e35
   stack_layer: GeoModels
   status: run
-  ran:
-    scenario: permian_point_source_v1
-    evidence: geobench/geostack/permian_point_source_v1.json
-    called: "CrossSectionalFlux"
-    result: "the flux of the baseline, on the seeds the NumPy notation is measured on"
-    relative_error: [-0.2193, -0.0857]
-    seeds: 8
+  exercised_in:
+    - scenario: permian_point_source_v1
+      realism: referee
+      evidence: geobench/geostack/permian_point_source_v1.json
+      called: "CrossSectionalFlux"
   symbols:
     - {path: src/plumax/geo/_src/plume.py, name: CrossSectionalFlux, line: 926}
     - {path: src/plumax/geo/_src/transects.py, name: cross_plume_transects, line: 90}
@@ -270,11 +267,11 @@
   commit: 977609774a544abd8c4cc4455e99b09e9b1587ac
   stack_layer: Core
   status: run
-  ran:
-    scenario: gulf_stream_like_field_v1
-    evidence: geobench/geostack/gulf_stream_like_field_v1.json
-    called: "conditional"
-    result: "mean and variance of each cell agree with the NumPy notation to 1e-9; every variant scores the same"
+  exercised_in:
+    - scenario: gulf_stream_like_field_v1
+      realism: referee
+      evidence: geobench/geostack/gulf_stream_like_field_v1.json
+      called: "conditional"
   symbols:
     - {path: packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py, name: linear_gaussian_update, line: 44}
     - {path: packages/gaussx-infer/src/gaussx_infer/_gaussians/_conditional.py, name: conditional, line: 143}
@@ -291,11 +288,11 @@
   commit: 85f1b946087606a6d2e0dafd5dffb2d8d623ccc9
   stack_layer: GeoML
   status: run
-  ran:
-    scenario: gulf_stream_like_field_v1
-    evidence: geobench/geostack/gulf_stream_like_field_v1.json
-    called: "Matern (nu = 1.5), gram"
-    result: "the covariance of each cell with its nearest observations"
+  exercised_in:
+    - scenario: gulf_stream_like_field_v1
+      realism: referee
+      evidence: geobench/geostack/gulf_stream_like_field_v1.json
+      called: "Matern (nu = 1.5), gram"
   symbols:
     - {path: src/kernellib/_kernels/_stationary.py, name: Matern, line: 391}
   differs: This is the covariance function the strategy's kernel setting names, not the strategy.

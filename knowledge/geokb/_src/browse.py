@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from geokb._src import selection
+from geokb._src import evidence, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -86,7 +86,7 @@ def _links(knowledge_base: KnowledgeBase, name: str) -> list[dict[str, Any]]:
                 }
                 for symbol in link.get("symbols", [])
             ]
-        for key in ("differs", "searched", "ran", "stack_layer"):
+        for key in ("differs", "searched", "exercised_in", "stack_layer"):
             if key in link:
                 item[key] = _plain(link[key])
         links.append(item)
@@ -115,9 +115,11 @@ def taught_in(docs: Path) -> dict[str, list[dict[str, str]]]:
     return taught
 
 
-def _sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> dict[str, Any]:
+def _sentence(
+    knowledge_base: KnowledgeBase, sentence: Entry, bench: dict[str, Entry]
+) -> dict[str, Any]:
     """A sentence with its parses, the verdict on every method, and its plans."""
-    verdicts, plans = selection.select_sentence(knowledge_base, sentence, "measured")
+    verdicts, plans = selection.select_sentence(knowledge_base, sentence, bench)
     parses = []
     for parse in sentence["parses"]:
         judged = verdicts.get(parse["id"], {})
@@ -311,22 +313,28 @@ def grammar(knowledge_base: KnowledgeBase) -> dict[str, Any]:
     }
 
 
-def claims(knowledge_base: KnowledgeBase) -> list[dict[str, Any]]:
+def claims(
+    knowledge_base: KnowledgeBase, bench: dict[str, Entry] | None = None
+) -> list[dict[str, Any]]:
     """Every claim the knowledge base holds about a method: the encyclopedia.
 
     A claim says something is true of a method in the world: what it costs in
     time or memory, how accurate it is, how it behaved when the bench ran it.
     Each carries its source, so a reader can tell a declared guess from a
-    measurement in one simulated world.
+    measurement in one simulated world. The entries hold no bench numbers: an
+    ``exercised_in`` pointer names the file, and the numbers are read from its
+    copy in the mirror.
 
     Args:
         knowledge_base: All entries.
+        bench: The mirror of the bench's metrics, from ``evidence.load``.
 
     Returns:
         One record per claim: ``about`` (the strategy), ``criterion``, ``value``,
         ``source`` (the basis of a declared cost, or ``bench``) and, for the
-        bench, the ``scenario`` and ``evidence`` file it came from.
+        bench, the ``scenario``, its ``realism`` and the ``evidence`` file.
     """
+    copies = bench or {}
     found = []
     for strategy in by_part(knowledge_base, "strategy"):
         for criterion, cost in strategy.get("costs", {}).items():
@@ -338,50 +346,49 @@ def claims(knowledge_base: KnowledgeBase) -> list[dict[str, Any]]:
                     "source": cost.get("basis") or "not said",
                 }
             )
-        for record in strategy.get("measured_by", []):
-            context = {
-                "scenario",
-                "evidence",
-                "sentence",
-                "variant",
-                "plan",
-                "criterion",
-            }
-            found.append(
-                {
-                    "about": strategy["id"],
-                    "criterion": record.get("criterion", "accuracy"),
-                    "value": {k: v for k, v in record.items() if k not in context},
-                    "source": "bench",
-                    "scenario": record["scenario"],
-                    "evidence": record.get("evidence"),
-                }
-            )
-    for link in by_part(knowledge_base, "implementation"):
-        ran = link.get("ran")
-        if not ran:
-            continue
+    for holder, pointer in evidence.pointers(knowledge_base):
+        copy = copies.get(pointer["evidence"])
+        if holder["part"] == "strategy":
+            about = holder["id"]
+            numbers = evidence.reading(pointer, about, copies)
+            criterion = "accuracy"
+            if numbers and "detection_rate" in numbers:
+                criterion = "detection"
+            value: Any = numbers or {"result": "file not copied here"}
+        else:
+            about = holder["strategy"]
+            criterion = "behaviour of the linked code"
+            result = "file not copied here"
+            if copy is not None:
+                metrics = copy["metrics"]
+                expected = metrics["as_expected"] == metrics["variants"]
+                result = "every variant as expected" if expected else "not as expected"
+            value = {"called": pointer["called"], "result": result}
         found.append(
             {
-                "about": link["strategy"],
-                "criterion": "behaviour of the linked code",
-                "value": {
-                    k: v for k, v in ran.items() if k not in ("scenario", "evidence")
-                },
+                "about": about,
+                "criterion": criterion,
+                "value": value,
                 "source": "bench",
-                "scenario": ran["scenario"],
-                "evidence": ran.get("evidence"),
+                "scenario": pointer["scenario"],
+                "realism": pointer["realism"],
+                "evidence": pointer["evidence"],
             }
         )
     return [_plain(claim) for claim in found]
 
 
-def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str, Any]:
+def progress(
+    knowledge_base: KnowledgeBase,
+    taught: dict[str, Any],
+    bench: dict[str, Entry] | None = None,
+) -> dict[str, Any]:
     """Counts and coverage of the knowledge base, with what is missing by name.
 
     Args:
         knowledge_base: All entries.
         taught: The result of :func:`taught_in`.
+        bench: The mirror of the bench's metrics, for the encyclopedia's board.
 
     Returns:
         ``counts`` by part and layer, ``coverage`` of the strategies (one record per
@@ -452,7 +459,7 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
             chapter["teaches"].append(name)
     by_source: dict[str, int] = {}
     by_criterion: dict[str, int] = {}
-    for claim in claims(knowledge_base):
+    for claim in claims(knowledge_base, bench):
         by_source[claim["source"]] = by_source.get(claim["source"], 0) + 1
         by_criterion[claim["criterion"]] = by_criterion.get(claim["criterion"], 0) + 1
     return {
@@ -472,12 +479,17 @@ def progress(knowledge_base: KnowledgeBase, taught: dict[str, Any]) -> dict[str,
     }
 
 
-def browser_data(knowledge_base: KnowledgeBase, docs: Path) -> dict[str, Any]:
+def browser_data(
+    knowledge_base: KnowledgeBase,
+    docs: Path,
+    bench: dict[str, Entry] | None = None,
+) -> dict[str, Any]:
     """Everything the page shows, as one JSON-ready record.
 
     Args:
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory, read for which chapters teach what.
+        bench: The mirror of the bench's metrics, from ``evidence.load``.
 
     Returns:
         ``entries`` keyed by id (each with its fields, its one-line ``text``, its
@@ -519,37 +531,47 @@ def browser_data(knowledge_base: KnowledgeBase, docs: Path) -> dict[str, Any]:
             record["taught_in"] = taught.get(name, [])
             record["attested_by"] = attested.get(name, [])
         if entry["part"] == "sentence":
-            record.update(_sentence(knowledge_base, entry))
+            record.update(_sentence(knowledge_base, entry, bench or {}))
         records[name] = record
     return {
         "entries": records,
         "grammar": grammar(knowledge_base),
-        "claims": claims(knowledge_base),
-        "progress": progress(knowledge_base, taught),
+        "claims": claims(knowledge_base, bench),
+        "progress": progress(knowledge_base, taught, bench),
     }
 
 
-def browser_page(knowledge_base: KnowledgeBase, docs: Path) -> str:
+def browser_page(
+    knowledge_base: KnowledgeBase,
+    docs: Path,
+    bench: dict[str, Entry] | None = None,
+) -> str:
     """The page: the template with the data written into it.
 
     Args:
         knowledge_base: All entries.
         docs: The ``docs/courses`` directory.
+        bench: The mirror of the bench's metrics, from ``evidence.load``.
 
     Returns:
         One self-contained HTML document.
     """
-    data = json.dumps(browser_data(knowledge_base, docs), ensure_ascii=False)
+    data = json.dumps(browser_data(knowledge_base, docs, bench), ensure_ascii=False)
     # "</" inside a script element would end it early
     data = data.replace("</", "<\\/")
     template = TEMPLATE.read_text(encoding="utf-8")
     return template.replace(DATA_MARK, data, 1)
 
 
-def write_lexicon(knowledge_base: KnowledgeBase, docs: Path, path: Path) -> Path:
+def write_lexicon(
+    knowledge_base: KnowledgeBase,
+    docs: Path,
+    path: Path,
+    bench: dict[str, Entry] | None = None,
+) -> Path:
     """Write the page, through a temporary file."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(browser_page(knowledge_base, docs), encoding="utf-8")
+    temporary.write_text(browser_page(knowledge_base, docs, bench), encoding="utf-8")
     temporary.replace(path)
     return path

@@ -33,19 +33,13 @@
     time: {expr: "3*P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
     accuracy: {expr: data_dependent}
-  # What the bench measured, in place of a declared accuracy: the share of scenes detected
-  # at each source rate, and the false alarms in empty scenes.
-  measured_by:
+  # Where the bench exercised it: a detection curve over source rates, read from the file.
+  exercised_in:
     - scenario: empty_and_leaking_scenes_v1
-      # Numbers below are written by python -m geokb measured from this file.
+      realism: referee
       evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, peak_exceedance_test]
-      criterion: accuracy
-      scenes: 100
-      detection_rate: {25: 0.01, 30: 0.09, 40: 0.46, 50: 0.89, 60: 1.0}
-      source_rate_units: "kg h-1"
-      false_alarms: "0 of 200 empty scenes"
   guarantees: {reproducibility: true, differentiability: false, splittability: [tile]}
   requires: [multiple_comparisons, detection_limit, background_statistics]
   notations:
@@ -87,17 +81,12 @@
     time: {expr: "20*P*(S + 1)", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
     accuracy: {expr: data_dependent}
-  measured_by:
+  exercised_in:
     - scenario: empty_and_leaking_scenes_v1
-      # Numbers below are written by python -m geokb measured from this file.
+      realism: referee
       evidence: geobench/empty_and_leaking_scenes_v1.json
       sentence: detect_methane_plume
       plan: [matched_filter, connected_excess_test]
-      criterion: accuracy
-      scenes: 100
-      detection_rate: {25: 0.11, 30: 0.3, 40: 0.79, 50: 0.98, 60: 1.0}
-      source_rate_units: "kg h-1"
-      false_alarms: "2 of 200 empty scenes"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [multiple_comparisons, detection_limit, background_statistics]
   notations:

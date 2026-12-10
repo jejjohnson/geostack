@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Literal
 
 import cyclopts
 from loguru import logger
@@ -41,20 +40,21 @@ def validate(root: Path = DEFAULT_ROOT) -> None:
 def select(
     sentence: str | None = None,
     root: Path = DEFAULT_ROOT,
-    evidence: Literal["measured", "declared"] = "measured",
+    evidence: Path = DEFAULT_EVIDENCE,
 ) -> None:
     """Show every verdict for every parse of a sentence, then the plans of all parses.
 
-    Without a sentence, every sentence in the knowledge base is selected. A chain
-    the bench has run on the sentence is costed with what was measured;
-    ``--evidence declared`` uses only what the entries declare.
+    Without a sentence, every sentence in the knowledge base is selected. Plans are
+    costed with what the entries declare; what the bench found for a plan, read
+    from the copies under ``evidence/``, is printed under it as a caveat.
     """
     knowledge_base = entries.load(root)
+    bench = evidencing.load(evidence)
     sentences = entries.by_part(knowledge_base, "sentence")
     chosen = [entry for entry in sentences if sentence in (None, entry["id"])]
     for entry in chosen:
         logger.info(f"sentence {entry['id']}")
-        verdicts, plans = selection.select_sentence(knowledge_base, entry, evidence)
+        verdicts, plans = selection.select_sentence(knowledge_base, entry, bench)
         for parse, clauses in verdicts.items():
             for clause, clause_verdicts in clauses.items():
                 logger.info(f"  parse {parse}, clause {clause}")
@@ -67,17 +67,18 @@ def select(
             error = "to be measured"
             if plan.accuracy is not None:
                 error = f"{plan.accuracy:.2f}"
-            costs = f"{plan.time_seconds:.0f} s, error {error} ({plan.basis})"
-            if plan.note:
-                costs = f"{plan.time_seconds:.0f} s, measured: {plan.note}"
+            costs = f"{plan.time_seconds:.0f} s, declared error {error}"
             logger.info(f"  plan [{plan.parse}] {chain}: {state}; {costs}")
+            for caveat in plan.caveats:
+                logger.info(f"    caveat: {caveat}")
 
 
 @app.command
 def render(out: Path = DEFAULT_ROOT.parent / "pages" / "strategies") -> None:
     """Write one Markdown page per strategy, and an index, from the entries."""
     knowledge_base = entries.load(DEFAULT_ROOT)
-    written = rendering.write_pages(knowledge_base, out)
+    bench = evidencing.load(DEFAULT_EVIDENCE)
+    written = rendering.write_pages(knowledge_base, out, bench)
     logger.info(f"{len(written)} pages under {out}")
 
 
@@ -110,7 +111,8 @@ def lexicon(out: Path = LEXICON, courses: Path = COURSES) -> None:
     again each time; it is not committed. The same entries give the same bytes.
     """
     knowledge_base = entries.load(DEFAULT_ROOT)
-    path = browsing.write_lexicon(knowledge_base, courses, out)
+    bench = evidencing.load(DEFAULT_EVIDENCE)
+    path = browsing.write_lexicon(knowledge_base, courses, out, bench)
     logger.info(f"{path}")
 
 
@@ -122,46 +124,30 @@ def reuse(root: Path = DEFAULT_ROOT) -> None:
         logger.info(f"{row.sentence}: {row.summary}")
 
 
-@app.command
-def measured(
+@app.command(name="evidence")
+def evidence_(
     geobench: Path | None = None,
     root: Path = DEFAULT_ROOT,
     evidence: Path = DEFAULT_EVIDENCE,
 ) -> None:
-    """Copy the bench's metrics, then write their numbers into the records citing them.
+    """Copy the bench's metrics, then check every ``exercised_in`` pointer against them.
 
     With ``--geobench <checkout>``, every metrics file committed there is copied to
-    ``evidence/geobench/`` with the commit it came from. Then every
-    ``measured_by`` record, and every implementation link's ``ran`` record, that
-    names an evidence file gets the numbers that file holds. Without
-    ``--geobench``, only the second step runs, from the copies already here.
+    ``evidence/geobench/`` with the commit it came from. Then every pointer, on a
+    strategy or an implementation link, must name a realism rung and a copy that
+    holds what it claims was run. The entries hold no numbers, so nothing is
+    written into them.
     """
     if geobench is not None:
         for path in evidencing.copy_metrics(geobench, evidence / "geobench"):
             logger.info(f"copied {path.relative_to(evidence)}")
     found = evidencing.load(evidence)
-    knowledge_base = entries.load(root)
-    for strategy in entries.by_part(knowledge_base, "strategy"):
-        for record in strategy.get("measured_by", []):
-            if "evidence" not in record:
-                continue
-            copy = found[record["evidence"]]
-            fields = evidencing.measured_fields(record, copy["metrics"])
-            evidencing.fill(root / strategy["_file"], strategy["id"], fields)
-            logger.info(f"{strategy['id']}: from {record['evidence']}")
-    for link in entries.by_part(knowledge_base, "implementation"):
-        ran = link.get("ran", {})
-        if "evidence" not in ran or ran["evidence"] not in found:
-            continue
-        fields = evidencing.ran_fields(link, found[ran["evidence"]]["metrics"])
-        if fields:
-            evidencing.fill(root / link["_file"], link["id"], fields, record="ran")
-            logger.info(f"{link['id']}: from {ran['evidence']}")
     problems = evidencing.check(entries.load(root), found)
     for problem in problems:
         logger.error(problem)
     if problems:
         sys.exit(1)
+    logger.info(f"{len(found)} evidence files, every pointer resolves")
 
 
 if __name__ == "__main__":

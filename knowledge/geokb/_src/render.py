@@ -1,9 +1,10 @@
 """Pages for people, written from the entries: one Markdown page per strategy.
 
 A page holds nothing that is not in the knowledge base. Its text is the entry's
-own fields, the entries it points to, the entries that point to it, and what
-selection decides for it in each sentence. Editing a page by hand is never
-right: edit the entry and render again.
+own fields, the entries it points to, the entries that point to it, what
+selection decides for it in each sentence, and what the bench found where an
+entry points at a run, read from the mirror of the bench's metrics. Editing a
+page by hand is never right: edit the entry and render again.
 """
 
 from __future__ import annotations
@@ -11,7 +12,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from geokb._src import selection
+from geokb._src import evidence, selection
 from geokb._src.entries import (
     Entry,
     KnowledgeBase,
@@ -90,39 +91,49 @@ def _costs(strategy: Entry) -> str:
     return _table(["Criterion", "Declared", "Basis"], rows)
 
 
-def _detection_rates(record: Entry) -> str:
-    units = record["source_rate_units"].replace("-1", "⁻¹")
-    header = [
-        f"Source rate ({units})",
-        *[str(rate) for rate in record["detection_rate"]],
-    ]
-    shares = [f"{share:.0%}" for share in record["detection_rate"].values()]
+def _detection_rates(scenario: str, numbers: dict[str, object]) -> str:
+    rates = numbers["detection_rate"]
+    header = ["Source rate (kg h⁻¹)", *[str(rate) for rate in rates]]
+    shares = [f"{share:.0%}" for share in rates.values()]
     table = _table(header, [["Scenes detected", *shares]])
     note = (
-        f"On `{record['scenario']}`, {record['scenes']} scenes per rate; "
-        f"false alarms in {record['false_alarms']}."
+        f"On `{scenario}`, {numbers['scenes']} scenes per rate; "
+        f"false alarms in {numbers['false_alarms']}."
     )
     return table + "\n\n" + note
 
 
-def _measured(strategy: Entry) -> str:
-    curves = [r for r in strategy["measured_by"] if "detection_rate" in r]
-    if curves:
-        return "\n\n".join(_detection_rates(record) for record in curves)
-    rows = []
-    for record in strategy["measured_by"]:
-        low, high = record["relative_error"]
+def _exercised(strategy: Entry, bench: dict[str, Entry]) -> list[str]:
+    """Where the bench ran the strategy and what it found, read from the mirror."""
+    rows, curves = [], []
+    for pointer in strategy["exercised_in"]:
+        numbers = evidence.reading(pointer, strategy["id"], bench)
+        found = "file not copied here" if numbers is None else evidence.summary(numbers)
+        plan = " → ".join(pointer["plan"])
         rows.append(
             [
-                f"`{record['scenario']}`",
-                f"`{record['variant']}`",
-                record["criterion"],
-                f"{low:+.2f} to {high:+.2f}",
-                str(record["seeds"]),
+                f"`{pointer['scenario']}`",
+                pointer["realism"].replace("_", " "),
+                plan,
+                found,
+                f"`evidence/{pointer['evidence']}`",
             ]
         )
-    header = ["Scenario", "Variant", "Criterion", "Relative error", "Seeds"]
-    return _table(header, rows)
+        if numbers and "detection_rate" in numbers:
+            curves.append(_detection_rates(pointer["scenario"], numbers))
+    header = ["Scenario", "Realism", "Plan", "What the bench found", "Evidence"]
+    lines = [
+        "## Where the bench exercised it",
+        "",
+        "Caveats, not costs: selection ranks plans on the declared numbers above, "
+        "and each finding holds for the world its scenario built.",
+        "",
+        _table(header, rows),
+        "",
+    ]
+    for curve in curves:
+        lines += [curve, ""]
+    return lines
 
 
 def _uses(knowledge_base: KnowledgeBase, name: str) -> list[str]:
@@ -177,18 +188,14 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
         for symbol in link.get("symbols", []):
             url = f"{base}/{symbol['path']}#L{symbol['line']}"
             lines.append(f"- [`{symbol['name']}`]({url}) in `{symbol['path']}`")
-        if link.get("ran"):
-            ran = link["ran"]
+        for pointer in link.get("exercised_in", []):
             lines.append("")
-            lines.append(f"Run by the bench on `{ran['scenario']}`: {ran['result']}.")
-            if "relative_error" in ran:
-                low, high = ran["relative_error"]
-                lines.append(
-                    f"Relative error on the baseline {low} to {high} over "
-                    f"{ran['seeds']} seeds."
-                )
-            if "evidence" in ran:
-                lines.append(f"Written from `evidence/{ran['evidence']}`.")
+            lines.append(
+                f"Run by the bench on `{pointer['scenario']}` "
+                f"({pointer['realism'].replace('_', ' ')} rung), calling "
+                f"{pointer['called']}; what it found is in "
+                f"`evidence/{pointer['evidence']}`."
+            )
         if link.get("differs"):
             lines.append("")
             lines.append("How the code differs from this entry:")
@@ -197,12 +204,16 @@ def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:
     return blocks
 
 
-def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
+def strategy_page(
+    knowledge_base: KnowledgeBase, name: str, bench: dict[str, Entry] | None = None
+) -> str:
     """Markdown page of one strategy.
 
     Args:
         knowledge_base: All entries.
         name: Id of the strategy.
+        bench: The mirror of the bench's metrics, from ``evidence.load``; what a
+            pointer's file holds is shown only when its copy is here.
 
     Returns:
         The page, ending in a newline.
@@ -273,14 +284,8 @@ def strategy_page(knowledge_base: KnowledgeBase, name: str) -> str:
         ]
     if strategy.get("costs"):
         parts += ["## Costs", "", _costs(strategy), ""]
-    if strategy.get("measured_by"):
-        parts += ["What the bench measured:", "", _measured(strategy), ""]
-        cited = sorted(
-            {r["evidence"] for r in strategy["measured_by"] if "evidence" in r}
-        )
-        if cited:
-            files = ", ".join(f"`evidence/{name}`" for name in cited)
-            parts += [f"Written from {files} by `python -m geokb measured`.", ""]
+    if strategy.get("exercised_in"):
+        parts += _exercised(strategy, bench or {})
     inside = [
         other["id"]
         for other in by_part(knowledge_base, "strategy")
@@ -455,15 +460,22 @@ def index_page(knowledge_base: KnowledgeBase) -> str:
     return "\n".join(parts).rstrip("\n") + "\n"
 
 
-def pages(knowledge_base: KnowledgeBase) -> dict[str, str]:
+def pages(
+    knowledge_base: KnowledgeBase, bench: dict[str, Entry] | None = None
+) -> dict[str, str]:
     """Every page by file name: one per strategy, and the index as ``README.md``."""
     out = {"README.md": index_page(knowledge_base)}
     for strategy in by_part(knowledge_base, "strategy"):
-        out[f"{strategy['id']}.md"] = strategy_page(knowledge_base, strategy["id"])
+        name = strategy["id"]
+        out[f"{name}.md"] = strategy_page(knowledge_base, name, bench)
     return out
 
 
-def write_pages(knowledge_base: KnowledgeBase, directory: Path) -> list[Path]:
+def write_pages(
+    knowledge_base: KnowledgeBase,
+    directory: Path,
+    bench: dict[str, Entry] | None = None,
+) -> list[Path]:
     """Write every page under ``directory``, each through a temporary file.
 
     Returns:
@@ -471,7 +483,7 @@ def write_pages(knowledge_base: KnowledgeBase, directory: Path) -> list[Path]:
     """
     directory.mkdir(parents=True, exist_ok=True)
     written = []
-    for file_name, text in pages(knowledge_base).items():
+    for file_name, text in pages(knowledge_base, bench).items():
         path = directory / file_name
         temporary = path.with_suffix(".md.tmp")
         temporary.write_text(text, encoding="utf-8")

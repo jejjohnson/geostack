@@ -88,7 +88,7 @@ flowchart TD
 | --- | --- | --- |
 | [The courses](#course-hub) | each course names the fundamental methods of its subject, which enter as seeds until a sentence uses them (see [Seeds from the courses](#design-knowledge-base-seeds)); a chapter includes a generated block of the method it teaches, as the three built chapters of [Operators](#course-operators) do | its own copy of a definition |
 | The stack | every method has a link to code that was read, or a recorded search that found nothing; a gap found in the code becomes an issue in its library | which method to choose |
-| The bench | geobench runs the selected chains against a truth it built; each result comes back as a claim in the encyclopedia, labelled with its scenario and realism; by the rules it never overrules a claim on its own, which selection does not obey yet | definitions of methods, or numbers stripped of their realism |
+| The bench | geobench runs the selected chains against a truth it built; each result comes back as a claim in the encyclopedia, labelled with its scenario and realism; by the rules it never overrules a claim on its own, so selection shows it beside a plan as a caveat | definitions of methods, or numbers stripped of their realism |
 | The knowledge base itself | | simulations, scores, its own measurements |
 
 The rules, and where the knowledge base still crosses them, are in [the design](#design-knowledge-base), under "The knowledge base and the bench".

@@ -109,11 +109,13 @@ def test_the_join_is_the_step_plume_detection_already_used(knowledge_base):
 
 
 def test_the_earlier_sentences_select_as_before(knowledge_base):
+    # The methane flux has chosen the cross-section since selection stopped
+    # letting the bench's numbers overrule the declared ones (decision 2).
     best = {}
     for name in ("estimate_methane_flux", "map_sea_surface_height"):
         _, plans = selection.select_sentence(knowledge_base, knowledge_base[name])
         best[name] = plans[0].strategies
-    assert best["estimate_methane_flux"][-1] == "ime_flux"
+    assert best["estimate_methane_flux"][-1] == "cross_sectional_flux"
     assert best["map_sea_surface_height"] == (
         "flag_predicate",
         "local_optimal_interpolation",
