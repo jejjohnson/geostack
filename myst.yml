@@ -132,6 +132,9 @@ project:
                 - file: docs/applications/campaign_land_extremes.md
             - file: docs/applications/calibration.md
         - file: docs/lenses/geobench.md
+        - file: docs/papers/papers.md
+          children:
+            - file: docs/papers/persistency.md
     - title: GeoModels
       children:
         - file: docs/geomodels/package_boundaries.md
