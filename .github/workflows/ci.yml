@@ -1,30 +1,88 @@
 name: CI
 
+# A pull request runs the tests only when it changes something they read:
+# the scripts, the tests, the submodules, the environment, or one of the pages
+# and files the tests compare with the code. A docs-only or knowledge-only PR
+# runs none of this (knowledge.yml tests knowledge/).
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - "**"
+      - "!docs/**"
+      - "!knowledge/**"
+      - "!notebooks/**"
+      - "!marimo_notebooks/**"
+      - "!references.bib"
+      - "!myst.yml"
+      - "!CHANGELOG.md"
+      - "!CITATION.cff"
+      - "!.github/ISSUE_TEMPLATE/**"
+      - "!.github/pull_request_template.md"
+      # what the tests read under the folders left out above
+      - "docs/api/**"
+      - "docs/design/skill_tree_*.md"
+      - "docs/design/sar_geocoding.md"
+      - "docs/design/missing_operators.md"
+      - "docs/design/prototypes/**"
+      - "docs/images/overview/**"
+      - "notebooks/geomodels/synthetic_ch4.py"
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  scope:
+    # Where the PR sits in a stack (.github/scripts/stack-position.sh): the
+    # bottom and the top run every tier, a middle layer only the unit tier.
+    # A push to main always runs every tier.
+    name: Scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      full: ${{ steps.position.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: position
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: bash .github/scripts/stack-position.sh
+
   test:
+    # macOS adds nothing a PR needs (the tests read files and run NumPy), so
+    # it runs only on main, where it still catches a broken osx-arm64 lock
     name: Test (${{ matrix.os }})
+    needs: scope
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: true  # pixi installs the stack from them
       - uses: prefix-dev/setup-pixi@v0.8.1
         with:
           pixi-version: v0.81.0
           cache: true
       - name: Run tests
-        run: pixi run test
+        # every tier, or the unit tier in the middle of a stack (tests/conftest.py)
+        run: >-
+          pixi run pytest -v --durations=10
+          ${{ needs.scope.outputs.full != 'true' && '-m "not pins and not prototype"' || '' }}
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
@@ -42,7 +100,10 @@ jobs:
     # each layer above GeoStack in its own pixi environment: its capability
     # index is current and it adds no name clash (tests/test_capabilities.py)
     name: Capabilities (${{ matrix.layer }})
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:

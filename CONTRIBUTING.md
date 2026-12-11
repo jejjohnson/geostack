@@ -16,22 +16,26 @@ pixi install
 
 ## Quality Gates
 
-Before opening a PR, run the full local checks from the repo root:
+Before opening a PR, run the checks for what you changed, from the repo root. The tests need the pixi environment (it installs the libraries from the submodules), so they run through `make`, not `uv run`:
 
 ```bash
-uv run pytest -v
-uv run --group lint ruff check .
-uv run --group lint ruff format --check .
-uv run --group typecheck ty check scripts
-```
-
-Equivalent Make targets:
-
-```bash
-make test-cov
+make test        # every tier, as CI runs it on a PR to main
+make test-unit   # the unit tier only: no submodules needed, a few seconds
 make lint
 make typecheck
 ```
+
+A PR that only changes docs or `myst.yml` runs none of the tests in CI, and no workflow builds the docs on a PR, so run `make docs` yourself.
+
+## What Runs On A Pull Request
+
+Each workflow runs only when the PR changes something it reads, so a docs or knowledge-base PR waits for lint and the title check, not for the test suite.
+
+- `ci.yml` runs the tests when a PR changes the scripts, the tests, a submodule, the environment, or a page the tests compare with the code (`docs/api/`, the skill-shelf pages, the design prototypes and their pages). It runs on Ubuntu only; pushes to `main` add macOS.
+- In a stack, the bottom PR (based on `main`) and the top PR run every tier; a PR in the middle runs only the unit tier (`.github/scripts/stack-position.sh`). To run every tier on a middle layer, run `gh workflow run ci.yml --ref <branch>`.
+- `knowledge.yml` tests `knowledge/`; `typecheck.yml` runs when `scripts/` or the environment changes; `experiment-report.yml` and `dvc-check.yml` run when the pipeline, its configs or its scripts change; `notebooks.yml` when a notebook changes; `citation.yml` when `CITATION.cff` changes.
+- Lint, CodeQL, the PR-title check and the labeller run on every PR.
+- `main` has no branch protection, so no check is required to merge.
 
 ## Label Taxonomy
 

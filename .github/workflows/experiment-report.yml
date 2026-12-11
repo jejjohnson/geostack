@@ -1,7 +1,17 @@
 name: Experiment Report
 
+# The DVC metrics, params and status only change with the pipeline, so the
+# comment is posted only on a PR that touches it.
 on:
   pull_request:
+    paths:
+      - "dvc.yaml"
+      - "dvc.lock"
+      - "*.dvc"
+      - "configs/**"
+      - "scripts/**"
+      - "results/metrics/**"
+      - ".github/workflows/experiment-report.yml"
 
 jobs:
   report:
