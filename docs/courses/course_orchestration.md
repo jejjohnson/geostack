@@ -2563,7 +2563,7 @@ Toolbox
 : A records database (PostgreSQL, [databases ch. 18](#course-databases-ch18)) for targets and overpasses; the orchestrator for the weekly fit and the backfill.
 
 In GeoStack
-: The thinned-point-process view of persistence is [plumax's persistency page](#plumax-persistency); the methane campaign's [monitoring flow](#campaign-methane) is the full case.
+: The thinned-point-process view of persistence is [plumax's persistency page](#plumax-persistency); the methane campaign's [monitoring flow](#campaign-methane-monitoring) is the full case.
 
 Data structures
 : none
