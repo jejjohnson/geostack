@@ -20,7 +20,6 @@ ungrounded:
   - bloom_filter_membership.time
   - bloom_filter_membership.memory
   - bloom_filter_membership.accuracy
-  - cholesky_solve.time
   - cholesky_solve.accuracy
   - conjugate_gradient.time
   - conjugate_gradient.memory
@@ -44,7 +43,6 @@ ungrounded:
   - distributed_mean.time
   - distributed_mean.memory
   - distributed_mean.accuracy
-  - eigen_decomposition.time
   - eigen_decomposition.accuracy
   - exact_distinct_count.time
   - exact_distinct_count.memory
@@ -138,5 +136,4 @@ ungrounded:
   - variational_assimilation_laplace.accuracy
   - variational_inference.time
   - variational_inference.memory
-  - window_aggregate.time
   - window_aggregate.accuracy

@@ -192,25 +192,101 @@ def pointers(knowledge_base: KnowledgeBase) -> list[tuple[Entry, Entry]]:
 MAX_SPREAD = 2.0
 # What a measured criterion is read from in a cost file.
 QUANTITY = {"time": "operations", "memory": "numbers"}
+# A form has one or two terms, and the bench timed at least this many sizes more
+# than it has terms, so that the spread still tests the form once it is fitted.
+MAX_TERMS = 2
+SPARE_SIZES = 2
+
+
+def terms_of(form: str | list[str]) -> list[str]:
+    """The terms of a measured form: a string is one term, a list one per entry.
+
+    Examples:
+        >>> terms_of("nl + nr")
+        ['nl + nr']
+        >>> terms_of(["1", "n**3"])
+        ['1', 'n**3']
+    """
+    return [form] if isinstance(form, str) else list(form)
+
+
+def timed_sizes(
+    metrics: dict[str, float], strategy: str, quantity: str
+) -> list[dict[str, float]]:
+    """The sizes a cost file timed a strategy at, each with what it recorded there."""
+    timed = []
+    index = 0
+    while f"{strategy}.size{index}.{quantity}" in metrics:
+        prefix = f"{strategy}.size{index}."
+        timed.append(
+            {
+                name[len(prefix) :]: value
+                for name, value in metrics.items()
+                if name.startswith(prefix)
+            }
+        )
+        index += 1
+    return timed
+
+
+def _spread_at(
+    shape: float, measured: list[float], first: list[float], last: list[float]
+) -> list[float]:
+    # r_k = q_k / (t g(n_k) + f(n_k))
+    return [
+        quantity / (shape * low + high)
+        for quantity, low, high in zip(measured, first, last, strict=True)
+    ]
+
+
+def _best_shape(measured: list[float], first: list[float], last: list[float]) -> float:
+    """The ratio t = c₁ / c₂ ≥ 0 under which q ≈ c₁ g + c₂ f spreads least.
+
+    Each log ratio log q_k − log(t g_k + f_k) is monotone in t, and so is the
+    difference of any two, so the largest over the smallest is least at t = 0 or
+    where two ratios are equal: t = (q_j f_i − q_i f_j) / (q_i g_j − q_j g_i).
+    """
+    shapes = [0.0]
+    for i in range(len(measured)):
+        for j in range(i + 1, len(measured)):
+            denominator = measured[i] * first[j] - measured[j] * first[i]
+            if denominator == 0:
+                continue
+            shape = (measured[j] * last[i] - measured[i] * last[j]) / denominator
+            if shape > 0:
+                shapes.append(shape)
+
+    def spread(shape: float) -> float:
+        ratios = _spread_at(shape, measured, first, last)
+        return max(ratios) / min(ratios)
+
+    return min(shapes, key=spread)
 
 
 def fit(
-    metrics: dict[str, float], strategy: str, form: str, quantity: str
-) -> tuple[float, float] | None:
-    """The constant c of a cost c·f(n) and the spread of the fit, from a cost file.
+    metrics: dict[str, float],
+    strategy: str,
+    form: str | list[str],
+    quantity: str,
+) -> tuple[tuple[float, ...], float] | None:
+    """The constants of a cost c₁ g(n) + c₂ f(n), and the spread of the fit.
 
-    c = median_k (q_k / f(n_k)) over the sizes k the bench timed, for q the
-    ``quantity`` (``operations`` or ``numbers``); the spread is the largest of
-    those ratios over the smallest.
+    With one term f, c = median_k (q_k / f(n_k)) over the sizes k the bench timed,
+    for q the ``quantity`` (``operations`` or ``numbers``), and the spread is the
+    largest of those ratios over the smallest. With two terms, the ratio
+    t = c₁ / c₂ is the one under which that spread is least (``_best_shape``), and
+    c₂ = median_k (q_k / (t g(n_k) + f(n_k))). A term the fit does not need gets
+    the constant 0.
 
     Args:
         metrics: The metrics of one cost file.
         strategy: The strategy timed.
-        form: f, a cost expression in the size symbols the file records.
+        form: f, or [g, f], cost expressions in the size symbols the file records.
         quantity: ``operations`` for time, ``numbers`` for memory.
 
     Returns:
-        (c, spread), or ``None`` if the file did not time the strategy.
+        (constants, spread), one constant per term, or ``None`` if the file did not
+        time the strategy.
 
     Examples:
         >>> metrics = {
@@ -218,24 +294,56 @@ def fit(
         ...     "f.size1.n": 20.0, "f.size1.operations": 60.0,
         ... }
         >>> fit(metrics, "f", "n", "operations")
-        (2.5, 1.5)
+        ((2.5,), 1.5)
         >>> fit(metrics, "g", "n", "operations") is None
         True
+
+        A fixed cost of 100 and 2 per element, measured exactly:
+
+        >>> exact = {f"h.size{k}.n": n for k, n in enumerate([10.0, 100.0, 1000.0])}
+        >>> exact |= {f"h.size{k}.operations": 100 + 2 * n for k, n in enumerate(
+        ...     [10.0, 100.0, 1000.0])}
+        >>> fit(exact, "h", ["1", "n"], "operations")
+        ((100.0, 2.0), 1.0)
     """
-    ratios = []
-    index = 0
-    while f"{strategy}.size{index}.{quantity}" in metrics:
-        prefix = f"{strategy}.size{index}."
-        sizes = {
-            name[len(prefix) :]: value
-            for name, value in metrics.items()
-            if name.startswith(prefix)
-        }
-        ratios.append(sizes[quantity] / costs.evaluate(form, sizes))
-        index += 1
-    if not ratios:
+    terms = terms_of(form)
+    timed = timed_sizes(metrics, strategy, quantity)
+    if not timed:
         return None
-    return statistics.median(ratios), max(ratios) / min(ratios)
+    measured = [sizes[quantity] for sizes in timed]
+    last = [costs.evaluate(terms[-1], sizes) for sizes in timed]
+    first = [0.0] * len(timed)
+    if len(terms) == 2:
+        first = [costs.evaluate(terms[0], sizes) for sizes in timed]
+    shape = _best_shape(measured, first, last) if len(terms) == 2 else 0.0
+    ratios = _spread_at(shape, measured, first, last)
+    # c₂ = median_k q_k / (t g_k + f_k)
+    constant = statistics.median(ratios)
+    spread = max(ratios) / min(ratios)
+    if len(terms) == 2:
+        return (shape * constant, constant), spread
+    return (constant,), spread
+
+
+def stated_constants(expr: str) -> list[float]:
+    """The constants of a measured cost, one per term, as its ``expr`` states them.
+
+    Examples:
+        >>> stated_constants("13.6*n")
+        [13.6]
+        >>> stated_constants("23300 + 0.0164*(n**3)")
+        [23300, 0.0164]
+    """
+    expression = ast.parse(str(expr), mode="eval").body
+    parts = []
+    while isinstance(expression, ast.BinOp) and isinstance(expression.op, ast.Add):
+        parts.insert(0, expression.right)
+        expression = expression.left
+    parts.insert(0, expression)
+    return [
+        part.value if isinstance(part, ast.Constant) else part.left.value
+        for part in parts
+    ]
 
 
 def measured_costs(knowledge_base: KnowledgeBase) -> list[tuple[Entry, str, Entry]]:
@@ -259,22 +367,34 @@ def _check_measured(
         if copy is None:
             problems.append(f"{name}: no evidence file {cost['evidence']}")
             continue
-        fitted = fit(copy["metrics"], strategy["id"], cost["form"], QUANTITY[criterion])
+        quantity = QUANTITY[criterion]
+        fitted = fit(copy["metrics"], strategy["id"], cost["form"], quantity)
         if fitted is None:
             problems.append(f"{name}: {cost['evidence']} did not time it")
             continue
-        constant, spread = fitted
+        terms = terms_of(cost["form"])
+        timed = len(timed_sizes(copy["metrics"], strategy["id"], quantity))
+        if timed < len(terms) + SPARE_SIZES:
+            problems.append(
+                f"{name}: {len(terms)} terms need {len(terms) + SPARE_SIZES} timed "
+                f"sizes, and {cost['evidence']} has {timed}"
+            )
+        constants, spread = fitted
         if spread > MAX_SPREAD:
             problems.append(
                 f"{name}: the form {cost['form']} spreads {spread:.2f} over the "
                 f"timed sizes, more than {MAX_SPREAD}"
             )
-        expression = ast.parse(str(cost["expr"]), mode="eval").body
-        stated = expression.left.value
-        if abs(stated - constant) > 0.005 * constant:
-            problems.append(
-                f"{name}: states {stated:g}, and its file fits {constant:.3g}"
-            )
+        for term, stated, constant in zip(
+            terms, stated_constants(cost["expr"]), constants, strict=True
+        ):
+            if constant == 0:
+                problems.append(f"{name}: the fit does not need the term {term}")
+            elif abs(stated - constant) > 0.005 * constant:
+                problems.append(
+                    f"{name}: states {stated:g} for {term}, and its file fits "
+                    f"{constant:.3g}"
+                )
     return problems
 
 

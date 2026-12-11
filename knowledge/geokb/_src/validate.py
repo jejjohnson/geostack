@@ -319,9 +319,10 @@ def _check_basis(
 ) -> list[str]:
     """A cost's basis is a known one and carries what lets a reader check it.
 
-    A measured cost is ``c*(form)``: the form is cited (``source``), and the constant
-    ``c`` is fitted to the evidence file, which timed the strategy's ``notation``, in
-    operations of the machine that ran it,
+    A measured cost is ``c*(form)``, or ``c1*(g) + c2*(f)`` for a form of two terms
+    ``[g, f]`` (a fixed cost is the term ``1``, written as ``c1`` alone): the terms
+    are cited (``source``), and the constants are fitted to the evidence file, which
+    timed the strategy's ``notation``, in operations of the machine that ran it,
     which the sentence's platform turns into seconds. ``python -m geokb evidence``
     checks the fit.
     """
@@ -347,18 +348,59 @@ def _check_basis(
             f"{name}: a measured {criterion} needs 'reviewed': a bench number becomes "
             "a claim about the world only through review"
         )
-    expression = ast.parse(str(cost["expr"]), mode="eval").body
-    form = ast.unparse(ast.parse(str(cost["form"]), mode="eval").body)
-    is_product = isinstance(expression, ast.BinOp) and isinstance(
-        expression.op, ast.Mult
-    )
-    constant = is_product and isinstance(expression.left, ast.Constant)
-    if not (constant and ast.unparse(expression.right) == form):
+    terms = [cost["form"]] if isinstance(cost["form"], str) else list(cost["form"])
+    if not 1 <= len(terms) <= 2:
         problems.append(
-            f"{name}: measured cost {criterion} is not a constant times its form "
-            f"({cost['expr']!r} against {cost['form']!r})"
+            f"{name}: measured cost {criterion} has {len(terms)} terms, not one or two"
+        )
+        return problems
+    if not _is_sum_of_terms(str(cost["expr"]), terms):
+        problems.append(
+            f"{name}: measured cost {criterion} is not a positive constant times each "
+            f"term of its form ({cost['expr']!r} against {cost['form']!r})"
         )
     return problems
+
+
+def _is_sum_of_terms(expr: str, terms: list[str]) -> bool:
+    """``expr`` is c₁·g + c₂·f for the terms [g, f], each cᵢ a positive number.
+
+    The term ``1`` is written as its constant alone, a fixed cost.
+
+    Examples:
+        >>> _is_sum_of_terms("13.6*n", ["n"])
+        True
+        >>> _is_sum_of_terms("23300 + 0.0164*(n**3)", ["1", "n**3"])
+        True
+        >>> _is_sum_of_terms("0.0164*(n**3) + 23300", ["1", "n**3"])
+        False
+    """
+    expression = ast.parse(expr, mode="eval").body
+    parts = []
+    while (
+        len(parts) < len(terms) - 1
+        and isinstance(expression, ast.BinOp)
+        and isinstance(expression.op, ast.Add)
+    ):
+        parts.insert(0, expression.right)
+        expression = expression.left
+    parts.insert(0, expression)
+    if len(parts) != len(terms):
+        return False
+    for part, term in zip(parts, terms, strict=True):
+        written = ast.unparse(ast.parse(term, mode="eval").body)
+        if written == "1":
+            constant, rest = part, None
+        elif isinstance(part, ast.BinOp) and isinstance(part.op, ast.Mult):
+            constant, rest = part.left, ast.unparse(part.right)
+        else:
+            return False
+        is_number = isinstance(constant, ast.Constant) and isinstance(
+            constant.value, int | float
+        )
+        if not (is_number and constant.value > 0) or rest not in (None, written):
+            return False
+    return True
 
 
 def _check_implementation(knowledge_base: KnowledgeBase, link: Entry) -> list[str]:
