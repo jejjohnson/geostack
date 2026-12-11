@@ -261,7 +261,7 @@ Shared figures expected from a first reading of the sources; each pull request c
 | The Gulf Stream in plan view: rings, model box, tracks and swath, forecast, adjoint | Numerical methods, [`fig-course-numerical-methods-scene`](#fig-course-numerical-methods-scene) (exists) | the ocean surface campaign, if its own scene does not cover the model |
 | SSH mapping in panels: tracks, three methods, the map, its uncertainty, scores | Scientific ML, [`fig-course-scientific-ml-scene`](#fig-course-scientific-ml-scene) (exists) | GeoBench pages, the ocean surface campaign |
 | The seam: what geoapps owns and what it borrows | geoapps: what to own, what to borrow, [`fig-design-geoapps-seam`](#fig-design-geoapps-seam) (exists) | none yet |
-| The eight Postgres schemas of the methane campaign | the methane schema page, [`fig-design-geoapps-schema-schemas`](#fig-design-geoapps-schema-schemas) (exists) | none yet |
+| The eight Postgres schemas of the methane campaign | removed on 11 December 2026 with the draft schema, which moved to geoapps ([](#am-group-h)) | none |
 | The stack's six layers, each library coloured by status | the tech stack, [`fig-design-tech-stack-layers`](#fig-design-tech-stack-layers) (exists, a live figure) | none yet |
 | The methane data model: scenes to retrievals, plumes, sources, facilities, owners | Data structures, [`fig-course-data-structures-scene`](#fig-course-data-structures-scene) (exists) | Databases, the PostgreSQL schema page |
 | Heat extremes across Spain: stations on a gridded field, a moved station, a summer of maxima | Databases, [`fig-course-databases-scene`](#fig-course-databases-scene) (exists) | the land extremes campaign (embedded); Visualisation |
