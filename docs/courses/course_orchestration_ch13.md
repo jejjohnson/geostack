@@ -188,7 +188,7 @@ pipekit's `Cache` keys an array by its dtype, shape and bytes, but our carrier w
 NumPy truncates the `repr` of a large array (a 96 × 96 mask prints a few corners and `...`), so two masks that differed in 207 pixels had identical reprs and therefore identical keys.
 After the cloud-threshold change the default key missed only 21 calls below the mask instead of 48, and 27 of 73 results came back from the cache wrong, with no error.
 A key operator that hashes every array's bytes, passed as `Cache(step, key=ContentKey())`, fixed it: 48 misses and no wrong results.
-The lesson is general (a key must be built from the content, never from a summary of it), and this one belongs upstream in pipekit, so that a nested array is hashed like a top-level one.
+The lesson is general (a key must be built from the content, never from a summary of it), and this one belongs upstream in pipekit, so that a nested array is hashed like a top-level one ([pipekit#441](https://github.com/jejjohnson/pipekit/issues/441)).
 
 The classic mistake is a key that misses an input.
 Keying every step by the scene id, as `Cache(step, key=Get("id"))`, is tempting because the id is short and stable, but the mask's output depends on the cloud threshold and the id does not.
