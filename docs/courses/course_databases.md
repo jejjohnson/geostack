@@ -733,6 +733,10 @@ stations.to_parquet("stations.parquet")
 
 A tide gauge stays put and reports every few minutes for decades. Time-series data is a few places and very many times, so the table is long, narrow and almost always read by place and time range.
 
+:::{seealso}
+This chapter is built: [a July mean with eleven days missing](#course-databases-ch4-built) teaches time series on the station archive, from long tables and composite keys to buckets with counts, time zones and retention, with a build that runs and exercises.
+:::
+
 Builds on
 : [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
 
@@ -806,6 +810,10 @@ summer = duckdb.sql("""
 
 A wind reanalysis is not rows: it is a block of numbers over latitude, longitude, height and time. Datacubes keep that block as an array and answer questions about slices of it; only the small extracts become tables.
 
+:::{seealso}
+This chapter is built: [a grid beside the stations](#course-databases-ch5-built) teaches datacubes on the station archive, from coordinates as the index to extraction at stations and the conventions that break it, with a build that runs and exercises.
+:::
+
 Builds on
 : [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
 
@@ -876,6 +884,10 @@ obs = obs.assign(tmax_eobs=grid_at_obs, diff=obs.tmax - grid_at_obs)
 **Core** · runs, members, lead times, model–observation pairs · stages 3 · Grids
 
 A forecast is not one map but a family: every run, every ensemble member, every lead time. And a model is only checked by pairing its states with what was observed at the same place and time.
+
+:::{seealso}
+This chapter is built: [verifying a summer of forecasts](#course-databases-ch6-built) teaches it on the station archive, from valid time and run catalogues to matchups, ensembles and windows fixed in advance, with a build that runs and exercises.
+:::
 
 Builds on
 : [4 · Fixed sites, changing values: time series](#course-databases-ch4); [5 · Fields over time: datacubes and arrays behind queries](#course-databases-ch5)
@@ -2583,5 +2595,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed.
 :::
