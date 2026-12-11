@@ -70,7 +70,7 @@ Searched: The source of the libraries under references/, for "track", "eddy", "l
 ```
 
 ```numpy
-overlap = np.bincount(previous.ravel() * kmax + current.ravel()).reshape(kmax, kmax)
+overlap = np.bincount(previous.ravel() * kmax + current.ravel(), minlength=kmax * kmax).reshape(kmax, kmax)
 ```
 
 ## Principles it rests on

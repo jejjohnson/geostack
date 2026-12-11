@@ -375,7 +375,13 @@
       preconditions: {well_sampled: true}
   costs:
     time: {expr: "2*n", basis: illustrative}
-    memory: {expr: "n", basis: illustrative}
+    memory:
+      expr: "3.02*n"
+      basis: measured
+      form: "n"
+      source: "the predictor, the outcome and the predictor of the detections"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: [sample]}
   requires: [sampling_adequacy]

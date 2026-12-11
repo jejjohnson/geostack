@@ -58,8 +58,9 @@ def test_the_ungrounded_claims_of_contested_strategies_are_the_known_ones(
 def test_measured_claims_fit_their_files(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
     measured = evidence.measured_costs(knowledge_base)
-    # the first batch: thirteen times (four of two terms) and fifteen memories
-    assert len(measured) == 28
+    # the first batch: thirteen times (four of two terms) and fifteen memories; the
+    # second batch: thirteen memories
+    assert len(measured) == 41
     assert evidence.check(knowledge_base, copies) == []
 
 

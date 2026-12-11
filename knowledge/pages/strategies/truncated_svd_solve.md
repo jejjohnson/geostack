@@ -43,7 +43,7 @@ Settings: `rank` = `100`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `10*m*n**2` | illustrative |
-| memory | `3*m*n` | illustrative |
+| memory | `4.97*(m*n)` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
@@ -67,6 +67,7 @@ It gives the truncated factors only; applying them as an inverse is left to the 
 ```
 
 ```numpy
+left, stretch, patterns = np.linalg.svd(A, full_matrices=False)
 estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]
 ```
 

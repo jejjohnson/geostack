@@ -420,7 +420,13 @@
     - {question: boolean, requirement: no_false_negatives}
   costs:
     time: {expr: "2*n + 2*m", basis: illustrative}
-    memory: {expr: "3*n", basis: illustrative}
+    memory:
+      expr: "11*n + 6.15*m"
+      basis: measured
+      form: ["n", "m"]
+      source: "a Python set of the n keys, and the list of the m answers"
+      evidence: geobench/costs/second_batch.json
+      notation: python
     accuracy:
       expr: "0.0"
       basis: derived
