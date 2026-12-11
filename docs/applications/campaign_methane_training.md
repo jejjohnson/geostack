@@ -59,7 +59,7 @@ v8 uses λ = 0.5 and draws its simulated half during training (sim in the loop) 
 (campaign-methane-training-versioning-provenance-and-observability)=
 ## Versioning, provenance and observability here
 
-A training run has six ingredients, and each must have an ID before the run starts; the general ideas are in the orchestration course's plume-watch dropdowns ([](#course-orchestration-pw-v1) onwards) and its chapter [](#course-orchestration-ch21). Training adds two things the daily flow does not have: a simulator, which is code that makes data, and randomness that decides which examples the model sees.
+A training run has six ingredients, and each must have an ID before the run starts; the general ideas are in the orchestration course, in its built chapters 13, 15 and 16 (from [](#course-orchestration-ch16-built-ingredients)), its plume-watch dropdowns and its chapter [](#course-orchestration-ch21). Training adds two things the daily flow does not have: a simulator, which is code that makes data, and randomness that decides which examples the model sees.
 
 | Ingredient | Changes when | Versioned by | Its ID |
 | --- | --- | --- | --- |

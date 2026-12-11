@@ -116,5 +116,8 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 8 · Events and detections | `course_databases_ch8.md` | built, merged |
 | Databases 13 · Analytical queries | `course_databases_ch13.md` | built, merged |
 | Databases 17 · Transactions and concurrency | `course_databases_ch17.md` | built, merged |
-| Geo-apps 9 · Identity | `course_geo_apps_ch9.md` | built, in review |
-| Geo-apps 13 · Concurrent writes | `course_geo_apps_ch13.md` | built, in review |
+| Geo-apps 9 · Identity | `course_geo_apps_ch9.md` | built, merged |
+| Geo-apps 13 · Concurrent writes | `course_geo_apps_ch13.md` | built, merged |
+| Orchestration 13 · Caching and incremental recompute | `course_orchestration_ch13.md` | built, in review |
+| Orchestration 15 · Failure | `course_orchestration_ch15.md` | built, in review |
+| Orchestration 16 · Reproducibility and provenance | `course_orchestration_ch16.md` | built, in review |

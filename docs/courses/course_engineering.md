@@ -1339,7 +1339,7 @@ A flight plan is filed before take-off and kept afterwards; nobody reconstructs 
 
 **Concepts**
 
-- **Two kinds of configuration.** *Chain configuration* changes what is computed (filter window, threshold) and belongs inside the pipeline's hash ([Pipelines with a content address](#course-orchestration-pw-v3)). *Deployment configuration* changes what is run where (which sites, which lookback, which model tag) and gets its own hash h(κ).
+- **Two kinds of configuration.** *Chain configuration* changes what is computed (filter window, threshold) and belongs inside the pipeline's hash ([Pipelines with a content address](#course-orchestration-ch13-built-identity)). *Deployment configuration* changes what is run where (which sites, which lookback, which model tag) and gets its own hash h(κ).
 - **Compose, then freeze.** Config systems like Hydra build one tree from groups and overrides (`sites=watchlist sites.0.tau=0.6`). Compose once at the start of the run, resolve every interpolation, and from then on treat the result as an immutable value.
 - **Schemas from signatures.** hydra-zen builds config classes from the functions they configure, so a misspelt parameter fails when the config is built, not in the middle of a run.
 - **Hash the resolved value.** With κ the composed, resolved configuration and yaml its serialisation with sorted keys, h(κ) = SHA256(yaml(κ)). Store κ itself with the run as well as its hash: the hash says *whether* two runs differ, the value says *how*.
