@@ -198,7 +198,10 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "a sort moves the keys and computes nothing from them, so the order it returns is the exact order"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:

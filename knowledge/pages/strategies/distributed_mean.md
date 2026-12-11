@@ -47,8 +47,8 @@ x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n` | illustrative |
-| memory | `B` | illustrative |
-| accuracy | `0.0` | illustrative |
+| memory | `B` | derived: one block of B values on each worker |
+| accuracy | `0.0` | derived: no error of method: a sum of the blocks' sums and a division, exact but for rounding of order n u at worst (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out |
 
 ## Where it is used
 

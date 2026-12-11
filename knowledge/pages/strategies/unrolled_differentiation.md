@@ -41,7 +41,7 @@ dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*K*F*N` | illustrative |
-| memory | `K*N` | illustrative |
+| memory | `K*N` | derived: every one of the K iterates is held for the backward pass, N numbers each |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

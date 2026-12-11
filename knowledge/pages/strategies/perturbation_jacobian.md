@@ -37,8 +37,8 @@ K_ij = ∂y_i/∂x_j ≈ (F(x + δ e_j)_i − F(x)_i) / δ
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `E*R` | illustrative |
-| memory | `M*E` | illustrative |
+| time | `E*R` | derived: one forward run of R operations for each of the E perturbed state elements; the run at the prior is left out |
+| memory | `M*E` | derived: the M by E Jacobian |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

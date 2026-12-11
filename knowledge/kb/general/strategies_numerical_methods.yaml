@@ -50,7 +50,10 @@
       source: "the matrix and its factor"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: in exact arithmetic it solves A x = b exactly; in floating point it is backward stable, so the relative error is of order κ(A) u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10), which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -106,7 +109,10 @@
       source: "the matrix, its thin factors and the work arrays"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: the algorithm is backward stable (Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.6), so a singular value's error is of order u ‖A‖, which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -158,7 +164,10 @@
       source: "the matrix, its eigenvectors and the work arrays"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: the symmetric QR algorithm is backward stable (Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.3), so an eigenvalue's error is of order u ‖A‖, which the claim leaves out; an eigenvector's grows as its eigenvalue's gap shrinks"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -635,9 +644,18 @@
   costs:
     # T steps; the error after a fixed time falls with h, the step over the time scale
     # the answer must resolve.
-    time: {expr: "T*F*N", basis: illustrative}
-    memory: {expr: "2*N", basis: illustrative}
-    accuracy: {expr: "h", basis: illustrative}
+    time:
+      expr: "T*F*N"
+      basis: derived
+      derivation: "T steps, each one evaluation of the tendency, F operations for each of the N cells; the update itself is left out"
+    memory:
+      expr: "2*N"
+      basis: derived
+      derivation: "the state and its tendency, N numbers each"
+    accuracy:
+      expr: "h"
+      basis: cited
+      source: "Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: Euler's method has order 1, so the error after a fixed time falls like h"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -674,9 +692,18 @@
       preconditions: {step_within_stability_limit: true}
   costs:
     # T steps of four stages; the error after a fixed time falls with h⁴.
-    time: {expr: "4*T*F*N", basis: illustrative}
-    memory: {expr: "5*N", basis: illustrative}
-    accuracy: {expr: "h**4", basis: illustrative}
+    time:
+      expr: "4*T*F*N"
+      basis: derived
+      derivation: "T steps, each four evaluations of the tendency (k1 to k4), F operations for each of the N cells; the combination of the stages is left out"
+    memory:
+      expr: "5*N"
+      basis: derived
+      derivation: "the state and its four stages, N numbers each"
+    accuracy:
+      expr: "h**4"
+      basis: cited
+      source: "Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4, so the error after a fixed time falls like h⁴"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -713,9 +740,18 @@
   costs:
     # T steps of three sub-steps each; the error after a fixed time falls with the
     # square of h, the step over the fastest time scale of the processes.
-    time: {expr: "3*T*F*N", basis: illustrative}
-    memory: {expr: "2*N", basis: illustrative}
-    accuracy: {expr: "h**2", basis: illustrative}
+    time:
+      expr: "3*T*F*N"
+      basis: derived
+      derivation: "T steps, each three sub-steps (half a step_a, a step_b, half a step_a), taken to cost F operations for each of the N cells"
+    memory:
+      expr: "2*N"
+      basis: derived
+      derivation: "the state and the result of a sub-step, N numbers each"
+    accuracy:
+      expr: "h**2"
+      basis: cited
+      source: "Strang (1968), On the construction and comparison of difference schemes, SIAM J. Numer. Anal. 5(3), 506–517: the symmetric splitting has order 2"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -824,8 +860,14 @@
     # T steps, each a solve of K iterations; stable at any step, but the error still
     # falls only with h.
     time: {expr: "30*K*T*N", basis: illustrative}
-    memory: {expr: "5*N", basis: illustrative}
-    accuracy: {expr: "h", basis: illustrative}
+    memory:
+      expr: "5*N"
+      basis: derived
+      derivation: "the state, and the solution, residual, search direction and operator product of the iterative solve, N numbers each"
+    accuracy:
+      expr: "h"
+      basis: cited
+      source: "Hairer and Wanner (1996), Solving Ordinary Differential Equations II, 2nd ed.: the implicit Euler method has order 1, so the error after a fixed time falls like h"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:

@@ -41,9 +41,9 @@ x_{t+1} = x_t + Δt f(x_t)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `T*F*N` | illustrative |
-| memory | `2*N` | illustrative |
-| accuracy | `h` | illustrative |
+| time | `T*F*N` | derived: T steps, each one evaluation of the tendency, F operations for each of the N cells; the update itself is left out |
+| memory | `2*N` | derived: the state and its tendency, N numbers each |
+| accuracy | `h` | cited: Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: Euler's method has order 1, so the error after a fixed time falls like h |
 
 ## Where it is used
 

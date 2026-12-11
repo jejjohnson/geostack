@@ -32,7 +32,7 @@
   costs:
     time: {expr: "3*P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
-    accuracy: {expr: data_dependent}
+    accuracy: {expr: data_dependent, basis: data_dependent}
   # Where the bench exercised it: a detection curve over source rates, read from the file.
   exercised_in:
     - scenario: empty_and_leaking_scenes_v1
@@ -80,7 +80,7 @@
     # S fields of noise are thresholded and grouped to set the limit, then the scene itself.
     time: {expr: "20*P*(S + 1)", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
-    accuracy: {expr: data_dependent}
+    accuracy: {expr: data_dependent, basis: data_dependent}
   exercised_in:
     - scenario: empty_and_leaking_scenes_v1
       realism: referee

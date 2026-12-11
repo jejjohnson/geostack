@@ -43,7 +43,7 @@ Settings: `cell_size` = `1000.0`.
 | --- | --- | --- |
 | time | `2*n + 30*m` | illustrative |
 | memory | `2*n` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: the grid only narrows the candidates; every candidate's distance is computed in full, so the answer is the one an exhaustive search gives |
 
 ## Where it is used
 

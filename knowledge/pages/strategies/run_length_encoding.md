@@ -41,12 +41,12 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 | --- | --- | --- |
 | time | `1.12*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `0.425*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| accuracy | `0.0` | illustrative |
-| storage | `8*r` | illustrative |
+| accuracy | `0.0` | derived: lossless: the run values and lengths give back every element |
+| storage | `16*r` | derived: each run keeps its value and its length, 8 bytes each as the notation computes them (a float64 value, an int64 length) |
 
 ## Where it is used
 
-- `keep_a_speckled_flood_mask`, clause `encode_scene_flood_mask`: infeasible (declared storage 4e+07 bytes over 2e+07 bytes on its own).
+- `keep_a_speckled_flood_mask`, clause `encode_scene_flood_mask`: infeasible (declared storage 8e+07 bytes over 2e+07 bytes on its own).
 - `order_an_archive_along_a_curve`, clause `key_scenes_along_a_curve`: wrong answer (asked for mostly_order_keeping; it gives lossless_recoding).
 - `store_a_label_mask_as_runs`, clause `encode_mask_as_runs`: admitted. It is in the plan selection chose.
 

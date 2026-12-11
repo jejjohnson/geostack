@@ -54,8 +54,8 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*K*T*F*N + Kp*Kc*2*T*F*N` | illustrative |
-| memory | `T*N` | illustrative |
-| accuracy | `data_dependent` |  |
+| memory | `T*N` | derived: the trajectory of T states of N numbers, held for the adjoint |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 

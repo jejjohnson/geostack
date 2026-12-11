@@ -108,8 +108,14 @@
   costs:
     time: {expr: "7*m", basis: illustrative}
     # ten bits per stored key, counted in 8-byte floats
-    memory: {expr: "n/6", basis: illustrative}
-    accuracy: {expr: "0.01", basis: illustrative}
+    memory:
+      expr: "10*n/64"
+      basis: derived
+      derivation: "ten bits per stored key, 10 n bits, counted in 8-byte numbers"
+    accuracy:
+      expr: "0.0082"
+      basis: cited
+      source: "Bloom (1970), Space/time trade-offs in hash coding with allowable errors, CACM 13(7), 422–426, and Broder and Mitzenmacher (2004), Network applications of Bloom filters: a survey, Internet Mathematics 1(4), 485–509: with ten bits per key and the best number of hashes, k = 7, the false-positive rate is (1 − e^(−k/10))^k = 0.0082"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
@@ -337,8 +343,14 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
-    storage: {expr: "8*r", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "lossless: the run values and lengths give back every element"
+    storage:
+      expr: "16*r"
+      basis: derived
+      derivation: "each run keeps its value and its length, 8 bytes each as the notation computes them (a float64 value, an int64 length)"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -409,7 +421,10 @@
   costs:
     time: {expr: "2*n + 2*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it looks each value up in a set of the stored values themselves"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
@@ -456,8 +471,14 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
-    storage: {expr: "n/8", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "lossless: one bit per boolean gives back every element"
+    storage:
+      expr: "n/8"
+      basis: derived
+      derivation: "np.packbits keeps one bit per element: n/8 bytes, rounded up"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
   requires: []
   notations:

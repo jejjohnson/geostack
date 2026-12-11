@@ -44,8 +44,8 @@ Settings: `registers` = `4096`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `5*n` | illustrative |
-| memory | `4096` | illustrative |
-| accuracy | `0.02` | illustrative |
+| memory | `4096` | derived: the m = 4096 registers, each counted as one number; a register needs six bits, so this is an upper bound |
+| accuracy | `0.0163` | cited: Flajolet, Fusy, Gandouet and Meunier (2007), HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm, AofA 2007: a standard error of 1.04 / √m, 0.0163 with the m = 4096 registers this claim assumes |
 
 ## Where it is used
 

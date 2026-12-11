@@ -50,7 +50,7 @@ K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `M*R` | illustrative |
-| memory | `M*E` | illustrative |
+| memory | `M*E` | derived: the M by E Jacobian |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

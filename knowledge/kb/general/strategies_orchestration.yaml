@@ -177,9 +177,18 @@
   costs:
     time: {expr: "100*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
-    storage: {expr: "b*m", basis: illustrative}
-    io: {expr: "m", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "a hit returns the bytes the same inputs, code and settings produced before; only a SHA-256 collision could return another result"
+    storage:
+      expr: "b*m"
+      basis: derived
+      derivation: "the m results are kept, b bytes each"
+    io:
+      expr: "m"
+      basis: derived
+      derivation: "one read of the store for each of the m requests"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
@@ -213,9 +222,15 @@
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
   costs:
-    time: {expr: "c*m", basis: illustrative}
+    time:
+      expr: "c*m"
+      basis: derived
+      derivation: "the step's own cost c, paid again for each of the m requests"
     memory: {expr: "m", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it runs the step again on the same inputs, so it returns what the step returns"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
@@ -283,8 +298,14 @@
   costs:
     # 2 n in all, shared among the platform's workers
     time: {expr: "2*n", basis: illustrative}
-    memory: {expr: "B", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    memory:
+      expr: "B"
+      basis: derived
+      derivation: "one block of B values on each worker"
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: a sum of the blocks' sums and a division, exact but for rounding of order n u at worst (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{sample}"]}
   requires: []
   scales: [distributed]

@@ -41,7 +41,7 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 | --- | --- | --- |
 | time | `20300 + 0.014*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: no error of method: in exact arithmetic it solves A x = b exactly; in floating point it is backward stable, so the relative error is of order κ(A) u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 10), which the claim leaves out |
 
 ## Where it is used
 

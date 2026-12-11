@@ -45,7 +45,10 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "a sort moves the keys and computes nothing from them, so the order it returns is the exact order"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -127,7 +130,10 @@
       source: "the sorted values and the queries"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it only compares keys, and returns the exact position of each query in the sorted keys"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -200,7 +206,10 @@
   costs:
     time: {expr: "2*n + 30*m", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "the grid only narrows the candidates; every candidate's distance is computed in full, so the answer is the one an exhaustive search gives"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -820,7 +829,10 @@
     # K products with a sparse matrix of about 30 non-zeros per row; a dense matrix
     # costs n² per product, which a binding states.
     time: {expr: "30*K*n", basis: illustrative}
-    memory: {expr: "5*n", basis: illustrative}
+    memory:
+      expr: "5*n"
+      basis: derived
+      derivation: "the solution, the right side, the residual, the search direction and the operator's product, n numbers each"
     accuracy: {expr: "0.000001", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
@@ -938,8 +950,14 @@
     - {question: cardinality, requirement: approximate_count}
   costs:
     time: {expr: "5*n", basis: illustrative}
-    memory: {expr: "4096", basis: illustrative}
-    accuracy: {expr: "0.02", basis: illustrative}
+    memory:
+      expr: "4096"
+      basis: derived
+      derivation: "the m = 4096 registers, each counted as one number; a register needs six bits, so this is an upper bound"
+    accuracy:
+      expr: "0.0163"
+      basis: cited
+      source: "Flajolet, Fusy, Gandouet and Meunier (2007), HyperLogLog: the analysis of a near-optimal cardinality estimation algorithm, AofA 2007: a standard error of 1.04 / √m, 0.0163 with the m = 4096 registers this claim assumes"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
   requires: []
   notations:
@@ -1049,7 +1067,10 @@
   costs:
     time: {expr: "20*n + 60*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "the tree skips only balls that lie wholly outside the radius; every point in a ball it opens is tested in full, so the answer is the one an exhaustive search gives"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
@@ -1080,7 +1101,10 @@
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "it counts the distinct values themselves"
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
   requires: []
   notations:

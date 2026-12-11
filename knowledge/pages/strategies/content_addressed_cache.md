@@ -43,9 +43,9 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 | --- | --- | --- |
 | time | `100*m` | illustrative |
 | memory | `m` | illustrative |
-| accuracy | `0.0` | illustrative |
-| storage | `b*m` | illustrative |
-| io | `m` | illustrative |
+| accuracy | `0.0` | derived: a hit returns the bytes the same inputs, code and settings produced before; only a SHA-256 collision could return another result |
+| storage | `b*m` | derived: the m results are kept, b bytes each |
+| io | `m` | derived: one read of the store for each of the m requests |
 
 ## Where it is used
 

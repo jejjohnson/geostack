@@ -72,7 +72,7 @@
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
     memory: {expr: "M**2 + N*M", basis: illustrative}
-    accuracy: {expr: data_dependent}
+    accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [error_propagation, sampling_adequacy]
   notations:
@@ -120,7 +120,7 @@
   costs:
     time: {expr: "N*(M + m**3)", basis: illustrative}
     memory: {expr: "N + M + m**2", basis: illustrative}
-    accuracy: {expr: data_dependent}
+    accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [tile, cell]}
   requires: [error_propagation, sampling_adequacy]
   notations:
@@ -294,8 +294,11 @@
       preconditions: {forward_model_available: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "2*K*T*F*N + Kp*Kc*2*T*F*N", basis: illustrative}
-    memory: {expr: "T*N", basis: illustrative}
-    accuracy: {expr: data_dependent}
+    memory:
+      expr: "T*N"
+      basis: derived
+      derivation: "the trajectory of T states of N numbers, held for the adjoint"
+    accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness, linearisation, error_propagation]
   notations:
@@ -331,7 +334,10 @@
     - {question: function, requirement: probability_of_an_outcome}
   costs:
     time: {expr: "I*p*10*n", basis: illustrative}
-    memory: {expr: "p*n", basis: illustrative}
+    memory:
+      expr: "p*n"
+      basis: derived
+      derivation: "the n by p design matrix"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [dimensionless_scaling, sampling_adequacy]

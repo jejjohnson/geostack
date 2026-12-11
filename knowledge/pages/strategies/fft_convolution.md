@@ -52,7 +52,7 @@ k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
 | --- | --- | --- |
 | time | `1.3*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `3.03*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: no error of method: padded so nothing wraps, the transforms give the direct convolution exactly in exact arithmetic; rounding grows like u log₂ P relative to the result's norm (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed.), which the claim leaves out |
 
 ## Where it is used
 

@@ -43,7 +43,7 @@ Settings: `rtol` = `1e-06`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `30*K*n` | illustrative |
-| memory | `5*n` | illustrative |
+| memory | `5*n` | derived: the solution, the right side, the residual, the search direction and the operator's product, n numbers each |
 | accuracy | `0.000001` | illustrative |
 
 ## Where it is used

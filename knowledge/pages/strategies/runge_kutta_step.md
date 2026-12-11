@@ -41,9 +41,9 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `4*T*F*N` | illustrative |
-| memory | `5*N` | illustrative |
-| accuracy | `h**4` | illustrative |
+| time | `4*T*F*N` | derived: T steps, each four evaluations of the tendency (k1 to k4), F operations for each of the N cells; the combination of the stages is left out |
+| memory | `5*N` | derived: the state and its four stages, N numbers each |
+| accuracy | `h**4` | cited: Hairer, Nørsett and Wanner (1993), Solving Ordinary Differential Equations I, 2nd ed.: the classical Runge–Kutta method has order 4, so the error after a fixed time falls like h⁴ |
 
 ## Where it is used
 

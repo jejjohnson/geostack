@@ -38,9 +38,9 @@ result = step(inputs) for every request
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `c*m` | illustrative |
+| time | `c*m` | derived: the step's own cost c, paid again for each of the m requests |
 | memory | `m` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: it runs the step again on the same inputs, so it returns what the step returns |
 
 ## Where it is used
 

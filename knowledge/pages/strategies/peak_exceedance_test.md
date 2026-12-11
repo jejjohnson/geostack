@@ -40,7 +40,7 @@ Settings: `false_alarm_rate` = `None`.
 | --- | --- | --- |
 | time | `3*P` | illustrative |
 | memory | `P` | illustrative |
-| accuracy | `data_dependent` |  |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it
 

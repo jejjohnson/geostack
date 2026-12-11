@@ -36,7 +36,10 @@
   costs:
     # K steps of a batch of B samples of p features; only the batch is held
     time: {expr: "2*K*B*p", basis: illustrative}
-    memory: {expr: "B*p + p", basis: illustrative}
+    memory:
+      expr: "B*p + p"
+      basis: derived
+      derivation: "a batch of B samples of p features, and the p parameters"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
@@ -111,8 +114,14 @@
     - {question: distribution, requirement: closest_in_the_family}
     - {question: distribution, requirement: approximate_posterior}
   costs:
-    time: {expr: "K*n*F", basis: illustrative}
-    memory: {expr: "n", basis: illustrative}
+    time:
+      expr: "K*n*F"
+      basis: derived
+      derivation: "K optimisation steps, each the model's log density over the n observations, F operations each"
+    memory:
+      expr: "n"
+      basis: derived
+      derivation: "the n observations"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness]

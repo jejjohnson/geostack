@@ -42,7 +42,7 @@ A v_k = λ_k v_k, with the v_k orthonormal
 | --- | --- | --- |
 | time | `52.5*(n**2) + 0.0522*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `5.09*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: no error of method: the symmetric QR algorithm is backward stable (Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.3), so an eigenvalue's error is of order u ‖A‖, which the claim leaves out; an eigenvector's grows as its eigenvalue's gap shrinks |
 
 ## Where it is used
 
