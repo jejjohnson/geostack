@@ -4,11 +4,9 @@ Also called: Buckingham pi, scaling analysis.
 
 Taught in: modelling (chapter 2).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `convert_units`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -45,6 +43,13 @@ n quantities in k independent units give n − k dimensionless groups
 | time | `n**3` | illustrative |
 | memory | `n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `dimensionless_numbers_of_the_gulf_stream`, clause `dimensionless_numbers_of_the_stream`: admitted. It is in the plan selection chose.
+- `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives dimensionless_groups).
+- `heights_above_the_geoid`, clause `subtract_geoid`: wrong answer (asked for height_above_the_geoid; it gives dimensionless_groups).
+- `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives dimensionless_groups).
 
 ## In GeoStack
 

@@ -2,8 +2,6 @@
 
 Taught in: modelling (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `detect`, a kind of `classification`.
@@ -44,6 +42,13 @@ With many residuals a tiny, harmless pattern is found significant.
 | time | `20*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (asked for difference_at_significance; it gives residuals_are_not_noise).
+- `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives residuals_are_not_noise).
+- `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives residuals_are_not_noise).
+- `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

@@ -47,6 +47,7 @@ p = log(e(h) / e(h / 2)) / log 2
 
 ## Where it is used
 
+- `is_the_twin_error_only_noise`, clause `run_mapping_twin`: wrong answer (asked for error_against_a_known_truth; it gives observed_order_matches_the_design).
 - `twin_experiment_for_mapping`, clause `run_mapping_twin`: wrong answer (asked for error_against_a_known_truth; it gives observed_order_matches_the_design).
 - `verify_qg_order_of_accuracy`, clause `check_qg_order`: admitted. It is in the plan selection chose.
 

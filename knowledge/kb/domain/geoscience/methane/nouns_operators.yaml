@@ -213,3 +213,19 @@
   summary: The leading patterns of the simulated plumes and how much of each every plume has.
   parts: {patterns: plume_mode_patterns, amplitudes: plume_mode_amplitudes}
   main: patterns
+
+# --- how well posed the operators are (chapter 0), added 11 Dec 2026 ---
+- id: unit_plume_singular_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [mode]
+  summary: The singular values of the unit-plume matrix, whose ratio of largest to smallest is its condition number.
+  declares: {units: "ppb / (kg s-1)"}
+- id: background_covariance_spectrum
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [mode]
+  summary: The eigenvalues of the band covariance, whose ratio of largest to smallest is its condition number.
+  declares: {units: "(uW cm-2 sr-1 nm-1)2"}

@@ -1,0 +1,40 @@
+# From the operators course, operator properties and covariance operators (chapters 0 and
+# 8): the condition number of a covariance, where the symmetric eigensolver is cheaper.
+id: how_ill_conditioned_is_the_background
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the eigenvalues of the 85-band background covariance of a scene, whose ratio of
+  largest to smallest says how much the matched filter's solve amplifies rounding and
+  noise.
+
+question:
+  kind: point_value
+  requirement: condition_number
+  needs: [background_covariance]
+
+declares:
+  # A covariance is symmetric, and positive definite once it is well estimated.
+  symmetric_positive_definite: true
+
+given:
+  background_radiance_covariance: {}
+
+residue: [how_the_covariance_was_estimated]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: spectrum
+    status: accepted
+    connective: then
+    clauses:
+      - spectrum_of_background_covariance
+
+alternatives:
+  - Read the condition number off the Cholesky factor's diagonal, which bounds it without the spectrum.

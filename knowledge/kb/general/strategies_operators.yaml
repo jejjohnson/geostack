@@ -576,3 +576,125 @@
     numpy: "u, s, vt = np.linalg.svd(x1, full_matrices=False); a_tilde = u[:, :r].T @ x2 @ vt[:r].T / s[:r]; rates, w = np.linalg.eig(a_tilde)"
   sources:
     - "Schmid (2010), J. Fluid Mech. 656, 5–28"
+
+# --- the operators course's chapters 12 and 15, which had no sentence (11 Dec 2026) ---
+- id: fourier_neural_operator
+  layer: general
+  part: strategy
+  rung: model
+  verb: forecast
+  courses:
+    - {name: operators, chapter: 12, family: neural_operators}
+  scales: [in_memory]
+  aliases: [FNO, neural operator]
+  summary: >-
+    Map a field to the field some time later with a network whose layers multiply the
+    field's lowest Fourier modes by learned weights, trained on pairs from a model.
+  hides: >-
+    The training pairs and the model and regimes they came from: a state unlike them is
+    extrapolation. That the Fourier layers treat the domain as periodic, so a coast or an
+    open boundary needs padding. That only the modes it keeps are learned, so detail finer
+    than them is left to the pointwise layers. And an error that is a property of the
+    training, known only from held-out runs.
+  math: "v_{l+1}(s) = σ(W v_l(s) + 𝓕⁻¹(R_l · 𝓕v_l)(s)),  x_{t+Δ} ≈ Q v_L"
+  contract:
+    inputs:
+      state: {dims: ["{element}"], units: "{value}"}
+    outputs:
+      next_state: {dims: ["{element}"], units: "{value}"}
+  settings: {modes: 16, width: 32, layers: 4}
+  satisfies:
+    - question: point_value
+      requirement: state_after_the_steps
+      preconditions: {trained_model_available: true, periodic_domain: true}
+  costs:
+    # four layers of a width-32 pointwise map and a transform each, per cell
+    time: {expr: "8000*N", basis: illustrative}
+    memory: {expr: "20*N", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [sampling_adequacy]
+  notations:
+    tex:
+      - 'v_{l+1}(\vect{s}) = \sigma ( \mat{W} v_l(\vect{s}) + \mathcal{F}^{-1} ( \mat{R}_l \cdot \mathcal{F} v_l ) (\vect{s}) )'
+    geonnax: "next_state = fno(state)"
+  sources:
+    - "Li et al. (2021), Fourier neural operator for parametric partial differential equations, ICLR"
+
+- id: implicit_differentiation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: differentiate
+  courses:
+    - {name: operators, chapter: 15, family: optimisation_as_an_operator}
+  scales: [in_memory]
+  aliases: [implicit function theorem, implicit adjoint, hypergradient]
+  summary: >-
+    Differentiate the minimiser of an inner cost with respect to its parameters from the
+    condition that its gradient vanishes there, with one linear solve and no memory of the
+    iterations.
+  hides: >-
+    That the minimiser has converged: stopped early, the gradient vanishes nowhere and
+    the answer is biased however exact the solve. A solve with the inner Hessian, which must
+    be invertible at the minimum. And which minimum, when there are several.
+  math: "dL/dν = ∂_ν L − (∂²_zν 𝒥)ᵀ (∂²_zz 𝒥)⁻¹ ∂_z L at ẑ(ν) = argmin_z 𝒥(z; ν)"
+  steps: [conjugate_gradient]
+  contract:
+    inputs:
+      hyperparameters: {dims: ["{param}"], units: "1"}
+    outputs:
+      gradient: {dims: ["{param}"], units: "{loss}"}
+  satisfies:
+    - question: point_value
+      requirement: gradient_through_a_minimiser
+      preconditions: {converged_to_optimum: true}
+  costs:
+    # one solve of K Hessian-vector products of about F flops a cell each, two passes
+    time: {expr: "2*K*F*N", basis: illustrative}
+    memory: {expr: "4*N", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: [linearisation]
+  notations:
+    tex:
+      - '\frac{dL}{d\gvect{\nu}} = \partial_{\gvect{\nu}} L - (\partial^2_{\vect{z}\gvect{\nu}} \mathcal{J})^\top (\partial^2_{\vect{z}\vect{z}} \mathcal{J})^{-1} \partial_{\vect{z}} L'
+    argminax: "solution = hypergradient(outer, inner, solver, z0, nu)"
+  sources:
+    - "Blondel et al. (2022), Efficient and modular implicit differentiation, NeurIPS"
+
+- id: unrolled_differentiation
+  layer: general
+  part: strategy
+  rung: algorithm
+  verb: differentiate
+  courses:
+    - {name: operators, chapter: 15, family: optimisation_as_an_operator}
+  scales: [in_memory]
+  aliases: [backpropagation through the solver, unrolling]
+  summary: >-
+    Differentiate the result of an iterative solver with respect to its parameters by
+    carrying the gradient back through every one of its K iterations.
+  hides: >-
+    Memory for every iterate, which is what checkpointing or keeping only the last few
+    iterations trades for time or bias. That it differentiates what the solver did, not the
+    minimum: exact for a solver stopped early, and noisy where the iterations wandered.
+  math: "dz_K/dν = Σ_k (Π_{j>k} ∂Φ/∂z_j) ∂Φ/∂ν,  z_{k+1} = Φ(z_k; ν)"
+  contract:
+    inputs:
+      hyperparameters: {dims: ["{param}"], units: "1"}
+    outputs:
+      gradient: {dims: ["{param}"], units: "{loss}"}
+  satisfies:
+    - {question: point_value, requirement: gradient_through_a_minimiser}
+  costs:
+    # the K forward iterations again, backwards, with every iterate held
+    time: {expr: "3*K*F*N", basis: illustrative}
+    memory: {expr: "K*N", basis: illustrative}
+    accuracy: {expr: data_dependent, basis: data_dependent}
+  guarantees: {reproducibility: true, differentiability: true, splittability: []}
+  requires: []
+  notations:
+    tex:
+      - '\frac{d\vect{z}_K}{d\gvect{\nu}} = \sum_{k} \Big( \prod_{j > k} \frac{\partial \Phi}{\partial \vect{z}_j} \Big) \frac{\partial \Phi}{\partial \gvect{\nu}}'
+    optimistix: "solution = optx.minimise(cost, solver, z0, args=nu, adjoint=optx.RecursiveCheckpointAdjoint())"

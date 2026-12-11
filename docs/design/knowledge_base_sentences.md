@@ -1,7 +1,7 @@
-# Seventy-four sentences, worked
+# Eighty-four sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for seventy-four problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for eighty-four problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -1162,6 +1162,27 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 75 to 84. The courses' last chapters and seeds
+
+The operators course's chapters 0, 12 and 15 had no sentence, and seven methods of the numerical methods, scientific ML and modelling courses were still seeds. These ten sentences close both: after them, no method of those four courses is a seed. Six are ocean, two methane and two extremes.
+
+| # | Sentence | From | Plan | What decides |
+| --- | --- | --- | --- | --- |
+| 75 | The singular values of the 2500 by 400 unit-plume matrix | operators 0 | SVD | the symmetric eigensolver needs `symmetric_positive_definite`, and the matrix is not even square |
+| 76 | The eigenvalues of the 85-band background covariance | operators 0, 8 | symmetric eigensolver | both admitted; 4 n³ / 3 against 4 m n² for the singular values |
+| 77 | A thousand members of the quasi-geostrophic model a day ahead, within an hour | operators 12 | Fourier neural operator | stepping each member takes four hours on one node; untrained, the workstation has no plan and the cluster steps the members in eight minutes |
+| 78 | How a 3D-Var analysis's held-out error changes with its two hyperparameters, on ten million cells | operators 15 | implicit differentiation | unrolling holds 500 iterates, 40 GB; stopped early, the implicit gradient is ruled out, and on a hundred thousand cells unrolling fits |
+| 79 | A thousand synthetic centuries of red-noise anomaly at a buoy | numerical 22 | Euler–Maruyama | the only method that answers with a draw of the path |
+| 80 | The probability of a record summer, about one in ten thousand, from 10 000 pushed draws | scientific ML 11, algorithms 22 | importance sampling | a plain average needs `draws_per_event` of ten, and gets one |
+| 81 | A 90 % interval around a learned map in every cell, from held-out errors | scientific ML 18 | split conformal | it needs `exchangeable` errors |
+| 82 | What a Gulf Stream box's heat budget leaves unexplained | modelling 3 | budget residual | the only method; the third use of `integrate` |
+| 83 | The Gulf Stream's Rossby, Ekman, Reynolds and Burger numbers | modelling 2 | dimensionless groups | the only method; under `convert_units` |
+| 84 | Map a model truth sampled where the altimeters passed, and say whether the error is only noise | modelling 7, 11 | twin, then a residual structure test | a chain: the twin's error is the test's input |
+
+Three new strategies came with them, each in the stack: the Fourier neural operator (geonnax `FNO`), implicit differentiation (argminax `hypergradient`, over optimistix's implicit adjoint) and unrolled differentiation (argminax `KStep`, whose k can be every update). Four properties were added (`converged_to_optimum`, `draws_per_event`, `exchangeable`, and the symmetric eigensolver reuses `symmetric_positive_definite`), and three seeds moved off a core verb as they were bound: importance sampling to `propagate_uncertainty`, split conformal to `estimate_statistics` and the dimensionless groups to `convert_units`. The flop counts of the two decompositions were set to the singular values and eigenvalues alone, as Golub and Van Loan give them.
+
+Still open: the neural operator's and the emulator's errors are properties of their training and are `data_dependent`, so a tolerance cannot rule them out; and 31 seeds remain, from the algorithms, geospatial, data structures, visualisation, orchestration, engineering, maths and geo apps courses.
 
 ## Closing the gaps the course batches left
 

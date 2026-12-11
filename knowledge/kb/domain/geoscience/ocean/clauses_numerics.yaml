@@ -301,3 +301,128 @@
       units: {density: "K", total: "K m"}
       dims: {node: [depth]}
       sizes: {n: 2000, F: 1}
+
+- id: advance_qg_ensemble_a_day
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: advance every member a day
+  input: qg_ensemble_today
+  given: []
+  output: qg_ensemble_tomorrow
+  preserves: []
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    runge_kutta_step:
+      inputs: {state: qg_ensemble_today}
+      outputs: {next_state: qg_ensemble_tomorrow}
+      units: {value: "s-1"}
+      dims: {element: [cell]}
+      lifted_over: [member]
+      # 288 steps of five minutes
+      sizes: {T: 288, F: 200, N: 65536, member: 1000}
+    fourier_neural_operator:
+      inputs: {state: qg_ensemble_today}
+      outputs: {next_state: qg_ensemble_tomorrow}
+      units: {value: "s-1"}
+      dims: {element: [cell]}
+      lifted_over: [member]
+      sizes: {N: 65536, member: 1000}
+
+- id: hypergradient_of_the_analysis
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: give how the held-out error of the analysis changes with each hyperparameter, through the 3D-Var minimum
+  input: sla_analysis_hyperparameters
+  given: []
+  output: held_out_loss_gradient
+  preserves: []
+  question: {kind: point_value, requirement: gradient_through_a_minimiser}
+  bindings:
+    implicit_differentiation: &hypergradient_binding
+      inputs: {hyperparameters: sla_analysis_hyperparameters}
+      outputs: {gradient: held_out_loss_gradient}
+      units: {loss: "m2"}
+      dims: {param: [param]}
+      # 500 iterations of the inner solve, about 50 flops a cell each, ten million cells
+      sizes: {K: 500, F: 50, N: 10000000}
+    unrolled_differentiation: *hypergradient_binding
+
+- id: conformal_interval_per_cell
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: widen the map in every cell by the 90th percentile of its held-out errors
+  input: learned_map_predictions
+  given: [held_out_map_errors]
+  output: learned_map_intervals
+  preserves: [frame, grid]
+  question: {kind: distribution, requirement: calibrated_interval}
+  bindings:
+    split_conformal_interval:
+      inputs: {predicted: learned_map_predictions, calibration_errors: held_out_map_errors}
+      outputs: {lower: learned_map_intervals.lower, upper: learned_map_intervals.upper}
+      units: {value: "m"}
+      dims: {element: [cell]}
+      sizes: {n: 40000, m: 5000}
+
+- id: close_the_box_budget
+  layer: domain
+  part: clause
+  rung: step
+  verb: integrate
+  text: subtract the sum of the terms from the storage change
+  input: box_storage_change
+  given: [box_heat_terms]
+  output: box_budget_residual
+  preserves: []
+  question: {kind: point_value, requirement: what_the_terms_do_not_explain}
+  bindings:
+    budget_residual:
+      inputs: {storage_change: box_storage_change, terms: box_heat_terms}
+      outputs: {residual: box_budget_residual}
+      units: {rate: "W"}
+      dims: {term: [term]}
+      sizes: {n: 3}
+
+- id: dimensionless_numbers_of_the_stream
+  layer: domain
+  part: clause
+  rung: step
+  verb: convert_units
+  text: form the independent dimensionless groups of the scales
+  input: gulf_stream_scales
+  given: []
+  output: gulf_stream_numbers
+  preserves: []
+  question: {kind: point_value, requirement: dimensionless_groups}
+  bindings:
+    nondimensionalise:
+      inputs: {quantities: gulf_stream_scales}
+      outputs: {groups: gulf_stream_numbers}
+      units: {value: "one per quantity"}
+      dims: {element: [scale], group: [group]}
+      sizes: {n: 6}
+
+- id: test_twin_error_structure
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: say whether the map's error still holds structure in space beyond noise
+  input: twin_mapping_error
+  given: []
+  output: twin_error_is_structured
+  preserves: []
+  question: {kind: boolean, requirement: residuals_are_not_noise}
+  bindings:
+    residual_structure_test:
+      inputs: {residuals: twin_mapping_error}
+      outputs: {structured: twin_error_is_structured}
+      units: {value: "m"}
+      dims: {element: [cell]}
+      sizes: {n: 40000}

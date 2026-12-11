@@ -48,6 +48,8 @@ Settings: `rtol` = `1e-06`.
 
 ## Where it is used
 
+A step of [`implicit_differentiation`](implicit_differentiation.md).
+
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives residual_below_tolerance, solves_a_positive_definite_system).
 - `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: admitted. It is in the plan selection chose.
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. A feasible plan uses it, but a faster one was chosen.

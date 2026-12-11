@@ -46,6 +46,7 @@ truth x → y = h(x) + ε → x̂ = method(y);  error = x̂ − x
 
 ## Where it is used
 
+- `is_the_twin_error_only_noise`, clause `run_mapping_twin`: admitted. It is in the plan selection chose.
 - `twin_experiment_for_mapping`, clause `run_mapping_twin`: admitted. It is in the plan selection chose.
 - `verify_qg_order_of_accuracy`, clause `check_qg_order`: wrong answer (asked for observed_order_matches_the_design; it gives error_against_a_known_truth).
 

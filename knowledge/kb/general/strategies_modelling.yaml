@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: convert_units
   courses:
     - {name: modelling, chapter: 2, family: dimensional_analysis_and_scaling}
   scales: [in_memory]
@@ -47,7 +46,6 @@
   part: strategy
   rung: primitive
   verb: integrate
-  status: seed
   courses:
     - {name: modelling, chapter: 3, family: budgets_and_conservation}
   scales: [in_memory]
@@ -84,7 +82,6 @@
   part: strategy
   rung: algorithm
   verb: detect
-  status: seed
   courses:
     - {name: modelling, chapter: 7, family: compare_random_or_systematic}
   scales: [in_memory]

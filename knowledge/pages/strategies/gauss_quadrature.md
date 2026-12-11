@@ -47,6 +47,7 @@ Settings: `nodes` = `8`.
 
 ## Where it is used
 
+- `close_a_gulf_stream_heat_budget`, clause `close_the_box_budget`: wrong answer (asked for what_the_terms_do_not_explain; it gives exact_for_polynomials, integral_of_a_profile).
 - `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (needs evaluable_anywhere = True; declared False).
 - `heat_content_of_a_profile`, clause `integrate_temperature_over_depth`: wrong answer (needs evaluable_anywhere = True; declared False).
 

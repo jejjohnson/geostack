@@ -223,3 +223,106 @@
   dims: []
   summary: The temperature of the profile integrated over the upper 2000 m, which times ρ c_p is its heat content.
   declares: {units: "K m"}
+
+# --- the gaps left by the course batches, closed 11 Dec 2026 ---
+- id: qg_ensemble_today
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [member, cell]
+  summary: A thousand members of the quasi-geostrophic model's potential vorticity, each perturbed.
+  declares: {units: "s-1"}
+- id: qg_ensemble_tomorrow
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [member, cell]
+  summary: Each member a day later.
+  declares: {units: "s-1"}
+- id: sla_analysis_hyperparameters
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [param]
+  summary: The background error scale and correlation length of a 3D-Var analysis of sea level on ten million cells, scaled.
+  declares: {units: "1"}
+- id: held_out_loss_gradient
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [param]
+  summary: How the analysis's squared error at held-out tracks changes with each hyperparameter.
+  declares: {units: "m2"}
+- id: learned_map_predictions
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The learned map's sea surface height on 40 000 cells.
+  declares: {units: "m"}
+- id: held_out_map_errors
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sample]
+  summary: The learned map's errors at 5000 held-out along-track points.
+  declares: {units: "m"}
+- id: learned_map_lower
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The lower end of the 90 % interval in each cell.
+  declares: {units: "m"}
+- id: learned_map_upper
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The upper end of the 90 % interval in each cell.
+  declares: {units: "m"}
+- id: learned_map_intervals
+  layer: domain
+  part: noun
+  summary: A 90 % interval around the learned map in each cell.
+  parts: {lower: learned_map_lower, upper: learned_map_upper}
+  main: lower
+- id: box_storage_change
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: How fast the heat stored in a box of the Gulf Stream changed over a year.
+  declares: {units: "W"}
+- id: box_heat_terms
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [term]
+  summary: The heat the box gained over the year by advection, air–sea flux, and diffusion across its faces.
+  declares: {units: "W"}
+- id: box_budget_residual
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: What the terms leave of the storage change unexplained.
+  declares: {units: "W"}
+- id: gulf_stream_scales
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [scale]
+  summary: The Gulf Stream's speed, width and depth, the Coriolis parameter, the eddy viscosity and the buoyancy frequency.
+  declares: {units: "one per quantity"}
+- id: gulf_stream_numbers
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [group]
+  summary: Its Rossby, Ekman, Reynolds and Burger numbers.
+  declares: {units: "1"}
+- id: twin_error_is_structured
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: Whether the twin's map error holds structure beyond noise.
+  declares: {units: "1"}

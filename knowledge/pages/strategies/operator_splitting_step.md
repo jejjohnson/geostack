@@ -49,8 +49,10 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: admitted. It is in the plan selection chose.
 - `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: unbound (no binding from the clause's nouns to its contract).
+- `forecast_an_ensemble_with_a_neural_operator`, clause `advance_qg_ensemble_a_day`: unbound (no binding from the clause's nouns to its contract).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives second_order_in_the_step, state_after_the_steps).
 - `mix_a_column_for_a_month`, clause `mix_column_a_month`: unbound (no binding from the clause's nouns to its contract).
+- `red_noise_records_at_a_buoy`, clause `draw_red_noise_records`: wrong answer (asked for one_draw_of_the_path; it gives second_order_in_the_step, state_after_the_steps).
 - `step_qg_model_ten_days`, clause `step_qg_ten_days`: unbound (no binding from the clause's nouns to its contract).
 - `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives second_order_in_the_step, state_after_the_steps).
 

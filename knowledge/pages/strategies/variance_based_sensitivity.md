@@ -48,6 +48,7 @@ S_i = Var(E[y | x_i]) / Var(y)
 
 ## Where it is used
 
+- `probability_of_a_record_summer`, clause `estimate_record_probability`: wrong answer (asked for probability_of_a_rare_event; it gives share_of_output_variance).
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives share_of_output_variance).
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: admitted. It is in the plan selection chose.
 

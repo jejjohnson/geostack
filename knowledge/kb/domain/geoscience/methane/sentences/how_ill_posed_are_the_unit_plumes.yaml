@@ -1,0 +1,39 @@
+# From the operators course, operator properties (chapter 0): how ill posed recovering the
+# sources is, from the spread of the operator's singular values.
+id: how_ill_posed_are_the_unit_plumes
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the singular values of the 2500 by 400 matrix of unit plumes, whose ratio of
+  largest to smallest says how much noise recovering the source rates amplifies.
+
+question:
+  kind: point_value
+  requirement: condition_number
+  needs: [unit_plumes]
+
+declares:
+  # The matrix is 2500 by 400: not square, let alone symmetric.
+  symmetric_positive_definite: false
+
+given:
+  unit_plumes: {}
+
+residue: [noise_level_of_the_pixels]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: spectrum
+    status: accepted
+    connective: then
+    clauses:
+      - spectrum_of_unit_plumes
+
+alternatives:
+  - Estimate only the largest and smallest singular values by a few iterations each, for a matrix too large to decompose.

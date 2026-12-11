@@ -1,0 +1,37 @@
+# Domain layer, geoscience, extremes: nouns of two sentences that bound the last seeds of
+# the numerical methods and scientific ML courses (11 Dec 2026).
+- id: buoy_start_anomaly
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [realisation]
+  summary: The sea surface temperature anomaly each synthetic record starts from, at a Mediterranean buoy.
+  declares: {units: "K"}
+- id: synthetic_sst_records
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [realisation, time]
+  summary: A thousand synthetic records of a century of daily anomalies from a red-noise model fitted to the buoy.
+  declares: {units: "K"}
+- id: record_summer_indicators
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [draw]
+  summary: For each of 10 000 summers drawn by a weather generator pushed towards heat, one if it beats the record, else zero.
+  declares: {units: "1"}
+- id: proposal_log_weights
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [draw]
+  summary: The log of each draw's probability under the true climate over its probability under the pushed one.
+  declares: {units: "1"}
+- id: record_summer_probability
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The probability, in the present climate, of a summer hotter than any on record.
+  declares: {units: "1"}

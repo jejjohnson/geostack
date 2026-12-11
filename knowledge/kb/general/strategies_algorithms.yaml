@@ -873,6 +873,11 @@
       standard_error: {dims: [], units: "{value}"}
   satisfies:
     - {question: distribution, requirement: mean_with_standard_error}
+    # A plain average sees a rare event only if enough draws fall in it; ten is a rule
+    # of thumb.
+    - question: point_value
+      requirement: probability_of_a_rare_event
+      preconditions: {draws_per_event: {min: 10}}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}

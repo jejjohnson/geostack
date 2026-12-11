@@ -61,6 +61,7 @@ On `empty_and_leaking_scenes_v1`, 100 scenes per rate; false alarms in 0 of 200 
 - `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (asked for difference_at_significance; it gives false_alarm_rate_at_most).
 - `detect_methane_plume`, clause `detect_plume`: admitted. It is in the plan selection chose.
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives false_alarm_rate_at_most).
+- `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives false_alarm_rate_at_most).
 
 ## In GeoStack
 

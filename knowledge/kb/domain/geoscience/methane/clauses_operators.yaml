@@ -255,3 +255,53 @@
       dims: {sample: [plume_run], feature: [pixel], mode: [mode]}
       settings: {modes: 12}
       sizes: {n: 300, p: 2500}
+
+- id: spectrum_of_unit_plumes
+  layer: domain
+  part: clause
+  rung: step
+  verb: decompose
+  text: give the singular values of the unit-plume matrix, from largest to smallest
+  input: unit_plumes
+  given: []
+  output: unit_plume_singular_values
+  preserves: []
+  question: {kind: point_value, requirement: condition_number}
+  bindings:
+    singular_value_decomposition:
+      inputs: {matrix: unit_plumes}
+      outputs: {singular_values: unit_plume_singular_values}
+      units: {value: "ppb / (kg s-1)"}
+      dims: {row: [obs], column: [source], mode: [mode]}
+      sizes: {m: 2500, n: 400}
+    eigen_decomposition:
+      inputs: {matrix: unit_plumes}
+      outputs: {eigenvalues: unit_plume_singular_values}
+      units: {value: "ppb / (kg s-1)"}
+      dims: {row: [obs], column: [source], mode: [mode]}
+      sizes: {n: 400}
+
+- id: spectrum_of_background_covariance
+  layer: domain
+  part: clause
+  rung: step
+  verb: decompose
+  text: give the eigenvalues of the band covariance, from largest to smallest
+  input: background_radiance_covariance
+  given: []
+  output: background_covariance_spectrum
+  preserves: []
+  question: {kind: point_value, requirement: condition_number}
+  bindings:
+    singular_value_decomposition:
+      inputs: {matrix: background_radiance_covariance}
+      outputs: {singular_values: background_covariance_spectrum}
+      units: {value: "(uW cm-2 sr-1 nm-1)2"}
+      dims: {row: [channel], column: [channel], mode: [mode]}
+      sizes: {m: 85, n: 85}
+    eigen_decomposition:
+      inputs: {matrix: background_radiance_covariance}
+      outputs: {eigenvalues: background_covariance_spectrum}
+      units: {value: "(uW cm-2 sr-1 nm-1)2"}
+      dims: {row: [channel], column: [channel], mode: [mode]}
+      sizes: {n: 85}

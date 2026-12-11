@@ -1,0 +1,36 @@
+# From the modelling course, budgets (chapter 3): what the terms of a budget leave
+# unexplained, the first check on whether a model holds together.
+id: close_a_gulf_stream_heat_budget
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Over a year, give how much of the change of heat stored in a box of the Gulf Stream
+  its advection, air–sea flux and diffusion do not explain.
+
+question:
+  kind: point_value
+  requirement: what_the_terms_do_not_explain
+  needs: [box_faces]
+
+given:
+  box_storage_change: {}
+  box_heat_terms: {}
+
+residue: [errors_of_each_term]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: budget
+    status: accepted
+    connective: then
+    clauses:
+      - close_the_box_budget
+
+alternatives:
+  - Close the budget month by month, which shows when it fails and not only that it does.

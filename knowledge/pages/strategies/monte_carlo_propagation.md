@@ -52,6 +52,7 @@ Settings: `draws` = `10000`.
 
 ## Where it is used
 
+- `probability_of_a_record_summer`, clause `estimate_record_probability`: wrong answer (asked for probability_of_a_rare_event; it gives spread_through_a_function).
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: admitted. It is in the plan selection chose.
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives spread_through_a_function).
 

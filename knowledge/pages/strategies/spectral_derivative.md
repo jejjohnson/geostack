@@ -48,6 +48,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 - `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives exact_for_resolved_waves, derivative_per_cell).
 - `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives exact_for_resolved_waves, derivative_per_cell).
 - `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: admitted. It is in the plan selection chose.
+- `tune_an_analysis_by_its_hypergradient`, clause `hypergradient_of_the_analysis`: wrong answer (asked for gradient_through_a_minimiser; it gives exact_for_resolved_waves, derivative_per_cell).
 
 ## In GeoStack
 
