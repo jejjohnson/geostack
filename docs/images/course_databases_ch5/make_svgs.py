@@ -905,9 +905,8 @@ def ramp(v, lo=24.0, hi=35.5):
     # a sequential ramp from a cool blue-grey to a warm orange, the same in both themes
     t = max(0.0, min(1.0, (v - lo) / (hi - lo)))
     c0, c1 = (86, 118, 148), (214, 120, 54)
-    return "#%02x%02x%02x" % tuple(
-        round(a + (b - a) * t) for a, b in zip(c0, c1, strict=True)
-    )
+    r, g, b = (round(a + (b_ - a) * t) for a, b_ in zip(c0, c1, strict=True))
+    return f"#{r:02x}{g:02x}{b:02x}"
 
 
 def diverge(d):
