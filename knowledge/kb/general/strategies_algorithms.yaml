@@ -31,8 +31,20 @@
       requirement: ascending_by_key
       preconditions: {integer_keys: true}
   costs:
-    time: {expr: "8*n", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "13.6*n"
+      basis: measured
+      form: "n"
+      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §5.2.5: one pass per digit, and 16-bit keys have a fixed number of digits"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "3.25*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
@@ -101,8 +113,20 @@
       requirement: latest_at_or_before
       preconditions: {sorted_input: true}
   costs:
-    time: {expr: "20*m", basis: illustrative}
-    memory: {expr: "m", basis: illustrative}
+    time:
+      expr: "6.06*(m*log2(n))"
+      basis: measured
+      form: "m*log2(n)"
+      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §6.2.1: about log₂ n comparisons per query"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "1.01*(n + m)"
+      basis: measured
+      form: "n + m"
+      source: "the sorted values and the queries"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
@@ -1126,8 +1150,20 @@
       requirement: one_value_per_row
       preconditions: {invertible_reduction: true}
   costs:
-    time: {expr: "3*n", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "3.2*n"
+      basis: measured
+      form: "n"
+      source: "Blelloch (1990), Prefix sums and their applications, CMU-CS-90-190: one scan, then one difference per window"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "3*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []

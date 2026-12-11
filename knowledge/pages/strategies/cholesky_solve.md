@@ -40,7 +40,7 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `n**3 / 3` | illustrative |
-| memory | `n**2` | illustrative |
+| memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
@@ -56,6 +56,10 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 - [`solve`](https://github.com/jejjohnson/gaussx/blob/977609774a544abd8c4cc4455e99b09e9b1587ac/packages/gaussx-linalg/src/gaussx_linalg/_primitives/_solve.py#L59) in `packages/gaussx-linalg/src/gaussx_linalg/_primitives/_solve.py`
 
 ## Other notations
+
+```numpy
+solution = scipy.linalg.cho_solve(scipy.linalg.cho_factor(matrix), right_side)
+```
 
 ```tex
 \mat{A} = \mat{L} \mat{L}^\top

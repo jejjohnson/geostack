@@ -12,10 +12,13 @@ scenario and its realism.
 
 from __future__ import annotations
 
+import ast
 import json
+import statistics
 import subprocess
 from pathlib import Path
 
+from geokb._src import costs
 from geokb._src.entries import Entry, KnowledgeBase, by_part
 from geokb._src.errors import EntryError
 
@@ -184,12 +187,105 @@ def pointers(knowledge_base: KnowledgeBase) -> list[tuple[Entry, Entry]]:
     ]
 
 
+# A fitted constant holds only if the form describes the measurements: the largest
+# ratio cost / f(n) over the sizes may be at most this many times the smallest.
+MAX_SPREAD = 2.0
+# What a measured criterion is read from in a cost file.
+QUANTITY = {"time": "operations", "memory": "numbers"}
+
+
+def fit(
+    metrics: dict[str, float], strategy: str, form: str, quantity: str
+) -> tuple[float, float] | None:
+    """The constant c of a cost c·f(n) and the spread of the fit, from a cost file.
+
+    c = median_k (q_k / f(n_k)) over the sizes k the bench timed, for q the
+    ``quantity`` (``operations`` or ``numbers``); the spread is the largest of
+    those ratios over the smallest.
+
+    Args:
+        metrics: The metrics of one cost file.
+        strategy: The strategy timed.
+        form: f, a cost expression in the size symbols the file records.
+        quantity: ``operations`` for time, ``numbers`` for memory.
+
+    Returns:
+        (c, spread), or ``None`` if the file did not time the strategy.
+
+    Examples:
+        >>> metrics = {
+        ...     "f.size0.n": 10.0, "f.size0.operations": 20.0,
+        ...     "f.size1.n": 20.0, "f.size1.operations": 60.0,
+        ... }
+        >>> fit(metrics, "f", "n", "operations")
+        (2.5, 1.5)
+        >>> fit(metrics, "g", "n", "operations") is None
+        True
+    """
+    ratios = []
+    index = 0
+    while f"{strategy}.size{index}.{quantity}" in metrics:
+        prefix = f"{strategy}.size{index}."
+        sizes = {
+            name[len(prefix) :]: value
+            for name, value in metrics.items()
+            if name.startswith(prefix)
+        }
+        ratios.append(sizes[quantity] / costs.evaluate(form, sizes))
+        index += 1
+    if not ratios:
+        return None
+    return statistics.median(ratios), max(ratios) / min(ratios)
+
+
+def measured_costs(knowledge_base: KnowledgeBase) -> list[tuple[Entry, str, Entry]]:
+    """Every cost a strategy states as measured: (strategy, criterion, cost)."""
+    return [
+        (strategy, criterion, cost)
+        for strategy in by_part(knowledge_base, "strategy")
+        for criterion, cost in strategy.get("costs", {}).items()
+        if cost.get("basis") == "measured"
+    ]
+
+
+def _check_measured(
+    knowledge_base: KnowledgeBase, copies: dict[str, Entry]
+) -> list[str]:
+    """A measured cost's constant is the fit of its form to its file, which holds."""
+    problems = []
+    for strategy, criterion, cost in measured_costs(knowledge_base):
+        name = f"{strategy['id']}: measured {criterion}"
+        copy = copies.get(cost["evidence"])
+        if copy is None:
+            problems.append(f"{name}: no evidence file {cost['evidence']}")
+            continue
+        fitted = fit(copy["metrics"], strategy["id"], cost["form"], QUANTITY[criterion])
+        if fitted is None:
+            problems.append(f"{name}: {cost['evidence']} did not time it")
+            continue
+        constant, spread = fitted
+        if spread > MAX_SPREAD:
+            problems.append(
+                f"{name}: the form {cost['form']} spreads {spread:.2f} over the "
+                f"timed sizes, more than {MAX_SPREAD}"
+            )
+        expression = ast.parse(str(cost["expr"]), mode="eval").body
+        stated = expression.left.value
+        if abs(stated - constant) > 0.005 * constant:
+            problems.append(
+                f"{name}: states {stated:g}, and its file fits {constant:.3g}"
+            )
+    return problems
+
+
 def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
     """Every pointer names a file that is there, of its scenario, at a known rung.
 
     A pointer of a strategy names the plan it ran, and its file must hold a
     measurement of that plan's last strategy. A pointer of a code link names a file
     in which every variant behaved as expected, or the link did not run as claimed.
+    A measured cost's constant must be the fit of its form to its file, and the form
+    must hold there (``fit``).
 
     Args:
         knowledge_base: The entries.
@@ -223,4 +319,4 @@ def check(knowledge_base: KnowledgeBase, copies: dict[str, Entry]) -> list[str]:
             problems.append(
                 f"{name}: {target} holds no measurement of {pointer['plan'][-1]}"
             )
-    return problems
+    return problems + _check_measured(knowledge_base, copies)

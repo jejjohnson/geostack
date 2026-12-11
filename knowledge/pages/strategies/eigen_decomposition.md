@@ -41,7 +41,7 @@ A v_k = λ_k v_k, with the v_k orthonormal
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*n**3 / 3` | illustrative |
-| memory | `2*n**2` | illustrative |
+| memory | `5.09*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used

@@ -41,7 +41,7 @@ y_i = Σ_j k_j x_{i−j}
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*P*w` | illustrative |
-| memory | `2*P` | illustrative |
+| memory | `2*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
@@ -64,6 +64,10 @@ y_i = Σ_j k_j x_{i−j}
 - [`convolution`](https://github.com/jejjohnson/integrix/blob/8fe9a486f93dd6e439ed2d5d6af72b279b5304bc/src/integrix/_src/operator/_integral.py#L460) in `src/integrix/_src/operator/_integral.py`
 
 ## Other notations
+
+```numpy
+smoothed = np.convolve(field, kernel, mode='same')
+```
 
 ```tex
 y_i = \sum_j k_j x_{i-j}

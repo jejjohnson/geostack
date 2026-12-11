@@ -43,7 +43,7 @@ A = U S Vᵀ, with UᵀU = I, VᵀV = I and S diagonal, σ₁ ≥ σ₂ ≥ … 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*m*n**2` | illustrative |
-| memory | `3*m*n` | illustrative |
+| memory | `5.23*(m*n)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used

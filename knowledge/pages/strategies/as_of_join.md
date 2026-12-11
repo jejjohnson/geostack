@@ -41,8 +41,8 @@ Settings: `tolerance` = `30min`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `20*nl + 20*nr` | illustrative |
-| memory | `nl + nr` | illustrative |
+| time | `14.6*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `5.25*(nl + nr)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
@@ -69,6 +69,15 @@ How the code differs from this entry:
 It pairs the items of catalogues by a spatial rule and a temporal one, such as nearest in time within a tolerance, in either direction; it is not restricted to the latest one before.
 
 ## Other notations
+
+```numpy
+times = np.r_[right_time, left_time]
+from_left = np.r_[np.zeros(right_time.size, bool), np.ones(left_time.size, bool)]
+order = np.argsort(times, kind='stable')
+seen = np.cumsum(~from_left[order]) - 1
+partner = np.empty(left_time.size, int)
+partner[order[from_left[order]] - right_time.size] = seen[from_left[order]]
+```
 
 ```tex
 j(i) = \mathrm{argmax}_j \{ t_j : t_j \le t_i \}

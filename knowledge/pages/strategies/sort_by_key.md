@@ -37,7 +37,7 @@ What happens to ties, and that an order says nothing about how far apart two nei
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*n` | illustrative |
-| memory | `2*n` | illustrative |
+| memory | `3.5*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used

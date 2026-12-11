@@ -35,11 +35,18 @@
       preconditions: {symmetric_positive_definite: true}
   costs:
     time: {expr: "n**3 / 3", basis: illustrative}
-    memory: {expr: "n**2", basis: illustrative}
+    memory:
+      expr: "3.02*(n**2)"
+      basis: measured
+      form: "n**2"
+      source: "the matrix and its factor"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
+    numpy: "solution = scipy.linalg.cho_solve(scipy.linalg.cho_factor(matrix), right_side)"
     tex:
       - "\\mat{A} = \\mat{L} \\mat{L}^\\top"
       - "\\mat{L} \\vect{z} = \\vect{b}"
@@ -77,7 +84,13 @@
   costs:
     # the singular values alone, by bidiagonalisation: about 4 m n² (Golub and Van Loan)
     time: {expr: "4*m*n**2", basis: illustrative}
-    memory: {expr: "3*m*n", basis: illustrative}
+    memory:
+      expr: "5.23*(m*n)"
+      basis: measured
+      form: "m*n"
+      source: "the matrix, its thin factors and the work arrays"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
@@ -116,7 +129,13 @@
   costs:
     # the eigenvalues alone of a symmetric matrix, by tridiagonalisation: about 4 n³ / 3
     time: {expr: "4*n**3 / 3", basis: illustrative}
-    memory: {expr: "2*n**2", basis: illustrative}
+    memory:
+      expr: "5.09*(n**2)"
+      basis: measured
+      form: "n**2"
+      source: "the matrix, its eigenvectors and the work arrays"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
@@ -382,8 +401,20 @@
     - {question: point_value, requirement: second_order_in_the_spacing}
     - {question: point_value, requirement: derivative_per_cell}
   costs:
-    time: {expr: "3*P", basis: illustrative}
-    memory: {expr: "P", basis: illustrative}
+    time:
+      expr: "1.24*P"
+      basis: measured
+      form: "P"
+      source: "one centred stencil per cell"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "3*P"
+      basis: measured
+      form: "P"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
@@ -457,8 +488,20 @@
       requirement: derivative_per_cell
       preconditions: {periodic_domain: true}
   costs:
-    time: {expr: "40*P", basis: illustrative}
-    memory: {expr: "2*P", basis: illustrative}
+    time:
+      expr: "0.784*(P*log2(P))"
+      basis: measured
+      form: "P*log2(P)"
+      source: "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "4.5*P"
+      basis: measured
+      form: "P"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []

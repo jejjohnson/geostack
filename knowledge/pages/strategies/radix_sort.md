@@ -38,8 +38,8 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `8*n` | illustrative |
-| memory | `2*n` | illustrative |
+| time | `13.6*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `3.25*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used

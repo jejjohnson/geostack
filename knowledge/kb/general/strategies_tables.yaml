@@ -191,7 +191,13 @@
     - {question: ordered_list, requirement: ascending_by_key}
   costs:
     time: {expr: "20*n", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    memory:
+      expr: "3.5*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []

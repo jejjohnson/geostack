@@ -323,8 +323,20 @@
     - {question: point_value, requirement: lossless_recoding}
   # r runs, each stored as a 4-byte value and a 4-byte length.
   costs:
-    time: {expr: "3*n", basis: illustrative}
-    memory: {expr: "2*n", basis: illustrative}
+    time:
+      expr: "1.43*n"
+      basis: measured
+      form: "n"
+      source: "one pass over the input, a fixed number of operations each (a comparison with the next cell)"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "0.425*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
     storage: {expr: "8*r", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
@@ -430,8 +442,20 @@
   satisfies:
     - {question: point_value, requirement: lossless_recoding}
   costs:
-    time: {expr: "n", basis: illustrative}
-    memory: {expr: "n + n/64", basis: illustrative}
+    time:
+      expr: "0.181*n"
+      basis: measured
+      form: "n"
+      source: "one pass over the input, a fixed number of operations each"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "0.266*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
     storage: {expr: "n/8", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
