@@ -125,7 +125,7 @@ RUNGS = [
         "check on a value",
         "CHECK (tmax BETWEEN -30 AND 50)",
         [
-            ("refused", "−999, a sentinel for missing"),
+            ("refused", "\u2212999, a sentinel for missing"),
             ("accepted", "NULL: a CHECK lets NULL through"),
         ],
         "",

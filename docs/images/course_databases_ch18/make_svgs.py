@@ -198,7 +198,7 @@ add(
 # the correction
 add(f'<line class="event" x1="{c}" x2="{c}" y1="{ry - 30}" y2="{ry + 62}"/>')
 add(
-    f'<text class="eventlab" x="{c + 6}" y="{ry - 18}">1 Mar 2026 · site 1 found 0.6 °C warm: T_max − 0.6 °C</text>'
+    f'<text class="eventlab" x="{c + 6}" y="{ry - 18}">1 Mar 2026 · site 1 found 0.6 °C warm: T_max \u2212 0.6 °C</text>'
 )
 add(
     f'<text class="barnote" x="{c + 6}" y="{ry - 5}">close raw, open homog-2026, in one transaction</text>'
@@ -236,7 +236,7 @@ for x, lab, ans, cls in (
     add(f'<line class="probe" x1="{x}" x2="{x}" y1="{ry - 4}" y2="{axy2}"/>')
     add(f'<line class="probe" x1="{x}" x2="{x}" y1="{axy2 + 23}" y2="{axy2 + 30}"/>')
     add(f'<circle class="probe-dot" cx="{x}" cy="{axy2 + 30}" r="3.5"/>')
-    anchor, dx = ("end", -8) if x > W / 2 + 120 else ("end", -8)
+    anchor, dx = "end", -8
     add(
         f'<text class="probelab" x="{x + dx}" y="{axy2 + 44}" text-anchor="{anchor}">{lab}</text>'
     )
