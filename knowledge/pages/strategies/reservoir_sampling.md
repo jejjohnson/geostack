@@ -2,11 +2,9 @@
 
 Taught in: algorithms (chapter 23).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `filtering`.
+Verb: `select`, a kind of `filtering`.
 Rung: primitive.
 Layer: general.
 
@@ -45,6 +43,24 @@ Settings: `k` = `1000`.
 | time | `2*n` | illustrative |
 | memory | `k` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: admitted. It is in the plan selection chose.
+- `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives uniform_sample).
+- `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives uniform_sample).
+- `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives uniform_sample).
+- `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives uniform_sample).
+- `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives uniform_sample).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: wrong answer (asked for no_false_negatives; it gives uniform_sample).
+- `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives uniform_sample).
+- `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives uniform_sample).
+- `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives uniform_sample).
+- `latest_granule_of_each_scene`, clause `keep_latest_granule`: wrong answer (asked for one_row_per_key; it gives uniform_sample).
+- `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives uniform_sample).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives uniform_sample).
+- `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives uniform_sample).
+- `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives uniform_sample).
 
 ## In GeoStack
 

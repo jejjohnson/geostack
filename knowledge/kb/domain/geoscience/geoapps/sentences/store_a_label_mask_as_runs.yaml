@@ -1,0 +1,34 @@
+# The last seeds (11 Dec 2026): the data structures course's run-length encoding (chapter 1).
+id: store_a_label_mask_as_runs
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Store a labelled plume mask of 1000 by 1000 cells as the value and length of each run
+  of equal cells, as the app sends it.
+
+question:
+  kind: point_value
+  requirement: lossless_recoding
+  needs: [mask]
+
+given:
+  label_mask_cells: {}
+
+residue: [masks_with_many_small_pieces]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: runs
+    status: accepted
+    connective: then
+    clauses:
+      - encode_mask_as_runs
+
+alternatives:
+  - Store the outline of each piece instead, which is smaller for a few large pieces.

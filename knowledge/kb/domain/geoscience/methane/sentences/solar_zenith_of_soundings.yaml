@@ -1,0 +1,36 @@
+# The last seeds (11 Dec 2026): the geospatial course's solar position (chapter 13), to drop soundings
+# with the Sun too low.
+id: solar_zenith_of_soundings
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the Sun's zenith and azimuth at each of 60 000 soundings, from where and when
+  each was taken.
+
+question:
+  kind: point_value
+  requirement: sun_angles
+  needs: [sounding_times]
+
+given:
+  sounding_lonlat: {}
+  sounding_times: {}
+
+residue: [refraction_near_the_horizon]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: sun
+    status: accepted
+    connective: then
+    clauses:
+      - sun_angles_of_soundings
+
+alternatives:
+  - Read the angles from the product's own geometry fields, where they are given.

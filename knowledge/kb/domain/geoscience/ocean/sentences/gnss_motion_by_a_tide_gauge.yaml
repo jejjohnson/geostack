@@ -1,0 +1,39 @@
+# The last seeds (11 Dec 2026): the geospatial course's Earth-centred and local frames (chapter 7):
+# how far the land under a gauge has moved, east, north and up.
+id: gnss_motion_by_a_tide_gauge
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From twenty years of daily GNSS positions by a tide gauge, give how far the antenna
+  has moved east, north and up since the first day, so that the gauge's sea level can be
+  corrected for the land's motion.
+
+question:
+  kind: point_value
+  requirement: local_tangent_coordinates
+  needs: [reference_day]
+
+given:
+  gnss_daily_lonlat: {}
+  gnss_daily_height: {}
+  gnss_reference_position: {}
+
+residue: [antenna_changes]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: ecef_then_enu
+    status: accepted
+    connective: then
+    clauses:
+      - gnss_to_earth_centred
+      - gnss_to_east_north_up
+
+alternatives:
+  - Take the vertical from the ellipsoidal heights alone, which differs from the local up only by the tilt.

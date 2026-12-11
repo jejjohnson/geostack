@@ -4,8 +4,6 @@ Also called: memoisation.
 
 Taught in: orchestration (chapter 13).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: at rest.
 
 Verb: `matching`.
@@ -46,6 +44,21 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 | time | `100*m` | illustrative |
 | memory | `m` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `align_2022_with_2003`, clause `align_two_heatwaves`: wrong answer (asked for least_total_difference; it gives same_inputs_same_result).
+- `argo_floats_near_crossovers`, clause `floats_within_radius_of_crossovers`: wrong answer (asked for within_radius; it gives same_inputs_same_result).
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives same_inputs_same_result).
+- `drought_at_each_heatwave_onset`, clause `drought_in_force_at_onset`: wrong answer (asked for latest_at_or_before; it gives same_inputs_same_result).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives same_inputs_same_result).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives same_inputs_same_result).
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives same_inputs_same_result).
+- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives same_inputs_same_result).
+- `gauge_hours_for_altimeter_passes`, clause `gauge_hour_at_each_pass`: wrong answer (asked for latest_at_or_before; it gives same_inputs_same_result).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives same_inputs_same_result).
+- `reuse_pipeline_results`, clause `reuse_stored_results`: admitted. It is in the plan selection chose.
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives same_inputs_same_result).
 
 ## In GeoStack
 

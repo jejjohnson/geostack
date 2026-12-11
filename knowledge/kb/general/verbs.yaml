@@ -37,3 +37,8 @@
 - {id: verify, layer: general, part: verb, is: estimation, aliases: [check, validate a code], intent: "measure how far a computation is from an answer it is known it should give"}
 - {id: decide, layer: general, part: verb, is: classification, aliases: [choose an action], intent: "choose an action for each element from how likely each state is and what each action costs in each state"}
 - {id: aggregate, layer: general, part: verb, is: accumulation, aliases: [reduce, summarise, group by, count], intent: "reduce many values to one per group, per window or for the whole set: a count, a sum, a mean, an extreme, a record"}
+- {id: transform_coordinates, layer: general, part: verb, is: transformation, aliases: [project, reproject points, georeference, change datum], intent: "express positions, or the direction of the Sun, in another reference frame"}
+- {id: visualise, layer: general, part: verb, is: transformation, aliases: [render, draw, colour, shade, contour], intent: turn a field into something to look at}
+- {id: encode, layer: general, part: verb, is: transformation, aliases: [recode, compress, index key], intent: "re-express data in another form for storing, sending or indexing, losing nothing it needs"}
+- {id: tile, layer: general, part: verb, is: transformation, aliases: [split into patches, chunk], intent: cut an array too large to work on whole into pieces that fit}
+- {id: smooth, layer: general, part: verb, is: estimation, aliases: [denoise, despeckle, filter], intent: "estimate each value from it and its neighbours in space or time, with less noise"}

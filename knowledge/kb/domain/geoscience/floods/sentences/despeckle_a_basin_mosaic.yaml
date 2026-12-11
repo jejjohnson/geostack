@@ -1,0 +1,36 @@
+# The last seeds (11 Dec 2026): the orchestration course's patches (chapters 4 and 6) and the
+# algorithms course's median filter (chapter 6): a mosaic too large for memory, one patch
+# at a time.
+id: despeckle_a_basin_mosaic
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Remove the speckle from a radar mosaic of a basin on 100 000 by 100 000 cells, too
+  large for memory, by a 5 by 5 median, one patch at a time.
+
+question:
+  kind: point_value
+  requirement: weighted_blend
+  needs: [patch_size]
+
+given:
+  sar_mosaic_db: {}
+
+residue: [seams_where_margins_are_too_narrow]
+
+sizes: {N_patch: 600}
+
+budgets:
+  time_seconds: 36000
+platform: workstation_16gb
+
+parses:
+  - id: patches
+    status: accepted
+    connective: then
+    clauses:
+      - {for_each: patch, count: N_patch, clauses: [cut_mosaic_into_patches, despeckle_each_patch, stitch_despeckled_patches]}
+
+alternatives:
+  - Despeckle with a filter that adapts to edges, which keeps the banks of the river sharp.

@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the geospatial course's geodesics (chapter 6).
+id: drifters_from_their_eddy_centres
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the distance and bearing on the ellipsoid from each of 800 drifters to the centre
+  of the eddy it is in.
+
+question:
+  kind: point_value
+  requirement: shortest_path_on_the_ellipsoid
+  needs: [eddy_centres]
+
+given:
+  drifter_last_lonlat: {}
+  drifter_eddy_centre_lonlat: {}
+
+residue: [eddy_centre_error]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: geodesic
+    status: accepted
+    connective: then
+    clauses:
+      - drifter_to_eddy_geodesics
+
+alternatives:
+  - Use the great circle on a sphere, which errs by up to half a percent.

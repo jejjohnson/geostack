@@ -1,0 +1,36 @@
+# The last seeds (11 Dec 2026): the geospatial course's terrain parallax (chapter 10), for a scene
+# viewed off nadir over mountains.
+id: parallax_of_an_oblique_scene
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For an oblique scene of 2000 by 2000 pixels over mountains, give how far each pixel
+  must move to sit over its ground point, from a DEM and the view angle.
+
+question:
+  kind: point_value
+  requirement: ground_position
+  needs: [dem]
+
+given:
+  scene_surface_height: {}
+  scene_view_zenith: {}
+
+residue: [plume_height_above_the_ground]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: parallax
+    status: accepted
+    connective: then
+    clauses:
+      - correct_oblique_parallax
+
+alternatives:
+  - Correct with the plume's height instead of the ground's, for a plume lifted by buoyancy.

@@ -46,6 +46,7 @@ stale = the changed nodes and every node a path leads to from one of them
 ## Where it is used
 
 - `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives downstream_of_a_change).
+- `how_far_from_the_flood`, clause `distance_to_nearest_water`: wrong answer (asked for distance_to_nearest; it gives downstream_of_a_change).
 - `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives downstream_of_a_change).
 - `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: wrong answer (asked for by_hops_from_start; it gives downstream_of_a_change).
 - `rerun_after_an_input_changes`, clause `find_stale_steps`: admitted. It is in the plan selection chose.

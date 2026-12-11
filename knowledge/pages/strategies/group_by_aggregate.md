@@ -51,8 +51,11 @@ Settings: `reduction` = `sum`.
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_group).
+- `clean_a_basin_flood_mask`, clause `stitch_mask_patches`: wrong answer (asked for weighted_blend; it gives one_value_per_group).
 - `count_scenes_across_missions`, clause `count_distinct_scenes`: wrong answer (asked for approximate_count; it gives one_value_per_group).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives one_value_per_group).
+- `count_summer_maxima_by_bin`, clause `histogram_of_summer_maxima`: wrong answer (asked for count_per_bin; it gives one_value_per_group).
+- `despeckle_a_basin_mosaic`, clause `stitch_despeckled_patches`: wrong answer (asked for weighted_blend; it gives one_value_per_group).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives one_value_per_group).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: admitted. It is in the plan selection chose.
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: admitted. It is in the plan selection chose.

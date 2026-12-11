@@ -46,8 +46,11 @@ Settings: `k` = `10`.
 - `find_dominant_tides`, clause `rank_tide_frequencies`: admitted. It is in the plan selection chose.
 - `find_dominant_tides`, clause `rank_tides`: admitted. It is in the plan selection chose.
 - `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives largest_k).
+- `order_an_archive_along_a_curve`, clause `sort_scenes_by_key`: wrong answer (asked for ascending_by_key; it gives largest_k).
+- `percentile_of_european_daily_maxima`, clause `percentile_of_daily_maxima`: wrong answer (asked for order_statistic; it gives largest_k).
 - `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives largest_k).
 - `rerun_after_an_input_changes`, clause `order_stale_steps`: wrong answer (asked for dependencies_first; it gives largest_k).
+- `serve_the_most_urgent_scene`, clause `serve_next_scene`: wrong answer (asked for smallest_next; it gives largest_k).
 
 ## In GeoStack
 

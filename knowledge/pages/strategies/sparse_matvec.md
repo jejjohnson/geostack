@@ -2,11 +2,9 @@
 
 Taught in: data structures (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `observe`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -43,6 +41,17 @@ y_i = Σ_{j ∈ nz(i)} A_ij x_j
 | time | `2*Z` | illustrative |
 | memory | `2*Z` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `blur_a_simulated_scene`, clause `blur_by_point_spread`: wrong answer (asked for same_weights_everywhere; it gives exact_product).
+- `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives exact_product).
+- `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives exact_product).
+- `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives exact_product).
+- `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: admitted. It is in the plan selection chose.
+- `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives exact_product).
+- `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: wrong answer (asked for same_weights_everywhere; it gives exact_product).
+- `smooth_an_sst_map`, clause `smooth_sst_map`: wrong answer (asked for same_weights_everywhere; it gives exact_product).
 
 ## In GeoStack
 

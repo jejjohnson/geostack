@@ -2,8 +2,6 @@
 
 Taught in: engineering (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `detect`, a kind of `classification`.
@@ -46,6 +44,15 @@ Settings: `z` = `4.0`.
 | time | `2*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `compare_two_detectors`, clause `compare_detectors_on_same_scenes`: wrong answer (asked for difference_at_significance; it gives within_sampling_error).
+- `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives within_sampling_error).
+- `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives within_sampling_error).
+- `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives within_sampling_error).
+- `test_the_red_noise_generator`, clause `check_generator_variance`: admitted. It is in the plan selection chose.
+- `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives within_sampling_error).
 
 ## In GeoStack
 

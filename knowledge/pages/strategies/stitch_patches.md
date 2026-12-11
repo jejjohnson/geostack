@@ -2,11 +2,9 @@
 
 Taught in: orchestration (chapter 6).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, distributed.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: algorithm.
 Layer: general.
 
@@ -43,6 +41,25 @@ y_i = Σ_p w_p(i) y_p(i) / Σ_p w_p(i)
 | time | `4*P` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives weighted_blend).
+- `clean_a_basin_flood_mask`, clause `stitch_mask_patches`: admitted. It is in the plan selection chose.
+- `count_scenes_across_missions`, clause `count_distinct_scenes`: wrong answer (asked for approximate_count; it gives weighted_blend).
+- `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives weighted_blend).
+- `count_summer_maxima_by_bin`, clause `histogram_of_summer_maxima`: wrong answer (asked for count_per_bin; it gives weighted_blend).
+- `despeckle_a_basin_mosaic`, clause `stitch_despeckled_patches`: admitted. It is in the plan selection chose.
+- `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives weighted_blend).
+- `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives weighted_blend).
+- `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives weighted_blend).
+- `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives weighted_blend).
+- `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives weighted_blend).
+- `mean_of_a_forty_year_sst_archive`, clause `mean_of_the_sst_archive`: wrong answer (asked for mean_of_a_sample; it gives weighted_blend).
+- `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives weighted_blend).
+- `rolling_maximum_temperature`, clause `rolling_seven_day_max`: wrong answer (asked for one_value_per_row; it gives weighted_blend).
+- `smooth_buoy_temperature`, clause `running_mean_31_days`: wrong answer (asked for one_value_per_row; it gives weighted_blend).
+- `track_ocean_eddies`, clause `summarise_eddy`: wrong answer (asked for records_with_attributes; it gives weighted_blend).
 
 ## In GeoStack
 

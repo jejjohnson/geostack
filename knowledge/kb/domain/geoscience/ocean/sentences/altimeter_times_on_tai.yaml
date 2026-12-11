@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the geospatial course's time scales (chapter 12): a year that ends
+# with a leap second.
+id: altimeter_times_on_tai
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Put the UTC times of a million altimeter measurements around the end of 2016 on TAI,
+  across the leap second of 31 December.
+
+question:
+  kind: point_value
+  requirement: same_instant_on_a_uniform_scale
+  needs: [leap_second_table]
+
+given:
+  altimeter_utc_times: {}
+
+residue: [measurements_inside_the_leap_second]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: tai
+    status: accepted
+    connective: then
+    clauses:
+      - utc_to_tai
+
+alternatives:
+  - Convert to GPS time instead, which differs from TAI by 19 s exactly.

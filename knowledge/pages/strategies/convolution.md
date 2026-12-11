@@ -50,6 +50,7 @@ y_i = Σ_j k_j x_{i−j}
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
 - `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
+- `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: wrong answer (asked for exact_product; it gives same_weights_everywhere).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives same_weights_everywhere).
 - `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `smooth_an_sst_map`, clause `smooth_sst_map`: admitted. A feasible plan uses it, but a faster one was chosen.

@@ -1,0 +1,34 @@
+# The last seeds (11 Dec 2026): the algorithms course's clustering (chapter 9).
+id: climate_regions_of_stations
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Split 2000 stations into eight climate regions by six summer statistics, each station
+  in the region whose centre it is nearest.
+
+question:
+  kind: assignment
+  requirement: nearest_centre
+  needs: [number_of_regions]
+
+given:
+  station_summer_statistics: {}
+
+residue: [regions_that_are_not_round]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: cluster
+    status: accepted
+    connective: then
+    clauses:
+      - cluster_stations_by_climate
+
+alternatives:
+  - Group by density instead, which finds regions of any shape and leaves outliers out.

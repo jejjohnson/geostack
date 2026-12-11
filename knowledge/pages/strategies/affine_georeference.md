@@ -4,11 +4,9 @@ Also called: geotransform.
 
 Taught in: geospatial (chapter 8).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -46,6 +44,16 @@ x = a·col + b·row + c;  y = d·col + e·row + f
 | time | `4*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `benchmarks_in_itrf`, clause `shift_benchmarks_to_itrf`: wrong answer (asked for same_point_in_the_other_datum; it gives map_coordinates_of_a_cell).
+- `gnss_motion_by_a_tide_gauge`, clause `gnss_to_earth_centred`: wrong answer (asked for earth_centred_coordinates; it gives map_coordinates_of_a_cell).
+- `gnss_motion_by_a_tide_gauge`, clause `gnss_to_east_north_up`: wrong answer (asked for local_tangent_coordinates; it gives map_coordinates_of_a_cell).
+- `parallax_of_an_oblique_scene`, clause `correct_oblique_parallax`: wrong answer (asked for ground_position; it gives map_coordinates_of_a_cell).
+- `plume_pixels_on_the_map`, clause `map_coordinates_of_plume_pixels`: admitted. It is in the plan selection chose.
+- `solar_zenith_of_soundings`, clause `sun_angles_of_soundings`: wrong answer (asked for sun_angles; it gives map_coordinates_of_a_cell).
+- `soundings_in_utm_metres`, clause `project_soundings_to_utm`: wrong answer (asked for planar_coordinates; it gives map_coordinates_of_a_cell).
 
 ## In GeoStack
 

@@ -50,7 +50,9 @@ read { p : extent(p) ∩ R ≠ ∅ }, for the requested region or range R
 
 A step of [`pruned_scan`](pruned_scan.md).
 
+- `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives may_hold_a_match).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives may_hold_a_match).
+- `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives may_hold_a_match).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives may_hold_a_match).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives may_hold_a_match).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives may_hold_a_match).

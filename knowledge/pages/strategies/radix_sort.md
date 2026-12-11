@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 4).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `ordering`.
@@ -34,7 +32,7 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
-| `ordered_list` | `ascending_by_key` | none |
+| `ordered_list` | `ascending_by_key` | `integer_keys` = True |
 
 ## Costs
 
@@ -43,6 +41,17 @@ And that the work grows with the number of digits, so wide keys lose the advanta
 | time | `8*n` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `find_dominant_tides`, clause `rank_tide_frequencies`: wrong answer (asked for largest_k; it gives ascending_by_key).
+- `find_dominant_tides`, clause `rank_tides`: wrong answer (asked for largest_k; it gives ascending_by_key).
+- `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives ascending_by_key).
+- `order_an_archive_along_a_curve`, clause `sort_scenes_by_key`: admitted. It is in the plan selection chose.
+- `percentile_of_european_daily_maxima`, clause `percentile_of_daily_maxima`: wrong answer (asked for order_statistic; it gives ascending_by_key).
+- `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives ascending_by_key).
+- `rerun_after_an_input_changes`, clause `order_stale_steps`: wrong answer (asked for dependencies_first; it gives ascending_by_key).
+- `serve_the_most_urgent_scene`, clause `serve_next_scene`: wrong answer (asked for smallest_next; it gives ascending_by_key).
 
 ## In GeoStack
 

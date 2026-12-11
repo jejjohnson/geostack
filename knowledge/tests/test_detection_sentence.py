@@ -44,8 +44,10 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         # Tests of a difference between two detectors, not of a signal in a scene.
         "mcnemar_test": "wrong_answer",
         "two_proportion_z_test": "wrong_answer",
-        # the modelling course's test that a residual is not noise: a yes or no
+        # the modelling course's test that a residual is not noise, and the
+        # engineering course's test of random code: each a yes or no
         "residual_structure_test": "wrong_answer",
+        "standard_error_bound_test": "wrong_answer",
     }
 
 

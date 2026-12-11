@@ -2,11 +2,9 @@
 
 Taught in: geospatial (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `transform_coordinates`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -44,6 +42,16 @@ x = (N + h) cos φ cos λ;  y = (N + h) cos φ sin λ;  z = (N (1 − e²) + h) 
 | time | `30*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `benchmarks_in_itrf`, clause `shift_benchmarks_to_itrf`: wrong answer (asked for same_point_in_the_other_datum; it gives earth_centred_coordinates).
+- `gnss_motion_by_a_tide_gauge`, clause `gnss_to_earth_centred`: admitted. It is in the plan selection chose.
+- `gnss_motion_by_a_tide_gauge`, clause `gnss_to_east_north_up`: wrong answer (asked for local_tangent_coordinates; it gives earth_centred_coordinates). It is in the plan selection chose.
+- `parallax_of_an_oblique_scene`, clause `correct_oblique_parallax`: wrong answer (asked for ground_position; it gives earth_centred_coordinates).
+- `plume_pixels_on_the_map`, clause `map_coordinates_of_plume_pixels`: wrong answer (asked for map_coordinates_of_a_cell; it gives earth_centred_coordinates).
+- `solar_zenith_of_soundings`, clause `sun_angles_of_soundings`: wrong answer (asked for sun_angles; it gives earth_centred_coordinates).
+- `soundings_in_utm_metres`, clause `project_soundings_to_utm`: wrong answer (asked for planar_coordinates; it gives earth_centred_coordinates).
 
 ## In GeoStack
 

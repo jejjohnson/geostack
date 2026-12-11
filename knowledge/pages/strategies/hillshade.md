@@ -2,11 +2,9 @@
 
 Taught in: visualisation (chapter 3).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `visualise`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -45,6 +43,12 @@ Settings: `azimuth` = `315.0`, `altitude` = `45.0`.
 | time | `12*P` | illustrative |
 | memory | `3*P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `colour_a_column_for_the_viewer`, clause `colour_the_column`: wrong answer (asked for colour_per_value; it gives illumination_per_cell).
+- `contours_of_the_gulf_stream`, clause `contour_ssh_every_10_cm`: wrong answer (asked for where_the_field_equals_the_level; it gives illumination_per_cell).
+- `hillshade_under_the_flood_map`, clause `shade_the_basin`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

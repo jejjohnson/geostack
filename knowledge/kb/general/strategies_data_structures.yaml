@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: observe
   courses:
     - {name: data_structures, chapter: 7, family: sparse_arrays}
   scales: [in_memory]
@@ -160,7 +159,6 @@
   part: strategy
   rung: primitive
   verb: ordering
-  status: seed
   courses:
     - {name: data_structures, chapter: 14, family: heaps_and_priority_queues}
   scales: [in_memory]
@@ -195,8 +193,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: encode
   courses:
     - {name: data_structures, chapter: 15, family: spatial_trees_and_space_filling_keys}
     - {name: geospatial, chapter: 15, family: global_grids_and_tiling}
@@ -307,8 +304,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: encode
   courses:
     - {name: data_structures, chapter: 1, family: memory_and_representation}
   scales: [in_memory]

@@ -49,6 +49,7 @@ With many residuals a tiny, harmless pattern is found significant.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives residuals_are_not_noise).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives residuals_are_not_noise).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: admitted. It is in the plan selection chose.
+- `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives residuals_are_not_noise).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives residuals_are_not_noise).
 
 ## In GeoStack

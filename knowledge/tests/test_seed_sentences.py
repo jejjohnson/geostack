@@ -73,20 +73,22 @@ def test_marking_a_bound_method_as_a_seed_again_is_reported(knowledge_base):
 
 def test_a_seed_is_no_rival_until_a_clause_binds_it(knowledge_base):
     # The cubic spline was a seed with the contract of the straight line; the Argo
-    # profile bound it, so it is judged here now. Reservoir sampling, a filtering
-    # method like the selections of the scenes sentence, is still a seed and is not.
+    # profile bound it, so it is judged here now. Every seed is bound now, so a
+    # filtering method made a seed again shows that a seed is not judged.
     sentence = knowledge_base["find_dominant_tides"]
     clause = knowledge_base["fill_gauge_gaps"]
     verdicts = selection.select_clause(knowledge_base, sentence, clause)
     judged = {verdict.strategy for verdict in verdicts}
     assert "linear_interpolation" in judged
     assert "cubic_spline_interpolation" in judged
-    sentence = knowledge_base["find_new_offered_scenes"]
-    clause = knowledge_base["check_offers_against_archive"]
-    verdicts = selection.select_clause(knowledge_base, sentence, clause)
+    changed = copy.deepcopy(knowledge_base)
+    changed["exact_membership"]["status"] = "seed"
+    sentence = changed["find_new_offered_scenes"]
+    clause = changed["check_offers_against_archive"]
+    verdicts = selection.select_clause(changed, sentence, clause)
     judged = {verdict.strategy for verdict in verdicts}
     assert "bloom_filter_membership" in judged
-    assert "reservoir_sampling" not in judged
+    assert "exact_membership" not in judged
 
 
 def test_the_variance_of_a_rate_is_the_square_of_the_whole_unit(knowledge_base):

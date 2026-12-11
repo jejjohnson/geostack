@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 9).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `cluster`, a kind of `classification`.
@@ -46,6 +44,13 @@ Settings: `k` = `3`.
 | time | `20*n*k` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `climate_regions_of_stations`, clause `cluster_stations_by_climate`: admitted. It is in the plan selection chose.
+- `group_detections_into_sources`, clause `cluster_plumes_into_sources`: wrong answer (asked for density_connected; it gives nearest_centre).
+- `group_facilities_into_networks`, clause `group_by_pipelines`: wrong answer (asked for same_group; it gives nearest_centre).
+- `river_systems_of_a_basin`, clause `group_reaches_into_systems`: wrong answer (asked for same_group; it gives nearest_centre).
 
 ## In GeoStack
 

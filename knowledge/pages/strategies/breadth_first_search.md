@@ -49,6 +49,7 @@ d(v) = the fewest edges on a path from s to v
 ## Where it is used
 
 - `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives by_hops_from_start).
+- `how_far_from_the_flood`, clause `distance_to_nearest_water`: wrong answer (asked for distance_to_nearest; it gives by_hops_from_start).
 - `list_upstream_facilities`, clause `list_upstream_by_hops`: admitted. It is in the plan selection chose.
 - `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: admitted. It is in the plan selection chose.
 - `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives by_hops_from_start).

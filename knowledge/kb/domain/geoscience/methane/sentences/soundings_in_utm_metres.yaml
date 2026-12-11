@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the geospatial course's map projections (chapter 5), for a radius
+# search in metres.
+id: soundings_in_utm_metres
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Project 60 000 soundings from longitude and latitude on WGS84 into metres of the
+  basin's UTM zone.
+
+question:
+  kind: point_value
+  requirement: planar_coordinates
+  needs: [utm_zone]
+
+given:
+  sounding_lonlat: {}
+
+residue: [distortion_far_from_the_zone_centre]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: project
+    status: accepted
+    connective: then
+    clauses:
+      - project_soundings_to_utm
+
+alternatives:
+  - Search by geodesic distance on the ellipsoid instead, with no projection.

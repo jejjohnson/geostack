@@ -42,6 +42,7 @@ r_i = a_i / b_i
 
 ## Where it is used
 
+- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: wrong answer (asked for shortest_path_on_the_ellipsoid; it gives ratio_per_element).
 - `estimate_detection_probability`, clause `scale_rates_by_wind`: admitted. It is in the plan selection chose.
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives ratio_per_element).
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives ratio_per_element).

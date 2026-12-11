@@ -45,8 +45,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 3, family: datums_and_reference_frames}
   scales: [in_memory]
@@ -82,8 +81,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 5, family: map_projections}
   scales: [in_memory]
@@ -119,7 +117,6 @@
   part: strategy
   rung: algorithm
   verb: combine
-  status: seed
   courses:
     - {name: geospatial, chapter: 6, family: distance_area_and_direction}
   scales: [in_memory]
@@ -157,8 +154,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 7, family: local_frames}
   scales: [in_memory]
@@ -195,8 +191,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 7, family: local_frames}
   scales: [in_memory]
@@ -231,8 +226,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 8, family: georeferencing_rasters}
   scales: [in_memory]
@@ -269,8 +263,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 10, family: terrain_and_parallax}
   scales: [in_memory]
@@ -344,7 +337,6 @@
   part: strategy
   rung: primitive
   verb: convert_units
-  status: seed
   courses:
     - {name: geospatial, chapter: 12, family: time_scales}
   scales: [in_memory]
@@ -379,8 +371,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: transform_coordinates
   courses:
     - {name: geospatial, chapter: 13, family: solar_and_local_time}
   scales: [in_memory]

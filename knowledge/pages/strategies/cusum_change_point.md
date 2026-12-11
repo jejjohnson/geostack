@@ -55,6 +55,7 @@ Settings: `slack` = `0.5`, `limit` = `5.0`.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives first_crossing).
 - `find_emission_change`, clause `detect_flux_change`: admitted. It is in the plan selection chose.
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives first_crossing).
+- `test_the_red_noise_generator`, clause `check_generator_variance`: wrong answer (asked for within_sampling_error; it gives first_crossing).
 - `when_the_river_began_to_rise`, clause `flag_the_rise`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

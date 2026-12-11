@@ -1,0 +1,36 @@
+# The last seeds (11 Dec 2026): the orchestration course's patches (chapters 4 and 6) and the
+# algorithms course's morphology (chapter 6): specks of false water removed, one patch at a
+# time.
+id: clean_a_basin_flood_mask
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Remove from a basin's flood mask, on 100 000 by 100 000 cells, every piece of water
+  too small to hold a 3 by 3 square, one patch at a time.
+
+question:
+  kind: point_value
+  requirement: weighted_blend
+  needs: [patch_size]
+
+given:
+  basin_flood_mask: {}
+
+residue: [narrow_channels_removed_with_the_specks]
+
+sizes: {N_patch: 600}
+
+budgets:
+  time_seconds: 36000
+platform: workstation_16gb
+
+parses:
+  - id: patches
+    status: accepted
+    connective: then
+    clauses:
+      - {for_each: patch, count: N_patch, clauses: [cut_mask_into_patches, open_each_mask_patch, stitch_mask_patches]}
+
+alternatives:
+  - Remove pieces by their area instead of their shape, which keeps narrow channels.

@@ -45,7 +45,9 @@ Settings: `budget` = `200`.
 
 ## Where it is used
 
+- `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives most_informative_within_budget).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: admitted. It is in the plan selection chose.
+- `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives most_informative_within_budget).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives most_informative_within_budget).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives most_informative_within_budget).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives most_informative_within_budget).

@@ -1,0 +1,44 @@
+# Domain layer, geoscience, catalogue: the clauses of the space-filling order (11 Dec 2026).
+- id: key_scenes_along_a_curve
+  layer: domain
+  part: clause
+  rung: step
+  verb: encode
+  text: give each scene's centre its position along a Hilbert curve
+  input: archive_footprint_centres
+  given: []
+  output: archive_curve_keys
+  preserves: []
+  question: {kind: point_value, requirement: mostly_order_keeping}
+  bindings:
+    space_filling_key:
+      inputs: {position: archive_footprint_centres}
+      outputs: {key: archive_curve_keys}
+      units: {length: "m"}
+      dims: {element: [scene]}
+      sizes: {n: 1.0e+8}
+
+- id: sort_scenes_by_key
+  layer: domain
+  part: clause
+  rung: step
+  verb: ordering
+  text: put the scenes in order of their keys, smallest first
+  input: archive_curve_keys
+  given: []
+  output: archive_disk_order
+  preserves: []
+  question: {kind: ordered_list, requirement: ascending_by_key}
+  bindings:
+    radix_sort:
+      inputs: {keys: archive_curve_keys}
+      outputs: {order: archive_disk_order}
+      units: {}
+      dims: {element: [scene]}
+      sizes: {n: 1.0e+8}
+    sort_by_key:
+      inputs: {keys: archive_curve_keys}
+      outputs: {order: archive_disk_order}
+      units: {value: "1"}
+      dims: {element: [scene]}
+      sizes: {n: 1.0e+8}
