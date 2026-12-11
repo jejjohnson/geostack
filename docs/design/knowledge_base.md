@@ -11,12 +11,21 @@ It turns a geoscience problem into steps someone can act on, picks a justified m
 It is built as a grammar: a small typed vocabulary, rules for composing it, and a selection step taken from jejknowledge.
 It is kept as four books (Four books, below): a grammar (how concepts combine), a dictionary (one entry per word and method), a literature (the sentences said with it) and an encyclopedia (claims about methods, each with its source).
 
-Seven sentences have been written as entries and selected: estimating a methane flux, detecting a plume, mapping a methane column, mapping sea level, finding heatwaves, estimating how often a temperature is reached, and ranking facilities by methane they did not report.
-Four more, written on 9 Dec 2026, are the first to use methods that the courses seeded: finding when an emission rate changed, finding the dominant tides in a gauge record, estimating a sea level trend, and finding the scenes over a site in a catalogue.
-Thirteen more, written on 10 Dec 2026, came from the applications, each from a paper: four for MARS methane (a detection probability, annual emissions from overpasses, a watchlist, a basin inversion), four for the ocean (currents, eddies, cloud gaps, a forecast), an attribution and a flood map for extreme events, and three for the labelling and review apps of geoapps.
-Fifteen more, written the same day, came from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, and bind eighteen of the methods those courses seeded.
-Sixteen more, written on 11 Dec 2026, came from the chapters of the operators course, and bind fourteen more.
-Seventeen more, written the same day, came from the numerical methods and scientific ML courses, and bind seventeen more.
+A hundred and thirty sentences have been written as entries and selected, in ten batches, newest first:
+
+| Written | Batch | Sentences |
+| --- | --- | --- |
+| 11 Dec 2026 | one whose choice the bytes kept and the requests made decide | 1 |
+| 11 Dec 2026 | the last methods the courses seeded: coordinates, drawing, sorting and searching, patches, caches and encodings | 27 |
+| 11 Dec 2026 | methane's methods put to work in floods, extremes, the ocean, the catalogue and geoapps | 18 |
+| 11 Dec 2026 | the gaps the course batches left | 12 |
+| 11 Dec 2026 | the numerical methods and scientific ML courses | 17 |
+| 11 Dec 2026 | the operators course | 16 |
+| 10 Dec 2026 | the algorithms, data structures, databases, orchestration and geospatial courses | 15 |
+| 10 Dec 2026 | the applications, each from a paper: MARS methane, the ocean, extreme events, geoapps | 13 |
+| 9 Dec 2026 | the first methods the courses seeded: a change point, tides, a sea level trend, a catalogue search | 4 |
+| 6 to 8 Dec 2026 | the first designs: a methane flux, a plume, a methane column, sea level, heatwaves, a return level, unreported emissions | 7 |
+
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
 This doc states the design the hundred and thirty run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
@@ -177,7 +186,7 @@ The validator enforces the direction: an entry may build only on its own layer o
 
 ### Applications inside a domain
 
-The domain layer is split by application, each in its own folder: `domain/geoscience/methane/`, `domain/geoscience/ocean/` and `domain/geoscience/extremes/` so far.
+The domain layer is split by application, each in its own folder under `domain/geoscience/`: six so far, `methane/`, `ocean/`, `extremes/`, `floods/`, `catalogue/` and `geoapps/`.
 An application holds its nouns, its domain strategies, its clauses and its sentences.
 Nouns that several applications use, such as the grid a map is asked on, are filed one level up, for the whole field.
 
@@ -189,7 +198,7 @@ map_xch4 (methane) builds on sla_field, which belongs to ocean      ← refused 
 ```
 
 `python -m geokb reuse` counts, for each sentence, what it reaches and where that is filed.
-The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean.
+The methane column map was written to test this, by asking of methane what the sea level sentence asks of the ocean. For the first seven sentences:
 
 | Sentence | Entries it reaches | General strategies it reaches | Of those, also serving another application |
 | --- | --- | --- | --- |
@@ -207,7 +216,18 @@ The return period sentence, also from extremes, takes two steps from the ocean's
 It also reuses two methods of the heatwave sentence, the quantile and the comparison, which this count does not show because both sentences belong to one application.
 The facility ranking sentence has no field in it: its nouns are tables, written as compounds of columns that share a dim.
 It reuses the unit conversion of the flux sentence, on facilities in place of cells, and `group by` a third time.
-Across the whole general layer, nine of 57 strategies now serve two applications, 24 serve only methane, 13 only extremes, five only the ocean and six are reached by no plan.
+With all six applications, on 11 Dec 2026:
+
+| Application | Sentences | General strategies its plans reach | Of those, also serving another application |
+| --- | --- | --- | --- |
+| ocean | 43 | 83 | 33 |
+| methane | 40 | 88 | 52 |
+| extremes | 19 | 39 | 17 |
+| geoapps | 12 | 17 | 5 |
+| floods | 11 | 22 | 14 |
+| catalogue | 5 | 12 | 4 |
+
+Across the whole general layer, 61 of 208 strategies serve two or more applications; 50 serve only the ocean, 36 only methane, 22 only extremes, 12 only geoapps, eight only floods and eight only the catalogue, and 11 are reached by no plan.
 
 ### General verbs
 
@@ -215,18 +235,22 @@ Each general verb is one core verb with a narrower intent, stored as `is`.
 Selection matches a clause to strategies on the narrower verb, so a method for retrieving a column is not offered for assimilating an ocean state, though both invert.
 A clause may also be written with a core verb, which then covers every narrower verb under it.
 
-| Core verb | General verbs in use | Strategies under them |
+| Core verb | General verbs in use (strategies under each) | Strategies on the core verb itself |
 | --- | --- | --- |
-| Estimation | map, estimate statistics | optimal interpolation, its local form; sample mean and covariance |
-| Transformation | convert units, observe | scale by a constant; an observation operator |
-| Simulation | forecast | a model trajectory |
-| Inversion | retrieve, assimilate, quantify a source | matched filter, iterative least squares; 4D-Var; mass enhancement, cross-sectional flux |
-| Classification | mask, detect | threshold mask, learned segmentation; peak and group tests |
-| Accumulation | integrate | masked sum, transect integrals |
-| Filtering | select | a flag predicate, nearest observations |
+| Estimation | estimate statistics (16), map (7), fit a distribution (5), propagate uncertainty (5), regress (5), smooth (2), verify (2) | 2 |
+| Transformation | observe (8), differentiate (7), transform coordinates (7), combine (5), decompose (5), convert units (4), encode (3), summarise a distribution (3), visualise (3), regrid (2), tile (1) | 3 |
+| Inversion | quantify a source (4), retrieve (4), solve (4), assimilate (3) | 2 |
+| Accumulation | aggregate (13), integrate (6) | 2 |
+| Classification | detect (8), mask (6), cluster (3), decide (2) | 0 |
+| Simulation | forecast (12) | 1 |
+| Filtering | select (12) | 2 |
+| Matching | track (2) | 15 |
+| Ordering | none | 6 |
+| Traversal | none | 6 |
+| Flow | none | 2 |
 
-Twelve general verbs exist, each added when a sentence needed it.
-Matching, ordering, traversal and flow have none yet, because no sentence has used them.
+Thirty-one general verbs exist, each added when a sentence needed it, and each used by at least two sentences (`tests/test_gaps.py`).
+Ordering, traversal and flow have none, and fifteen of matching's seventeen strategies sit on the core verb itself, so a clause on any of them judges every method of that verb.
 
 Two placements are easy to get wrong.
 The matched filter is a retrieval, not a classification: it returns an amount in every pixel, not a label.
@@ -253,24 +277,24 @@ Domain strategies are compounds too, but the compound is rarely the one the name
 Integrated mass enhancement reads like "an integral over a plume, times wind speed, divided by plume length".
 Translated step by step it is a masked sum, a length, and a mass balance that is an inversion.
 If a domain word can't be written as a compound, that is a finding: either a property is missing or the word is genuinely new.
-Eddies and heatwaves are still the open tests, because both are events in time, not shapes in space.
+Eddies and heatwaves were the open tests, because both are events in time, not shapes in space; both are now compounds of per-event parts (first step, peak, extent or lifetime) that share an event dim.
 
 ## Four books
 
 The layers sort the vocabulary from general to specific; the books sort what the knowledge base holds by kind of knowledge.
-A language has four kinds of book, and today the knowledge base is mostly a dictionary, with a small grammar, little literature, and encyclopedic claims mixed into the dictionary's entries.
+A language has four kinds of book, and today the knowledge base is mostly a dictionary and a literature, with a small grammar, and encyclopedic claims mixed into the dictionary's entries.
 
 - **Grammar** is the rules for combining words: the parts of speech (verb, noun, property, clause, connective, question), how clauses build a sentence, preconditions acting as agreement rules, and selection acting as the parser. It is small and closed, and changes only when a researcher shows, through review, that something cannot be said.
 - **Dictionary** is one entry per word: what the name hides (its meaning), its notations in TeX, NumPy, JAX and the rest (its translations), its preconditions (usage notes) and its links to the stack (cross-references). It is large and open, and the maintainer adds to it. An entry is attested when a sentence uses it or a chapter teaches it.
 - **Literature** is what has been said in the language: the sentences, the applications they belong to, the course chapters, and the papers a consultant parses into the language. Parsed and stored with their plans, it is a treebank: a corpus where every text carries its grammatical analysis.
 - **Encyclopedia** is what is true about the things the words name, in the world. "IME adds up the excess mass over the plume and divides by a length" is a dictionary definition; "IME reads 13 to 21 % low on a steady plume seen through a linear spectrometer" is an encyclopedic fact, and so is "IME's accuracy is about 0.5", whoever wrote it. Every claim has a source, a scope (the conditions under which it holds) and a date, and it can be wrong in a way a definition cannot.
 
-| Book | In the knowledge base on 10 Dec 2026 | Changed by |
+| Book | In the knowledge base on 11 Dec 2026 | Changed by |
 | --- | --- | --- |
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
-| Dictionary | 166 strategies, 125 nouns, 27 verbs, 19 properties; every strategy says what its name hides and has an equation and code; 66 strategies are attested | the maintainer |
-| Literature | 11 sentences in four applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
-| Encyclopedia | 470 claims about methods: 391 illustrative, 55 that depend on the data, 12 from the bench, 1 code default, 11 not said | evidence: papers and the bench, each with its scope |
+| Dictionary | 210 strategies, 467 nouns, 42 verbs, 39 properties; every strategy says what its name hides and has an equation and code; 199 strategies are attested | the maintainer |
+| Literature | 130 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
+| Encyclopedia | 608 claims about methods: 501 illustrative, 83 that depend on the data, 12 from the bench, 1 code default, 11 not said | evidence: papers and the bench, each with its scope |
 
 ```mermaid
 flowchart TD
@@ -288,7 +312,7 @@ The bench is not a fifth book: it is a laboratory that produces encyclopedic fac
 Each book is useful in a different way, and none in proportion to its size.
 The dictionary is the most used day to day (library docs, agents choosing a function, students looking up what a name hides), and its value grows with attestation, not with entries.
 The grammar is the most valuable and the least visible: it lets a sentence nobody wrote before still parse and select, and it is what selection, agents and the planner run on, which is why it moves slowly.
-The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it is the thinnest book, and the one to grow next.
+The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 501 of its 608 claims illustrative.
 The encyclopedia is what decision makers want most and the most dangerous to get wrong: facts go stale, hold only under their conditions, and an idealised one reads like a guarantee.
 
 ## How GeoStack fits
@@ -358,6 +382,7 @@ With this batch, 44 of the 59 strategies that came from sentences also say which
 The first eight seeds were bound by four short sentences (sections 8 to 11 of [knowledge_base_sentences.md](knowledge_base_sentences.md)), which leaves 96; a ninth, `range_pruning`, was bound later as a step of a named method.
 Four of the eight had their contract changed as they were bound: a contract written from a textbook says what the method computes, and leaves out what it has to be told (the reference level of a change detector, the box a box search is asked about).
 So a seed's contract is a draft until its first binding, and changing it then is expected.
+Every other seed has been bound since, by the course batches of 10 and 11 Dec 2026 and last by the twenty-seven sentences of the last seeds (sections 103 to 129 of the same page), so no strategy is a seed now; the mark stays for the methods a course adds later.
 
 Three things the courses teach did not fit and were left out: retrying a failed task, a transaction, and a schedule.
 None of them is a method for a verb; they are closer to connectives, which is the open question on code-only detail below.
@@ -797,7 +822,7 @@ These rules keep the vocabulary small enough to stay coherent.
 8. **Properties must bite.** A property is real only if it changes which strategies are allowed.
 9. **Domain nouns are compounds.** A plume or a heatwave is a general noun plus properties until proven otherwise.
 10. **Pages are generated.** No page restates a word; it links to it.
-11. **No entry without an attestation** (proposed). A lexicographer adds a word because it turns up in use, and every entry cites where: a strategy should cite a sentence that selects it or a chapter that teaches it. The 100 strategies no sentence uses today are not wrong but unattested; they would stay on a list of candidates rather than count as coverage. A chapter shows a word is worth knowing; a sentence shows it is needed.
+11. **No entry without an attestation** (proposed). A lexicographer adds a word because it turns up in use, and every entry cites where: a strategy should cite a sentence that selects it or a chapter that teaches it. The 11 strategies no sentence uses today are not wrong but unattested; they would stay on a list of candidates rather than count as coverage. A chapter shows a word is worth knowing; a sentence shows it is needed.
 
 ## Entry format
 
@@ -873,7 +898,7 @@ The other parts use fewer fields.
 | noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
 | clause | `verb`, `input`, `given`, `output`, `preserves`, `question`, `bindings` |
 | sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, `compose` when it overrides a chain rule, and `also_on` when it is asked on other platforms too |
-| platform | memory and arithmetic rate per worker, bytes per number, workers, languages |
+| platform | memory and arithmetic rate per worker, bytes per number, workers, seconds per request to its store, languages |
 | scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
 | principle | `statement`, and `reveals`: what its absence looks like from outside |
@@ -1080,9 +1105,9 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
-| Links to GeoStack code | `knowledge/kb/implementation/` | 191: 135 read, 48 searched and not found, and eight that the bench in geobench runs. Of the 104 strategies the courses seeded, 70 are in the stack and 34 are not |
+| Links to GeoStack code | `knowledge/kb/implementation/` | 236: 156 read, 72 searched and not found, and eight that the bench in geobench runs. Of the 161 strategies a course teaches, 115 are in the stack and 46 are not |
 | Lexicon | `python -m geokb lexicon` | one HTML page in four books (dictionary, encyclopedia, grammar, literature) with a progress board for each |
-| Tests | `pytest` | 141 |
+| Tests | `pytest` | 384 |
 
 ## Gaps
 
@@ -1107,7 +1132,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Fairness of a comparison | the ranking compares what was seen with what was reported, and how often each facility was looked at is in the residue | a property for how a sample was collected, which the average's precondition can read |
 | Code tied to two dims | the linked code for joining and for summarising regions takes a two-dimensional map only | say in a link which dims the code accepts |
 | Shared contracts | three mapping strategies share one contract and one binding, by repetition | a named contract several strategies point to |
-| How general the general layer is | one sentence written to test reuse found it for mapping, and a third application reused three steps; 24 of 57 general strategies have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
+| How general the general layer is | one sentence written to test reuse found it for mapping, and a third application reused three steps; 61 of 208 general strategies now serve two or more applications, and 36 have still only served methane | the same test for the retrieval, the mask and the detection tests, from a field that is not methane |
 | Bindings repeated between applications | the column map's clauses copy the sea level ones with other nouns and units | the shared contract below would remove the copy |
 | Where general code lives | fourteen general strategies are implemented in radtrax and plumax, where only methane users will find them | the layering rule allows it; decide whether they should move to Core libraries |
 | Nested recipes | "a recipe of recipes is a recipe" has never been used | a sentence that contains another |
@@ -1122,7 +1147,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 ## Next steps
 
-The first milestone, one real problem end to end, is passed seven times over.
+The first milestone, one real problem end to end, is passed a hundred and thirty times over.
 
 - [x] Fix the entry format and write the methane sentence's words as entries in it.
 - [x] Build the first bench scenario against a Gaussian plume of known rate.
