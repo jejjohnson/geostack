@@ -1333,6 +1333,10 @@ plans = [duckdb.sql("EXPLAIN ANALYZE " + q).df() for q in (filter_first, join_fi
 
 To find stations near a grid cell you do not measure the exact distance to every station; you first keep the ones whose boxes come close, then measure only those. Spatial queries are filter, then refine.
 
+:::{seealso}
+This chapter is built: [the neighbours that were measured in degrees](#course-databases-ch12-built) teaches it on the station archive, from predicates and units to filter and refine, projected geometry against the spheroid, nearest neighbours and as-of joins, with a build that runs and exercises.
+:::
+
 Builds on
 : [3 · Snapshots: reference data](#course-databases-ch3); [11 · Query processing: algebra, joins and plans](#course-databases-ch11)
 
@@ -1488,6 +1492,10 @@ What is underneath: row and column stores, the indexes that let a query jump, an
 
 A library can shelve whole books together, or put every first chapter together, every second chapter together. One is quick for reading a book, the other for comparing chapters across all of them: row stores and column stores.
 
+:::{seealso}
+This chapter is built: [the summary that read 726 MB for two columns](#course-databases-ch14-built) teaches it on the station archive, from pages and row and column layouts to compression, Parquet row groups, the write-ahead log and one writer per file, with a build that runs and exercises.
+:::
+
 Builds on
 : [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1)
 
@@ -1555,6 +1563,10 @@ column_store_s = time.perf_counter() - t0
 **Core** · B+-tree, hash, GiST, BRIN, composite, partial · stages 2 · Records
 
 An index is a second, smaller copy of the data, sorted so that a question can jump straight to its answer. Every index speeds some reads and slows every write.
+
+:::{seealso}
+This chapter is built: [194 ms, 0.6 ms, and the index nobody used](#course-databases-ch15-built) teaches it on the station archive, from B-trees and column order to covering, partial, BRIN and GiST indexes and what each costs on writes, with a build that runs and exercises.
+:::
 
 Builds on
 : [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
@@ -2607,5 +2619,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed, then 7, 9 and 11.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed, then 7, 9 and 11, then 12, 14 and 15.
 :::

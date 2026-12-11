@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 544" width="860" height="544" role="img" aria-label="Query times with and without indexes on a log scale for five questions on the archive.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1d2b33; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #5b6b74; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #5b6b74; }
+.q { font-size: 12px; font-weight: 650; }
+.grid { stroke: #d5dde1; stroke-width: 1; stroke-dasharray: 2 3; }
+.tick { font-size: 10px; fill: #5b6b74; }
+.lab { font-size: 11px; fill: #5b6b74; }
+.val { font-size: 11px; font-weight: 650; fill: #1d2b33; }
+.none { fill: #b4442f; }
+.good { fill: #23796d; }
+.weak { fill: #9c6318; }
+.rule { stroke: #d5dde1; stroke-width: 1; }
+</style>
+<text class="kicker" x="16" y="22">9,935,200 READINGS · 2,000,000 HOTSPOTS · POSTGRESQL 16 · LOG SCALE</text>
+<text class="title" x="16" y="42">The right index buys two to three orders of magnitude</text>
+<text class="sub" x="16" y="60">Best of three EXPLAIN ANALYZE runs; red is no index, green the index that fits, amber one that does not.</text>
+<text class="q" x="24" y="103">One station since June</text>
+<text class="q" x="24" y="213">One week, all stations</text>
+<text class="q" x="24" y="323">Suspect rows of 2024</text>
+<text class="q" x="24" y="393">Hotspots in a box</text>
+<text class="q" x="24" y="463">Three nearest hotspots</text>
+<line class="grid" x1="330.0" x2="330.0" y1="92" y2="516"/>
+<text class="tick" x="330.0" y="530" text-anchor="middle">0.01 ms</text>
+<line class="grid" x1="424.0" x2="424.0" y1="92" y2="516"/>
+<text class="tick" x="424.0" y="530" text-anchor="middle">0.1 ms</text>
+<line class="grid" x1="518.0" x2="518.0" y1="92" y2="516"/>
+<text class="tick" x="518.0" y="530" text-anchor="middle">1 ms</text>
+<line class="grid" x1="612.0" x2="612.0" y1="92" y2="516"/>
+<text class="tick" x="612.0" y="530" text-anchor="middle">10 ms</text>
+<line class="grid" x1="706.0" x2="706.0" y1="92" y2="516"/>
+<text class="tick" x="706.0" y="530" text-anchor="middle">100 ms</text>
+<line class="grid" x1="800.0" x2="800.0" y1="92" y2="516"/>
+<text class="tick" x="800.0" y="530" text-anchor="middle">1,000 ms</text>
+<text class="lab" x="320" y="123" text-anchor="end">no index</text>
+<rect class="none" x="330" y="112" width="403.1" height="15" rx="2"/>
+<text class="val" x="739.1" y="123">194 ms</text>
+<text class="lab" x="320" y="143" text-anchor="end">B-tree (station_id, date) · 313 MB</text>
+<rect class="good" x="330" y="132" width="169.1" height="15" rx="2"/>
+<text class="val" x="505.1" y="143">0.63 ms</text>
+<text class="lab" x="320" y="163" text-anchor="end">B-tree (date, station_id)</text>
+<rect class="weak" x="330" y="152" width="295.7" height="15" rx="2"/>
+<text class="val" x="631.7" y="163">14 ms</text>
+<text class="lab" x="320" y="183" text-anchor="end">covering, INCLUDE (tmax)</text>
+<rect class="good" x="330" y="172" width="107.7" height="15" rx="2"/>
+<text class="val" x="443.7" y="183">0.14 ms</text>
+<text class="lab" x="320" y="233" text-anchor="end">no index</text>
+<rect class="none" x="330" y="222" width="402.8" height="15" rx="2"/>
+<text class="val" x="738.8" y="233">193 ms</text>
+<text class="lab" x="320" y="253" text-anchor="end">BRIN (date) · 33 kB</text>
+<rect class="good" x="330" y="242" width="227.0" height="15" rx="2"/>
+<text class="val" x="563.0" y="253">2.6 ms</text>
+<text class="lab" x="320" y="273" text-anchor="end">B-tree (date) · 77 MB</text>
+<rect class="good" x="330" y="262" width="173.4" height="15" rx="2"/>
+<text class="val" x="509.4" y="273">0.7 ms</text>
+<text class="lab" x="320" y="293" text-anchor="end">BRIN on a shuffled copy</text>
+<rect class="weak" x="330" y="282" width="403.1" height="15" rx="2"/>
+<text class="val" x="739.1" y="293">194 ms</text>
+<text class="lab" x="320" y="343" text-anchor="end">no partial index</text>
+<rect class="none" x="330" y="332" width="306.0" height="15" rx="2"/>
+<text class="val" x="642.0" y="343">18 ms</text>
+<text class="lab" x="320" y="363" text-anchor="end">partial, WHERE flag = &#x27;suspect&#x27; · 221 kB</text>
+<rect class="good" x="330" y="352" width="79.4" height="15" rx="2"/>
+<text class="val" x="415.4" y="363">0.07 ms</text>
+<text class="lab" x="320" y="413" text-anchor="end">no index</text>
+<rect class="none" x="330" y="402" width="350.1" height="15" rx="2"/>
+<text class="val" x="686.1" y="413">53 ms</text>
+<text class="lab" x="320" y="433" text-anchor="end">GiST (p) · 133 MB</text>
+<rect class="good" x="330" y="422" width="220.2" height="15" rx="2"/>
+<text class="val" x="556.2" y="433">2.2 ms</text>
+<text class="lab" x="320" y="483" text-anchor="end">no index</text>
+<rect class="none" x="330" y="472" width="398.4" height="15" rx="2"/>
+<text class="val" x="734.4" y="483">173 ms</text>
+<text class="lab" x="320" y="503" text-anchor="end">GiST (p)</text>
+<rect class="good" x="330" y="492" width="56.6" height="15" rx="2"/>
+<text class="val" x="392.6" y="503">0.04 ms</text>
+</svg>
