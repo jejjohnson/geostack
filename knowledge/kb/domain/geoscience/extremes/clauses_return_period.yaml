@@ -4,7 +4,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: for each year, take the hottest day
   input: regional_daily_temperature
   given: [calendar_year, year_index]

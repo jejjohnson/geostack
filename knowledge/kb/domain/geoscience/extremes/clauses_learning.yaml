@@ -45,3 +45,9 @@
       units: {cost: "1"}
       dims: {element: [province], state: [state], action: [action]}
       sizes: {n: 50, k: 9}
+    fixed_threshold_decision:
+      inputs: {probability: province_heat_probabilities}
+      outputs: {action: province_warnings}
+      units: {}
+      dims: {element: [province], state: [state]}
+      sizes: {n: 50}

@@ -2,7 +2,7 @@
 
 Also called: hash set count, count distinct.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
 
@@ -11,6 +11,7 @@ Put every value in a hash set and count the set.
 ## What the name hides
 
 Memory that grows with the number of distinct values, which is what a sketch avoids.
+Spread over workers by a hash of the value, each holds and counts its share; the shuffle that sends each value to its worker is not costed.
 
 ## In maths
 
@@ -43,8 +44,7 @@ Memory that grows with the number of distinct values, which is what a sketch avo
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives approximate_count, exact_count).
-- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives approximate_count, exact_count).
-- `count_sources_seen`, clause `count_distinct_sources`: infeasible (declared memory 480.0 GB is over the platform).
+- `count_sources_seen`, clause `count_distinct_sources`: infeasible (declared memory 480.0 GB is over the platform). On `cluster_32_nodes` it is in the plan selection chose.
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives approximate_count, exact_count).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives approximate_count, exact_count).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives approximate_count, exact_count).

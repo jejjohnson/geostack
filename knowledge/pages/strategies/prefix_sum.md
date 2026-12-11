@@ -6,7 +6,7 @@ Taught in: algorithms (chapter 12).
 
 Lives: in memory, at rest.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
 
@@ -49,7 +49,6 @@ S_i = Σ_{j ≤ i} x_j
 A step of [`running_window_by_prefix_sums`](running_window_by_prefix_sums.md).
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives total_so_far).
-- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives total_so_far).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives total_so_far).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives total_so_far).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives total_so_far).

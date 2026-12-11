@@ -1325,3 +1325,12 @@
   strategy: dynamic_mode_decomposition
   status: not_found
   searched: The source of the libraries under references/, for "dmd", "dynamic_mode" and "koopman"; the reduced-order code is principal components (geotoolz's eof, vardax's eof_basis), and nothing fits a linear map between snapshots.
+
+# --- the rival of the expected-loss decision (11 Dec 2026) ---
+- id: geostack.fixed_threshold_decision
+  layer: implementation
+  part: implementation
+  strategy: fixed_threshold_decision
+  status: not_found
+  searched: >-
+    The same search as the threshold mask (exceeds_reference): the capability indexes for "exceed", "above" and "threshold"; nothing compares a probability with a level and returns an action, and gaussx's cost_expectation gives the expected cost of one prediction, not a threshold.

@@ -45,4 +45,5 @@
 - {id: adjoint_available, layer: core, part: property, type: boolean, summary: "the model can be run backwards from an observation, by its adjoint or by releasing particles back in time"}
 - {id: step_within_stability_limit, layer: core, part: property, type: boolean, summary: "the time step is inside the limit an explicit scheme needs, set by the fastest process of the model"}
 - {id: periodic_domain, layer: core, part: property, type: boolean, summary: "the field repeats across the edges of its domain, as on a channel or a doubly periodic model"}
+- {id: losses_symmetric, layer: core, part: property, type: boolean, summary: "there are two actions and two states, and a false alarm costs as much as a miss"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}

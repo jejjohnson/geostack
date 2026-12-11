@@ -59,6 +59,7 @@ A step of [`cloud_shaped_holdout`](cloud_shaped_holdout.md), [`random_holdout`](
 - `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate_per_cell).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: admitted. It is in the plan selection chose.
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_estimate_per_cell).
+- `heat_content_of_a_profile`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_estimate_per_cell).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
 - `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives best_estimate_per_cell).
 

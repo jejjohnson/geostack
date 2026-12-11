@@ -52,21 +52,21 @@ It is an experiment in the geobench repository, and its results enter the encycl
 | --- | --- | --- | --- |
 | [The Lexicon](#design-knowledge-base-lexicon) | the knowledge base read as four books, with a progress board each; [open it](./pages/lexicon.html) | you want to browse the entries, or see how far each book has come | built; written from the entries at every docs build |
 | [The design](#design-knowledge-base) | the four books, how words compose, meaning and form, selection, the entry format, the line between the knowledge base and the bench, the gaps and the decision log | you want to know why an entry looks as it does | built, and revised with each sentence |
-| [Seventy-two sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
+| [Seventy-four sentences, worked](knowledge_base_sentences.md) | each sentence in full: its parse, its verdicts, what it reused and where its code is | you want to see the knowledge base at work | built; every table can be reproduced |
 | [From a selected plan to one that runs well](#design-knowledge-base-planning) | pushing a selection down, fusing clauses into passes, reductions as folds | you care what is read and held in memory | a draft; nothing is built |
 
 Open the Lexicon and read the first sentence of the worked page if you have ten minutes, and the design first if you have an hour.
 
 ## The literature
 
-Seventy-two sentences, in six applications:
+Seventy-four sentences, in six applications:
 
 | Application | Sentences |
 | --- | --- |
 | methane | estimate a flux; detect a plume; map a column; rank facilities by methane they did not report; find when an emission rate changed; estimate a detection probability; estimate annual emissions from overpasses; group detections into sources for a watchlist; invert a basin's emissions; attach winds to detections; find facilities near soundings; list facilities upstream of a leak; group facilities into pipeline networks; plan tomorrow's tasking; count the sources seen; carry the wind's error to a flux; find maintenance at a detection; deduplicate delivered detections; average a decade of soundings; whiten the matched filter's target; estimate a background covariance from few pixels; integrate a profile to a column; blur a simulated scene; convolve a spectrum with a line shape; take a conservative plume tendency; advance a plume by splitting; coarsen a plume to a model grid; add up unit plumes; recover source rates from pixels; footprints for a week at a tower; footprints for a year at four towers; find the patterns of simulated plumes; fit a background model by minibatches; decide which detections to notify |
-| ocean | map sea level; find the dominant tides; estimate a sea level trend; derive geostrophic currents; track eddies; fill cloud gaps; forecast sea level; give heights above the geoid; give the streamfunction from the vorticity; find modes of sea surface temperature that oscillate at one frequency; step the quasi-geostrophic model; mix a column; advect temperature with long steps; take a derivative spectrally; interpolate an Argo profile; give a variogram; track virtual drifters; verify the model's order; run a mapping twin; update today's map; rank parameter sensitivity; validate a learned map on unseen regions; score an ensemble forecast |
+| ocean | map sea level; find the dominant tides; estimate a sea level trend; derive geostrophic currents; track eddies; fill cloud gaps; forecast sea level; give heights above the geoid; give the streamfunction from the vorticity; find modes of sea surface temperature that oscillate at one frequency; integrate an Argo profile; step the quasi-geostrophic model; mix a column; advect temperature with long steps; take a derivative spectrally; interpolate an Argo profile; give a variogram; track virtual drifters; verify the model's order; run a mapping twin; update today's map; rank parameter sensitivity; validate a learned map on unseen regions; score an ensemble forecast |
 | extremes | find heatwaves; estimate a return period; attribute a heatwave to warming; smooth a buoy's temperature; give a rolling maximum temperature; fit many stations together; decide heat warnings |
-| floods | map a flood from two radar scenes |
+| floods | map a flood from two radar scenes; follow flooded areas across acquisitions |
 | geoapps | compare two detectors; measure labeller agreement; choose scenes to label; list the steps to rerun after an input changes; put a 20 m band on the 10 m grid |
 | catalogue | find the scenes over a site; find which offered scenes are new |
 

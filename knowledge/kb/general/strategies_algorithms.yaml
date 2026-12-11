@@ -113,7 +113,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: algorithms, chapter: 5, family: spatial_search}
   scales: [in_memory]
@@ -362,7 +361,6 @@
   part: strategy
   rung: algorithm
   verb: traversal
-  status: seed
   courses:
     - {name: algorithms, chapter: 7, family: graphs_and_networks}
   scales: [in_memory]
@@ -399,7 +397,6 @@
   part: strategy
   rung: algorithm
   verb: flow
-  status: seed
   courses:
     - {name: algorithms, chapter: 7, family: graphs_and_networks}
   scales: [in_memory]
@@ -624,7 +621,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: algorithms, chapter: 12, family: recursions_over_time}
   scales: [in_memory, at_rest]
@@ -892,7 +889,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: algorithms, chapter: 23, family: sketching}
   scales: [in_memory, distributed]
@@ -917,7 +914,7 @@
     time: {expr: "5*n", basis: illustrative}
     memory: {expr: "4096", basis: illustrative}
     accuracy: {expr: "0.02", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
   requires: []
   notations:
     tex:
@@ -1039,10 +1036,13 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   aliases: [hash set count, count distinct]
   summary: Put every value in a hash set and count the set.
-  hides: Memory that grows with the number of distinct values, which is what a sketch avoids.
+  hides: >-
+    Memory that grows with the number of distinct values, which is what a sketch avoids.
+    Spread over workers by a hash of the value, each holds and counts its share; the
+    shuffle that sends each value to its worker is not costed.
   math: "|{ v_i : i = 1, …, n }|"
   contract:
     inputs:
@@ -1056,7 +1056,7 @@
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
   requires: []
   notations:
     tex:
@@ -1102,7 +1102,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
+  verb: aggregate
   aliases: [running mean by cumulative sums]
   summary: >-
     A reduction over a sliding window from one pass: take the running total once, and

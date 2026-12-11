@@ -2,8 +2,6 @@
 
 Taught in: databases (chapter 11).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: at rest.
 
 Verb: `matching`.
@@ -44,6 +42,16 @@ A ⋈ B = { (a, b) : a.k = b.k }, read off two sorted lists in one pass
 | time | `20*nl + 20*nr` | illustrative |
 | memory | `nl + nr` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives equal_keys).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives equal_keys).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives equal_keys).
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives equal_keys).
+- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives equal_keys).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives equal_keys).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives equal_keys).
 
 ## In GeoStack
 

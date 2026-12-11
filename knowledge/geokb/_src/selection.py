@@ -235,7 +235,7 @@ def select_parse(
         sentence["given"][noun].get("relative_uncertainty", 0.0) for noun in given
     ]
     budgets = sentence["budgets"]
-    memory_limit = knowledge_base[sentence["platform"]]["memory_bytes"]
+    platform = knowledge_base[sentence["platform"]]
     combine = {
         criterion: CHAIN_RULES[chain_rule(knowledge_base, sentence, criterion)]
         for criterion in ("time", "memory", "accuracy")
@@ -255,6 +255,14 @@ def select_parse(
         known = all(error is not None for error in errors)
         accuracy = combine["accuracy"](errors) if known else None
         tolerance = budgets.get("relative_tolerance")
+        # The chain has every worker's memory only if every step spreads over them.
+        spread = all(
+            _spreads(knowledge_base[v.strategy], steps[i][0], v.strategy)
+            for i, v in enumerate(combination)
+        )
+        memory_limit = platform["memory_bytes"] * (
+            platform.get("workers", 1) if spread else 1
+        )
         reason = ""
         if time_seconds > budgets["time_seconds"]:
             reason = f"time {time_seconds:.0f} s over {budgets['time_seconds']} s"
@@ -303,6 +311,40 @@ def select_sentence(
         plans += parse_plans
     plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
     return verdicts, plans
+
+
+def select_on_platforms(
+    knowledge_base: KnowledgeBase,
+    sentence: Entry,
+    bench: dict[str, Entry] | None = None,
+) -> dict[str, tuple[dict[str, dict[str, list[Verdict]]], list[Plan]]]:
+    """Select a sentence on its own platform and on each it is also asked on.
+
+    The answer, the bindings and the budgets stay the sentence's; only the platform
+    changes, so a plan that memory or time rules out on one machine can be the
+    chosen one on another.
+
+    Returns:
+        The verdicts and plans of ``select_sentence``, for each platform by name,
+        the sentence's own first.
+    """
+    names = [sentence["platform"], *sentence.get("also_on", [])]
+    found = {}
+    for name in names:
+        moved = {**sentence, "platform": name}
+        found[name] = select_sentence(knowledge_base, moved, bench)
+    return found
+
+
+def _spreads(strategy: Entry, clause: Entry, name: str) -> bool:
+    """Whether a strategy can spread over a platform's workers in this clause.
+
+    It can if it declares a dim it splits over, or if the clause runs it once per
+    element of a lifted dim: either way the pieces are independent.
+    """
+    binding = clause.get("bindings", {}).get(name, {})
+    splits = strategy.get("guarantees", {}).get("splittability", [])
+    return bool(splits) or bool(binding.get("lifted_over"))
 
 
 def _holds(required: Any, declared: Any) -> bool:
@@ -355,12 +397,16 @@ def _judge(
     lifted = math.prod(sizes[dim] for dim in binding.get("lifted_over", []))
     # A binding may state a cost of its own: the error of a factor it sets, say.
     declared_costs = {**strategy["costs"], **binding.get("costs", {})}
-    # seconds = n · lifted · flops / (flops per second)
+    # A platform's rate and memory are per worker; a method that spreads uses all W.
+    workers = platform.get("workers", 1) if _spreads(strategy, clause, name) else 1
+    # seconds = n · lifted · flops / (W · flops per second)
     flops = costs.evaluate(declared_costs["time"]["expr"], sizes)
-    time_seconds = repeats * lifted * flops / platform["flops_per_second"]
+    rate = workers * platform["flops_per_second"]
+    time_seconds = repeats * lifted * flops / rate
     # bytes = lifted · floats · (bytes per float): the lifted dims are held whole
     floats = costs.evaluate(declared_costs["memory"]["expr"], sizes)
     memory_bytes = lifted * floats * platform["bytes_per_float"]
+    capacity = workers * platform["memory_bytes"]
     accuracy_expression = declared_costs["accuracy"]["expr"]
     accuracy = None
     if accuracy_expression != costs.DATA_DEPENDENT:
@@ -369,7 +415,7 @@ def _judge(
     if time_seconds > sentence["budgets"]["time_seconds"]:
         reason = f"declared time {time_seconds:.0f} s is over the budget on its own"
         return Verdict(clause["id"], name, "infeasible", reason, *measured)
-    if memory_bytes > platform["memory_bytes"]:
+    if memory_bytes > capacity:
         reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the platform"
         return Verdict(clause["id"], name, "infeasible", reason, *measured)
     return Verdict(clause["id"], name, "admitted", "", *measured)

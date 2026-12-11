@@ -119,7 +119,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   status: seed
   courses:
     - {name: visualisation, chapter: 7, family: extremes_on_display}

@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `traversal`.
@@ -44,6 +42,13 @@ d(v) = min over paths from s to v of Σ_e w_e
 | time | `20*M + 20*N` | illustrative |
 | memory | `3*N` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives least_total_cost).
+- `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives least_total_cost).
+- `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives least_total_cost).
+- `track_ocean_eddies`, clause `label_eddies_each_day`: wrong answer (asked for one_group_per_connected_region; it gives least_total_cost).
 
 ## In GeoStack
 

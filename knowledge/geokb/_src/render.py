@@ -169,8 +169,26 @@ def _uses(knowledge_base: KnowledgeBase, name: str) -> list[str]:
                     line += " A feasible plan uses it, but a faster one was chosen."
                 elif with_it:
                     line += f" No plan with it is feasible: {with_it[0].reason}."
+                line += _elsewhere(knowledge_base, sentence, name)
                 lines.append(line)
     return lines
+
+
+def _elsewhere(knowledge_base: KnowledgeBase, sentence: Entry, name: str) -> str:
+    """A clause naming the other platforms a sentence is asked on where the
+    strategy's place in the chosen plan changes."""
+    found = selection.select_on_platforms(knowledge_base, sentence)
+    chosen = {}
+    for platform, (_, plans) in found.items():
+        feasible = [plan for plan in plans if plan.feasible]
+        chosen[platform] = bool(feasible) and name in feasible[0].strategies
+    own = chosen.pop(sentence["platform"])
+    differ = [platform for platform, used in chosen.items() if used != own]
+    text = ""
+    for platform in differ:
+        state = "is" if chosen[platform] else "is not"
+        text += f" On `{platform}` it {state} in the plan selection chose."
+    return text
 
 
 def _implementations(knowledge_base: KnowledgeBase, name: str) -> list[str]:

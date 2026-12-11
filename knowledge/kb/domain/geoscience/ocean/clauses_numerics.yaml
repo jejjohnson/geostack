@@ -276,3 +276,28 @@
       units: {value: "m"}
       dims: {element: [cell]}
       sizes: {n: 40000, k: 50}
+
+- id: integrate_temperature_over_depth
+  layer: domain
+  part: clause
+  rung: step
+  verb: integrate
+  text: add up the temperature over the depth of the profile
+  input: argo_temperature_on_depths
+  given: [target_depths]
+  output: argo_depth_integrated_temperature
+  preserves: []
+  question: {kind: point_value, requirement: integral_of_a_profile}
+  bindings:
+    trapezoid_integration:
+      inputs: {positions: target_depths, values: argo_temperature_on_depths}
+      outputs: {integral: argo_depth_integrated_temperature}
+      units: {length: "m", density: "K", total: "K m"}
+      dims: {element: [depth]}
+      sizes: {n: 2000}
+    gauss_quadrature:
+      inputs: {values_at_nodes: argo_temperature_on_depths}
+      outputs: {integral: argo_depth_integrated_temperature}
+      units: {density: "K", total: "K m"}
+      dims: {node: [depth]}
+      sizes: {n: 2000, F: 1}

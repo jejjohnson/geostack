@@ -1,7 +1,7 @@
-# Seventy-two sentences, worked
+# Seventy-four sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for seventy-two problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for seventy-four problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -1162,6 +1162,28 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## Closing the gaps the course batches left
+
+The limits written under sentences 25 to 72 named gaps in the grammar as well as in the vocabulary. Six were closed together, on 11 Dec 2026, and two sentences came with them (73 and 74).
+
+| Gap | What changed | What it does now |
+| --- | --- | --- |
+| A sentence ran on one platform, so memory decided by default (30, 34, 37, 52) | A platform's memory and rate are per worker, and a method spreads over the workers when it declares a dim it splits over or runs once per element of a lifted dim. A sentence may list other platforms under `also_on`; a second platform, `cluster_32_nodes`, has 32 nodes of 64 GB | the count of distinct sources (30) chooses the exact count on the cluster, at 15 GB a node; the backward footprints of a year (52) fit the day on it, though the emulator is still faster; least squares over two billion soundings (69) stays ruled out, since one solve does not spread. The decade's mean (34) had assumed 64 workers on one workstation through a size `W`; the workers are now the platform's |
+| Integrals were offered every reduction as a wrong answer, and reductions every integral | a general verb `aggregate` (reduce to one value per group, window or set), and the eleven reductions and the clauses that asked for them moved to it from the core verb | an integral's clause judges only integration methods |
+| The rule of second use was not checked | a test that every general verb is used by two sentences; `integrate` and `track` had one each | sentence 73 integrates an Argo profile through its spline, and sentence 74 tracks flooded areas six days apart |
+| The decisions (70, 72) had no rival | `fixed_threshold_decision`: act above a probability of one half, which is the expected-loss decision only when `losses_symmetric` | both decisions declare the losses unequal and keep the expected loss; declared equal, the threshold wins at a fraction of the cost |
+| The pages named rivals that were still seeds (hash join, sort-merge join, maximum flow, Dijkstra, KD tree) | they are no longer seeds, so selection judges them | each is a wrong answer where the page said it was: an exact key is not the latest time before, a throughput is not a plan, a least-cost path is not an order by hops, a nearest point is not every point within a radius |
+| Rivals and capacities that the sentences assumed and nobody judged | sentences 30, 34, 37, 52 and 69 are asked on both platforms, and the strategy pages say where the plan changes | `python -m geokb select` prints the chosen plan on each platform |
+
+| # | Sentence | Plan | What decides |
+| --- | --- | --- | --- |
+| 73 | From an Argo float's temperature at 60 levels, give its temperature integrated over the upper 2000 m, through a smooth profile | cubic spline, then trapezoids | Gauss points need `evaluable_anywhere`, and the integral reads the spline's 1 m grid |
+| 74 | Across a season of Sentinel-1 acquisitions six days apart, give each flooded area one number for as long as it stays flooded | nearest-centroid tracking | overlap tracking needs `well_sampled`, and a flood's edge moves farther in six days than it overlaps itself; declared well sampled, overlap is cheaper and wins |
+
+The spreading rule is the one the guarantees already declared: a method spreads only if it says which dim it splits over. Three declarations changed with it: the exact distinct count, the exact membership test and their sketches split by a hash of the key (the shuffle that sends each key to its worker is not costed), and map-and-reduce splits over its pieces.
+
+Still open, and not closable inside the knowledge base: every cost constant is illustrative, which is the bench's to measure; and the five rivals judged here are reached by no plan, which is right for a rival, so the count of strategies no plan reaches rose from six to eleven.
 
 ## 56 to 72. Sentences from the numerical methods and scientific ML courses
 

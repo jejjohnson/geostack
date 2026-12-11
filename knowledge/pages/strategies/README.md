@@ -37,6 +37,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`density_clustering`](density_clustering.md) | algorithm | Group the points that lie in crowded regions, and leave the points in sparse regions without a label. |
 | [`exceeds_reference`](exceeds_reference.md) | primitive | Mark the elements whose value is above a reference value. |
 | [`expected_loss_decision`](expected_loss_decision.md) | primitive | Choose the action whose loss, averaged over what might be true, is smallest. |
+| [`fixed_threshold_decision`](fixed_threshold_decision.md) | primitive | Act wherever the probability of the event is above one half. |
 | [`global_mixture`](global_mixture.md) | primitive | Fit two Gaussians to the values of the whole scene, and give each pixel the posterior probability of the class it most likely belongs to. |
 | [`k_means`](k_means.md) | algorithm | Split points into k groups by moving k centres until each point belongs to its nearest centre. |
 | [`learned_scene_classifier`](learned_scene_classifier.md) | model | A fitted network that says whether a field holds a signal. |

@@ -24,6 +24,8 @@ sizes: {A: 2.0e+9, O: 5.0e+6}
 budgets:
   time_seconds: 600
 platform: workstation_16gb
+# Also asked on a cluster, where a method that spreads over workers has their memory.
+also_on: [cluster_32_nodes]
 
 parses:
   - id: approximate_membership

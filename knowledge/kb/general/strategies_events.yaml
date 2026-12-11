@@ -100,7 +100,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   aliases: [region properties, zonal statistics]
   summary: A few numbers that describe one group of elements, such as where it starts, how many it holds and its largest value.
   hides: >-

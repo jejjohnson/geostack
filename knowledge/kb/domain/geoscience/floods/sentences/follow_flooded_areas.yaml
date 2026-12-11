@@ -1,0 +1,40 @@
+# The second sentence to track features in time, after the ocean's eddies: flooded areas
+# seen every six days, where an area can move or split between two acquisitions.
+id: follow_flooded_areas
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Across a season of Sentinel-1 acquisitions six days apart, give each flooded area one
+  number for as long as it stays flooded.
+
+question:
+  kind: assignment
+  requirement: same_label_for_the_same_feature
+  needs: [search_radius]
+
+declares:
+  # A flood's edge can move farther in six days than the area overlaps itself.
+  well_sampled: false
+
+given:
+  flood_area_labels: {}
+
+residue: [areas_that_merge_or_split]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: follow
+    status: accepted
+    connective: then
+    clauses:
+      - link_flooded_areas
+
+alternatives:
+  - Track on a daily product that merges optical and radar, where overlap would hold.
+  - Keep the label of the largest parent when two areas merge, and new labels when one splits.

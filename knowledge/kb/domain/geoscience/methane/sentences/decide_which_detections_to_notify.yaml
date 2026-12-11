@@ -14,6 +14,10 @@ question:
   requirement: least_expected_loss
   needs: [loss_table]
 
+declares:
+  # A missed leak costs far more than an analyst's hour on a false alarm.
+  losses_symmetric: false
+
 given:
   plume_state_probabilities: {}
   notification_loss_table: {}

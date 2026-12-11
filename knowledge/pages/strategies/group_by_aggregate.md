@@ -6,7 +6,7 @@ Taught in: databases (chapter 1), databases (chapter 9).
 
 Lives: in memory, at rest.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
 
@@ -51,7 +51,6 @@ Settings: `reduction` = `sum`.
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_group).
-- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives one_value_per_group).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives one_value_per_group).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives one_value_per_group).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: admitted. It is in the plan selection chose.
