@@ -757,7 +757,7 @@ $$
 
 Linear in Q once u is fixed, so its posterior is exact: the engine can be tested on it before any science is, and a learned estimator has to beat both the physics (the IME mass balance) and the exact answer.
 
-<div class="gs-gb-part"><span class="gs-gb-pn">Part III</span><span class="gs-gb-pt">Build</span><span class="gs-gb-ps">suites, workspace, reports, order</span></div>
+<div class="gs-gb-part"><span class="gs-gb-pn">Part III</span><span class="gs-gb-pt">Build</span><span class="gs-gb-ps">suites, repository, reports, order</span></div>
 
 (lens-geobench-suites)=
 ## Suites: what is benchmarked
@@ -778,49 +778,19 @@ Forty-one cards in five suites, from the catalogue doc. A suite is a family of c
 - **Names have moved since October.** somax is now sesmax, the extremes are pyrox-xtreme, xrtoolz's metrics are geotoolz's `xrops`, and rtmx is radtrax. plumax has moved too: Tier II's footprint emulator and emulator-based inversion, and Tier IV's nonlinear inversion, have landed.
 
 (lens-geobench-packages)=
-## The workspace: four packages
+## The repository: one package
 
-GeoBench is its own repository beside GeoApps: a uv workspace of four packages on pipekit-evaluate. The engine stays domain-free, the science stays in its libraries, and GeoBench holds only what is specific to comparing them: the cards, the wiring, the data recipes and the record of every run.
+GeoBench is the [geobench](https://github.com/jejjohnson/geobench) repository: one pixi and DVC research project, not a library, on pipekit-evaluate. The engine stays domain-free, the science stays in its libraries, and geobench holds only what is specific to comparing methods: the worlds that make a known truth, the cards, the wiring and the record of every run. The GeoStack knowledge base is its first user: it supplies the plans that are run, and reads the results back as evidence.
 
-(fig-lens-geobench-11)=
-::::{div}
-:class: gs-figure
+An earlier version of this page planned a uv workspace of four packages (`geobench-core`, `-data`, `-experiment` and `-suites`). That was dropped on 11 Dec 2026. The contract, the cell, the scorers, the contrasts and the error budget are generic, so they go to pipekit-evaluate, as [Report 15](../reports/15_benchmarking.md) decided, and the core package would have held almost nothing. Nothing installs geobench, so the name it shares with GEO-Bench on PyPI does not matter. geobench's [structure page](https://github.com/jejjohnson/geobench/blob/main/docs/design/structure.md) gives the layout and the reasons.
 
-<div class="gs-flow gs-flow-levels gs-gb-flow" aria-label="The GeoBench workspace">
-<div class="gs-gb-loop">
-<div class="gs-step gs-step-none"><span class="gs-name">Suites</span><span class="gs-q">geobench-suites: cards and Tasks, per domain</span><span class="gs-libs">extras: sources, ocean, land, fusion, cal</span></div>
-<div class="gs-split"><span class="gs-split-l"></span><span class="gs-split-r"></span></div>
-<div class="gs-pair">
-<div class="gs-step gs-step-none"><span class="gs-name">Data</span><span class="gs-q">geobench-data</span><span class="gs-libs">recipes · tracks</span><span class="gs-libs">geocatalog · DVC</span></div>
-<div class="gs-step gs-step-none"><span class="gs-name">Experiment</span><span class="gs-q">geobench-experiment</span><span class="gs-libs">runs · reports</span><span class="gs-libs">pipekit-experiment</span></div>
-</div>
-<div class="gs-join"><span class="gs-gb-head"></span></div>
-<div class="gs-step gs-step-none"><span class="gs-name">Core</span><span class="gs-q">geobench-core: card schema, contract, adapters, CLI</span><span class="gs-libs">pipekit hashing</span></div>
-<div class="gs-arrow"></div>
-<div class="gs-step gs-step-orch"><span class="gs-name">The engine</span><span class="gs-q">Benchmark, cube, reference rules, scorers</span><span class="gs-libs">pipekit-evaluate · -train · -experiment</span></div>
-<div class="gs-gb-gap"></div>
-<div class="gs-step gs-step-assemble"><span class="gs-name">The science</span><span class="gs-q">forward models, oracles, baselines</span><span class="gs-libs">plumax · sesmax · radtrax · vardax</span><span class="gs-libs">pyrox · geotoolz · gaussx</span></div>
-<span class="gs-gb-loop-line gs-gb-loop-down"><span class="gs-gb-loop-label">through extras only</span></span>
-</div>
-</div>
-
-:::{div}
-:class: gs-figcap
-Edges point down, as in the stack. The suites are the only package that touches the science, and only through optional extras, so a library never needs GeoBench installed.
-:::
-::::
-
-| Package | Owns | Imports | Never imports |
-|---|---|---|---|
-| **geobench-core** | the card schema and loader, the contract hash, the adapter from an `xrops` metric to a `Scorer`, the CLI | pipekit-evaluate, pipekit hashing | any domain library |
-| **geobench-data** | data recipes (catalogue queries, matchups), reference tracks, split specifications, licences | core, geocatalog, geocloud, pipekit-train splitters | the suites |
-| **geobench-experiment** | one run per scored cell, reports, the error budget, leaderboards | core, pipekit-experiment | the suites |
-| **geobench-suites** | the cards and their Tasks, one module per suite, each behind an extra | all three, and the domain libraries through extras | nothing in the stack imports it |
-
-(lens-geobench-the-name)=
-### The name
-
-`geobench` on PyPI is GEO-Bench, a foundation-model benchmark with that import name. A workspace avoids the clash: the distributions are `geobench-core`, `-data`, `-experiment` and `-suites`, imported as `geobench_core` and so on, as pipekit's are. The one thing it rules out is an umbrella distribution called `geobench`.
+| Folder of `src/geobench/` | Owns | Never imports |
+|---|---|---|
+| **core/** | the record of a run; the card schema, on pipekit-evaluate's contract | geokb, any suite, any library under test |
+| **worlds/** | referees and observers: the truth and what an instrument sees, written independently of the code under test | geokb, any library under test |
+| **suites/** | the cards, one folder per suite, and the libraries that own a forward model or an oracle | geokb |
+| **kb/** | the knowledge base as a user: its reader, a selected plan run with a NumPy or GeoStack backend | the suites |
+| **scorer/** | MethaneBench's scorer of prediction files, kept free of the stack so it can be copied out | anything in the stack |
 
 (lens-geobench-running-one-card)=
 ### Running one card
@@ -828,15 +798,14 @@ Edges point down, as in the stack. The suites are the only package that touches 
 ```python
 # Shapes: N_Ω = 4,096 pixels (64 × 64, 60 m); N_ℰ = 2,000 draws; L = 1,000 replications
 import pipekit_evaluate as pe
-import geobench_core as gbc
-import geobench_suites as gbs
+from geobench import core, suites
 
-# proposed (geobench-core)
-card = gbc.load_card("atm.ch4.emission")
+# proposed (geobench)
+card = core.load_card("atm.ch4.emission")
 
-# proposed (geobench-suites)
+# proposed (geobench)
 # y = J_h(u) Q + ε
-task = gbs.sources.EmissionTask(card, tier="I")          # → scenes (L, N_Ω)
+task = suites.sources.EmissionTask(card, tier="I")       # → scenes (L, N_Ω)
 
 # today* (pipekit-evaluate): the cell gains tier and variant (G1)
 bench = pe.Benchmark(task=task, estimators=card.ladder(), scorers=card.scorers())
@@ -870,15 +839,15 @@ On the hub's map the stack's rhetoric is its weakest third: evaluation is split,
 (lens-geobench-roadmap)=
 ## Build order
 
-The engine first, proved on exact problems; then the workspace; then one card end to end; then real data, more tiers and a second domain. The gates are the design doc's, most of them closed-form.
+The engine first, proved on exact problems; then the card schema in geobench; then one card end to end; then real data, more tiers and a second domain. The gates are the design doc's, most of them closed-form.
 
 | Phase | Where | What | Gates |
 |---|---|---|---|
 | **0 · Engine** | pipekit-evaluate | tier and variant; levels named as the data-levels skill, plus L5; a static Simulator; regimes and tracks; the posterior scorers; emulators scored as simulators; rung 4 by substitution; one oracle per tier; the budget; cascades; then paired block-bootstrap contrasts, a scale axis on the taxonomy, cost captured per call, and skill against baselines | B1, B4, D1, D2, G1 to G5; the last four are new |
-| **1 · Workspace** | geobench | the four packages; the card schema with primitive, activity, world, truth generator, reference error model and baselines; the contract; the calibration suite | A1, A2, A3, C1, E2 |
-| **2 · First science** | geobench-suites | `atm.ch4.emission` at Tier I on the identical and fraternal twins (Tier III truth): IME, conjugate, NUTS, then an amortized predictor | B2, D3, E1 |
-| **3 · Real data, more tiers** | geobench-data, -suites | hybrid scenes; the controlled-release track with its metering error; campaign and temporal holdouts; detection scores; Tiers II to IV with the footprint emulator; the cascade to persistency | C2, C3, F1, F2 |
-| **4 · Second domain** | geobench-suites | `ocn.ssh.map` on the sesmax ladder with scale-partitioned and Lagrangian scores, `lnd.tx.extremes`, the fusion cards; information scores and the plane; a first attribution card, a first identification card and a first counterfactual card | new gates per card |
+| **1 · Cards** | geobench | the card schema with primitive, activity, world, truth generator, reference error model and baselines; the contract; the calibration suite | A1, A2, A3, C1, E2 |
+| **2 · First science** | geobench, `suites/sources/` | `atm.ch4.emission` at Tier I on the identical and fraternal twins (Tier III truth): IME, conjugate, NUTS, then an amortized predictor | B2, D3, E1 |
+| **3 · Real data, more tiers** | geobench, `worlds/` and `suites/` | hybrid scenes; the controlled-release track with its metering error; campaign and temporal holdouts; detection scores; Tiers II to IV with the footprint emulator; the cascade to persistency | C2, C3, F1, F2 |
+| **4 · Second domain** | geobench, `suites/` | `ocn.ssh.map` on the sesmax ladder with scale-partitioned and Lagrangian scores, `lnd.tx.extremes`, the fusion cards; information scores and the plane; a first attribution card, a first identification card and a first counterfactual card | new gates per card |
 | **Then** | docs, paper | a docs site with one page per card; a paper on the theory, the protocol, the suites and phases 2 to 4 | — |
 
 (lens-geobench-what-geobench-needs-from-the-other-lenses)=
