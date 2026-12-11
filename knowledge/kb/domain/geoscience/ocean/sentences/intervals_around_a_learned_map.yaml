@@ -1,0 +1,40 @@
+# From the scientific ML course, calibration (chapter 18): intervals with the coverage they
+# claim, from held-out errors and no model of them.
+id: intervals_around_a_learned_map
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give a 90 % interval around a learned map of sea surface height in each of 40 000
+  cells, from its errors at 5000 held-out along-track points.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval
+  needs: [held_out_errors]
+
+declares:
+  # The held-out points are drawn like the cells to be mapped.
+  exchangeable: true
+
+given:
+  learned_map_predictions: {}
+  held_out_map_errors: {}
+
+residue: [coverage_in_regions_unlike_the_held_out_ones]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: conformal
+    status: accepted
+    connective: then
+    clauses:
+      - conformal_interval_per_cell
+
+alternatives:
+  - Hold out points by region, so that the intervals hold where the map has seen no data.

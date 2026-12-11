@@ -2,8 +2,6 @@
 
 Taught in: numerical methods (chapter 2), maths (chapter 11), operators (chapter 1).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `decompose`, a kind of `transformation`.
@@ -36,14 +34,22 @@ A v_k = λ_k v_k, with the v_k orthonormal
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `orthonormal_modes` | none |
+| `point_value` | `condition_number` | `symmetric_positive_definite` = True |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `10*n**3` | illustrative |
+| time | `4*n**3 / 3` | illustrative |
 | memory | `2*n**2` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: admitted. It is in the plan selection chose.
+- `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: wrong answer (needs symmetric_positive_definite = True; declared False).
+- `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives orthonormal_modes, condition_number).
+- `patterns_of_simulated_plumes`, clause `find_plume_patterns`: wrong answer (asked for most_variance_in_fewest_patterns; it gives orthonormal_modes, condition_number).
 
 ## In GeoStack
 

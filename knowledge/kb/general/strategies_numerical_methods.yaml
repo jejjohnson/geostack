@@ -73,8 +73,10 @@
       singular_values: {dims: ["{mode}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: orthogonal_factors}
+    - {question: point_value, requirement: condition_number}
   costs:
-    time: {expr: "10*m*n**2", basis: illustrative}
+    # the singular values alone, by bidiagonalisation: about 4 m n² (Golub and Van Loan)
+    time: {expr: "4*m*n**2", basis: illustrative}
     memory: {expr: "3*m*n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
@@ -89,7 +91,6 @@
   part: strategy
   rung: algorithm
   verb: decompose
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 2, family: linear_algebra}
     - {name: maths, chapter: 11, family: systems_and_vibrations}
@@ -108,8 +109,13 @@
       eigenvalues: {dims: ["{mode}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: orthonormal_modes}
+    # For a symmetric positive definite matrix the eigenvalues are the singular values.
+    - question: point_value
+      requirement: condition_number
+      preconditions: {symmetric_positive_definite: true}
   costs:
-    time: {expr: "10*n**3", basis: illustrative}
+    # the eigenvalues alone of a symmetric matrix, by tridiagonalisation: about 4 n³ / 3
+    time: {expr: "4*n**3 / 3", basis: illustrative}
     memory: {expr: "2*n**2", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
@@ -694,7 +700,6 @@
   part: strategy
   rung: primitive
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 22, family: stochastic_stepping}
   scales: [in_memory]
@@ -708,14 +713,15 @@
   math: "x_{t+1} = x_t + Δt f(x_t) + √Δt g(x_t) ξ_t, with ξ_t standard normal"
   contract:
     inputs:
-      state: {dims: [cell], units: "{value}"}
+      state: {dims: ["{element}"], units: "{value}"}
     outputs:
-      next_state: {dims: [cell], units: "{value}"}
+      path: {dims: [time, "{element}"], units: "{value}"}
   satisfies:
     - {question: distribution, requirement: one_draw_of_the_path}
   costs:
-    time: {expr: "2*F*N", basis: illustrative}
-    memory: {expr: "3*N", basis: illustrative}
+    # T steps, each a drift and a draw of the noise
+    time: {expr: "2*T*F*N", basis: illustrative}
+    memory: {expr: "T*N", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []

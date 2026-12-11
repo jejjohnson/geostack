@@ -2,11 +2,9 @@
 
 Taught in: scientific ml (chapter 11), algorithms (chapter 22).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -36,6 +34,7 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `weighted_mean_with_effective_size` | none |
+| `point_value` | `probability_of_a_rare_event` | none |
 
 ## Costs
 
@@ -44,6 +43,12 @@ A handful of draws can carry nearly all the weight, and the effective number of 
 | time | `n*F` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `probability_of_a_record_summer`, clause `estimate_record_probability`: admitted. It is in the plan selection chose.
+- `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives weighted_mean_with_effective_size, probability_of_a_rare_event).
+- `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives weighted_mean_with_effective_size, probability_of_a_rare_event).
 
 ## In GeoStack
 

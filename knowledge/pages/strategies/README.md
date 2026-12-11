@@ -187,6 +187,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | --- | --- | --- |
 | [`euler_maruyama_step`](euler_maruyama_step.md) | primitive | Advance a state that is pushed by noise: one deterministic step, plus a random kick that grows with the square root of the step. |
 | [`explicit_euler_step`](explicit_euler_step.md) | primitive | Advance a state by one step using its rate of change now. |
+| [`fourier_neural_operator`](fourier_neural_operator.md) | model | Map a field to the field some time later with a network whose layers multiply the field's lowest Fourier modes by learned weights, trained on pairs from a model. |
 | [`implicit_euler_step`](implicit_euler_step.md) | algorithm | Advance a state by one step using its rate of change at the end of the step, which means solving a system at every step. |
 | [`lie_trotter_step`](lie_trotter_step.md) | algorithm | Advance a model with two processes by a full step of one and then a full step of the other, over and over. |
 | [`linear_inverse_model`](linear_inverse_model.md) | model | Fit a linear operator that carries the leading patterns of the field from one day to the next, from the record itself, and apply it for as many days as the lead. |
@@ -231,6 +232,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`gpd_poisson_return_period`](gpd_poisson_return_period.md) | primitive | How long passes on average between two peaks above a level, from the rate of peaks over a threshold and a generalised Pareto distribution of their excess. |
 | [`green_function_superposition`](green_function_superposition.md) | algorithm | Get the response to many sources by adding up the response to each, when the response to one unit source is known. |
 | [`hillshade`](hillshade.md) | primitive | Shade a terrain as if lit from one side, from the slope and aspect of each cell. |
+| [`implicit_differentiation`](implicit_differentiation.md) | algorithm | Differentiate the minimiser of an inner cost with respect to its parameters from the condition that its gradient vanishes there, with one linear solve and no memory of the iterations. |
 | [`map_projection`](map_projection.md) | algorithm | Turn longitude and latitude on the ellipsoid into flat coordinates in metres. |
 | [`marching_squares_contours`](marching_squares_contours.md) | algorithm | Draw the lines along which a gridded field equals a given value, by finding where each cell edge crosses it. |
 | [`mse_skill_score`](mse_skill_score.md) | primitive | Score a set of forecasts by how much smaller their squared error is than that of a reference forecast on the same cases, and say whether it is smaller at all. |
@@ -250,6 +252,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`split_into_patches`](split_into_patches.md) | primitive | Cut a large array into pieces that fit in memory, each with a margin of its neighbours' cells. |
 | [`terrain_parallax_correction`](terrain_parallax_correction.md) | algorithm | Move each pixel of a slant view to where its ground point really is, using the height of the terrain or of the cloud it shows. |
 | [`time_scale_conversion`](time_scale_conversion.md) | primitive | Convert an instant between civil time (UTC) and a uniform time scale (TAI, GPS time) by adding the leap seconds in force at that date. |
+| [`unrolled_differentiation`](unrolled_differentiation.md) | algorithm | Differentiate the result of an iterative solver with respect to its parameters by carrying the gradient back through every one of its K iterations. |
 
 ## traversal
 

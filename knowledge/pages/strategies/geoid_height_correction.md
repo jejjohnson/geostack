@@ -45,6 +45,7 @@ H = h − N(λ, φ)
 
 ## Where it is used
 
+- `dimensionless_numbers_of_the_gulf_stream`, clause `dimensionless_numbers_of_the_stream`: wrong answer (asked for dimensionless_groups; it gives height_above_the_geoid).
 - `estimate_methane_flux`, clause `convert_column_units`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).
 - `heights_above_the_geoid`, clause `subtract_geoid`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `convert_rate_to_annual`: wrong answer (asked for physical_units_per_cell; it gives height_above_the_geoid).

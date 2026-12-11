@@ -1,0 +1,40 @@
+# From the operators course, optimisation as an operator (chapter 15): the gradient of a
+# held-out loss through the minimum of a 3D-Var analysis, to tune its hyperparameters.
+id: tune_an_analysis_by_its_hypergradient
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give how the error of a 3D-Var analysis of sea level on ten million cells, measured at
+  held-out tracks, changes with its background error scale and correlation length.
+
+question:
+  kind: point_value
+  requirement: gradient_through_a_minimiser
+  needs: [held_out_tracks]
+
+declares:
+  # The inner solve is run to convergence.
+  converged_to_optimum: true
+
+given:
+  sla_analysis_hyperparameters: {}
+
+residue: [held_out_tracks_near_the_assimilated_ones]
+
+sizes: {}
+
+budgets:
+  time_seconds: 3600
+platform: workstation_16gb
+
+parses:
+  - id: hypergradient
+    status: accepted
+    connective: then
+    clauses:
+      - hypergradient_of_the_analysis
+
+alternatives:
+  - Search the two hyperparameters on a grid of a few values each, which needs no gradient and many analyses.
+  - Differentiate only the last few iterations, which keeps memory small and is exact at a converged minimum.

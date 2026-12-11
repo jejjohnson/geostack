@@ -1,0 +1,36 @@
+# From the modelling course, scales and dimensionless groups (chapter 2): which terms of the
+# equations matter, from the Gulf Stream's scales.
+id: dimensionless_numbers_of_the_gulf_stream
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From the Gulf Stream's speed, width and depth, the Coriolis parameter, the eddy
+  viscosity and the buoyancy frequency, give its Rossby, Ekman, Reynolds and Burger
+  numbers.
+
+question:
+  kind: point_value
+  requirement: dimensionless_groups
+  needs: [scales]
+
+given:
+  gulf_stream_scales: {}
+
+residue: [scales_that_vary_along_the_stream]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: scales
+    status: accepted
+    connective: then
+    clauses:
+      - dimensionless_numbers_of_the_stream
+
+alternatives:
+  - Take the numbers at several points along the stream, where its width and speed change.

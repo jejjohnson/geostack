@@ -46,6 +46,7 @@ On unevenly spaced samples the spacings must be given, or a spacing of one is as
 
 ## Where it is used
 
+- `close_a_gulf_stream_heat_budget`, clause `close_the_box_budget`: wrong answer (asked for what_the_terms_do_not_explain; it gives area_under_straight_segments, integral_of_a_profile).
 - `column_from_a_profile`, clause `integrate_profile_to_column`: admitted. It is in the plan selection chose.
 - `heat_content_of_a_profile`, clause `integrate_temperature_over_depth`: admitted. It is in the plan selection chose.
 

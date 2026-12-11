@@ -4,8 +4,6 @@ Also called: closure check.
 
 Taught in: modelling (chapter 3).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `integrate`, a kind of `accumulation`.
@@ -47,6 +45,12 @@ r = dM/dt − (Σ sources − Σ sinks − net outflow)
 | time | `n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `close_a_gulf_stream_heat_budget`, clause `close_the_box_budget`: admitted. It is in the plan selection chose.
+- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives what_the_terms_do_not_explain).
+- `heat_content_of_a_profile`, clause `integrate_temperature_over_depth`: wrong answer (asked for integral_of_a_profile; it gives what_the_terms_do_not_explain).
 
 ## In GeoStack
 

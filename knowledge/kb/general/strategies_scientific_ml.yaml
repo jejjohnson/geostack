@@ -49,8 +49,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: propagate_uncertainty
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}
     - {name: algorithms, chapter: 22, family: monte_carlo}
@@ -71,6 +70,7 @@
       estimate: {dims: [], units: "{value}"}
   satisfies:
     - {question: distribution, requirement: weighted_mean_with_effective_size}
+    - {question: point_value, requirement: probability_of_a_rare_event}
   costs:
     time: {expr: "n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -161,8 +161,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: estimate_statistics
   courses:
     - {name: scientific_ml, chapter: 18, family: calibration}
   scales: [in_memory]
@@ -184,7 +183,9 @@
       upper: {dims: ["{element}"], units: "{value}"}
   settings: {alpha: 0.1}
   satisfies:
-    - {question: distribution, requirement: calibrated_interval}
+    - question: distribution
+      requirement: calibrated_interval
+      preconditions: {exchangeable: true}
   costs:
     time: {expr: "20*n + 2*m", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
