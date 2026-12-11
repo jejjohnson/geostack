@@ -46,6 +46,24 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 
 Running-example data: [AEMET OpenData](https://opendata.aemet.es/) stations; [ECA&D](https://www.ecad.eu/) blended series and E-OBS; ERA5-Land on the Copernicus Climate Data Store. GeoBench cards: lnd.tx.extremes, lnd.tx.derive. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
+(course-databases-plume-watch)=
+:::{note} A second, smaller example: the plume watch
+:class: dropdown
+Some chapters carry a dropdown titled "The plume watch", a worked case for the records side of a monitoring system: the small, edited tables that sit beside the arrays.
+A small team watches the Permian basin for methane plumes. Every morning a pipeline reads the new EMIT scenes, computes a methane enhancement map, and a detector flags candidate plumes. An analyst labels each candidate; a confirmed one becomes a plume; a plume is attributed to the asset that most likely emitted it, and the asset's operator is notified. Months later, someone asks how a number in a report was made.
+
+| Stage | What happens | Records it needs |
+| --- | --- | --- |
+| Ingest | new scenes are found and read | scenes, the files behind them |
+| Detect | a model flags candidates | runs, model versions, candidates |
+| Review | analysts label candidates | labels, plumes |
+| Attribute | a plume is tied to an asset and its operator | assets, who operated them when |
+| Notify | the operator is told, and replies | notifications and their states |
+| Report | numbers go out, and are questioned later | views, history |
+
+SQL is PostgreSQL 16 with PostGIS 3; Python uses SQLAlchemy 2.0 with GeoAlchemy2 and Alembic. The same example runs through the orchestration, geo-apps and engineering courses; the full schema it grows into is geoapps' data model ([geoapps](https://github.com/jejjohnson/geoapps), `docs/design/03-data-model.md`).
+:::
+
 (course-databases-contents)=
 ## Twenty-six chapters and a capstone
 
@@ -544,6 +562,83 @@ silent = duckdb.sql("""
 ```
 ::::
 
+(course-databases-pw-o2)=
+::::::{dropdown} The plume watch · What an ORM maps
+
+*An ORM maps rows to objects; Core maps SQL to Python* · plume-watch stages: all stages
+
+An interpreter can translate sentence by sentence, or can sit with you through a meeting, remember who said what, and summarise the decisions at the end. SQLAlchemy offers both. Core translates one statement at a time; the ORM keeps a session of objects, tracks what changed and writes it back when you commit.
+
+**Concepts**
+
+- **Core** represents tables and SQL as Python objects: `select(candidate).where(candidate.c.score > 0.5)`. It returns rows. There is no state between statements; what you write is what runs.
+- **ORM** maps a class to a table and an instance to a row. A **session** holds the instances you loaded or added.
+- **Identity map.** Within one session, one row is one object: loading candidate 42 twice returns the same instance, so two pieces of code cannot hold conflicting copies.
+- **Unit of work.** You change attributes; the session records what changed and, at `flush` or `commit`, emits the `INSERT`s and `UPDATE`s in dependency order.
+- **Relationships and loading.** `label.candidate` follows a foreign key. By default it is loaded the first time you touch it (lazy), which is convenient and, in loops, slow ([Reading](#course-databases-pw-o8)).
+
+**Trade-offs**
+
+| Tool | Best for | Weak at |
+| --- | --- | --- |
+| raw SQL strings | one-off analysis; database-only objects | reuse, refactoring, type checks |
+| Core | pipelines: bulk inserts, upserts, set-based updates, reporting queries | editing one object over several steps |
+| ORM | apps: load an object, change it in steps, save with checks | bulk writes (object overhead per row) |
+| a query builder only (no ORM) | small services | no identity map or unit of work when you need them |
+
+The usual split in a monitoring system: pipelines use Core, people-facing apps use the ORM, both on the same models.
+
+**Example**
+
+The same question, "candidates above 0.5 in a scene", three ways.
+
+```python
+# raw SQL: a string the database parses
+rows = conn.execute(
+    text(
+        "SELECT id, score FROM obs.candidate c "
+        "JOIN obs.retrieval r ON r.id = c.retrieval_id "
+        "WHERE r.scene_id = :s AND c.score > 0.5"
+    ),
+    {"s": scene_id},
+)
+
+# Core: the same SQL, built from Python objects; returns rows
+stmt = (
+    select(Candidate.id, Candidate.score)
+    .join(Retrieval, Retrieval.id == Candidate.retrieval_id)
+    .where(Retrieval.scene_id == scene_id, Candidate.score > 0.5)
+)
+rows = conn.execute(stmt).all()
+
+# ORM: the same statement, but returns objects tracked by a session
+with Session(engine) as session:
+    candidates = session.scalars(
+        select(Candidate)
+        .join(Candidate.retrieval)
+        .where(Retrieval.scene_id == scene_id, Candidate.score > 0.5)
+    ).all()
+    candidates[0].extras = {"note": "edge of swath"}  # tracked change
+    session.commit()  # emits one UPDATE
+```
+
+:::{caution} Pitfall
+A session that lives for the whole life of a process becomes a stale cache: its identity map keeps returning the objects it loaded an hour ago. Sessions are short: one per request in an app, one per unit of work in a script. Pipelines usually need no session at all.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o2-ex
+:nonumber:
+For each operation, choose Core or ORM and say why: (a) write 3,000 candidates for a scene; (b) an analyst changes a label's decision and comment; (c) count plumes per site per month for a dashboard; (d) promote a model version (two updates that must commit together).
+::::
+
+::::{solution} course-databases-pw-o2-ex
+:class: dropdown
+(a) Core: one `INSERT ... ON CONFLICT` with many rows; 3,000 ORM objects would be slow for nothing. (b) ORM: one object edited, with a version check on save ([Editing from apps](#course-geo-apps-pw-o7)). (c) Core: a set-based aggregate returning rows, not objects. (d) Core: two `UPDATE` statements in one transaction; nothing is loaded or edited in steps.
+::::
+
+::::::
+
 (course-databases-ch2)=
 ### 2 · Schema design: keys, normalisation and star schemas
 
@@ -614,6 +709,275 @@ CREATE TABLE obs (
 )""")
 ```
 ::::
+
+(course-databases-pw-r1)=
+::::::{dropdown} The plume watch · What Postgres holds, and what it doesn't
+
+*Postgres holds records and pointers; files stay files* · plume-watch stages: Ingest, Report
+
+A library catalogue does not store the books; it stores a card per book with the shelf it is on. A monitoring database works the same way. The enhancement map of one EMIT scene is 1,280 × 1,242 floats; the fact that it exists, which run made it and where it lives is one row.
+
+**Concepts**
+
+- **Records vs. arrays.** Records are small, many, queried by attribute and edited by people: a scene, a label, a notification. Arrays are large, few per record, written once and read by region: radiance cubes, enhancement maps, masks. Postgres is good at the first and poor at the second.
+- **Pointers, not payloads.** A row about an array holds what identifies it: a STAC item ID, an href, an Icechunk snapshot ID. The array stays in object storage, its metadata in a STAC catalogue (pgSTAC can be a schema in the same database).
+- **Schemas as namespaces.** A Postgres schema is a folder of tables. Splitting by the question a table answers (`lineage`: where it came from; `obs`: what was seen; `attr`: what was done about it) keeps grants and ownership simple, because a role can be given a whole schema.
+- **One source of truth.** When the same fact lives in two databases, they will disagree. Pick one database for records and let every app read it.
+
+**Trade-offs**
+
+| Choice | Gains | Costs |
+| --- | --- | --- |
+| Arrays as files, rows as pointers | cheap storage, array tools read them directly | two stores to keep consistent; a row can point at a deleted file |
+| Arrays inside Postgres (`bytea`, raster) | one transaction for both | big backups, slow scans, no chunked reads |
+| One schema for everything | simple to start | grants table by table; names collide |
+| Schemas by question | grants by folder; readable | cross-schema keys to manage |
+
+**Example**
+
+The Ingest stage records a scene as one row that points at two things it does not hold: the provider's file and our materialised enhancement map.
+
+```sql
+CREATE SCHEMA obs;
+
+CREATE TABLE obs.scene (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  sensor        text        NOT NULL,              -- 'EMIT'
+  granule_id    text        NOT NULL,              -- the provider's id
+  acquired_at   timestamptz NOT NULL,
+  footprint     geometry(Polygon, 4326) NOT NULL,
+  radiance_href text        NOT NULL,              -- the provider's file
+  enhancement_snapshot text,                       -- Icechunk snapshot of our map
+  UNIQUE (sensor, granule_id)
+);
+CREATE INDEX ON obs.scene USING gist (footprint);
+```
+
+:::{caution} Pitfall
+A pointer to a mutable path is not a pointer. `az://maps/latest/scene_0713.zarr` names whatever is there today; if the map is regenerated, the row silently describes different pixels. Point at something immutable: a snapshot ID, a content hash, a versioned STAC item.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r1-ex
+:nonumber:
+The team also keeps ERA5 wind fields (hourly, 0.25°, a few terabytes a year) and reads the wind at each plume. Decide what goes in Postgres and what stays out, and write the table for what goes in.
+::::
+
+::::{solution} course-databases-pw-r1-ex
+:class: dropdown
+The fields stay in Zarr or Icechunk; each field version is a pointer row. Postgres keeps only the value read for a plume, because that is what a person queries and what an emission estimate depends on.
+
+```sql
+CREATE TABLE obs.wind_sample (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  plume_id   uuid NOT NULL,                   -- the plume it was read for
+  dataset    text NOT NULL,                   -- 'ERA5-SL'
+  snapshot   text NOT NULL,                   -- the field version that was read
+  at         timestamptz NOT NULL,
+  u_m_s      real NOT NULL,
+  v_m_s      real NOT NULL
+);
+```
+
+The `snapshot` column is the pointer; without it, a reprocessed reanalysis would change the wind behind an old estimate.
+::::
+
+::::::
+
+(course-databases-pw-r2)=
+::::::{dropdown} The plume watch · Keys and identity
+
+*Every row needs an identity that outlives the process that made it* · plume-watch stages: Ingest, Detect
+
+A cloakroom ticket names your coat without describing it, and the cloakroom can print tickets without asking you. A database row needs the same: a key anyone can mint, plus, where the outside world names the thing, the name the outside world uses.
+
+**Concepts**
+
+A row in a monitoring system often carries three identities, each with its own job.
+
+| Identity | Example | Job |
+| --- | --- | --- |
+| Surrogate key | `uuid` from `gen_random_uuid()` | joins; any worker can mint one without a round trip |
+| Natural key | `(sensor, granule_id)`, `(candidate_id, reviewer)` | says when two rows are the same thing; makes writes idempotent |
+| Public ID | `P-2026-0713-17` | what people say in letters and reports; stable, readable, never reused |
+
+- **Readable text keys** suit small reference tables people type: sensors (`EMIT`), datasets (`ERA5-SL`).
+- **Content keys** name a thing by what it is: a SHA-256 of a model's weights, of a pipeline's configuration. Two equal hashes are the same thing by construction.
+- **The natural key is what makes a rerun safe.** With `UNIQUE (sensor, granule_id)`, writing the same scene twice is an upsert, not a duplicate.
+
+**Trade-offs**
+
+| Key | Gains | Costs |
+| --- | --- | --- |
+| `uuid` | mint anywhere; no hot spot; safe to expose | 16 bytes; random order fragments B-tree indexes (`uuidv7` helps) |
+| `bigint` identity | small, ordered | needs the database to mint; leaks counts |
+| natural key as primary key | no extra column | keys change (a provider renames a granule) and every foreign key follows |
+| content hash | identity is the content; deduplicates | long; only for immutable things |
+
+**Example**
+
+The Detect stage writes candidates. Re-running a morning must not double them, so the natural key is (the retrieval, the detector, the component in its label image), and the write is an upsert on it.
+
+```sql
+CREATE TABLE obs.candidate (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  retrieval_id      uuid NOT NULL REFERENCES obs.retrieval,
+  model_version_id  uuid NOT NULL REFERENCES lineage.model_version,
+  component         integer NOT NULL,     -- k in the detector's label image
+  score             real NOT NULL CHECK (score BETWEEN 0 AND 1),
+  outline           geometry(MultiPolygon, 4326) NOT NULL,
+  UNIQUE (retrieval_id, model_version_id, component)
+);
+
+INSERT INTO obs.candidate (retrieval_id, model_version_id, component, score, outline)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (retrieval_id, model_version_id, component)
+DO UPDATE SET score = EXCLUDED.score, outline = EXCLUDED.outline
+RETURNING id;
+```
+
+:::{caution} Pitfall
+A surrogate key alone makes every rerun a duplicate. If the only unique column is `id`, the database cannot tell that today's second write of scene `EMIT_L1B_RAD_001_20261014T172530` is the same scene. Every table a pipeline writes needs a natural key.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r2-ex
+:nonumber:
+A model version is identified three ways in practice: a name and version people use (`emit-unet 2026.12`), the MLflow run that trained it, and a hash of its weights. Choose the primary key, the unique constraints and which identity other tables should reference.
+::::
+
+::::{solution} course-databases-pw-r2-ex
+:class: dropdown
+A `uuid` primary key for joins; `UNIQUE (name, version)` for people; `UNIQUE (registry_hash)` for the weights, so the same weights cannot be registered twice under two names. Other tables reference the `uuid`. The MLflow run ID is a plain column: it points at a record another system owns, so it is not an identity of this row.
+
+```sql
+CREATE TABLE lineage.model_version (
+  id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name           text NOT NULL,
+  version        text NOT NULL,
+  registry_hash  char(64) UNIQUE,     -- SHA-256 of state and weights
+  mlflow_run_id  text,
+  UNIQUE (name, version)
+);
+```
+::::
+
+::::::
+
+(course-databases-pw-o3)=
+::::::{dropdown} The plume watch · Declaring models
+
+*The models are the schema, written once* · plume-watch stages: all stages
+
+An architect's drawing is the building's source of truth; the builders work from it, and a change starts on the drawing. Models play that part for the database: each table, column, key and constraint is declared once, in Python, and the DDL is derived from them ([Migrations](#course-databases-pw-o5)).
+
+**Concepts**
+
+- **Typed columns.** `score: Mapped[float]` is a `NOT NULL` column of the mapped type; `Mapped[float | None]` is nullable. Type checkers see the same types the database enforces.
+- **A type map** fixes Python-to-Postgres types once (`datetime` → `timestamptz`, `dict` → `jsonb`, `uuid.UUID` → `uuid`), so models do not repeat them.
+- **Naming conventions** give every constraint and index a predictable name. Without them, the database invents names that differ between machines, and a later migration cannot drop a constraint by name.
+- **Constraints live in the model.** `CheckConstraint`, `UniqueConstraint`, partial indexes (`postgresql_where`), exclusion constraints and `NULLS NOT DISTINCT` all have model-level spellings.
+- **Server-side defaults** (`server_default=func.now()`, `gen_random_uuid()`) belong to the database, so a row written by any client gets them. Python-side defaults only apply to rows the ORM writes.
+- **Extension types** come from add-on packages: GeoAlchemy2 for `geometry`, the `postgresql` dialect for `tstzrange` and `jsonb`.
+
+**Trade-offs**
+
+| Source of truth | Gains | Costs |
+| --- | --- | --- |
+| models, DDL generated | one definition; typed code; migrations from diffs | database-only objects need a separate home ([What stays SQL](#course-databases-pw-o4)) |
+| SQL files, models written to match | DBAs read plain SQL | two definitions that drift |
+| SQL files, models generated (`sqlacodegen`) | SQL stays primary | generated code is hard to extend; regenerate on every change |
+| no models, Core table reflection at runtime | zero declarations | no static types; errors at runtime |
+
+**Example**
+
+```python
+# watchdb/base.py
+NAMING = {
+    "ix": "%(table_name)s_%(column_0_N_name)s_idx",
+    "uq": "%(table_name)s_%(column_0_N_name)s_key",
+    "ck": "%(table_name)s_%(constraint_name)s_check",
+    "fk": "%(table_name)s_%(column_0_name)s_fkey",
+    "pk": "%(table_name)s_pkey",
+}
+
+
+class Base(DeclarativeBase):
+    metadata = MetaData(naming_convention=NAMING)
+    type_annotation_map = {
+        uuid.UUID: UUID(as_uuid=True),
+        datetime: TIMESTAMP(timezone=True),
+        dict: JSONB,
+    }
+
+
+# watchdb/models/obs.py
+class Candidate(Base):
+    """What a detector flagged in a retrieval; upserted by component."""
+
+    __tablename__ = "candidate"
+    __table_args__ = (
+        CheckConstraint("score BETWEEN 0 AND 1", name="score"),
+        UniqueConstraint("retrieval_id", "model_version_id", "component"),
+        {"schema": "obs"},
+    )
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    retrieval_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("obs.retrieval.id", ondelete="CASCADE"), index=True
+    )
+    model_version_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("lineage.model_version.id")
+    )
+    component: Mapped[int]
+    score: Mapped[float] = mapped_column(REAL)
+    outline = mapped_column(Geometry("MULTIPOLYGON", srid=4326), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    retrieval: Mapped["Retrieval"] = relationship()
+```
+
+:::{caution} Pitfall
+A Python-side `default=` on a column is invisible to the database. A row inserted by `psql`, a bulk Core insert without that column, or another language gets `NULL` (or fails). Use `server_default=` for anything that must hold for every writer, and keep Python defaults for values only the app can compute.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o3-ex
+:nonumber:
+Declare the model for `infra.asset_role` from [Constraints are rules](#course-databases-pw-r3): a validity range, a role checked against a list, and the rule that an asset has one operator at a time.
+::::
+
+::::{solution} course-databases-pw-o3-ex
+:class: dropdown
+```python
+class AssetRole(Base):
+    __tablename__ = "asset_role"
+    __table_args__ = (
+        CheckConstraint("role IN ('operator', 'owner')", name="role"),
+        ExcludeConstraint(
+            ("asset_id", "="),
+            ("valid", "&&"),
+            using="gist",
+            where=text("role = 'operator'"),
+        ),
+        {"schema": "infra"},
+    )
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    asset_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("infra.asset.id"))
+    organisation_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("infra.organisation.id")
+    )
+    role: Mapped[str]
+    valid: Mapped[Range[datetime]] = mapped_column(TSTZRANGE)
+```
+
+The exclusion constraint needs `btree_gist`, an extension: that is database-only, and [What stays SQL](#course-databases-pw-o4) puts it in the migration.
+::::
+
+::::::
 
 (course-databases-part-2)=
 ## Part II · Spatiotemporal data models
@@ -1049,6 +1413,109 @@ FROM hot GROUP BY station_id, run_key HAVING count(*) >= 3
 ```
 ::::
 
+(course-databases-pw-r5)=
+::::::{dropdown} The plume watch · Lineage as a graph in tables
+
+*Provenance is a graph you can store in two tables* · plume-watch stages: Ingest, Detect, Report
+
+A family tree is people and parent links; you never store "great-grandparent" because you can walk the links. Lineage is the same: runs and products, plus which products each run read and wrote. Every question of the form "what was this made from" is a walk.
+
+**Concepts**
+
+- **Nodes of two kinds.** A *product* is a thing that exists (a file, a snapshot, a STAC item). A *run* is a thing that happened (one execution of one recipe). Lineage is a bipartite graph between them.
+- **Edges with a role.** `run_io (run_id, product_id, role)` with role `input` or `output`. A run with no inputs is an ingest; a product with no producing run came from outside.
+- **Recipes.** A run executes a *recipe*: the pipeline's configuration, stored as data and identified by a hash of it. Two runs of the same recipe on the same inputs should give the same outputs.
+- **Upstream is a recursive query.** From a product, step to the run that wrote it, then to that run's inputs, and repeat.
+- **"Done" is a query, not a flag.** A scene is processed under a recipe when a succeeded run of that recipe has the scene's product as an input. Late arrivals, backfills and new model versions all reduce to the same question.
+
+Write P for products, R for runs, and E ⊆ R × P × {in, out} for the edges. The products upstream of p are the smallest set U(p) with:
+
+```{math}
+U(p) = \{\, q : \exists\, r \in R,\ (r, p, \mathrm{out}) \in E,\ (r, q, \mathrm{in}) \in E \,\} \;\cup \bigcup_{q \in U(p)} U(q)
+```
+
+**Trade-offs**
+
+| Where lineage lives | Gains | Costs |
+| --- | --- | --- |
+| two tables in the records database | joins with everything else; one backup | recursive SQL for deep walks |
+| a graph database | fast deep traversal | a second source of truth |
+| the orchestrator's metadata | free | pruned, tool-specific, not joinable with observations |
+| OpenLineage events to a collector | a standard | a pipeline of its own to run |
+
+**Example**
+
+```sql
+CREATE TABLE lineage.recipe (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name          text NOT NULL,
+  content_hash  char(64) NOT NULL UNIQUE,   -- hash of definition and params
+  definition    jsonb NOT NULL,
+  params        jsonb NOT NULL DEFAULT '{}'
+);
+CREATE TABLE lineage.run (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  recipe_id   uuid NOT NULL REFERENCES lineage.recipe,
+  status      text NOT NULL CHECK (status IN ('running', 'succeeded', 'failed')),
+  started_at  timestamptz, finished_at timestamptz
+);
+CREATE TABLE lineage.product (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  kind          text NOT NULL,              -- 'radiance', 'enhancement'
+  stac_item_id  text NOT NULL UNIQUE,
+  href          text NOT NULL,
+  snapshot_id   text                        -- Icechunk, when it is an array store
+);
+CREATE TABLE lineage.run_io (
+  run_id      uuid NOT NULL REFERENCES lineage.run ON DELETE CASCADE,
+  product_id  uuid NOT NULL REFERENCES lineage.product,
+  role        text NOT NULL CHECK (role IN ('input', 'output')),
+  PRIMARY KEY (run_id, product_id, role)
+);
+
+-- U(p): everything a product was made from, however many runs back
+WITH RECURSIVE up (product_id, depth) AS (
+  SELECT $1::uuid, 0
+  UNION
+  SELECT i.product_id, up.depth + 1
+  FROM up
+  JOIN lineage.run_io o ON o.product_id = up.product_id AND o.role = 'output'
+  JOIN lineage.run_io i ON i.run_id = o.run_id AND i.role = 'input'
+  WHERE up.depth < 50
+)
+SELECT product_id, min(depth) FROM up WHERE depth > 0 GROUP BY product_id;
+```
+
+:::{caution} Pitfall
+A `processed boolean` column on the scene table answers "done" for one recipe only. The day the detector changes, every scene is still marked done, and nothing reruns. Keep the answer in the graph (a succeeded run of *this* recipe read *this* scene) and it stays right as recipes change.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r5-ex
+:nonumber:
+Write the query that returns the scenes in a list of granule IDs that have *not* been processed by a given recipe, using only `run`, `run_io` and `product`.
+::::
+
+::::{solution} course-databases-pw-r5-ex
+:class: dropdown
+```sql
+SELECT g.granule_id
+FROM unnest($2::text[]) AS g(granule_id)
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM lineage.product p
+  JOIN lineage.run_io io ON io.product_id = p.id AND io.role = 'input'
+  JOIN lineage.run r ON r.id = io.run_id
+  WHERE r.recipe_id = $1 AND r.status = 'succeeded'
+    AND p.kind = 'radiance' AND p.stac_item_id = g.granule_id
+);
+```
+
+`NOT EXISTS` rather than `NOT IN`: if the subquery ever returns a NULL, `NOT IN` returns nothing at all.
+::::
+
+::::::
+
 (course-databases-ch9)=
 ### 9 · Hierarchies: roll-up, drill-down and multiscale keys
 
@@ -1410,6 +1877,178 @@ ranked = duckdb.sql("""
 ```
 ::::
 
+(course-databases-pw-r8)=
+::::::{dropdown} The plume watch · Views as contracts
+
+*Apps read views, so the views are the contract* · plume-watch stages: Report
+
+A shop window shows what is for sale without letting customers into the stockroom; the stockroom can be rearranged without changing the window. Views are the window. The review app, a dashboard and the public site each read a view shaped for them, and the tables behind can change as long as the views keep their columns.
+
+**Concepts**
+
+- **A view does the joins a person would do in their head.** One row per plume, with its scene, its reported rate, the model versions that found it, its accepted attribution, and the operator at the time of the overpass.
+- **One number, everywhere.** If the review app, the team grid and the dashboard read the same view, a plume count is the same in all three. Three apps with three queries give three numbers.
+- **Derived values are views, not tables.** "How healthy is the pipeline" and "is this scene done" are computed from rows other things own; storing them creates a second copy that drifts.
+- **Materialised views** store a view's result for heavy aggregates (monthly counts per country) and are refreshed on a schedule. A unique index lets `REFRESH ... CONCURRENTLY` run without blocking readers.
+- **Views carry access.** A view can be granted to a role that cannot read its tables ([Who may do what](#course-geo-apps-pw-r7)): the narrowest public contract is one view.
+
+**Trade-offs**
+
+| Reading from | Gains | Costs |
+| --- | --- | --- |
+| views | stable contract; joins in one place; access per view | a slow view slows every app; changing columns needs care |
+| tables directly | no indirection | every app re-implements joins; schema changes break apps |
+| materialised views | fast aggregates | stale between refreshes; refresh cost |
+| an API layer only | full control | every reader needs the API; SQL tools cannot read it |
+
+**Example**
+
+The Report stage counts runs per recipe, day and status, read straight from the lineage tables; nothing maintains a separate health table.
+
+```sql
+CREATE VIEW app.pipeline_health AS
+SELECT rec.name             AS recipe,
+       run.started_at::date AS day,
+       run.status,
+       count(*)             AS runs
+FROM lineage.run run
+JOIN lineage.recipe rec ON rec.id = run.recipe_id
+GROUP BY 1, 2, 3;
+
+-- a heavy aggregate for dashboards, refreshed after each run
+CREATE MATERIALIZED VIEW app.monthly_country AS
+SELECT date_trunc('month', s.acquired_at) AS month, f.country,
+       count(*) AS confirmed_plumes
+FROM obs.plume p
+JOIN obs.scene s ON s.id = p.scene_id
+JOIN infra.facility f ON ST_Intersects(f.geom, p.origin)
+WHERE p.status = 'confirmed'
+GROUP BY 1, 2;
+CREATE UNIQUE INDEX ON app.monthly_country (month, country);
+REFRESH MATERIALIZED VIEW CONCURRENTLY app.monthly_country;
+```
+
+:::{caution} Pitfall
+`CREATE VIEW v AS SELECT * FROM t` fixes the column list when the view is created; a column added to `t` later does not appear. And `CREATE OR REPLACE VIEW` may add columns at the end but may not drop or rename them, so a contract change is a new view (or a versioned name), not an edit. List the columns explicitly.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r8-ex
+:nonumber:
+The review app needs, for each candidate awaiting review, its score, outline, scene time, detector version, and how many labels it already has. Write the view, and say which role reads it.
+::::
+
+::::{solution} course-databases-pw-r8-ex
+:class: dropdown
+```sql
+CREATE VIEW app.review_queue AS
+SELECT c.id, c.score, c.outline, s.acquired_at,
+       mv.name || ' ' || mv.version AS detector,
+       (SELECT count(*) FROM obs.label l WHERE l.candidate_id = c.id) AS labels
+FROM obs.candidate c
+JOIN obs.retrieval r ON r.id = c.retrieval_id
+JOIN obs.scene s ON s.id = r.scene_id
+JOIN lineage.model_version mv ON mv.id = c.model_version_id
+LEFT JOIN obs.plume p ON p.candidate_id = c.id
+WHERE p.id IS NULL;
+
+GRANT SELECT ON app.review_queue TO labeller;
+```
+
+The labeller reads the queue through the view and writes labels to the table: reads through the contract, writes to the owner.
+::::
+
+::::::
+
+(course-databases-pw-o8)=
+::::::{dropdown} The plume watch · Reading
+
+*Reads are named functions, not ad hoc queries* · plume-watch stages: Report
+
+The questions a monitoring system answers repeat: what is left to process, what did a plume come from, how often do analysts reject the detector. Each is a function with a name, a test and one implementation, so the same question gets the same answer in a pipeline, an audit script and a dashboard.
+
+**Concepts**
+
+- **Reads return rows, not objects,** unless the caller will edit them. A report query in Core returns tuples; loading ORM objects for it costs memory and time for nothing.
+- **The N+1 problem.** Loading 200 candidates and touching `candidate.retrieval.scene` on each issues 1 + 200 + 200 queries. Either join in one statement, or tell the ORM to load the relationship eagerly (`selectinload`, `joinedload`).
+- **Views are readable through Core** without a model: `table("pipeline_health", column(...), schema="app")` names the view, and the database does the joins ([Views as contracts](#course-databases-pw-r8)).
+- **Functions in the database** are callable too: `func.lineage.upstream(product_id).table_valued("product_id", "depth")` reads a set-returning SQL function as a table.
+- **Reads get their own role.** Dashboards and auditors connect as read-only roles, so a reporting bug cannot write.
+
+**Trade-offs**
+
+| Read path | Gains | Costs |
+| --- | --- | --- |
+| query function in the data layer | named, tested, one answer | each new question needs a function |
+| a database view | readable by non-Python tools | schema change to add one |
+| ORM objects with relationships | convenient navigation | N+1 risk; memory |
+| raw SQL in a notebook | fast exploration | the answer may differ from the function's |
+
+**Example**
+
+```python
+# watchdb/queries/audit.py
+def rejection_rate(conn: Connection):
+    """Share of reviewed candidates that were not plumes, per detector."""
+    # r = (1/N) ∑ᵢ 𝟙[decisionᵢ ≠ plume], over the N reviewed candidates
+    rejected = (Label.decision != "plume").cast(Integer)
+    stmt = (
+        select(
+            ModelVersion.registry_hash,
+            func.avg(rejected).label("rejection_rate"),
+            func.count().label("reviewed"),
+        )
+        .join(Candidate, Candidate.id == Label.candidate_id)
+        .join(ModelVersion, ModelVersion.id == Candidate.model_version_id)
+        .group_by(ModelVersion.registry_hash)
+    )
+    return list(conn.execute(stmt))
+
+
+def review_queue(session, scene_id) -> list[Candidate]:
+    """Candidates to review, with their retrieval and scene loaded up front."""
+    return session.scalars(
+        select(Candidate)
+        .join(Candidate.retrieval)
+        .where(Retrieval.scene_id == scene_id)
+        .options(selectinload(Candidate.retrieval).selectinload(Retrieval.scene))
+    ).all()
+```
+
+:::{caution} Pitfall
+An average over labels counts reviewers, not candidates: a candidate labelled by three people counts three times. Decide which unit the number is about, and aggregate in two steps if needed (one decision per candidate, then the share).
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o8-ex
+:nonumber:
+Write `score_drift(conn)`: the weekly 99th percentile of candidate scores per detector version, by the scene's acquisition week. Which table supplies the week, and why not the candidate's `created_at`?
+::::
+
+::::{solution} course-databases-pw-o8-ex
+:class: dropdown
+```python
+def score_drift(conn: Connection):
+    week = func.date_trunc("week", Scene.acquired_at).label("week")
+    stmt = (
+        select(
+            ModelVersion.registry_hash,
+            week,
+            func.percentile_cont(0.99).within_group(Candidate.score).label("q99"),
+        )
+        .join(ModelVersion, ModelVersion.id == Candidate.model_version_id)
+        .join(Retrieval, Retrieval.id == Candidate.retrieval_id)
+        .join(Scene, Scene.id == Retrieval.scene_id)
+        .group_by(ModelVersion.registry_hash, week)
+    )
+    return list(conn.execute(stmt))
+```
+
+The week comes from `obs.scene.acquired_at`. `created_at` is when the row was written, so a backfill of last summer's scenes would all land in this week and look like a spike.
+::::
+
+::::::
+
 (course-databases-part-4)=
 ## Part IV · Storage and indexing
 
@@ -1703,6 +2342,81 @@ assert snapshot("tmax") == snapshot_sequential("tmax")
 ```
 ::::
 
+(course-databases-pw-o6)=
+::::::{dropdown} The plume watch · Writing from pipelines
+
+*Pipelines write rows in bulk, idempotently* · plume-watch stages: Ingest, Detect
+
+A pipeline is not a person: it writes thousands of rows, it is retried, and it is re-run on old days when a model changes. Its writes must give the same database whether a scene is processed once or five times, and a failed scene must leave nothing behind.
+
+**Concepts**
+
+- **Upsert on the natural key.** `INSERT ... ON CONFLICT (natural key) DO UPDATE ... RETURNING id` writes a new row or updates the existing one and returns the id either way. One helper serves every table.
+- **One transaction per unit of work.** Everything for one scene (snapshot, products, run inputs and outputs, scene, retrieval, candidates, the run's status) commits together. A failure rolls it all back, and the next run picks the scene up again.
+- **The caller owns the transaction.** Query functions take a connection; they never commit. The pipeline opens the transaction, so it decides what belongs together.
+- **Bytes before rows.** Write the array to object storage and get its snapshot ID first; then write the rows that point at it. A row never points at something that does not exist yet. An orphaned file from a failed scene is harmless.
+- **The actor.** Each transaction sets `app.actor` (the flow's name) so the audit trail and `created_by` record which pipeline wrote it.
+
+**Trade-offs**
+
+| Write pattern | Gains | Costs |
+| --- | --- | --- |
+| upsert per row, one transaction per scene | simple; idempotent; failure isolated per scene | one round trip per row |
+| multi-row upsert (`VALUES (...), (...)`) | fewer round trips | one bad row fails the batch |
+| `COPY` into a staging table, then merge | fastest for millions of rows | more steps; staging to clean up |
+| ORM objects and `session.add_all` | familiar | object overhead; harder idempotence |
+
+**Example**
+
+```python
+# watchdb/queries/_upsert.py
+def upsert(conn: Connection, model, values: dict, keys: list[str]) -> uuid.UUID:
+    """Insert `values`, or update the row with the same `keys`; return its id."""
+    stmt = insert(model).values(**values)
+    changed = {k: stmt.excluded[k] for k in values if k not in keys}
+    stmt = stmt.on_conflict_do_update(
+        index_elements=keys,
+        set_=changed or {keys[0]: stmt.excluded[keys[0]]},
+    )
+    return conn.scalar(stmt.returning(model.id))
+
+
+# watchdb/engine.py
+@contextmanager
+def transaction(engine, actor: str):
+    """One unit of work; app.actor names who wrote it."""
+    with engine.begin() as conn:
+        conn.execute(text("SELECT set_config('app.actor', :a, true)"), {"a": actor})
+        yield conn
+
+
+# in the pipeline: one scene, one transaction
+with transaction(engine, actor="plume-watch/daily") as conn:
+    scene_id = db.monitoring.upsert_scene(conn, sensor="EMIT", granule_id=g, ...)
+    retrieval_id = db.monitoring.upsert_retrieval(conn, scene_id=scene_id, ...)
+    for k, candidate in enumerate(candidates, start=1):
+        db.monitoring.upsert_candidate(conn, retrieval_id=retrieval_id,
+                                       component=k, **candidate)
+    db.lineage.close_run(conn, run_id, "succeeded")
+```
+
+:::{caution} Pitfall
+`ON CONFLICT DO NOTHING ... RETURNING id` returns nothing when the row already exists, so a rerun gets `None` for every scene and writes candidates with a NULL foreign key (or fails). Either update a column on conflict so `RETURNING` fires, as the helper does, or select the id afterwards.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o6-ex
+:nonumber:
+A wind sample is keyed by (scene, plume, source, dataset, height), where plume or source may be NULL. Will the upsert helper above update an existing sample on rerun? What does the table need for it to?
+::::
+
+::::{solution} course-databases-pw-o6-ex
+:class: dropdown
+Only if the unique constraint treats NULLs as equal. With a plain `UNIQUE`, a sample with `plume_id = NULL` never conflicts, so every rerun inserts a duplicate. Declare the constraint `NULLS NOT DISTINCT` (`UniqueConstraint(..., postgresql_nulls_not_distinct=True)`, PostgreSQL 15+); then `ON CONFLICT` on those columns matches and updates.
+::::
+
+::::::
+
 (course-databases-ch18)=
 ### 18 · Versioning, time travel and lineage
 
@@ -1780,6 +2494,88 @@ as_of = duckdb.sql("""
 ```
 ::::
 
+(course-databases-pw-r4)=
+::::::{dropdown} The plume watch · Two kinds of time
+
+*When it was true and when we knew it are two different times* · plume-watch stages: Attribute, Report
+
+In March 2027 an operator disputes a notification sent on 14 Oct 2026. Two questions follow, and they are about different clocks: who operated the asset on the day of the overpass, and what did we believe about that on the day we wrote the letter? An ownership registry may have been corrected since. A schema that keeps only the latest row can answer neither.
+
+**Concepts**
+
+- **Valid time** is when a fact was true in the world: Company A operated asset 7 from 2019 to June 2026. It is data, stored as a range column, usually named `valid`, and kept consistent with an exclusion constraint ([Constraints are rules](#course-databases-pw-r3)).
+- **Recorded time** is when the database held a version of a row. It is not data anyone enters; a trigger records it. Each change appends the row before and after, with who made it and when.
+- **Bitemporal** means keeping both. Then "who operated asset 7 on 14 Oct 2026, as we knew it on 20 Oct 2026" has an answer.
+- **Immutable outputs need no history.** Pipeline outputs are never edited: a new model version writes new rows beside the old ones. History is for what people edit: labels, plumes, attributions, ownership.
+
+The row as it stood at time t is the last recorded change to it at or before t. Write c₁, …, cₙ for the changes to one row, each with a recorded time τᵢ and the row after it, rᵢ:
+
+```{math}
+\mathrm{row}(t) = r_{i^*}, \qquad i^* = \arg\max_i \{\, \tau_i : \tau_i \le t \,\}
+```
+
+If cᵢ\* is a delete, the row did not exist at t.
+
+**Trade-offs**
+
+| Approach to recorded time | Gains | Costs |
+| --- | --- | --- |
+| one generic history table, filled by a trigger | one table for every audited table; nothing to remember in app code | rows stored as `jsonb`; queries need `audit.as_of` |
+| a `_history` table per table | typed columns | one more table per table; schema changes twice |
+| system-versioned tables (`temporal_tables`, SQL:2011) | standard | extension needed in Postgres; less control |
+| event sourcing (store changes, derive rows) | history is primary | every read is a fold; heavy for a team database |
+
+**Example**
+
+One trigger function serves every audited table; `as_of` reads a row as it stood.
+
+```sql
+CREATE TABLE audit.row_change (
+  id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  table_name   text NOT NULL,
+  row_id       text NOT NULL,
+  op           char(1) NOT NULL CHECK (op IN ('I', 'U', 'D')),
+  old_row      jsonb,
+  new_row      jsonb,
+  actor        text NOT NULL DEFAULT audit.actor(),
+  recorded_at  timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+
+-- τᵢ ≤ t, latest first; a delete means the row did not exist
+CREATE FUNCTION audit.as_of(p_table text, p_row_id text, p_at timestamptz)
+RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN op = 'D' THEN NULL ELSE new_row END
+  FROM audit.row_change
+  WHERE table_name = p_table AND row_id = p_row_id AND recorded_at <= p_at
+  ORDER BY recorded_at DESC, id DESC
+  LIMIT 1
+$$;
+
+-- valid time: who operated the asset at the overpass
+-- recorded time: as we knew it when the letter went out
+SELECT audit.as_of('infra.asset_role', ar.id::text, '2026-10-20')
+FROM infra.asset_role ar
+WHERE ar.asset_id = $1 AND ar.role = 'operator'
+  AND ar.valid @> '2026-10-14T17:25Z'::timestamptz;
+```
+
+:::{caution} Pitfall
+`now()` is the start of the transaction, so every change in one transaction gets the same time and `ORDER BY recorded_at` cannot order them. Use `clock_timestamp()` for recorded time, and break ties with the identity column. And the last query above has a gap: it finds today's rows whose valid range covers the overpass, so a role row deleted since 20 Oct is missed; a full answer searches `audit.row_change` itself.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r4-ex
+:nonumber:
+The team corrects an ownership record: Company B, not Company A, operated asset 7 from March to June 2026. Should the correction update the row's `valid` range or end it and insert a new row? What does each choice leave in `audit.row_change`, and which one lets a report say what was believed before the correction?
+::::
+
+::::{solution} course-databases-pw-r4-ex
+:class: dropdown
+Both leave the earlier belief in `audit.row_change`, so both let a report show what was believed. They differ in valid time. Updating A's range to end in March and inserting a row for B is right when A really stopped in March: valid time now says what was true. Editing A's row to name B instead would rewrite who held the role, which is a correction of identity, not of time, and breaks every link that pointed at A's row. The rule: corrections to *when* change ranges; corrections to *who* end one row and start another.
+::::
+
+::::::
+
 (course-databases-ch19)=
 ### 19 · Data quality, constraints and schema evolution
 
@@ -1847,6 +2643,273 @@ with postgres.cursor() as cur:
     cur.execute("ALTER TABLE obs_daily ADD COLUMN tmean DOUBLE PRECISION")
 ```
 ::::
+
+(course-databases-pw-r3)=
+::::::{dropdown} The plume watch · Constraints are rules
+
+*If a rule matters, the database enforces it* · plume-watch stages: Detect, Review, Attribute
+
+A rule written only in application code holds until the first script, notebook or `psql` session that skips the application. A rule written as a constraint holds for every client, forever, and fails loudly at the moment it is broken instead of quietly in a report months later.
+
+**Concepts**
+
+Postgres gives a ladder of constraints, from one value to rows that must not overlap in time.
+
+| Rule | Constraint | Running-example use |
+| --- | --- | --- |
+| a value is in range | `CHECK (score BETWEEN 0 AND 1)` | a detector score |
+| columns agree | `CHECK (decision <> 'plume' OR mask IS NOT NULL)` | a 'plume' label must draw its mask |
+| exactly one of several is set | `CHECK (num_nonnulls(plume_id, source_id) = 1)` | an attribution is about a plume or a source |
+| a thing exists once | `UNIQUE (sensor, granule_id)` | one row per scene |
+| one of a kind per group | partial unique index `... WHERE is_reported` | one reported emission rate per plume |
+| NULLs count as equal | `UNIQUE NULLS NOT DISTINCT (...)` | one wind sample per plume or source, dataset and height |
+| no overlap in time | `EXCLUDE USING gist (asset_id WITH =, valid WITH &&)` | one operator per asset at any moment |
+| a reference exists | `REFERENCES` (foreign key) | a label's candidate exists |
+
+Two of these need a word more.
+
+- **Partial unique indexes** say "at most one" for a subset of rows: at most one `production` model per name, at most one `accepted` attribution per plume. A plain `UNIQUE` would forbid the second `retired` version too.
+- **Exclusion constraints** generalise `UNIQUE` from "equal" to any operator. With a time range column and `&&` (overlaps), "two operators never overlap on one asset" becomes one line. They need the `btree_gist` extension for the `=` part.
+
+**Trade-offs**
+
+| Where the rule lives | Gains | Costs |
+| --- | --- | --- |
+| constraint | holds for every client; documents itself | errors surface as database errors the app must translate |
+| trigger | can express anything, including other tables | hidden behaviour; slower; harder to test |
+| application code only | friendly messages; easy to change | broken by the first client that skips it |
+
+The usual answer is both: the constraint guarantees, and the application checks first so the person sees a helpful message.
+
+**Example**
+
+The Attribute stage needs to know who operated an asset when a plume was seen. Operators change by sale, so each role is a row with a validity range, and the exclusion constraint keeps the history consistent.
+
+```sql
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+
+CREATE TABLE infra.asset_role (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  asset_id         uuid NOT NULL REFERENCES infra.asset,
+  organisation_id  uuid NOT NULL REFERENCES infra.organisation,
+  role             text NOT NULL CHECK (role IN ('operator', 'owner')),
+  valid            tstzrange NOT NULL,
+  -- one operator at a time
+  EXCLUDE USING gist (asset_id WITH =, valid WITH &&) WHERE (role = 'operator')
+);
+
+-- who operated asset a when scene s was acquired
+SELECT organisation_id FROM infra.asset_role
+WHERE asset_id = $1 AND role = 'operator' AND valid @> $2::timestamptz;
+```
+
+:::{caution} Pitfall
+`UNIQUE (scene_id, plume_id, source_id, dataset)` does not stop duplicates when `plume_id` or `source_id` is NULL, because by default NULL is not equal to NULL. Two identical wind samples for a source slip in. PostgreSQL 15 added `UNIQUE NULLS NOT DISTINCT` for exactly this; before it, the workaround was a partial index per case.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-r3-ex
+:nonumber:
+Write the constraints for emission estimates: a rate is non-negative; its interval, when given, contains it; an estimate comes from our model or from a provider's record but not both; and each plume has at most one reported estimate.
+::::
+
+::::{solution} course-databases-pw-r3-ex
+:class: dropdown
+```sql
+CREATE TABLE obs.emission_estimate (
+  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  plume_id           uuid NOT NULL REFERENCES obs.plume ON DELETE CASCADE,
+  model_version_id   uuid REFERENCES lineage.model_version,
+  external_plume_id  uuid REFERENCES obs.external_plume,
+  q_kg_h             real NOT NULL CHECK (q_kg_h >= 0),
+  q_lo_kg_h          real,
+  q_hi_kg_h          real,
+  is_reported        boolean NOT NULL DEFAULT false,
+  CHECK (q_lo_kg_h IS NULL OR q_hi_kg_h IS NULL
+         OR (q_lo_kg_h <= q_kg_h AND q_kg_h <= q_hi_kg_h)),
+  CHECK (model_version_id IS NULL OR external_plume_id IS NULL)
+);
+CREATE UNIQUE INDEX ON obs.emission_estimate (plume_id) WHERE is_reported;
+```
+
+The last rule is a partial unique index, not a `CHECK`: a `CHECK` sees one row, and "at most one per plume" is about many.
+::::
+
+::::::
+
+(course-databases-pw-o4)=
+::::::{dropdown} The plume watch · What stays SQL
+
+*Some of the schema is code the database runs* · plume-watch stages: Review, Notify, Report
+
+A model describes data at rest. But part of a good schema is behaviour: a trigger that records history, a function that walks lineage, a view other tools read, a policy that hides private notes, a grant. None of these is a table, so no ORM model describes them. They stay SQL, and the question is only where that SQL lives so migrations can see it.
+
+**Concepts**
+
+| Object | Why it is not a model | Example in the plume watch |
+| --- | --- | --- |
+| extension | installs code into the database | `postgis`, `btree_gist`, `pgcrypto` |
+| function | code the database runs | `audit.actor()`, `lineage.upstream(product)` |
+| trigger | binds a function to table events | `audit_capture` on every table people edit |
+| view, materialised view | a query other tools read as a table | `app.review_queue`, `app.monthly_country` |
+| grant | access, not structure | `labeller` may update four columns of a label |
+| policy | row-level access | a private note is its author's |
+| reference rows | data the schema depends on | the notification state machine's allowed moves |
+
+- **Register them as objects.** `alembic_utils` gives each kind a Python class (`PGFunction`, `PGTrigger`, `PGView`, `PGMaterializedView`, `PGGrantTable`, `PGPolicy`, `PGExtension`). Registered objects are diffed and migrated like tables.
+- **Keep long bodies as `.sql` files** and load them (`PGFunction.from_sql(path.read_text())`), so they keep SQL tooling and review.
+- **Generate repetitive objects from the models.** "A `touch` trigger on every table with `updated_at`" becomes a loop over the model metadata, so a new table gets its trigger without anyone remembering.
+- **Reference rows are data migrations**, written once in a migration, not declared on every start.
+
+**Trade-offs**
+
+| Where database-only objects live | Gains | Costs |
+| --- | --- | --- |
+| registered Python objects (`alembic_utils`) | diffed and migrated with the tables | one more library; some objects diff noisily |
+| hand-written `op.execute(...)` in migrations | no extra library | the current definition is spread across migration history |
+| a separate SQL repo run after migrations | DBA-friendly | two deploy steps that can disagree |
+
+**Example**
+
+The audit trigger, generated for every table that needs one:
+
+```python
+# watchdb/sql/triggers.py
+AUDITED = ["obs.label", "obs.plume", "infra.asset_role", "attr.notification"]
+
+
+def audit_trigger(table: str) -> PGTrigger:
+    schema, _ = table.split(".")
+    return PGTrigger(
+        schema=schema,
+        signature="audit_capture",
+        on_entity=table,
+        definition=(
+            f"AFTER INSERT OR UPDATE OR DELETE ON {table} "
+            "FOR EACH ROW EXECUTE FUNCTION audit.capture()"
+        ),
+    )
+
+
+def touch_triggers() -> list[PGTrigger]:
+    """updated_at is set by the database on every table that has it."""
+    return [
+        PGTrigger(
+            schema=t.schema,
+            signature="touch",
+            on_entity=t.fullname,
+            definition=(
+                f"BEFORE UPDATE ON {t.fullname} "
+                "FOR EACH ROW EXECUTE FUNCTION audit.touch()"
+            ),
+        )
+        for t in Base.metadata.sorted_tables
+        if "updated_at" in t.c
+    ]
+
+
+TRIGGERS = [audit_trigger(t) for t in AUDITED] + touch_triggers()
+```
+
+:::{caution} Pitfall
+A trigger the models do not know about can surprise the ORM. If a trigger changes a column on `UPDATE` (`updated_at`, `lock_version`), the session's object still holds the old value until it is refreshed, and a version check built on the old value fails. Tell the ORM which columns the database owns (`server_default`, `server_onupdate`, `eager_defaults`) so it reads them back.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o4-ex
+:nonumber:
+The plume watch's materialised view `app.monthly_country` must be refreshed after each daily run, and `REFRESH ... CONCURRENTLY` needs a unique index on it. Where does each piece live: the view, its index, the grant, and the refresh?
+::::
+
+::::{solution} course-databases-pw-o4-ex
+:class: dropdown
+The view is a registered `PGMaterializedView`. Its unique index is part of the same migration: `alembic_utils` creates the view, and the index is an `op.create_index` after it (or part of the view's registered definition if the library version supports it). The grant is a registered `PGGrantTable`. The refresh is not schema at all: it is an operation, so it is a data-layer function (`refresh_dashboards(conn)`) that the orchestrator calls after each run.
+::::
+
+::::::
+
+(course-databases-pw-o5)=
+::::::{dropdown} The plume watch · Migrations
+
+*Migrations are generated, then reviewed* · plume-watch stages: all stages
+
+A migration is a commit for the database: a small, ordered, reviewable change from one schema version to the next, applied the same way on a laptop, in CI and in production. The models say where the schema should be; the migration says how to get there from where it is.
+
+**Concepts**
+
+- **Versions in a chain.** Each migration has an ID and points at its parent; the database records which one it is at. `upgrade head` applies the missing ones in order.
+- **Autogenerate.** Alembic compares the models (and registered objects) with the live database and writes a draft migration of the difference. It is a draft: a person reads and edits it before it is committed.
+- **What autogenerate cannot know.** A renamed column looks like a drop and an add, and dropping loses data. Changed enum values, data backfills and constraint rewrites on big tables need hand edits.
+- **Baseline.** An existing database starts with one migration that creates everything as it is, checked against the database it replaces.
+- **Schema migrations vs. data migrations.** Adding a nullable column is schema; filling it from other columns is data. Keep them in separate steps so a long backfill cannot hold a lock on a busy table.
+- **Expand, then contract.** For a change the running apps would notice, first add the new shape beside the old, move the code, then remove the old shape in a later migration.
+
+**Trade-offs**
+
+| Migration style | Gains | Costs |
+| --- | --- | --- |
+| autogenerated, reviewed | fast; matches the models | blind spots (renames, data); review is a must |
+| hand-written | every step intended | slow; drifts from the models |
+| declarative diff tools (`migra`, Atlas) | compare any two databases | not a history; need care for data |
+| no migrations, recreate the database | simple in tests | impossible once data matters |
+
+**Example**
+
+Adding the vetting p-value to candidates, as a reviewed autogenerated migration:
+
+```python
+# watchdb/migrations/versions/0007_candidate_vet_p.py
+"""candidate: add vet_p_value
+
+Revision ID: 0007
+Revises: 0006
+"""
+
+from alembic import op
+import sqlalchemy as sa
+
+
+def upgrade() -> None:
+    # expand: nullable first, so writes from the old pipeline still succeed
+    op.add_column(
+        "candidate", sa.Column("vet_p_value", sa.REAL(), nullable=True), schema="obs"
+    )
+    op.create_check_constraint(
+        "candidate_vet_p_check",
+        "candidate",
+        "vet_p_value BETWEEN 0 AND 1",
+        schema="obs",
+    )
+
+
+def downgrade() -> None:
+    op.drop_constraint("candidate_vet_p_check", "candidate", schema="obs")
+    op.drop_column("candidate", "vet_p_value", schema="obs")
+```
+
+In CI, two checks keep the chain honest: `alembic upgrade head` on an empty database, then `alembic check` (or `migra`) to confirm no difference remains between that database and the models.
+
+:::{caution} Pitfall
+Renaming `score` to `detector_score` in a model produces a migration that drops `score` and adds an empty `detector_score`. Autogenerate cannot tell a rename from a replacement. Edit the draft into `op.alter_column(..., new_column_name=...)`, and never apply a migration nobody has read.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o5-ex
+:nonumber:
+The team already has a production database built from hand-written SQL files and wants to move to models and Alembic without losing anything. Describe the steps, and how they will know the models are right.
+::::
+
+::::{solution} course-databases-pw-o5-ex
+:class: dropdown
+1. Write the models and register the database-only objects.
+2. Generate a baseline migration on an empty database: `upgrade head` builds database B.
+3. Build database A from the SQL files on another empty database.
+4. Diff A and B (`migra`, or normalised `pg_dump --schema-only`); fix the models until only expected differences (constraint names) remain. Run the old seed tests on B.
+5. On production, do not run the baseline: `alembic stamp` it, recording that the database is already at that version.
+6. From then on, every change is a new migration on top.
+::::
+
+::::::
 
 (course-databases-part-6)=
 ## Part VI · Storage containers, catalogues and serving
@@ -1989,6 +3052,68 @@ snapshot_id = session.commit("ERA5-Land 2026-06")
 before = xr.open_zarr(repo.readonly_session(snapshot_id=old_snapshot).store)
 ```
 ::::
+
+(course-databases-pw-v4)=
+::::::{dropdown} The plume watch · Versioned arrays
+
+*An array is named by a snapshot, not a path* · plume-watch stages: Ingest, Detect
+
+A library that lends out a book and later swaps its pages has broken every citation to it. Array stores on object storage do this by default: write to the same Zarr path and yesterday's run now points at today's pixels. Versioned array stores add commits, so a path plus a snapshot ID names bytes that never change.
+
+**Concepts**
+
+- **Commits and snapshots.** Icechunk turns a Zarr store into a repository: writes happen in a session and become visible together at `commit`, which returns a snapshot ID. Reading at that ID gives the same bytes forever; branches and tags are names that point at snapshots.
+- **Atomic per unit of work.** Commit once per scene. A scene that fails before its commit leaves nothing half-written, and every downstream record can name exactly one snapshot.
+- **Virtual references.** VirtualiZarr writes chunk references ("bytes 4,096–8,191 of this NetCDF") instead of copying the data. Cheap for large provider archives, but the snapshot then versions the *references*, not the bytes.
+- **Materialise what you act on.** If a provider reprocesses a file in place, a virtual chunk silently points at new bytes. Evidence behind a notification (ΔX, p, masks) is written as real chunks; source radiance can stay virtual, with Icechunk's modification check turned on so a changed file fails loudly.
+- **Snapshot IDs cross task boundaries, paths do not.** Steps hand each other snapshot IDs, so a later step reads exactly what an earlier one wrote, even if another run has committed since.
+
+**Trade-offs**
+
+| Array versioning | Gains | Costs |
+| --- | --- | --- |
+| Icechunk commits | chunk-level, atomic, Zarr-native | one more library; snapshots to expire |
+| new path per version (`.../v3/`, content-hashed paths) | no tool | full copies; no atomicity across arrays |
+| DVC over a Zarr store | ties data to git commits | hashes thousands of chunk files; slow |
+| lakeFS over the bucket | any format, branches | a service to run; file-level, not chunk-level |
+
+**Example**
+
+```python
+# not pinned (icechunk, virtualizarr)
+def load_scene(l1b_repo, item) -> str:
+    session = l1b_repo.writable_session("main")
+    # references only: no pixel bytes copied
+    vds = open_virtual_dataset(item.assets["radiance"], parser=HDFParser())
+    vds.vz.to_icechunk(session.store, group=item.id)
+    # atomic: readers see the whole scene or nothing
+    return session.commit(f"L1B {item.id}")
+
+
+def write_evidence(products_repo, scene_id, arrays: dict) -> str:
+    session = products_repo.writable_session("main")
+    # ΔX, p, labels as real chunks: evidence must not change under us
+    # {name: (H, W)} → one group per scene
+    xr.Dataset(arrays).to_zarr(session.store, group=scene_id, mode="w")
+    return session.commit(f"evidence {scene_id}")
+```
+
+:::{caution} Pitfall
+Committing once per day instead of once per scene. One failed scene then forces a choice between losing the day's other scenes and committing a partial day, and every record from that day points at a snapshot that mixes good and bad scenes.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-v4-ex
+:nonumber:
+The products repository grows by about 2,000 commits a month. What does keeping all of them cost, which ones must never be expired, and how would you find them?
+::::
+
+::::{solution} course-databases-pw-v4-ex
+:class: dropdown
+Each snapshot keeps the chunks it references alive, so storage grows with every rewritten array, and listing history slows. Snapshots that any record points at (a product row, a notification's evidence) must never be expired; the records database knows them all, because every product stores its snapshot ID. Expire the rest on a schedule: a query over the records gives the keep-list, and Icechunk's expiry and garbage collection remove the others.
+::::
+
+::::::
 
 (course-databases-ch22)=
 ### 22 · Lakehouse: columnar tables on object storage
@@ -2276,6 +3401,87 @@ CREATE TABLE audit (at TIMESTAMPTZ, author TEXT, action TEXT, row_id UUID,
 ```
 ::::
 
+(course-databases-pw-o1)=
+::::::{dropdown} The plume watch · Why a data layer
+
+*One package writes; everything else calls it* · plume-watch stages: all stages
+
+A hospital keeps one pharmacy: wards ask it for drugs, and nobody keeps a private cupboard. When every pipeline and notebook keeps its own SQL, the database has as many pharmacies as files, and a schema change is a search through all of them. A data layer is the single pharmacy.
+
+**Concepts**
+
+- **One writer.** Exactly one package issues `INSERT`, `UPDATE` and `DELETE`. Pipelines and apps call its functions. The database enforces it too: only the data layer's roles have write grants.
+- **The data layer owns three things:** the table definitions (models), how they change (migrations), and the operations on them (query functions).
+- **Named operations.** `upsert_candidate(conn, ...)`, `scenes_done(conn, recipe_id, ids)`, `promote(conn, model, hash)`: each has a docstring, a test and one implementation. A reviewer reads names, not SQL.
+- **Callers own transactions.** A function takes a connection; the caller decides what commits together, so one scene's rows commit or roll back as a unit.
+
+**Trade-offs**
+
+| Approach | Gains | Costs |
+| --- | --- | --- |
+| SQL strings where needed | nothing to build | duplication; rules re-implemented; refactors by grep |
+| a data layer of query functions | one place to change, test and review | a package to maintain; callers wait for new functions |
+| an HTTP API as the only writer | language-neutral; access in one place | latency; bulk pipeline writes get awkward |
+| a data layer behind the API | both | two layers; worth it once several apps exist |
+
+**Example**
+
+Before and after, for the Detect stage writing one candidate:
+
+```python
+# Today: in the pipeline
+conn.execute(
+    text("""
+    INSERT INTO obs.candidate (retrieval_id, model_version_id, component, score, outline)
+    VALUES (:r, :m, :k, :s, ST_GeomFromText(:o, 4326))
+    ON CONFLICT (retrieval_id, model_version_id, component)
+    DO UPDATE SET score = EXCLUDED.score, outline = EXCLUDED.outline
+"""),
+    dict(r=retrieval_id, m=detector_id, k=k, s=score, o=outline.wkt),
+)
+
+# After: the pipeline names the operation; the data layer owns the SQL
+from watchdb import queries as db
+
+db.monitoring.upsert_candidate(
+    conn,
+    retrieval_id=retrieval_id,
+    model_version_id=detector_id,
+    component=k,
+    score=score,
+    outline=outline,
+    origin=origin,
+)
+```
+
+:::{caution} Pitfall
+A data layer that every app imports but that also exposes `execute(sql)` is a pharmacy with an open back door. If callers need raw SQL, the missing function is the bug; add it to the layer.
+:::
+
+::::{exercise} Plume watch
+:label: course-databases-pw-o1-ex
+:nonumber:
+List the write operations the plume watch needs for the Ingest, Detect and Review stages, as function names with their natural key. Which ones must run in the same transaction?
+::::
+
+::::{solution} course-databases-pw-o1-ex
+:class: dropdown
+| Function | Natural key |
+| --- | --- |
+| `upsert_snapshot` | (repo, snapshot\_id) |
+| `upsert_product` | (catalog, collection, item\_id) |
+| `add_run_io` | (run\_id, product\_id, role) |
+| `upsert_scene` | (sensor, granule\_id) |
+| `upsert_retrieval` | (scene\_id, model\_version\_id) |
+| `upsert_candidate` | (retrieval\_id, model\_version\_id, component) |
+| `open_run`, `close_run` | the run's id |
+| `save_label` | (candidate\_id, reviewer), with a version check |
+
+Everything for one scene, from `upsert_snapshot` to `close_run(..., 'succeeded')`, runs in one transaction, so a failed scene leaves no rows and is picked up again. `save_label` is its own transaction, opened by the review app.
+::::
+
+::::::
+
 (course-databases-paths)=
 ## Connections and paths
 
@@ -2385,4 +3591,5 @@ Changed in conversion: the stage track and chapter chips became text and cross-r
 Left out: the artifact's notes on how it changed from its draft (its changes section and each chapter's line on the draft), which record its editing, not the course.
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
+The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
 :::

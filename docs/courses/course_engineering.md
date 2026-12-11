@@ -46,6 +46,11 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 
 Running-example data: NASA EMIT L1B and L2A; Sentinel-2 L1C and L2A with published spectral responses; GOES ABI for temporal fusion. GeoBench cards: obs.fusion.spatial, obs.fusion.spectral, obs.fusion.spatiospectral. The methane story that began the set is told at the top of the [methane campaign](#campaign-methane).
 
+(course-engineering-plume-watch)=
+:::{note} A second, smaller example: the plume watch
+Some chapters carry a dropdown titled "The plume watch": a small team's daily methane watch over the Permian, here asking how its configuration and its data layer are designed as code. The example is introduced in the [databases course](#course-databases-plume-watch).
+:::
+
 (course-engineering-contents)=
 ## Twenty-two chapters and a capstone
 
@@ -1095,6 +1100,78 @@ simulate_s2_from_emit = pipekit.Sequential(
 ```
 ::::
 
+(course-engineering-pw-o9)=
+::::::{dropdown} The plume watch · Seams
+
+*Other tools reach the data through protocols* · plume-watch stages: Detect, Report
+
+A wall socket has a shape, not a brand: any plug of that shape works, and the socket knows nothing about the appliance. Libraries define sockets as protocols ("an experiment tracker has `start_run` and `end_run`"; "a model registry has `store`, `load` and `tag`"). The data layer provides plugs of that shape, so the library writes to the campaign database without knowing it exists.
+
+**Concepts**
+
+- **Structural protocols.** A `typing.Protocol` says which methods an object needs; any class with those methods satisfies it, without inheriting from anything. pipekit-experiment's `ExperimentTracker` and `ModelRegistry` are such protocols.
+- **Adapters live with the app, not the library.** The plug that writes runs to the campaign's `lineage.run` belongs in the data layer. If it lived in the library, the library would depend on one application's schema.
+- **Dependency direction.** Application → library is fine; library → application is a cycle waiting to happen. Seams keep every arrow pointing one way.
+- **Composition.** Two trackers behind one interface (a fan-out) let a training run write its record to the database and its curves to MLflow, with one call in the training loop.
+- **The seam is where ownership is enforced.** A registry adapter that stores bytes in blob storage and reads promotion from a table makes "Postgres decides what is in production" true for every caller.
+
+**Trade-offs**
+
+| Seam | Gains | Costs |
+| --- | --- | --- |
+| protocol in the library, adapter in the app | library stays generic; app owns its schema | adapters to write and test |
+| library imports the app | no adapter | cycle; the library cannot be reused |
+| app re-implements the library's logic | no dependency at all | two implementations drift |
+| a service between them (HTTP) | language-neutral | latency; another thing to run |
+
+**Example**
+
+```python
+# watchdb/bridges/lineage.py
+# proposed: an ExperimentTracker that writes lineage.run
+class LineageTracker:
+    def __init__(self, engine, *, packages: list[str]):
+        self.engine, self.packages = engine, packages
+
+    def start_run(self, name: str, config: dict):
+        # today (pipekit-experiment): installed versions, git commit, dirty flag
+        host = pe.provenance(self.packages, repo=".")
+        with transaction(self.engine, actor=name) as conn:
+            run_id = db.lineage.open_run(conn, recipe_id=config["recipe_id"], host=host)
+        return pe.Run(id=str(run_id), name=name, config=config)
+
+    def end_run(self, run, status: str) -> None:
+        with transaction(self.engine, actor=run.name) as conn:
+            db.lineage.close_run(conn, run.id, status)
+
+    def log_metrics(self, run, metrics, step) -> None:
+        return None  # curves belong to MLflow, not to the run record
+
+    def log_artifact(self, run, path, name) -> None:
+        return None
+
+
+# the library sees only the protocol
+assert isinstance(LineageTracker(engine, packages=[]), pe.ExperimentTracker)
+```
+
+:::{caution} Pitfall
+An adapter that silently drops calls (as `log_metrics` does here) is only safe when something else receives them. If the training loop is ever given the lineage tracker alone, curves vanish without an error. Compose it with the tracker that owns metrics, and test the composition, not just each part.
+:::
+
+::::{exercise} Plume watch
+:label: course-engineering-pw-o9-ex
+:nonumber:
+A model registry protocol has `store`, `load`, `load_weights`, `list`, `tag` and `resolve_tag`. The campaign wants bytes in blob storage (verified by hash on every load) and promotion in `lineage.model_version.status`. Sketch which methods go where.
+::::
+
+::::{solution} course-engineering-pw-o9-ex
+:class: dropdown
+`store`, `load`, `load_weights` and `list` forward to the blob registry, which owns the bytes and checks them against their hash. `tag(hash, "production")` and `resolve_tag("production")` read and write `model_version.status` through the data layer's `promote` and `production_hash` functions, so promotion has one owner and an audit trail. Any other tag name is refused: a second place to record status would be a second owner.
+::::
+
+::::::
+
 (course-engineering-ch10)=
 ### 10 · Versioning and change
 
@@ -1252,6 +1329,72 @@ def check_grids(coarse, fine, factor):
 log = structlog.get_logger().bind(package="fusionops", version="0.5.0")
 ```
 ::::
+
+(course-engineering-pw-v6)=
+::::::{dropdown} The plume watch · Configuration as data
+
+*Configuration is data, composed and hashed* · plume-watch stages: all stages
+
+A flight plan is filed before take-off and kept afterwards; nobody reconstructs it from the cockpit's switches. A run's configuration should be the same: composed once at the start, stored with the run, and identified by a hash, rather than spread across defaults, environment variables and command-line flags.
+
+**Concepts**
+
+- **Two kinds of configuration.** *Chain configuration* changes what is computed (filter window, threshold) and belongs inside the pipeline's hash ([Pipelines with a content address](#course-orchestration-pw-v3)). *Deployment configuration* changes what is run where (which sites, which lookback, which model tag) and gets its own hash h(κ).
+- **Compose, then freeze.** Config systems like Hydra build one tree from groups and overrides (`sites=watchlist sites.0.tau=0.6`). Compose once at the start of the run, resolve every interpolation, and from then on treat the result as an immutable value.
+- **Schemas from signatures.** hydra-zen builds config classes from the functions they configure, so a misspelt parameter fails when the config is built, not in the middle of a run.
+- **Hash the resolved value.** With κ the composed, resolved configuration and yaml its serialisation with sorted keys, h(κ) = SHA256(yaml(κ)). Store κ itself with the run as well as its hash: the hash says *whether* two runs differ, the value says *how*.
+- **Who owns the CLI.** When an orchestrator owns the entrypoint, compose the config inside the flow with the config library's API rather than its command-line decorator.
+
+**Trade-offs**
+
+| Configuration approach | Gains | Costs |
+| --- | --- | --- |
+| hydra-zen (Python, from signatures) | typed; refactors break loudly | config readers need Python |
+| Hydra YAML groups | editable by anyone | drifts from code signatures |
+| pydantic settings, one file | simple validation | no composition or sweeps |
+| environment variables | twelve-factor friendly | flat, untyped, invisible in records |
+
+**Example**
+
+```python
+# not pinned (hydra-zen)
+SiteCfg = builds(Site, populate_full_signature=True)
+store(
+    [SiteCfg(site_id="permian-01", tau=0.55), SiteCfg(site_id="turkmen-02", tau=0.50)],
+    group="sites",
+    name="watchlist",
+)
+MonitorCfg = make_config(
+    hydra_defaults=["_self_", {"sites": "watchlist"}], sites=None, lookback_days=7
+)
+
+
+def compose_and_hash(overrides: list[str]) -> tuple[dict, str]:
+    # compose once, resolve every interpolation
+    cfg = compose("monitor", overrides)
+    text = to_yaml(cfg, resolve=True, sort_keys=True)
+    # h(κ) = SHA256(yaml(κ))
+    return OmegaConf.to_container(cfg, resolve=True), hashlib.sha256(
+        text.encode()
+    ).hexdigest()
+```
+
+:::{caution} Pitfall
+A default that lives only in code (`lookback_days: int = 7` in a function signature that the config never sets) is invisible in the composed config, so two runs with different code defaults have the same h(κ). Generate config classes from the signatures so every default appears in the composed tree.
+:::
+
+::::{exercise} Plume watch
+:label: course-engineering-pw-v6-ex
+:nonumber:
+For each setting, say whether it belongs in the chain (inside h(p)) or in the deployment configuration (inside h(κ)): the matched-filter window; the list of sites; a site's threshold τ; the lookback window; the number of parallel workers; the model tag to resolve.
+::::
+
+::::{solution} course-engineering-pw-v6-ex
+:class: dropdown
+Chain: the filter window and τ, because they change outputs. Deployment: the sites, the lookback and the model tag, because they change which scenes and which model are used but not how a scene is computed. The number of workers is in neither: it changes speed, not results, so hashing it would make identical work look different.
+::::
+
+::::::
 
 (course-engineering-ch12)=
 ### 12 · Documentation
@@ -2102,4 +2245,5 @@ Every section, chapter, table and sketch of the artifact is here, in the artifac
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
+The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 6; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapter 9. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
 :::

@@ -37,17 +37,22 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 | Stage | What has to be right | Chapters |
 | --- | --- | --- |
 | 1 · Discovery | Scan every new scene for plumes nobody is watching | [0](#course-orchestration-ch0), [1](#course-orchestration-ch1), [2](#course-orchestration-ch2), [3](#course-orchestration-ch3), [4](#course-orchestration-ch4), [5](#course-orchestration-ch5), [6](#course-orchestration-ch6), [7](#course-orchestration-ch7), [8](#course-orchestration-ch8), [9](#course-orchestration-ch9), [10](#course-orchestration-ch10), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12), [15](#course-orchestration-ch15) |
-| 2 · Monitoring | Revisit known sites on every pass and frame | [0](#course-orchestration-ch0), [3](#course-orchestration-ch3), [5](#course-orchestration-ch5), [9](#course-orchestration-ch9), [10](#course-orchestration-ch10), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12), [14](#course-orchestration-ch14) |
+| 2 · Monitoring | Revisit known sites on every pass and frame | [0](#course-orchestration-ch0), [3](#course-orchestration-ch3), [5](#course-orchestration-ch5), [9](#course-orchestration-ch9), [10](#course-orchestration-ch10), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12), [14](#course-orchestration-ch14), [21](#course-orchestration-ch21) |
 | 3 · Attribution | Plume to asset and operator; send the notification | [0](#course-orchestration-ch0), [9](#course-orchestration-ch9), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12) |
-| 4 · Analysis | Rates, persistency and totals, nightly | [0](#course-orchestration-ch0), [6](#course-orchestration-ch6), [9](#course-orchestration-ch9), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12), [18](#course-orchestration-ch18) |
-| 5 · Reprocess | Backfill all four when a model changes | [8](#course-orchestration-ch8), [10](#course-orchestration-ch10), [12](#course-orchestration-ch12), [13](#course-orchestration-ch13), [15](#course-orchestration-ch15), [16](#course-orchestration-ch16), [18](#course-orchestration-ch18), [19](#course-orchestration-ch19) |
+| 4 · Analysis | Rates, persistency and totals, nightly | [0](#course-orchestration-ch0), [6](#course-orchestration-ch6), [9](#course-orchestration-ch9), [11](#course-orchestration-ch11), [12](#course-orchestration-ch12), [18](#course-orchestration-ch18), [21](#course-orchestration-ch21) |
+| 5 · Reprocess | Backfill all four when a model changes | [8](#course-orchestration-ch8), [10](#course-orchestration-ch10), [12](#course-orchestration-ch12), [13](#course-orchestration-ch13), [15](#course-orchestration-ch15), [16](#course-orchestration-ch16), [18](#course-orchestration-ch18), [19](#course-orchestration-ch19), [21](#course-orchestration-ch21) |
 | 6 · Serve | Alerts, notifications, catalogue and dashboards | [17](#course-orchestration-ch17), [20](#course-orchestration-ch20) |
 :::
 
 Running-example data: NASA EMIT; Sentinel-2 and TROPOMI on Copernicus; GOES-R ABI and MTG FCI; [UNEP Eye on Methane (MARS)](https://methanedata.unep.org) as the model of the four activities. GeoBench cards: atm.ch4.\*. The data model is the data-structures course's running example; the viewer is visualisation's.
 
+(course-orchestration-plume-watch)=
+:::{note} A second, smaller example: the plume watch
+Some chapters carry a dropdown titled "The plume watch": a small team's daily methane watch over the Permian, here asking how each of its outputs can be traced back to the data, chain, model and configuration that made it, and how its runs can be watched. The example is introduced in the [databases course](#course-databases-plume-watch).
+:::
+
 (course-orchestration-contents)=
-## Twenty-one chapters and a capstone
+## Twenty-two chapters and a capstone
 
 Read top to bottom: each chapter builds on the ones above it; choose a row to go to its chapter.
 
@@ -77,6 +82,7 @@ Read top to bottom: each chapter builds on the ones above it; choose a row to go
 <a class="gs-co-layer gs-co-par" href="#course-orchestration-ch18"><span class="gs-co-n">18</span><span class="gs-co-lt"><span class="gs-co-lname">Evaluation runs: sweeps and benchmark cards</span><span class="gs-co-lshort">methods × cards, floors and bars</span></span><span class="gs-co-lneeds">builds on 11, 13</span></a>
 <a class="gs-co-layer gs-co-par" href="#course-orchestration-ch19"><span class="gs-co-n">19</span><span class="gs-co-lt"><span class="gs-co-lname">Training at scale</span><span class="gs-co-lshort">loaders, checkpoints, data parallelism</span></span><span class="gs-co-lneeds">builds on 3, 8</span></a>
 <a class="gs-co-layer gs-co-par" href="#course-orchestration-ch20"><span class="gs-co-n">20</span><span class="gs-co-lt"><span class="gs-co-lname">Serving: batch, online and amortised inference</span><span class="gs-co-lshort">latency budgets, APIs, endpoints</span></span><span class="gs-co-lneeds">builds on 11, 16</span></a>
+<a class="gs-co-layer gs-co-par" href="#course-orchestration-ch21"><span class="gs-co-n">21</span><span class="gs-co-lt"><span class="gs-co-lname">Pipelines that read their own records</span><span class="gs-co-lshort">targets, misses and feedback as data</span></span><span class="gs-co-lneeds">builds on 12, 15, 16</span></a>
 <a class="gs-co-layer gs-co-cap" href="#course-orchestration-capstone"><span class="gs-co-n">C</span><span class="gs-co-lt"><span class="gs-co-lname">discovery, monitoring, attribution and analysis, end to end</span><span class="gs-co-lshort">The capstone</span></span><span class="gs-co-lneeds">builds on every chapter</span></a>
 </div>
 
@@ -1445,6 +1451,89 @@ plumes = cached(threshold, score, {"tau": 700.0})
 ```
 ::::
 
+(course-orchestration-pw-v3)=
+::::::{dropdown} The plume watch · Pipelines with a content address
+
+*A pipeline is named by a hash of what it is* · plume-watch stages: Detect
+
+A Git commit is named by a hash of its contents, so two people with the same commit hash have the same code, whatever they called their branches. A pipeline can be named the same way, if the pipeline is data: a graph of operators, each with its parameters, that serialises to text.
+
+**Concepts**
+
+- **A pipeline as data.** When every step is an operator whose state is its class and its JSON-able parameters, the whole graph serialises to JSON and rebuilds from it.
+- **Its content hash.** Write s\_p for the state of pipeline p (every operator's class, module and parameters, and the graph's wiring) and json for serialisation with sorted keys. Its identity is
+
+```{math}
+h(p) = \mathrm{SHA256}\big(\mathrm{json}(s_p)\big)
+```
+
+Change one threshold and h(p) changes; rebuild the same graph anywhere and h(p) is the same.
+
+- **Split around what does not serialise.** A neural network's weights are not JSON. Keep the chain in three parts: p\_pre (hashable), the model (hashed by the registry, [Models: bytes, promotion and training records](#course-orchestration-pw-v5)), p\_post (hashable). The scene task's recipe combines them.
+- **Estimates are outputs, not state.** The matched filter's background mean μ and covariance Σ are computed from each scene; if an operator stored them in its state, its hash would change every scene and identify nothing.
+- **A round-trip guard.** A test asserts h(loads(dumps(p))) = h(p) for every operator a pipeline uses. If an operator keeps a closure or an array in its state, the test fails before the hash is trusted.
+
+**Trade-offs**
+
+| Pipeline identity | Gains | Costs |
+| --- | --- | --- |
+| hash of the operator graph | exact; computed, not attached | every operator must serialise cleanly |
+| git commit of the pipeline code | no extra work | changes when unrelated code changes; misses runtime parameters |
+| hash of the config file | simple | misses defaults set in code |
+| a version string | readable | nobody bumps it |
+
+**Example**
+
+```python
+import geoops as gz
+import pipekit_ops as pk
+from radtrax import geo as rg
+
+# Shapes: C bands; H × W swath pixels
+
+# today (pipekit-ops)
+radiance, flags = pk.Input("radiance"), pk.Input("l2a_mask")
+# today (geoops)
+# Mq = cloud ∨ cirrus ∨ water, then dilated
+# (F, H, W) → (H, W) bool
+quality_mask = gz.DilateMask(iterations=3)(gz.EMITL2AMask()(flags))
+# not pinned (radtrax)
+# ΔX = tᵀΣ⁻¹(L − μ) / tᵀΣ⁻¹t, μ and Σ estimated per column, not stored
+# (C, H, W) → (H, W)
+enhancement = rg.ColumnEnhancement(gas="CH4", window=32)(radiance)
+# today (pipekit-ops)
+pre = pk.Graph(
+    inputs={"radiance": radiance, "l2a_mask": flags},
+    outputs={"enhancement": enhancement, "quality_mask": quality_mask},
+)
+
+# today (pipekit-ops)
+# h(p_pre) = SHA256(json(s_pre))
+h_pre = pk.pipeline_hash(pre)
+
+
+def test_pre_round_trips():
+    # today (pipekit-ops)
+    assert pk.pipeline_hash(pk.loads(pk.dumps(pre))) == h_pre
+```
+
+:::{caution} Pitfall
+A parameter given as a NumPy float, a tuple or a `Path` may serialise differently on another machine or library version, so two identical pipelines get two hashes. Keep operator parameters to plain JSON types (numbers, strings, lists, dicts), and pin the serialiser with the hash.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v3-ex
+:nonumber:
+The team wants the threshold τ to differ per site. Should τ be a parameter of the post chain (so each site has its own h\_post) or an input passed at run time (so one h\_post serves all sites)? What does each choice mean for reprocessing when one site's τ changes?
+::::
+
+::::{solution} course-orchestration-pw-v3-ex
+:class: dropdown
+A parameter of the chain. Then each site's post chain has its own h\_post, and changing one site's τ changes only that site's hash, so only that site's scenes rerun. Passed as a run-time input, τ is invisible to h\_post: either it must be recorded separately (another ingredient to version) or a change goes unnoticed and nothing reruns. Anything that changes outputs belongs inside what is hashed.
+::::
+
+::::::
+
 (course-orchestration-ch14)=
 ### 14 · Cycling: assimilation loops and checkpoints
 
@@ -1612,6 +1701,87 @@ p_dead = 0.01**3
 ```
 ::::
 
+(course-orchestration-pw-v7)=
+::::::{dropdown} The plume watch · Scheduling that is safe to repeat
+
+*Whether work is done is a query, so reruns are safe* · plume-watch stages: Ingest, Detect
+
+A good postal clerk stamps each letter once, however many times it is handed over. A monitoring flow is handed the same scenes again and again: a retry after a timeout, tomorrow's lookback window overlapping today's, a backfill after a model change. If "have I done this?" has one exact answer, all of these are the same operation.
+
+**Concepts**
+
+- **The unit of work and its key.** The unit is a scene; its key is the scene plus the identity of everything that would change its result. Combine the [Pipelines with a content address](#course-orchestration-pw-v3) and [Models: bytes, promotion and training records](#course-orchestration-pw-v5) identities and the configuration into one recipe identity:
+
+```{math}
+h_\mathrm{chain} = \mathrm{SHA256}\big(h_\mathrm{pre} \,\Vert\, h_\mathrm{model} \,\Vert\, h_\mathrm{post} \,\Vert\, h(\kappa)\big)
+```
+
+- **A watermark derived from data.** "Done" means: a succeeded run of the recipe h\_chain read this scene. It is a lineage query, so it is right after crashes, redeploys and runs started outside the scheduler.
+- **Lookback catches late arrivals.** Each morning searches the last N days and processes what is not done; a granule published three days late is simply new.
+- **Retries are for the work, not its side effects.** A retried task must not notify twice. Side effects (emails, alerts) happen in their own step, keyed by the thing they are about, and check whether they already happened.
+- **One failure is a failed unit, not a failed morning.** Each scene succeeds or fails alone, and its failure is a recorded run with its error.
+- **Backfill is the same flow over past dates.** The watermark makes it do only missing work.
+
+**Trade-offs**
+
+| "Done" lives in | Gains | Costs |
+| --- | --- | --- |
+| lineage records (a query) | exact; survives everything | a query per batch |
+| the orchestrator's result cache | free with the tool | pruned; tool-bound; blind to runs outside it |
+| a `processed` flag on the input | simple | wrong the day the recipe changes |
+| marker files next to outputs | no database | races; no history |
+
+**Example**
+
+```python
+# not pinned (prefect)
+@task(retries=2, retry_delay_seconds=300)
+def process_scene(item, recipe_id) -> int:
+    run = tracker.start_run(item.id, {"recipe_id": recipe_id})
+    try:
+        ...  # load, pre, apply, post, record: one transaction for the rows
+        tracker.end_run(run, "succeeded")
+    except Exception as error:
+        tracker.end_run(run, "failed", error=repr(error))
+        raise
+
+
+# not pinned (prefect)
+@flow
+def daily(day: date):
+    recipe_id = db.upsert_recipe(content_hash=h_chain, ...)       # one row per h_chain
+    items = stac_search(site, day - timedelta(days=7), day)       # the lookback
+    todo = [i for i in items if i.id not in db.scenes_done(recipe_id, items)]
+    process_scene.map(todo, recipe_id, return_state=True)          # failures stay per scene
+```
+
+What each kind of change does, because each changes exactly one identity:
+
+| Change | What moves | What runs again |
+| --- | --- | --- |
+| same day, run twice | nothing | nothing |
+| a late granule | a new scene | that scene |
+| a new model promoted | h\_model, so h\_chain | every scene in the window |
+| one site's τ | that site's h\_post, so its h\_chain | that site's scenes |
+| a library upgrade, same configuration | nothing (versions differ in the run record) | nothing |
+
+:::{caution} Pitfall
+A lookback window shorter than the provider's publication delay. If EMIT granules can appear up to five days late and the lookback is three, some scenes are never seen. Measure the delay from the catalogue (acquisition time vs. first-seen time) and set the lookback above its tail.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v7-ex
+:nonumber:
+The last row of the table says a library upgrade reruns nothing. When is that wrong, and how should the pipeline notice?
+::::
+
+::::{solution} course-orchestration-pw-v7-ex
+:class: dropdown
+When the upgrade changes results without changing any operator's parameters, for example a bug fix inside the matched filter. h\_pre is computed from the graph's state, so it stays the same. Two defences: include the versions of the packages that define the numbers in the chain's identity (at the cost of rerunning on every upgrade), or keep them out and run a regression check in CI that compares outputs on a fixed set of scenes before and after; a difference is then a deliberate decision to bump the recipe.
+::::
+
+::::::
+
 (course-orchestration-ch16)=
 ### 16 · Reproducibility and provenance
 
@@ -1690,6 +1860,211 @@ max_rate_difference = (rerun.rate_kg_h - load_output(record).rate_kg_h).abs().ma
 ```
 ::::
 
+(course-orchestration-pw-v1)=
+::::::{dropdown} The plume watch · The five ingredients of a run
+
+*A run has five ingredients; each needs an identity* · plume-watch stages: all stages
+
+A recipe card says "flour, eggs, the usual oven". To bake the same cake next year you need which flour, which eggs, which oven setting, and which edition of the recipe. A run is the same: name each ingredient precisely enough that a stranger could fetch exactly it.
+
+**Concepts**
+
+Write one morning's run on scene s as a function of five ingredients:
+
+```{math}
+r : (\mathcal{D}_s,\; p_\mathrm{pre},\; \theta,\; p_\mathrm{post},\; \kappa) \mapsto \big(\Delta X,\; p,\; \{\hat{y}_k\}_{k=1}^{K}\big)
+```
+
+Here 𝒟\_s is the scene's data (radiance L and quality flags), p\_pre the chain before the model (quality masks and the matched filter), θ the detector's weights, p\_post the chain after it (threshold, labelling, vetting), and κ the deployment configuration (sites, thresholds, lookback). The outputs are the enhancement map ΔX, the probability map p and the K candidate masks ŷ\_k. Code and library versions are a sixth, quieter ingredient, recorded rather than chosen.
+
+- **Versioning** gives each ingredient an ID that changes when, and only when, its content changes.
+- **Provenance** stores those IDs on every output.
+- **A name is not an ID.** A path (`patches.zarr`), a tag (`production`) or a file (`conf.yaml`) can point at different contents tomorrow. An ID cannot.
+
+| Ingredient | Changes when | Versioned by | Its ID |
+| --- | --- | --- | --- |
+| data 𝒟\_s | a scene arrives, or a provider reprocesses one | array store commits ([Versioned arrays](#course-databases-pw-v4)) | snapshot ID |
+| chain p\_pre, p\_post | an operator or a parameter changes | content hash of the graph ([Pipelines with a content address](#course-orchestration-pw-v3)) | h(p) |
+| model θ | a model is trained | content-addressed registry ([Models: bytes, promotion and training records](#course-orchestration-pw-v5)) | h\_model |
+| configuration κ | a site, threshold or window changes | hash of the composed config ([Configuration as data](#course-engineering-pw-v6)) | h(κ) |
+| code, environment | a package or the repo changes | git and installed versions | a provenance record |
+
+**Trade-offs**
+
+| Identity scheme | Gains | Costs |
+| --- | --- | --- |
+| content hashes | equal content, equal ID, everywhere; dedupes | long IDs; everything must serialise deterministically |
+| version numbers set by people | readable | two versions with the same content; one number for two contents |
+| timestamps | free | say when, not what |
+| tool-issued IDs (run IDs, snapshot IDs) | free and unique | only meaningful inside that tool |
+
+**Example**
+
+The record a run should be able to produce about itself, before any tool is chosen:
+
+```python
+# what one scene's run must be able to say about itself
+run_record = {
+    "scene": "EMIT_L1B_RAD_001_20261014T172530",
+    "data": {"repo": "emit-l1b", "snapshot": "1CECHNKREF0000000000"},  # not a path
+    "chain": {"h_pre": "9f2c…", "h_post": "41ab…"},  # not a version tag
+    "model": {"h_model": "d415…"},  # not 'production'
+    "config": {"h_kappa": "7e01…"},  # not 'conf.yaml'
+    "code": {
+        "git_commit": "207c63c",
+        "dirty": False,
+        "packages": {"geotoolz-ops": "0.20.1", "pipekit-ops": "0.4.2"},
+    },
+}
+```
+
+:::{caution} Pitfall
+Recording the tag `production` instead of the hash it pointed to. On the day of the run the two meant the same thing; after the next promotion they do not, and every old record now claims the new model made it.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v1-ex
+:nonumber:
+A colleague's run log says `{"model": "emit-unet-latest", "data": "az://emit/patches.zarr", "config": "configs/permian.yaml", "date": "2026-10-14"}`. For each field, say why it is not an identity and what should replace it.
+::::
+
+::::{solution} course-orchestration-pw-v1-ex
+:class: dropdown
+`emit-unet-latest` is a tag that moves; replace it with the model's content hash. `az://emit/patches.zarr` is a mutable path; replace it with the repo and the snapshot ID read. `configs/permian.yaml` is a file that can be edited; replace it with the hash of the composed configuration (and keep the composed config itself in the record). `date` is when, not what; keep it, but it identifies nothing. Missing entirely: the chain's hash and the code version.
+::::
+
+::::::
+
+(course-orchestration-pw-v2)=
+::::::{dropdown} The plume watch · One owner per value
+
+*Every value has one owner; everyone else keeps its ID* · plume-watch stages: all stages
+
+A team with two shared calendars soon has two different meeting times. A pipeline stack has the same risk at every layer: the orchestrator records whether a run succeeded, so does the tracker, so does the database; the registry has a `production` tag, so does the model table. Each copy is written by different code, and eventually one is wrong.
+
+**Concepts**
+
+Three rules remove most duplication.
+
+1. **One writer.** Each value has exactly one owner: the one place it is written and the one place to trust when two copies disagree.
+2. **IDs, not copies.** A system that needs another's value stores the owner's ID (a snapshot ID, a hash, a run ID), never the value.
+3. **Derived means queried.** A value computable from owned values (is a scene done, is the pipeline healthy) is a query or a view, never a stored field.
+
+Some copies are deliberate, and should be named as such: an orchestrator's run history for operators (pruned, never the record), a tracker's logged model for comparing runs (never served), a public catalogue beside the internal records (a contract for other tools).
+
+**Trade-offs**
+
+| Who owns "which model is in production" | Gains | Costs |
+| --- | --- | --- |
+| the model registry's tags | next to the bytes | no join to records; no audit of who promoted |
+| a status column in the records database | audited; joins with everything | the registry must read it (a seam, [Models: bytes, promotion and training records](#course-orchestration-pw-v5)) |
+| the tracker's model registry | good UI | a third store; tied to one tool |
+| a config file in git | reviewed by pull request | deploys to promote; not queryable |
+
+**Example**
+
+The plume watch's ownership table, written before any code. The other plume-watch dropdowns of this course fill in the rows.
+
+| Value | Owner | Others keep |
+| --- | --- | --- |
+| radiance bytes | the provider's files | array store references; snapshot ID |
+| enhancement and probability maps | the products array store | snapshot ID; STAC item ID |
+| chain definition and h(p) | the pipeline library computes; the records database stores | h(p) |
+| configuration κ | the config store in git | h(κ), the composed value |
+| weights and h\_model | the model registry (blob storage) | h\_model |
+| which model is in production | a status column in the records database | nothing |
+| training curves | the experiment tracker | its run ID |
+| that a run happened, and how it ended | the records database | the orchestrator's run ID |
+| retries, logs, timings | the orchestrator | nothing |
+| whether a scene is done | derived: a lineage query | nothing |
+| pipeline health | derived: a view | nothing |
+
+:::{caution} Pitfall
+Using the orchestrator's result cache as the answer to "is this done". It works until the cache is pruned, the deployment moves, or someone reruns from a notebook outside the orchestrator; then work is either skipped wrongly or repeated. The cache is a performance detail; "done" belongs to the lineage records.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v2-ex
+:nonumber:
+The team wants a dashboard tile "scenes processed today". Three proposals: a counter the flow increments, a field in the orchestrator's run metadata, a query over the run records. Which one follows the rules, and what goes wrong with the other two?
+::::
+
+::::{solution} course-orchestration-pw-v2-ex
+:class: dropdown
+The query: "processed today" is derived from runs, so it is computed, never stored. The counter is a second copy that drifts on every retry or crash between the work and the increment. The orchestrator's metadata is owned by the orchestrator, pruned on its schedule, and unknown to work done outside it.
+::::
+
+::::::
+
+(course-orchestration-pw-v9)=
+::::::{dropdown} The plume watch · Audit: walking a result back
+
+*An audit walks the IDs back* · plume-watch stages: Report
+
+An audit is where the earlier chapters pay off. With every ingredient identified ([The five ingredients of a run](#course-orchestration-pw-v1)), owned once ([One owner per value](#course-orchestration-pw-v2)) and recorded on every output, answering the operator's four questions is a walk along IDs, ending in checks that compare what is stored with what it claims to be.
+
+**Concepts**
+
+- **Walk the foreign keys.** Plume → candidate → retrieval → scene and run → recipe and products → snapshots. Each step is a join; the walk ends at the five IDs.
+- **Re-derive, don't trust.** Rebuild the chain from the recipe's stored JSON and check that its hash equals the one recorded. Load the weights and let the registry re-hash them. Open the arrays at the recorded snapshots. A matching hash is evidence; a stored claim is not.
+- **Recompute, if you can.** With the inputs, chain and weights all verified, rerunning the post chain on the stored probability map reproduces the plume mask and its IME exactly. That is the strongest answer a monitoring system can give: the result is recomputed, not described.
+- **What we knew then.** The notification also depended on records people edit (who operated the asset). Recorded-time history answers "what did we believe when we wrote the letter".
+- **System health that day.** [Observing the system](#course-orchestration-pw-v8)'s views, filtered to the date.
+
+| Question | Walk | Check |
+| --- | --- | --- |
+| 1 · data | product → snapshot | open the snapshot; a changed virtual source fails |
+| 2 · pipeline | run → recipe | h(loads(definition)) equals the recorded hash |
+| 3 · model | candidate → model version | the registry re-hashes the weights |
+| 4 · system | the day's runs | health view: coverage, failures, retries |
+
+**Trade-offs**
+
+| Audit depth | Gives | Costs |
+| --- | --- | --- |
+| read the stored IDs | what the system claims | trust in the claims |
+| verify hashes and snapshots | that the claims are true | the original bytes kept |
+| recompute the result | the result itself, again | compute; every dependency still installable |
+
+**Example**
+
+```python
+# proposed (data layer): plume → candidate → retrieval → run → recipe
+trace = db.audit.trace_plume(conn, "P-2026-1014-03")
+
+# 1 · data: open every upstream product at its snapshot
+for product in db.audit.upstream(conn, trace.mask_product_id):
+    open_snapshot(product.repo, product.snapshot_id)
+
+# 2 · pipeline: rebuild and re-hash
+# today (pipekit-ops)
+assert pk.pipeline_hash(pk.loads(trace.definition["pre"])) == trace.h_pre
+
+# 3 · model: the registry refuses bytes that no longer hash to h_model
+# today (pipekit-experiment)
+weights = registry.load_weights(trace.h_model)
+
+# 4 · system: the day's runs
+health = db.audit.runs_on(conn, date(2026, 10, 14))
+```
+
+:::{caution} Pitfall
+An audit that needs the people who built the system. If answering requires someone to remember which config file was used in October, the identities were not recorded. Run this audit on a random result every month, by someone who did not build the pipeline; what they cannot answer is the next fix.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v9-ex
+:nonumber:
+The audit finds that h(loads(definition)) does not equal the recorded h\_pre. List three causes, and what each says about the pipeline.
+::::
+
+::::{solution} course-orchestration-pw-v9-ex
+:class: dropdown
+(1) The serialiser or a library changed how a parameter is written (a float's format, a renamed module): the hash depended on more than the content, so pin and test the round trip ([Pipelines with a content address](#course-orchestration-pw-v3)). (2) An operator kept non-JSON state, such as an array or closure, so the stored definition is lossy: the round-trip guard was missing. (3) The recipe row was edited after the run: the records were not immutable, and recorded-time history should show who changed it. In each case the recorded hash, not the rebuilt one, is the evidence of what ran.
+::::
+
+::::::
+
 (course-orchestration-ch17)=
 ### 17 · Observability and cost
 
@@ -1763,6 +2138,83 @@ cost_per_detection = Gauge("cost_per_detection_eur", "Cost per detection")
 cost_per_detection.set(daily_cost_eur / max(daily_detections, 1))
 ```
 ::::
+
+(course-orchestration-pw-v8)=
+::::::{dropdown} The plume watch · Observing the system
+
+*The system's behaviour is data too* · plume-watch stages: Report
+
+A ship's log records the weather and the engine, not just the cargo delivered. Provenance describes each result; observability describes the system that produced them: how many scenes it found and finished, how often it failed, and whether its model is drifting. The fourth audit question ("was the pipeline healthy that day?") is answered here.
+
+**Concepts**
+
+- **Two kinds of observation.** *Product observations* describe one result (its provenance, [The five ingredients of a run](#course-orchestration-pw-v1)). *System observations* describe many runs: counts, failures, durations, distributions.
+- **Operational vs. recorded.** The orchestrator shows the live picture (retries, logs, timings) and prunes it. The records database keeps the permanent one; health is a view over runs, not a table someone maintains ([One owner per value](#course-orchestration-pw-v2)'s third rule).
+- **Signals a monitoring pipeline needs:**
+
+| Signal | Question | Computed from |
+| --- | --- | --- |
+| coverage | did we see what was there? | scenes found vs. scenes processed, per site and day |
+| failure rate | is something broken? | failed runs over all runs, per recipe |
+| latency | how late are results? | acquisition time to record time |
+| score drift | is the model seeing something new? | weekly quantiles of detector scores |
+| rejection rate | is the model still good? | analysts' labels on its candidates |
+
+- **Drift without labels.** Write s for a candidate's score and Q₀.₉₉(w) for the 99th percentile of scores in week w; a shift in Q₀.₉₉ at constant coverage hints at a change in the inputs or the model before anyone labels anything.
+- **Rejection rate with labels.** For a detector version, with N reviewed candidates and decision dᵢ for candidate i:
+
+```{math}
+\hat{r} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}[d_i \neq \mathrm{plume}]
+```
+
+r̂ rising for the production model, against its own first month, is the clearest sign it is degrading.
+
+- **Alerts as rules.** A rule names a signal, a threshold and a channel: failed runs two days running; r̂ above its baseline for two weeks.
+
+**Trade-offs**
+
+| Where system observations live | Gains | Costs |
+| --- | --- | --- |
+| views over the records database | joins with results; permanent | dashboards query the production database |
+| the orchestrator's UI | live; free | pruned; tool-bound |
+| a metrics stack (Prometheus, OpenTelemetry) | real-time, standard | another system; little domain context |
+| the experiment tracker | familiar plots | built for training, not operations |
+
+**Example**
+
+```sql
+-- health: runs per recipe, day and status, a view over the records
+CREATE VIEW app.pipeline_health AS
+SELECT rec.name AS recipe, run.started_at::date AS day, run.status, count(*) AS runs
+FROM lineage.run run JOIN lineage.recipe rec ON rec.id = run.recipe_id
+GROUP BY 1, 2, 3;
+
+-- drift: Q0.99 of scores by acquisition week, per detector
+SELECT mv.registry_hash, date_trunc('week', s.acquired_at) AS week,
+       percentile_cont(0.99) WITHIN GROUP (ORDER BY c.score) AS q99
+FROM obs.candidate c
+JOIN lineage.model_version mv ON mv.id = c.model_version_id
+JOIN obs.retrieval r ON r.id = c.retrieval_id
+JOIN obs.scene s ON s.id = r.scene_id
+GROUP BY 1, 2;
+```
+
+:::{caution} Pitfall
+Counting only what the pipeline processed. If discovery silently returns nothing (an expired credential, a changed collection name), the failure rate is zero and every dashboard is green. Coverage needs an independent count of what *should* have been found, such as the provider's catalogue queried separately, or the historical overpass rate per site.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v8-ex
+:nonumber:
+Design the two alerts named above as rows of a rule table: what each rule stores, which query evaluates it, and when it is evaluated.
+::::
+
+::::{solution} course-orchestration-pw-v8-ex
+:class: dropdown
+A rule row stores a name, the signal (`failed_runs`, `rejection_rate`), a scope (a recipe, a detector), a threshold, a window (two days, two weeks), and a channel. A data-layer function per signal evaluates it: failed runs from `app.pipeline_health`; rejection rate from labels joined to candidates and model versions, compared to the same model's first-month rate. The orchestrator runs the evaluation after each daily flow, and an alert fires once per rule and window, keyed so a rerun does not send it twice.
+::::
+
+::::::
 
 (course-orchestration-part-6)=
 ## Part VI · Evaluation and serving
@@ -1925,6 +2377,81 @@ for batch in batches.skip(state.data_position):
 ```
 ::::
 
+(course-orchestration-pw-v5)=
+::::::{dropdown} The plume watch · Models: bytes, promotion and training records
+
+*Bytes, promotion and training are three owners* · plume-watch stages: Detect
+
+"The model" means three different things: the weights on disk, the decision that this model is the one in service, and the story of how it was trained. Most tools bundle all three; a monitoring system is easier to trust when each has its own owner and the others hold its ID.
+
+**Concepts**
+
+- **Bytes, content-addressed.** A registry stores a model's state s (class and configuration) and weights w under
+
+```{math}
+h_\mathrm{model} = \mathrm{SHA256}\big(\mathrm{json}(s) \,\Vert\, \mathtt{0x00} \,\Vert\, w\big)
+```
+
+and re-hashes the stored files on every load, refusing any that no longer match. The same weights registered twice are one entry.
+
+- **Promotion is a decision, not a property of the bytes.** "This hash is in production for detector X" is a row with who decided it and when. Moving it never touches the model.
+- **Training records** (curves, sweeps, the data and labels used) belong to an experiment tracker. The tracker points at h\_model; the registry does not need to know the tracker exists.
+- **Pin at the start of a run.** A run resolves "production" to a hash once, then uses the hash. A promotion halfway through a morning cannot split one run across two models.
+- **Reprocessing is a consequence of identity.** A new h\_model gives a new recipe identity ([Scheduling that is safe to repeat](#course-orchestration-pw-v7)), so every scene in the window reruns, and the old outputs stay beside the new ones, each naming its model.
+
+**Trade-offs**
+
+| Model store | Gains | Costs |
+| --- | --- | --- |
+| content-addressed registry + promotion row | verified bytes; audited promotion | two places to read, joined by a seam |
+| the tracker's model registry (MLflow) | one tool, good UI | bytes not verified on load; promotion tied to the tool |
+| files in a bucket by version name | simple | anyone can overwrite `v3` |
+| models baked into the container image | immutable per deploy | a deploy per promotion; no audit beyond CI |
+
+**Example**
+
+```python
+# training side: each owner gets its one write
+# today (pipekit-experiment)
+# h_model = SHA256(json(s) ‖ 0x00 ‖ w)
+h_model = registry.store(trained, weights=trained.serialize_weights())
+# not pinned (mlflow): the tracker points at the hash
+mlflow.set_tag("model_hash", h_model)
+# user: a model version row, status 'candidate', with the data and labels it saw
+db.insert_model_version(
+    name="emit-unet",
+    version="2026.12",
+    registry_hash=h_model,
+    data_snapshot_id=patches_snapshot,
+    label_snapshot_id=labels,
+)
+
+# later, a person promotes it; the audit trail records who and when
+db.promote("detector", "emit-unet", h_model)
+
+# monitoring side: resolve once, then use the hash
+h_model = db.production_hash("detector", "emit-unet")
+# today (pipekit-jax): weights verified against h_model before use
+detector = JaxModelOp(PlumeUNet(...)).from_registry(registry, h_model)
+```
+
+:::{caution} Pitfall
+Loading by tag inside each task (`registry.load("production")` per scene). Scenes processed before a promotion use the old model, scenes after use the new one, and the run's record names neither correctly.
+:::
+
+::::{exercise} Plume watch
+:label: course-orchestration-pw-v5-ex
+:nonumber:
+A retrained detector scores better on the benchmark but analysts suspect it misses small plumes. Describe a shadow deployment that runs it beside production for two weeks without notifying anyone from its outputs, using only the identities in this chapter.
+::::
+
+::::{solution} course-orchestration-pw-v5-ex
+:class: dropdown
+Register the new weights (a new h\_model) with status `candidate`. Run the daily flow twice: once with the production hash, once with the candidate's. The candidate's recipe identity differs, so its runs and candidates are separate rows naming the candidate model, and the notification step reads only outputs of the production recipe. After two weeks, compare per scene: candidates found by one model and not the other, with analysts' labels on both. Promote only if the comparison holds; nothing has to be deleted either way.
+::::
+
+::::::
+
 (course-orchestration-ch20)=
 ### 20 · Serving: batch, online and amortised inference
 
@@ -2009,6 +2536,93 @@ def rate(plume: Plume):
 ```
 ::::
 
+(course-orchestration-ch21)=
+### 21 · Pipelines that read their own records
+
+*Elective* · targets, misses and feedback are data too · stages 2 · Monitoring, 4 · Analysis, 5 · Reprocess
+
+A monitoring pipeline is not only a writer. It decides where to look from a table people edit, it records where it looked and saw nothing, and what it finds changes where it looks next. A ship's lookout works the same way: the captain's orders say which stretch of coast to watch, the lookout writes "nothing sighted" as carefully as "smoke on the headland", and a sighting adds that headland to tomorrow's orders. A log with only the sightings could not say how often the headland smokes.
+
+Builds on
+: [12 · Orchestration: DAGs, schedules and backfills](#course-orchestration-ch12); [15 · Failure: retries, idempotence and partial runs](#course-orchestration-ch15); [16 · Reproducibility and provenance](#course-orchestration-ch16)
+
+Concepts
+: targets as a table with an owner, a validity range and an audit trail, read once at the start of a run and pinned in each target's recipe; a miss as a measurement: one row per scene and covered source, valid or not, why not, and whether anything was detected; validity and its conditions (wind, clear fraction, albedo) kept beside each overpass; feedback loops whose selection is recorded: a target founded by a detection keeps that detection's ID; backfilling a new target's past without rerunning detection; a model stage (persistence, annual totals) as a run like any other.
+
+Trade-offs
+: Targets in git are reviewed by pull request but need a deploy to change; targets in a table are edited by operators, and the flow must pin what it read or reruns disagree. Recording detections only keeps tables small and biases rates and duty cycles high, with no fix later; recording every overpass costs a row per scene and source and gives unbiased inputs for persistence.
+
+Geoscience
+: Monitoring reads the watchlist; every overpass of a known source is written, detected or not, cloudy or clear; persistence is estimated from that record weekly, conditioned on how each source was discovered.
+
+ML
+: Training and evaluation sets built from detections alone are selected on the outcome; the overpass record is the denominator a detector's recall and a source's duty cycle both need.
+
+:::{dropdown} Toolbox, GeoStack, the other courses and scaling out
+Toolbox
+: A records database (PostgreSQL, [databases ch. 18](#course-databases-ch18)) for targets and overpasses; the orchestrator for the weekly fit and the backfill.
+
+In GeoStack
+: The thinned-point-process view of persistence is [plumax's persistency page](#plumax-persistency); the methane campaign's [monitoring flow](#campaign-methane) is the full case.
+
+Data structures
+: none
+
+Algorithms
+: none
+
+Databases
+: [8 · Events and detections](#course-databases-ch8); [18 · Versioning, time travel and lineage](#course-databases-ch18)
+
+Scaling out
+: One overpass row per scene and covered source; the backfill for a new target is a spatial join over the scene archive, cheap next to detection.
+:::
+
+:::{caution} Pitfall
+Counting the discovery. A source found on its only detection, then seen clear and empty on ten later overpasses, has 1 detection in 11 if the discovery counts and 0 in 10 if it does not. The first says it emits about one day in eleven; the second says it may have been a one-off. Neither is right alone: the likelihood conditions on the discovery, which is why the source keeps its ID.
+:::
+
+::::{exercise} Build
+:label: course-orchestration-build-21
+:nonumber:
+Record every overpass of a known source, found a new source from a confirmed plume, and backfill its past without rerunning detection.
+::::
+
+::::{solution} course-orchestration-build-21
+:class: dropdown
+A scene s covers the sources whose positions fall in its footprint, S_s. For each source k ∈ S_s the run writes one overpass: whether the scene was valid there, why not, and the candidate it detected, if any. Whether a source was detected, d_k, is derived by joining to confirmed plumes, never stored.
+
+```python
+# Shapes: N_src known sources; |S_s| sources in scene s's footprint
+
+# user
+# S_s = {k : x_k ∈ footprint(s)}, read from the watchlist as pinned at the run's start
+# → (|S_s|,)
+covered = sources_in_footprint(scene.footprint, watchlist_rows)
+
+# user
+# one row per (s, k): valid, reason, candidate_id; d_k comes later, by a join
+# → (|S_s|,) rows
+overpasses = [overpass_row(scene, source, candidates, masks) for source in covered]
+
+# user: written with the scene's other rows, in one transaction (chapter 15)
+write_overpasses(session, run_id, overpasses)
+
+# user
+# a confirmed plume far from every known source founds a new one
+# → () row; discovery_plume_id keeps the selection
+new_source = found_source(plume, discovery_plume_id=plume.id)
+
+# user
+# backfill: scenes already processed that covered the new source; no detection rerun
+# → (n_past,) rows
+for past_scene in scenes_covering(new_source.position, before=plume.observed_at):
+    write_overpasses(session, run_id, [overpass_row(past_scene, new_source, (), ())])
+```
+
+The weekly persistence fit reads one source's overpasses, conditions on its discovery plume and writes its estimate with the window and model version it used, so a plume retracted later lists the estimates to refit.
+::::
+
 (course-orchestration-paths)=
 ## Connections and paths
 
@@ -2042,15 +2656,16 @@ Modeller
 | [9 · Task graphs and distributed runtimes](#course-orchestration-ch9) | 5 | 10, 12 |
 | [10 · Where it runs: laptop, HPC and cloud batch](#course-orchestration-ch10) | 7, 9 | — |
 | [11 · Pipelines as composed operators](#course-orchestration-ch11) | 5 | 12, 13, 14, 18, 20 |
-| [12 · Orchestration: DAGs, schedules and backfills](#course-orchestration-ch12) | 9, 11 | 14, 15, 17 |
+| [12 · Orchestration: DAGs, schedules and backfills](#course-orchestration-ch12) | 9, 11 | 14, 15, 17, 21 |
 | [13 · Caching and incremental recompute](#course-orchestration-ch13) | 11 | 16, 18 |
 | [14 · Cycling: assimilation loops and checkpoints](#course-orchestration-ch14) | 11, 12 | — |
-| [15 · Failure: retries, idempotence and partial runs](#course-orchestration-ch15) | 12 | — |
-| [16 · Reproducibility and provenance](#course-orchestration-ch16) | 13 | 20 |
+| [15 · Failure: retries, idempotence and partial runs](#course-orchestration-ch15) | 12 | 21 |
+| [16 · Reproducibility and provenance](#course-orchestration-ch16) | 13 | 20, 21 |
 | [17 · Observability and cost](#course-orchestration-ch17) | 12 | — |
 | [18 · Evaluation runs: sweeps and benchmark cards](#course-orchestration-ch18) | 11, 13 | — |
 | [19 · Training at scale](#course-orchestration-ch19) | 3, 8 | — |
 | [20 · Serving: batch, online and amortised inference](#course-orchestration-ch20) | 11, 16 | — |
+| [21 · Pipelines that read their own records](#course-orchestration-ch21) | 12, 15, 16 | — |
 :::
 
 (course-orchestration-boundary)=
@@ -2100,4 +2715,5 @@ Every section, chapter, table and sketch of the artifact is here, in the artifac
 Changed in conversion: the stage track and chapter chips became text and cross-references; the running-example scene became an SVG file with its own light and dark colours, its maths labels set as SVG text; "How to read a chapter card" describes this page's layout; the build steps became exercises and their sketches folded solutions.
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
+The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapters 1–3, 5 and 7–9, and chapter 10 as chapter 21. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
 :::
