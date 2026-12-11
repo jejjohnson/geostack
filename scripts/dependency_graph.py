@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import json
 import re
 import sys
@@ -346,6 +347,17 @@ def _eager(parsed: dict[str, list[tuple[str, str]]], roots: list[Path]) -> set[s
     return seen
 
 
+@functools.cache
+def _file_imports(path: Path, package: str) -> tuple[tuple[str, str], ...]:
+    """:func:`_imports` of the file at ``path``, read and parsed once per run."""
+    # an upstream invalid escape warns; under warnings-as-errors that would
+    # turn into a SyntaxError and silently drop the file
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+    return tuple(_imports(tree, package))
+
+
 def imports(pkgs: dict[str, Package]) -> dict[str, dict[str, list[Import]]]:
     """For each package, the other packages it imports: one ``Import`` per file
     (the strongest way that file imports it), strongest first."""
@@ -356,13 +368,8 @@ def imports(pkgs: dict[str, Package]) -> dict[str, dict[str, list[Import]]]:
         wheres: dict[str, str] = {}
         for root in pkg.modules:
             for f in _files(root):
-                # an upstream invalid escape warns; under warnings-as-errors that
-                # would turn into a SyntaxError and silently drop the file
-                with warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    tree = ast.parse(f.read_text(encoding="utf-8"))
                 module, package = _dotted(f, root)
-                names = _imports(tree, package)
+                names = list(_file_imports(f, package))
                 if f.suffix == ".pyi":
                     # a stub never runs: its imports are edges, typing-only
                     module += " (stub)"
