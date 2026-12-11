@@ -2,7 +2,7 @@
 title: "Data quality, constraints and schema evolution: rules at the door"
 subtitle: "GeoStack · Databases · chapter 19, built · 11 December 2026"
 short_title: "19 · Constraints, built"
-description: "The nineteenth chapter of the databases course, built. It teaches the rules a database can enforce for every writer, on the Spanish station archive: the ladder of constraints from a range check to one primary series per station-day, NULL against sentinel values, quality verdicts kept as rows beside the data, and schema changes made in expand-then-contract steps behind a view that readers rely on. The build runs on PostgreSQL 16, and found a pitfall of its own."
+description: "The nineteenth chapter of the databases course, built. It starts from three accidents in one year of the station archive (a monthly mean of −65 °C, a quality check that deleted the evidence, and a dashboard broken by a renamed column) and teaches the rules a database can enforce for every writer: constraints from a range check to one reference series per station-day, NULL instead of sentinels, quality verdicts kept as rows, and schema changes made in steps behind a view that readers rely on. Every step runs on PostgreSQL 16, and one of them failed in a way worth teaching."
 label: "course-databases-ch19-built"
 date: "2026-12-11"
 keywords: ["databases", "constraints", "data quality", "migrations", "schema evolution", "PostgreSQL"]
@@ -15,150 +15,45 @@ numbering:
 +++ {"part": "abstract"}
 
 The nineteenth chapter of the [databases](#course-databases) course, built.
-It takes the card for [data quality, constraints and schema evolution](#course-databases-ch19) and teaches it on the station archive: which rules belong in the database, the constraint that states each one, how to record a quality verdict without touching the reading, and how to change the schema without breaking the people who read it.
-The build runs every rung of the ladder on PostgreSQL, and a backfill in it fails on a rule added months before, which is the chapter's last pitfall.
+It takes the card for [data quality, constraints and schema evolution](#course-databases-ch19) and works through it on the course's station archive, starting from three accidents that each came from a rule nobody had written down.
+Along the way we put those rules into the database as constraints, keep quality judgements as rows beside the readings, and change the schema in steps that never break the people reading it.
 
 +++
 
 :::{important} TL;DR
-- **If a rule matters, the database enforces it.** A rule in application code holds until the first script or notebook that skips the application; a constraint holds for every writer and fails at the moment it is broken.
-- **The ladder:** a range (`CHECK`), columns that agree (`CHECK` on two columns), a thing that exists once (`UNIQUE`), one of a kind per group (a partial unique index), NULLs counted as equal (`NULLS NOT DISTINCT`), no overlap in time (an exclusion constraint, [chapter 18](#course-databases-ch18-built)).
-- **Missing is NULL, never −999.** A sentinel looks like data to every aggregate; a range check refuses it. But a `CHECK` passes NULL, so `NOT NULL` is a separate decision.
-- **Quality verdicts are rows beside the reading,** with the test, the verdict and who decided. The reading stays as it was measured.
-- **Change the schema in steps:** expand (add beside the old), backfill, move readers, then contract. Readers depend on a view with named columns: the contract.
-- **A rule added `NOT VALID` still checks every old row you update,** so a backfill can fail on data from 1963. The build hit this.
+- A rule that lives only in application code holds until the first script or notebook that skips the application, whereas a constraint holds for every writer and fails at the moment it is broken.
+- Missing values are NULL, never −999. A sentinel looks like a temperature to every average, and a range check refuses it; a `CHECK` lets NULL through, so whether a column may be missing is a separate decision.
+- A quality verdict is a row beside the reading (the test, the verdict, who decided and when), and the reading stays as it was measured.
+- The schema changes in steps (add the new shape, fill it, move the readers, then remove the old shape), and readers depend on a view with named columns, which is the contract.
+- A rule added `NOT VALID` still checks every old row you update, so in the build a backfill failed on a reading from 1963 until the rows with an open verdict were left out.
 :::
 
-(course-databases-ch19-built-where)=
-## Where the chapter sits
+(course-databases-ch19-built-problem)=
+## The problem: three accidents in one year
 
-Seventy years of readings from 800 stations arrive from several providers, transcribed from paper, converted from tenths of degrees, merged.
-Some are wrong in ways a database can see: a Tmax of −999, a Tmax below the day's Tmin, two providers both claiming to be the station's reference series.
-This chapter serves stage 2 · *Records* ([](#tbl-course-databases-stages)).
+In one year of the station archive, three things go wrong.
+In February a monthly mean Tmax for July 1971 at one station comes out at −65 °C, because three missing days in an old file had been written as −999 and loaded as temperatures (28 days near 35 °C and three at −999 average to about −65).
+In May a well-meant quality script finds a 1963 reading whose maximum is below its minimum, decides it is a transcription error, and overwrites it with an interpolated value, so nobody can later check what the paper record actually said.
+And in October somebody renames the column `tmax` to `tmax_c` to make the unit clear, and the health service's dashboard, which reads `tmax`, shows an empty map until someone asks why.
 
-It builds on the tables of [chapter 2](#course-databases-ch2-built) and the history of [chapter 18](#course-databases-ch18-built).
-Its rules protect every later chapter's queries; [chapter 25](#course-databases-ch25) hands the contract views to the apps that serve them.
+These look like three different problems, but they have one cause.
+Each was a rule that everybody knew (temperatures are physical, the original reading is evidence, readers depend on column names) and that nobody had told the database.
+So the question for this chapter is which rules the database can enforce for every writer, how to judge a reading without destroying it, and how to change a schema without breaking the people who read it.
 
-(course-databases-ch19-built-concepts)=
-## Concepts
+The station archive is the course's running example ([](#course-databases-running-example)), and this chapter serves stage 2 (*Records*) ([](#tbl-course-databases-stages)).
+It builds on the tables of [chapter 2](#course-databases-ch2-built) and the history of [chapter 18](#course-databases-ch18-built), and its rules protect every later chapter's queries.
 
-(course-databases-ch19-built-ladder)=
-### The ladder of constraints
+(course-databases-ch19-built-rules)=
+## Rules at the door
 
-PostgreSQL gives a ladder of rules, from one value to rows that must not overlap in time.
-
-:::{table} The ladder, on the station archive.
-:label: tbl-course-databases-ch19-built-ladder
-| Rule | Constraint | On the archive |
-| --- | --- | --- |
-| a value is in range | `CHECK (tmax BETWEEN -30 AND 50)` | a plausible Tmax in Spain, in °C |
-| columns agree | `CHECK (tmax >= tmin)` | the day's maximum is not below its minimum |
-| a thing exists once | `UNIQUE (station_key, date, provider, height_m)` | one reading per provider, day and sensor height |
-| NULLs count as equal | `UNIQUE NULLS NOT DISTINCT (…)` | the same, when the height was not reported |
-| one of a kind per group | partial unique index `… WHERE is_primary` | one reference series per station-day, whatever the provider |
-| a reference exists | `REFERENCES` | a reading's station exists |
-| no overlap in time | `EXCLUDE USING gist (station_key WITH =, valid WITH &&)` | one site per station per day ([chapter 18](#course-databases-ch18-built)) |
-:::
-
-**Partial unique indexes** say "at most one" for a subset of rows.
-AEMET and ECA&D both publish Valencia's series; at most one of them is the reference (`is_primary`) on any day, while any number may be stored.
-
-**NULLs are not equal to each other** in a plain `UNIQUE`, so two rows with the height unreported both get in.
-PostgreSQL 15 added `NULLS NOT DISTINCT` for exactly this.
-
-**Where a rule lives.**
-The constraint guarantees; the application checks first, so a person sees a helpful message instead of a database error.
-Both, not either.
-
-(course-databases-ch19-built-missing)=
-### Missing values: NULL, not a sentinel
-
-Old archives write a missing day as −999 or 99.9.
-Every aggregate then treats it as a temperature: one −999 in a month of 30 °C days drags the mean below zero.
-
-**NULL means "no value".**
-Aggregates skip it, comparisons with it are unknown, and a range check refuses the sentinel.
-
-**But `CHECK` passes NULL.**
-A check is violated only when it is false, and a comparison with NULL is unknown, not false.
-Whether a column may be missing is a separate decision, written as `NOT NULL` or not.
-
-(course-databases-ch19-built-qc)=
-### Quality as rows
-
-A quality test is a judgement about a reading, made by someone (a script, a curator) at some time, and it may change.
-Overwriting the reading with a corrected value, or deleting it, destroys the evidence and the ability to change one's mind.
-
-**Verdicts are rows**: the reading's key, the test, the verdict (`pass`, `suspect`, `fail`), who decided and when.
-Queries choose their own rule ("exclude `fail`", "flag `suspect`"), and a reprocessed QC adds new verdicts beside the old.
-A flag column on the reading is the simple version of the same idea, for one test with no history.
-
-(course-databases-ch19-built-evolution)=
-### Schema evolution
-
-A schema is used by people who did not write it: a dashboard, a colleague's notebook, the health service's monthly extract.
-Changing it is a release, and the safe way is in steps.
-
-**Expand, then contract.**
-Add the new shape beside the old (a nullable `tmean` column, a new view); backfill it in its own step; move the readers; only then remove the old shape, in a later change.
-Each step is safe for the code running at that moment.
-
-**Views are the contract.**
-Readers query `tmax_daily`, a view with named columns, not the table.
-The table can be split, renamed or re-keyed as long as the view keeps its columns.
-`CREATE OR REPLACE VIEW` may add columns at the end but may not rename or drop one, so a breaking change is a new view (`tmax_daily_v2`), not an edit.
-
-**Migrations.**
-Each change is a small, ordered, reviewed script that takes the database from one version to the next, applied the same way on a laptop, in CI and in production.
-A tool such as Alembic generates a draft from the difference between the code's models and the live database; a person reads it, because no tool can tell a renamed column from a dropped one and a new empty one.
-
-**What stays SQL.**
-Some of the schema is behaviour, not structure: triggers, functions, views, grants, policies, extensions.
-No model describes them, so they are registered beside the models and migrated with them, or they silently differ between machines.
-
-(course-databases-ch19-built-tradeoffs)=
-## Trade-offs
-
-:::{table} Where a rule lives.
-:label: tbl-course-databases-ch19-built-where
-| Where | Gains | Costs |
-| --- | --- | --- |
-| a constraint | holds for every writer; documents itself | errors must be translated for people; rigid |
-| a trigger | can express anything, other tables included | hidden behaviour; slower; harder to test |
-| application code only | friendly messages; easy to change | broken by the first writer that skips it |
-| a validation step in the pipeline | checks whole files and distributions | only the writers that run it |
-:::
-
-:::{table} How to change a schema.
-:label: tbl-course-databases-ch19-built-change
-| Change | Safe as one step? | Do instead |
-| --- | --- | --- |
-| add a nullable column | yes | — |
-| add a column `NOT NULL` | no, old writers fail | add nullable, backfill, then set `NOT NULL` |
-| add a rule old rows break | no, it fails | add it `NOT VALID`, record verdicts, fix or exclude, then `VALIDATE` |
-| rename a column readers use | no | add the new name in a new view, move readers, drop the old later |
-| change a type | rarely | a new column, backfilled |
-:::
-
-(course-databases-ch19-built-build)=
-## The build
-
-::::{exercise} Build
-:label: course-databases-ch19-built-build-step
-:nonumber:
-Put the ladder on the station archive's daily readings; refuse sentinels; record a quality verdict for an old row that breaks a new rule without changing it; and add Tmean as an expand-then-contract change behind a contract view.
-::::
-
-::::{solution} course-databases-ch19-built-build-step
-:class: dropdown
-Each reading has a station $s$, a day $d$, a provider $p$ and a sensor height $h$ (possibly unreported), with $T_{\max}$ and $T_{\min}$ in °C.
-The rules: $-30 \le T_{\max} \le 50$, $-40 \le T_{\min} \le 45$, one row per $(s, d, p, h)$ with unreported heights equal, at most one primary series per $(s, d)$, and, added later, $T_{\max} \ge T_{\min}$.
-$\bar T = (T_{\max} + T_{\min}) / 2$ is the new column.
+A rule written only in application code holds until the first script, notebook or `psql` session that skips the application, and then it fails quietly, months later, in a report.
+A rule written as a **constraint** holds for every writer, forever, and fails loudly at the moment it is broken, which is the moment somebody can still fix it.
+So the first move is to give the readings table the rules we already believe:
 
 ```python
-# Shapes: one row per (s, d, p, h)
+# Shapes: one row per (s, d, p, h): station, day, provider, sensor height
 
-# the ladder, on the table   [°C]
+# the rules on the table   [°C]
 with postgres.cursor() as cur:
     cur.execute("""
     CREATE TABLE qc.obs_daily (
@@ -173,12 +68,42 @@ with postgres.cursor() as cur:
         CONSTRAINT tmin_range CHECK (tmin BETWEEN -40 AND 45),
         UNIQUE NULLS NOT DISTINCT (station_key, date, provider, height_m)
     );
-    -- at most one primary series per (s, d)
+    -- at most one reference series per (s, d), whatever the provider
     CREATE UNIQUE INDEX obs_daily_one_primary
         ON qc.obs_daily (station_key, date) WHERE is_primary;
     """)
+```
 
-    # T_max ≥ T_min, added once old rows exist: checked for new and updated rows only   [°C]
+The two `CHECK` constraints are the simplest rung: a plausible daily maximum in Spain is between −30 and 50 °C, so the −999 that broke February's mean is refused at the door, and in the build the insert fails with a check violation.
+A missing day is written as NULL instead, and that is accepted, because a `CHECK` only fails when its condition is false and a comparison with NULL is neither true nor false.
+This surprises people, and it means that whether a value may be missing is a separate decision, written as `NOT NULL` or not; here we allow it, since old archives do have missing days.
+
+The `UNIQUE` constraint says that a station, day, provider and sensor height identify one reading.
+The height is often not reported, though, and in a plain `UNIQUE` two NULLs are not equal to each other, so two identical rows with no height would both get in.
+PostgreSQL 15 added `NULLS NOT DISTINCT` for exactly this case, and in the build the second copy of an ECA&D reading with no height is refused.
+
+The last rule is subtler.
+AEMET and ECA&D both publish many of the same series, and we keep both, but on any day at most one of them is the reference series that reports use.
+A plain `UNIQUE` cannot say "at most one of a kind", whereas a **partial unique index** can, since it only applies to the rows that match its `WHERE`.
+In the build a second primary series for the same station-day is refused while any number of non-primary ones are accepted.
+
+There are two more rungs we have already met: a foreign key (a reading's station exists) and an exclusion constraint (one site per station per day, in [chapter 18](#course-databases-ch18-built-valid)).
+Together they cover most of what an archive needs, and the usual practice is to have both the constraint and a friendly check in the application, so that a person sees a helpful message before they ever see a database error.
+
+(course-databases-ch19-built-verdicts)=
+## Judging a reading without destroying it
+
+The May accident needs a different idea, because the 1963 reading is not impossible in the way −999 is.
+A maximum below the minimum is almost certainly a transcription error, but "almost certainly" is a judgement, made by someone at some time, and it may be revised.
+So we want two things at once: a rule that stops new readings like it, and a record of our doubt about the old one that leaves the reading itself alone.
+
+The rule is `tmax >= tmin`.
+Adding it to a table that already holds the 1963 row fails, because PostgreSQL checks every existing row when a constraint is added.
+Adding it as `NOT VALID` succeeds, and then only rows written from that moment on are checked:
+
+```python
+# T_max ≥ T_min for every new or updated row; old rows not yet checked   [°C]
+with postgres.cursor() as cur:
     cur.execute("""ALTER TABLE qc.obs_daily
         ADD CONSTRAINT tmax_ge_tmin CHECK (tmax >= tmin) NOT VALID""")
 
@@ -198,15 +123,32 @@ with postgres.cursor() as cur:
     SELECT station_key, date, provider, 'tmax_ge_tmin', 'suspect', 'qc-run-2026-12-11'
     FROM qc.obs_daily WHERE tmax < tmin;
     """)
+```
 
-    # the contract readers use: named columns   [°C]
+After this, a new reading with its maximum below its minimum is refused, and the 1963 reading has a verdict of `suspect` from the QC run of 11 December, while the reading itself is still 18.0 °C and 21.0 °C, exactly as it was loaded.
+Queries now choose their own policy ("leave out `fail`", "flag `suspect`"), a curator can confirm or overturn the verdict with a new row, and the evidence is never lost.
+A `flag` column on the reading is the simple version of the same idea, and it is fine for one test with no history; once there are several tests, or verdicts that change, a table of verdicts is much easier to live with.
+
+(course-databases-ch19-built-evolution)=
+## Changing the schema without breaking readers
+
+The October accident is about the schema itself.
+A schema is used by people who did not write it (a dashboard, a colleague's notebook, the health service's monthly extract), so changing it is a release, and the safe way to make one is in steps, often called **expand, then contract**.
+First we add the new shape beside the old one, then we fill it, then we move the readers, and only in a later change do we remove the old shape, so that every step is safe for whatever code is running at that moment.
+
+The readers' side of this is a **contract**: they query a view with named columns, not the table.
+Here the contract is `tmax_daily`, and the change we want is a new daily mean $\bar T = (T_{\max} + T_{\min})/2$, where $T_{\max}$ and $T_{\min}$ are the day's maximum and minimum:
+
+```python
+# the contract readers use: named columns   [°C]
+with postgres.cursor() as cur:
     cur.execute("""CREATE VIEW qc.tmax_daily AS
         SELECT station_key, date, tmax FROM qc.obs_daily WHERE is_primary""")
 
-    # expand: T̄ nullable, so old writers keep working   [°C]
+    # expand: T̄ nullable, so writers that know nothing of it keep working   [°C]
     cur.execute("ALTER TABLE qc.obs_daily ADD COLUMN tmean real")
 
-    # backfill T̄ = (T_max + T_min) / 2, leaving rows with an open verdict NULL   [°C]
+    # backfill T̄ = (T_max + T_min) / 2, leaving rows with an open verdict alone   [°C]
     cur.execute("""
     UPDATE qc.obs_daily o SET tmean = (tmax + tmin) / 2
     WHERE tmean IS NULL AND NOT EXISTS (
@@ -214,75 +156,71 @@ with postgres.cursor() as cur:
         WHERE (v.station_key, v.date, v.provider) = (o.station_key, o.date, o.provider)
           AND v.verdict <> 'pass')""")
 
-    # the contract grows at its end; renaming a column it names is refused   [°C]
+    # the contract grows at its end
     cur.execute("""CREATE OR REPLACE VIEW qc.tmax_daily AS
         SELECT station_key, date, tmax, tmean FROM qc.obs_daily WHERE is_primary""")
 ```
-::::
 
-What the run shows:
+The nullable column means an old writer that knows nothing about `tmean` keeps working, and in the build its insert is accepted.
+The backfill is where the build surprised us.
+The first version updated every row, and it failed with a check violation on the 1963 reading: a constraint added `NOT VALID` skips old rows only until one of them is updated, and a backfill updates all of them.
+So the backfill above leaves out the rows that still have an open verdict, and those keep a NULL mean until a curator decides about them.
 
-:::{table} The build, in numbers.
-:label: tbl-course-databases-ch19-built-run
-| Write | Result |
-| --- | --- |
-| a plausible day, 40.7 / 24.3 °C | accepted |
-| Tmax −999 | refused: `CHECK` violation |
-| Tmax NULL | accepted: a `CHECK` passes NULL |
-| a second primary series for the same station-day, from ECA&D | refused: the partial unique index |
-| an ECA&D row with the height unreported | accepted |
-| the same row again | refused: `NULLS NOT DISTINCT` |
-| adding `tmax >= tmin` with a 1963 row at 18.0 / 21.0 °C | refused |
-| adding it `NOT VALID` | accepted; a new bad row is then refused |
-| the 1963 reading after its verdict | unchanged, 18.0 / 21.0 °C, verdict `suspect` |
-| an old writer that knows nothing of `tmean` | accepted |
-| backfilling `tmean` on every row | refused, by the `NOT VALID` rule, on the 1963 row |
-| backfilling rows without an open verdict | accepted |
-| renaming `tmax` to `tmax_c` in the contract view | refused: `cannot change name of view column` |
-:::
+The view then grows at its end, which `CREATE OR REPLACE VIEW` allows.
+What it does not allow is renaming or dropping a column that is already there, and in the build trying to rename `tmax` to `tmax_c` in place is refused (`cannot change name of view column`), which is precisely the protection the October dashboard needed.
+A breaking change is therefore a new view (`tmax_daily_v2`) that readers move to in their own time, and the old one is removed only when nothing reads it.
 
-The refused backfill was not planned: a rule added `NOT VALID` skips the old rows only until one of them is updated, and a backfill updates all of them.
+Each of these steps is a **migration**: a small, ordered and reviewed script that takes the database from one version to the next, applied in the same way on a laptop, in CI and in production.
+A tool like Alembic can draft migrations from the difference between the code's models and the live database, but a person has to read every draft, since no tool can tell a renamed column from a dropped column and a new empty one.
+Some of the schema is also behaviour rather than structure (triggers, functions, views, grants), and those objects have to be registered and migrated with the tables, or they slowly differ between machines.
+
+(course-databases-ch19-built-tradeoffs)=
+## Choosing where a rule lives
+
+A constraint holds for every writer and documents itself, whereas its errors are database errors that an app must translate for people, and it is rigid when the rule is still being worked out.
+A trigger can express anything (including rules about other tables), whereas it is hidden behaviour that is slower and harder to test.
+A check in application code gives friendly messages and is easy to change, whereas it is broken by the first writer that skips the application.
+And a validation step in the pipeline can check whole files and distributions, which no constraint can, but only for the writers that run it.
+
+For a shared archive I would put every rule about a single row into a constraint, check the same rules in the loader so people get good messages, and keep the validation of whole files (distributions, units, completeness) in the pipeline, where it belongs.
 
 (course-databases-ch19-built-pitfalls)=
-## Pitfalls
+## Where it goes wrong
 
-:::{caution} Sentinels that pass
-−999 is refused by a range check, but 99.9, a common sentinel for a missing Tmax, is inside an unguarded range of −50 to 100. Make the range physical, and load missing as NULL.
-:::
+The backfill is the first pitfall, because it is the one this chapter actually hit.
+`NOT VALID` means "not yet checked on old rows", not "never checked on them".
+So before a backfill touches old rows, record verdicts for the ones that break the rule and either fix them or leave them out, and finish with `VALIDATE CONSTRAINT` once they are resolved.
 
-:::{caution} QC verdicts that overwrite the value
-Replacing a suspect reading with an interpolated one, or deleting it, leaves no evidence of what was measured. Keep the reading; put the verdict beside it.
-:::
+Sentinels that pass are the second.
+−999 is refused by a sensible range, but 99.9, another common sentinel for a missing maximum, sits inside a careless range like −50 to 100, so make the range physical and load missing values as NULL.
 
-:::{caution} Renaming a column a dashboard reads
-The dashboard breaks at the next refresh, and nobody knows until someone asks why the map is empty. Rename behind a new view, and remove the old one only when nothing reads it.
-:::
+Overwriting a suspect value is the third, and it is the May accident.
+Replacing a reading with an interpolated one, or deleting it, leaves no evidence of what was measured, whereas a verdict beside it keeps both the doubt and the data.
 
-:::{caution} A backfill against a rule added `NOT VALID`
-`NOT VALID` means "not yet checked on old rows", not "never checked on them". Updating an old row checks it. Record verdicts and exclude or fix the rows that break the rule before a backfill touches them, then `VALIDATE CONSTRAINT`.
-:::
+Renaming a column readers use is the last, and it is the October one.
+The dashboard breaks at its next refresh and nobody notices until someone asks why the map is empty, so rename behind a new view and remove the old one only when nothing reads it.
 
 (course-databases-ch19-built-exercises)=
 ## Exercises
 
 ::::{exercise} Which constraint?
 :label: ex-course-databases-ch19-built-which
-State each rule as a constraint, and say which rung of the ladder it is: (a) a reading's provider is one of the providers table's rows; (b) at most one homogenised version is current for each station-day; (c) a station's elevation is between −10 and 3,500 m; (d) a reading's flag is `ok` unless its quality verdict is `fail`.
+State each rule as a constraint and say which rung it is: (a) a reading's provider is one of the providers table's rows; (b) at most one homogenised version is current for each station-day; (c) a station's elevation is between −10 and 3,500 m; (d) a reading's flag is `ok` unless its quality verdict is `fail`.
 ::::
 
 ::::{solution} ex-course-databases-ch19-built-which
 :class: dropdown
-(a) a foreign key, `REFERENCES provider`. (b) a partial unique index on (station, date) `WHERE is_current`, or, with recorded ranges, the exclusion constraint of [chapter 18](#course-databases-ch18-built-build). (c) a `CHECK` on one column. (d) is about two tables, so no `CHECK` can state it; it is a view that derives the flag from the verdicts, which is better than storing it twice anyway.
+(a) is a foreign key, `REFERENCES provider`. (b) is a partial unique index on (station, date) `WHERE is_current`, or, when versions carry recorded ranges, the exclusion constraint of [chapter 18](#course-databases-ch18-built-recorded). (c) is a `CHECK` on one column. (d) is about two tables, so no `CHECK` can state it; it is better as a view that derives the flag from the verdicts, which also avoids storing the same fact twice.
 ::::
 
 ::::{exercise} Tenths of a degree
 :label: ex-course-databases-ch19-built-tenths
-An older provider file stores Tmax in tenths of °C (`407` for 40.7 °C). Which constraint catches a file loaded without conversion, and which does not? What would you add so the unit is checked at the door?
+An older provider file stores Tmax in tenths of a degree (`407` for 40.7 °C). Which constraint catches a file loaded without conversion, and which does not? What would you add so the unit is checked at the door?
 ::::
 
 ::::{solution} ex-course-databases-ch19-built-tenths
 :class: dropdown
-`tmax_range` catches most of it: 407 is above 50. Winter days do not: 12 tenths (1.2 °C) passes as 12 °C. A range cannot tell units apart when the ranges overlap. Store the unit with the load (a `source_unit` on the provider or on the loaded file's row), convert in the load step, and validate the file's distribution before it is loaded (a pipeline check of the median against the station's climatology), since a constraint sees one row at a time.
+`tmax_range` catches most of it, since 407 is above 50. Winter days slip through, though: 12 tenths (1.2 °C) passes as 12 °C, and a range cannot tell units apart where their ranges overlap. So the unit has to travel with the data (a `source_unit` on the provider or on the loaded file's row), the loader converts, and the pipeline validates each file's distribution before loading (its median against the station's climatology, say), since a constraint only ever sees one row.
 ::::
 
 ::::{exercise} Make Tmean required
@@ -292,18 +230,16 @@ After the build, `tmean` is nullable and the 1963 row has none. Plan the steps t
 
 ::::{solution} ex-course-databases-ch19-built-required
 :class: dropdown
-`NOT NULL` needs every row to have a value, so the suspect 1963 row needs a decision first. A curator either corrects it, as a new reading version with its history ([chapter 18](#course-databases-ch18-built)), or confirms the verdict as `fail`. A failed reading has no meaningful Tmean, so in that case `tmean` stays nullable and the contract view leaves failed rows out instead. Once every row that should have a value has one: `VALIDATE CONSTRAINT tmax_ge_tmin`, then `SET NOT NULL`, each in a migration of its own.
+`NOT NULL` needs every row to have a value, so the 1963 row needs a decision first. A curator either corrects it, as a new reading version with its history ([chapter 18](#course-databases-ch18-built)), or confirms the verdict as `fail`. A failed reading has no meaningful mean, so in that case `tmean` stays nullable and the contract view leaves failed rows out instead. Once every row that should have a value has one, run `VALIDATE CONSTRAINT tmax_ge_tmin` and then `SET NOT NULL`, each in a migration of its own.
 ::::
 
 (course-databases-ch19-built-second-case)=
 ## A second case: rules in the code that writes
 
 The station archive is loaded by a few scripts.
-A monitoring system is written by many: a daily pipeline, a review app, analysts' notebooks.
-The [plume watch](#course-databases-plume-watch) adds what that changes: the schema is declared once, in a data layer that is the only code allowed to write, and its rules are generated from the declarations.
+A monitoring system is written by many (a daily pipeline, a review app, analysts' notebooks), and the [plume watch](#course-databases-plume-watch) shows what that changes: the schema is declared once, in a data layer that is the only code allowed to write, and the constraints and migrations are generated from those declarations.
 
-**The models are the schema.**
-Each table, column, key and constraint is declared once in Python; the DDL and the migrations are derived from it.
+In that style each table is a model, and its rules sit on it:
 
 ```python
 class Candidate(Base):
@@ -325,21 +261,19 @@ class Candidate(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 ```
 
-**Naming conventions** give every constraint a predictable name, so a later migration can drop it by name on every machine.
-**Server defaults** (`server_default=`) hold for every writer; a Python-side `default=` only for rows the ORM writes.
-
-**A migration is reviewed, then tested.**
-Autogenerate turns a renamed `score` into a dropped column and an empty new one; a person edits the draft into a rename.
-In CI, the migrations run on an empty database and the result is compared with the models, so the two cannot drift: geoapps does this as its gate A1 ([geoapps' data model](https://github.com/jejjohnson/geoapps/blob/main/docs/design/03-data-model.md)).
+Two details matter as much as the constraints.
+A naming convention gives every constraint a predictable name, so a later migration can drop it by name on every machine, and a server-side default (`server_default=`) holds for every writer, whereas a Python-side `default=` only applies to rows the ORM itself writes.
+The migrations are then tested in CI by running them on an empty database and comparing the result with the models, so the two cannot drift apart; geoapps does exactly this as its gate A1 ([geoapps' data model](https://github.com/jejjohnson/geoapps/blob/main/docs/design/03-data-model.md)).
+So the rules are the same as for the station archive, and the difference is only that they are written once, in code, where every writer has to pass through them.
 
 (course-databases-ch19-built-gave)=
 ## What the chapter gave back
 
-The archive's tables now refuse what is impossible, keep what is doubtful with a verdict beside it, and change behind a contract readers can rely on.
-[Chapter 13](#course-databases-ch13) builds the analytical views on top of the contract; [chapter 25](#course-databases-ch25) hands them to the apps.
+The archive's tables now refuse what is impossible, keep what is doubtful with a verdict beside it, and change behind a contract that readers can rely on.
+[Chapter 13](#course-databases-ch13) builds the analytical views on top of that contract, and [chapter 25](#course-databases-ch25) hands them to the apps.
 
 :::{admonition} Sources and status
 :class: dropdown
-Built on 11 December 2026 from the chapter card ([](#course-databases-ch19)) and the concept docs folded into the course earlier the same day: "Relational records", chapter 3 (constraints are rules), "ORMs and the data layer", chapters 3–5 (declaring models, what stays SQL, migrations), and the plume-watch example ([](#course-databases-plume-watch)). The format is [](#design-built-chapters).
-The build ran on PostgreSQL 16.15 with illustrative readings; the table in the build section is its output. The exercise solutions and the second case's Python (SQLAlchemy 2.0, not checked against a version) were not run.
+Built on 11 December 2026 from the chapter card ([](#course-databases-ch19)) and the concept docs folded into the course earlier the same day: "Relational records", chapter 3 (constraints are rules), "ORMs and the data layer", chapters 3 to 5 (declaring models, what stays SQL, migrations), and the plume-watch example ([](#course-databases-plume-watch)). The format is [](#design-built-chapters).
+Every code block in the chapter's body ran on PostgreSQL 16.15 with illustrative readings, and the results quoted are its output (including the failed backfill). The exercise solutions and the second case's Python (SQLAlchemy 2.0, not checked against a version) were not run.
 :::

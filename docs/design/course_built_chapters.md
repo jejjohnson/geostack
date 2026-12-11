@@ -2,7 +2,7 @@
 title: "Built chapters: from a chapter card to a chapter page"
 subtitle: "Design · working page · how a course chapter grows from its card into a page you can learn from"
 short_title: "Built chapters"
-description: "The format for built course chapters: one page per chapter beside the course's syllabus, in a fixed order (TL;DR, where it sits, concepts, trade-offs, the build on the course's running example, pitfalls, exercises, what it gave back), with the course's own running example as the main thread and a second case only where it teaches something the first cannot. The pilot is three chapters of the databases course."
+description: "The format for built course chapters: one prose-led page per chapter beside the course's syllabus, starting from a concrete problem on the course's own running example, with every idea explained in paragraphs and the build spread through them, carried by a template (docs/templates/built-chapter.md) and a skill (build-course-chapter). The pilot is three chapters of the databases course, with chapter 18 as the worked example."
 label: "design-built-chapters"
 date: 2026-12-11
 ---
@@ -18,10 +18,11 @@ It records the format, the rules that keep built chapters consistent across cour
 
 :::{important} TL;DR
 - **One page per built chapter**, beside the course page: `docs/courses/course_<course>_ch<N>.md`, label `course-<course>-ch<N>-built`, a child of the course in the toc. The course page stays the syllabus; its card gains a note that links the built page.
-- **A fixed order of sections:** TL;DR, where the chapter sits, concepts, trade-offs, the build, pitfalls, exercises, a second case (optional), what the chapter gave back, sources.
+- **Prose first.** Every idea is explained in paragraphs, on the running example; code, equations and the odd table sit inside the prose, introduced before and interpreted after. This is the rule the pilot's first draft broke, and the one that matters most.
+- **A fixed shape:** TL;DR, the problem the chapter starts from, three to five idea sections with the build spread through them, choosing between options, where it goes wrong, exercises, a second case (optional), what the chapter gave back, sources.
 - **The course's own running example is the main thread.** A second case appears only where it teaches something the main example cannot, and says so.
-- **Every concept is explained, not listed:** a bold name, then two to four sentences that say what it is, why it matters here and what it costs.
-- **The build is code that runs on the running example,** in the course's code conventions, with the symbols defined first and the units on every line.
+- **The build is code that runs on the running example,** in the course's code conventions, in short blocks inside the prose, and every number on the page comes from that run.
+- **A template and a skill carry it:** `docs/templates/built-chapter.md` and the `build-course-chapter` skill; [](#course-databases-ch18-built) is the worked example.
 - **Pilot:** databases chapters 2, 18 and 19. Read on the live site before any more are built.
 :::
 
@@ -47,21 +48,25 @@ course_databases.md            the syllabus: one card per chapter
 (design-built-chapters-format)=
 ## The format
 
-| Section | What it holds | Comes from |
-| --- | --- | --- |
-| Frontmatter and abstract | title, subtitle `GeoStack · <Course> · chapter N, built · <date>`, a short title `N · <name>`, an abstract that names the card it builds | the card |
-| TL;DR | five to seven bullets: the chapter's claims, each one a sentence a reader could repeat | the page |
-| Where the chapter sits | the running example's stage this chapter serves, what it builds on, what builds on it, and what of the card it leaves out | the card's stages and builds-on |
-| Concepts | one bold name per concept, each explained in two to four sentences, with the running example in the explanation; tables where a concept has several cases | the card's concepts line, expanded |
-| Trade-offs | one or more tables: choice, what it gains, what it costs | the card's trade-offs line, expanded |
-| The build | the card's build step, done on the running example: symbols first, then code in the course's conventions, then what the result shows | the card's build and sketch |
-| Pitfalls | each pitfall of the card as a caution with the reason it bites and the fix | the card's pitfall |
-| Exercises | three to five, each with a folded solution; at least one design question and one query to write | new |
-| A second case | optional: the same patterns on another example, only where it teaches what the main one cannot | the plume-watch material, for the courses it was folded into |
-| What the chapter gave back | what the running example now has that it did not before, and which chapters use it next | the page |
-| Sources and status | where the content came from, and what was and was not run | the page |
+A built chapter reads like a chapter of a good textbook: it starts from a concrete situation on the course's running example, a person with a question and a number that changed, and every section after it helps answer that question, with the last one answering it outright.
+The template, `docs/templates/built-chapter.md`, gives the shape and the `build-course-chapter` skill the steps; [](#course-databases-ch18-built) is the page to read before writing one.
 
-The lead of a section may open with an everyday analogy when the idea is new to most readers (a library catalogue for records and pointers, a cloakroom ticket for keys), as the concept docs did; it is never longer than two sentences.
+| Section | What it holds |
+| --- | --- |
+| Frontmatter, abstract and TL;DR | the card it builds, the problem, and four to six claims a reader could repeat, the last one with the build's number |
+| The problem | two or three paragraphs: the situation, why a naive approach fails, and the question; then where the chapter sits in the course |
+| Three to five idea sections | each idea in paragraphs (what it is, why the problem needs it, what it costs), with its part of the build inside: a sentence before each code block and the run's result after it |
+| Choosing between options | trade-off pairs in prose, the other options in a sentence each, and a stated opinion |
+| Where it goes wrong | one short paragraph per mistake: what people do, why it bites, what to do instead; a pitfall the build hit comes first |
+| Exercises | three to five, each with a worked solution in sentences |
+| A second case | optional, only where it teaches what the main example cannot |
+| What the chapter gave back, sources | what the running example now has, which chapters use it next, and what ran |
+
+**The prose.**
+Every idea is explained in sentences; a bold term appears once, inside the sentence that defines it.
+Bold-label fragments, tables standing in for explanations, and a folded block of code followed by a table of results are what this format replaces: the pilot's first draft was written that way and read as scaffolding.
+Equations are introduced by a sentence and followed by a "where …" clause and one "Intuitively, …" sentence.
+The voice is the stack author's teaching voice: "we" walking the reader through, "I" for a judgement, plain words, sentences of uneven length, parentheses for glosses, and no em dashes.
 
 (design-built-chapters-rules)=
 ## Rules
@@ -87,6 +92,6 @@ The lead of a section may open with an everyday analogy when the idea is new to 
 | Chapter | Page | Status |
 | --- | --- | --- |
 | Operators 0, 1, 2 | `course_operators_ch0.md` to `ch2.md` | built before this page; they follow their own derivation-first variant of the format |
-| Databases 2 · Schema design | `course_databases_ch2.md` | pilot |
-| Databases 18 · Versioning, time travel and lineage | `course_databases_ch18.md` | pilot |
-| Databases 19 · Data quality, constraints and schema evolution | `course_databases_ch19.md` | pilot |
+| Databases 2 · Schema design | `course_databases_ch2.md` | pilot, rewritten to the prose format |
+| Databases 18 · Versioning, time travel and lineage | `course_databases_ch18.md` | pilot, the worked example of the format |
+| Databases 19 · Data quality, constraints and schema evolution | `course_databases_ch19.md` | pilot, rewritten to the prose format |

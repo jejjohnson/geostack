@@ -272,6 +272,7 @@ agent can read and follow them), and two read-only review checklists in
 | Add or update a jupytext or marimo notebook | `add-notebook` |
 | Reproduce the results, or debug a pipeline that does not reproduce | `reproduce-results` |
 | Write up methods and results in the MyST docs, cite, update `CITATION.cff` | `write-up-results` |
+| Build a course chapter as a prose-led page from its card | `build-course-chapter` (template `docs/templates/built-chapter.md`) |
 | Verify before a PR | `pre-pr-check` |
 | Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`); in any stack repository, `review`, in `plugins/geostack/skills/`, with its seven reviewers in `plugins/geostack/agents/` |
 | Write a squash commit message | `squash-commit` |
