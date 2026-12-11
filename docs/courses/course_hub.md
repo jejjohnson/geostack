@@ -362,7 +362,7 @@ In the order of the layers, foundations first: for each course, the question it 
 
 > How does the computation run many times, on many machines, reliably?
 
-{span .gs-co-meta}`21 chapters · 15 core · 6 parts · computing`
+{span .gs-co-meta}`22 chapters · 15 core · 6 parts · computing`
 
 **Foundations.** Why one run becomes many, what the machine underneath costs, and the boundary between host code and compiled code that every later chapter has to respect. {span .gs-co-topics}`Many runs, the machine, the jit boundary.`
 

@@ -46,6 +46,11 @@ The numbered markers are the six {term}`stages <stage>` of the running example, 
 
 Running-example data: PlumeViewer's products (enhancement tiles, plume outlines, infrastructure, persistency) over the [data-structures](#course-data-structures) course's methane data model; [UNEP Eye on Methane (MARS)](https://methanedata.unep.org) and the [Carbon Mapper data portal](https://data.carbonmapper.org/) as public sources; [geoapps](https://github.com/jejjohnson/geoapps). GeoBench cards: atm.ch4.\*. Other projects for this course are in the [capstone bank](#course-capstone-bank).
 
+(course-geo-apps-plume-watch)=
+:::{note} A second, smaller example: the plume watch
+Some chapters carry a dropdown titled "The plume watch": a small team's daily methane watch over the Permian, here asking how its review app writes labels and who may write what. The example is introduced in the [databases course](#course-databases-plume-watch).
+:::
+
 (course-geo-apps-contents)=
 ## Nineteen chapters and a capstone
 
@@ -1123,6 +1128,79 @@ def require(role: str):
 ```
 ::::
 
+(course-geo-apps-pw-r7)=
+::::::{dropdown} The plume watch · Who may do what
+
+*The database, not the app, decides who may write what* · plume-watch stages: Review, Notify
+
+A building's doors check badges, not the receptionist's memory. If only the web app knows that labellers may not edit plumes, then a grid tool, a notebook or a `psql` session opened by the same person can. Put the rules on the doors: roles and grants for tables and columns, row-level security for rows, and one session setting that says which person is acting.
+
+**Concepts**
+
+- **Roles are groups.** `labeller`, `attributor`, `analyst`, `pipeline` and `public_export` are roles that cannot log in. People log in through the app, whose login role switches to one of these per request.
+- **Grants** are per schema, table and column: everyone inside reads everything; each role writes only its own tables; a labeller updates only some columns of a label.
+- **Row-level security** filters rows by a policy: a private note is visible to its author only.
+- **The actor.** The app sets one setting per transaction, `app.actor`, to the person's identity (a Keycloak subject). `created_by`, `reviewer`, the audit trail and the policies all read it through one function, `audit.actor()`, which falls back to the database user for pipelines and `psql`.
+- **`SET LOCAL`** scopes the role and the actor to the transaction, so a pooled connection never leaks one person's identity into the next request.
+
+**Trade-offs**
+
+| Where access is checked | Gains | Costs |
+| --- | --- | --- |
+| database roles, grants, RLS | holds for every client; auditable | roles to manage; errors to translate |
+| app only, one powerful DB user | simple | any other client bypasses everything |
+| one DB user per person | exact | thousands of roles; poor with connection pools |
+
+**Example**
+
+```sql
+-- the actor: the person if the app said so, else the database user
+CREATE FUNCTION audit.actor() RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT coalesce(nullif(current_setting('app.actor', true), ''), session_user)
+$$;
+
+CREATE ROLE labeller NOLOGIN;
+GRANT USAGE ON SCHEMA obs TO labeller;
+GRANT SELECT ON ALL TABLES IN SCHEMA obs TO labeller;
+GRANT INSERT ON obs.label TO labeller;
+GRANT UPDATE (decision, mask, confidence, comment, lock_version) ON obs.label TO labeller;
+
+-- private notes are their author's
+ALTER TABLE team.note ENABLE ROW LEVEL SECURITY;
+CREATE POLICY note_read ON team.note FOR SELECT
+  USING (visibility = 'team' OR author = audit.actor());
+
+-- what the app does at the start of each request
+BEGIN;
+SET LOCAL app.actor = 'kc|7f3a...';     -- the person
+SET LOCAL ROLE labeller;                -- what they may do
+-- ... the request's reads and writes ...
+COMMIT;
+```
+
+:::{caution} Pitfall
+A view or function runs with the rights of the role that calls it, unless declared otherwise. A public view that calls a helper function reading `infra` will fail for `public_export`, which may not read `infra`, even though the view itself is granted. The campaign schema hit exactly this in its tests: `app.public_plume` called `infra.operator_at()`. Either join the tables directly inside the view (views run with their owner's rights for the tables they name), or declare the function `SECURITY DEFINER` with a fixed `search_path`, and know that it then bypasses the caller's grants.
+:::
+
+::::{exercise} Plume watch
+:label: course-geo-apps-pw-r7-ex
+:nonumber:
+The public site must show confirmed plumes with their rate, but no operator, no notification, and no rate from a provider whose licence forbids republishing. Which role does the site use, what is it granted, and where does the licence rule live?
+::::
+
+::::{solution} course-geo-apps-pw-r7-ex
+:class: dropdown
+A `public_export` role, granted `USAGE` on the `app` schema and `SELECT` on one view, `app.public_plume`, and nothing else. The licence rule lives in the view's `WHERE` and `CASE` clauses, reading the licence from the dataset table, so it holds for any client that uses the role. Granting the role the underlying tables, even read-only, would let it see the operator.
+
+```sql
+CREATE ROLE public_export NOLOGIN;
+GRANT USAGE ON SCHEMA app TO public_export;
+GRANT SELECT ON app.public_plume TO public_export;
+```
+::::
+
+::::::
+
 (course-geo-apps-ch10)=
 ### 10 · Signed URLs and private data
 
@@ -1450,6 +1528,189 @@ def decide(d: Decision, user: User = Depends(require("validator")), db=Depends(g
         )
 ```
 ::::
+
+(course-geo-apps-pw-r6)=
+::::::{dropdown} The plume watch · People editing rows
+
+*Rows people edit need locks, history and allowed moves* · plume-watch stages: Review, Notify
+
+Pipelines append; people edit. Two analysts open the same label at 10:00; one saves at 10:05, the other at 10:07 without having seen the first change. A notification is marked `closed` before it was ever `sent`. Neither is a bug in the code that wrote it: both are rules the schema did not state.
+
+**Concepts**
+
+- **Transactions** make a group of writes all-or-nothing. A scene's rows and its run's status commit together or not at all ([databases ch. 17](#course-databases-ch17)).
+- **Lost updates.** Under the default `READ COMMITTED`, the second analyst's save silently overwrites the first. Transactions do not prevent this, because the two edits are in different transactions minutes apart.
+- **Optimistic locking.** Each editable row carries `lock_version`. A save says "update this row *if it is still at the version I read*": `UPDATE ... WHERE id = $1 AND lock_version = $2`. Zero rows updated means someone else saved first; the app tells the person instead of overwriting.
+- **State machines as data.** A notification moves `draft → ready → sent → acknowledged → responded → closed`, with a few side paths. Store the allowed moves as rows, and a trigger refuses any move not in the table and logs every move with who made it and why.
+
+Write S for the set of states and T ⊆ S × S for the allowed moves. A change from s to s′ is accepted exactly when
+
+```{math}
+(s, s') \in T
+```
+
+and T is a table, so changing the process is an `INSERT`, not a deploy.
+
+**Trade-offs**
+
+| Concurrency control | Gains | Costs |
+| --- | --- | --- |
+| optimistic (`lock_version`) | no locks held while a person thinks; detects every conflict | the second person must redo their edit |
+| pessimistic (`SELECT ... FOR UPDATE`) | no conflicts | a lock held for minutes blocks everyone |
+| last write wins | simplest | silent data loss |
+| field-level merge | fewer conflicts | complex; rarely worth it for review data |
+
+**Example**
+
+```sql
+CREATE TABLE attr.notification_transition (
+  from_state text, to_state text, PRIMARY KEY (from_state, to_state)
+);
+INSERT INTO attr.notification_transition VALUES
+  ('draft', 'ready'), ('ready', 'draft'), ('ready', 'sent'),
+  ('sent', 'acknowledged'), ('sent', 'responded'), ('sent', 'no_response'),
+  ('acknowledged', 'responded'), ('responded', 'closed'), ('no_response', 'closed');
+
+CREATE FUNCTION attr.notification_guard() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.state IS DISTINCT FROM OLD.state AND NOT EXISTS (
+       SELECT 1 FROM attr.notification_transition
+       WHERE from_state = OLD.state AND to_state = NEW.state) THEN
+    RAISE EXCEPTION '% to % is not allowed', OLD.state, NEW.state
+      USING ERRCODE = 'check_violation';
+  END IF;
+  -- the lock: a trigger bumps the version, so no client can forget to
+  NEW.lock_version := OLD.lock_version + 1;
+  INSERT INTO attr.notification_event (notification_id, from_state, to_state, actor, note)
+  VALUES (NEW.id, OLD.state, NEW.state, audit.actor(), current_setting('app.note', true));
+  RETURN NEW;
+END $$;
+
+-- a save from the review app: succeeds only at the version the person read
+UPDATE attr.notification
+SET state = 'sent'
+WHERE id = $1 AND lock_version = $2;     -- 0 rows: someone saved first
+```
+
+:::{caution} Pitfall
+If the application bumps `lock_version` and a trigger bumps it too, every save adds two and every check fails. Give the counter one owner. When the database owns it, as here, the ORM must be told not to bump it ([Editing from apps](#course-geo-apps-pw-o7) shows how).
+:::
+
+::::{exercise} Plume watch
+:label: course-geo-apps-pw-r6-ex
+:nonumber:
+A reviewer can change a label's decision, mask, confidence and comment, but never which candidate it labels. Two reviewers may label the same candidate, one label each. Write the constraints, the column-level grant and the guarded update.
+::::
+
+::::{solution} course-geo-apps-pw-r6-ex
+:class: dropdown
+```sql
+CREATE TABLE obs.label (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  candidate_id  uuid NOT NULL REFERENCES obs.candidate ON DELETE CASCADE,
+  decision      text NOT NULL CHECK (decision IN ('plume', 'not_plume', 'artefact', 'unsure')),
+  mask          geometry(MultiPolygon, 4326),
+  confidence    smallint CHECK (confidence BETWEEN 1 AND 3),
+  comment       text,
+  reviewer      text NOT NULL DEFAULT audit.actor(),
+  lock_version  integer NOT NULL DEFAULT 1,
+  CHECK (decision <> 'plume' OR mask IS NOT NULL),
+  UNIQUE (candidate_id, reviewer)
+);
+GRANT INSERT ON obs.label TO labeller;
+GRANT UPDATE (decision, mask, confidence, comment, lock_version) ON obs.label TO labeller;
+
+UPDATE obs.label
+SET decision = $3, mask = $4, confidence = $5, comment = $6
+WHERE id = $1 AND lock_version = $2;
+```
+
+The column grant is what stops a labeller moving a label to another candidate: `candidate_id` is not in the list. Grants come next.
+::::
+
+::::::
+
+(course-geo-apps-pw-o7)=
+::::::{dropdown} The plume watch · Editing from apps
+
+*People edit objects, and conflicts must surface* · plume-watch stages: Review, Notify
+
+A person reads a label, thinks for five minutes, and saves. In those five minutes someone else may have saved the same label. The schema already refuses a stale write ([People editing rows](#course-geo-apps-pw-r6)); the app's job is to send the version the person saw, and to turn a refusal into a message instead of a crash or, worse, a silent overwrite.
+
+**Concepts**
+
+- **One session per request.** Open it when the request arrives, set the person's role and actor, commit or roll back, close. Nothing is cached between requests.
+- **Version column.** Telling the ORM that `lock_version` is the row's version makes every `UPDATE` include `AND lock_version = <the value loaded>`, and raise `StaleDataError` when it matches no row.
+- **Who bumps the version.** If the database bumps it in a trigger, the ORM must not: `version_id_generator=False` makes it check the old value and read the new one back. If the ORM bumps it, there must be no trigger. One owner.
+- **Two checks, two races.** The form carries the version the person saw; the app compares it with the freshly loaded row (catches edits during the five minutes), then the ORM's `WHERE` catches edits between that load and the commit.
+- **Conflicts are a result, not an error.** The function returns or raises a named conflict, and the app shows the other person's change.
+
+**Trade-offs**
+
+| Conflict handling | Gains | Costs |
+| --- | --- | --- |
+| refuse and show both versions | nothing lost; the person decides | the second person redoes some work |
+| refuse and reload silently | simple | the second person's edit is lost without them knowing |
+| merge field by field | fewer refusals | complex; surprising for linked fields (decision and mask) |
+| lock while editing | no conflicts | locks held while a person thinks; abandoned locks |
+
+**Example**
+
+```python
+# watchdb/models/obs.py
+class Label(Base):
+    __tablename__ = "label"
+    __table_args__ = (UniqueConstraint("candidate_id", "reviewer"), {"schema": "obs"})
+    id: Mapped[uuid.UUID] = mapped_column(
+        primary_key=True, server_default=func.gen_random_uuid()
+    )
+    candidate_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("obs.candidate.id"))
+    decision: Mapped[str]
+    comment: Mapped[str | None]
+    # bumped by a database trigger; the ORM only checks it
+    lock_version: Mapped[int] = mapped_column(server_default=text("1"))
+
+    __mapper_args__ = {"version_id_col": lock_version, "version_id_generator": False}
+
+
+# watchdb/queries/review.py
+class LabelConflict(Exception):
+    """Someone else saved this label after it was opened."""
+
+
+def save_label(session, label_id, *, seen_version, decision, comment=None) -> int:
+    label = session.get(Label, label_id)
+    # check 1: an edit while the person was reading
+    if label.lock_version != seen_version:
+        raise LabelConflict(str(label_id))
+    label.decision = decision
+    label.comment = comment
+    try:
+        # check 2: an edit between the load and this commit
+        session.commit()
+    except StaleDataError as error:
+        session.rollback()
+        raise LabelConflict(str(label_id)) from error
+    return label.lock_version
+```
+
+:::{caution} Pitfall
+`expire_on_commit=True` (the default) expires every loaded attribute at commit, so the first attribute read after `save_label` returns triggers a new `SELECT`, which fails if the session is already closed. For request-scoped sessions in an app, `expire_on_commit=False` keeps the saved object readable for the response.
+:::
+
+::::{exercise} Plume watch
+:label: course-geo-apps-pw-o7-ex
+:nonumber:
+An attributor accepts an attribution and, in the same action, moves the notification it belongs to from `draft` to `ready`. Both rows carry `lock_version`. Write the function's outline: what it loads, what it checks, what can conflict, and what the person sees if it does.
+::::
+
+::::{solution} course-geo-apps-pw-o7-ex
+:class: dropdown
+One session, one transaction. Load both rows; compare each `lock_version` with the versions the form carried; set the attribution's status and the notification's state; commit. Three things can refuse it: either version check (someone else edited either row), and the state-machine trigger (the notification is no longer in `draft`). All three roll back the whole action, so the attribution is never accepted with the notification left behind. The person sees which row changed and its current values, then decides again.
+::::
+
+::::::
 
 (course-geo-apps-ch14)=
 ### 14 · Attribution
