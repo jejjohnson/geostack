@@ -575,7 +575,7 @@ An interpreter can translate sentence by sentence, or can sit with you through a
 - **ORM** maps a class to a table and an instance to a row. A **session** holds the instances you loaded or added.
 - **Identity map.** Within one session, one row is one object: loading candidate 42 twice returns the same instance, so two pieces of code cannot hold conflicting copies.
 - **Unit of work.** You change attributes; the session records what changed and, at `flush` or `commit`, emits the `INSERT`s and `UPDATE`s in dependency order.
-- **Relationships and loading.** `label.candidate` follows a foreign key. By default it is loaded the first time you touch it (lazy), which is convenient and, in loops, slow ([Reading](#course-databases-pw-o8)).
+- **Relationships and loading.** `label.candidate` follows a foreign key. By default it is loaded the first time you touch it (lazy), which is convenient and, in loops, slow ([Reading](#course-databases-ch13-built-second-case)).
 
 **Trade-offs**
 
@@ -1085,6 +1085,10 @@ obs_sited = duckdb.sql("""
 
 An earthquake, a lightning strike and a heatwave are events: a place, a time and a size. Event data is mostly appended, and every event should say where it came from.
 
+:::{seealso}
+This chapter is built: [definitions, verdicts and lineage](#course-databases-ch8-built) teaches events on the station archive, from gaps and islands to a lineage graph a recursive query can walk.
+:::
+
 Builds on
 : [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2); [7 · Moving objects: trajectories, swaths and footprints](#course-databases-ch7)
 
@@ -1147,109 +1151,6 @@ FROM hot GROUP BY station_id, run_key HAVING count(*) >= 3
 """).df()
 ```
 ::::
-
-(course-databases-pw-r5)=
-::::::{dropdown} The plume watch · Lineage as a graph in tables
-
-*Provenance is a graph you can store in two tables* · plume-watch stages: Ingest, Detect, Report
-
-A family tree is people and parent links; you never store "great-grandparent" because you can walk the links. Lineage is the same: runs and products, plus which products each run read and wrote. Every question of the form "what was this made from" is a walk.
-
-**Concepts**
-
-- **Nodes of two kinds.** A *product* is a thing that exists (a file, a snapshot, a STAC item). A *run* is a thing that happened (one execution of one recipe). Lineage is a bipartite graph between them.
-- **Edges with a role.** `run_io (run_id, product_id, role)` with role `input` or `output`. A run with no inputs is an ingest; a product with no producing run came from outside.
-- **Recipes.** A run executes a *recipe*: the pipeline's configuration, stored as data and identified by a hash of it. Two runs of the same recipe on the same inputs should give the same outputs.
-- **Upstream is a recursive query.** From a product, step to the run that wrote it, then to that run's inputs, and repeat.
-- **"Done" is a query, not a flag.** A scene is processed under a recipe when a succeeded run of that recipe has the scene's product as an input. Late arrivals, backfills and new model versions all reduce to the same question.
-
-Write P for products, R for runs, and E ⊆ R × P × {in, out} for the edges. The products upstream of p are the smallest set U(p) with:
-
-```{math}
-U(p) = \{\, q : \exists\, r \in R,\ (r, p, \mathrm{out}) \in E,\ (r, q, \mathrm{in}) \in E \,\} \;\cup \bigcup_{q \in U(p)} U(q)
-```
-
-**Trade-offs**
-
-| Where lineage lives | Gains | Costs |
-| --- | --- | --- |
-| two tables in the records database | joins with everything else; one backup | recursive SQL for deep walks |
-| a graph database | fast deep traversal | a second source of truth |
-| the orchestrator's metadata | free | pruned, tool-specific, not joinable with observations |
-| OpenLineage events to a collector | a standard | a pipeline of its own to run |
-
-**Example**
-
-```sql
-CREATE TABLE lineage.recipe (
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  name          text NOT NULL,
-  content_hash  char(64) NOT NULL UNIQUE,   -- hash of definition and params
-  definition    jsonb NOT NULL,
-  params        jsonb NOT NULL DEFAULT '{}'
-);
-CREATE TABLE lineage.run (
-  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  recipe_id   uuid NOT NULL REFERENCES lineage.recipe,
-  status      text NOT NULL CHECK (status IN ('running', 'succeeded', 'failed')),
-  started_at  timestamptz, finished_at timestamptz
-);
-CREATE TABLE lineage.product (
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  kind          text NOT NULL,              -- 'radiance', 'enhancement'
-  stac_item_id  text NOT NULL UNIQUE,
-  href          text NOT NULL,
-  snapshot_id   text                        -- Icechunk, when it is an array store
-);
-CREATE TABLE lineage.run_io (
-  run_id      uuid NOT NULL REFERENCES lineage.run ON DELETE CASCADE,
-  product_id  uuid NOT NULL REFERENCES lineage.product,
-  role        text NOT NULL CHECK (role IN ('input', 'output')),
-  PRIMARY KEY (run_id, product_id, role)
-);
-
--- U(p): everything a product was made from, however many runs back
-WITH RECURSIVE up (product_id, depth) AS (
-  SELECT $1::uuid, 0
-  UNION
-  SELECT i.product_id, up.depth + 1
-  FROM up
-  JOIN lineage.run_io o ON o.product_id = up.product_id AND o.role = 'output'
-  JOIN lineage.run_io i ON i.run_id = o.run_id AND i.role = 'input'
-  WHERE up.depth < 50
-)
-SELECT product_id, min(depth) FROM up WHERE depth > 0 GROUP BY product_id;
-```
-
-:::{caution} Pitfall
-A `processed boolean` column on the scene table answers "done" for one recipe only. The day the detector changes, every scene is still marked done, and nothing reruns. Keep the answer in the graph (a succeeded run of *this* recipe read *this* scene) and it stays right as recipes change.
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-r5-ex
-:nonumber:
-Write the query that returns the scenes in a list of granule IDs that have *not* been processed by a given recipe, using only `run`, `run_io` and `product`.
-::::
-
-::::{solution} course-databases-pw-r5-ex
-:class: dropdown
-```sql
-SELECT g.granule_id
-FROM unnest($2::text[]) AS g(granule_id)
-WHERE NOT EXISTS (
-  SELECT 1
-  FROM lineage.product p
-  JOIN lineage.run_io io ON io.product_id = p.id AND io.role = 'input'
-  JOIN lineage.run r ON r.id = io.run_id
-  WHERE r.recipe_id = $1 AND r.status = 'succeeded'
-    AND p.kind = 'radiance' AND p.stac_item_id = g.granule_id
-);
-```
-
-`NOT EXISTS` rather than `NOT IN`: if the subquery ever returns a NULL, `NOT IN` returns nothing at all.
-::::
-
-::::::
 
 (course-databases-ch9)=
 ### 9 · Hierarchies: roll-up, drill-down and multiscale keys
@@ -1547,6 +1448,10 @@ knn = duckdb.sql("""
 
 A running total, the rank of a source within its basin, the change since last month: analytical questions look at a row together with its neighbours, and window functions let one query see them.
 
+:::{seealso}
+This chapter is built: [windows, frames, cubes and views that go stale](#course-databases-ch13-built) teaches analytical SQL on the station archive, from a dashboard and a notebook that disagree.
+:::
+
 Builds on
 : [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1); [11 · Query processing: algebra, joins and plans](#course-databases-ch11)
 
@@ -1611,178 +1516,6 @@ ranked = duckdb.sql("""
 """).df()
 ```
 ::::
-
-(course-databases-pw-r8)=
-::::::{dropdown} The plume watch · Views as contracts
-
-*Apps read views, so the views are the contract* · plume-watch stages: Report
-
-A shop window shows what is for sale without letting customers into the stockroom; the stockroom can be rearranged without changing the window. Views are the window. The review app, a dashboard and the public site each read a view shaped for them, and the tables behind can change as long as the views keep their columns.
-
-**Concepts**
-
-- **A view does the joins a person would do in their head.** One row per plume, with its scene, its reported rate, the model versions that found it, its accepted attribution, and the operator at the time of the overpass.
-- **One number, everywhere.** If the review app, the team grid and the dashboard read the same view, a plume count is the same in all three. Three apps with three queries give three numbers.
-- **Derived values are views, not tables.** "How healthy is the pipeline" and "is this scene done" are computed from rows other things own; storing them creates a second copy that drifts.
-- **Materialised views** store a view's result for heavy aggregates (monthly counts per country) and are refreshed on a schedule. A unique index lets `REFRESH ... CONCURRENTLY` run without blocking readers.
-- **Views carry access.** A view can be granted to a role that cannot read its tables ([Who may do what](#course-geo-apps-pw-r7)): the narrowest public contract is one view.
-
-**Trade-offs**
-
-| Reading from | Gains | Costs |
-| --- | --- | --- |
-| views | stable contract; joins in one place; access per view | a slow view slows every app; changing columns needs care |
-| tables directly | no indirection | every app re-implements joins; schema changes break apps |
-| materialised views | fast aggregates | stale between refreshes; refresh cost |
-| an API layer only | full control | every reader needs the API; SQL tools cannot read it |
-
-**Example**
-
-The Report stage counts runs per recipe, day and status, read straight from the lineage tables; nothing maintains a separate health table.
-
-```sql
-CREATE VIEW app.pipeline_health AS
-SELECT rec.name             AS recipe,
-       run.started_at::date AS day,
-       run.status,
-       count(*)             AS runs
-FROM lineage.run run
-JOIN lineage.recipe rec ON rec.id = run.recipe_id
-GROUP BY 1, 2, 3;
-
--- a heavy aggregate for dashboards, refreshed after each run
-CREATE MATERIALIZED VIEW app.monthly_country AS
-SELECT date_trunc('month', s.acquired_at) AS month, f.country,
-       count(*) AS confirmed_plumes
-FROM obs.plume p
-JOIN obs.scene s ON s.id = p.scene_id
-JOIN infra.facility f ON ST_Intersects(f.geom, p.origin)
-WHERE p.status = 'confirmed'
-GROUP BY 1, 2;
-CREATE UNIQUE INDEX ON app.monthly_country (month, country);
-REFRESH MATERIALIZED VIEW CONCURRENTLY app.monthly_country;
-```
-
-:::{caution} Pitfall
-`CREATE VIEW v AS SELECT * FROM t` fixes the column list when the view is created; a column added to `t` later does not appear. And `CREATE OR REPLACE VIEW` may add columns at the end but may not drop or rename them, so a contract change is a new view (or a versioned name), not an edit. List the columns explicitly.
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-r8-ex
-:nonumber:
-The review app needs, for each candidate awaiting review, its score, outline, scene time, detector version, and how many labels it already has. Write the view, and say which role reads it.
-::::
-
-::::{solution} course-databases-pw-r8-ex
-:class: dropdown
-```sql
-CREATE VIEW app.review_queue AS
-SELECT c.id, c.score, c.outline, s.acquired_at,
-       mv.name || ' ' || mv.version AS detector,
-       (SELECT count(*) FROM obs.label l WHERE l.candidate_id = c.id) AS labels
-FROM obs.candidate c
-JOIN obs.retrieval r ON r.id = c.retrieval_id
-JOIN obs.scene s ON s.id = r.scene_id
-JOIN lineage.model_version mv ON mv.id = c.model_version_id
-LEFT JOIN obs.plume p ON p.candidate_id = c.id
-WHERE p.id IS NULL;
-
-GRANT SELECT ON app.review_queue TO labeller;
-```
-
-The labeller reads the queue through the view and writes labels to the table: reads through the contract, writes to the owner.
-::::
-
-::::::
-
-(course-databases-pw-o8)=
-::::::{dropdown} The plume watch · Reading
-
-*Reads are named functions, not ad hoc queries* · plume-watch stages: Report
-
-The questions a monitoring system answers repeat: what is left to process, what did a plume come from, how often do analysts reject the detector. Each is a function with a name, a test and one implementation, so the same question gets the same answer in a pipeline, an audit script and a dashboard.
-
-**Concepts**
-
-- **Reads return rows, not objects,** unless the caller will edit them. A report query in Core returns tuples; loading ORM objects for it costs memory and time for nothing.
-- **The N+1 problem.** Loading 200 candidates and touching `candidate.retrieval.scene` on each issues 1 + 200 + 200 queries. Either join in one statement, or tell the ORM to load the relationship eagerly (`selectinload`, `joinedload`).
-- **Views are readable through Core** without a model: `table("pipeline_health", column(...), schema="app")` names the view, and the database does the joins ([Views as contracts](#course-databases-pw-r8)).
-- **Functions in the database** are callable too: `func.lineage.upstream(product_id).table_valued("product_id", "depth")` reads a set-returning SQL function as a table.
-- **Reads get their own role.** Dashboards and auditors connect as read-only roles, so a reporting bug cannot write.
-
-**Trade-offs**
-
-| Read path | Gains | Costs |
-| --- | --- | --- |
-| query function in the data layer | named, tested, one answer | each new question needs a function |
-| a database view | readable by non-Python tools | schema change to add one |
-| ORM objects with relationships | convenient navigation | N+1 risk; memory |
-| raw SQL in a notebook | fast exploration | the answer may differ from the function's |
-
-**Example**
-
-```python
-# watchdb/queries/audit.py
-def rejection_rate(conn: Connection):
-    """Share of reviewed candidates that were not plumes, per detector."""
-    # r = (1/N) ∑ᵢ 𝟙[decisionᵢ ≠ plume], over the N reviewed candidates
-    rejected = (Label.decision != "plume").cast(Integer)
-    stmt = (
-        select(
-            ModelVersion.registry_hash,
-            func.avg(rejected).label("rejection_rate"),
-            func.count().label("reviewed"),
-        )
-        .join(Candidate, Candidate.id == Label.candidate_id)
-        .join(ModelVersion, ModelVersion.id == Candidate.model_version_id)
-        .group_by(ModelVersion.registry_hash)
-    )
-    return list(conn.execute(stmt))
-
-
-def review_queue(session, scene_id) -> list[Candidate]:
-    """Candidates to review, with their retrieval and scene loaded up front."""
-    return session.scalars(
-        select(Candidate)
-        .join(Candidate.retrieval)
-        .where(Retrieval.scene_id == scene_id)
-        .options(selectinload(Candidate.retrieval).selectinload(Retrieval.scene))
-    ).all()
-```
-
-:::{caution} Pitfall
-An average over labels counts reviewers, not candidates: a candidate labelled by three people counts three times. Decide which unit the number is about, and aggregate in two steps if needed (one decision per candidate, then the share).
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-o8-ex
-:nonumber:
-Write `score_drift(conn)`: the weekly 99th percentile of candidate scores per detector version, by the scene's acquisition week. Which table supplies the week, and why not the candidate's `created_at`?
-::::
-
-::::{solution} course-databases-pw-o8-ex
-:class: dropdown
-```python
-def score_drift(conn: Connection):
-    week = func.date_trunc("week", Scene.acquired_at).label("week")
-    stmt = (
-        select(
-            ModelVersion.registry_hash,
-            week,
-            func.percentile_cont(0.99).within_group(Candidate.score).label("q99"),
-        )
-        .join(ModelVersion, ModelVersion.id == Candidate.model_version_id)
-        .join(Retrieval, Retrieval.id == Candidate.retrieval_id)
-        .join(Scene, Scene.id == Retrieval.scene_id)
-        .group_by(ModelVersion.registry_hash, week)
-    )
-    return list(conn.execute(stmt))
-```
-
-The week comes from `obs.scene.acquired_at`. `created_at` is when the row was written, so a backfill of last summer's scenes would all land in this week and look like a spike.
-::::
-
-::::::
 
 (course-databases-part-4)=
 ## Part IV · Storage and indexing
@@ -2008,6 +1741,10 @@ Data that many jobs write and that gets reprocessed: transactions, versions in v
 
 Two people booking the last seat must not both get it. Transactions make each change all-or-nothing and stop changes made at the same moment from trampling each other.
 
+:::{seealso}
+This chapter is built: [two loads at five in the morning](#course-databases-ch17-built) teaches transactions, isolation and idempotent upserts on the station archive, with two loaders running at once.
+:::
+
 Builds on
 : [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1); [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
 
@@ -2076,81 +1813,6 @@ with ThreadPoolExecutor(2) as pool:
 assert snapshot("tmax") == snapshot_sequential("tmax")
 ```
 ::::
-
-(course-databases-pw-o6)=
-::::::{dropdown} The plume watch · Writing from pipelines
-
-*Pipelines write rows in bulk, idempotently* · plume-watch stages: Ingest, Detect
-
-A pipeline is not a person: it writes thousands of rows, it is retried, and it is re-run on old days when a model changes. Its writes must give the same database whether a scene is processed once or five times, and a failed scene must leave nothing behind.
-
-**Concepts**
-
-- **Upsert on the natural key.** `INSERT ... ON CONFLICT (natural key) DO UPDATE ... RETURNING id` writes a new row or updates the existing one and returns the id either way. One helper serves every table.
-- **One transaction per unit of work.** Everything for one scene (snapshot, products, run inputs and outputs, scene, retrieval, candidates, the run's status) commits together. A failure rolls it all back, and the next run picks the scene up again.
-- **The caller owns the transaction.** Query functions take a connection; they never commit. The pipeline opens the transaction, so it decides what belongs together.
-- **Bytes before rows.** Write the array to object storage and get its snapshot ID first; then write the rows that point at it. A row never points at something that does not exist yet. An orphaned file from a failed scene is harmless.
-- **The actor.** Each transaction sets `app.actor` (the flow's name) so the audit trail and `created_by` record which pipeline wrote it.
-
-**Trade-offs**
-
-| Write pattern | Gains | Costs |
-| --- | --- | --- |
-| upsert per row, one transaction per scene | simple; idempotent; failure isolated per scene | one round trip per row |
-| multi-row upsert (`VALUES (...), (...)`) | fewer round trips | one bad row fails the batch |
-| `COPY` into a staging table, then merge | fastest for millions of rows | more steps; staging to clean up |
-| ORM objects and `session.add_all` | familiar | object overhead; harder idempotence |
-
-**Example**
-
-```python
-# watchdb/queries/_upsert.py
-def upsert(conn: Connection, model, values: dict, keys: list[str]) -> uuid.UUID:
-    """Insert `values`, or update the row with the same `keys`; return its id."""
-    stmt = insert(model).values(**values)
-    changed = {k: stmt.excluded[k] for k in values if k not in keys}
-    stmt = stmt.on_conflict_do_update(
-        index_elements=keys,
-        set_=changed or {keys[0]: stmt.excluded[keys[0]]},
-    )
-    return conn.scalar(stmt.returning(model.id))
-
-
-# watchdb/engine.py
-@contextmanager
-def transaction(engine, actor: str):
-    """One unit of work; app.actor names who wrote it."""
-    with engine.begin() as conn:
-        conn.execute(text("SELECT set_config('app.actor', :a, true)"), {"a": actor})
-        yield conn
-
-
-# in the pipeline: one scene, one transaction
-with transaction(engine, actor="plume-watch/daily") as conn:
-    scene_id = db.monitoring.upsert_scene(conn, sensor="EMIT", granule_id=g, ...)
-    retrieval_id = db.monitoring.upsert_retrieval(conn, scene_id=scene_id, ...)
-    for k, candidate in enumerate(candidates, start=1):
-        db.monitoring.upsert_candidate(conn, retrieval_id=retrieval_id,
-                                       component=k, **candidate)
-    db.lineage.close_run(conn, run_id, "succeeded")
-```
-
-:::{caution} Pitfall
-`ON CONFLICT DO NOTHING ... RETURNING id` returns nothing when the row already exists, so a rerun gets `None` for every scene and writes candidates with a NULL foreign key (or fails). Either update a column on conflict so `RETURNING` fires, as the helper does, or select the id afterwards.
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-o6-ex
-:nonumber:
-A wind sample is keyed by (scene, plume, source, dataset, height), where plume or source may be NULL. Will the upsert helper above update an existing sample on rerun? What does the table need for it to?
-::::
-
-::::{solution} course-databases-pw-o6-ex
-:class: dropdown
-Only if the unique constraint treats NULLs as equal. With a plain `UNIQUE`, a sample with `plume_id = NULL` never conflicts, so every rerun inserts a duplicate. Declare the constraint `NULLS NOT DISTINCT` (`UniqueConstraint(..., postgresql_nulls_not_distinct=True)`, PostgreSQL 15+); then `ON CONFLICT` on those columns matches and updates.
-::::
-
-::::::
 
 (course-databases-ch18)=
 ### 18 · Versioning, time travel and lineage
@@ -2986,5 +2648,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too.
 :::

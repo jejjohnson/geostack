@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" role="img" aria-label="Two sequence diagrams. Left, under read committed with a plain read: loader A and loader B both read 100, A writes 101, B writes 192, and A's update is lost. Right, with SELECT FOR UPDATE: A reads 100 and holds the row, B waits until A commits 101, then reads 101 and writes 193.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1d2b33; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #5b6b74; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #5b6b74; }
+.ptitle { font-size: 13.5px; font-weight: 650; }
+.panel { fill: none; stroke: #d5dde1; stroke-width: 1.2; }
+.head-a { fill: #e2e9ee; stroke: #2f4b5d; stroke-width: 1.2; }
+.head-b { fill: #ece6f4; stroke: #74569f; stroke-width: 1.2; }
+.head-row { fill: #f3e8d6; stroke: #9c6318; stroke-width: 1.2; }
+.headtext { font-size: 11.5px; font-weight: 650; }
+.life { stroke: #d5dde1; stroke-width: 2; }
+.msg-a { stroke: #2f4b5d; stroke-width: 1.4; fill: none; }
+.msg-b { stroke: #74569f; stroke-width: 1.4; fill: none; }
+.ah-a { fill: #2f4b5d; }
+.ah-b { fill: #74569f; }
+.lab { font-size: 10.5px; }
+.lab-a { fill: #2f4b5d; }
+.lab-b { fill: #74569f; }
+.val { fill: #ffffff; stroke: #9c6318; stroke-width: 1.2; }
+.valtext { font-size: 11.5px; font-weight: 700; fill: #9c6318; }
+.bad { fill: #f6e2dd; stroke: #b4442f; stroke-width: 1.4; }
+.badtext { font-size: 11.5px; font-weight: 700; fill: #b4442f; }
+.good { fill: #ddeeea; stroke: #23796d; stroke-width: 1.4; }
+.goodtext { font-size: 11.5px; font-weight: 700; fill: #23796d; }
+.wait { fill: #ece6f4; stroke: #74569f; stroke-width: 1; stroke-dasharray: 3 2; }
+.waittext { font-size: 10px; font-style: italic; fill: #74569f; }
+.lock { fill: none; stroke: #2f4b5d; stroke-width: 1.4; }
+.note { font-size: 11px; fill: #5b6b74; }
+</style>
+<text class="kicker" x="16" y="22">TWO LOADERS, ONE ROW · TIME RUNS DOWN</text>
+<text class="title" x="16" y="42">A lost update, and the lock that prevents it</text>
+<text class="sub" x="16" y="60">Loader A adds 1 day to Sevilla's count of loaded days, loader B adds 92; the count starts at 100.</text>
+<rect class="panel" x="16" y="78" width="366" height="426" rx="10"/>
+<text class="ptitle" x="30" y="102">Read, compute, write</text>
+<text class="note mono" x="30" y="119">read committed, plain SELECT</text>
+<rect class="head-a" x="36" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="76" y="152" text-anchor="middle">loader A</text>
+<line class="life" x1="76" x2="76" y1="160" y2="432"/>
+<rect class="head-row" x="159.0" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="199.0" y="152" text-anchor="middle">the row</text>
+<line class="life" x1="199.0" x2="199.0" y1="160" y2="432"/>
+<rect class="head-b" x="282" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="322" y="152" text-anchor="middle">loader B</text>
+<line class="life" x1="322" x2="322" y1="160" y2="432"/>
+<rect class="val" x="173.0" y="177" width="52" height="20" rx="5"/>
+<text class="valtext" x="199.0" y="191.5" text-anchor="middle">100</text>
+<path class="msg-a" d="M173.0,222 L72,222"/>
+<path class="ah-a" d="M72,222 l7,-4 l0,8 z"/>
+<text class="lab lab-a" x="119.5" y="216" text-anchor="middle">read → 100</text>
+<path class="msg-b" d="M225.0,262 L326,262"/>
+<path class="ah-b" d="M326,262 l-7,-4 l0,8 z"/>
+<text class="lab lab-b" x="278.5" y="256" text-anchor="middle">read → 100</text>
+<path class="msg-a" d="M80,302 L173.0,302"/>
+<path class="ah-a" d="M173.0,302 l-7,-4 l0,8 z"/>
+<text class="lab lab-a" x="119.5" y="296" text-anchor="middle">write 100 + 1</text>
+<rect class="val" x="173.0" y="317" width="52" height="20" rx="5"/>
+<text class="valtext" x="199.0" y="331.5" text-anchor="middle">101</text>
+<path class="msg-b" d="M318,360 L225.0,360"/>
+<path class="ah-b" d="M225.0,360 l7,-4 l0,8 z"/>
+<text class="lab lab-b" x="278.5" y="354" text-anchor="middle">write 100 + 92</text>
+<rect class="bad" x="173.0" y="375" width="52" height="20" rx="5"/>
+<text class="badtext" x="199.0" y="389.5" text-anchor="middle">192</text>
+<text class="badtext" x="199.0" y="424" text-anchor="middle">192: A's +1 is lost</text>
+<text class="note" x="199.0" y="442" text-anchor="middle">both read 100 before either wrote</text>
+<rect class="panel" x="398" y="78" width="366" height="426" rx="10"/>
+<text class="ptitle" x="412" y="102">Read with a lock first</text>
+<text class="note mono" x="412" y="119">SELECT … FOR UPDATE</text>
+<rect class="head-a" x="418" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="458" y="152" text-anchor="middle">loader A</text>
+<line class="life" x1="458" x2="458" y1="160" y2="432"/>
+<rect class="head-row" x="541.0" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="581.0" y="152" text-anchor="middle">the row</text>
+<line class="life" x1="581.0" x2="581.0" y1="160" y2="432"/>
+<rect class="head-b" x="664" y="136" width="80" height="24" rx="6"/>
+<text class="headtext" x="704" y="152" text-anchor="middle">loader B</text>
+<line class="life" x1="704" x2="704" y1="160" y2="432"/>
+<rect class="val" x="555.0" y="177" width="52" height="20" rx="5"/>
+<text class="valtext" x="581.0" y="191.5" text-anchor="middle">100</text>
+<path class="msg-a" d="M555.0,222 L454,222"/>
+<path class="ah-a" d="M454,222 l7,-4 l0,8 z"/>
+<text class="lab lab-a" x="501.5" y="216" text-anchor="middle">read 100, lock</text>
+<rect class="lock" x="551.0" y="210" width="60" height="132" rx="7"/>
+<text class="lab lab-a" x="545.0" y="266" text-anchor="end">A holds the lock</text>
+<rect class="wait" x="695" y="250" width="18" height="62" rx="4"/>
+<path class="msg-b" d="M698,262 L613.0,262"/>
+<path class="ah-b" d="M613.0,262 l7,-4 l0,8 z"/>
+<text class="lab lab-b" x="646.5" y="256" text-anchor="middle">read: waits</text>
+<text class="waittext" x="718" y="282">blocked</text>
+<path class="msg-a" d="M462,302 L555.0,302"/>
+<path class="ah-a" d="M555.0,302 l-7,-4 l0,8 z"/>
+<text class="lab lab-a" x="501.5" y="296" text-anchor="middle">write 101, commit</text>
+<rect class="val" x="555.0" y="317" width="52" height="20" rx="5"/>
+<text class="valtext" x="581.0" y="331.5" text-anchor="middle">101</text>
+<path class="msg-b" d="M607.0,360 L708,360"/>
+<path class="ah-b" d="M708,360 l-7,-4 l0,8 z"/>
+<text class="lab lab-b" x="660.5" y="354" text-anchor="middle">→ 101</text>
+<path class="msg-b" d="M700,400 L607.0,400"/>
+<path class="ah-b" d="M607.0,400 l7,-4 l0,8 z"/>
+<text class="lab lab-b" x="660.5" y="394" text-anchor="middle">write 101 + 92</text>
+<rect class="good" x="555.0" y="415" width="52" height="20" rx="5"/>
+<text class="goodtext" x="581.0" y="429.5" text-anchor="middle">193</text>
+<text class="goodtext" x="581.0" y="464" text-anchor="middle">193: both updates kept</text>
+<text class="note" x="581.0" y="482" text-anchor="middle">B waited 1.0 s in the build, until A committed</text>
+</svg>
