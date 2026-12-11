@@ -31,10 +31,11 @@ A PR that only changes docs or `myst.yml` runs none of the tests in CI, and no w
 
 Each workflow runs only when the PR changes something it reads, so a docs or knowledge-base PR waits for lint and the title check, not for the test suite.
 
-- `ci.yml` runs the tests when a PR changes the scripts, the tests, a submodule, the environment, or a page the tests compare with the code (`docs/api/`, the skill-shelf pages, the design prototypes and their pages). It runs on Ubuntu only; pushes to `main` add macOS.
+- `ci.yml` runs the tests when a PR changes the scripts, the tests, a submodule, the environment, or a page the tests compare with the code (`docs/api/` and the skill-shelf pages). It runs on Ubuntu only; pushes to `main` add macOS.
 - In a stack, the bottom PR (based on `main`) and the top PR run every tier; a PR in the middle runs only the unit tier (`.github/scripts/stack-position.sh`). To run every tier on a middle layer, run `gh workflow run ci.yml --ref <branch>`.
 - `knowledge.yml` tests `knowledge/`; `typecheck.yml` runs when `scripts/` or the environment changes; `experiment-report.yml` and `dvc-check.yml` run when the pipeline, its configs or its scripts change; `notebooks.yml` when a notebook changes; `citation.yml` when `CITATION.cff` changes.
 - Lint, CodeQL, the PR-title check and the labeller run on every PR.
+- The design pages' prototype tests never run in CI; run them with `make test-prototypes` when you change a prototype or its page.
 - `main` has no branch protection, so no check is required to merge.
 
 ## Label Taxonomy

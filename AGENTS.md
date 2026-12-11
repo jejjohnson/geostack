@@ -349,13 +349,8 @@ Run one test with `uv run pytest tests/test_capabilities.py -v -o addopts=`.
 
 ### Test tiers
 
-<<<<<<< HEAD
-- Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`make test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
-- CI ("CI", `ci.yml`) runs `pytest -v` with the coverage `addopts` on Ubuntu, and on macOS too for pushes to `main`; it uploads `coverage.xml` and gates nothing on it. A PR runs it only when it changes something the tests read (its `paths` filter); a PR in the middle of a stack runs the unit tier only. "What Runs On A Pull Request" in `CONTRIBUTING.md` lists every workflow's trigger.
-=======
 - Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`make test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page; a design page records a decision, often about code that has since merged upstream, so they are skipped unless asked for with `--prototypes` (`make test-prototypes`) and never run in CI. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
-- CI ("CI", `ci.yml`) runs `pixi run test` (`pytest -v` with the coverage `addopts`, every tier) on Ubuntu and macOS, uploads `coverage.xml` and gates nothing on it.
->>>>>>> test/fast-suite
+- CI ("CI", `ci.yml`) runs `pytest -v` with the coverage `addopts` on Ubuntu, and on macOS too for pushes to `main`; it uploads `coverage.xml` and gates nothing on it. A PR runs it only when it changes something the tests read (its `paths` filter); a PR in the middle of a stack runs the unit tier only. "What Runs On A Pull Request" in `CONTRIBUTING.md` lists every workflow's trigger.
 - A check over the whole stack reads each source file once per run (`skill_shelf.file_facts`, `dependency_graph._file_imports`); a new one reuses them rather than parsing the submodules again.
 - `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any
   other warning into a failure; `xfail_strict = true`.

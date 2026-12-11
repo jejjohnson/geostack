@@ -23,9 +23,6 @@ on:
       # what the tests read under the folders left out above
       - "docs/api/**"
       - "docs/design/skill_tree_*.md"
-      - "docs/design/sar_geocoding.md"
-      - "docs/design/missing_operators.md"
-      - "docs/design/prototypes/**"
       - "docs/images/overview/**"
       - "notebooks/geomodels/synthetic_ch4.py"
 
