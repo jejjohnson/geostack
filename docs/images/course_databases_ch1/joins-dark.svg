@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 426" width="780" height="426" role="img" aria-label="Inner, left, semi and anti joins of three stations with their August rows, and a lookup table with Valencia twice whose join doubles every Valencia row.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e3eaee; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #94a4ac; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #94a4ac; }
+.ptitle { font-size: 12.5px; font-weight: 650; }
+.psub { font-size: 10.5px; fill: #94a4ac; }
+.cell { fill: #172026; stroke: #2a363d; stroke-width: 1; }
+.hdr { fill: #19252d; stroke: #7ea2b9; stroke-width: 1; }
+.null { fill: #172026; stroke: #2a363d; stroke-width: 1; stroke-dasharray: 3 2; }
+.dup { fill: #33201b; stroke: #e07a62; stroke-width: 1.2; }
+.ct { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+.ht { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; font-weight: 700; fill: #7ea2b9; }
+.nt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #94a4ac; font-style: italic; }
+.dt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #e07a62; font-weight: 700; }
+.count { font-size: 11px; font-weight: 650; fill: #55b9aa; }
+.countbad { font-size: 11px; font-weight: 650; fill: #e07a62; }
+</style>
+<text class="kicker" x="16" y="22">STATIONS S AND THEIR AUGUST ROWS A · FOUR JOINS AND A FAN-OUT</text>
+<text class="title" x="16" y="42">What each join returns, row by row</text>
+<text class="sub" x="16" y="60">S: S001, S017, S233 · A: two August rows for S001, none for S017 or S233.</text>
+<text class="ptitle" x="16" y="88">Inner join  S ⋈ A</text>
+<text class="psub" x="16" y="103">one row per match</text>
+<rect class="hdr" x="16" y="112" width="72" height="20"/>
+<text class="ht" x="22" y="126">station</text>
+<rect class="hdr" x="88" y="112" width="72" height="20"/>
+<text class="ht" x="94" y="126">date</text>
+<rect class="cell" x="16" y="132" width="72" height="20"/>
+<text class="ct" x="22" y="146">S001</text>
+<rect class="cell" x="88" y="132" width="72" height="20"/>
+<text class="ct" x="94" y="146">08-03</text>
+<rect class="cell" x="16" y="152" width="72" height="20"/>
+<text class="ct" x="22" y="166">S001</text>
+<rect class="cell" x="88" y="152" width="72" height="20"/>
+<text class="ct" x="94" y="166">08-21</text>
+<text class="count" x="16" y="192">2 rows</text>
+<text class="ptitle" x="176" y="88">Left join  S ⟕ A</text>
+<text class="psub" x="176" y="103">all stations; NULL if none</text>
+<rect class="hdr" x="176" y="112" width="72" height="20"/>
+<text class="ht" x="182" y="126">station</text>
+<rect class="hdr" x="248" y="112" width="72" height="20"/>
+<text class="ht" x="254" y="126">date</text>
+<rect class="cell" x="176" y="132" width="72" height="20"/>
+<text class="ct" x="182" y="146">S001</text>
+<rect class="cell" x="248" y="132" width="72" height="20"/>
+<text class="ct" x="254" y="146">08-03</text>
+<rect class="cell" x="176" y="152" width="72" height="20"/>
+<text class="ct" x="182" y="166">S001</text>
+<rect class="cell" x="248" y="152" width="72" height="20"/>
+<text class="ct" x="254" y="166">08-21</text>
+<rect class="cell" x="176" y="172" width="72" height="20"/>
+<text class="ct" x="182" y="186">S017</text>
+<rect class="null" x="248" y="172" width="72" height="20"/>
+<text class="nt" x="254" y="186">NULL</text>
+<rect class="cell" x="176" y="192" width="72" height="20"/>
+<text class="ct" x="182" y="206">S233</text>
+<rect class="null" x="248" y="192" width="72" height="20"/>
+<text class="nt" x="254" y="206">NULL</text>
+<text class="count" x="176" y="232">4 rows</text>
+<text class="ptitle" x="336" y="88">Semi-join  S ⋉ A</text>
+<text class="psub" x="336" y="103">matched, each once</text>
+<rect class="hdr" x="336" y="112" width="72" height="20"/>
+<text class="ht" x="342" y="126">station</text>
+<rect class="cell" x="336" y="132" width="72" height="20"/>
+<text class="ct" x="342" y="146">S001</text>
+<text class="count" x="336" y="172">1 row</text>
+<text class="ptitle" x="456" y="88">Anti-join  S ▷ A</text>
+<text class="psub" x="456" y="103">stations with no match</text>
+<rect class="hdr" x="456" y="112" width="72" height="20"/>
+<text class="ht" x="462" y="126">station</text>
+<rect class="cell" x="456" y="132" width="72" height="20"/>
+<text class="ct" x="462" y="146">S017</text>
+<rect class="cell" x="456" y="152" width="72" height="20"/>
+<text class="ct" x="462" y="166">S233</text>
+<text class="count" x="456" y="192">2 rows: the silent ones</text>
+<text class="ptitle" x="16" y="268">A lookup with a key twice</text>
+<text class="psub" x="16" y="283">the region table after a renaming</text>
+<rect class="hdr" x="16" y="292" width="72" height="20"/>
+<text class="ht" x="22" y="306">province</text>
+<rect class="hdr" x="88" y="292" width="72" height="20"/>
+<text class="ht" x="94" y="306">region</text>
+<rect class="cell" x="16" y="312" width="72" height="20"/>
+<text class="ct" x="22" y="326">Sevilla</text>
+<rect class="cell" x="88" y="312" width="72" height="20"/>
+<text class="ct" x="94" y="326">Andalucía</text>
+<rect class="dup" x="16" y="332" width="72" height="20"/>
+<text class="dt" x="22" y="346">Valencia</text>
+<rect class="dup" x="88" y="332" width="72" height="20"/>
+<text class="dt" x="94" y="346">C. Valenc.</text>
+<rect class="dup" x="16" y="352" width="72" height="20"/>
+<text class="dt" x="22" y="366">Valencia</text>
+<rect class="dup" x="88" y="352" width="72" height="20"/>
+<text class="dt" x="94" y="366">Comunitat</text>
+<text class="countbad" x="16" y="392">Valencia appears twice</text>
+<text class="ptitle" x="200" y="268">Stations ⋈ lookup</text>
+<text class="psub" x="200" y="283">every Valencia row comes out twice</text>
+<rect class="hdr" x="200" y="292" width="72" height="20"/>
+<text class="ht" x="206" y="306">station</text>
+<rect class="hdr" x="272" y="292" width="72" height="20"/>
+<text class="ht" x="278" y="306">province</text>
+<rect class="hdr" x="344" y="292" width="72" height="20"/>
+<text class="ht" x="350" y="306">region</text>
+<rect class="cell" x="200" y="312" width="72" height="20"/>
+<text class="ct" x="206" y="326">S002</text>
+<rect class="cell" x="272" y="312" width="72" height="20"/>
+<text class="ct" x="278" y="326">Valencia</text>
+<rect class="cell" x="344" y="312" width="72" height="20"/>
+<text class="ct" x="350" y="326">C. Valenc.</text>
+<rect class="cell" x="200" y="332" width="72" height="20"/>
+<text class="ct" x="206" y="346">S002</text>
+<rect class="cell" x="272" y="332" width="72" height="20"/>
+<text class="ct" x="278" y="346">Valencia</text>
+<rect class="cell" x="344" y="332" width="72" height="20"/>
+<text class="ct" x="350" y="346">Comunitat</text>
+<rect class="cell" x="200" y="352" width="72" height="20"/>
+<text class="ct" x="206" y="366">S009</text>
+<rect class="cell" x="272" y="352" width="72" height="20"/>
+<text class="ct" x="278" y="366">Sevilla</text>
+<rect class="cell" x="344" y="352" width="72" height="20"/>
+<text class="ct" x="350" y="366">Andalucía</text>
+<text class="countbad" x="200" y="392">2022 station-days: 280,260 → 306,531</text>
+</svg>
