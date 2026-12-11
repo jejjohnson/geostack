@@ -1,0 +1,36 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on geoapps. The new detections far from
+# known sources, as scenes far from labelled sites.
+id: scenes_far_from_labelled_sites
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 200 000 candidate scenes, keep those with no labelled site within 20 km, to offer
+  the labellers new ground.
+
+question:
+  kind: element_set
+  requirement: none_within_radius
+  needs: [labelled_sites]
+
+given:
+  candidate_scene_centres: {}
+  labelled_site_locations: {}
+
+residue: [sites_labelled_as_empty]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: unlabelled
+    status: accepted
+    connective: then
+    clauses:
+      - keep_scenes_away_from_labels
+
+alternatives:
+  - Rank the scenes by distance to the nearest labelled site and offer the farthest first.

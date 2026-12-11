@@ -1,0 +1,39 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on extremes. The robust
+# background of a scene, on a station's record with sensor glitches.
+id: typical_summer_maximum_despite_glitches
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From a station's 60 summer maxima, a few of them sensor glitches tens of degrees off,
+  give the typical summer maximum and its spread.
+
+question:
+  kind: point_value
+  requirement: usual_level_and_spread
+  needs: [record]
+
+declares:
+  # Some values are glitches.
+  free_of_outliers: false
+
+given:
+  station_summer_maxima_with_glitches: {}
+
+residue: [which_values_are_glitches]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: robust
+    status: accepted
+    connective: then
+    clauses:
+      - typical_maximum_despite_glitches
+
+alternatives:
+  - Flag and remove the glitches first, then take the mean, which needs a rule for what a glitch is.

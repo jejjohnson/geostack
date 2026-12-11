@@ -49,6 +49,7 @@ Settings: `tile_size` = `512`, `bimodality_test` = `ashman_d`, `minimum_d` = `2.
 - `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `map_flood_extent`, clause `classify_flooded_cells`: admitted. It is in the plan selection chose.
+- `mask_a_flood_with_a_threshold`, clause `mask_flooded_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `track_ocean_eddies`, clause `mark_eddy_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 
 ## In GeoStack

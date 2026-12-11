@@ -46,6 +46,7 @@ A step of [`connected_excess_test`](connected_excess_test.md), [`threshold_mask`
 
 - `find_heatwave_events`, clause `join_into_heatwaves`: admitted. It is in the plan selection chose.
 - `list_upstream_facilities`, clause `list_upstream_by_hops`: wrong answer (asked for by_hops_from_start; it gives one_group_per_connected_region).
+- `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: wrong answer (asked for by_hops_from_start; it gives one_group_per_connected_region).
 - `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives one_group_per_connected_region).
 - `track_ocean_eddies`, clause `label_eddies_each_day`: admitted. It is in the plan selection chose.
 

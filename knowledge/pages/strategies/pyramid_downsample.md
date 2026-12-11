@@ -46,6 +46,7 @@ c^(ℓ+1)_{i,j} = ¼ (c^(ℓ)_{2i,2j} + c^(ℓ)_{2i+1,2j} + c^(ℓ)_{2i,2j+1} + 
 ## Where it is used
 
 - `coarsen_a_plume_to_a_model_grid`, clause `coarsen_to_model_grid`: admitted. It is in the plan selection chose.
+- `next_zoom_level_of_a_mosaic`, clause `next_zoom_level`: admitted. It is in the plan selection chose.
 - `swir_on_the_visible_grid`, clause `put_swir_on_the_visible_grid`: wrong answer (asked for value_on_the_new_grid; it gives block_mean, conserves_the_total).
 
 ## In GeoStack

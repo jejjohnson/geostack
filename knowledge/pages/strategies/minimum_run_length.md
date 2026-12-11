@@ -52,9 +52,11 @@ Settings: `min_length` = `3`.
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives all_that_pass).
 - `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives all_that_pass).
 - `invert_basin_emissions`, clause `select_valid_soundings`: unbound (no binding from the clause's nouns to its contract).
+- `latest_granule_of_each_scene`, clause `keep_latest_granule`: wrong answer (asked for one_row_per_key; it gives all_that_pass).
 - `map_methane_column`, clause `select_valid_soundings`: unbound (no binding from the clause's nouns to its contract).
 - `map_sea_surface_height`, clause `select_valid_tracks`: unbound (no binding from the clause's nouns to its contract).
 - `map_sea_surface_height`, clause `select_valid_tracks`: unbound (no binding from the clause's nouns to its contract).
+- `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: wrong answer (asked for none_within_radius; it gives all_that_pass).
 
 ## In GeoStack
 

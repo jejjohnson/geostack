@@ -61,6 +61,7 @@ K_{i·} = ∂y_i/∂x = (∂F_i/∂x)ᵀ, one backward run from observation i
 - `invert_basin_emissions`, clause `build_transport_jacobian`: undetermined (needs adjoint_available, which the sentence does not declare).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives linear_response_matrix).
 - `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).
+- `smooth_an_sst_map`, clause `smooth_sst_map`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).
 
 ## In GeoStack
 

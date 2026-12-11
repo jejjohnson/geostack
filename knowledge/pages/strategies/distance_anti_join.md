@@ -52,9 +52,11 @@ Settings: `radius_m` = `500.0`.
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives none_within_radius).
 - `group_detections_into_sources`, clause `flag_new_sources`: admitted. It is in the plan selection chose.
 - `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives none_within_radius).
+- `latest_granule_of_each_scene`, clause `keep_latest_granule`: wrong answer (asked for one_row_per_key; it gives none_within_radius).
 - `map_methane_column`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives none_within_radius).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives none_within_radius).
 - `map_sea_surface_height`, clause `select_valid_tracks`: wrong answer (asked for all_that_pass; it gives none_within_radius).
+- `scenes_far_from_labelled_sites`, clause `keep_scenes_away_from_labels`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

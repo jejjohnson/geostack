@@ -50,12 +50,14 @@ Settings: `registers` = `4096`.
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives approximate_count).
+- `count_scenes_across_missions`, clause `count_distinct_scenes`: admitted. It is in the plan selection chose. On `cluster_32_nodes` it is not in the plan selection chose.
 - `count_sources_seen`, clause `count_distinct_sources`: admitted. It is in the plan selection chose. On `cluster_32_nodes` it is not in the plan selection chose.
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives approximate_count).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives approximate_count).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives approximate_count).
 - `find_heatwave_events`, clause `summarise_heatwave`: wrong answer (asked for records_with_attributes; it gives approximate_count).
 - `group_detections_into_sources`, clause `locate_sources`: wrong answer (asked for mean_of_a_sample; it gives approximate_count).
+- `mean_of_a_forty_year_sst_archive`, clause `mean_of_the_sst_archive`: wrong answer (asked for mean_of_a_sample; it gives approximate_count).
 - `rank_facilities_by_unreported_methane`, clause `average_detected_rate`: wrong answer (asked for mean_of_a_sample; it gives approximate_count).
 - `rolling_maximum_temperature`, clause `rolling_seven_day_max`: wrong answer (asked for one_value_per_row; it gives approximate_count).
 - `smooth_buoy_temperature`, clause `running_mean_31_days`: wrong answer (asked for one_value_per_row; it gives approximate_count).

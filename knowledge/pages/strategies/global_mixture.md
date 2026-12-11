@@ -46,6 +46,7 @@ p(flood | x) = π₁ 𝒩(x; μ₁, σ₁²) / Σ_k π_k 𝒩(x; μ_k, σ_k²), 
 - `estimate_methane_flux`, clause `mask_plume`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `map_flood_extent`, clause `classify_flooded_cells`: wrong answer (needs bimodal_histogram = True; declared False).
+- `mask_a_flood_with_a_threshold`, clause `mask_flooded_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 - `track_ocean_eddies`, clause `mark_eddy_cells`: wrong answer (asked for one_label_per_cell; it gives probability_per_cell).
 
 ## In GeoStack

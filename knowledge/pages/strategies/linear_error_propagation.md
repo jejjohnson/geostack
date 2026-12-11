@@ -49,6 +49,7 @@ And that inputs with related errors need the whole covariance, not the variances
 - `probability_of_a_record_summer`, clause `estimate_record_probability`: wrong answer (asked for probability_of_a_rare_event; it gives spread_through_a_function).
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (needs linear_regime = True; declared False).
 - `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives spread_through_a_function).
+- `uncertainty_of_return_levels`, clause `return_level_uncertainty`: wrong answer (needs linear_regime = True; declared False).
 
 ## In GeoStack
 

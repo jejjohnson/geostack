@@ -4,7 +4,7 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with eighty-four sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with a hundred and two sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -18,7 +18,7 @@ Fifteen more, written the same day, came from the chapters of the algorithms, da
 Sixteen more, written on 11 Dec 2026, came from the chapters of the operators course, and bind fourteen more.
 Seventeen more, written the same day, came from the numerical methods and scientific ML courses, and bind seventeen more.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the eighty-four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the hundred and two run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -1066,7 +1066,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 1114, of twelve parts (scenarios are in geobench); 208 are strategies, 31 of them seeds from eight courses; eighty-four are sentences, in six applications; two platforms |
+| Entries | `knowledge/kb/` | 1205, of twelve parts (scenarios are in geobench); 208 are strategies, 31 of them seeds from eight courses; a hundred and two are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1221,3 +1221,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 11 Dec 2026 | Seventeen sentences from the numerical methods and scientific ML courses bind seventeen seeds and add no strategy; two verbs are added (`verify`, `decide`), and five seeds move off a core verb as they are bound | so that the courses' Gulf Stream example tests the stack's numerics and learning; the steppers are costed over a run and scored by the error their order leaves, so that a tolerance can decide between them |
 | 11 Dec 2026 | The gaps the course batches left are closed: platforms are per worker and a sentence may be asked on several (`also_on`); reductions get the verb `aggregate`, apart from integrals; a test holds every general verb to two sentences; the expected-loss decision gets a fixed-threshold rival; the rivals the pages named are no longer seeds | so that memory no longer decides only because one machine was assumed, a clause sees only methods of its own kind, the rule of second use is checked and not just stated, and every rival a page names is judged |
 | 11 Dec 2026 | Ten sentences bind the operators course's chapters 0, 12 and 15 and the last seeds of the numerical methods, scientific ML and modelling courses; three strategies are added, each linked to the stack | so that no method of those four courses waits as a seed, and the neural operator and the hypergradient each meet the rival their chapter sets against them |
+| 11 Dec 2026 | Eighteen sentences for floods, extremes, the ocean, the catalogue and geoapps, each chosen plan a method first written for methane; the covariance contracts lose their methane dims | so that the general layer is tested as general: general strategies serving two or more applications go from 26 to 59, and two pairs of methods choose the other way when another application declares otherwise |

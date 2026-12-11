@@ -1,0 +1,39 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on extremes. The wind error carried
+# to a flux, now a fit's error carried to its return levels.
+id: uncertainty_of_return_levels
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Carry the covariance of a station's fitted location, scale and shape to its 20-, 50-
+  and 100-year return levels.
+
+question:
+  kind: distribution
+  requirement: spread_through_a_function
+  needs: [fit_covariance]
+
+declares:
+  # A return level depends on the shape through a power: far from linear.
+  linear_regime: false
+
+given:
+  gev_parameter_covariance: {}
+
+residue: [dependence_on_the_record_length]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: propagate
+    status: accepted
+    connective: then
+    clauses:
+      - return_level_uncertainty
+
+alternatives:
+  - Take the profile likelihood of each return level, which needs refits and no draws.

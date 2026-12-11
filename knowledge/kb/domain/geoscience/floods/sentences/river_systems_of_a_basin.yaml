@@ -1,0 +1,35 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on floods. The pipeline networks'
+# union-find, on rivers joined at confluences.
+id: river_systems_of_a_basin
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give each of 3000 river reaches of a basin the number of the connected river system
+  its confluences join it to.
+
+question:
+  kind: assignment
+  requirement: same_group
+  needs: [confluences]
+
+given:
+  river_confluences: {}
+
+residue: [reaches_joined_only_by_canals]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: systems
+    status: accepted
+    connective: then
+    clauses:
+      - group_reaches_into_systems
+
+alternatives:
+  - Group reaches by distance alone, which joins neighbouring rivers that never meet.

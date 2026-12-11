@@ -45,6 +45,7 @@
       inputs: {samples: background_pixel_radiances}
       outputs: {mean: background_estimate.mean, covariance: background_estimate.covariance}
       units: {signal: "uW cm-2 sr-1 nm-1"}
+      dims: {sample: [cell], feature: [channel]}
       sizes: {P: 400, C: 85}
     shrinkage_covariance: *background_binding
 

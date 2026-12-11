@@ -1,0 +1,76 @@
+# Domain layer, geoscience, floods: nouns of the sentences that put methods first written
+# for methane to work on floods (11 Dec 2026): a hard mask, a river network, a gauge record.
+- id: backscatter_drop_db
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: How far the backscatter fell between the scenes before and during the flood, in each cell.
+  declares: {units: "dB"}
+- id: flooded_cell_mask
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: One where a cell is taken as newly flooded, zero elsewhere.
+  declares: {units: "1"}
+- id: river_confluences
+  layer: domain
+  part: noun
+  kind: set
+  dims: [link, end]
+  summary: The pairs of river reaches that meet at a confluence, for 3000 reaches of a basin.
+  declares: {units: "1"}
+- id: reach_catchment_labels
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [reach]
+  summary: The number of the connected river system each reach belongs to.
+  declares: {units: "1"}
+- id: dam_reach
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The reach just below a dam that is about to release water.
+  declares: {units: "1"}
+- id: river_reaches_downstream
+  layer: domain
+  part: noun
+  kind: set
+  dims: [reach_link, end]
+  summary: Each reach and the reach it flows into, for the 3000 reaches.
+  declares: {units: "1"}
+- id: reaches_by_hops_downstream
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [reach]
+  summary: The reaches below the dam, nearest first by how many confluences away.
+  declares: {units: "1"}
+- id: gauge_level_record
+  layer: domain
+  part: noun
+  is: scalar_series
+  summary: A river gauge's hourly level over a wet season.
+  declares: {units: "m"}
+- id: gauge_usual_level
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The gauge's usual level outside floods.
+  declares: {units: "m"}
+- id: gauge_usual_variance
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The variance of the gauge's level outside floods.
+  declares: {units: "m2"}
+- id: gauge_rise_alarms
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [time]
+  summary: One at each hour the accumulated rise first passes the limit.
+  declares: {units: "1"}

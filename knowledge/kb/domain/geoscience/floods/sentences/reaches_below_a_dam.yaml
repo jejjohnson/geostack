@@ -1,0 +1,36 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on floods. The upstream walk of a
+# leak, down a river from a dam.
+id: reaches_below_a_dam
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  List the river reaches below a dam about to release water, nearest first by how many
+  confluences away.
+
+question:
+  kind: ordered_list
+  requirement: by_hops_from_start
+  needs: [river_network]
+
+given:
+  river_reaches_downstream: {}
+  dam_reach: {}
+
+residue: [travel_time_along_each_reach]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: downstream
+    status: accepted
+    connective: then
+    clauses:
+      - list_reaches_below_the_dam
+
+alternatives:
+  - Order the reaches by travel time instead, a shortest path weighted by each reach's length over its speed.

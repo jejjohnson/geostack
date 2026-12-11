@@ -1,0 +1,123 @@
+# Domain layer, geoscience, ocean: nouns of the sentences that put methods first written for
+# methane to work on the ocean (11 Dec 2026).
+- id: argo_float_positions
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [float, coord]
+  summary: Where each of 4000 Argo floats surfaced in a month.
+  declares: {units: "m"}
+- id: altimeter_crossovers
+  layer: domain
+  part: noun
+  is: point_coordinates
+  summary: Where two altimeter tracks crossed in that month, 30 000 points.
+  declares: {units: "m"}
+- id: floats_near_crossovers
+  layer: domain
+  part: noun
+  kind: set
+  dims: [obs, candidate]
+  summary: For each crossover, the floats within 50 km of it.
+  declares: {units: "1"}
+- id: sst_archive_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: Every value of a 40-year daily sea surface temperature analysis, two hundred billion of them.
+  declares: {units: "K"}
+- id: sst_archive_mean
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: Their mean.
+  declares: {units: "K"}
+- id: sst_map_fine
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: A sea surface temperature map on 4000 by 4000 cells of 1 km.
+  declares: {units: "K"}
+- id: smoothing_kernel_taps
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [tap]
+  summary: A Gaussian kernel 51 by 51 cells wide, the same everywhere, summing to one.
+  declares: {units: "1"}
+- id: sst_map_smoothed
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The map with features finer than about 20 km removed.
+  declares: {units: "K"}
+- id: ensemble_level_temperatures
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [member, level]
+  summary: The temperature at 200 levels of an ocean column in each of 50 ensemble members.
+  declares: {units: "K"}
+- id: ensemble_level_mean
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [level]
+  summary: The ensemble mean at each level.
+  declares: {units: "K"}
+- id: ensemble_level_covariance
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [level, level]
+  summary: The covariance between levels.
+  declares: {units: "K2"}
+- id: ensemble_level_statistics
+  layer: domain
+  part: noun
+  summary: The ensemble's mean and covariance over levels, as a filter would invert it.
+  parts: {mean: ensemble_level_mean, covariance: ensemble_level_covariance}
+  main: covariance
+- id: glider_edges
+  layer: domain
+  part: noun
+  kind: set
+  dims: [edge, end]
+  summary: The arcs from 20 gliders to 50 eddies to be sampled, with a source and a sink.
+  declares: {units: "1"}
+- id: glider_capacities
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [edge]
+  summary: How many gliders each arc can carry; one per eddy.
+  declares: {units: "1"}
+- id: glider_transit_days
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [edge]
+  summary: The days a glider needs to reach each eddy from where it is.
+  declares: {units: "d"}
+- id: glider_supplies
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [node]
+  summary: Twenty gliders leave the source and twenty arrive at the sink.
+  declares: {units: "1"}
+- id: glider_network
+  layer: domain
+  part: noun
+  summary: The gliders and eddies as a network of arcs with capacities and transit times.
+  parts: {edges: glider_edges, capacity: glider_capacities, cost: glider_transit_days, supply: glider_supplies}
+  main: edges
+- id: glider_assignment
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [edge]
+  summary: Which glider goes to which eddy.
+  declares: {units: "1"}

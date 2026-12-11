@@ -53,6 +53,7 @@ Settings: `modes` = `10`.
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: wrong answer (asked for condition_number; it gives most_variance_in_fewest_patterns).
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: wrong answer (asked for condition_number; it gives most_variance_in_fewest_patterns).
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives most_variance_in_fewest_patterns).
+- `patterns_of_european_summers`, clause `find_summer_patterns`: admitted. It is in the plan selection chose.
 - `patterns_of_simulated_plumes`, clause `find_plume_patterns`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

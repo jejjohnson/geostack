@@ -49,6 +49,7 @@ Settings: `method` = `bilinear`.
 ## Where it is used
 
 - `coarsen_a_plume_to_a_model_grid`, clause `coarsen_to_model_grid`: wrong answer (asked for conserves_the_total; it gives value_on_the_new_grid).
+- `next_zoom_level_of_a_mosaic`, clause `next_zoom_level`: wrong answer (asked for block_mean; it gives value_on_the_new_grid).
 - `swir_on_the_visible_grid`, clause `put_swir_on_the_visible_grid`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

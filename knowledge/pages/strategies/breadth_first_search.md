@@ -50,6 +50,7 @@ d(v) = the fewest edges on a path from s to v
 
 - `find_heatwave_events`, clause `join_into_heatwaves`: wrong answer (asked for one_group_per_connected_region; it gives by_hops_from_start).
 - `list_upstream_facilities`, clause `list_upstream_by_hops`: admitted. It is in the plan selection chose.
+- `reaches_below_a_dam`, clause `list_reaches_below_the_dam`: admitted. It is in the plan selection chose.
 - `rerun_after_an_input_changes`, clause `find_stale_steps`: wrong answer (asked for downstream_of_a_change; it gives by_hops_from_start).
 - `track_ocean_eddies`, clause `label_eddies_each_day`: wrong answer (asked for one_group_per_connected_region; it gives by_hops_from_start).
 

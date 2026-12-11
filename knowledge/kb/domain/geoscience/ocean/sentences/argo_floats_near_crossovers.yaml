@@ -1,0 +1,40 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on the ocean. The facilities near
+# soundings, as floats near crossovers, which are spread evenly.
+id: argo_floats_near_crossovers
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each of a month's 30 000 altimeter crossovers, list the Argo floats that surfaced
+  within 50 km.
+
+question:
+  kind: element_set
+  requirement: within_radius
+  needs: [radius]
+
+declares:
+  # Argo floats are spread over the ocean about evenly, one per 3° square.
+  evenly_spread: true
+
+given:
+  altimeter_crossovers: {}
+  argo_float_positions: {}
+
+residue: [floats_under_ice]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: radius
+    status: accepted
+    connective: then
+    clauses:
+      - floats_within_radius_of_crossovers
+
+alternatives:
+  - Match on time as well, keeping only floats within a day of the crossover.
