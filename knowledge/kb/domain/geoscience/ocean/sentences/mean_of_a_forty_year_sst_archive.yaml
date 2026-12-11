@@ -1,0 +1,36 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on the ocean. The decade of soundings,
+# as forty years of daily temperature maps.
+id: mean_of_a_forty_year_sst_archive
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give the mean of every value of a 40-year daily sea surface temperature analysis, two
+  hundred billion values, within an hour.
+
+question:
+  kind: point_value
+  requirement: mean_of_a_sample
+  needs: [archive]
+
+given:
+  sst_archive_values: {}
+
+residue: [weighting_by_cell_area]
+
+sizes: {}
+
+budgets:
+  time_seconds: 3600
+platform: workstation_16gb
+also_on: [cluster_32_nodes]
+
+parses:
+  - id: mean
+    status: accepted
+    connective: then
+    clauses:
+      - mean_of_the_sst_archive
+
+alternatives:
+  - Weight each value by its cell's area, which the plain mean does not.

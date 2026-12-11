@@ -1,0 +1,77 @@
+# Domain layer, geoscience, floods: the clauses of the sentences that reuse methane's
+# general methods (11 Dec 2026).
+- id: mask_flooded_cells
+  layer: domain
+  part: clause
+  rung: step
+  verb: mask
+  text: mark each cell whose backscatter fell by more than the threshold
+  input: backscatter_drop_db
+  given: []
+  output: flooded_cell_mask
+  preserves: [frame, grid]
+  question: {kind: assignment, requirement: one_label_per_cell}
+  bindings:
+    threshold_mask: &flood_mask_binding
+      inputs: {field: backscatter_drop_db}
+      outputs: {mask: flooded_cell_mask}
+      units: {amount: "dB"}
+      sizes: {P: 25000000}
+    learned_segmentation: *flood_mask_binding
+
+- id: group_reaches_into_systems
+  layer: domain
+  part: clause
+  rung: step
+  verb: cluster
+  text: give every reach the number of the river system its confluences join it to
+  input: river_confluences
+  given: []
+  output: reach_catchment_labels
+  preserves: []
+  question: {kind: assignment, requirement: same_group}
+  bindings:
+    union_find:
+      inputs: {pairs: river_confluences}
+      outputs: {group: reach_catchment_labels}
+      units: {}
+      dims: {pair: [link], element: [reach]}
+      sizes: {n: 3000, M: 2990}
+
+- id: list_reaches_below_the_dam
+  layer: domain
+  part: clause
+  rung: step
+  verb: traversal
+  text: walk down the river from the dam, listing the reaches nearest first by confluences
+  input: river_reaches_downstream
+  given: [dam_reach]
+  output: reaches_by_hops_downstream
+  preserves: []
+  question: {kind: ordered_list, requirement: by_hops_from_start}
+  bindings:
+    breadth_first_search: &downstream_binding
+      inputs: {start: dam_reach, edges: river_reaches_downstream}
+      outputs: {order: reaches_by_hops_downstream}
+      units: {}
+      dims: {edge: [reach_link], node: [reach]}
+      sizes: {N: 3000, M: 3000}
+    depth_first_search: *downstream_binding
+
+- id: flag_the_rise
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: accumulate how far the level runs above its usual value, and flag the first hour the sum passes the limit
+  input: gauge_level_record
+  given: [gauge_usual_level, gauge_usual_variance]
+  output: gauge_rise_alarms
+  preserves: []
+  question: {kind: element_set, requirement: first_crossing}
+  bindings:
+    cusum_change_point:
+      inputs: {series: gauge_level_record, mean: gauge_usual_level, variance: gauge_usual_variance}
+      outputs: {alarm: gauge_rise_alarms}
+      units: {value: "m"}
+      sizes: {T: 4380}

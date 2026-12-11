@@ -55,6 +55,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: unbound (no binding from the clause's nouns to its contract).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: admitted. It is in the plan selection chose.
+- `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
 
 ## In GeoStack
 

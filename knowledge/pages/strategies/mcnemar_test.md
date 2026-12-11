@@ -50,6 +50,7 @@ Settings: `significance` = `0.05`, `continuity_correction` = `True`.
 - `detect_methane_plume`, clause `detect_plume`: wrong answer (asked for false_alarm_rate_at_most; it gives difference_at_significance).
 - `find_emission_change`, clause `detect_flux_change`: wrong answer (asked for first_crossing; it gives difference_at_significance).
 - `is_the_twin_error_only_noise`, clause `test_twin_error_structure`: wrong answer (asked for residuals_are_not_noise; it gives difference_at_significance).
+- `when_the_river_began_to_rise`, clause `flag_the_rise`: wrong answer (asked for first_crossing; it gives difference_at_significance).
 
 ## In GeoStack
 

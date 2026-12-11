@@ -62,6 +62,7 @@ k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives same_weights_everywhere).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives same_weights_everywhere).
 - `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: admitted. It is in the plan selection chose.
+- `smooth_an_sst_map`, clause `smooth_sst_map`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

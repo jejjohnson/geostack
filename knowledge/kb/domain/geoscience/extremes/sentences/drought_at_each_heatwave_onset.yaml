@@ -1,0 +1,35 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on extremes. The as-of join of winds
+# to detections, as drought maps to heatwaves.
+id: drought_at_each_heatwave_onset
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give each of 400 Iberian heatwaves the weekly drought map in force when it began.
+
+question:
+  kind: assignment
+  requirement: latest_at_or_before
+  needs: [drought_maps]
+
+given:
+  heatwave_start_times: {}
+  drought_index_times: {}
+
+residue: [drought_maps_issued_late]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: as_of
+    status: accepted
+    connective: then
+    clauses:
+      - drought_in_force_at_onset
+
+alternatives:
+  - Use the map of the week before instead, so that no drought map is affected by the heatwave itself.

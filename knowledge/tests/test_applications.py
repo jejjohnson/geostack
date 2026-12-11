@@ -70,8 +70,11 @@ def test_the_column_map_added_no_strategy(knowledge_base):
 def test_the_earlier_methane_sentences_share_little_with_other_applications(
     knowledge_base,
 ):
-    # Two shared steps: the observation operator, inside the iterative retrieval
-    # (ocean), and the connected components, which the heatwave sentence joins with.
+    # Two shared steps at first: the observation operator, inside the iterative
+    # retrieval (ocean), and the connected components, which the heatwave sentence
+    # joins with. The balancing batch (11 Dec 2026) put more of their methods to work
+    # elsewhere: the sample covariance on an ocean ensemble, and the threshold mask
+    # with its background threshold, dilation and learned rival on floods.
     rows = {row.sentence: row for row in reuse.reuse(knowledge_base)}
-    assert rows["estimate_methane_flux"].shared_strategies == 2
-    assert rows["detect_methane_plume"].shared_strategies == 2
+    assert rows["estimate_methane_flux"].shared_strategies == 7
+    assert rows["detect_methane_plume"].shared_strategies == 4

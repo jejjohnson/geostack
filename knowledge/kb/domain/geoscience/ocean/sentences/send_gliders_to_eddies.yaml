@@ -1,0 +1,35 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on the ocean. The satellite tasking's
+# cheapest flow, sending gliders to eddies.
+id: send_gliders_to_eddies
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Send each of 20 gliders to one of 50 eddies to be sampled, at most one glider an eddy,
+  so that the total days in transit are fewest.
+
+question:
+  kind: plan
+  requirement: least_total_cost
+  needs: [transit_times]
+
+given:
+  glider_network: {}
+
+residue: [currents_changing_during_transit]
+
+sizes: {}
+
+budgets:
+  time_seconds: 10
+platform: workstation_16gb
+
+parses:
+  - id: assign
+    status: accepted
+    connective: then
+    clauses:
+      - assign_gliders_to_eddies
+
+alternatives:
+  - Send each glider to its nearest eddy in turn, which is faster and can leave late gliders far from their eddy.

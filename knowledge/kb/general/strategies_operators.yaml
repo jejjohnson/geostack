@@ -515,10 +515,10 @@
   math: "Σ̂ = (1 − λ) S + λ (tr S / p) I"
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
+      samples: {dims: ["{sample}", "{feature}"], units: "{signal}"}
     outputs:
-      mean: {dims: [channel], units: "{signal}"}
-      covariance: {dims: [channel, channel], units: "{signal}2"}
+      mean: {dims: ["{feature}"], units: "{signal}"}
+      covariance: {dims: ["{feature}", "{feature}"], units: "{signal}2"}
   satisfies:
     - {question: point_value, requirement: invertible_covariance}
   costs:

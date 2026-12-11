@@ -51,6 +51,7 @@ Settings: `radius` = `500.0`, `min_neighbours` = `5`.
 
 - `group_detections_into_sources`, clause `cluster_plumes_into_sources`: admitted. It is in the plan selection chose.
 - `group_facilities_into_networks`, clause `group_by_pipelines`: wrong answer (asked for same_group; it gives density_connected).
+- `river_systems_of_a_basin`, clause `group_reaches_into_systems`: wrong answer (asked for same_group; it gives density_connected).
 
 ## In GeoStack
 

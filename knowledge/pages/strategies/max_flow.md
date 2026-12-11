@@ -46,6 +46,7 @@ max Σ_{e out of s} f_e,  with 0 ≤ f_e ≤ c_e and flow in = flow out at every
 ## Where it is used
 
 - `plan_tomorrows_tasking`, clause `assign_slots_to_sites`: wrong answer (asked for least_total_cost; it gives maximum_throughput).
+- `send_gliders_to_eddies`, clause `assign_gliders_to_eddies`: wrong answer (asked for least_total_cost; it gives maximum_throughput).
 
 ## In GeoStack
 

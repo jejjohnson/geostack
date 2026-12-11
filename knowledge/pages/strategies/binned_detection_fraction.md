@@ -49,6 +49,7 @@ Settings: `bins` = `10`.
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
 - `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
+- `heatwave_chance_by_soil_moisture`, clause `heatwave_chance_by_deficit`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

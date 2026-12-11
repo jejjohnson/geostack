@@ -1,0 +1,105 @@
+# Domain layer, geoscience, extremes: the clauses of the sentences that reuse methane's
+# general methods (11 Dec 2026).
+- id: typical_maximum_despite_glitches
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: give the typical summer maximum and its spread, without letting the glitches move them
+  input: station_summer_maxima_with_glitches
+  given: []
+  output: station_typical_maximum
+  preserves: []
+  question: {kind: point_value, requirement: usual_level_and_spread}
+  bindings:
+    median_and_mad:
+      inputs: {values: station_summer_maxima_with_glitches}
+      outputs: {centre: station_typical_maximum.centre, variance: station_typical_maximum.variance}
+      units: {value: "K"}
+      dims: {element: [summer]}
+      sizes: {n: 60}
+    running_statistics:
+      inputs: {values: station_summer_maxima_with_glitches}
+      outputs: {mean: station_typical_maximum.centre, variance: station_typical_maximum.variance}
+      units: {value: "K"}
+      dims: {element: [summer]}
+      sizes: {n: 60}
+
+- id: heatwave_chance_by_deficit
+  layer: domain
+  part: clause
+  rung: step
+  verb: regress
+  text: fit the probability that a day is a heatwave day as a function of the soil moisture deficit
+  input: heatwave_day_flags
+  given: [soil_moisture_deficit_days]
+  output: heatwave_given_deficit_curve
+  preserves: []
+  question: {kind: function, requirement: probability_of_an_outcome}
+  bindings:
+    logistic_regression: &deficit_binding
+      inputs: {predictor: soil_moisture_deficit_days, outcome: heatwave_day_flags}
+      outputs: {weights: heatwave_given_deficit_curve}
+      units: {predictor: "mm"}
+      dims: {sample: [day]}
+      sizes: {n: 20000, p: 2, I: 50}
+    binned_detection_fraction: *deficit_binding
+
+- id: return_level_uncertainty
+  layer: domain
+  part: clause
+  rung: step
+  verb: propagate_uncertainty
+  text: carry the covariance of the fitted parameters to the 20-, 50- and 100-year return levels
+  input: gev_parameter_covariance
+  given: []
+  output: return_level_covariance
+  preserves: []
+  question: {kind: distribution, requirement: spread_through_a_function}
+  bindings:
+    linear_error_propagation: &return_level_binding
+      inputs: {input_covariance: gev_parameter_covariance}
+      outputs: {output_covariance: return_level_covariance}
+      units: {value: "one per parameter", signal: "K"}
+      dims: {input: [param], output: [return_period]}
+      sizes: {n: 3, m: 3, K: 10000, F: 50}
+    monte_carlo_propagation: *return_level_binding
+
+- id: drought_in_force_at_onset
+  layer: domain
+  part: clause
+  rung: step
+  verb: matching
+  text: give each heatwave the latest drought map issued at or before it began
+  input: heatwave_start_times
+  given: [drought_index_times]
+  output: drought_week_of_heatwave
+  preserves: []
+  question: {kind: assignment, requirement: latest_at_or_before}
+  bindings:
+    as_of_join:
+      inputs: {left_time: heatwave_start_times, right_time: drought_index_times}
+      outputs: {partner: drought_week_of_heatwave}
+      units: {time: "s"}
+      dims: {left: [heatwave], right: [week]}
+      sizes: {nl: 400, nr: 2087}
+
+- id: find_summer_patterns
+  layer: domain
+  part: clause
+  rung: step
+  verb: decompose
+  text: find the few patterns that hold most of the variation of European summers
+  input: european_summer_anomalies
+  given: []
+  output: summer_modes
+  preserves: []
+  question: {kind: point_value, requirement: most_variance_in_fewest_patterns}
+  bindings:
+    principal_components:
+      inputs: {samples: european_summer_anomalies}
+      outputs: {patterns: summer_modes.patterns, amplitudes: summer_modes.amplitudes}
+      units: {value: "K"}
+      dims: {sample: [summer], feature: [cell], mode: [mode]}
+      settings: {modes: 5}
+      sizes: {n: 70, p: 20000}

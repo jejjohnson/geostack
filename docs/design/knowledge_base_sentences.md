@@ -1,7 +1,7 @@
-# Eighty-four sentences, worked
+# A hundred and two sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for eighty-four problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and two problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -1162,6 +1162,45 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 85 to 102. Balancing the applications
+
+Of the 175 general strategies that are not seeds, 65 had only ever served methane, and floods and the catalogue had two sentences each. A method in the general layer is meant to be general, and the only test of that is to ask another application to use it. These eighteen sentences ask: none is methane, and each chosen plan is a method first written for methane.
+
+| # | App | Sentence | Plan | First written for | What decides |
+| --- | --- | --- | --- | --- | --- |
+| 85 | floods | mark the cells whose backscatter fell by more than a threshold | threshold mask | the plume mask | a segmentation network needs `trained_model_available` |
+| 86 | floods | number the river systems of 3000 reaches joined at confluences | union-find | the pipeline networks | density clustering answers by distance, not by joins |
+| 87 | floods | list the reaches below a dam, nearest first by confluences | breadth-first search | the walk upstream of a leak | depth-first lists by discovery |
+| 88 | floods | flag the first hour a gauge's rise is more than chance | CUSUM | when an emission rate changed | |
+| 89 | extremes | the typical summer maximum of a record with sensor glitches | median and MAD | a scene's robust background | the running mean needs `free_of_outliers`; declared, it wins at 3 n against 40 n |
+| 90 | extremes | the chance of a heatwave day given the soil moisture deficit | binned fraction | the detection probability curve | both admitted; 20 000 days are `well_sampled`, which methane's 300 overpasses were not, so the cheaper binned fraction wins where methane needed the logistic fit |
+| 91 | extremes | the uncertainty of the 20-, 50- and 100-year return levels | Monte Carlo propagation | the wind's error carried to a flux | the slope needs `linear_regime`, and a return level is a power of the shape |
+| 92 | extremes | the drought map in force when each of 400 heatwaves began | as-of join | the wind at each detection | |
+| 93 | extremes | the five patterns of 70 European summers | principal components | the patterns of simulated plumes | |
+| 94 | ocean | the Argo floats within 50 km of each altimeter crossover | grid index | the facilities near soundings | floats are `evenly_spread` and facilities crowd, so the grid wins here and the ball tree there |
+| 95 | ocean | the mean of 40 years of daily SST, 2·10¹¹ values | distributed mean | the decade of soundings | the plain mean holds 1.6 TB |
+| 96 | ocean | smooth a 4000 by 4000 SST map with a kernel 51 cells wide | FFT convolution | the line shape | 60 P against 2 P w, w = 2601 |
+| 97 | ocean | the covariance of 50 members over 200 levels, to invert | shrinkage | the matched filter's background | the sample covariance needs `samples_per_feature` of ten; 0.25 |
+| 98 | ocean | send 20 gliders to 50 eddies, fewest days in transit | cheapest flow | tomorrow's tasking | |
+| 99 | catalogue | the last delivered granule of each scene | deduplicate by key | redelivered detections | |
+| 100 | catalogue | count the scenes in fifty billion records, to 2 % | sketch; exact on the cluster | the distinct sources seen | the exact set holds 1.2 TB, 37.5 GB a node on the cluster |
+| 101 | geoapps | candidate scenes with no labelled site within 20 km | distance anti-join | new detections far from known sources | |
+| 102 | geoapps | the next zoom level of a mosaic | block mean | the coarsened plume | a reprojection answers a value per cell, not a block's mean |
+
+Two of them are the point of the batch: the same pair of methods, asked by another application, chooses the other one, because the other application declares something methane does not. Floats spread evenly where facilities crowd (94 against 26), and a long station record is well sampled where overpasses are few (90 against 12). Nothing in the general strategies had to change for that: the choice was in the declarations all along.
+
+One contract had to change. The sample and shrunk covariances were written with methane's dims, `[cell, channel]`, which no ensemble over levels has; they now take any `{sample}` and `{feature}`, and the matched filter's background binds them to cells and bands. That is the kind of methane-shaped assumption a general word should not carry, and it was found only because another application asked.
+
+| | Before | After |
+| --- | --- | --- |
+| General strategies serving two or more applications | 26 of 175 | 59 of 175 |
+| Serving methane alone | 65 | 32 |
+| Reached by no plan | 11 | 11 |
+| Sentences: methane / ocean / extremes / geoapps / floods / catalogue | 36 / 30 / 9 / 5 / 2 / 2 | 36 / 35 / 14 / 7 / 6 / 4 |
+| Added, domain | | 55 nouns, 18 clauses, 18 sentences: ocean 18, 5, 5; extremes 16, 5, 5; floods 11, 4, 4; catalogue 5, 2, 2; geoapps 5, 2, 2 |
+
+No general entry was added. The 32 strategies that still serve methane alone are mostly its own physics (the retrievals, the flux methods, the footprints) or rivals that only methane's clauses bind.
 
 ## 75 to 84. The courses' last chapters and seeds
 

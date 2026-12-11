@@ -53,6 +53,7 @@ A step of [`dynamic_mode_decomposition`](dynamic_mode_decomposition.md), [`eof_r
 - `how_ill_conditioned_is_the_background`, clause `spectrum_of_background_covariance`: admitted. A feasible plan uses it, but a faster one was chosen.
 - `how_ill_posed_are_the_unit_plumes`, clause `spectrum_of_unit_plumes`: admitted. It is in the plan selection chose.
 - `oscillating_sst_modes`, clause `find_oscillating_sst_modes`: wrong answer (asked for modes_with_one_frequency_each; it gives orthogonal_factors, condition_number).
+- `patterns_of_european_summers`, clause `find_summer_patterns`: wrong answer (asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number).
 - `patterns_of_simulated_plumes`, clause `find_plume_patterns`: wrong answer (asked for most_variance_in_fewest_patterns; it gives orthogonal_factors, condition_number).
 
 ## In GeoStack

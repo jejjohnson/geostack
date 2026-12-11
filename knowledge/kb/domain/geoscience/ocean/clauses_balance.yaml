@@ -1,0 +1,106 @@
+# Domain layer, geoscience, ocean: the clauses of the sentences that reuse methane's general
+# methods (11 Dec 2026).
+- id: floats_within_radius_of_crossovers
+  layer: domain
+  part: clause
+  rung: step
+  verb: matching
+  text: for each crossover, list the floats within 50 km
+  input: altimeter_crossovers
+  given: [argo_float_positions]
+  output: floats_near_crossovers
+  preserves: []
+  question: {kind: element_set, requirement: within_radius}
+  bindings:
+    grid_index_search: &float_radius_binding
+      inputs: {points: argo_float_positions, queries: altimeter_crossovers}
+      outputs: {neighbours: floats_near_crossovers}
+      units: {length: "m"}
+      dims: {stored: [float], query: [obs], candidate: [candidate]}
+      sizes: {n: 4000, m: 30000}
+    ball_tree_radius_query: *float_radius_binding
+
+- id: mean_of_the_sst_archive
+  layer: domain
+  part: clause
+  rung: step
+  verb: aggregate
+  text: take the mean of every value of the archive
+  input: sst_archive_values
+  given: []
+  output: sst_archive_mean
+  preserves: []
+  question: {kind: point_value, requirement: mean_of_a_sample}
+  bindings:
+    sample_mean: &archive_mean_binding
+      inputs: {values: sst_archive_values}
+      outputs: {mean: sst_archive_mean}
+      units: {value: "K"}
+      dims: {sample: [obs]}
+      # n values, B values a worker holds at once
+      sizes: {n: 2.0e+11, B: 1.0e+6}
+    distributed_mean: *archive_mean_binding
+
+- id: smooth_sst_map
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: smooth the map with the Gaussian kernel
+  input: sst_map_fine
+  given: [smoothing_kernel_taps]
+  output: sst_map_smoothed
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: same_weights_everywhere}
+  bindings:
+    convolution: &sst_smoothing_binding
+      inputs: {field: sst_map_fine, kernel: smoothing_kernel_taps}
+      outputs: {smoothed: sst_map_smoothed}
+      units: {value: "K"}
+      dims: {element: [cell], tap: [tap]}
+      sizes: {P: 16000000, w: 2601}
+    fft_convolution: *sst_smoothing_binding
+
+- id: ensemble_covariance_over_levels
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: estimate the ensemble's mean and covariance over levels, so that the covariance can be inverted
+  input: ensemble_level_temperatures
+  given: []
+  output: ensemble_level_statistics
+  preserves: []
+  question: {kind: point_value, requirement: invertible_covariance}
+  bindings:
+    sample_mean_covariance: &ensemble_covariance_binding
+      inputs: {samples: ensemble_level_temperatures}
+      outputs: {mean: ensemble_level_statistics.mean, covariance: ensemble_level_statistics.covariance}
+      units: {signal: "K"}
+      dims: {sample: [member], feature: [level]}
+      sizes: {P: 50, C: 200}
+    shrinkage_covariance: *ensemble_covariance_binding
+
+- id: assign_gliders_to_eddies
+  layer: domain
+  part: clause
+  rung: step
+  verb: flow
+  text: send each glider to one eddy so that the total transit time is least
+  input: glider_network
+  given: []
+  output: glider_assignment
+  preserves: []
+  question: {kind: plan, requirement: least_total_cost}
+  bindings:
+    min_cost_flow:
+      inputs:
+        edges: glider_network.edges
+        capacity: glider_network.capacity
+        unit_cost: glider_network.cost
+        supply: glider_network.supply
+      outputs: {flow: glider_assignment}
+      units: {rate: "1", cost: "d"}
+      dims: {edge: [edge], node: [node]}
+      # 20 gliders by 50 eddies, and the arcs to a source and a sink
+      sizes: {M: 1070, N: 72}

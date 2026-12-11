@@ -70,10 +70,10 @@
   math: "μ_y = (1/N) Σ_i y_i,  Σ_y = (1/(N−1)) Σ_i (y_i − μ_y)(y_i − μ_y)ᵀ"
   contract:
     inputs:
-      samples: {dims: [cell, channel], units: "{signal}"}
+      samples: {dims: ["{sample}", "{feature}"], units: "{signal}"}
     outputs:
-      mean: {dims: [channel], units: "{signal}"}
-      covariance: {dims: [channel, channel], units: "{signal}2"}
+      mean: {dims: ["{feature}"], units: "{signal}"}
+      covariance: {dims: ["{feature}", "{feature}"], units: "{signal}2"}
   settings: {}
   satisfies:
     - question: point_value

@@ -45,6 +45,7 @@ m = g_θ(a)
 - `estimate_methane_flux`, clause `mask_plume`: undetermined (needs trained_model_available, which the sentence does not declare).
 - `find_heatwave_events`, clause `mark_hot_days`: wrong answer (needs trained_model_available = True; declared False).
 - `map_flood_extent`, clause `classify_flooded_cells`: wrong answer (asked for probability_per_cell; it gives one_label_per_cell).
+- `mask_a_flood_with_a_threshold`, clause `mask_flooded_cells`: wrong answer (needs trained_model_available = True; declared False).
 - `track_ocean_eddies`, clause `mark_eddy_cells`: undetermined (needs trained_model_available, which the sentence does not declare).
 
 ## In GeoStack

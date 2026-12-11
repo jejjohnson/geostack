@@ -1,0 +1,46 @@
+# Domain layer, geoscience, geoapps: the clauses of the sentences that reuse methods first
+# written for methane (11 Dec 2026).
+- id: keep_scenes_away_from_labels
+  layer: domain
+  part: clause
+  rung: step
+  verb: select
+  text: keep the candidate scenes with no labelled site within 20 km
+  input: candidate_scene_centres
+  given: [labelled_site_locations]
+  output: scenes_away_from_labels
+  preserves: []
+  question: {kind: element_set, requirement: none_within_radius}
+  bindings:
+    distance_anti_join:
+      inputs: {left: candidate_scene_centres, right: labelled_site_locations}
+      outputs: {kept: scenes_away_from_labels}
+      units: {length: "m"}
+      dims: {left: [scene], right: [site]}
+      settings: {radius_m: 20000.0}
+      sizes: {n: 200000, m: 15000}
+
+- id: next_zoom_level
+  layer: domain
+  part: clause
+  rung: step
+  verb: regrid
+  text: average each two by two block of cells into one
+  input: mosaic_reflectance
+  given: []
+  output: mosaic_next_zoom
+  preserves: [frame]
+  question: {kind: point_value, requirement: block_mean}
+  bindings:
+    pyramid_downsample:
+      inputs: {field: mosaic_reflectance}
+      outputs: {coarse: mosaic_next_zoom}
+      units: {value: "1"}
+      dims: {coarse_cell: [coarse_cell]}
+      sizes: {P: 4.0e+8}
+    reproject_resample:
+      inputs: {field: mosaic_reflectance}
+      outputs: {regridded: mosaic_next_zoom}
+      units: {value: "1"}
+      dims: {new_cell: [coarse_cell]}
+      sizes: {P: 4.0e+8}

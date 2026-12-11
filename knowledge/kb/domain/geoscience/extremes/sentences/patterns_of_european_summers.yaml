@@ -1,0 +1,35 @@
+# Balance (11 Dec 2026): a method first written for methane, put to work on extremes. The patterns of simulated
+# plumes, as patterns of European summers.
+id: patterns_of_european_summers
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  From 70 summers of mean temperature anomaly on 20 000 cells over Europe, find the five
+  patterns that hold most of their variation, and how much of each every summer has.
+
+question:
+  kind: point_value
+  requirement: most_variance_in_fewest_patterns
+  needs: [number_of_patterns]
+
+given:
+  european_summer_anomalies: {}
+
+residue: [trend_left_in_the_anomalies]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: patterns
+    status: accepted
+    connective: then
+    clauses:
+      - find_summer_patterns
+
+alternatives:
+  - Rotate the patterns so each sits in one region, which loses the most-variance order.

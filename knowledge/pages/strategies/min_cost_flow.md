@@ -48,6 +48,7 @@ min Σ_e c_e f_e,  with 0 ≤ f_e ≤ u_e and supply met at every node
 ## Where it is used
 
 - `plan_tomorrows_tasking`, clause `assign_slots_to_sites`: admitted. It is in the plan selection chose.
+- `send_gliders_to_eddies`, clause `assign_gliders_to_eddies`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

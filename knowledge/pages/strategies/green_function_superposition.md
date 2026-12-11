@@ -50,6 +50,7 @@ y(x_i) = Σ_j G(x_i, s_j) q_j
 - `invert_basin_emissions`, clause `build_transport_jacobian`: wrong answer (asked for linear_response_matrix; it gives sum_of_unit_responses).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: admitted. It is in the plan selection chose.
 - `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: wrong answer (asked for same_weights_everywhere; it gives sum_of_unit_responses).
+- `smooth_an_sst_map`, clause `smooth_sst_map`: wrong answer (asked for same_weights_everywhere; it gives sum_of_unit_responses).
 
 ## In GeoStack
 
