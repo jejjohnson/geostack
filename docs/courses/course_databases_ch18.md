@@ -63,6 +63,30 @@ It's worth saying what does *not* need either clock.
 A computed product, like a map of 50-year return levels, is never edited in place: when the method improves we write a new version beside the old one, and each version names what it was made from.
 So history is only needed for what changes in place, which in this archive means station metadata, readings under correction and quality verdicts ([chapter 19](#course-databases-ch19-built)).
 
+(fig-course-databases-ch18-built-two-clocks)=
+::::{div}
+:class: gs-figure
+
+:::{div}
+:class: gs-co-er-scroll
+
+```{image} ../images/course_databases_ch18/two_clocks-light.svg
+:class: gs-only-light
+:alt: Two timelines. Above, valid time: station 8416Y stood at site 1 from 1950 to June 1998 and at site 2 since, and a query for 12 July 1995 finds site 1. Below, recorded time for the July 1997 readings: the raw version was believed from 2025 until the homogenisation of 1 March 2026, the homogenised version since; the 2025 release reads raw and counts 10 days at or above 35 °C, a read today counts 5.
+```
+
+```{image} ../images/course_databases_ch18/two_clocks-dark.svg
+:class: gs-only-dark
+:alt: Two timelines. Above, valid time: station 8416Y stood at site 1 from 1950 to June 1998 and at site 2 since, and a query for 12 July 1995 finds site 1. Below, recorded time for the July 1997 readings: the raw version was believed from 2025 until the homogenisation of 1 March 2026, the homogenised version since; the 2025 release reads raw and counts 10 days at or above 35 °C, a read today counts 5.
+```
+:::
+
+:::{div}
+:class: gs-figcap
+The two clocks of the station archive. Valid time (above) is when something was true in the world: the station's two sites, one row each, never overlapping, so a date has one answer. Recorded time (below) is when the archive held a version of the July 1997 readings, marked in red above: raw until the homogenisation of 1 March 2026, corrected since. A read names its moment on the lower axis, which is why the 2025 report and today's read can both be right. The numbers are the chapter's build output, on illustrative readings.
+:::
+::::
+
 (course-databases-ch18-built-valid)=
 ## Valid time: where the station stood
 

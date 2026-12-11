@@ -90,6 +90,30 @@ In the build a second primary series for the same station-day is refused while a
 There are two more rungs we have already met: a foreign key (a reading's station exists) and an exclusion constraint (one site per station per day, in [chapter 18](#course-databases-ch18-built-valid)).
 Together they cover most of what an archive needs, and the usual practice is to have both the constraint and a friendly check in the application, so that a person sees a helpful message before they ever see a database error.
 
+(fig-course-databases-ch19-built-ladder)=
+::::{div}
+:class: gs-figure
+
+:::{div}
+:class: gs-co-er-scroll
+
+```{image} ../images/course_databases_ch19/ladder-light.svg
+:class: gs-only-light
+:alt: The ladder of constraints, from a check on one value at the bottom to an exclusion constraint over time ranges at the top, each with its SQL and what the build tried: a −999 refused and a NULL accepted by the range check; a new row with its maximum below its minimum refused and the 1963 row kept with a suspect verdict; a duplicate row with no height refused; a second primary series refused; a reading for a missing station refused by the foreign key; an overlapping site refused by the exclusion constraint.
+```
+
+```{image} ../images/course_databases_ch19/ladder-dark.svg
+:class: gs-only-dark
+:alt: The ladder of constraints, from a check on one value at the bottom to an exclusion constraint over time ranges at the top, each with its SQL and what the build tried: a −999 refused and a NULL accepted by the range check; a new row with its maximum below its minimum refused and the 1963 row kept with a suspect verdict; a duplicate row with no height refused; a second primary series refused; a reading for a missing station refused by the foreign key; an overlapping site refused by the exclusion constraint.
+```
+:::
+
+:::{div}
+:class: gs-figcap
+The ladder of constraints on the readings table. Each rung sees more of the data than the one below it, from one value, to one row, to other rows, to a subset of rows, to another table, to ranges over time, and the chips are what the build tried at that rung and what the database did. Rung 6 ran in [chapter 18](#course-databases-ch18-built-valid); rung 5 is shown as the rule it enforces.
+:::
+::::
+
 (course-databases-ch19-built-verdicts)=
 ## Judging a reading without destroying it
 
