@@ -324,7 +324,7 @@
   # r runs, each stored as a 4-byte value and a 4-byte length.
   costs:
     time:
-      expr: "1.43*n"
+      expr: "1.12*n"
       basis: measured
       form: "n"
       source: "one pass over the input, a fixed number of operations each (a comparison with the next cell)"
@@ -443,7 +443,7 @@
     - {question: point_value, requirement: lossless_recoding}
   costs:
     time:
-      expr: "0.181*n"
+      expr: "0.165*n"
       basis: measured
       form: "n"
       source: "one pass over the input, a fixed number of operations each"

@@ -40,7 +40,7 @@ Settings: `frame` = `7 days`.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `15.4*n + 0.12*(n*w)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `13.1*n + 0.126*(n*w)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `2.01*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 

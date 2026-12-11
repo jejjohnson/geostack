@@ -50,7 +50,7 @@ k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.5*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `1.3*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `3.03*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 

@@ -39,7 +39,7 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `1.43*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `1.12*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `0.425*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 | storage | `8*r` | illustrative |

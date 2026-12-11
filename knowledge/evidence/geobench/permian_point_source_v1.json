@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "8ccbeac1476f962e60a57520debfad13a17e1551",
+    "commit": "c16202af10cfb8da9a3747d2b31be113f105f1df",
     "path": "results/metrics/kb/permian_point_source_v1.json"
   },
   "metrics": {

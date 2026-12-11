@@ -37,7 +37,7 @@
     # at the sizes the clauses ask for (n ≤ 400) a fixed cost of the calls is as
     # large as the factorisation itself
     time:
-      expr: "23300 + 0.0164*(n**3)"
+      expr: "20300 + 0.014*(n**3)"
       basis: measured
       form: ["1", "n**3"]
       source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §4.2: n³/3 for the factor, n² for the two triangular solves; and the cost of the calls"
@@ -90,8 +90,15 @@
     - {question: point_value, requirement: orthogonal_factors}
     - {question: point_value, requirement: condition_number}
   costs:
-    # the singular values alone, by bidiagonalisation: about 4 m n² (Golub and Van Loan)
-    time: {expr: "4*m*n**2", basis: illustrative}
+    # the thin factors as well as the singular values; at the sizes the clauses ask
+    # for, the n³ work on the small square factor outweighs the m n² of reducing it
+    time:
+      expr: "0.0255*(m*n**2) + 1.39*(n**3)"
+      basis: measured
+      form: ["m*n**2", "n**3"]
+      source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.6: a thin SVD of an m by n matrix, m ≥ n, costs a m n² + b n³ (6 m n² + 20 n³ by the R-SVD)"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     memory:
       expr: "5.23*(m*n)"
       basis: measured
@@ -138,7 +145,7 @@
     # at the sizes the clauses ask for (n ≤ 400) the n² terms of the count, which move
     # the matrix through memory, weigh as much as its n³ term
     time:
-      expr: "56.4*(n**2) + 0.0589*(n**3)"
+      expr: "52.5*(n**2) + 0.0522*(n**3)"
       basis: measured
       form: ["n**2", "n**3"]
       source: "Golub and Van Loan (2013), Matrix Computations, 4th ed., §8.3: the symmetric QR algorithm, tridiagonalisation in about 4n³/3 and terms in n²"
@@ -417,7 +424,7 @@
     - {question: point_value, requirement: derivative_per_cell}
   costs:
     time:
-      expr: "1.24*P"
+      expr: "1.08*P"
       basis: measured
       form: "P"
       source: "one centred stencil per cell"
@@ -504,7 +511,7 @@
       preconditions: {periodic_domain: true}
   costs:
     time:
-      expr: "0.784*(P*log2(P))"
+      expr: "0.846*(P*log2(P))"
       basis: measured
       form: "P*log2(P)"
       source: "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301"

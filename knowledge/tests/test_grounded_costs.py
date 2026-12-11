@@ -58,8 +58,8 @@ def test_the_ungrounded_claims_of_contested_strategies_are_the_known_ones(
 def test_measured_claims_fit_their_files(knowledge_base):
     copies = evidence.load(ROOT / "evidence")
     measured = evidence.measured_costs(knowledge_base)
-    # the first batch: twelve times (three of two terms) and fifteen memories
-    assert len(measured) == 27
+    # the first batch: thirteen times (four of two terms) and fifteen memories
+    assert len(measured) == 28
     assert evidence.check(knowledge_base, copies) == []
 
 
@@ -120,8 +120,8 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
     constants, spread = evidence.fit(
         metrics, "cholesky_solve", ["1", "n**3"], "operations"
     )
-    # the committed claim, 23300 + 0.0164*(n**3), within the 0.5 % of the check
-    assert constants == pytest.approx((23300, 0.0164), rel=0.005)
+    # the committed claim, 20300 + 0.014*(n**3), within the 0.5 % of the check
+    assert constants == pytest.approx((20300, 0.014), rel=0.005)
     assert spread < evidence.MAX_SPREAD
     # without the fixed cost the same file does not hold n³
     _, alone = evidence.fit(metrics, "cholesky_solve", "n**3", "operations")
@@ -130,7 +130,7 @@ def test_a_cost_of_two_terms_fits_both_constants(knowledge_base):
 
 def test_a_wrong_constant_of_two_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
-    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.0164*(n**3)"
+    changed["cholesky_solve"]["costs"]["time"]["expr"] = "5000 + 0.014*(n**3)"
     problems = evidence.check(changed, evidence.load(ROOT / "evidence"))
     assert any(
         line.startswith("cholesky_solve: measured time: states 5000 for 1")

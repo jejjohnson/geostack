@@ -119,7 +119,6 @@ ungrounded:
   - sample_mean.memory
   - semi_lagrangian_advection.time
   - semi_lagrangian_advection.memory
-  - singular_value_decomposition.time
   - singular_value_decomposition.accuracy
   - sort_by_key.time
   - sort_by_key.accuracy
