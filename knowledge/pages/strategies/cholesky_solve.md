@@ -39,14 +39,14 @@ A = L Lᵀ;  L z = b;  Lᵀ x = z
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `n**3 / 3` | illustrative |
+| time | `23300 + 0.0164*(n**3)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `3.02*(n**2)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
 
 - `recover_rates_from_pixels`, clause `recover_source_rates`: wrong answer (asked for stable_least_squares; it gives exact_to_rounding, solves_a_positive_definite_system).
-- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 333333333 s is over the budget on its own).
+- `streamfunction_from_vorticity`, clause `invert_laplacian_for_streamfunction`: infeasible (declared time 16400000 s is over the budget on its own).
 - `whiten_matched_filter_target`, clause `whiten_target_against_background`: admitted. It is in the plan selection chose.
 
 ## In GeoStack

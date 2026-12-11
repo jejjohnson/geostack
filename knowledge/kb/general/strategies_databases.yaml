@@ -190,8 +190,14 @@
   satisfies:
     - {question: point_value, requirement: one_value_per_row}
   costs:
-    # w values in each window, read again for every row
-    time: {expr: "w*n", basis: illustrative}
+    # w values in each window, read again for every row, and the n outputs
+    time:
+      expr: "15.4*n + 0.12*(n*w)"
+      basis: measured
+      form: ["n", "n*w"]
+      source: "each of the n windows summed afresh over its w values, then divided into its output"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     memory:
       expr: "2.01*n"
       basis: measured

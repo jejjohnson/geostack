@@ -294,7 +294,7 @@ A language has four kinds of book, and today the knowledge base is mostly a dict
 | Grammar | six parts of speech, clause and sentence structure, preconditions, selection | the researcher, through review |
 | Dictionary | 210 strategies, 467 nouns, 42 verbs, 39 properties; every strategy says what its name hides and has an equation and code; 199 strategies are attested | the maintainer |
 | Literature | 130 sentences in six applications; 3 strategies taught in a built chapter | anyone who brings an application, a course or a paper |
-| Encyclopedia | 608 claims about methods: 477 illustrative, 83 that depend on the data, 24 measured, 12 from the bench, 1 code default, 11 not said | evidence: papers and the bench, each with its scope |
+| Encyclopedia | 608 claims about methods: 474 illustrative, 83 that depend on the data, 27 measured, 12 from the bench, 1 code default, 11 not said | evidence: papers and the bench, each with its scope |
 
 ```mermaid
 flowchart TD
@@ -312,7 +312,7 @@ The bench is not a fifth book: it is a laboratory that produces encyclopedic fac
 Each book is useful in a different way, and none in proportion to its size.
 The dictionary is the most used day to day (library docs, agents choosing a function, students looking up what a name hides), and its value grows with attestation, not with entries.
 The grammar is the most valuable and the least visible: it lets a sentence nobody wrote before still parse and select, and it is what selection, agents and the planner run on, which is why it moves slowly.
-The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 477 of its 608 claims illustrative.
+The literature is what makes the knowledge base useful to a consultant or a student, since worked examples are how people learn a language and recognise their own problem; it has grown fastest, and the encyclopedia is now the thinnest in substance, with 474 of its 608 claims illustrative.
 The encyclopedia is what decision makers want most and the most dangerous to get wrong: facts go stale, hold only under their conditions, and an idealised one reads like a guarantee.
 
 ## How GeoStack fits
@@ -888,7 +888,7 @@ sources:
 Three fields carry most of what running the sentences taught.
 
 - **`basis` on every cost.** A cost says where its number comes from: `illustrative` (chosen by hand), `code_default` (what the linked code reports), `data_dependent` when no number can be declared and the bench must measure it, `cited` (with its `source`), `derived` (with its `derivation`), or `measured`. Time and memory are expressions such as `4*P`, turned into seconds and bytes with the platform's speed, so they can be compared with "within an hour". A cost expression may use `log2` for methods that halve or recurse.
-- **A measured cost is a constant times a cited form.** It carries the `form` (`n*log2(n)`), the `source` that gives the form, the `notation` the bench timed and the `evidence` file, and its `expr` is `c*(form)`. The bench times the notation at sizes that bracket the sizes the clauses ask for, and the knowledge base fits `c`, in operations of the machine that ran it; the sentence's platform turns operations into seconds. `python -m geokb evidence` refits `c` from the file and refuses a constant that is not the fit, or a form whose ratio of cost to form spreads more than twice over the timed sizes. Time, memory, storage and requests may be measured without review, since they are facts about the code and the machine that ran it; a measured accuracy needs `reviewed`, because only review turns a bench number into a claim about the world (rule 3).
+- **A measured cost is a constant times a cited form.** It carries the `form` (`n*log2(n)`), the `source` that gives the form, the `notation` the bench timed and the `evidence` file, and its `expr` is `c*(form)`. A form may have two terms, `[g, f]`, when the source gives a lower-order term or the calls cost something fixed (the term `1`), and then its `expr` is `c1*(g) + c2*(f)`: the ratio of the two constants is the one under which the form spreads least, and the bench must have timed at least two more sizes than the form has terms, so the spread still tests it. The bench times the notation at sizes that bracket the sizes the clauses ask for, and the knowledge base fits `c`, in operations of the machine that ran it; the sentence's platform turns operations into seconds. `python -m geokb evidence` refits the constants from the file and refuses a constant that is not the fit, or a form whose ratio of cost to form spreads more than twice over the timed sizes. Time, memory, storage and requests may be measured without review, since they are facts about the code and the machine that ran it; a measured accuracy needs `reviewed`, because only review turns a bench number into a claim about the world (rule 3).
 - **`exercised_in` names the plan.** The bench runs a chain, so the pointer says which one, and holds no number.
 - **`hides`.** What a reader of the name alone would get wrong.
 
@@ -1101,14 +1101,14 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | --- | --- | --- |
 | Entries | `knowledge/kb/` | 1355, of twelve parts (scenarios are in geobench); 210 are strategies, none of them a seed now; a hundred and thirty are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
-| Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and one cost file (fifteen strategies timed), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them, and the 24 measured costs refit to their file |
+| Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs) and one cost file (fifteen strategies timed), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them, and the 27 measured costs refit to their file |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
 | Reuse | `python -m geokb reuse` | for each sentence, how much of what it reaches was already general |
 | Pages | `python -m geokb render` | one per strategy |
 | Course fragments | `python -m geokb fragment` | a MyST block of a strategy that a course page includes; three so far, one in each built chapter of the [Operators](#course-operators) course |
 | Links to GeoStack code | `knowledge/kb/implementation/` | 236: 156 read, 72 searched and not found, and eight that the bench in geobench runs. Of the 161 strategies a course teaches, 115 are in the stack and 46 are not |
 | Lexicon | `python -m geokb lexicon` | one HTML page in four books (dictionary, encyclopedia, grammar, literature) with a progress board for each |
-| Tests | `pytest` | 394 |
+| Tests | `pytest` | 405 |
 
 ## Gaps
 
@@ -1125,7 +1125,8 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | Wrong answers by the dozen | candidates are every method of the clause's verb, and the question asked does the choosing: 82 % of all verdicts are wrong answers, and 123 of 176 clauses have one method left | judge only methods that answer the same kind of question, or keep the wrong answers as the "why not" record and hide them on the pages |
 | Quality criteria nobody states | stability and robustness are on the closed list, and no strategy declares them or sentence budgets them | declare them where a pair differs on them (float32 against float64, a median against a mean), or take them off the list |
 | Ungrounded claims that decide | 136 claims of the 60 strategies that compete in a clause are still illustrative or not said (`tests/ungrounded_claims.yaml`, a list that only shrinks) | cite, derive or measure them, batch by batch |
-| Costs with an overhead | at the sizes the clauses ask for (n ≤ 400), the dense decompositions take time a single n³ term does not describe: their ratio of time to n³ falls six to twelve times from n = 50 to 400, so their time stays illustrative | let a measured form carry a fixed cost as well, `a + c·f(n)` |
+| Forms that still do not hold | with a second term, the Cholesky solve (a fixed cost and n³), the eigendecomposition (n² and n³) and the window aggregate (n and n·w) hold; the SVD was timed at three sizes, too few for two terms; a stable sort costs more per comparison as its keys leave the cache, which no fixed cost lessens; the direct convolution costs less per product when the kernel is long | time the SVD at a fourth size, and the sort only at the sizes its clauses ask for |
+| A measured cost outside its timed sizes | a cost fitted at n ≤ 400 is applied wherever a clause binds the strategy, so `streamfunction_from_vorticity` costs a dense Cholesky solve at a size the bench never timed (it is infeasible either way) | record the timed range with the constant, and mark a cost used outside it as extrapolated |
 | A cost that depends on the operator | conjugate gradients costs K matrix products, n per product for a stencil and n² for a dense matrix, and one claim serves both clauses | let a strategy's cost name the cost of an operator it applies, which the binding fills |
 | A notation that changes the cost | the FFT convolution padded to exactly P + w − 1 cost up to five times what padding to a fast length costs | a measured cost names the notation it timed; a notation is chosen for speed where it changes the claim |
 | A plan can mix forms | each clause is selected alone, so nothing checks that the method chosen for one clause fills what the method chosen for the next one reads | check a plan's bindings against each other, not only each against its contract |
@@ -1180,8 +1181,8 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 - [x] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
 - [x] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
 - [x] Let selection budget `latency` and `human_effort`, which the batch from the applications states and nothing compares (with storage and requests, 11 Dec 2026).
-- [x] Ground the cost claims of competing strategies: a basis for each, a geobench cost batch, a fit in the knowledge base (first batch: 24 of 160).
-- [ ] Ground the other 136 (`tests/ungrounded_claims.yaml`), batch by batch, and measure each platform's rate on its own machine.
+- [x] Ground the cost claims of competing strategies: a basis for each, a geobench cost batch, a fit in the knowledge base (first batch: 24 of 160; with two terms, 27).
+- [ ] Ground the other 133 (`tests/ungrounded_claims.yaml`), batch by batch, and measure each platform's rate on its own machine.
 - [ ] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution.
 
 ## Open questions
@@ -1266,3 +1267,4 @@ The first milestone, one real problem end to end, is passed a hundred and thirty
 | 11 Dec 2026 | Twenty-seven sentences bind the last 31 seeds; five verbs are added (`transform_coordinates`, `visualise`, `encode`, `tile`, `smooth`) and nineteen seeds move off core verbs; patches loop by `for each`, one in memory at a time | so that every method the courses seeded is used by a sentence; the seed status stays for methods a course adds later |
 | 11 Dec 2026 | Selection budgets storage, requests, latency and human effort, each from its criterion's `budget` key; a criterion says what a step that declares nothing counts (`undeclared`: zero, or its own time); a platform states `seconds_per_request`, and requests add to time; strategy pages list every declared criterion | the four were on the closed list and nothing compared them; with them, run lengths and packed bits, a cache and running again, have rivals that the bytes kept and the requests made decide. No earlier plan changes |
 | 11 Dec 2026 | A cost's basis may be `cited`, `derived` or `measured`, each with what lets a reader check it; a measured cost is a constant fitted, by the knowledge base, to a geobench cost file at a cited form, and holds only if the form spreads at most twice; time, memory, storage and requests may be measured without review, accuracy only with one; a test holds the claims of competing strategies to a basis, with a list that only shrinks | the 184 claims that decide between methods were chosen by hand. The first batch grounds 24 of them (9 times, 15 memories) and changes no chosen plan; six times stay illustrative because their form does not hold at the sizes the clauses ask for |
+| 11 Dec 2026 | A measured form may have two terms, a lower-order or fixed term and the leading one; the constants are those under which the form spreads least, scaled by the median, which for one term is the fit as before, and two more sizes than terms must have been timed | the dense solves spent as much at n ≤ 400 on moving the matrix and on the calls as on the n³ arithmetic: three more times are grounded, and no chosen plan changes |
