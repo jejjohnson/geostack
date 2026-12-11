@@ -75,7 +75,7 @@ testpaths = ["tests"]
 addopts = "--strict-markers --cov=scripts --cov-report=term-missing --cov-report=xml:coverage.xml"
 markers = [
     "pins: checks this repository against the libraries at their submodule pins (skipped when the submodules are not checked out)",
-    "prototype: reruns a design page's prototype script and compares what it prints with the page",
+    "prototype: reruns a design page's prototype script and compares what it prints with the page (runs only with --prototypes)",
 ]
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 xfail_strict = true
