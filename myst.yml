@@ -99,6 +99,9 @@ project:
             - file: docs/courses/course_databases.md
               children:
                 - file: docs/courses/course_databases_ch2.md
+                - file: docs/courses/course_databases_ch8.md
+                - file: docs/courses/course_databases_ch13.md
+                - file: docs/courses/course_databases_ch17.md
                 - file: docs/courses/course_databases_ch18.md
                 - file: docs/courses/course_databases_ch19.md
             - file: docs/courses/course_orchestration.md

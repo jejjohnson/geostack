@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470" width="780" height="470" role="img" aria-label="Sevilla's annual maximum temperature, 1951 to 2025, as dots, with two lines: the average over the default window frame, which runs from 1951 to each year and reaches 42.53 °C in 2025, and the average over the last 30 rows, which reaches 43.20 °C. Below, the years each frame reads for 2025.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e3eaee; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #94a4ac; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #94a4ac; }
+.grid { stroke: #2a363d; stroke-width: 1; }
+.axis { stroke: #94a4ac; stroke-width: 1.2; }
+.ticklab { font-size: 11px; fill: #94a4ac; }
+.dot { fill: #94a4ac; opacity: 0.55; }
+.cum { fill: none; stroke: #7ea2b9; stroke-width: 2.2; }
+.roll { fill: none; stroke: #d79f50; stroke-width: 2.6; }
+.end-cum { fill: #7ea2b9; }
+.end-roll { fill: #d79f50; }
+.lab-cum { font-size: 11.5px; font-weight: 650; fill: #7ea2b9; }
+.lab-roll { font-size: 11.5px; font-weight: 650; fill: #d79f50; }
+.bar-cum { fill: #19252d; stroke: #7ea2b9; stroke-width: 1.2; }
+.bar-roll { fill: #2f2618; stroke: #d79f50; stroke-width: 1.2; }
+.sql { font-size: 10.5px; }
+.sql-cum { fill: #7ea2b9; }
+.sql-roll { fill: #d79f50; }
+.gap { font-size: 11px; font-weight: 650; fill: #e07a62; }
+.gapline { stroke: #e07a62; stroke-width: 1.4; }
+.legend { font-size: 11px; fill: #94a4ac; }
+</style>
+<text class="kicker" x="16" y="22">WINDOW FRAMES · SEVILLA, ANNUAL MAXIMUM TXx</text>
+<text class="title" x="16" y="42">The same avg(txx), two frames, two answers</text>
+<text class="sub" x="16" y="60">With ORDER BY and no frame, the window runs from the first row to the current one: a running mean, not a 30-year one.</text>
+<line class="grid" x1="60" x2="590" y1="300.0" y2="300.0"/>
+<text class="ticklab" x="52" y="304.0" text-anchor="end">39 °C</text>
+<line class="grid" x1="60" x2="590" y1="274.0" y2="274.0"/>
+<line class="grid" x1="60" x2="590" y1="248.0" y2="248.0"/>
+<text class="ticklab" x="52" y="252.0" text-anchor="end">41 °C</text>
+<line class="grid" x1="60" x2="590" y1="222.0" y2="222.0"/>
+<line class="grid" x1="60" x2="590" y1="196.0" y2="196.0"/>
+<text class="ticklab" x="52" y="200.0" text-anchor="end">43 °C</text>
+<line class="grid" x1="60" x2="590" y1="170.0" y2="170.0"/>
+<line class="grid" x1="60" x2="590" y1="144.0" y2="144.0"/>
+<text class="ticklab" x="52" y="148.0" text-anchor="end">45 °C</text>
+<line class="grid" x1="60" x2="590" y1="118.0" y2="118.0"/>
+<line class="grid" x1="60" x2="590" y1="92.0" y2="92.0"/>
+<text class="ticklab" x="52" y="96.0" text-anchor="end">47 °C</text>
+<line class="axis" x1="60" x2="590" y1="300" y2="300"/>
+<text class="ticklab" x="60.0" y="316" text-anchor="middle">1951</text>
+<text class="ticklab" x="124.5" y="316" text-anchor="middle">1960</text>
+<text class="ticklab" x="196.1" y="316" text-anchor="middle">1970</text>
+<text class="ticklab" x="267.7" y="316" text-anchor="middle">1980</text>
+<text class="ticklab" x="339.3" y="316" text-anchor="middle">1990</text>
+<text class="ticklab" x="410.9" y="316" text-anchor="middle">2000</text>
+<text class="ticklab" x="482.6" y="316" text-anchor="middle">2010</text>
+<text class="ticklab" x="554.2" y="316" text-anchor="middle">2020</text>
+<text class="ticklab" x="590.0" y="316" text-anchor="middle">2025</text>
+<circle class="dot" cx="60.0" cy="261.0" r="2.6"/>
+<circle class="dot" cx="67.2" cy="253.2" r="2.6"/>
+<circle class="dot" cx="74.3" cy="242.8" r="2.6"/>
+<circle class="dot" cx="81.5" cy="219.4" r="2.6"/>
+<circle class="dot" cx="88.6" cy="245.4" r="2.6"/>
+<circle class="dot" cx="95.8" cy="258.4" r="2.6"/>
+<circle class="dot" cx="103.0" cy="219.4" r="2.6"/>
+<circle class="dot" cx="110.1" cy="232.4" r="2.6"/>
+<circle class="dot" cx="117.3" cy="229.8" r="2.6"/>
+<circle class="dot" cx="124.5" cy="198.6" r="2.6"/>
+<circle class="dot" cx="131.6" cy="229.8" r="2.6"/>
+<circle class="dot" cx="138.8" cy="211.6" r="2.6"/>
+<circle class="dot" cx="145.9" cy="235.0" r="2.6"/>
+<circle class="dot" cx="153.1" cy="237.6" r="2.6"/>
+<circle class="dot" cx="160.3" cy="201.2" r="2.6"/>
+<circle class="dot" cx="167.4" cy="227.2" r="2.6"/>
+<circle class="dot" cx="174.6" cy="183.0" r="2.6"/>
+<circle class="dot" cx="181.8" cy="248.0" r="2.6"/>
+<circle class="dot" cx="188.9" cy="235.0" r="2.6"/>
+<circle class="dot" cx="196.1" cy="201.2" r="2.6"/>
+<circle class="dot" cx="203.2" cy="235.0" r="2.6"/>
+<circle class="dot" cx="210.4" cy="232.4" r="2.6"/>
+<circle class="dot" cx="217.6" cy="214.2" r="2.6"/>
+<circle class="dot" cx="224.7" cy="219.4" r="2.6"/>
+<circle class="dot" cx="231.9" cy="216.8" r="2.6"/>
+<circle class="dot" cx="239.1" cy="232.4" r="2.6"/>
+<circle class="dot" cx="246.2" cy="206.4" r="2.6"/>
+<circle class="dot" cx="253.4" cy="224.6" r="2.6"/>
+<circle class="dot" cx="260.5" cy="216.8" r="2.6"/>
+<circle class="dot" cx="267.7" cy="209.0" r="2.6"/>
+<circle class="dot" cx="274.9" cy="216.8" r="2.6"/>
+<circle class="dot" cx="282.0" cy="240.2" r="2.6"/>
+<circle class="dot" cx="289.2" cy="185.6" r="2.6"/>
+<circle class="dot" cx="296.4" cy="206.4" r="2.6"/>
+<circle class="dot" cx="303.5" cy="211.6" r="2.6"/>
+<circle class="dot" cx="310.7" cy="203.8" r="2.6"/>
+<circle class="dot" cx="317.8" cy="211.6" r="2.6"/>
+<circle class="dot" cx="325.0" cy="185.6" r="2.6"/>
+<circle class="dot" cx="332.2" cy="198.6" r="2.6"/>
+<circle class="dot" cx="339.3" cy="183.0" r="2.6"/>
+<circle class="dot" cx="346.5" cy="211.6" r="2.6"/>
+<circle class="dot" cx="353.6" cy="211.6" r="2.6"/>
+<circle class="dot" cx="360.8" cy="188.2" r="2.6"/>
+<circle class="dot" cx="368.0" cy="240.2" r="2.6"/>
+<circle class="dot" cx="375.1" cy="219.4" r="2.6"/>
+<circle class="dot" cx="382.3" cy="214.2" r="2.6"/>
+<circle class="dot" cx="389.5" cy="229.8" r="2.6"/>
+<circle class="dot" cx="396.6" cy="240.2" r="2.6"/>
+<circle class="dot" cx="403.8" cy="203.8" r="2.6"/>
+<circle class="dot" cx="410.9" cy="209.0" r="2.6"/>
+<circle class="dot" cx="418.1" cy="206.4" r="2.6"/>
+<circle class="dot" cx="425.3" cy="222.0" r="2.6"/>
+<circle class="dot" cx="432.4" cy="201.2" r="2.6"/>
+<circle class="dot" cx="439.6" cy="206.4" r="2.6"/>
+<circle class="dot" cx="446.8" cy="201.2" r="2.6"/>
+<circle class="dot" cx="453.9" cy="190.8" r="2.6"/>
+<circle class="dot" cx="461.1" cy="224.6" r="2.6"/>
+<circle class="dot" cx="468.2" cy="206.4" r="2.6"/>
+<circle class="dot" cx="475.4" cy="201.2" r="2.6"/>
+<circle class="dot" cx="482.6" cy="193.4" r="2.6"/>
+<circle class="dot" cx="489.7" cy="175.2" r="2.6"/>
+<circle class="dot" cx="496.9" cy="196.0" r="2.6"/>
+<circle class="dot" cx="504.1" cy="175.2" r="2.6"/>
+<circle class="dot" cx="511.2" cy="177.8" r="2.6"/>
+<circle class="dot" cx="518.4" cy="185.6" r="2.6"/>
+<circle class="dot" cx="525.5" cy="185.6" r="2.6"/>
+<circle class="dot" cx="532.7" cy="196.0" r="2.6"/>
+<circle class="dot" cx="539.9" cy="198.6" r="2.6"/>
+<circle class="dot" cx="547.0" cy="196.0" r="2.6"/>
+<circle class="dot" cx="554.2" cy="162.2" r="2.6"/>
+<circle class="dot" cx="561.4" cy="172.6" r="2.6"/>
+<circle class="dot" cx="568.5" cy="115.4" r="2.6"/>
+<circle class="dot" cx="575.7" cy="172.6" r="2.6"/>
+<circle class="dot" cx="582.8" cy="159.6" r="2.6"/>
+<circle class="dot" cx="590.0" cy="102.4" r="2.6"/>
+<path class="cum" d="M60.0,261.0 L67.2,257.1 L74.3,252.3 L81.5,244.1 L88.6,244.4 L95.8,246.7 L103.0,242.8 L110.1,241.5 L117.3,240.2 L124.5,236.0 L131.6,235.5 L138.8,233.5 L145.9,233.6 L153.1,233.9 L160.3,231.7 L167.4,231.4 L174.6,228.6 L181.8,229.7 L188.9,229.9 L196.1,228.5 L203.2,228.8 L210.4,229.0 L217.6,228.3 L224.7,228.0 L231.9,227.5 L239.1,227.7 L246.2,226.9 L253.4,226.8 L260.5,226.5 L267.7,225.9 L274.9,225.6 L282.0,226.1 L289.2,224.8 L296.4,224.3 L303.5,223.9 L310.7,223.4 L317.8,223.1 L325.0,222.1 L332.2,221.5 L339.3,220.5 L346.5,220.3 L353.6,220.1 L360.8,219.3 L368.0,219.8 L375.1,219.8 L382.3,219.7 L389.5,219.9 L396.6,220.3 L403.8,220.0 L410.9,219.8 L418.1,219.5 L425.3,219.6 L432.4,219.2 L439.6,219.0 L446.8,218.6 L453.9,218.1 L461.1,218.3 L468.2,218.1 L475.4,217.8 L482.6,217.4 L489.7,216.7 L496.9,216.3 L504.1,215.7 L511.2,215.1 L518.4,214.6 L525.5,214.2 L532.7,213.9 L539.9,213.7 L547.0,213.4 L554.2,212.7 L561.4,212.1 L568.5,210.8 L575.7,210.3 L582.8,209.6 L590.0,208.2"/>
+<path class="roll" d="M267.7,225.9 L274.9,224.4 L282.0,224.0 L289.2,222.1 L296.4,221.7 L303.5,220.5 L310.7,218.7 L317.8,218.4 L325.0,216.9 L332.2,215.8 L339.3,215.3 L346.5,214.7 L353.6,214.7 L360.8,213.2 L368.0,213.2 L375.1,213.9 L382.3,213.4 L389.5,215.0 L396.6,214.7 L403.8,213.7 L410.9,213.9 L418.1,213.0 L425.3,212.6 L432.4,212.2 L439.6,211.8 L446.8,211.3 L453.9,209.9 L461.1,210.5 L468.2,209.9 L475.4,209.3 L482.6,208.8 L489.7,207.4 L496.9,206.0 L504.1,205.6 L511.2,204.7 L518.4,203.8 L525.5,203.2 L532.7,202.7 L539.9,203.1 L547.0,203.0 L554.2,202.3 L561.4,201.0 L568.5,197.8 L575.7,197.3 L582.8,194.6 L590.0,190.7"/>
+<circle class="end-cum" cx="590.0" cy="208.2" r="3.5"/>
+<circle class="end-roll" cx="590.0" cy="190.7" r="3.5"/>
+<text class="lab-roll" x="600.0" y="188.7">last 30 rows · 43.20 °C</text>
+<text class="lab-cum" x="600.0" y="220.2">default frame · 42.53 °C</text>
+<line class="gapline" x1="594.0" x2="594.0" y1="194.7" y2="204.2"/>
+<text class="gap" x="584.0" y="229.4" text-anchor="end">0.67 °C apart</text>
+<rect class="bar-cum" x="57.0" y="344" width="536.0" height="14" rx="4"/>
+<text class="sql mono sql-cum" x="60" y="374">avg(txx) OVER (ORDER BY year)   → RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: 1951–2025, 75 rows</text>
+<rect class="bar-roll" x="379.3" y="390" width="213.7" height="14" rx="4"/>
+<text class="sql mono sql-roll" x="60" y="420">avg(txx) OVER (ORDER BY year ROWS BETWEEN 29 PRECEDING AND CURRENT ROW): 1996–2025, 30 rows</text>
+<text class="legend" x="60" y="460">Dots: each summer's maximum (illustrative series). The frame each line uses for 2025 is the bar under it.</text>
+</svg>

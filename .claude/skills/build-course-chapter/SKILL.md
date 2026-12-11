@@ -116,7 +116,9 @@ it read well:
    (`git clone --depth 1 https://github.com/myst-templates/book-theme.git <dir>`),
    point `site.template` in `myst.yml` at it for the build only, run
    `myst build --html`, serve `_build/html`, and print the page to PDF with
-   Playwright with every `<details>` opened. Restore `myst.yml` afterwards.
+   Playwright with every `<details>` opened. Afterwards undo only the
+   template line (a `sed` back to `template: book-theme`), not the whole file:
+   `git checkout -- myst.yml` would also drop the toc entries you added.
    KaTeX and Font Awesome come from npm (`npm install katex@0.15.2
    font-awesome@4.7.0`) routed in place of their CDN URLs if the CDN is
    blocked. Send the PDF; Eman reviews rendered pages before deciding.
