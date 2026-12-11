@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 510" width="780" height="510" role="img" aria-label="The 14 October plume of 115.44 kg/h points to its run record, which points to six identities: the data snapshot, the pre chain hash, the model hash, the post chain hash, the configuration hash and the code versions, each with the check an audit runs. A note says the tag production moved on 3 November.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e3eaee; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #94a4ac; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #94a4ac; }
+.muted { fill: #94a4ac; }
+.top { fill: #142d29; stroke: #55b9aa; stroke-width: 1.4; }
+.run { fill: #19252d; stroke: #7ea2b9; stroke-width: 1.3; }
+.ing { fill: #172026; stroke: #2a363d; stroke-width: 1.2; }
+.bar-data { fill: #d79f50; } .bar-fit { fill: #ae92d9; } .bar-describe { fill: #7ea2b9; } .bar-muted { fill: #94a4ac; }
+.bname { font-size: 12.5px; font-weight: 650; }
+.bsub { font-size: 10.5px; fill: #94a4ac; }
+.idt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; fill: #7ea2b9; }
+.check { font-size: 10.5px; fill: #55b9aa; }
+.edge { stroke: #94a4ac; stroke-width: 1.2; fill: none; }
+.group { fill: none; stroke: #2a363d; stroke-width: 1.2; stroke-dasharray: 5 3; }
+.glab { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; fill: #94a4ac; }
+.tag { fill: #33201b; stroke: #e07a62; stroke-width: 1.1; stroke-dasharray: 4 2; }
+.tagt { font-size: 10.5px; fill: #e07a62; }
+.tagb { font-size: 10.5px; font-weight: 650; fill: #e07a62; }
+</style>
+<text class="kicker" x="16" y="22">THE 14 OCTOBER PLUME · WALKED BACK</text>
+<text class="title" x="16" y="42">One number, six identities, six checks</text>
+<text class="sub" x="16" y="60">Each identity is computed from content, so an audit can compute it again instead of trusting it.</text>
+<rect class="top" x="250" y="78" width="280" height="44" rx="8"/>
+<text class="bname" x="390" y="97" text-anchor="middle">Plume · 115.44 kg/h · 434 px</text>
+<text class="bsub" x="390" y="113" text-anchor="middle">S2B_MSIL1C_20261014T172529_T13SGR</text>
+<path class="edge" d="M390,122 L390,142"/>
+<rect class="run" x="250" y="142" width="280" height="40" rx="8"/>
+<text class="bname" x="390" y="161" text-anchor="middle">Run record</text>
+<text class="bsub" x="390" y="175" text-anchor="middle">one row in the records database</text>
+<path class="edge" d="M390,182 L390,206"/>
+<rect class="group" x="8" y="206" width="764" height="230" rx="10"/>
+<text class="glab" x="20" y="224">THE FIVE INGREDIENTS AND THE ENVIRONMENT, EACH BY AN IDENTITY</text>
+<rect class="ing" x="16" y="236" width="236" height="78" rx="8"/>
+<rect class="bar-data" x="16" y="236" width="5" height="78" rx="2.5"/>
+<text class="bname" x="32" y="256">Data 𝒟ₛ</text>
+<text class="bsub" x="32" y="271">array store snapshot</text>
+<text class="idt" x="32" y="288">8a952fe7</text>
+<text class="check" x="32" y="304">✓ open the snapshot</text>
+<rect class="ing" x="270" y="236" width="236" height="78" rx="8"/>
+<rect class="bar-fit" x="270" y="236" width="5" height="78" rx="2.5"/>
+<text class="bname" x="286" y="256">Chain p_pre</text>
+<text class="bsub" x="286" y="271">pipeline_hash</text>
+<text class="idt" x="286" y="288">87b2b176</text>
+<text class="check" x="286" y="304">✓ re-hash the stored definition</text>
+<rect class="ing" x="524" y="236" width="236" height="78" rx="8"/>
+<rect class="bar-fit" x="524" y="236" width="5" height="78" rx="2.5"/>
+<text class="bname" x="540" y="256">Model θ</text>
+<text class="bsub" x="540" y="271">hash of the weights</text>
+<text class="idt" x="540" y="288">e00e5eb9</text>
+<text class="check" x="540" y="304">✓ registry re-hashes the bytes</text>
+<rect class="ing" x="16" y="340" width="236" height="78" rx="8"/>
+<rect class="bar-fit" x="16" y="340" width="5" height="78" rx="2.5"/>
+<text class="bname" x="32" y="360">Chain p_post</text>
+<text class="bsub" x="32" y="375">pipeline_hash</text>
+<text class="idt" x="32" y="392">4cc37cf3</text>
+<text class="check" x="32" y="408">✓ re-hash the stored definition</text>
+<rect class="ing" x="270" y="340" width="236" height="78" rx="8"/>
+<rect class="bar-describe" x="270" y="340" width="5" height="78" rx="2.5"/>
+<text class="bname" x="286" y="360">Configuration κ</text>
+<text class="bsub" x="286" y="375">hash of the composed config</text>
+<text class="idt" x="286" y="392">0b373c48</text>
+<text class="check" x="286" y="408">✓ re-hash the stored κ</text>
+<rect class="ing" x="524" y="340" width="236" height="78" rx="8"/>
+<rect class="bar-muted" x="524" y="340" width="5" height="78" rx="2.5"/>
+<text class="bname" x="540" y="360">Code, environment</text>
+<text class="bsub" x="540" y="375">recorded versions</text>
+<text class="idt" x="540" y="392">numpy 2.5.5 · pipekit-ops 0.4.2</text>
+<text class="check" x="540" y="408">✓ compare with the lockfile</text>
+<rect class="tag" x="16" y="450" width="748" height="44" rx="7"/>
+<text class="tagb" x="28" y="468">Not an identity: the tag "production"</text>
+<text class="tagt" x="28" y="484">It named e00e5eb9 on 14 October and the retrained model from 3 November, so a rerun by tag gave +7.0 %.</text>
+</svg>

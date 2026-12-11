@@ -73,7 +73,7 @@ Sketch 7 writes the overpasses, Sketch 9 the sources, and Sketch 10 fits a, b an
 (campaign-methane-monitoring-versioning-provenance-and-observability)=
 ## Versioning, provenance and observability here
 
-The general ideas are taught in the orchestration course's plume-watch dropdowns ([](#course-orchestration-pw-v1) onwards) and its chapter [](#course-orchestration-ch21): the five ingredients of a run, one owner per value, content-addressed pipelines, versioned arrays, the three owners of a model, configuration as data, scheduling that is safe to repeat, observing the system, the audit, and pipelines that read their own records. This page records one choice for each. A morning's run on scene s in watch area a depends on the scene's data 𝒟\_s, the pre chain p\_pre, the detector weights θ, the post chain p\_post and the configuration κ (the chain defaults plus the area's overrides); their identities here are:
+The general ideas are taught in the orchestration course, in its built chapters 13, 15 and 16 (from [](#course-orchestration-ch16-built-ingredients)), its plume-watch dropdowns and its chapter [](#course-orchestration-ch21): the five ingredients of a run, one owner per value, content-addressed pipelines, versioned arrays, the three owners of a model, configuration as data, scheduling that is safe to repeat, observing the system, the audit, and pipelines that read their own records. This page records one choice for each. A morning's run on scene s in watch area a depends on the scene's data 𝒟\_s, the pre chain p\_pre, the detector weights θ, the post chain p\_post and the configuration κ (the chain defaults plus the area's overrides); their identities here are:
 
 | Ingredient | Changes when | Versioned by | Its ID |
 | --- | --- | --- | --- |

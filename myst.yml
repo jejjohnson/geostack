@@ -105,6 +105,10 @@ project:
                 - file: docs/courses/course_databases_ch18.md
                 - file: docs/courses/course_databases_ch19.md
             - file: docs/courses/course_orchestration.md
+              children:
+                - file: docs/courses/course_orchestration_ch13.md
+                - file: docs/courses/course_orchestration_ch15.md
+                - file: docs/courses/course_orchestration_ch16.md
             - file: docs/courses/course_engineering.md
         - title: Delivery
           children:
