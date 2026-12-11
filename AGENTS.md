@@ -27,6 +27,8 @@ results together, and MyST docs write it up. Anything a script or a
 notebook needs twice goes upstream into the library that owns the concept,
 not into a local package.
 
+The stack's lenses, courses, applications and knowledge base live in their own repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge), and its site; pages here link to them with cross-site references, `[text](xref:geoknowledge#label)`, resolved through `references` in `myst.yml`.
+
 | Path | Owns |
 |---|---|
 | `references/<layer>/` | Git submodules of the libraries geostack builds on, one folder per layer (`geostack/`, `numerics/`, `geoml/`, `geomodels/`; see "The layers"). Installed into pixi from there (`pixi.toml`): GeoStack in every environment, the other layers in their own environments. Read them for the real API; change them upstream, never here |
@@ -37,7 +39,6 @@ not into a local package.
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
-| `knowledge/` | The knowledge base: the stack's methods as typed YAML entries (`kb/`), and `geokb`, a small tool package of its own (own `pyproject.toml` and tests) that validates them, selects a method per clause and writes the strategy pages. It imports nothing from the rest of the repository, and `knowledge.yml` runs its tests. The design is [`docs/design/knowledge_base.md`](docs/design/knowledge_base.md) |
 | `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers
@@ -101,7 +102,7 @@ fails on the next run, the next machine or in CI.
 
 | Tool | Used for | The rule it brings |
 |---|---|---|
-| **pixi** (`pixi.toml`, `pixi.lock`) | The runtime and CI environment: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second); extra environments `docs`, `marimo`, `background` (the notebooks under `notebooks/background/`), `viz` (Zarr, COG and vector viewing; solve group `viz`), `jupyterlab` and `jupyterlab-ai` (the server alone, no stack; every other environment is its kernel through pixi-kernel, see `docs/tutorials/jupyterlab.md`), and one per layer above GeoStack: `numerics`, `geoml`, `geomodels` (solve group `geo`, apart from the default solve) | CI's test, lint, type-check, DVC and docs workflows run through `pixi run`. A runtime dependency goes into `pixi.toml` and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `dependencies` in `pyproject.toml`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand. |
+| **pixi** (`pixi.toml`, `pixi.lock`) | The runtime and CI environment: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second); extra environments `docs`, `marimo`, `background` (for geoknowledge's background notebooks, which import the stack: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py` from a geoknowledge checkout), `viz` (Zarr, COG and vector viewing; solve group `viz`), `jupyterlab` and `jupyterlab-ai` (the server alone, no stack; every other environment is its kernel through pixi-kernel, see `docs/tutorials/jupyterlab.md`), and one per layer above GeoStack: `numerics`, `geoml`, `geomodels` (solve group `geo`, apart from the default solve) | CI's test, lint, type-check, DVC and docs workflows run through `pixi run`. A runtime dependency goes into `pixi.toml` and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `dependencies` in `pyproject.toml`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand. |
 | **uv** (`pyproject.toml`, `Makefile`) | The local developer loop: pytest, ruff, ty, pre-commit, the MyST CLI | The uv environment holds the tooling but not the upstream libraries, Hydra or DVC: lint, types and docs run with `make` / `uv run`; tests, the capability index and experiments with `pixi run` (`make test` / `make capabilities` call pixi). `uv.lock` is gitignored: `pixi.lock` is the lockfile of record. Always `uv run`, never the system Python. |
 | **Hydra** + **OmegaConf** (`configs/`) | Every setting of a run, composed from config groups and overridden on the command line | No hard-coded hyperparameter, seed, split or path in a script; read it from `cfg`. Outputs the pipeline tracks go to fixed project-root paths (`get_original_cwd()`), not into Hydra's run directory. |
 | **hydra-zen** | Configs generated from Python signatures (`builds`, `make_config`, `ZenStore`) | The structured config is built from the class it configures (`builds(TheClass, populate_full_signature=True)`), so the two cannot drift apart. |
@@ -272,7 +273,6 @@ agent can read and follow them), and two read-only review checklists in
 | Add or update a jupytext or marimo notebook | `add-notebook` |
 | Reproduce the results, or debug a pipeline that does not reproduce | `reproduce-results` |
 | Write up methods and results in the MyST docs, cite, update `CITATION.cff` | `write-up-results` |
-| Build a course chapter as a prose-led page from its card | `build-course-chapter` (template `docs/templates/built-chapter.md`) |
 | Verify before a PR | `pre-pr-check` |
 | Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`); in any stack repository, `review`, in `plugins/geostack/skills/`, with its seven reviewers in `plugins/geostack/agents/` |
 | Write a squash commit message | `squash-commit` |

@@ -12,6 +12,6 @@ The tables the methane campaign keeps in Postgres are designed where they are bu
 
 This page used to hold a draft of 7 December 2026, a template schema in eight Postgres schemas (`lineage`, `obs`, `ext`, `infra`, `attr`, `ops`, `team`, `audit`). It was retired when geoapps-db became the base (geoapps#1), as group H of the [artifacts migration](#am-group-h) records (AM-D8):
 
-- its patterns (keys, constraints, valid and recorded time, lineage as a graph, people editing rows, roles, views as contracts) are taught in the databases and geo-apps courses, in the plume-watch dropdowns that start from [](#course-databases-plume-watch);
+- its patterns (keys, constraints, valid and recorded time, lineage as a graph, people editing rows, roles, views as contracts) are taught in the databases and geo-apps courses, in the plume-watch dropdowns that start from [](xref:geoknowledge#course-databases-plume-watch);
 - what geoapps took from it, and what it plans to add (a source's discovery detection, why a look was invalid, the notification state machine), is §13 of the geoapps data model;
-- the two flows that write it are the methane campaign's [monitoring flow](#campaign-methane-monitoring) and [training and release](#campaign-methane-training).
+- the two flows that write it are the methane campaign's [monitoring flow](xref:geoknowledge#campaign-methane-monitoring) and [training and release](xref:geoknowledge#campaign-methane-training).

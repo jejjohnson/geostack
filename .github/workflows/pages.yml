@@ -26,10 +26,6 @@ jobs:
           pixi-version: v0.81.0
           environments: docs
           cache: true
-      - uses: astral-sh/setup-uv@v5
-      - name: Write the Lexicon
-        # the page the knowledge base section links to, from the entries at this commit
-        run: make lexicon
       - name: Build docs
         run: pixi run -e docs docs-build
         env:
