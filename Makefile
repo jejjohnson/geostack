@@ -55,7 +55,7 @@ RESET  := \033[0m
 # Phony declarations
 # ---------------------------------------------------------------------------
 .PHONY: help install lint format typecheck test test-cov \
-	precommit clean version docs docs-serve docs-deploy lexicon \
+	precommit clean version docs docs-serve docs-deploy \
 	init gh-labels gh-sub gh-block gh-show capabilities \
 	dependency-graph skill-shelves skill-tree
 
@@ -157,14 +157,11 @@ clean: ## Remove build artefacts and cache directories
 ##@ Docs
 # ===========================================================================
 
-docs: lexicon ## Build documentation with MyST
+docs: ## Build documentation with MyST
 	uv run --group docs myst build --html
 
-docs-serve: lexicon ## Serve documentation locally
+docs-serve: ## Serve documentation locally
 	uv run --group docs myst start
-
-lexicon: ## Write the Lexicon page the docs link to (docs/design/pages/lexicon.html)
-	cd knowledge && uv run --python 3.12 --with-editable . python -m geokb lexicon
 
 capabilities: ## Regenerate the capability indexes, one per layer (docs/api/capabilities*.md)
 	pixi run python scripts/capabilities.py --layer geostack

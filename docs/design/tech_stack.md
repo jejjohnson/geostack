@@ -12,7 +12,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-Every library in the stack, read from its repository today: its layer, the repo it is planned to live in, its packages and version, what it builds on, and which courses and campaign phases use it. It reads top to bottom, from the third-party foundations to the applications. The design behind it is on the GeoStack site; the teaching is on the [course overview](#course-hub) and the [capstone bank](#course-capstone-bank).
+Every library in the stack, read from its repository today: its layer, the repo it is planned to live in, its packages and version, what it builds on, and which courses and campaign phases use it. It reads top to bottom, from the third-party foundations to the applications. The design behind it is on the GeoStack site; the teaching is on the [course overview](xref:geoknowledge#course-hub) and the [capstone bank](xref:geoknowledge#course-capstone-bank).
 
 +++
 
@@ -86,7 +86,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Operators](#course-operators) · [Numerical methods](#course-numerical-methods) · [Scientific ML](#course-scientific-ml) · [Algorithms](#course-algorithms)
+: [Operators](xref:geoknowledge#course-operators) · [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Algorithms](xref:geoknowledge#course-algorithms)
 
 (design-tech-stack-lib-functax)=
 #### functax
@@ -102,7 +102,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Maths for Earth Scientists](#course-maths) · [Operators](#course-operators) · [Numerical methods](#course-numerical-methods) · [Scientific ML](#course-scientific-ml)
+: [Maths for Earth Scientists](xref:geoknowledge#course-maths) · [Operators](xref:geoknowledge#course-operators) · [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 (design-tech-stack-lib-integrix)=
 #### integrix
@@ -118,7 +118,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11
 
 Courses
-: [Maths for Earth Scientists](#course-maths) · [Numerical methods](#course-numerical-methods) · [Operators](#course-operators)
+: [Maths for Earth Scientists](xref:geoknowledge#course-maths) · [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-kernellib)=
 #### kernellib
@@ -134,7 +134,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Operators](#course-operators)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-geonnax)=
 #### geonnax
@@ -150,7 +150,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Operators](#course-operators)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-pipekit)=
 #### pipekit
@@ -166,7 +166,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Orchestration](#course-orchestration) · [Data structures](#course-data-structures) · [Engineering](#course-engineering) · [Scientific ML](#course-scientific-ml)
+: [Orchestration](xref:geoknowledge#course-orchestration) · [Data structures](xref:geoknowledge#course-data-structures) · [Engineering](xref:geoknowledge#course-engineering) · [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 (design-tech-stack-lib-argminax)=
 #### argminax
@@ -182,7 +182,7 @@ Imports
 : [gaussx](#design-tech-stack-lib-gaussx) 0.11
 
 Courses
-: [Numerical methods](#course-numerical-methods) · [Scientific ML](#course-scientific-ml) · [Mathematical modelling](#course-modelling)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Mathematical modelling](xref:geoknowledge#course-modelling)
 
 (design-tech-stack-lib-filterax)=
 #### filterax
@@ -198,7 +198,7 @@ Imports
 : [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [kernellib](#design-tech-stack-lib-kernellib) 0.0.24
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Numerical methods](#course-numerical-methods)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Numerical methods](xref:geoknowledge#course-numerical-methods)
 
 (design-tech-stack-lib-vardax)=
 #### vardax
@@ -214,7 +214,7 @@ Imports
 : [argminax](#design-tech-stack-lib-argminax) 0.1.2 [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13 [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geonnax](#design-tech-stack-lib-geonnax) 0.2 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Numerical methods](#course-numerical-methods) · [Operators](#course-operators)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-gauss_flows)=
 #### gauss_flows
@@ -230,7 +230,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11
 
 Courses
-: [Scientific ML](#course-scientific-ml)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 (design-tech-stack-lib-manipy)=
 #### manipy
@@ -246,7 +246,7 @@ Imports
 : [gaussx](#design-tech-stack-lib-gaussx) 0.11 [kernellib](#design-tech-stack-lib-kernellib) 0.0.24
 
 Courses
-: [Scientific ML](#course-scientific-ml)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 (design-tech-stack-lib-pyrox)=
 #### pyrox
@@ -262,7 +262,7 @@ Imports
 : [argminax](#design-tech-stack-lib-argminax) 0.1.2 [functax](#design-tech-stack-lib-functax) 0.0.18 [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geonnax](#design-tech-stack-lib-geonnax) 0.2 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [kernellib](#design-tech-stack-lib-kernellib) 0.0.24 [filterax](#design-tech-stack-lib-filterax) 0.0.10
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Mathematical modelling](#course-modelling)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Mathematical modelling](xref:geoknowledge#course-modelling)
 
 ### GeoNumerics
 
@@ -280,7 +280,7 @@ Imports
 : [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Geospatial foundations](#course-geospatial) · [Maths for Earth Scientists](#course-maths) · [Mathematical modelling](#course-modelling)
+: [Geospatial foundations](xref:geoknowledge#course-geospatial) · [Maths for Earth Scientists](xref:geoknowledge#course-maths) · [Mathematical modelling](xref:geoknowledge#course-modelling)
 
 (design-tech-stack-lib-gridax)=
 #### gridax
@@ -296,7 +296,7 @@ Imports
 : [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [pipekit](#design-tech-stack-lib-pipekit) 0.3 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3
 
 Courses
-: [Numerical methods](#course-numerical-methods) · [Operators](#course-operators) · [Geospatial foundations](#course-geospatial) · [Data structures](#course-data-structures)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Operators](xref:geoknowledge#course-operators) · [Geospatial foundations](xref:geoknowledge#course-geospatial) · [Data structures](xref:geoknowledge#course-data-structures)
 
 (design-tech-stack-lib-spectraldiffx)=
 #### spectraldiffx
@@ -312,7 +312,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11
 
 Courses
-: [Numerical methods](#course-numerical-methods) · [Operators](#course-operators)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-diagnostix)=
 #### diagnostix
@@ -328,7 +328,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [gridax](#design-tech-stack-lib-gridax) 0.4.6 [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Algorithms](#course-algorithms) · [Scientific ML](#course-scientific-ml) · [Visualisation & Communication](#course-visualisation)
+: [Algorithms](xref:geoknowledge#course-algorithms) · [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Visualisation & Communication](xref:geoknowledge#course-visualisation)
 
 (design-tech-stack-lib-radiomax)=
 #### radiomax
@@ -344,7 +344,7 @@ Imports
 : [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Geospatial foundations](#course-geospatial) · [Operators](#course-operators)
+: [Geospatial foundations](xref:geoknowledge#course-geospatial) · [Operators](xref:geoknowledge#course-operators)
 
 (design-tech-stack-lib-tracerax)=
 #### tracerax
@@ -360,7 +360,7 @@ Imports
 : [functax](#design-tech-stack-lib-functax) 0.0.18 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Numerical methods](#course-numerical-methods) · [Algorithms](#course-algorithms)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Algorithms](xref:geoknowledge#course-algorithms)
 
 (design-tech-stack-lib-meshax)=
 #### meshax
@@ -376,7 +376,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Numerical methods](#course-numerical-methods)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods)
 
 ### GeoStack
 
@@ -394,7 +394,7 @@ Imports
 : [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13 [functax](#design-tech-stack-lib-functax) 0.0.18 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [gridax](#design-tech-stack-lib-gridax) 0.4.6 [pipekit](#design-tech-stack-lib-pipekit) 0.3 [radiomax](#design-tech-stack-lib-radiomax) 0.0.17 [pyrox](#design-tech-stack-lib-pyrox) 0.3
 
 Courses
-: [Geospatial foundations](#course-geospatial) · [Data structures](#course-data-structures) · [Algorithms](#course-algorithms) · [Databases](#course-databases) · [Orchestration](#course-orchestration) · [Visualisation & Communication](#course-visualisation)
+: [Geospatial foundations](xref:geoknowledge#course-geospatial) · [Data structures](xref:geoknowledge#course-data-structures) · [Algorithms](xref:geoknowledge#course-algorithms) · [Databases](xref:geoknowledge#course-databases) · [Orchestration](xref:geoknowledge#course-orchestration) · [Visualisation & Communication](xref:geoknowledge#course-visualisation)
 
 ### GeoModels
 
@@ -412,7 +412,7 @@ Imports
 : [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13 [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [gridax](#design-tech-stack-lib-gridax) 0.4.6 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [kernellib](#design-tech-stack-lib-kernellib) 0.0.24 [pipekit](#design-tech-stack-lib-pipekit) 0.3 [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 [tracerax](#design-tech-stack-lib-tracerax) 0.2.1 [argminax](#design-tech-stack-lib-argminax) 0.1.2 [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 [pyrox](#design-tech-stack-lib-pyrox) 0.3 [vardax](#design-tech-stack-lib-vardax) 0.5.1
 
 Courses
-: [Mathematical modelling](#course-modelling) · [Operators](#course-operators) · [Scientific ML](#course-scientific-ml)
+: [Mathematical modelling](xref:geoknowledge#course-modelling) · [Operators](xref:geoknowledge#course-operators) · [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 (design-tech-stack-lib-radtrax)=
 #### radtrax
@@ -428,7 +428,7 @@ Imports
 : [argminax](#design-tech-stack-lib-argminax) 0.1.2 [functax](#design-tech-stack-lib-functax) 0.0.18 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [radiomax](#design-tech-stack-lib-radiomax) 0.0.17 [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 [pipekit](#design-tech-stack-lib-pipekit) 0.3
 
 Courses
-: [Operators](#course-operators) · [Mathematical modelling](#course-modelling) · [Maths for Earth Scientists](#course-maths)
+: [Operators](xref:geoknowledge#course-operators) · [Mathematical modelling](xref:geoknowledge#course-modelling) · [Maths for Earth Scientists](xref:geoknowledge#course-maths)
 
 (design-tech-stack-lib-sesmax)=
 #### sesmax
@@ -444,7 +444,7 @@ Imports
 : [argminax](#design-tech-stack-lib-argminax) 0.1.2 [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13 [functax](#design-tech-stack-lib-functax) 0.0.18 [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3 [gaussx](#design-tech-stack-lib-gaussx) 0.11 [geophysix](#design-tech-stack-lib-geophysix) 0.0.13 [gridax](#design-tech-stack-lib-gridax) 0.4.6 [integrix](#design-tech-stack-lib-integrix) 0.0.18 [pipekit](#design-tech-stack-lib-pipekit) 0.3 [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3 [filterax](#design-tech-stack-lib-filterax) 0.0.10 [vardax](#design-tech-stack-lib-vardax) 0.5.1
 
 Courses
-: [Numerical methods](#course-numerical-methods) · [Mathematical modelling](#course-modelling) · [Scientific ML](#course-scientific-ml)
+: [Numerical methods](xref:geoknowledge#course-numerical-methods) · [Mathematical modelling](xref:geoknowledge#course-modelling) · [Scientific ML](xref:geoknowledge#course-scientific-ml)
 
 ### GeoBench and GeoApps
 
@@ -462,7 +462,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Scientific ML](#course-scientific-ml) · [Mathematical modelling](#course-modelling)
+: [Scientific ML](xref:geoknowledge#course-scientific-ml) · [Mathematical modelling](xref:geoknowledge#course-modelling)
 
 (design-tech-stack-lib-geoapps)=
 #### geoapps
@@ -478,7 +478,7 @@ Imports
 : nothing else in the stack
 
 Courses
-: [Geo-Apps & Serving](#course-geo-apps) · [Databases](#course-databases) · [Visualisation & Communication](#course-visualisation)
+: [Geo-Apps & Serving](xref:geoknowledge#course-geo-apps) · [Databases](xref:geoknowledge#course-databases) · [Visualisation & Communication](xref:geoknowledge#course-visualisation)
 
 (design-tech-stack-courses)=
 ## Courses and the stack
@@ -489,19 +489,19 @@ Where each course meets real code. A course does not depend on a library; these 
 :label: tbl-design-tech-stack-courses
 | Course | Libraries | Note |
 | --- | --- | --- |
-| [Maths for Earth Scientists](#course-maths) | [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 | no library of its own: the maths course reaches the stack through functax, integrix and the models. |
-| [Geospatial foundations](#course-geospatial) | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
-| [Operators](#course-operators) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 |  |
-| [Numerical methods](#course-numerical-methods) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax), [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
-| [Mathematical modelling](#course-modelling) | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
-| [Scientific ML](#course-scientific-ml) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [pipekit](#design-tech-stack-lib-pipekit) 0.3, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3, [manipy](#design-tech-stack-lib-manipy) 0.1.1, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
-| [Data structures](#course-data-structures) | [pipekit](#design-tech-stack-lib-pipekit) 0.3, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
-| [Algorithms](#course-algorithms) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
-| [Databases](#course-databases) | [geotoolz](#design-tech-stack-lib-geotoolz) 0.14, [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geotoolz-catalog is the working catalog; the product catalog and L2 collections (Icechunk) are design pages, not code. |
-| [Orchestration](#course-orchestration) | [pipekit](#design-tech-stack-lib-pipekit) 0.3, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
-| [Engineering](#course-engineering) | [pipekit](#design-tech-stack-lib-pipekit) 0.3 | every repo is the example: uv workspaces, release-please, the templates. Its running example, fusionops, is not a real repo yet. |
-| [Visualisation & Communication](#course-visualisation) | [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14, [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geoops.viz and diagnostix (spectra, skill) are the only plotting code; there is no visualisation library. |
-| [Geo-Apps & Serving](#course-geo-apps) | [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geoapps has four packages from October; the six apps decided since are not in the code yet. |
+| [Maths for Earth Scientists](xref:geoknowledge#course-maths) | [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 | no library of its own: the maths course reaches the stack through functax, integrix and the models. |
+| [Geospatial foundations](xref:geoknowledge#course-geospatial) | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
+| [Operators](xref:geoknowledge#course-operators) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 |  |
+| [Numerical methods](xref:geoknowledge#course-numerical-methods) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax), [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
+| [Mathematical modelling](xref:geoknowledge#course-modelling) | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
+| [Scientific ML](xref:geoknowledge#course-scientific-ml) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [pipekit](#design-tech-stack-lib-pipekit) 0.3, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3, [manipy](#design-tech-stack-lib-manipy) 0.1.1, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
+| [Data structures](xref:geoknowledge#course-data-structures) | [pipekit](#design-tech-stack-lib-pipekit) 0.3, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
+| [Algorithms](xref:geoknowledge#course-algorithms) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
+| [Databases](xref:geoknowledge#course-databases) | [geotoolz](#design-tech-stack-lib-geotoolz) 0.14, [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geotoolz-catalog is the working catalog; the product catalog and L2 collections (Icechunk) are design pages, not code. |
+| [Orchestration](xref:geoknowledge#course-orchestration) | [pipekit](#design-tech-stack-lib-pipekit) 0.3, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
+| [Engineering](xref:geoknowledge#course-engineering) | [pipekit](#design-tech-stack-lib-pipekit) 0.3 | every repo is the example: uv workspaces, release-please, the templates. Its running example, fusionops, is not a real repo yet. |
+| [Visualisation & Communication](xref:geoknowledge#course-visualisation) | [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14, [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geoops.viz and diagnostix (spectra, skill) are the only plotting code; there is no visualisation library. |
+| [Geo-Apps & Serving](xref:geoknowledge#course-geo-apps) | [geoapps](#design-tech-stack-lib-geoapps) 0.0.1 | geoapps has four packages from October; the six apps decided since are not in the code yet. |
 :::
 
 (design-tech-stack-campaigns)=
@@ -509,9 +509,9 @@ Where each course meets real code. A course does not depend on a library; these 
 
 Each campaign phase, and the libraries it runs on. The apps of every phase are geoapps.
 
-### [Methane campaign](#campaign-methane)
+### [Methane campaign](xref:geoknowledge#campaign-methane)
 
-:::{table} [Methane campaign](#campaign-methane).
+:::{table} [Methane campaign](xref:geoknowledge#campaign-methane).
 :label: tbl-design-tech-stack-campaigns
 | Phase | Libraries it runs on |
 | --- | --- |
@@ -525,9 +525,9 @@ Each campaign phase, and the libraries it runs on. The apps of every phase are g
 
 Referee: plumax (Gaussian plume and puff, Lagrangian, LES), pyrox-xtreme (simulated point processes). Fusion: functax interpolation plans, radiomax spectral responses.
 
-### [Land extremes campaign](#campaign-land-extremes)
+### [Land extremes campaign](xref:geoknowledge#campaign-land-extremes)
 
-:::{table} [Land extremes campaign](#campaign-land-extremes).
+:::{table} [Land extremes campaign](xref:geoknowledge#campaign-land-extremes).
 :label: tbl-design-tech-stack-campaigns-2
 | Phase | Libraries it runs on |
 | --- | --- |
@@ -541,9 +541,9 @@ Referee: plumax (Gaussian plume and puff, Lagrangian, LES), pyrox-xtreme (simula
 
 Referee: pyrox-xtreme simulations from known GEVs. Readers: AEMET and CDS in xrtoolz-products.
 
-### [Ocean surface campaign](#campaign-ocean-surface)
+### [Ocean surface campaign](xref:geoknowledge#campaign-ocean-surface)
 
-:::{table} [Ocean surface campaign](#campaign-ocean-surface).
+:::{table} [Ocean surface campaign](xref:geoknowledge#campaign-ocean-surface).
 :label: tbl-design-tech-stack-campaigns-3
 | Phase | Libraries it runs on |
 | --- | --- |
@@ -633,6 +633,6 @@ Not libraries of the stack, but where its design, history and teaching live.
 :class: dropdown
 From the artifact "The GeoStack tech stack: what exists, and how it links to the courses", 5 December 2026, converted on 8 December 2026. Read from the main branches of the jejjohnson repositories on 5 December 2026: versions from pyproject files, imports from declared dependencies, dates from the last commit. Course and campaign links are this page's own mapping, not something the repos declare.
 Every section, library card and table of the artifact is here, in its order; the section links at its top became this page's contents, and the layer diagram is a live figure.
-The versions, dates and line counts are as of that day; [CM-Q2](#cm-open) proposes generating this page from the submodules so they stay current.
+The versions, dates and line counts are as of that day; [CM-Q2](xref:geoknowledge#cm-open) proposes generating this page from the submodules so they stay current.
 Not linked, because their pages are not on this site yet: nothing.
 :::

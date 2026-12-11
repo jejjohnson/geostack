@@ -46,7 +46,7 @@ numbering:
 
 ## Motivation
 
-The stack has three carriers of its own ([carrier arrays](../background/carrier_arrays.md)): `DimArray` says which axis is which, `GeoArray` where on Earth each pixel is, and `CField` where in the cell each value sits. Each is a pytree whose array is a leaf and whose metadata is static, and each plugs into pipekit-ops's adapter registry, so one `pa.reduce` or `pa.isel` works on all three.
+The stack has three carriers of its own ([carrier arrays](xref:geoknowledge#bg-carrier-arrays)): `DimArray` says which axis is which, `GeoArray` where on Earth each pixel is, and `CField` where in the cell each value sits. Each is a pytree whose array is a leaf and whose metadata is static, and each plugs into pipekit-ops's adapter registry, so one `pa.reduce` or `pa.isel` works on all three.
 
 They grew separately, and it shows in four ways.
 
@@ -591,4 +591,4 @@ Each step is one issue, with its oracle and its gate. S1 to S3 follow S0 and can
 - [geoarray](./geoarray.md), decisions GA-A2, GA-B1 and GA-T4; [labeled lane](./labeled_lane.md), LL-F1, LL-G1 and LL-G2.
 - pipekit-array's decision A9 (`packages/pipekit-array/docs/design/decisions.md` in pipekit), which keeps `DimArray` to static labels.
 - gridax's `docs/fields.md`, on why `CField` has no operators and no grid.
-- [Carrier arrays](../background/carrier_arrays.md), which introduces coordax's `Field` as a candidate carrier.
+- [Carrier arrays](xref:geoknowledge#bg-carrier-arrays), which introduces coordax's `Field` as a candidate carrier.

@@ -39,8 +39,6 @@ specific to Claude Code.
   - adopting the template: `adopt-template`;
   - research workflow: `add-experiment`, `add-dataset`, `add-model`,
     `add-notebook`, `reproduce-results`, `write-up-results`;
-  - courses: `build-course-chapter` (a chapter card built into a prose-led
-    page, from `docs/templates/built-chapter.md`);
   - shipping: `pre-pr-check`, `geostack-review`, `squash-commit`;
   - GitHub housekeeping: `link-gh-issues`;
   - the README, docs figures, mathematical reference and tutorials of a

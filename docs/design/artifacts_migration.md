@@ -8,7 +8,7 @@ date: 2026-12-08
 
 +++ {"part": "abstract"}
 
-The courses migration ([](#cm-scope)) moved 21 pages and left the rest of the GeoStack artifacts on claude.ai.
+The courses migration ([](xref:geoknowledge#cm-scope)) moved 21 pages and left the rest of the GeoStack artifacts on claude.ai.
 This page plans the next rounds: it sorts the remaining artifacts into groups, says where each group goes and in which order, and records what stays behind.
 Everything about how a page is converted (frontmatter, figures, MyST elements, links, checks) is as in the courses plan; this page adds only what differs.
 The status table at the end is the single record of progress.
@@ -16,7 +16,7 @@ The status table at the end is the single record of progress.
 +++
 
 :::{important} TL;DR
-- **Same rules as the courses migration:** the page format, the figure rule (drawn once, embedded elsewhere), the MyST elements and the checks of [](#cm-per-page) hold for every page here.
+- **Same rules as the courses migration:** the page format, the figure rule (drawn once, embedded elsewhere), the MyST elements and the checks of [](xref:geoknowledge#cm-per-page) hold for every page here.
 - **Eight groups, in this order:** the two pages the courses already link to; the extreme events framework; the knowledge base; the methane explainers; the maths explainers; the design docs; the pipekit rollouts; the records and provenance docs ([](#am-group-h)), which fold into course chapters, the methane campaign and the geoapps repository rather than becoming pages of their own.
 - **Two pull requests now:** this plan with the problem bank and the operator gap list, then the extreme events framework. The other groups wait for a go-ahead.
 - **Left behind on purpose:** drafts that a site page already replaces, and anything that is not about GeoStack ([](#am-left)).
@@ -74,7 +74,7 @@ Each explainer goes to the section it explains ([](#am-decisions) AM-D5): a deri
 | Averaging kernel vs KISS-GP | `TZ8e1GTC22y16hUuUt7kp6` | `docs/background/ak_kissgp.md`, under the scientific ML lens | `bg-ak-kissgp` |
 
 The Beer–Lambert derivation moved: [the column retrieval page](../geomodels/radtrax/01_column_retrieval.md) starts from its result but does not derive it, so it is radtrax page 0.
-The persistency derivation, listed under the maths explainers before, is a plumax page; [the modeling cycle's persistency example](#bg-cycle-persistency) is its short version.
+The persistency derivation, listed under the maths explainers before, is a plumax page; [the modeling cycle's persistency example](xref:geoknowledge#bg-cycle-persistency) is its short version.
 Two items of the group stay behind ([](#am-left)): the non-detection case study and the learned-background whiteboard.
 
 ### E. Maths explainers
@@ -171,7 +171,7 @@ The two docs go there, not here; what is already in geoapps-db's code and in geo
 
 - **Interactive lists become static, grouped lists.** The problem bank filters 96 problems by module, subfield, kind and level in the browser; its page lists them by module, each with its level, subfield and kind, and its coverage matrix becomes a live figure ([](#am-decisions) AM-D2).
 - **Docs convert from their Markdown export,** as the geoapps pages did: export the tab as Markdown, add frontmatter, a label per section and the Sources note, and turn claude.ai links into site links.
-- **The generators are not in the repository.** The converters used so far are one-off scripts; the rules they follow are in the courses plan ([](#cm-convert)), and a new page may be converted by hand or by a new script, as long as the checks of [](#cm-per-page) pass.
+- **The generators are not in the repository.** The converters used so far are one-off scripts; the rules they follow are in the courses plan ([](xref:geoknowledge#cm-convert)), and a new page may be converted by hand or by a new script, as long as the checks of [](xref:geoknowledge#cm-per-page) pass.
 
 (am-prs)=
 ## Pull requests
