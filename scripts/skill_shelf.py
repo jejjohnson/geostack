@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import functools
 import sys
 import warnings
 from dataclasses import dataclass, field
@@ -376,38 +377,90 @@ def exports(pkg: dg.Package) -> dict[str, str]:
     return out
 
 
+@dataclass(frozen=True)
+class Facts:
+    """What one source file imports, reaches through attributes and subclasses.
+
+    Read once per file, so measuring every shelf parses the stack once.
+    """
+
+    #: ``import a.b as x`` gives ``(x, a)``; ``import a.b`` gives ``(a, a)``
+    aliases: frozenset[tuple[str, str]]
+    #: ``from a.b import n as m`` gives ``(a, n, m)``
+    imported: tuple[tuple[str, str, str], ...]
+    #: every ``x.y.z`` gives ``(x, y)`` and ``(x, z)``: the head name, an attribute
+    attributes: frozenset[tuple[str, str]]
+    #: each class base: ``("name", id, "")`` or ``("attr", head, attr)``
+    bases: tuple[tuple[str, str, str], ...]
+
+
+def facts(source: str) -> Facts:
+    """The import, attribute and class-base facts of ``source``."""
+    tree = _parse(source)
+    if tree is None:
+        return Facts(frozenset(), (), frozenset(), ())
+    aliases: set[tuple[str, str]] = set()
+    imported: list[tuple[str, str, str]] = []
+    attributes: set[tuple[str, str]] = set()
+    bases: list[tuple[str, str, str]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                top = alias.name.split(".")[0]
+                aliases.add((alias.asname or top, top))
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            top = node.module.split(".")[0]
+            for alias in node.names:
+                imported.append((top, alias.name, alias.asname or alias.name))
+        elif isinstance(node, ast.Attribute):
+            head: ast.expr = node.value
+            while isinstance(head, ast.Attribute):
+                head = head.value
+            if isinstance(head, ast.Name):
+                attributes.add((head.id, node.attr))
+        elif isinstance(node, ast.ClassDef):
+            for base in node.bases:
+                if isinstance(base, ast.Subscript):
+                    base = base.value
+                if isinstance(base, ast.Name):
+                    bases.append(("name", base.id, ""))
+                elif isinstance(base, ast.Attribute):
+                    head = base.value
+                    while isinstance(head, ast.Attribute):
+                        head = head.value
+                    if isinstance(head, ast.Name):
+                        bases.append(("attr", head.id, base.attr))
+    return Facts(frozenset(aliases), tuple(imported), frozenset(attributes), tuple(bases))
+
+
+@functools.cache
+def file_facts(path: Path) -> Facts:
+    """:func:`facts` of the file at ``path``, read and parsed once per run."""
+    return facts(path.read_text(encoding="utf-8"))
+
+
+def _uses(f: Facts, modules: set[str], names: set[str]) -> set[str]:
+    aliases = {a for a, top in f.aliases if top in modules}
+    found = {name for top, name, _ in f.imported if top in modules}
+    found |= {attr for head, attr in f.attributes if head in aliases}
+    return found & names
+
+
+def _subclasses(f: Facts, modules: set[str], names: set[str]) -> set[str]:
+    aliases = {a for a, top in f.aliases if top in modules}
+    local = {local: name for top, name, local in f.imported if top in modules}
+    found = {local[head] for kind, head, _ in f.bases if kind == "name" and head in local}
+    found |= {attr for kind, head, attr in f.bases if kind == "attr" and head in aliases}
+    return found & names
+
+
 def uses(source: str, modules: set[str], names: set[str]) -> set[str]:
     """The names of ``names`` that ``source`` takes from one of ``modules``.
 
     Counts ``from module import name``, ``from module.sub import name`` and
     ``alias.name`` or ``alias.sub.name`` for every alias of a module.
     """
-    tree = _parse(source)
-    if tree is None:
-        return set()
-    aliases: set[str] = set()
-    found: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name.split(".")[0] in modules:
-                    aliases.add(alias.asname or alias.name.split(".")[0])
-        elif (
-            isinstance(node, ast.ImportFrom)
-            and node.level == 0
-            and node.module
-            and node.module.split(".")[0] in modules
-        ):
-            found |= {alias.name for alias in node.names}
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Attribute):
-            continue
-        base: ast.expr = node.value
-        while isinstance(base, ast.Attribute):
-            base = base.value
-        if isinstance(base, ast.Name) and base.id in aliases:
-            found.add(node.attr)
-    return found & names
+    return _uses(facts(source), modules, names)
 
 
 def subclasses(source: str, modules: set[str], names: set[str]) -> set[str]:
@@ -419,40 +472,7 @@ def subclasses(source: str, modules: set[str], names: set[str]) -> set[str]:
     A class that only matches a protocol's shape, without naming it as a
     base, is not found.
     """
-    tree = _parse(source)
-    if tree is None:
-        return set()
-    aliases: set[str] = set()
-    local: dict[str, str] = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                if alias.name.split(".")[0] in modules:
-                    aliases.add(alias.asname or alias.name.split(".")[0])
-        elif (
-            isinstance(node, ast.ImportFrom)
-            and node.level == 0
-            and node.module
-            and node.module.split(".")[0] in modules
-        ):
-            for alias in node.names:
-                local[alias.asname or alias.name] = alias.name
-    found: set[str] = set()
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.ClassDef):
-            continue
-        for base in node.bases:
-            if isinstance(base, ast.Subscript):
-                base = base.value
-            if isinstance(base, ast.Name) and base.id in local:
-                found.add(local[base.id])
-            elif isinstance(base, ast.Attribute):
-                head: ast.expr = base.value
-                while isinstance(head, ast.Attribute):
-                    head = head.value
-                if isinstance(head, ast.Name) and head.id in aliases:
-                    found.add(base.attr)
-    return found & names
+    return _subclasses(facts(source), modules, names)
 
 
 def unit_of(shelf: Shelf, origin: str) -> str | None:
@@ -483,6 +503,7 @@ def measure(shelf: Shelf, pkgs: dict[str, dg.Package]) -> Measured:
     for dist in shelf.packages:
         names |= exports(pkgs[dist])
         modules |= {dg._module_name(root) for root in pkgs[dist].modules}
+    wanted = set(names)
     used: dict[str, set[str]] = {}
     subclassed: dict[str, set[str]] = {}
     for dist, pkg in sorted(pkgs.items()):
@@ -491,10 +512,10 @@ def measure(shelf: Shelf, pkgs: dict[str, dg.Package]) -> Measured:
         found: set[str] = set()
         bases: set[str] = set()
         for root in pkg.modules:
-            for f in dg._files(root):
-                source = f.read_text(encoding="utf-8")
-                found |= uses(source, modules, set(names))
-                bases |= subclasses(source, modules, set(names))
+            for path in dg._files(root):
+                f = file_facts(path)
+                found |= _uses(f, modules, wanted)
+                bases |= _subclasses(f, modules, wanted)
         if found:
             used[dist] = found
         if bases:
