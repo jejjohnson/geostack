@@ -98,7 +98,10 @@ project:
             - file: docs/courses/course_algorithms.md
             - file: docs/courses/course_databases.md
               children:
+                - file: docs/courses/course_databases_ch0.md
+                - file: docs/courses/course_databases_ch1.md
                 - file: docs/courses/course_databases_ch2.md
+                - file: docs/courses/course_databases_ch3.md
                 - file: docs/courses/course_databases_ch8.md
                 - file: docs/courses/course_databases_ch13.md
                 - file: docs/courses/course_databases_ch17.md

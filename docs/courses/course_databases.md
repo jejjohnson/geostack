@@ -419,6 +419,10 @@ Why a database at all, the handful of table operations that answer almost every 
 
 A field notebook works for one scientist. When a whole team writes in it, asks it questions and corrects old entries, it needs rules: where things go, who may change what, and how to find anything fast. A database is a notebook with those rules.
 
+:::{seealso}
+This chapter is built: [ten CSV files and three questions](#course-databases-ch0-built) teaches it on the station archive, from a checked schema and declarative queries to what files cannot do and the toolbox ladder, with a build that runs and exercises.
+:::
+
 Builds on
 : nothing: start here
 
@@ -491,6 +495,10 @@ august = duckdb.sql(
 
 A table is a spreadsheet with rules: every row is one thing, every column one property, and a handful of operations (pick rows, pick columns, join, group, sort) answer almost every question.
 
+:::{seealso}
+This chapter is built: [five questions, two languages](#course-databases-ch1-built) teaches the core operations in SQL and pandas on 9.5 million rows, with the places they disagree and the ORM beside them, with a build that runs and exercises.
+:::
+
 Builds on
 : [0 · Why databases: from files to shared, changing data](#course-databases-ch0)
 
@@ -561,83 +569,6 @@ silent = duckdb.sql("""
 """).df()
 ```
 ::::
-
-(course-databases-pw-o2)=
-::::::{dropdown} The plume watch · What an ORM maps
-
-*An ORM maps rows to objects; Core maps SQL to Python* · plume-watch stages: all stages
-
-An interpreter can translate sentence by sentence, or can sit with you through a meeting, remember who said what, and summarise the decisions at the end. SQLAlchemy offers both. Core translates one statement at a time; the ORM keeps a session of objects, tracks what changed and writes it back when you commit.
-
-**Concepts**
-
-- **Core** represents tables and SQL as Python objects: `select(candidate).where(candidate.c.score > 0.5)`. It returns rows. There is no state between statements; what you write is what runs.
-- **ORM** maps a class to a table and an instance to a row. A **session** holds the instances you loaded or added.
-- **Identity map.** Within one session, one row is one object: loading candidate 42 twice returns the same instance, so two pieces of code cannot hold conflicting copies.
-- **Unit of work.** You change attributes; the session records what changed and, at `flush` or `commit`, emits the `INSERT`s and `UPDATE`s in dependency order.
-- **Relationships and loading.** `label.candidate` follows a foreign key. By default it is loaded the first time you touch it (lazy), which is convenient and, in loops, slow ([Reading](#course-databases-ch13-built-second-case)).
-
-**Trade-offs**
-
-| Tool | Best for | Weak at |
-| --- | --- | --- |
-| raw SQL strings | one-off analysis; database-only objects | reuse, refactoring, type checks |
-| Core | pipelines: bulk inserts, upserts, set-based updates, reporting queries | editing one object over several steps |
-| ORM | apps: load an object, change it in steps, save with checks | bulk writes (object overhead per row) |
-| a query builder only (no ORM) | small services | no identity map or unit of work when you need them |
-
-The usual split in a monitoring system: pipelines use Core, people-facing apps use the ORM, both on the same models.
-
-**Example**
-
-The same question, "candidates above 0.5 in a scene", three ways.
-
-```python
-# raw SQL: a string the database parses
-rows = conn.execute(
-    text(
-        "SELECT id, score FROM obs.candidate c "
-        "JOIN obs.retrieval r ON r.id = c.retrieval_id "
-        "WHERE r.scene_id = :s AND c.score > 0.5"
-    ),
-    {"s": scene_id},
-)
-
-# Core: the same SQL, built from Python objects; returns rows
-stmt = (
-    select(Candidate.id, Candidate.score)
-    .join(Retrieval, Retrieval.id == Candidate.retrieval_id)
-    .where(Retrieval.scene_id == scene_id, Candidate.score > 0.5)
-)
-rows = conn.execute(stmt).all()
-
-# ORM: the same statement, but returns objects tracked by a session
-with Session(engine) as session:
-    candidates = session.scalars(
-        select(Candidate)
-        .join(Candidate.retrieval)
-        .where(Retrieval.scene_id == scene_id, Candidate.score > 0.5)
-    ).all()
-    candidates[0].extras = {"note": "edge of swath"}  # tracked change
-    session.commit()  # emits one UPDATE
-```
-
-:::{caution} Pitfall
-A session that lives for the whole life of a process becomes a stale cache: its identity map keeps returning the objects it loaded an hour ago. Sessions are short: one per request in an app, one per unit of work in a script. Pipelines usually need no session at all.
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-o2-ex
-:nonumber:
-For each operation, choose Core or ORM and say why: (a) write 3,000 candidates for a scene; (b) an analyst changes a label's decision and comment; (c) count plumes per site per month for a dashboard; (d) promote a model version (two updates that must commit together).
-::::
-
-::::{solution} course-databases-pw-o2-ex
-:class: dropdown
-(a) Core: one `INSERT ... ON CONFLICT` with many rows; 3,000 ORM objects would be slow for nothing. (b) ORM: one object edited, with a version check on save ([Editing from apps](#course-geo-apps-ch13-built-versions)). (c) Core: a set-based aggregate returning rows, not objects. (d) Core: two `UPDATE` statements in one transaction; nothing is loaded or edited in steps.
-::::
-
-::::::
 
 (course-databases-ch2)=
 ### 2 · Schema design: keys, normalisation and star schemas
@@ -725,6 +656,10 @@ One chapter per pattern of how space and time behave, each with one schema and o
 **Core** · static space, static time; exchange formats · stages 1 · Stations
 
 Coastlines, basins, facility locations and elevation change slowly. Reference data is looked up and joined against far more often than it is changed, so it is stored to be read.
+
+:::{seealso}
+This chapter is built: [reference data that moved under the counts](#course-databases-ch3-built) teaches it on the station archive, from exchange formats compared to releases as versions, simplified copies and DEM sampling, with a build that runs and exercises.
+:::
 
 Builds on
 : [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2)
@@ -2648,5 +2583,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page.
 :::

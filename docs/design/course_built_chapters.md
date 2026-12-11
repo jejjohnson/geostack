@@ -102,7 +102,7 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 1. **Pilot: databases chapters 2, 18 and 19** (schema design; versioning, time travel and lineage; data quality, constraints and schema evolution). They are core to the records side of a monitoring system and already carry the most material from the folded concept docs. Read them on the live site and adjust this page before building more.
 2. **The rest of the records path:** databases 8, 13 and 17, then geo-apps 9 and 13, which hold the remaining plume-watch dropdowns on the records side.
 3. **The orchestration chapters with plume-watch material:** 13, 15, 16, 17 and 19, and chapter 21, which is new and short.
-4. **Then course by course,** core chapters first, in the order of each course's core path.
+4. **Then course by course,** core chapters first, in the order of each course's core path, starting with databases (whose records path is already half built).
 
 (design-built-chapters-status)=
 ## Status
@@ -121,6 +121,9 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Orchestration 13 · Caching and incremental recompute | `course_orchestration_ch13.md` | built, merged |
 | Orchestration 15 · Failure | `course_orchestration_ch15.md` | built, merged |
 | Orchestration 16 · Reproducibility and provenance | `course_orchestration_ch16.md` | built, merged |
-| Orchestration 17 · Observability and cost | `course_orchestration_ch17.md` | built, in review |
-| Orchestration 19 · Training at scale | `course_orchestration_ch19.md` | built, in review |
-| Orchestration 21 · Pipelines that read their own records | `course_orchestration_ch21.md` | built, in review |
+| Orchestration 17 · Observability and cost | `course_orchestration_ch17.md` | built, merged |
+| Orchestration 19 · Training at scale | `course_orchestration_ch19.md` | built, merged |
+| Orchestration 21 · Pipelines that read their own records | `course_orchestration_ch21.md` | built, merged |
+| Databases 0 · Why databases | `course_databases_ch0.md` | built, in review |
+| Databases 1 · Tables and the core operations | `course_databases_ch1.md` | built, in review |
+| Databases 3 · Snapshots: reference data | `course_databases_ch3.md` | built, in review |
