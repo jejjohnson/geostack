@@ -124,6 +124,9 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Orchestration 17 · Observability and cost | `course_orchestration_ch17.md` | built, merged |
 | Orchestration 19 · Training at scale | `course_orchestration_ch19.md` | built, merged |
 | Orchestration 21 · Pipelines that read their own records | `course_orchestration_ch21.md` | built, merged |
-| Databases 0 · Why databases | `course_databases_ch0.md` | built, in review |
-| Databases 1 · Tables and the core operations | `course_databases_ch1.md` | built, in review |
-| Databases 3 · Snapshots: reference data | `course_databases_ch3.md` | built, in review |
+| Databases 0 · Why databases | `course_databases_ch0.md` | built, merged |
+| Databases 1 · Tables and the core operations | `course_databases_ch1.md` | built, merged |
+| Databases 3 · Snapshots: reference data | `course_databases_ch3.md` | built, merged |
+| Databases 4 · Fixed sites, changing values: time series | `course_databases_ch4.md` | built, in review |
+| Databases 5 · Fields over time: datacubes | `course_databases_ch5.md` | built, in review |
+| Databases 6 · Model runs and states | `course_databases_ch6.md` | built, in review |
