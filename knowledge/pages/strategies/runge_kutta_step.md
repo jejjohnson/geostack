@@ -4,8 +4,6 @@ Also called: RK4.
 
 Taught in: numerical methods (chapter 20).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `forecast`, a kind of `simulation`.
@@ -29,22 +27,32 @@ x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `state` | (cell) | `{value}` |
-| output | `next_state` | (cell) | `{value}` |
+| input | `state` | ({element}) | `{value}` |
+| output | `next_state` | ({element}) | `{value}` |
 
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `fourth_order_in_the_step` | none |
+| `point_value` | `state_after_the_steps` | `step_within_stability_limit` = True |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `4*F*N` | illustrative |
+| time | `4*T*F*N` | illustrative |
 | memory | `5*N` | illustrative |
-| accuracy | `data_dependent` | data dependent |
+| accuracy | `h**4` | illustrative |
+
+## Where it is used
+
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: undetermined (needs step_within_stability_limit, which the sentence does not declare).
+- `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: wrong answer (needs step_within_stability_limit = True; declared False).
+- `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives fourth_order_in_the_step, state_after_the_steps).
+- `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (needs step_within_stability_limit = True; declared False).
+- `step_qg_model_ten_days`, clause `step_qg_ten_days`: admitted. It is in the plan selection chose.
+- `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives fourth_order_in_the_step, state_after_the_steps).
 
 ## In GeoStack
 

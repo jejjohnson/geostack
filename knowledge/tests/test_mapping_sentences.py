@@ -38,6 +38,8 @@ def test_interpolate_parse_gets_the_expected_verdicts(knowledge_base):
         # The gap filling of the sea surface temperature sentence fills a stack of
         # images, and gives no error either.
         "eof_reconstruction": "wrong_answer",
+        # The Argo profile's spline, smooth through every value, gives no error.
+        "cubic_spline_interpolation": "wrong_answer",
     }
 
 

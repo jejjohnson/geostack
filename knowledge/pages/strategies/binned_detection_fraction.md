@@ -48,6 +48,7 @@ Settings: `bins` = `10`.
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (needs well_sampled = True; declared False).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives probability_of_an_outcome).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
+- `fit_a_background_model_by_minibatches`, clause `fit_background_model`: wrong answer (asked for least_squared_misfit; it gives probability_of_an_outcome).
 
 ## In GeoStack
 

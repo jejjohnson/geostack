@@ -49,7 +49,11 @@ x_{t+1} = e^(Δt B) e^(Δt A) x_t
 ## Where it is used
 
 - `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: admitted. No plan with it is feasible: error 0.05 over 0.01.
+- `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: unbound (no binding from the clause's nouns to its contract).
 - `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives first_order_in_the_step, state_after_the_steps).
+- `mix_a_column_for_a_month`, clause `mix_column_a_month`: unbound (no binding from the clause's nouns to its contract).
+- `step_qg_model_ten_days`, clause `step_qg_ten_days`: unbound (no binding from the clause's nouns to its contract).
+- `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives first_order_in_the_step, state_after_the_steps).
 
 ## In GeoStack
 

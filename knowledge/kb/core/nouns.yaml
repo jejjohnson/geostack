@@ -43,4 +43,6 @@
 - {id: symmetric_positive_definite, layer: core, part: property, type: boolean, summary: "the matrix of the system is symmetric and has only positive eigenvalues, as a covariance or a negative Laplacian with fixed boundaries does"}
 - {id: samples_per_feature, layer: core, part: property, type: number, summary: "how many samples there are for each feature whose covariance is estimated"}
 - {id: adjoint_available, layer: core, part: property, type: boolean, summary: "the model can be run backwards from an observation, by its adjoint or by releasing particles back in time"}
+- {id: step_within_stability_limit, layer: core, part: property, type: boolean, summary: "the time step is inside the limit an explicit scheme needs, set by the fastest process of the model"}
+- {id: periodic_domain, layer: core, part: property, type: boolean, summary: "the field repeats across the edges of its domain, as on a channel or a doubly periodic model"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}

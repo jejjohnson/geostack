@@ -166,7 +166,6 @@
   part: strategy
   rung: algorithm
   verb: map
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 3, family: approximation_and_interpolation}
     - {name: algorithms, chapter: 21, family: interpolation_and_approximation}
@@ -317,7 +316,6 @@
   part: strategy
   rung: algorithm
   verb: estimate_statistics
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 7, family: random_fields}
     - {name: maths, chapter: 15, family: randomness_hazard_and_space}
@@ -376,6 +374,7 @@
       derivative: {dims: [cell], units: "{value} / {length}"}
   satisfies:
     - {question: point_value, requirement: second_order_in_the_spacing}
+    - {question: point_value, requirement: derivative_per_cell}
   costs:
     time: {expr: "3*P", basis: illustrative}
     memory: {expr: "P", basis: illustrative}
@@ -431,7 +430,6 @@
   part: strategy
   rung: algorithm
   verb: differentiate
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 14, family: spectral_methods}
   scales: [in_memory]
@@ -449,6 +447,9 @@
       derivative: {dims: [cell], units: "{value} / {length}"}
   satisfies:
     - {question: point_value, requirement: exact_for_resolved_waves}
+    - question: point_value
+      requirement: derivative_per_cell
+      preconditions: {periodic_domain: true}
   costs:
     time: {expr: "40*P", basis: illustrative}
     memory: {expr: "2*P", basis: illustrative}
@@ -465,7 +466,6 @@
   part: strategy
   rung: algorithm
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 16, family: particles}
   scales: [in_memory]
@@ -540,7 +540,6 @@
   part: strategy
   rung: primitive
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 20, family: steppers_and_stability}
     - {name: maths, chapter: 13, family: dynamic_processes}
@@ -554,15 +553,20 @@
   math: "x_{t+1} = x_t + Δt f(x_t)"
   contract:
     inputs:
-      state: {dims: [cell], units: "{value}"}
+      state: {dims: ["{element}"], units: "{value}"}
     outputs:
-      next_state: {dims: [cell], units: "{value}"}
+      next_state: {dims: ["{element}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: first_order_in_the_step}
+    - question: point_value
+      requirement: state_after_the_steps
+      preconditions: {step_within_stability_limit: true}
   costs:
-    time: {expr: "F*N", basis: illustrative}
+    # T steps; the error after a fixed time falls with h, the step over the time scale
+    # the answer must resolve.
+    time: {expr: "T*F*N", basis: illustrative}
     memory: {expr: "2*N", basis: illustrative}
-    accuracy: {expr: data_dependent, basis: data_dependent}
+    accuracy: {expr: "h", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -575,7 +579,6 @@
   part: strategy
   rung: algorithm
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 20, family: steppers_and_stability}
   scales: [in_memory]
@@ -590,15 +593,19 @@
   math: "x_{t+1} = x_t + (Δt / 6)(k₁ + 2k₂ + 2k₃ + k₄)"
   contract:
     inputs:
-      state: {dims: [cell], units: "{value}"}
+      state: {dims: ["{element}"], units: "{value}"}
     outputs:
-      next_state: {dims: [cell], units: "{value}"}
+      next_state: {dims: ["{element}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: fourth_order_in_the_step}
+    - question: point_value
+      requirement: state_after_the_steps
+      preconditions: {step_within_stability_limit: true}
   costs:
-    time: {expr: "4*F*N", basis: illustrative}
+    # T steps of four stages; the error after a fixed time falls with h⁴.
+    time: {expr: "4*T*F*N", basis: illustrative}
     memory: {expr: "5*N", basis: illustrative}
-    accuracy: {expr: data_dependent, basis: data_dependent}
+    accuracy: {expr: "h**4", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -650,7 +657,6 @@
   part: strategy
   rung: algorithm
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 21, family: splitting_and_semi_lagrangian}
   scales: [in_memory]
@@ -670,8 +676,10 @@
       next_field: {dims: [cell], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: stable_at_any_step}
+    - {question: point_value, requirement: state_after_the_steps}
   costs:
-    time: {expr: "40*P", basis: illustrative}
+    # T steps, each a departure point and an interpolation per cell
+    time: {expr: "40*T*P", basis: illustrative}
     memory: {expr: "3*P", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
@@ -721,7 +729,6 @@
   part: strategy
   rung: algorithm
   verb: forecast
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 23, family: elliptic_and_implicit_solves}
   scales: [in_memory]
@@ -736,15 +743,18 @@
   math: "x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_t"
   contract:
     inputs:
-      state: {dims: [cell], units: "{value}"}
+      state: {dims: ["{element}"], units: "{value}"}
     outputs:
-      next_state: {dims: [cell], units: "{value}"}
+      next_state: {dims: ["{element}"], units: "{value}"}
   satisfies:
     - {question: point_value, requirement: stable_at_any_step}
+    - {question: point_value, requirement: state_after_the_steps}
   costs:
-    time: {expr: "30*K*N", basis: illustrative}
+    # T steps, each a solve of K iterations; stable at any step, but the error still
+    # falls only with h.
+    time: {expr: "30*K*T*N", basis: illustrative}
     memory: {expr: "5*N", basis: illustrative}
-    accuracy: {expr: data_dependent, basis: data_dependent}
+    accuracy: {expr: "h", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -756,8 +766,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: verify
   courses:
     - {name: numerical_methods, chapter: 24, family: verification}
     - {name: engineering, chapter: 5, family: testing_numerical_code}
@@ -795,7 +804,6 @@
   part: strategy
   rung: algorithm
   verb: assimilate
-  status: seed
   courses:
     - {name: numerical_methods, chapter: 28, family: sequential_data_assimilation}
     - {name: scientific_ml, chapter: 5, family: one_gaussian_four_forms}
@@ -815,8 +823,12 @@
       observed: {dims: [obs], units: "{signal}"}
     outputs:
       analysis_mean: {dims: [cell], units: "{value}"}
+      analysis_variance: {dims: [cell], units: "{value}2"}
   satisfies:
     - {question: distribution, requirement: minimum_variance_linear_estimate}
+    - question: distribution
+      requirement: calibrated_interval_per_cell
+      preconditions: {linear_regime: true, prior_covariance_declared: true, noise: gaussian}
   costs:
     time: {expr: "M**3 + N*M**2", basis: illustrative}
     memory: {expr: "N*M", basis: illustrative}
@@ -875,8 +887,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: propagate_uncertainty
   courses:
     - {name: numerical_methods, chapter: 29, family: forward_uq_and_sensitivity}
     - {name: modelling, chapter: 10, family: identifiability_and_sensitivity}
@@ -893,6 +904,7 @@
   contract:
     inputs:
       outputs: {dims: [draw], units: "{value}"}
+      input_draws: {dims: [draw, "{input}"], units: "1"}
     outputs:
       index: {dims: ["{input}"], units: "1"}
   satisfies:

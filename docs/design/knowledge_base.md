@@ -4,7 +4,7 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with fifty-five sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with seventy-two sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -16,8 +16,9 @@ Four more, written on 9 Dec 2026, are the first to use methods that the courses 
 Thirteen more, written on 10 Dec 2026, came from the applications, each from a paper: four for MARS methane (a detection probability, annual emissions from overpasses, a watchlist, a basin inversion), four for the ocean (currents, eddies, cloud gaps, a forecast), an attribution and a flood map for extreme events, and three for the labelling and review apps of geoapps.
 Fifteen more, written the same day, came from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, and bind eighteen of the methods those courses seeded.
 Sixteen more, written on 11 Dec 2026, came from the chapters of the operators course, and bind fourteen more.
+Seventeen more, written the same day, came from the numerical methods and scientific ML courses, and bind seventeen more.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the fifty-five run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the seventy-two run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -1064,7 +1065,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 970, of twelve parts (scenarios are in geobench); 204 are strategies, 60 of them seeds from eleven courses; fifty-five are sentences, in six applications |
+| Entries | `knowledge/kb/` | 1051, of twelve parts (scenarios are in geobench); 204 are strategies, 43 of them seeds from eleven courses; seventy-two are sentences, in six applications |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1216,3 +1217,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 10 Dec 2026 | Thirteen sentences from the applications, each from a paper: geoapps and floods become applications with folders of their own, and three verbs (`cluster`, `differentiate`, `track`), fourteen principles, two criteria (`latency`, `human_effort`) and 26 strategies join the vocabulary | to see how the knowledge base grows when the applications, not the courses, ask the questions; no new question kind was needed, and every new clause has a rival method that one declared property rules out |
 | 10 Dec 2026 | Fifteen sentences from the courses' tables of contents bind eighteen seeds; union-find moves to `cluster`, and the two ways of carrying an error, with their sampler, to a new verb `propagate_uncertainty` | so that the courses' methods are tested by questions a monitoring system asks; a method under a core verb is offered for every clause of that core, so a seed gets a narrower verb when it is bound |
 | 11 Dec 2026 | Sixteen sentences from the operators course bind fourteen seeds; three verbs are added (`solve`, `regrid`, `decompose`), the factorisations and the Fourier transform move to `decompose` and the convolution to `observe`, and a regridding clause keeps the frame and not the grid | so that the operators course's methods meet their rivals on the course's own plume; rivals are given a shared mood where they answer the same question, and each pair has a property, a size or a tolerance that flips it |
+| 11 Dec 2026 | Seventeen sentences from the numerical methods and scientific ML courses bind seventeen seeds and add no strategy; two verbs are added (`verify`, `decide`), and five seeds move off a core verb as they are bound | so that the courses' Gulf Stream example tests the stack's numerics and learning; the steppers are costed over a run and scored by the error their order leaves, so that a tolerance can decide between them |

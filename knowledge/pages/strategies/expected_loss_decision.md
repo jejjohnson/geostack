@@ -2,11 +2,9 @@
 
 Taught in: scientific ml (chapter 20).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `classification`.
+Verb: `decide`, a kind of `classification`.
 Rung: primitive.
 Layer: general.
 
@@ -44,6 +42,11 @@ a* = argmin_a Σ_s L(a, s) p(s | y)
 | time | `n*k` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `decide_heat_warnings`, clause `choose_heat_warnings`: admitted. It is in the plan selection chose.
+- `decide_which_detections_to_notify`, clause `choose_notifications`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

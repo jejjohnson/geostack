@@ -51,6 +51,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 
 A step of [`local_optimal_interpolation`](local_optimal_interpolation.md).
 
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives best_linear_estimate_per_cell, calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: infeasible (declared time 222656 s is over the budget on its own).

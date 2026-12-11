@@ -4,11 +4,9 @@ Also called: convergence study, order of accuracy test.
 
 Taught in: numerical methods (chapter 24), engineering (chapter 5).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `verify`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -46,6 +44,11 @@ p = log(e(h) / e(h / 2)) / log 2
 | time | `4*F*P` | illustrative |
 | memory | `P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `twin_experiment_for_mapping`, clause `run_mapping_twin`: wrong answer (asked for error_against_a_known_truth; it gives observed_order_matches_the_design).
+- `verify_qg_order_of_accuracy`, clause `check_qg_order`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

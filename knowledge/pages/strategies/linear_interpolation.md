@@ -46,6 +46,7 @@ f(x) ≈ f_i + (f_{i+1} − f_i)(x − x_i) / (x_{i+1} − x_i),  for x_i ≤ x 
 
 ## Where it is used
 
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives between_neighbours).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives between_neighbours).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (needs well_sampled = True; declared False).
 - `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives between_neighbours).

@@ -72,13 +72,21 @@ def test_marking_a_bound_method_as_a_seed_again_is_reported(knowledge_base):
 
 
 def test_a_seed_is_no_rival_until_a_clause_binds_it(knowledge_base):
-    # The cubic spline has the contract of the straight line, and is still a seed.
+    # The cubic spline was a seed with the contract of the straight line; the Argo
+    # profile bound it, so it is judged here now. Euler–Maruyama, a stepper like the
+    # three the quasi-geostrophic model binds, is still a seed and is not.
     sentence = knowledge_base["find_dominant_tides"]
     clause = knowledge_base["fill_gauge_gaps"]
     verdicts = selection.select_clause(knowledge_base, sentence, clause)
     judged = {verdict.strategy for verdict in verdicts}
     assert "linear_interpolation" in judged
-    assert "cubic_spline_interpolation" not in judged
+    assert "cubic_spline_interpolation" in judged
+    sentence = knowledge_base["step_qg_model_ten_days"]
+    clause = knowledge_base["step_qg_ten_days"]
+    verdicts = selection.select_clause(knowledge_base, sentence, clause)
+    judged = {verdict.strategy for verdict in verdicts}
+    assert "runge_kutta_step" in judged
+    assert "euler_maruyama_step" not in judged
 
 
 def test_the_variance_of_a_rate_is_the_square_of_the_whole_unit(knowledge_base):
@@ -202,6 +210,8 @@ def test_misfits_that_are_alike_rule_out_the_textbook_error(knowledge_base):
         # the detection curves of the methane sentences: a probability, not a trend
         "logistic_regression": "wrong_answer",
         "binned_detection_fraction": "wrong_answer",
+        # the methane background's minibatches: a misfit, without an interval
+        "stochastic_gradient_descent": "wrong_answer",
     }
     assert [plan.strategies[-1] for plan in plans] == ["residual_block_bootstrap"]
 

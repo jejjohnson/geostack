@@ -4,11 +4,9 @@ Also called: SGD, minibatch training.
 
 Taught in: scientific ml (chapter 9).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `regress`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -30,8 +28,9 @@ And the seed and the order of the batches, which change the answer.
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `data` | (sample, feature) | `{value}` |
-| output | `params` | (param) | `1` |
+| input | `features` | ({sample}, feature) | `{value}` |
+| input | `targets` | ({sample}) | `{signal}` |
+| output | `weights` | (feature) | `{signal}` |
 
 Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 
@@ -40,14 +39,22 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `low_loss_on_held_out_data` | none |
+| `point_value` | `least_squared_misfit` | none |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `K*B*F` | illustrative |
-| memory | `B*F` | illustrative |
+| time | `2*K*B*p` | illustrative |
+| memory | `B*p + p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives low_loss_on_held_out_data, least_squared_misfit).
+- `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (asked for calibrated_interval; it gives low_loss_on_held_out_data, least_squared_misfit).
+- `find_dominant_tides`, clause `fit_tidal_harmonics`: unbound (no binding from the clause's nouns to its contract).
+- `fit_a_background_model_by_minibatches`, clause `fit_background_model`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

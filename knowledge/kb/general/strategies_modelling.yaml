@@ -118,8 +118,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: verify
   courses:
     - {name: modelling, chapter: 11, family: twins}
   scales: [in_memory]

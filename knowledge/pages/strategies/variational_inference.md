@@ -4,8 +4,6 @@ Also called: VI, ELBO maximisation.
 
 Taught in: scientific ml (chapter 11).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `fit_distribution`, a kind of `estimation`.
@@ -30,14 +28,16 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `observed` | (obs) | `{signal}` |
-| output | `draws` | (draw, param) | `1` |
+| input | `sample` | ({sample}) | `{value}` |
+| input | `covariate` | ({sample}) | `{covariate}` |
+| output | `draws` | (draw, param) | `{parameter}` |
 
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `closest_in_the_family` | none |
+| `distribution` | `approximate_posterior` | none |
 
 ## Costs
 
@@ -46,6 +46,13 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 | time | `K*n*F` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
+- `estimate_heat_return_period`, clause `fit_annual_maxima`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
+- `estimate_heat_return_period`, clause `fit_threshold_excesses`: wrong answer (asked for calibrated_interval; it gives closest_in_the_family, approximate_posterior).
+- `fit_many_stations_together`, clause `fit_hierarchical_gev`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

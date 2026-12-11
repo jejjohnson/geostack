@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: regress
   courses:
     - {name: scientific_ml, chapter: 9, family: learning}
   scales: [in_memory]
@@ -26,15 +25,18 @@
   math: "θ_{i+1} = θ_i − η ∇_θ ℒ(θ_i; batch_i)"
   contract:
     inputs:
-      data: {dims: [sample, feature], units: "{value}"}
+      features: {dims: ["{sample}", feature], units: "{value}"}
+      targets: {dims: ["{sample}"], units: "{signal}"}
     outputs:
-      params: {dims: [param], units: "1"}
+      weights: {dims: [feature], units: "{signal}"}
   settings: {learning_rate: 0.001, batch_size: 64}
   satisfies:
     - {question: point_value, requirement: low_loss_on_held_out_data}
+    - {question: point_value, requirement: least_squared_misfit}
   costs:
-    time: {expr: "K*B*F", basis: illustrative}
-    memory: {expr: "B*F", basis: illustrative}
+    # K steps of a batch of B samples of p features; only the batch is held
+    time: {expr: "2*K*B*p", basis: illustrative}
+    memory: {expr: "B*p + p", basis: illustrative}
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
@@ -86,7 +88,6 @@
   part: strategy
   rung: algorithm
   verb: fit_distribution
-  status: seed
   courses:
     - {name: scientific_ml, chapter: 11, family: inference}
   scales: [in_memory]
@@ -102,11 +103,13 @@
   math: "ν* = argmax_ν E_{q(z; ν)}[log p(y, z) − log q(z; ν)]"
   contract:
     inputs:
-      observed: {dims: [obs], units: "{signal}"}
+      sample: {dims: ["{sample}"], units: "{value}"}
+      covariate: {dims: ["{sample}"], units: "{covariate}"}
     outputs:
-      draws: {dims: [draw, param], units: "1"}
+      draws: {dims: [draw, param], units: "{parameter}"}
   satisfies:
     - {question: distribution, requirement: closest_in_the_family}
+    - {question: distribution, requirement: approximate_posterior}
   costs:
     time: {expr: "K*n*F", basis: illustrative}
     memory: {expr: "n", basis: illustrative}
@@ -122,8 +125,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: estimate_statistics
   courses:
     - {name: scientific_ml, chapter: 16, family: data_labels_and_validation}
     - {name: modelling, chapter: 13, family: validation_designs}
@@ -201,7 +203,6 @@
   part: strategy
   rung: primitive
   verb: combine
-  status: seed
   courses:
     - {name: scientific_ml, chapter: 19, family: scores_and_benchmarks}
   scales: [in_memory]
@@ -240,8 +241,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: classification
-  status: seed
+  verb: decide
   courses:
     - {name: scientific_ml, chapter: 20, family: decisions}
   scales: [in_memory]

@@ -2,8 +2,6 @@
 
 Taught in: numerical methods (chapter 3), algorithms (chapter 21).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `map`, a kind of `estimation`.
@@ -46,6 +44,14 @@ s(x) = a cubic on each [x_i, x_{i+1}], with s, s′ and s″ continuous and s(x_
 | time | `20*n + 20*m` | illustrative |
 | memory | `4*n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: admitted. It is in the plan selection chose.
+- `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives smooth_through_every_value).
+- `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives smooth_through_every_value).
+- `map_methane_column`, clause `map_xch4`: wrong answer (asked for calibrated_interval_per_cell; it gives smooth_through_every_value).
+- `map_sea_surface_height`, clause `map_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives smooth_through_every_value).
 
 ## In GeoStack
 

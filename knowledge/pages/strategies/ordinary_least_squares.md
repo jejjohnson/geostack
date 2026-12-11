@@ -54,6 +54,7 @@ A step of [`residual_block_bootstrap`](residual_block_bootstrap.md).
 - `estimate_detection_probability`, clause `fit_detection_curve`: wrong answer (asked for probability_of_an_outcome; it gives least_squared_misfit, calibrated_interval).
 - `estimate_sea_level_trend`, clause `fit_sea_level_trend`: wrong answer (needs independent_errors = True; declared False).
 - `find_dominant_tides`, clause `fit_tidal_harmonics`: admitted. It is in the plan selection chose.
+- `fit_a_background_model_by_minibatches`, clause `fit_background_model`: infeasible (declared time 6400 s is over the budget on its own).
 
 ## In GeoStack
 

@@ -44,6 +44,7 @@ d_i = a_i − b_i
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives difference_per_element).
 - `map_flood_extent`, clause `difference_backscatter`: admitted. It is in the plan selection chose.
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: admitted. It is in the plan selection chose.
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives difference_per_element).
 
 ## In GeoStack
 

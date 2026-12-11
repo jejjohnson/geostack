@@ -1,0 +1,37 @@
+# From the scientific ML course, decisions (chapter 20): the same decision with three levels
+# of warning and three outcomes.
+id: decide_heat_warnings
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each of 50 Spanish provinces, issue a heat warning level from the forecast
+  probability of an extreme, a moderate and no heatwave in three days, and the civil
+  protection's costs of each level for each outcome.
+
+question:
+  kind: plan
+  requirement: least_expected_loss
+  needs: [loss_table]
+
+given:
+  province_heat_probabilities: {}
+  heat_warning_loss_table: {}
+
+residue: [calibration_of_the_forecast]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: decide
+    status: accepted
+    connective: then
+    clauses:
+      - choose_heat_warnings
+
+alternatives:
+  - Warn when the probability of an extreme passes a fixed level, as many services do.
