@@ -130,6 +130,9 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 4 · Fixed sites, changing values: time series | `course_databases_ch4.md` | built, merged |
 | Databases 5 · Fields over time: datacubes | `course_databases_ch5.md` | built, merged |
 | Databases 6 · Model runs and states | `course_databases_ch6.md` | built, merged |
-| Databases 7 · Moving objects | `course_databases_ch7.md` | built, in review |
-| Databases 9 · Hierarchies | `course_databases_ch9.md` | built, in review |
-| Databases 11 · Query processing | `course_databases_ch11.md` | built, in review |
+| Databases 7 · Moving objects | `course_databases_ch7.md` | built, merged |
+| Databases 9 · Hierarchies | `course_databases_ch9.md` | built, merged |
+| Databases 11 · Query processing | `course_databases_ch11.md` | built, merged |
+| Databases 12 · Spatial and spatiotemporal queries | `course_databases_ch12.md` | built, in review |
+| Databases 14 · Storage engines | `course_databases_ch14.md` | built, in review |
+| Databases 15 · Indexes in practice | `course_databases_ch15.md` | built, in review |

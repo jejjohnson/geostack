@@ -109,7 +109,10 @@ project:
                 - file: docs/courses/course_databases_ch8.md
                 - file: docs/courses/course_databases_ch9.md
                 - file: docs/courses/course_databases_ch11.md
+                - file: docs/courses/course_databases_ch12.md
                 - file: docs/courses/course_databases_ch13.md
+                - file: docs/courses/course_databases_ch14.md
+                - file: docs/courses/course_databases_ch15.md
                 - file: docs/courses/course_databases_ch17.md
                 - file: docs/courses/course_databases_ch18.md
                 - file: docs/courses/course_databases_ch19.md
