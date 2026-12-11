@@ -109,6 +109,9 @@ project:
                 - file: docs/courses/course_orchestration_ch13.md
                 - file: docs/courses/course_orchestration_ch15.md
                 - file: docs/courses/course_orchestration_ch16.md
+                - file: docs/courses/course_orchestration_ch17.md
+                - file: docs/courses/course_orchestration_ch19.md
+                - file: docs/courses/course_orchestration_ch21.md
             - file: docs/courses/course_engineering.md
         - title: Delivery
           children:

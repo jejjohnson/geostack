@@ -118,6 +118,9 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 17 · Transactions and concurrency | `course_databases_ch17.md` | built, merged |
 | Geo-apps 9 · Identity | `course_geo_apps_ch9.md` | built, merged |
 | Geo-apps 13 · Concurrent writes | `course_geo_apps_ch13.md` | built, merged |
-| Orchestration 13 · Caching and incremental recompute | `course_orchestration_ch13.md` | built, in review |
-| Orchestration 15 · Failure | `course_orchestration_ch15.md` | built, in review |
-| Orchestration 16 · Reproducibility and provenance | `course_orchestration_ch16.md` | built, in review |
+| Orchestration 13 · Caching and incremental recompute | `course_orchestration_ch13.md` | built, merged |
+| Orchestration 15 · Failure | `course_orchestration_ch15.md` | built, merged |
+| Orchestration 16 · Reproducibility and provenance | `course_orchestration_ch16.md` | built, merged |
+| Orchestration 17 · Observability and cost | `course_orchestration_ch17.md` | built, in review |
+| Orchestration 19 · Training at scale | `course_orchestration_ch19.md` | built, in review |
+| Orchestration 21 · Pipelines that read their own records | `course_orchestration_ch21.md` | built, in review |

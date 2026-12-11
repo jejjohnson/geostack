@@ -48,7 +48,7 @@ Running-example data: NASA EMIT; Sentinel-2 and TROPOMI on Copernicus; GOES-R AB
 
 (course-orchestration-plume-watch)=
 :::{note} A second, smaller example: the plume watch
-Some chapters carry a dropdown titled "The plume watch": a small team's daily methane watch over the Permian, here asking how each of its outputs can be traced back to the data, chain, model and configuration that made it, and how its runs can be watched. The example is introduced in the [databases course](#course-databases-plume-watch).
+The plume watch is a small team's daily methane watch over the Permian, introduced in the [databases course](#course-databases-plume-watch). Here it asked how each of its outputs can be traced back to the data, chain, model and configuration that made it, and how its runs can be watched; its material now lives in the built chapters [13](#course-orchestration-ch13-built), [15](#course-orchestration-ch15-built), [16](#course-orchestration-ch16-built), [17](#course-orchestration-ch17-built), [19](#course-orchestration-ch19-built) and [21](#course-orchestration-ch21-built).
 :::
 
 (course-orchestration-contents)=
@@ -1715,6 +1715,10 @@ max_rate_difference = (rerun.rate_kg_h - load_output(record).rate_kg_h).abs().ma
 
 A pilot flies on instruments, not on feel. Logs, metrics and traces are a pipeline's instruments, and cost is one of the dials.
 
+:::{seealso}
+This chapter is built: [four green days with nothing processed](#course-orchestration-ch17-built) teaches observability on the plume watch, from coverage against an independent count to drift, rejection rate, alert rules, structured logs and cost per step, with a build that runs and exercises.
+:::
+
 Builds on
 : [12 · Orchestration: DAGs, schedules and backfills](#course-orchestration-ch12)
 
@@ -1781,83 +1785,6 @@ cost_per_detection = Gauge("cost_per_detection_eur", "Cost per detection")
 cost_per_detection.set(daily_cost_eur / max(daily_detections, 1))
 ```
 ::::
-
-(course-orchestration-pw-v8)=
-::::::{dropdown} The plume watch · Observing the system
-
-*The system's behaviour is data too* · plume-watch stages: Report
-
-A ship's log records the weather and the engine, not just the cargo delivered. Provenance describes each result; observability describes the system that produced them: how many scenes it found and finished, how often it failed, and whether its model is drifting. The fourth audit question ("was the pipeline healthy that day?") is answered here.
-
-**Concepts**
-
-- **Two kinds of observation.** *Product observations* describe one result (its provenance, [The five ingredients of a run](#course-orchestration-ch16-built-ingredients)). *System observations* describe many runs: counts, failures, durations, distributions.
-- **Operational vs. recorded.** The orchestrator shows the live picture (retries, logs, timings) and prunes it. The records database keeps the permanent one; health is a view over runs, not a table someone maintains ([One owner per value](#course-orchestration-ch16-built-owners)'s third rule).
-- **Signals a monitoring pipeline needs:**
-
-| Signal | Question | Computed from |
-| --- | --- | --- |
-| coverage | did we see what was there? | scenes found vs. scenes processed, per site and day |
-| failure rate | is something broken? | failed runs over all runs, per recipe |
-| latency | how late are results? | acquisition time to record time |
-| score drift | is the model seeing something new? | weekly quantiles of detector scores |
-| rejection rate | is the model still good? | analysts' labels on its candidates |
-
-- **Drift without labels.** Write s for a candidate's score and Q₀.₉₉(w) for the 99th percentile of scores in week w; a shift in Q₀.₉₉ at constant coverage hints at a change in the inputs or the model before anyone labels anything.
-- **Rejection rate with labels.** For a detector version, with N reviewed candidates and decision dᵢ for candidate i:
-
-```{math}
-\hat{r} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}[d_i \neq \mathrm{plume}]
-```
-
-r̂ rising for the production model, against its own first month, is the clearest sign it is degrading.
-
-- **Alerts as rules.** A rule names a signal, a threshold and a channel: failed runs two days running; r̂ above its baseline for two weeks.
-
-**Trade-offs**
-
-| Where system observations live | Gains | Costs |
-| --- | --- | --- |
-| views over the records database | joins with results; permanent | dashboards query the production database |
-| the orchestrator's UI | live; free | pruned; tool-bound |
-| a metrics stack (Prometheus, OpenTelemetry) | real-time, standard | another system; little domain context |
-| the experiment tracker | familiar plots | built for training, not operations |
-
-**Example**
-
-```sql
--- health: runs per recipe, day and status, a view over the records
-CREATE VIEW app.pipeline_health AS
-SELECT rec.name AS recipe, run.started_at::date AS day, run.status, count(*) AS runs
-FROM lineage.run run JOIN lineage.recipe rec ON rec.id = run.recipe_id
-GROUP BY 1, 2, 3;
-
--- drift: Q0.99 of scores by acquisition week, per detector
-SELECT mv.registry_hash, date_trunc('week', s.acquired_at) AS week,
-       percentile_cont(0.99) WITHIN GROUP (ORDER BY c.score) AS q99
-FROM obs.candidate c
-JOIN lineage.model_version mv ON mv.id = c.model_version_id
-JOIN obs.retrieval r ON r.id = c.retrieval_id
-JOIN obs.scene s ON s.id = r.scene_id
-GROUP BY 1, 2;
-```
-
-:::{caution} Pitfall
-Counting only what the pipeline processed. If discovery silently returns nothing (an expired credential, a changed collection name), the failure rate is zero and every dashboard is green. Coverage needs an independent count of what *should* have been found, such as the provider's catalogue queried separately, or the historical overpass rate per site.
-:::
-
-::::{exercise} Plume watch
-:label: course-orchestration-pw-v8-ex
-:nonumber:
-Design the two alerts named above as rows of a rule table: what each rule stores, which query evaluates it, and when it is evaluated.
-::::
-
-::::{solution} course-orchestration-pw-v8-ex
-:class: dropdown
-A rule row stores a name, the signal (`failed_runs`, `rejection_rate`), a scope (a recipe, a detector), a threshold, a window (two days, two weeks), and a channel. A data-layer function per signal evaluates it: failed runs from `app.pipeline_health`; rejection rate from labels joined to candidates and model versions, compared to the same model's first-month rate. The orchestrator runs the evaluation after each daily flow, and an alert fires once per rule and window, keyed so a rerun does not send it twice.
-::::
-
-::::::
 
 (course-orchestration-part-6)=
 ## Part VI · Evaluation and serving
@@ -1949,6 +1876,10 @@ skill = {
 
 Training is a factory that runs for days. It must be fed steadily, survive a power cut, and leave a record of everything it did.
 
+:::{seealso}
+This chapter is built: [a detector that scored 80 % and met a new site](#course-orchestration-ch19-built) teaches training at scale on the basin study, from splits by site to exact checkpoints, a fed device, averaged gradients and a content-addressed registry, with a build that runs and exercises.
+:::
+
 Builds on
 : [3 · Stream: reading at the speed of the network](#course-orchestration-ch3); [8 · Accelerators: vmap, sharding and many devices](#course-orchestration-ch8)
 
@@ -2019,81 +1950,6 @@ for batch in batches.skip(state.data_position):
         checkpointer.save(state.step, state)
 ```
 ::::
-
-(course-orchestration-pw-v5)=
-::::::{dropdown} The plume watch · Models: bytes, promotion and training records
-
-*Bytes, promotion and training are three owners* · plume-watch stages: Detect
-
-"The model" means three different things: the weights on disk, the decision that this model is the one in service, and the story of how it was trained. Most tools bundle all three; a monitoring system is easier to trust when each has its own owner and the others hold its ID.
-
-**Concepts**
-
-- **Bytes, content-addressed.** A registry stores a model's state s (class and configuration) and weights w under
-
-```{math}
-h_\mathrm{model} = \mathrm{SHA256}\big(\mathrm{json}(s) \,\Vert\, \mathtt{0x00} \,\Vert\, w\big)
-```
-
-and re-hashes the stored files on every load, refusing any that no longer match. The same weights registered twice are one entry.
-
-- **Promotion is a decision, not a property of the bytes.** "This hash is in production for detector X" is a row with who decided it and when. Moving it never touches the model.
-- **Training records** (curves, sweeps, the data and labels used) belong to an experiment tracker. The tracker points at h\_model; the registry does not need to know the tracker exists.
-- **Pin at the start of a run.** A run resolves "production" to a hash once, then uses the hash. A promotion halfway through a morning cannot split one run across two models.
-- **Reprocessing is a consequence of identity.** A new h\_model gives a new recipe identity ([Scheduling that is safe to repeat](#course-orchestration-ch15-built-done)), so every scene in the window reruns, and the old outputs stay beside the new ones, each naming its model.
-
-**Trade-offs**
-
-| Model store | Gains | Costs |
-| --- | --- | --- |
-| content-addressed registry + promotion row | verified bytes; audited promotion | two places to read, joined by a seam |
-| the tracker's model registry (MLflow) | one tool, good UI | bytes not verified on load; promotion tied to the tool |
-| files in a bucket by version name | simple | anyone can overwrite `v3` |
-| models baked into the container image | immutable per deploy | a deploy per promotion; no audit beyond CI |
-
-**Example**
-
-```python
-# training side: each owner gets its one write
-# today (pipekit-experiment)
-# h_model = SHA256(json(s) ‖ 0x00 ‖ w)
-h_model = registry.store(trained, weights=trained.serialize_weights())
-# not pinned (mlflow): the tracker points at the hash
-mlflow.set_tag("model_hash", h_model)
-# user: a model version row, status 'candidate', with the data and labels it saw
-db.insert_model_version(
-    name="emit-unet",
-    version="2026.12",
-    registry_hash=h_model,
-    data_snapshot_id=patches_snapshot,
-    label_snapshot_id=labels,
-)
-
-# later, a person promotes it; the audit trail records who and when
-db.promote("detector", "emit-unet", h_model)
-
-# monitoring side: resolve once, then use the hash
-h_model = db.production_hash("detector", "emit-unet")
-# today (pipekit-jax): weights verified against h_model before use
-detector = JaxModelOp(PlumeUNet(...)).from_registry(registry, h_model)
-```
-
-:::{caution} Pitfall
-Loading by tag inside each task (`registry.load("production")` per scene). Scenes processed before a promotion use the old model, scenes after use the new one, and the run's record names neither correctly.
-:::
-
-::::{exercise} Plume watch
-:label: course-orchestration-pw-v5-ex
-:nonumber:
-A retrained detector scores better on the benchmark but analysts suspect it misses small plumes. Describe a shadow deployment that runs it beside production for two weeks without notifying anyone from its outputs, using only the identities in this chapter.
-::::
-
-::::{solution} course-orchestration-pw-v5-ex
-:class: dropdown
-Register the new weights (a new h\_model) with status `candidate`. Run the daily flow twice: once with the production hash, once with the candidate's. The candidate's recipe identity differs, so its runs and candidates are separate rows naming the candidate model, and the notification step reads only outputs of the production recipe. After two weeks, compare per scene: candidates found by one model and not the other, with analysts' labels on both. Promote only if the comparison holds; nothing has to be deleted either way.
-::::
-
-::::::
 
 (course-orchestration-ch20)=
 ### 20 · Serving: batch, online and amortised inference
@@ -2185,6 +2041,10 @@ def rate(plume: Plume):
 *Elective* · targets, misses and feedback are data too · stages 2 · Monitoring, 4 · Analysis, 5 · Reprocess
 
 A monitoring pipeline is not only a writer. It decides where to look from a table people edit, it records where it looked and saw nothing, and what it finds changes where it looks next. A ship's lookout works the same way: the captain's orders say which stretch of coast to watch, the lookout writes "nothing sighted" as carefully as "smoke on the headland", and a sighting adds that headland to tomorrow's orders. A log with only the sightings could not say how often the headland smokes.
+
+:::{seealso}
+This chapter is built: [the looks where nothing was there](#course-orchestration-ch21-built) teaches it on the plume watch, from every overpass as a measurement to conditioning on the discovery, a pinned watchlist and backfills, with a build that runs and exercises.
+:::
 
 Builds on
 : [12 · Orchestration: DAGs, schedules and backfills](#course-orchestration-ch12); [15 · Failure: retries, idempotence and partial runs](#course-orchestration-ch15); [16 · Reproducibility and provenance](#course-orchestration-ch16)
@@ -2359,5 +2219,5 @@ Changed in conversion: the stage track and chapter chips became text and cross-r
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapters 1–3, 5 and 7–9, and chapter 10 as chapter 21. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Chapters 13, 15 and 16 were built as pages of their own on 11 December 2026 ([](#design-built-chapters)), and five of the dropdowns (chapters 1–3, 7 and 9 of the doc) moved into them.
+Chapters 13, 15, 16, 17, 19 and 21 were built as pages of their own on 11 December 2026 ([](#design-built-chapters)), and every dropdown moved into them.
 :::
