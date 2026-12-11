@@ -167,6 +167,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`nearest_neighbour_match`](nearest_neighbour_match.md) | algorithm | Pair each element of one collection with the closest element of another, or with none if the closest is too far. |
 | [`overlap_tracking`](overlap_tracking.md) | algorithm | Give a feature on one frame the label of the feature it overlaps most on the frame before, and a new label when it overlaps none. |
 | [`r_tree_search`](r_tree_search.md) | algorithm | Find the stored shapes whose bounding boxes meet a query box, by descending a tree of nested boxes. |
+| [`recompute_on_request`](recompute_on_request.md) | primitive | Run the step again for every request, and keep nothing. |
 | [`sort_merge_join`](sort_merge_join.md) | algorithm | Pair the rows of two tables that share a key, by sorting both on the key and walking down them together. |
 | [`upwind_weighted_match`](upwind_weighted_match.md) | algorithm | Pair each element with the candidate that best explains it, scoring every nearby candidate by how far it is and how well it lines up with a given direction of travel. |
 
@@ -207,6 +208,7 @@ Every page here is written from the entries by `python -m geokb render`.
 | [`affine_georeference`](affine_georeference.md) | primitive | Go between the row and column of a raster cell and its map coordinates with six numbers. |
 | [`backward_footprint`](backward_footprint.md) | algorithm | Build the matrix of how each observation responds to each unknown one observation at a time: run the model backwards from the observation, by its adjoint or by releasing particles back in time, and read off its sensitivity to every unknown at once. |
 | [`binary_dilation`](binary_dilation.md) | primitive | Grow a mask by n cells in every direction. |
+| [`bit_packed_mask`](bit_packed_mask.md) | primitive | Store a yes-or-no mask as one bit per cell, eight cells to a byte. |
 | [`blended_beta_plane_geostrophy`](blended_beta_plane_geostrophy.md) | algorithm | Geostrophy that holds across the equator: the f-plane form away from it, a form with the second derivative of height and the latitudinal change of f at it, blended with a weight that falls off over about two degrees. |
 | [`colour_mapping`](colour_mapping.md) | primitive | Turn each value of a field into a colour through a scale: limits, a normalisation, and a ramp of colours. |
 | [`continuous_ranked_probability_score`](continuous_ranked_probability_score.md) | primitive | Score a probabilistic forecast against what happened with one number that rewards being both sharp and right, in the units of the variable. |

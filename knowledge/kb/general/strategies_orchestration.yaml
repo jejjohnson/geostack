@@ -173,17 +173,55 @@
       stored_result: {dims: ["{query}"], units: "1"}
   satisfies:
     - {question: assignment, requirement: same_inputs_same_result}
+  # m requests, each a lookup in the store; b bytes kept for each stored result.
   costs:
     time: {expr: "100*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+    storage: {expr: "b*m", basis: illustrative}
+    io: {expr: "m", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
     tex:
       - 'k = H(\text{inputs}, \text{code}, \text{settings})'
       - 'r = \op{store}[k] \text{ if } k \in \op{store}, \text{ else } \op{compute}()'
     python: "key = hashlib.sha256(repr((inputs, code_version, settings)).encode()).hexdigest()"
+
+# Storage and I/O (11 Dec 2026): the cache's rival. It keeps nothing and asks the store
+# for nothing; it pays in arithmetic instead, c for each request.
+- id: recompute_on_request
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: matching
+  courses:
+    - {name: orchestration, chapter: 13, family: caching_and_incremental_recompute}
+  scales: [in_memory]
+  summary: Run the step again for every request, and keep nothing.
+  hides: >-
+    That the same inputs give the same result only if the step is deterministic: a
+    random seed left unset, or a library that changed underneath, and two requests
+    for the same thing get different answers. A cache hides the same fault the other
+    way round, by returning the first answer for ever.
+  math: "result = step(inputs) for every request"
+  contract:
+    inputs:
+      request: {dims: ["{query}"], units: "1"}
+    outputs:
+      stored_result: {dims: ["{query}"], units: "1"}
+  satisfies:
+    - {question: assignment, requirement: same_inputs_same_result}
+  costs:
+    time: {expr: "c*m", basis: illustrative}
+    memory: {expr: "m", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
+  requires: []
+  notations:
+    tex:
+      - 'r_q = \op{step}(\vect{x}_q)'
+    python: "result = step(inputs)"
 
 - id: incremental_recompute
   layer: general

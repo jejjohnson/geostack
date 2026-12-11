@@ -49,6 +49,7 @@ Settings: `bits_per_axis` = `16`.
 
 ## Where it is used
 
+- `keep_a_speckled_flood_mask`, clause `encode_scene_flood_mask`: wrong answer (asked for lossless_recoding; it gives mostly_order_keeping).
 - `order_an_archive_along_a_curve`, clause `key_scenes_along_a_curve`: admitted. It is in the plan selection chose.
 - `store_a_label_mask_as_runs`, clause `encode_mask_as_runs`: wrong answer (asked for lossless_recoding; it gives mostly_order_keeping).
 

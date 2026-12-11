@@ -4,7 +4,7 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with a hundred and twenty-nine sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with a hundred and thirty sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -18,7 +18,7 @@ Fifteen more, written the same day, came from the chapters of the algorithms, da
 Sixteen more, written on 11 Dec 2026, came from the chapters of the operators course, and bind fourteen more.
 Seventeen more, written the same day, came from the numerical methods and scientific ML courses, and bind seventeen more.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the hundred and twenty-nine run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the hundred and thirty run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -623,7 +623,7 @@ Memory, speed, accuracy and the like are system constraints.
 They work the same way everywhere: every strategy declares its **costs** on a short, closed list of criteria, as functions of the problem's sizes (N grid cells, M observations, T time steps), and the problem declares **budgets** on the same criteria.
 Selection compares the two: a cost over a hard budget makes the strategy infeasible, and within budget the costs rank it.
 
-Ten criteria are declared, in three groups, and two are derived.
+Twelve criteria are declared, in three groups, and two are derived.
 The list is closed, like the eleven verbs: a new criterion is a deliberate decision, not something a single problem adds.
 
 | Group | Criterion | A strategy declares | A budget says | Over "then" | Over "for each" |
@@ -631,7 +631,9 @@ The list is closed, like the eleven verbs: a new criterion is a deliberate decis
 | Resources | Time | run time as a function of size, e.g. O(N³) for a dense solve | results within an hour | adds | multiplies by the count, divides by workers |
 | Resources | Memory | peak memory, e.g. O(N²) for a dense covariance | 16 GB per machine | the larger peak, if steps run one at a time | multiplies by workers |
 | Resources | Storage | bytes kept at rest, intermediates included | under 2 TB for the archive | adds what is kept | multiplies by the count |
-| Resources | I/O | bytes read and written, and number of requests | read each scene once | adds | multiplies by the count |
+| Resources | I/O | requests to the store, each taking the platform's seconds per request | at most 10 000 requests | adds | multiplies by the count |
+| Resources | Latency | the whole wait before the answer is ready, if it waits | within a day of the overpass | adds | multiplies by the count |
+| Resources | Human effort | hours a person spends, labelling or reviewing | eight hours of labelling | adds | multiplies by the count |
 | Quality | Accuracy | error bound or approximation order | SSH error below 2 cm | propagates; needs an error model | unchanged |
 | Quality | Stability | sensitivity to conditioning and precision | stable in float32 | the weakest step | unchanged |
 | Quality | Robustness | behaviour with gaps, outliers and missing values | tolerates 30% cloud cover | the weakest step | unchanged |
@@ -719,6 +721,11 @@ Adding errors in quadrature assumes they are independent, so a sentence can name
 # in a sentence whose errors are not independent
 compose: {accuracy: add}
 ```
+
+Storage, requests, latency and human effort add over the chain, $r = \sum_i r_i$, and are checked only against the budgets a sentence states (`storage_bytes`, `requests`, `latency_seconds`, `human_effort_hours`).
+A step that declares no cost on one of them counts zero, except for latency, where it counts its own run time: a step that does not wait is ready when it has run.
+A request also takes time, the platform's `seconds_per_request` shared by the workers, so the same lookups are cheap on a local disk and dear on object storage.
+A step whose cost depends on the data cannot be checked, and never rules a plan out.
 
 Plans of all accepted parses are ranked together, feasible ones first and fastest first.
 Two readings of one sentence can use different verbs, and a strategy has one verb, so "which method is best" is answered across parses, not inside a clause.
@@ -1066,7 +1073,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 1343, of twelve parts (scenarios are in geobench); 208 are strategies, none of them a seed now; a hundred and twenty-nine are sentences, in six applications; two platforms |
+| Entries | `knowledge/kb/` | 1355, of twelve parts (scenarios are in geobench); 210 are strategies, none of them a seed now; a hundred and thirty are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1089,6 +1096,8 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 | A value in every cell | no question kind says "a value in every pixel"; a requirement stands in for it | a kind for fields, or a rule for lifting a kind over a grid |
 | Gathering | `group by` gathers one result per group; after "for each satellite" the results are still treated as one set, and nothing says so | make `for each` gather as `group by` does |
 | The draw dim is a convention | lifting over a dim named `draw` is what turns a point answer into a distribution, and nothing declares which dims are samples | mark a dim as a sample on the noun that carries it |
+| Wrong answers by the dozen | candidates are every method of the clause's verb, and the question asked does the choosing: 82 % of all verdicts are wrong answers, and 123 of 176 clauses have one method left | judge only methods that answer the same kind of question, or keep the wrong answers as the "why not" record and hide them on the pages |
+| Quality criteria nobody states | stability and robustness are on the closed list, and no strategy declares them or sentence budgets them | declare them where a pair differs on them (float32 against float64, a median against a mean), or take them off the list |
 | A plan can mix forms | each clause is selected alone, so nothing checks that the method chosen for one clause fills what the method chosen for the next one reads | check a plan's bindings against each other, not only each against its contract |
 | Reuse inside an application | the reuse report counts a method shared by two applications, not by two sentences of one | count reuse between sentences as well |
 | A random draw | resampling is filed under the verb for stepping a model in time, for want of a closer one | decide whether drawing at random is a twelfth core verb |
@@ -1140,7 +1149,7 @@ The first milestone, one real problem end to end, is passed seven times over.
 - [x] Grow the literature before the dictionary: write the next application's sentences first, and add entries only as they attest them (thirteen from the applications, each from a paper).
 - [x] Rank plans on declared claims, and show bench results beside a plan as caveats with their realism (rule 3).
 - [x] Turn `measured_by` and `ran` into pointers (`exercised_in`: scenario, realism, evidence file), so the numbers stay in geobench (rule 1).
-- [ ] Let selection budget `latency` and `human_effort`, which the batch from the applications states and nothing compares.
+- [x] Let selection budget `latency` and `human_effort`, which the batch from the applications states and nothing compares (with storage and requests, 11 Dec 2026).
 - [ ] Give the batch bench scenarios where geobench already has a referee: the plume for the detection curve, the annual emissions and the detector comparison; the Matérn field for the currents, the cloud gaps and the forecast; draws from a known GEV for the attribution.
 
 ## Open questions
@@ -1223,3 +1232,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 11 Dec 2026 | Ten sentences bind the operators course's chapters 0, 12 and 15 and the last seeds of the numerical methods, scientific ML and modelling courses; three strategies are added, each linked to the stack | so that no method of those four courses waits as a seed, and the neural operator and the hypergradient each meet the rival their chapter sets against them |
 | 11 Dec 2026 | Eighteen sentences for floods, extremes, the ocean, the catalogue and geoapps, each chosen plan a method first written for methane; the covariance contracts lose their methane dims | so that the general layer is tested as general: general strategies serving two or more applications go from 26 to 59, and two pairs of methods choose the other way when another application declares otherwise |
 | 11 Dec 2026 | Twenty-seven sentences bind the last 31 seeds; five verbs are added (`transform_coordinates`, `visualise`, `encode`, `tile`, `smooth`) and nineteen seeds move off core verbs; patches loop by `for each`, one in memory at a time | so that every method the courses seeded is used by a sentence; the seed status stays for methods a course adds later |
+| 11 Dec 2026 | Selection budgets storage, requests, latency and human effort, each from its criterion's `budget` key; a criterion says what a step that declares nothing counts (`undeclared`: zero, or its own time); a platform states `seconds_per_request`, and requests add to time; strategy pages list every declared criterion | the four were on the closed list and nothing compared them; with them, run lengths and packed bits, a cache and running again, have rivals that the bytes kept and the requests made decide. No earlier plan changes |

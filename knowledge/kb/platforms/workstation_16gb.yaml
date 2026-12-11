@@ -3,10 +3,12 @@
 id: workstation_16gb
 layer: implementation
 part: platform
-summary: One workstation, no accelerator.
+summary: One workstation, no accelerator, reading a local disk.
 memory_bytes: 1.6e+10
 bytes_per_float: 8
 # Effective arithmetic rate. Illustrative: nothing has measured it.
 flops_per_second: 1.0e+9
 workers: 1
+# Seconds one read or write of the store takes: a local disk. Illustrative.
+seconds_per_request: 1.0e-4
 languages: [python]

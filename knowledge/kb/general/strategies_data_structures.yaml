@@ -321,10 +321,12 @@
       run_length: {dims: ["{run}"], units: "1"}
   satisfies:
     - {question: point_value, requirement: lossless_recoding}
+  # r runs, each stored as a 4-byte value and a 4-byte length.
   costs:
     time: {expr: "3*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
+    storage: {expr: "8*r", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -402,3 +404,39 @@
     tex:
       - '\mathrm{present}(q) = [q \in K]'
     python: "stored = set(keys); maybe_present = [query in stored for query in queries]"
+
+# Storage and I/O (11 Dec 2026): the rival run-length encoding had none. Both answer
+# lossless_recoding; what separates them is the bytes they leave, n/8 against 8 r.
+- id: bit_packed_mask
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: encode
+  courses:
+    - {name: data_structures, chapter: 1, family: memory_and_representation}
+  scales: [in_memory]
+  aliases: [bitmap, bit array]
+  summary: Store a yes-or-no mask as one bit per cell, eight cells to a byte.
+  hides: >-
+    That its size is fixed by the number of cells, however few of them are set: a mask
+    with one small plume costs as much as one that is half water. And that it holds two
+    values only, so a mask with several labels needs a plane of bits for each.
+  math: "byte_j = Σ_{b=0}^{7} 2^b x_{8j+b}"
+  contract:
+    inputs:
+      values: {dims: ["{element}"], units: "1"}
+    outputs:
+      packed: {dims: ["{byte}"], units: "1"}
+  satisfies:
+    - {question: point_value, requirement: lossless_recoding}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n + n/64", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+    storage: {expr: "n/8", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
+  requires: []
+  notations:
+    tex:
+      - 'b_j = \sum_{k=0}^{7} 2^k x_{8j+k}'
+    numpy: "packed = np.packbits(values.astype(bool))"

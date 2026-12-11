@@ -1,11 +1,13 @@
 # The last seeds (11 Dec 2026): the data structures course's run-length encoding (chapter 1).
+# Storage and I/O (11 Dec 2026): the 50 kB is what decides. Packed bits are three times
+# faster and take 125 kB; the runs take 8 kB.
 id: store_a_label_mask_as_runs
 layer: domain
 part: sentence
 rung: recipe
 text: >-
-  Store a labelled plume mask of 1000 by 1000 cells as the value and length of each run
-  of equal cells, as the app sends it.
+  Store a labelled plume mask of 1000 by 1000 cells without loss in at most 50 kB, as the
+  app sends it.
 
 question:
   kind: point_value
@@ -21,6 +23,7 @@ sizes: {}
 
 budgets:
   time_seconds: 1
+  storage_bytes: 5.0e+4
 platform: workstation_16gb
 
 parses:
@@ -32,3 +35,4 @@ parses:
 
 alternatives:
   - Store the outline of each piece instead, which is smaller for a few large pieces.
+  - Compress the packed bits as well, which needs a codec the app can read.

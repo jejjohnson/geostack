@@ -42,6 +42,7 @@ Settings: `budget` = `200`.
 | time | `20*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+| human_effort | `k/25` | illustrative |
 
 ## Where it is used
 
