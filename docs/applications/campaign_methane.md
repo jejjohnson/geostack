@@ -124,6 +124,8 @@ Hands on to phase 1, Reference.
 
 *Discovery, ground truth*
 
+Worked answer: [training and release](#campaign-methane-training) keeps every label with its reviewer and guideline version, so a training set can be rebuilt from its snapshot.
+
 Needs
 : Candidates (0)
 
@@ -177,6 +179,8 @@ Hands on to phase 2, Learn.
 ## Phase 2 · Learn
 
 *Discovery, improved*
+
+Worked answer: [training and release](#campaign-methane-training) trains a detector on real and simulated plumes, evaluates and promotes it, and publishes it.
 
 Needs
 : Labels (1); loops back to 0 and 1
@@ -242,6 +246,8 @@ Hands on to phase 3, Monitor.
 ## Phase 3 · Monitor
 
 *Monitoring*
+
+Worked answer: [the monitoring flow](#campaign-methane-monitoring), a daily flow whose every record leads back to its data, chain, model and settings, and which records every overpass of a known site.
 
 Needs
 : Detector v2 (2); the list of sites found in 0–2
@@ -377,6 +383,8 @@ Hands on to phase 5, Analyse.
 ## Phase 5 · Analyse
 
 *Analysis*
+
+Worked answer: the weekly persistence fit of [the monitoring flow](#campaign-methane-monitoring) estimates how often each source emits from its overpasses, detected or not.
 
 Needs
 : Everything above, at frozen versions; findings loop back to 2
