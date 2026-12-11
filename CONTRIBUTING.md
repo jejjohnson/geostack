@@ -29,9 +29,9 @@ A PR that only changes docs or `myst.yml` runs none of the tests in CI, and no w
 
 ## What Runs On A Pull Request
 
-Each workflow runs only when the PR changes something it reads, so a docs or knowledge-base PR waits for lint and the title check, not for the test suite.
+Each check runs only on what the PR touches, so a docs or knowledge-base PR waits for lint and the title check, not for the test suite.
 
-- `ci.yml` runs the tests when a PR changes the scripts, the tests, a submodule, the environment, or a page the tests compare with the code (`docs/api/` and the skill-shelf pages). It runs on Ubuntu only; pushes to `main` add macOS.
+- `ci.yml` runs only the test files whose area the PR changes. `tests/areas.py` maps each test file to the paths it reads: a change to `scripts/skill_tree.py` runs `test_skill_tree.py`, a moved submodule runs the checks over the whole stack, and a change to the environment, `pyproject.toml` or the test setup runs every file. A test that starts reading a new path adds it to its area there. The capability-layer jobs run only when the capability area changes. It runs on Ubuntu only; pushes to `main` run everything and add macOS.
 - In a stack, the bottom PR (based on `main`) and the top PR run every tier; a PR in the middle runs only the unit tier (`.github/scripts/stack-position.sh`). To run every tier on a middle layer, run `gh workflow run ci.yml --ref <branch>`.
 - `knowledge.yml` tests `knowledge/`; `typecheck.yml` runs when `scripts/` or the environment changes; `experiment-report.yml` and `dvc-check.yml` run when the pipeline, its configs or its scripts change; `notebooks.yml` when a notebook changes; `citation.yml` when `CITATION.cff` changes.
 - Lint, CodeQL, the PR-title check and the labeller run on every PR.
