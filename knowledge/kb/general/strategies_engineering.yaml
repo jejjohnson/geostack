@@ -11,7 +11,6 @@
   part: strategy
   rung: primitive
   verb: detect
-  status: seed
   courses:
     - {name: engineering, chapter: 7, family: testing_stochastic_and_learned_code}
   scales: [in_memory]

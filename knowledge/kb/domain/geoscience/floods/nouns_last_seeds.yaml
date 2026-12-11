@@ -1,0 +1,73 @@
+# Domain layer, geoscience, floods: nouns of the sentences that bind the last seeds of the
+# orchestration, algorithms and visualisation courses (11 Dec 2026): scenes too large to
+# work on whole, distances to water, and terrain shading.
+- id: sar_mosaic_db
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: A radar backscatter mosaic of a river basin on 100 000 by 100 000 cells, too large for memory.
+  declares: {units: "dB"}
+- id: sar_mosaic_patches
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [patch, cell]
+  summary: One patch of the mosaic, 4096 by 4096 cells with a margin of 32, read in turn.
+  declares: {units: "dB"}
+- id: despeckled_patches
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [patch, cell]
+  summary: The patch with its speckle removed.
+  declares: {units: "dB"}
+- id: despeckled_mosaic
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The mosaic despeckled, the patches blended where their margins overlap.
+  declares: {units: "dB"}
+- id: basin_flood_mask
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: A flood mask of the same basin on 100 000 by 100 000 cells, with specks of false water.
+  declares: {units: "1"}
+- id: flood_mask_patches
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [patch, cell]
+  summary: One patch of the mask with its margin, read in turn.
+  declares: {units: "1"}
+- id: opened_mask_patches
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [patch, cell]
+  summary: The patch with the pieces too small to hold a 3 by 3 square removed.
+  declares: {units: "1"}
+- id: cleaned_flood_mask
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The cleaned mask, put back together.
+  declares: {units: "1"}
+- id: distance_to_flood_water
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: For each cell of a scene, the distance to the nearest flooded cell.
+  declares: {units: "m"}
+- id: basin_elevation
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The elevation of a basin on 10 000 by 10 000 cells of 30 m.
+  declares: {units: "m"}
+- id: basin_hillshade
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The terrain as lit from the north-west, to lay under the flood map.
+  declares: {units: "1"}

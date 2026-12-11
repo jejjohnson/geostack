@@ -53,8 +53,11 @@ x̄ = (Σ_p S_p) / (Σ_p n_p),  S_p, n_p the sum and count of piece p
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: admitted. It is in the plan selection chose.
+- `clean_a_basin_flood_mask`, clause `stitch_mask_patches`: wrong answer (asked for weighted_blend; it gives mean_of_a_sample).
 - `count_scenes_across_missions`, clause `count_distinct_scenes`: wrong answer (asked for approximate_count; it gives mean_of_a_sample).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives mean_of_a_sample).
+- `count_summer_maxima_by_bin`, clause `histogram_of_summer_maxima`: wrong answer (asked for count_per_bin; it gives mean_of_a_sample).
+- `despeckle_a_basin_mosaic`, clause `stitch_despeckled_patches`: wrong answer (asked for weighted_blend; it gives mean_of_a_sample).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_of_a_sample).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).
 - `find_dominant_tides`, clause `combine_harmonic_pairs`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).

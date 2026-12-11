@@ -1,0 +1,23 @@
+# Domain layer, geoscience, catalogue: nouns of the sentence that orders an archive on disk
+# by a space-filling key (11 Dec 2026).
+- id: archive_footprint_centres
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [scene, coord]
+  summary: The centre of each of a hundred million archived scenes, in metres of an equal-area projection.
+  declares: {units: "m"}
+- id: archive_curve_keys
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [scene]
+  summary: Each centre's position along a Hilbert curve, a 64-bit integer.
+  declares: {units: "1"}
+- id: archive_disk_order
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [scene]
+  summary: The order to write the scenes in, so that scenes close on the ground are close on disk.
+  declares: {units: "1"}

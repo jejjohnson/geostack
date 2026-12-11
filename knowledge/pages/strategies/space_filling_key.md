@@ -4,11 +4,9 @@ Also called: Morton code, Z-order, geohash, quadkey.
 
 Taught in: data structures (chapter 15), geospatial (chapter 15), geo apps (chapter 7).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `encode`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -48,6 +46,11 @@ Settings: `bits_per_axis` = `16`.
 | time | `40*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `order_an_archive_along_a_curve`, clause `key_scenes_along_a_curve`: admitted. It is in the plan selection chose.
+- `store_a_label_mask_as_runs`, clause `encode_mask_as_runs`: wrong answer (asked for lossless_recoding; it gives mostly_order_keeping).
 
 ## In GeoStack
 

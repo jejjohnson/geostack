@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: visualise
   courses:
     - {name: visualisation, chapter: 2, family: colour}
   scales: [in_memory]
@@ -47,8 +46,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: transformation
-  status: seed
+  verb: visualise
   courses:
     - {name: visualisation, chapter: 3, family: honest_maps}
   scales: [in_memory]
@@ -84,8 +82,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: visualise
   courses:
     - {name: visualisation, chapter: 3, family: honest_maps}
   scales: [in_memory]
@@ -120,7 +117,6 @@
   part: strategy
   rung: primitive
   verb: aggregate
-  status: seed
   courses:
     - {name: visualisation, chapter: 7, family: extremes_on_display}
     - {name: maths, chapter: 8, family: measurement_and_error}

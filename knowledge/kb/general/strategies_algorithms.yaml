@@ -11,7 +11,6 @@
   part: strategy
   rung: algorithm
   verb: ordering
-  status: seed
   courses:
     - {name: algorithms, chapter: 4, family: ordering_and_selection}
   scales: [in_memory]
@@ -28,7 +27,9 @@
     outputs:
       order: {dims: ["{element}"], units: "1"}
   satisfies:
-    - {question: ordered_list, requirement: ascending_by_key}
+    - question: ordered_list
+      requirement: ascending_by_key
+      preconditions: {integer_keys: true}
   costs:
     time: {expr: "8*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}
@@ -46,7 +47,6 @@
   part: strategy
   rung: algorithm
   verb: ordering
-  status: seed
   courses:
     - {name: algorithms, chapter: 4, family: ordering_and_selection}
   scales: [in_memory]
@@ -79,7 +79,6 @@
   part: strategy
   rung: primitive
   verb: matching
-  status: seed
   courses:
     - {name: algorithms, chapter: 4, family: ordering_and_selection}
   scales: [in_memory]
@@ -97,6 +96,10 @@
       position: {dims: ["{query}"], units: "1"}
   satisfies:
     - {question: assignment, requirement: insertion_position}
+    # The position of a query in a sorted record is its latest value at or before.
+    - question: assignment
+      requirement: latest_at_or_before
+      preconditions: {sorted_input: true}
   costs:
     time: {expr: "20*m", basis: illustrative}
     memory: {expr: "m", basis: illustrative}
@@ -185,8 +188,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: filtering
-  status: seed
+  verb: select
   courses:
     - {name: algorithms, chapter: 6, family: rasters}
   scales: [in_memory]
@@ -220,8 +222,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: estimation
-  status: seed
+  verb: smooth
   courses:
     - {name: algorithms, chapter: 6, family: rasters}
   scales: [in_memory]
@@ -255,7 +256,6 @@
   part: strategy
   rung: algorithm
   verb: traversal
-  status: seed
   courses:
     - {name: algorithms, chapter: 6, family: rasters}
   scales: [in_memory]
@@ -470,7 +470,6 @@
   part: strategy
   rung: algorithm
   verb: cluster
-  status: seed
   courses:
     - {name: algorithms, chapter: 9, family: clustering}
   scales: [in_memory]
@@ -544,7 +543,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: algorithms, chapter: 11, family: sequences}
   scales: [in_memory]
@@ -736,8 +734,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: estimation
-  status: seed
+  verb: smooth
   courses:
     - {name: algorithms, chapter: 12, family: recursions_over_time}
   scales: [in_memory]
@@ -932,8 +929,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: filtering
-  status: seed
+  verb: select
   courses:
     - {name: algorithms, chapter: 23, family: sketching}
   scales: [in_memory]

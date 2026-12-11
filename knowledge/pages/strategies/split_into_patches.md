@@ -2,11 +2,9 @@
 
 Taught in: orchestration (chapter 4).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory, distributed.
 
-Verb: `transformation`.
+Verb: `tile`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -45,6 +43,11 @@ Settings: `size` = `256`, `margin` = `16`.
 | time | `2*P` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `clean_a_basin_flood_mask`, clause `cut_mask_into_patches`: admitted. It is in the plan selection chose.
+- `despeckle_a_basin_mosaic`, clause `cut_mosaic_into_patches`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

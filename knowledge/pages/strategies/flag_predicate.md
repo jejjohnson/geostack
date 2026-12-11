@@ -42,7 +42,9 @@ Settings: `good` = `0`.
 
 ## Where it is used
 
+- `audit_sample_of_scenes`, clause `sample_scenes_for_audit`: wrong answer (asked for uniform_sample; it gives all_that_pass).
 - `choose_scenes_to_label`, clause `pick_scenes_to_label`: wrong answer (asked for most_informative_within_budget; it gives all_that_pass).
+- `clean_a_basin_flood_mask`, clause `open_each_mask_patch`: wrong answer (asked for pieces_that_hold_the_shape; it gives all_that_pass).
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives all_that_pass).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives all_that_pass).
 - `find_heatwave_events`, clause `keep_persistent_heat`: unbound (no binding from the clause's nouns to its contract).

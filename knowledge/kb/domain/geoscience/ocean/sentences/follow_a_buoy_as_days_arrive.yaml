@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the algorithms course's exponential smoothing (chapter 12): an
+# average updated as each day arrives.
+id: follow_a_buoy_as_days_arrive
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Follow a buoy's daily sea surface temperature with an average that forgets with a time
+  scale of a month, updated as each day arrives.
+
+question:
+  kind: point_value
+  requirement: recency_weighted_mean
+  needs: [time_scale]
+
+given:
+  buoy_daily_sst_series: {}
+
+residue: [seasonal_cycle]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: follow
+    status: accepted
+    connective: then
+    clauses:
+      - follow_buoy_sst
+
+alternatives:
+  - Take the mean of the last 30 days, which needs the 30 days kept and drops each one at once.

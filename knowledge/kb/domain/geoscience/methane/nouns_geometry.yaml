@@ -1,0 +1,75 @@
+# Domain layer, geoscience, methane: nouns of the sentences that bind the geospatial course's
+# last seeds (11 Dec 2026): projections, georeferencing, parallax and the Sun.
+- id: sounding_lonlat
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [obs, coord]
+  summary: The longitude and latitude of each of 60 000 soundings, on WGS84.
+  declares: {units: "degree"}
+- id: sounding_utm
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [obs, coord]
+  summary: The same soundings in metres of the UTM zone of the basin.
+  declares: {units: "m"}
+- id: plume_pixel_rowcol
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [pixel, index]
+  summary: The row and column of each of 5000 pixels of a detected plume.
+  declares: {units: "1"}
+- id: plume_pixel_xy
+  layer: domain
+  part: noun
+  kind: point_cloud
+  dims: [pixel, coord]
+  summary: Their map coordinates.
+  declares: {units: "m"}
+- id: scene_surface_height
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The height of the ground under each pixel of an oblique scene, from a DEM.
+  declares: {units: "m"}
+- id: scene_view_zenith
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: The angle each pixel is viewed at from the vertical.
+  declares: {units: "degree"}
+- id: scene_parallax_shift
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: How far each pixel must move to sit over its ground point.
+  declares: {units: "m"}
+- id: sounding_times
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: When each sounding was taken.
+  declares: {units: "s"}
+- id: sounding_solar_zenith
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: The Sun's zenith angle at each sounding.
+  declares: {units: "degree"}
+- id: sounding_solar_azimuth
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [obs]
+  summary: The Sun's azimuth at each sounding.
+  declares: {units: "degree"}
+- id: sounding_sun_angles
+  layer: domain
+  part: noun
+  summary: The Sun's zenith and azimuth at each sounding.
+  parts: {zenith: sounding_solar_zenith, azimuth: sounding_solar_azimuth}
+  main: zenith

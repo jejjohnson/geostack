@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the algorithms course's dynamic time warping (chapter 11).
+id: align_2022_with_2003
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Match each day of the 2022 heatwave at a station to the day of the 2003 heatwave at
+  the same stage, though 2003 rose more slowly.
+
+question:
+  kind: assignment
+  requirement: least_total_difference
+  needs: [second_heatwave]
+
+given:
+  heatwave_2022_curve: {}
+  heatwave_2003_curve: {}
+
+residue: [different_peak_temperatures]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: warp
+    status: accepted
+    connective: then
+    clauses:
+      - align_two_heatwaves
+
+alternatives:
+  - Align on the day of the peak alone, which keeps time unstretched.

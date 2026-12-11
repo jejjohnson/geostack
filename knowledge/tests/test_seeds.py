@@ -26,9 +26,8 @@ def seeds(knowledge_base):
 
 
 def test_every_seed_carries_what_a_method_page_needs(knowledge_base):
-    found = seeds(knowledge_base)
-    assert found
-    for entry in found:
+    # Every seed was bound by 11 Dec 2026; the check holds for any a course adds.
+    for entry in seeds(knowledge_base):
         assert entry.get("hides"), entry["id"]
         assert entry.get("courses"), entry["id"]
         assert entry.get("scales"), entry["id"]
@@ -54,6 +53,7 @@ def test_a_bound_seed_is_reported(knowledge_base):
 
 def test_a_seed_without_a_course_is_reported(knowledge_base):
     changed = copy.deepcopy(knowledge_base)
+    changed["quickselect"]["status"] = "seed"
     del changed["quickselect"]["courses"]
     problems = validate.validate(changed)
     assert "quickselect: a seed must name the course that teaches it" in problems

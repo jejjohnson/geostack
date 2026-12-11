@@ -1,0 +1,40 @@
+# The last seeds (11 Dec 2026): the algorithms course's binary search (chapter 4), against the
+# as-of join, for a few queries in a long sorted record.
+id: gauge_hours_for_altimeter_passes
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  For each of 50 altimeter passes over a tide gauge, give the gauge hour at or before it
+  in a 30-year hourly record already in order.
+
+question:
+  kind: assignment
+  requirement: latest_at_or_before
+  needs: [gauge_record]
+
+declares:
+  # The gauge's record is stored in order of time.
+  sorted_input: true
+
+given:
+  pass_times: {}
+  gauge_hourly_times: {}
+
+residue: [gaps_in_the_gauge_record]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: search
+    status: accepted
+    connective: then
+    clauses:
+      - gauge_hour_at_each_pass
+
+alternatives:
+  - Interpolate the gauge to each pass's time instead of taking the hour before.

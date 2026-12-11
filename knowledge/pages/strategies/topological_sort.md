@@ -47,8 +47,11 @@ an order π with π(u) < π(v) for every edge u → v
 - `find_dominant_tides`, clause `rank_tide_frequencies`: wrong answer (asked for largest_k; it gives dependencies_first).
 - `find_dominant_tides`, clause `rank_tides`: wrong answer (asked for largest_k; it gives dependencies_first).
 - `find_scenes_over_site`, clause `order_scenes_newest_first`: wrong answer (asked for descending_by_key; it gives dependencies_first).
+- `order_an_archive_along_a_curve`, clause `sort_scenes_by_key`: wrong answer (asked for ascending_by_key; it gives dependencies_first).
+- `percentile_of_european_daily_maxima`, clause `percentile_of_daily_maxima`: wrong answer (asked for order_statistic; it gives dependencies_first).
 - `rank_facilities_by_unreported_methane`, clause `rank_facilities`: wrong answer (asked for descending_by_key; it gives dependencies_first).
 - `rerun_after_an_input_changes`, clause `order_stale_steps`: admitted. It is in the plan selection chose.
+- `serve_the_most_urgent_scene`, clause `serve_next_scene`: wrong answer (asked for smallest_next; it gives dependencies_first).
 
 ## In GeoStack
 

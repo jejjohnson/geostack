@@ -2,11 +2,9 @@
 
 Taught in: algorithms (chapter 6).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `smooth`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -46,6 +44,11 @@ Settings: `size` = `5`.
 | time | `60*P` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `despeckle_a_basin_mosaic`, clause `despeckle_each_patch`: admitted. It is in the plan selection chose.
+- `follow_a_buoy_as_days_arrive`, clause `follow_buoy_sst`: wrong answer (asked for recency_weighted_mean; it gives robust_local_value).
 
 ## In GeoStack
 

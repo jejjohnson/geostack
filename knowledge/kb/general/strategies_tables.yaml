@@ -188,6 +188,7 @@
       order: {dims: ["{element}"], units: "1"}
   satisfies:
     - {question: ordered_list, requirement: descending_by_key}
+    - {question: ordered_list, requirement: ascending_by_key}
   costs:
     time: {expr: "20*n", basis: illustrative}
     memory: {expr: "2*n", basis: illustrative}

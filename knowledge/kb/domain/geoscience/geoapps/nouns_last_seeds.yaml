@@ -1,0 +1,84 @@
+# Domain layer, geoscience, geoapps: nouns of the sentences that bind the last seeds of the
+# visualisation, data structures, algorithms and orchestration courses (11 Dec 2026).
+- id: viewer_column_field
+  layer: domain
+  part: noun
+  is: scalar_grid_field
+  summary: A methane column enhancement on 2000 by 2000 cells, as the viewer receives it.
+  declares: {units: "ppm m"}
+- id: viewer_column_colours
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [cell, channel]
+  summary: The red, green and blue of each cell on the viewer's colour scale.
+  declares: {units: "1"}
+- id: queue_scene_priorities
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [scene]
+  summary: The priority of each scene waiting to be labelled, as new scenes keep arriving.
+  declares: {units: "1"}
+- id: next_scene_to_label
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The scene a labeller gets next.
+  declares: {units: "1"}
+- id: incoming_scene_stream
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [scene]
+  summary: The ids of the scenes the app receives, a stream of unknown length.
+  declares: {units: "1"}
+- id: audit_sample
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [kept]
+  summary: A thousand scenes chosen fairly from all received so far, for auditing.
+  declares: {units: "1"}
+- id: step_requests
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [request]
+  summary: The hashes of the inputs of 10 000 pipeline steps asked for in a day.
+  declares: {units: "1"}
+- id: stored_step_results
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [request]
+  summary: For each request, the result stored under the same hash, if any.
+  declares: {units: "1"}
+- id: label_mask_cells
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [cell]
+  summary: A labelled plume mask of 1000 by 1000 cells, read row by row.
+  declares: {units: "1"}
+- id: label_mask_run_values
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [run]
+  summary: The value of each run of equal cells.
+  declares: {units: "1"}
+- id: label_mask_run_lengths
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [run]
+  summary: How many cells each run holds.
+  declares: {units: "1"}
+- id: label_mask_runs
+  layer: domain
+  part: noun
+  summary: The mask as runs, as the app stores and sends it.
+  parts: {run_value: label_mask_run_values, run_length: label_mask_run_lengths}
+  main: run_value

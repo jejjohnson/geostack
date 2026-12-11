@@ -1,0 +1,40 @@
+# The last seeds (11 Dec 2026): the data structures, geospatial and geo apps courses' space-filling
+# keys, and the algorithms course's radix sort (chapter 4).
+id: order_an_archive_along_a_curve
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Order a hundred million archived scenes on disk so that scenes close on the ground are
+  close on disk: key each centre along a Hilbert curve, then sort by the key.
+
+question:
+  kind: ordered_list
+  requirement: ascending_by_key
+  needs: [projection]
+
+declares:
+  # The keys are 64-bit integers.
+  integer_keys: true
+
+given:
+  archive_footprint_centres: {}
+
+residue: [scenes_that_cross_a_curve_jump]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: curve_then_sort
+    status: accepted
+    connective: then
+    clauses:
+      - key_scenes_along_a_curve
+      - sort_scenes_by_key
+
+alternatives:
+  - Order by a Z-order key, which is cheaper and jumps more often.

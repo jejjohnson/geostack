@@ -2,8 +2,6 @@
 
 Taught in: geospatial (chapter 6).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `combine`, a kind of `transformation`.
@@ -45,6 +43,15 @@ s₁₂, α₁ = the inverse geodesic problem on the ellipsoid (a, f) for (λ₁
 | time | `200*n` | illustrative |
 | memory | `n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `drifters_from_their_eddy_centres`, clause `drifter_to_eddy_geodesics`: admitted. It is in the plan selection chose.
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives shortest_path_on_the_ellipsoid).
+- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives shortest_path_on_the_ellipsoid).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives shortest_path_on_the_ellipsoid).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives shortest_path_on_the_ellipsoid).
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives shortest_path_on_the_ellipsoid).
 
 ## In GeoStack
 

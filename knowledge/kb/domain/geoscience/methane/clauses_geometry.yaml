@@ -1,0 +1,75 @@
+# Domain layer, geoscience, methane: the clauses of the geospatial course's last seeds.
+- id: project_soundings_to_utm
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: project the soundings from longitude and latitude into metres of the basin's UTM zone
+  input: sounding_lonlat
+  given: []
+  output: sounding_utm
+  preserves: []
+  question: {kind: point_value, requirement: planar_coordinates}
+  bindings:
+    map_projection:
+      inputs: {lonlat: sounding_lonlat}
+      outputs: {xy: sounding_utm}
+      units: {}
+      dims: {element: [obs]}
+      sizes: {n: 60000}
+
+- id: map_coordinates_of_plume_pixels
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: turn each plume pixel's row and column into map coordinates with the scene's geotransform
+  input: plume_pixel_rowcol
+  given: []
+  output: plume_pixel_xy
+  preserves: []
+  question: {kind: point_value, requirement: map_coordinates_of_a_cell}
+  bindings:
+    affine_georeference:
+      inputs: {rowcol: plume_pixel_rowcol}
+      outputs: {xy: plume_pixel_xy}
+      units: {}
+      dims: {element: [pixel]}
+      sizes: {n: 5000}
+
+- id: correct_oblique_parallax
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: give how far each pixel moves to sit over its ground point, from the ground's height and the view angle
+  input: scene_surface_height
+  given: [scene_view_zenith]
+  output: scene_parallax_shift
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: ground_position}
+  bindings:
+    terrain_parallax_correction:
+      inputs: {height: scene_surface_height, view_zenith: scene_view_zenith}
+      outputs: {shift: scene_parallax_shift}
+      units: {}
+      sizes: {P: 4000000}
+
+- id: sun_angles_of_soundings
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: give the Sun's zenith and azimuth at each sounding's place and time
+  input: sounding_lonlat
+  given: [sounding_times]
+  output: sounding_sun_angles
+  preserves: []
+  question: {kind: point_value, requirement: sun_angles}
+  bindings:
+    solar_position:
+      inputs: {lonlat: sounding_lonlat, time: sounding_times}
+      outputs: {zenith: sounding_sun_angles.zenith, azimuth: sounding_sun_angles.azimuth}
+      units: {}
+      dims: {element: [obs]}
+      sizes: {n: 60000}

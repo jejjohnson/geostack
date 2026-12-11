@@ -10,8 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: transformation
-  status: seed
+  verb: tile
   courses:
     - {name: orchestration, chapter: 4, family: split}
   scales: [in_memory, distributed]
@@ -46,8 +45,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
-  status: seed
+  verb: aggregate
   courses:
     - {name: orchestration, chapter: 6, family: combine}
   scales: [in_memory, distributed]
@@ -156,7 +154,6 @@
   part: strategy
   rung: primitive
   verb: matching
-  status: seed
   courses:
     - {name: orchestration, chapter: 13, family: caching_and_incremental_recompute}
   scales: [at_rest]

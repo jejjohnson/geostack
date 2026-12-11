@@ -51,6 +51,7 @@ K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model
 - `footprints_for_a_week_at_a_tower`, clause `compute_tower_footprints`: wrong answer (needs trained_model_available = True; declared False).
 - `footprints_for_a_year_at_four_towers`, clause `compute_tower_footprints`: admitted. It is in the plan selection chose.
 - `invert_basin_emissions`, clause `build_transport_jacobian`: undetermined (needs trained_model_available, which the sentence does not declare).
+- `model_heights_at_the_tracks`, clause `sample_model_at_tracks`: wrong answer (asked for exact_product; it gives linear_response_matrix).
 - `plume_from_unit_sources`, clause `superpose_unit_plumes`: wrong answer (asked for sum_of_unit_responses; it gives linear_response_matrix).
 - `radiance_at_instrument_resolution`, clause `convolve_with_line_shape`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).
 - `smooth_an_sst_map`, clause `smooth_sst_map`: wrong answer (asked for same_weights_everywhere; it gives linear_response_matrix).

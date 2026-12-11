@@ -56,8 +56,10 @@ def test_every_strategy_gets_the_expected_verdict(knowledge_base):
         "band_ratio_index": "wrong_answer",
         "linear_amplitude_fit": "unbound",
         "scale_by_constant": "admitted",
-        # dimensionless groups, the modelling course's, also convert units
+        # dimensionless groups, the modelling course's, and the change of time
+        # scale, the geospatial course's, also convert units
         "nondimensionalise": "wrong_answer",
+        "time_scale_conversion": "wrong_answer",
         "threshold_mask": "admitted",
         "learned_segmentation": "undetermined",
         # a general word added for the heatwave sentence is offered here too

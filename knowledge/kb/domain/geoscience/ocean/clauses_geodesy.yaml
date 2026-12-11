@@ -1,0 +1,177 @@
+# Domain layer, geoscience, ocean: the clauses of the last seeds (11 Dec 2026).
+- id: shift_benchmarks_to_itrf
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: move the benchmarks from ETRS89 to ITRF2014 with the seven parameters of the transformation
+  input: benchmark_positions_etrs89
+  given: []
+  output: benchmark_positions_itrf
+  preserves: []
+  question: {kind: point_value, requirement: same_point_in_the_other_datum}
+  bindings:
+    datum_shift:
+      inputs: {position: benchmark_positions_etrs89}
+      outputs: {shifted: benchmark_positions_itrf}
+      units: {}
+      dims: {element: [benchmark]}
+      sizes: {n: 10000}
+
+- id: gnss_to_earth_centred
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: turn each day's longitude, latitude and height into an Earth-centred position
+  input: gnss_daily_lonlat
+  given: [gnss_daily_height]
+  output: gnss_daily_ecef
+  preserves: []
+  question: {kind: point_value, requirement: earth_centred_coordinates}
+  bindings:
+    geodetic_to_ecef:
+      inputs: {lonlat: gnss_daily_lonlat, height: gnss_daily_height}
+      outputs: {position: gnss_daily_ecef}
+      units: {}
+      dims: {element: [day]}
+      sizes: {n: 7300}
+
+- id: gnss_to_east_north_up
+  layer: domain
+  part: clause
+  rung: step
+  verb: transform_coordinates
+  text: express each day's position as east, north and up from the first day's
+  input: gnss_daily_ecef
+  given: [gnss_reference_position]
+  output: gnss_daily_enu
+  preserves: []
+  question: {kind: point_value, requirement: local_tangent_coordinates}
+  bindings:
+    ecef_to_enu:
+      inputs: {position: gnss_daily_ecef, origin: gnss_reference_position}
+      outputs: {enu: gnss_daily_enu}
+      units: {}
+      dims: {element: [day]}
+      sizes: {n: 7300}
+
+- id: utc_to_tai
+  layer: domain
+  part: clause
+  rung: step
+  verb: convert_units
+  text: put each time on TAI by adding the leap seconds in force at it
+  input: altimeter_utc_times
+  given: []
+  output: altimeter_tai_times
+  preserves: []
+  question: {kind: point_value, requirement: same_instant_on_a_uniform_scale}
+  bindings:
+    time_scale_conversion:
+      inputs: {utc: altimeter_utc_times}
+      outputs: {tai: altimeter_tai_times}
+      units: {}
+      dims: {element: [obs]}
+      sizes: {n: 1000000}
+
+- id: drifter_to_eddy_geodesics
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: give the distance and bearing on the ellipsoid from each drifter to its eddy's centre
+  input: drifter_last_lonlat
+  given: [drifter_eddy_centre_lonlat]
+  output: drifter_eddy_offsets
+  preserves: []
+  question: {kind: point_value, requirement: shortest_path_on_the_ellipsoid}
+  bindings:
+    geodesic_distance:
+      inputs: {first: drifter_last_lonlat, second: drifter_eddy_centre_lonlat}
+      outputs: {distance: drifter_eddy_offsets.distance, azimuth: drifter_eddy_offsets.azimuth}
+      units: {}
+      dims: {element: [drifter]}
+      sizes: {n: 800}
+
+- id: sample_model_at_tracks
+  layer: domain
+  part: clause
+  rung: step
+  verb: observe
+  text: multiply the model state by the stored sparse matrix of interpolation weights
+  input: model_ssh_state
+  given: []
+  output: model_ssh_at_tracks
+  preserves: []
+  question: {kind: point_value, requirement: exact_product}
+  bindings:
+    sparse_matvec:
+      inputs: {vector: model_ssh_state}
+      outputs: {product: model_ssh_at_tracks}
+      units: {value: "m", signal: "m"}
+      dims: {column: [state], row: [obs]}
+      # four weights for each of 20 000 points
+      sizes: {Z: 80000}
+
+- id: contour_ssh_every_10_cm
+  layer: domain
+  part: clause
+  rung: step
+  verb: visualise
+  text: draw the lines where the height is each multiple of 10 cm
+  input: ssh_map_for_contours
+  given: []
+  output: ssh_contour_lines
+  preserves: []
+  question: {kind: element_set, requirement: where_the_field_equals_the_level}
+  bindings:
+    marching_squares_contours:
+      inputs: {field: ssh_map_for_contours}
+      outputs: {lines: ssh_contour_lines}
+      units: {value: "m", length: "m"}
+      dims: {vertex: [vertex]}
+      sizes: {P: 1000000}
+
+- id: gauge_hour_at_each_pass
+  layer: domain
+  part: clause
+  rung: step
+  verb: matching
+  text: give each pass the gauge hour at or before it
+  input: pass_times
+  given: [gauge_hourly_times]
+  output: gauge_hour_of_pass
+  preserves: []
+  question: {kind: assignment, requirement: latest_at_or_before}
+  bindings:
+    binary_search:
+      inputs: {sorted_values: gauge_hourly_times, queries: pass_times}
+      outputs: {position: gauge_hour_of_pass}
+      units: {value: "s"}
+      dims: {element: [hour], query: [pass]}
+      sizes: {m: 50}
+    as_of_join:
+      inputs: {left_time: pass_times, right_time: gauge_hourly_times}
+      outputs: {partner: gauge_hour_of_pass}
+      units: {time: "s"}
+      dims: {left: [pass], right: [hour]}
+      sizes: {nl: 50, nr: 262800}
+
+- id: follow_buoy_sst
+  layer: domain
+  part: clause
+  rung: step
+  verb: smooth
+  text: follow the series with an average that gives each older day less weight
+  input: buoy_daily_sst_series
+  given: []
+  output: buoy_sst_followed
+  preserves: []
+  question: {kind: point_value, requirement: recency_weighted_mean}
+  bindings:
+    exponential_smoothing:
+      inputs: {series: buoy_daily_sst_series}
+      outputs: {smoothed: buoy_sst_followed}
+      units: {value: "K"}
+      sizes: {T: 3650}

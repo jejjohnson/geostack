@@ -5,7 +5,7 @@ A problem is a sentence: it is parsed into clauses, and a method is chosen for e
 The same entries are meant to serve four uses: document, learn, decipher and improve.
 
 The design is in [docs/design/knowledge_base.md](../docs/design/knowledge_base.md).
-The hundred and two sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
+The hundred and twenty-nine sentences are worked in full in [docs/design/knowledge_base_sentences.md](../docs/design/knowledge_base_sentences.md).
 
 This folder is self-contained: its own `pyproject.toml`, its own tests, and no import from the rest of the repository.
 The tools in `geokb/` only load, check and exercise the entries; the methods themselves live in the stack's libraries, and the entries link to them.
@@ -26,7 +26,7 @@ kb/                          the knowledge base itself, as YAML entries
 evidence/geobench/           the bench's metrics files, copied with the geobench commit they came from
 pages/strategies/            one page per strategy, written from the entries
 geokb/                       tools: load, validate, select, render, browse, reuse, evidence
-tests/                       the hundred and two sentences: entries, joins, selection, reuse
+tests/                       the hundred and twenty-nine sentences: entries, joins, selection, reuse
 ```
 
 An application may build on the core, the general layer and the field's shared nouns, and never on another application.
@@ -49,7 +49,7 @@ pytest
 
 ## Status
 
-A hundred and two sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, sixteen from the chapters of the operators course, seventeen from the numerical methods and scientific ML courses, twelve that close gaps those batches left, and eighteen that put methane's methods to work in the other applications. A sentence can be asked on more than one platform.
+A hundred and twenty-nine sentences are written, checked and selected: eleven from the first designs and the course seeds, thirteen from the applications (MARS methane, ocean, extreme events, geoapps), each from a paper, fifteen from the chapters of the algorithms, data structures, databases, orchestration and geospatial courses, sixteen from the chapters of the operators course, seventeen from the numerical methods and scientific ML courses, twelve that close gaps those batches left, eighteen that put methane's methods to work in the other applications, and twenty-seven that use the last of the courses' seeds. A sentence can be asked on more than one platform.
 
 | Sentence | Application | What it exercises |
 | --- | --- | --- |
@@ -77,6 +77,7 @@ A hundred and two sentences are written, checked and selected: eleven from the f
 | Say whether a new detector is right more often than the old one on the same scenes | geoapps | paired evidence |
 | Say how far two labellers agree beyond chance | geoapps | agreement that chance gives |
 | Pick the two hundred scenes whose labels would most improve the detector, within a day of labelling | geoapps | a cost that is a person's time |
+| Twenty-seven operations that use the last seeds: projections, datums, frames, time scales and geodesics; drawing; sorting, searching, selecting and sampling; patches; caches and encodings | all six | mostly nothing to choose: two rivals, flipped by `sorted_input` and `integer_keys`; no seed left |
 | Eighteen operations for floods, extremes, the ocean, the catalogue and geoapps, each answered by a method first written for methane | floods, extremes, ocean, catalogue, geoapps | the other application's declarations: even floats choose the grid, a long record chooses bins |
 | The operators course's chapters 0, 12 and 15 and the last seeds of numerical methods, scientific ML and modelling: condition numbers, a neural operator, a hypergradient, red noise, a rare event, conformal intervals, a budget, dimensionless numbers, a residual test | ocean, methane, extremes | no method of those four courses is a seed any more |
 | Integrate an Argo profile through its spline; follow flooded areas six days apart | ocean, floods | the second uses of `integrate` and `track`, which a test now asks of every general verb |
@@ -89,7 +90,7 @@ Not there yet:
 - Most costs are illustrative. The bench has run the two flux methods and the two detection tests, each on one scenario at the referee rung; selection shows what it found beside a plan as a caveat and ranks on the declared costs.
 - Of the links to GeoStack code (`kb/implementation/`), eight say the bench ran them (radtrax, plumax, gaussx, kernellib): geobench's `kb_geostack` stage runs that code at the commits the submodules here hold, and each points at the metrics file the run wrote (`exercised_in`, `evidence/geobench/geostack/`). The rest were made by reading the repositories at fixed commits.
 - Only strategies have pages.
-- Fifty-nine of the 175 general strategies that are not seeds serve two or more applications. Thirty-two have only ever served methane, and eleven are reached by no plan, five of them rivals that are judged and never chosen.
+- Fifty-nine of the 206 general strategies serve two or more applications, and none is a seed. Thirty-six have only ever served methane, and eleven are reached by no plan, five of them rivals that are judged and never chosen.
 - Nothing computes for most sentences: they are checked for their joins, their dims and their selection, and no code runs them. No bench scenario exists for the thirteen from the applications.
 - Selection budgets time, memory and accuracy only; `latency` and `human_effort` are stated and not compared.
 

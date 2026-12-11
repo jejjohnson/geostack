@@ -2,11 +2,9 @@
 
 Taught in: data structures (chapter 1).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `transformation`.
+Verb: `encode`, a kind of `transformation`.
 Rung: primitive.
 Layer: general.
 
@@ -44,6 +42,11 @@ x = (v_1 repeated n_1 times, v_2 repeated n_2 times, …)
 | time | `3*n` | illustrative |
 | memory | `2*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `order_an_archive_along_a_curve`, clause `key_scenes_along_a_curve`: wrong answer (asked for mostly_order_keeping; it gives lossless_recoding).
+- `store_a_label_mask_as_runs`, clause `encode_mask_as_runs`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

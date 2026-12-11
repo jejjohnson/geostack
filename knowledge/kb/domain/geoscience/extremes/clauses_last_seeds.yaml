@@ -1,0 +1,94 @@
+# Domain layer, geoscience, extremes: the clauses of the last seeds (11 Dec 2026).
+- id: percentile_of_daily_maxima
+  layer: domain
+  part: clause
+  rung: step
+  verb: ordering
+  text: find the value below which 99 % of the daily maxima fall
+  input: european_daily_maxima
+  given: []
+  output: daily_maximum_99th_percentile
+  preserves: []
+  question: {kind: point_value, requirement: order_statistic}
+  bindings:
+    quickselect:
+      inputs: {values: european_daily_maxima}
+      outputs: {kth: daily_maximum_99th_percentile}
+      units: {value: "K"}
+      dims: {element: [value]}
+      sizes: {n: 51100000}
+
+- id: cluster_stations_by_climate
+  layer: domain
+  part: clause
+  rung: step
+  verb: cluster
+  text: split the stations into eight groups, each around the centre of its statistics
+  input: station_summer_statistics
+  given: []
+  output: station_climate_regions
+  preserves: []
+  question: {kind: assignment, requirement: nearest_centre}
+  bindings:
+    k_means:
+      inputs: {points: station_summer_statistics}
+      outputs: {label: station_climate_regions}
+      units: {value: "1"}
+      dims: {element: [station]}
+      sizes: {n: 2000, k: 8}
+
+- id: align_two_heatwaves
+  layer: domain
+  part: clause
+  rung: step
+  verb: matching
+  text: match each day of the 2022 heatwave to the day of 2003 at the same stage, stretching time where they differ
+  input: heatwave_2022_curve
+  given: [heatwave_2003_curve]
+  output: heatwave_day_alignment
+  preserves: []
+  question: {kind: assignment, requirement: least_total_difference}
+  bindings:
+    dynamic_time_warping:
+      inputs: {first: heatwave_2022_curve, second: heatwave_2003_curve}
+      outputs: {partner: heatwave_day_alignment}
+      units: {value: "K"}
+      dims: {first: [day_2022], second: [day_2003]}
+      sizes: {n: 40, m: 35}
+
+- id: histogram_of_summer_maxima
+  layer: domain
+  part: clause
+  rung: step
+  verb: aggregate
+  text: count the summer maxima in each 1 K bin
+  input: summer_maxima_all_stations
+  given: []
+  output: summer_maximum_counts
+  preserves: []
+  question: {kind: cardinality, requirement: count_per_bin}
+  bindings:
+    histogram:
+      inputs: {values: summer_maxima_all_stations}
+      outputs: {counts: summer_maximum_counts}
+      units: {value: "K"}
+      dims: {element: [value], bin: [bin]}
+      sizes: {n: 140000}
+
+- id: check_generator_variance
+  layer: domain
+  part: clause
+  rung: step
+  verb: detect
+  text: say whether the mean of the drawn variances is within three standard errors of the model's
+  input: generator_variance_draws
+  given: []
+  output: generator_passes_check
+  preserves: []
+  question: {kind: boolean, requirement: within_sampling_error}
+  bindings:
+    standard_error_bound_test:
+      inputs: {draws: generator_variance_draws}
+      outputs: {passed: generator_passes_check}
+      units: {value: "K2"}
+      sizes: {n: 1000}

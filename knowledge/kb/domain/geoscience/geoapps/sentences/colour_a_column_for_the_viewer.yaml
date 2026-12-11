@@ -1,0 +1,34 @@
+# The last seeds (11 Dec 2026): the visualisation course's colour scales (chapter 2).
+id: colour_a_column_for_the_viewer
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give each cell of a methane column enhancement of 2000 by 2000 cells its colour on the
+  viewer's scale from 0 to 2000 ppm m.
+
+question:
+  kind: point_value
+  requirement: colour_per_value
+  needs: [colour_scale]
+
+given:
+  viewer_column_field: {}
+
+residue: [readers_with_colour_blindness]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: colour
+    status: accepted
+    connective: then
+    clauses:
+      - colour_the_column
+
+alternatives:
+  - Use a scale whose lightness rises evenly, so equal steps of column look equal.

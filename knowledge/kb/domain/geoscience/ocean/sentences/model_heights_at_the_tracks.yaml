@@ -1,0 +1,35 @@
+# The last seeds (11 Dec 2026): the data structures course's sparse matrices (chapter 7), as the
+# observation operator of an assimilation.
+id: model_heights_at_the_tracks
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Give a model's sea surface height at 20 000 along-track points by multiplying its
+  million-cell state by the stored sparse matrix of interpolation weights.
+
+question:
+  kind: point_value
+  requirement: exact_product
+  needs: [interpolation_weights]
+
+given:
+  model_ssh_state: {}
+
+residue: [weights_outdated_by_a_changed_grid]
+
+sizes: {}
+
+budgets:
+  time_seconds: 1
+platform: workstation_16gb
+
+parses:
+  - id: observe
+    status: accepted
+    connective: then
+    clauses:
+      - sample_model_at_tracks
+
+alternatives:
+  - Interpolate afresh at each point, which needs no stored matrix and repeats the search for neighbours.

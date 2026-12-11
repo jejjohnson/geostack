@@ -1,7 +1,7 @@
-# A hundred and two sentences, worked
+# A hundred and twenty-nine sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and two problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and twenty-nine problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -1163,6 +1163,48 @@ The eighteen seeds kept the links or searches they had as seeds.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
 
+## 103 to 129. The last seeds
+
+Thirty-one methods from eight courses were still seeds: most of the geospatial course's coordinate work, the visualisation course's three ways of drawing a field, and the leftovers of algorithms, data structures, orchestration, engineering, maths and geo apps. Most have no rival, which is why they were left for last: there is nothing for selection to choose between, only a word that no sentence had used. These twenty-seven sentences use every one of them, so that after them no strategy is a seed. Eight are ocean, five extremes, five geoapps, four methane, four floods and one catalogue.
+
+| # | App | Sentence | Plan | From | Rival |
+| --- | --- | --- | --- | --- | --- |
+| 103 | methane | project 60 000 soundings into UTM metres | map projection | geospatial 5 | |
+| 104 | methane | map coordinates of a plume's pixels | affine georeference | geospatial 8 | |
+| 105 | methane | the parallax of an oblique scene over mountains | terrain parallax | geospatial 10 | |
+| 106 | methane | the Sun's zenith and azimuth at each sounding | solar position | geospatial 13 | |
+| 107 | ocean | tide-gauge benchmarks from ETRS89 to ITRF2014 | datum shift | geospatial 3 | |
+| 108 | ocean | twenty years of a GNSS antenna's motion, east, north and up | Earth-centred, then local | geospatial 7 | a chain of two |
+| 109 | ocean | altimeter times on TAI across a leap second | time-scale conversion | geospatial 12 | |
+| 110 | ocean | distance and bearing from drifters to their eddies | geodesic | geospatial 6 | |
+| 111 | ocean | a model's heights at the tracks by a stored sparse matrix | sparse product | data structures 7 | |
+| 112 | ocean | contours of the Gulf Stream every 10 cm | marching squares | visualisation 3 | |
+| 113 | ocean | the gauge hour at or before each of 50 passes | binary search | algorithms 4 | the as-of join; binary search needs `sorted_input` and costs 20 m against 20 (m + n) |
+| 114 | ocean | follow a buoy with an average that forgets in a month | exponential smoothing | algorithms 12 | |
+| 115 | extremes | the 99th percentile of fifty million daily maxima | quickselect | algorithms 4 | |
+| 116 | extremes | eight climate regions of 2000 stations | k-means | algorithms 9 | density clustering answers by density |
+| 117 | extremes | align the 2022 heatwave with 2003's | dynamic time warping | algorithms 11 | |
+| 118 | extremes | count the summer maxima per 1 K bin | histogram | visualisation 7, maths 8 | |
+| 119 | extremes | test the red-noise generator's variance | standard-error bound | engineering 7 | |
+| 120 | floods | despeckle a basin mosaic too large for memory | patches, median, stitch, for each patch | orchestration 4, 6; algorithms 6 | |
+| 121 | floods | remove specks of false water from a basin's mask | patches, opening, stitch, for each patch | orchestration 4, 6; algorithms 6 | |
+| 122 | floods | each cell's distance to the nearest flooded cell | distance transform | algorithms 6 | |
+| 123 | floods | hillshade a basin to lay under the flood map | hillshade | visualisation 3 | |
+| 124 | geoapps | colour a methane column on the viewer's scale | colour mapping | visualisation 2 | |
+| 125 | geoapps | serve the most urgent scene while new ones arrive | heap | data structures 14 | a sort answers in descending order once |
+| 126 | geoapps | a fair sample of a stream of unknown length | reservoir sampling | algorithms 23 | |
+| 127 | geoapps | reuse the stored result of the same inputs | content-addressed cache | orchestration 13 | |
+| 128 | geoapps | store a label mask as runs | run-length encoding | data structures 1 | |
+| 129 | catalogue | order an archive on disk along a Hilbert curve | space-filling key, then radix sort | data structures 15, geospatial 15, geo apps 7; algorithms 4 | a comparison sort; radix needs `integer_keys` and costs 8 n against 20 n |
+
+Two of them meet a rival, each through one new property: a binary search needs `sorted_input` and beats the as-of join for a few queries in a long record (113), and a radix sort needs `integer_keys` and beats a comparison sort (129). Declared otherwise, each loses.
+
+The two patch sentences (120, 121) are the first loops whose point is memory: the parse's `for each` runs the three steps once per patch, so the memory is one patch's (0.3 GB) and the time is six hundred patches'. Lifted over all the patches at once, the same filter holds 166 GB.
+
+Five general verbs were needed, each used by at least two of these sentences: `transform_coordinates` (six), `visualise` (three), `encode` (two), `tile` (two) and `smooth` (two). Nineteen seeds moved off a core verb as they were bound, the coordinate work and the drawing among them, so that none is offered for every clause of its core; the stitching of patches moved to `aggregate`, and the opening and the reservoir to `select`. Two properties were added, `integer_keys` and `sorted_input`.
+
+What remains of the seeds is their mechanism: the validator still reports a seed that a clause binds or that names no course, so a course that adds a method adds it as a seed again.
+
 ## 85 to 102. Balancing the applications
 
 Of the 175 general strategies that are not seeds, 65 had only ever served methane, and floods and the catalogue had two sentences each. A method in the general layer is meant to be general, and the only test of that is to ask another application to use it. These eighteen sentences ask: none is methane, and each chosen plan is a method first written for methane.
@@ -1221,7 +1263,7 @@ The operators course's chapters 0, 12 and 15 had no sentence, and seven methods 
 
 Three new strategies came with them, each in the stack: the Fourier neural operator (geonnax `FNO`), implicit differentiation (argminax `hypergradient`, over optimistix's implicit adjoint) and unrolled differentiation (argminax `KStep`, whose k can be every update). Four properties were added (`converged_to_optimum`, `draws_per_event`, `exchangeable`, and the symmetric eigensolver reuses `symmetric_positive_definite`), and three seeds moved off a core verb as they were bound: importance sampling to `propagate_uncertainty`, split conformal to `estimate_statistics` and the dimensionless groups to `convert_units`. The flop counts of the two decompositions were set to the singular values and eigenvalues alone, as Golub and Van Loan give them.
 
-Still open: the neural operator's and the emulator's errors are properties of their training and are `data_dependent`, so a tolerance cannot rule them out; and 31 seeds remain, from the algorithms, geospatial, data structures, visualisation, orchestration, engineering, maths and geo apps courses.
+Still open: the neural operator's and the emulator's errors are properties of their training and are `data_dependent`, so a tolerance cannot rule them out; and 31 seeds remained, from the algorithms, geospatial, data structures, visualisation, orchestration, engineering, maths and geo apps courses, which sentences 103 to 129 bind.
 
 ## Closing the gaps the course batches left
 

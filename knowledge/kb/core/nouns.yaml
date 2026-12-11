@@ -49,4 +49,6 @@
 - {id: converged_to_optimum, layer: core, part: property, type: boolean, summary: "the inner minimiser is run until its gradient vanishes, not stopped after a fixed number of steps"}
 - {id: draws_per_event, layer: core, part: property, type: number, summary: "how many of the draws are expected to fall in the event whose probability is asked for"}
 - {id: exchangeable, layer: core, part: property, type: boolean, summary: "the calibration samples and the new ones come from the same distribution, in any order"}
+- {id: integer_keys, layer: core, part: property, type: boolean, summary: "the keys are integers of a fixed number of digits, so they can be sorted digit by digit"}
+- {id: sorted_input, layer: core, part: property, type: boolean, summary: "the record searched is already in order of the key"}
 - {id: invertible_reduction, layer: core, part: property, type: boolean, summary: "the reduction can be undone by its inverse, as a sum by a subtraction, which a maximum cannot"}
