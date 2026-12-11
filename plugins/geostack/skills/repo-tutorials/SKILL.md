@@ -13,11 +13,12 @@ This skill builds on others and does not repeat them: `style-math` for the notat
 
 ## 1. The curriculum
 
-1. **Start from a master list.** The research notebook holds one per subject (`research_notebook/projects/<subject>/TUTORIAL_MASTER_LIST.md`): parts, lettered sections (`0.A`, `0.B`), and the source notebooks for each. Port in its order. A section with no source is written new from the library, its design docs and the papers it cites, and the PR says so.
+1. **Start from a master list and the stack's map.** The research notebook holds one master list per subject (`research_notebook/projects/<subject>/TUTORIAL_MASTER_LIST.md`): parts, lettered sections (`0.A`, `0.B`), and the source notebooks for each. geostack's Library tutorials map (`docs/tutorials/library/`) places every section in one library and gives each library's merged series of parts; take the parts from there, and change the map in the same PR when a part moves. A section with no source is written new from the library, its design docs and the papers it cites, and the PR says so.
 2. **Each part is one folder and one chapter:** `docs/notebooks/NN_<part>/`, with notebooks `00_<topic>.ipynb`, `01_<topic>.ipynb`, … and a landing page `<part>.md`.
 3. **One question per notebook.** A source notebook that answers two questions becomes two notebooks; two sources that answer one become one, and the landing page says which section each covers.
 4. **A chapter belongs to the library that owns its subject.** A chapter about another library's code (structured operators in a GP library, say) goes in that library's tutorials, and this library's landing page links to it. This is the floor rule of `repo-math-reference` §2: go one rung down, never two.
-5. **Existing flat example notebooks** (`docs/notebooks/*.ipynb`) move into the part that covers them when that part is written (`git mv`, then rewritten to this standard). Until then they stay where they are, outside the checks.
+5. **Link out instead of repeating.** Each part of `tutorials.md` ends with "Links out": the other libraries' tutorials a reader needs first. In a notebook, cite them with a MyST cross-reference: add the library's docs site under `references:` in `docs/myst.yml` (`gaussx: https://jejjohnson.github.io/gaussx/`), then write `[the Schur complement](xref:gaussx#eq-<topic>-<name>)` or `<xref:gaussx#sec-nb-<part>-NN>`. Every mystmd site publishes `myst.xref.json`, and the strict build fails on a missing target, so a planned tutorial is named in plain text until it is merged.
+6. **Existing flat example notebooks** (`docs/notebooks/*.ipynb`) move into the part that covers them when that part is written (`git mv`, then rewritten to this standard). Until then they stay where they are, outside the checks.
 
 The pages around the notebooks:
 
