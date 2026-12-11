@@ -133,6 +133,10 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 7 · Moving objects | `course_databases_ch7.md` | built, merged |
 | Databases 9 · Hierarchies | `course_databases_ch9.md` | built, merged |
 | Databases 11 · Query processing | `course_databases_ch11.md` | built, merged |
-| Databases 12 · Spatial and spatiotemporal queries | `course_databases_ch12.md` | built, in review |
-| Databases 14 · Storage engines | `course_databases_ch14.md` | built, in review |
-| Databases 15 · Indexes in practice | `course_databases_ch15.md` | built, in review |
+| Databases 12 · Spatial and spatiotemporal queries | `course_databases_ch12.md` | built, merged |
+| Databases 14 · Storage engines | `course_databases_ch14.md` | built, merged |
+| Databases 15 · Indexes in practice | `course_databases_ch15.md` | built, merged |
+| Databases 20 · Object storage | `course_databases_ch20.md` | built, in review |
+| Databases 21 · Array stores | `course_databases_ch21.md` | built, in review |
+| Databases 22 · Lakehouse | `course_databases_ch22.md` | built, in review |
+| Databases 23 · Catalogues and discovery | `course_databases_ch23.md` | built, in review |

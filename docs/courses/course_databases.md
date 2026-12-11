@@ -1950,6 +1950,10 @@ The containers geoscience data actually lives in, treated as the databases they 
 
 A cloud bucket is an enormous cloakroom: hand over a file, get a key, ask for the key later. It holds anything, at any size, for little money, but it cannot rename, cannot change part of a file, and cannot make two hand-overs happen together.
 
+:::{seealso}
+This chapter is built: [417 kB of Andalucía out of a 135 MB file](#course-databases-ch20-built) teaches it on the archive's grids, from keys and the four verbs to range requests, chunk layout and client caches, tiny objects, listing, rename and conditional writes, with a build that runs and exercises.
+:::
+
 Builds on
 : [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14)
 
@@ -2020,6 +2024,10 @@ fraction = (
 
 A Zarr store is a datacube cut into chunks, one object per chunk, with a little metadata saying how they fit. Icechunk adds a ledger: each change to the cube is a commit, readers see a whole version or nothing, and old versions stay readable.
 
+:::{seealso}
+This chapter is built: [the reprocessing a reader caught halfway](#course-databases-ch21-built) teaches it on the archive's grids, from Zarr chunks to Icechunk commits, tags, conflicts and expiry, and virtual references, with a build that runs and exercises; the plume-watch dropdown on versioned arrays moved into it.
+:::
+
 Builds on
 : [17 · Transactions and concurrency](#course-databases-ch17); [20 · Object storage: buckets, keys and range requests](#course-databases-ch20)
 
@@ -2080,74 +2088,16 @@ before = xr.open_zarr(repo.readonly_session(snapshot_id=old_snapshot).store)
 ```
 ::::
 
-(course-databases-pw-v4)=
-::::::{dropdown} The plume watch · Versioned arrays
-
-*An array is named by a snapshot, not a path* · plume-watch stages: Ingest, Detect
-
-A library that lends out a book and later swaps its pages has broken every citation to it. Array stores on object storage do this by default: write to the same Zarr path and yesterday's run now points at today's pixels. Versioned array stores add commits, so a path plus a snapshot ID names bytes that never change.
-
-**Concepts**
-
-- **Commits and snapshots.** Icechunk turns a Zarr store into a repository: writes happen in a session and become visible together at `commit`, which returns a snapshot ID. Reading at that ID gives the same bytes forever; branches and tags are names that point at snapshots.
-- **Atomic per unit of work.** Commit once per scene. A scene that fails before its commit leaves nothing half-written, and every downstream record can name exactly one snapshot.
-- **Virtual references.** VirtualiZarr writes chunk references ("bytes 4,096–8,191 of this NetCDF") instead of copying the data. Cheap for large provider archives, but the snapshot then versions the *references*, not the bytes.
-- **Materialise what you act on.** If a provider reprocesses a file in place, a virtual chunk silently points at new bytes. Evidence behind a notification (ΔX, p, masks) is written as real chunks; source radiance can stay virtual, with Icechunk's modification check turned on so a changed file fails loudly.
-- **Snapshot IDs cross task boundaries, paths do not.** Steps hand each other snapshot IDs, so a later step reads exactly what an earlier one wrote, even if another run has committed since.
-
-**Trade-offs**
-
-| Array versioning | Gains | Costs |
-| --- | --- | --- |
-| Icechunk commits | chunk-level, atomic, Zarr-native | one more library; snapshots to expire |
-| new path per version (`.../v3/`, content-hashed paths) | no tool | full copies; no atomicity across arrays |
-| DVC over a Zarr store | ties data to git commits | hashes thousands of chunk files; slow |
-| lakeFS over the bucket | any format, branches | a service to run; file-level, not chunk-level |
-
-**Example**
-
-```python
-# not pinned (icechunk, virtualizarr)
-def load_scene(l1b_repo, item) -> str:
-    session = l1b_repo.writable_session("main")
-    # references only: no pixel bytes copied
-    vds = open_virtual_dataset(item.assets["radiance"], parser=HDFParser())
-    vds.vz.to_icechunk(session.store, group=item.id)
-    # atomic: readers see the whole scene or nothing
-    return session.commit(f"L1B {item.id}")
-
-
-def write_evidence(products_repo, scene_id, arrays: dict) -> str:
-    session = products_repo.writable_session("main")
-    # ΔX, p, labels as real chunks: evidence must not change under us
-    # {name: (H, W)} → one group per scene
-    xr.Dataset(arrays).to_zarr(session.store, group=scene_id, mode="w")
-    return session.commit(f"evidence {scene_id}")
-```
-
-:::{caution} Pitfall
-Committing once per day instead of once per scene. One failed scene then forces a choice between losing the day's other scenes and committing a partial day, and every record from that day points at a snapshot that mixes good and bad scenes.
-:::
-
-::::{exercise} Plume watch
-:label: course-databases-pw-v4-ex
-:nonumber:
-The products repository grows by about 2,000 commits a month. What does keeping all of them cost, which ones must never be expired, and how would you find them?
-::::
-
-::::{solution} course-databases-pw-v4-ex
-:class: dropdown
-Each snapshot keeps the chunks it references alive, so storage grows with every rewritten array, and listing history slows. Snapshots that any record points at (a product row, a notification's evidence) must never be expired; the records database knows them all, because every product stores its snapshot ID. Expire the rest on a schedule: a query over the records gives the keep-list, and Icechunk's expiry and garbage collection remove the others.
-::::
-
-::::::
-
 (course-databases-ch22)=
 ### 22 · Lakehouse: columnar tables on object storage
 
 **Core** · Parquet and GeoParquet, table formats, metadata plus files · stages 2 · Records
 
 Put the data in cheap cloud buckets as well-organised files, keep a small record of which files make up the table right now, and query it with whatever engine you like. That is a lakehouse.
+
+:::{seealso}
+This chapter is built: [one file opened out of thirty-four](#course-databases-ch22-built) teaches it on the station archive, from partitioned GeoParquet queried in place to small files, a log of commits and schema evolution, with a build that runs and exercises.
+:::
 
 Builds on
 : [14 · Storage engines: pages, rows, columns and logs](#course-databases-ch14); [16 · Partitioning and physical layout](#course-databases-ch16); [20 · Object storage: buckets, keys and range requests](#course-databases-ch20)
@@ -2215,6 +2165,10 @@ summer_2022 = duckdb.sql("""
 **Core** · STAC, source and product catalogues, search · stages 3 · Grids, 6 · Served
 
 A library catalogue tells you a book exists, where it is and what it is about, before you fetch it. Data catalogues do the same for granules and products, so searches run on metadata, not on data.
+
+:::{seealso}
+This chapter is built: [one search for stations and grids](#course-databases-ch23-built) teaches it on the station archive, from STAC items and assets to stac-geoparquet, a PostgreSQL search index, time zones, link rot and lineage, with a build that runs and exercises.
+:::
 
 Builds on
 : [7 · Moving objects: trajectories, swaths and footprints](#course-databases-ch7); [22 · Lakehouse: columnar tables on object storage](#course-databases-ch22)
@@ -2619,5 +2573,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed, then 7, 9 and 11, then 12, 14 and 15.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed, then 7, 9 and 11, then 12, 14 and 15, then 20, 21, 22 and 23, and chapter 21's dropdown moved into its page.
 :::
