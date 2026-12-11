@@ -42,8 +42,8 @@ x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `30*K*T*N` | illustrative |
-| memory | `5*N` | illustrative |
-| accuracy | `h` | illustrative |
+| memory | `5*N` | derived: the state, and the solution, residual, search direction and operator product of the iterative solve, N numbers each |
+| accuracy | `h` | cited: Hairer and Wanner (1996), Solving Ordinary Differential Equations II, 2nd ed.: the implicit Euler method has order 1, so the error after a fixed time falls like h |
 
 ## Where it is used
 

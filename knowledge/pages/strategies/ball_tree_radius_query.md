@@ -41,7 +41,7 @@ Settings: `radius_m` = `5000.0`, `leaf_size` = `40`.
 | --- | --- | --- |
 | time | `20*n + 60*m` | illustrative |
 | memory | `3*n` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: the tree skips only balls that lie wholly outside the radius; every point in a ball it opens is tested in full, so the answer is the one an exhaustive search gives |
 
 ## Where it is used
 

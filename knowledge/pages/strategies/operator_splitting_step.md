@@ -41,9 +41,9 @@ x_{t+1} = e^(Δt A / 2) e^(Δt B) e^(Δt A / 2) x_t
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3*T*F*N` | illustrative |
-| memory | `2*N` | illustrative |
-| accuracy | `h**2` | illustrative |
+| time | `3*T*F*N` | derived: T steps, each three sub-steps (half a step_a, a step_b, half a step_a), taken to cost F operations for each of the N cells |
+| memory | `2*N` | derived: the state and the result of a sub-step, N numbers each |
+| accuracy | `h**2` | cited: Strang (1968), On the construction and comparison of difference schemes, SIAM J. Numer. Anal. 5(3), 506–517: the symmetric splitting has order 2 |
 
 ## Where it is used
 

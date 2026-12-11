@@ -85,7 +85,10 @@
       source: "the two records, their merged order and the partners"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "for each left row it picks the last right row at or before its time, and copies values without computing any"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
@@ -205,7 +208,10 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: each mean is a sum of w values and a division, exact but for rounding of order w u (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed., ch. 4), which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:

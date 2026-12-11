@@ -38,7 +38,7 @@ present(q) = [q ∈ K]
 | --- | --- | --- |
 | time | `2*n + 2*m` | illustrative |
 | memory | `3*n` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: it looks each value up in a set of the stored values themselves |
 
 ## Where it is used
 

@@ -43,8 +43,8 @@ And that the optimiser reaching a plateau says nothing about how good the approx
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `K*n*F` | illustrative |
-| memory | `n` | illustrative |
+| time | `K*n*F` | derived: K optimisation steps, each the model's log density over the n observations, F operations each |
+| memory | `n` | derived: the n observations |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

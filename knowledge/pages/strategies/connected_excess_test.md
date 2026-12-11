@@ -50,7 +50,7 @@ Settings: `false_alarm_rate` = `None`, `k` = `2.0`.
 | --- | --- | --- |
 | time | `20*P*(S + 1)` | illustrative |
 | memory | `2*P` | illustrative |
-| accuracy | `data_dependent` |  |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it
 

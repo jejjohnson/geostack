@@ -39,7 +39,7 @@ Spread over workers by a hash of the value, each holds and counts its share; the
 | --- | --- | --- |
 | time | `3*n` | illustrative |
 | memory | `3*n` | illustrative |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: it counts the distinct values themselves |
 
 ## Where it is used
 

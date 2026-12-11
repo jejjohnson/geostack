@@ -46,7 +46,7 @@ Settings: `learning_rate` = `0.001`, `batch_size` = `64`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*K*B*p` | illustrative |
-| memory | `B*p + p` | illustrative |
+| memory | `B*p + p` | derived: a batch of B samples of p features, and the p parameters |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

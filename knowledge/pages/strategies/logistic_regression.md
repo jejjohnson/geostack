@@ -40,7 +40,7 @@ Settings: `link` = `logistic`, `transform` = `log`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `I*p*10*n` | illustrative |
-| memory | `p*n` | illustrative |
+| memory | `p*n` | derived: the n by p design matrix |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

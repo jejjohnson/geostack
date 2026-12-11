@@ -40,7 +40,10 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: each output is a sum of w products, exact but for rounding of order w u relative to the sum of the products' magnitudes (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed.), which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -270,8 +273,14 @@
       preconditions: {forward_model_available: true}
   costs:
     # E forward runs of R flops each.
-    time: {expr: "E*R", basis: illustrative}
-    memory: {expr: "M*E", basis: illustrative}
+    time:
+      expr: "E*R"
+      basis: derived
+      derivation: "one forward run of R operations for each of the E perturbed state elements; the run at the prior is left out"
+    memory:
+      expr: "M*E"
+      basis: derived
+      derivation: "the M by E Jacobian"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{unknown}"]}
   requires: [linearisation]
@@ -374,7 +383,10 @@
       source: "the input, the output and temporaries each as long as the input"
       evidence: geobench/costs/first_batch.json
       notation: numpy
-    accuracy: {expr: "0.0", basis: illustrative}
+    accuracy:
+      expr: "0.0"
+      basis: derived
+      derivation: "no error of method: padded so nothing wraps, the transforms give the direct convolution exactly in exact arithmetic; rounding grows like u log₂ P relative to the result's norm (Higham (2002), Accuracy and Stability of Numerical Algorithms, 2nd ed.), which the claim leaves out"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
   notations:
@@ -414,9 +426,18 @@
   costs:
     # T steps of two sub-steps each; the error after a fixed time falls with h, the step
     # over the fastest time scale of the processes.
-    time: {expr: "2*T*F*N", basis: illustrative}
-    memory: {expr: "2*N", basis: illustrative}
-    accuracy: {expr: "h", basis: illustrative}
+    time:
+      expr: "2*T*F*N"
+      basis: derived
+      derivation: "T steps, each two sub-steps (step_a, then step_b), taken to cost F operations for each of the N cells"
+    memory:
+      expr: "2*N"
+      basis: derived
+      derivation: "the state and the result of a sub-step, N numbers each"
+    accuracy:
+      expr: "h"
+      basis: cited
+      source: "McLachlan and Quispel (2002), Splitting methods, Acta Numerica 11, 341–434: Lie–Trotter splitting has order 1"
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
@@ -460,7 +481,10 @@
   costs:
     # M backward runs of about R flops each, a forward run's cost.
     time: {expr: "M*R", basis: illustrative}
-    memory: {expr: "M*E", basis: illustrative}
+    memory:
+      expr: "M*E"
+      basis: derived
+      derivation: "the M by E Jacobian"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: [obs]}
   requires: [linearisation]
@@ -502,7 +526,10 @@
   costs:
     # a small network's output for each of E cells, for each of M observations
     time: {expr: "100*M*E", basis: illustrative}
-    memory: {expr: "M*E", basis: illustrative}
+    memory:
+      expr: "M*E"
+      basis: derived
+      derivation: "the M by E Jacobian"
     # plumax's stated target for its emulator, a relative Frobenius error under 5 %: a
     # target to test against, not a measurement
     accuracy: {expr: "0.05", basis: illustrative}
@@ -672,7 +699,10 @@
   costs:
     # one solve of K Hessian-vector products of about F flops a cell each, two passes
     time: {expr: "2*K*F*N", basis: illustrative}
-    memory: {expr: "4*N", basis: illustrative}
+    memory:
+      expr: "4*N"
+      basis: derived
+      derivation: "the solution, residual, search direction and Hessian-vector product of the linear solve, N numbers each"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [linearisation]
@@ -710,7 +740,10 @@
   costs:
     # the K forward iterations again, backwards, with every iterate held
     time: {expr: "3*K*F*N", basis: illustrative}
-    memory: {expr: "K*N", basis: illustrative}
+    memory:
+      expr: "K*N"
+      basis: derived
+      derivation: "every one of the K iterates is held for the backward pass, N numbers each"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []

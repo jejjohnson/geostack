@@ -50,7 +50,7 @@ dL/dν = ∂_ν L − (∂²_zν 𝒥)ᵀ (∂²_zz 𝒥)⁻¹ ∂_z L at ẑ(ν
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*K*F*N` | illustrative |
-| memory | `4*N` | illustrative |
+| memory | `4*N` | derived: the solution, residual, search direction and Hessian-vector product of the linear solve, N numbers each |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

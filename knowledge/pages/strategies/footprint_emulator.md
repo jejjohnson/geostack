@@ -42,7 +42,7 @@ K_{i·} ≈ g_θ(u_i, r_i), g_θ fitted to rows K_{j·} from the transport model
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `100*M*E` | illustrative |
-| memory | `M*E` | illustrative |
+| memory | `M*E` | derived: the M by E Jacobian |
 | accuracy | `0.05` | illustrative |
 
 ## Where it is used

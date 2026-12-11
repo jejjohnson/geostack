@@ -52,7 +52,7 @@ Settings: `kernel` = `matern32`, `length_scale` = `None`, `prior_variance` = `No
 | --- | --- | --- |
 | time | `N*(M + m**3)` | illustrative |
 | memory | `N + M + m**2` | illustrative |
-| accuracy | `data_dependent` |  |
+| accuracy | `data_dependent` | data dependent |
 
 ## Where it is used
 

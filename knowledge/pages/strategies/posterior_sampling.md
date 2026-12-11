@@ -50,7 +50,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `K*L*p*10*n` | illustrative |
-| memory | `K*p + p*n` | illustrative |
+| memory | `K*p + p*n` | derived: the K draws of p parameters, and the n by p data |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

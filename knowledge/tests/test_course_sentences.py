@@ -114,7 +114,8 @@ def test_the_sketch_meets_the_counts_tolerance(knowledge_base):
     _, plans = selection.select_sentence(
         knowledge_base, knowledge_base["count_sources_seen"]
     )
-    assert plans[0].accuracy == pytest.approx(0.02)
+    # HyperLogLog's 1.04 / √m with m = 4096 registers
+    assert plans[0].accuracy == pytest.approx(0.0163)
 
 
 def test_a_curved_function_needs_sampling(knowledge_base):

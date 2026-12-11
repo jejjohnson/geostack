@@ -38,7 +38,7 @@ What happens to ties, and that an order says nothing about how far apart two nei
 | --- | --- | --- |
 | time | `20*n` | illustrative |
 | memory | `3.5*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
-| accuracy | `0.0` | illustrative |
+| accuracy | `0.0` | derived: a sort moves the keys and computes nothing from them, so the order it returns is the exact order |
 
 ## Where it is used
 

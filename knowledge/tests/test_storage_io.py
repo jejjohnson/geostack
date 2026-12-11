@@ -42,9 +42,9 @@ def test_the_four_criteria_are_budgeted(knowledge_base):
 def test_a_small_mask_is_kept_as_runs(knowledge_base):
     sentence = knowledge_base["store_a_label_mask_as_runs"]
     best = _plans(knowledge_base, sentence)[0]
-    # r = 1000 runs of 8 bytes against n/8 = 125 000 bytes of bits
+    # r = 1000 runs of 16 bytes against n/8 = 125 000 bytes of bits
     assert best.strategies == ("run_length_encoding",)
-    assert best.resources["storage"] == pytest.approx(8.0e3)
+    assert best.resources["storage"] == pytest.approx(1.6e4)
     found = _verdicts(knowledge_base, sentence)
     assert found["bit_packed_mask"].verdict == "infeasible"
     assert "storage" in found["bit_packed_mask"].reason
@@ -61,8 +61,8 @@ def test_speckle_rules_the_runs_out(knowledge_base):
     sentence = knowledge_base["keep_a_speckled_flood_mask"]
     assert _plans(knowledge_base, sentence)[0].strategies == ("bit_packed_mask",)
     found = _verdicts(knowledge_base, sentence)
-    # 5·10⁶ runs of 8 bytes: 40 MB against 20 MB
-    assert found["run_length_encoding"].resources["storage"] == pytest.approx(4.0e7)
+    # 5·10⁶ runs of 16 bytes: 80 MB against 20 MB
+    assert found["run_length_encoding"].resources["storage"] == pytest.approx(8.0e7)
     assert found["run_length_encoding"].verdict == "infeasible"
 
 
@@ -72,7 +72,7 @@ def test_a_cleaned_flood_mask_is_kept_as_runs(knowledge_base):
     clause["bindings"]["run_length_encoding"]["sizes"]["r"] = 1.0e5
     sentence = changed["keep_a_speckled_flood_mask"]
     sentence["budgets"]["storage_bytes"] = 2.0e6
-    # 0.8 MB of runs fit; 12.5 MB of bits do not
+    # 1.6 MB of runs fit; 12.5 MB of bits do not
     assert _plans(changed, sentence)[0].strategies == ("run_length_encoding",)
 
 

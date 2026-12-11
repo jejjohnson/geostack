@@ -276,7 +276,10 @@
   costs:
     # K draws, each L gradient evaluations.
     time: {expr: "K*L*p*10*n", basis: illustrative}
-    memory: {expr: "K*p + p*n", basis: illustrative}
+    memory:
+      expr: "K*p + p*n"
+      basis: derived
+      derivation: "the K draws of p parameters, and the n by p data"
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: [sampling_adequacy]

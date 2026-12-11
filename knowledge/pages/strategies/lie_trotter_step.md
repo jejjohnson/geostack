@@ -42,9 +42,9 @@ x_{t+1} = e^(Δt B) e^(Δt A) x_t
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `2*T*F*N` | illustrative |
-| memory | `2*N` | illustrative |
-| accuracy | `h` | illustrative |
+| time | `2*T*F*N` | derived: T steps, each two sub-steps (step_a, then step_b), taken to cost F operations for each of the N cells |
+| memory | `2*N` | derived: the state and the result of a sub-step, N numbers each |
+| accuracy | `h` | cited: McLachlan and Quispel (2002), Splitting methods, Acta Numerica 11, 341–434: Lie–Trotter splitting has order 1 |
 
 ## Where it is used
 

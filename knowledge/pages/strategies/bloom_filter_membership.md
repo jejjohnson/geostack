@@ -42,8 +42,8 @@ Settings: `bits_per_value` = `10`, `hashes` = `7`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `7*m` | illustrative |
-| memory | `n/6` | illustrative |
-| accuracy | `0.01` | illustrative |
+| memory | `10*n/64` | derived: ten bits per stored key, 10 n bits, counted in 8-byte numbers |
+| accuracy | `0.0082` | cited: Bloom (1970), Space/time trade-offs in hash coding with allowable errors, CACM 13(7), 422–426, and Broder and Mitzenmacher (2004), Network applications of Bloom filters: a survey, Internet Mathematics 1(4), 485–509: with ten bits per key and the best number of hashes, k = 7, the false-positive rate is (1 − e^(−k/10))^k = 0.0082 |
 
 ## Where it is used
 
