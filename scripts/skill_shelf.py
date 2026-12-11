@@ -430,7 +430,9 @@ def facts(source: str) -> Facts:
                         head = head.value
                     if isinstance(head, ast.Name):
                         bases.append(("attr", head.id, base.attr))
-    return Facts(frozenset(aliases), tuple(imported), frozenset(attributes), tuple(bases))
+    return Facts(
+        frozenset(aliases), tuple(imported), frozenset(attributes), tuple(bases)
+    )
 
 
 @functools.cache
@@ -449,8 +451,12 @@ def _uses(f: Facts, modules: set[str], names: set[str]) -> set[str]:
 def _subclasses(f: Facts, modules: set[str], names: set[str]) -> set[str]:
     aliases = {a for a, top in f.aliases if top in modules}
     local = {local: name for top, name, local in f.imported if top in modules}
-    found = {local[head] for kind, head, _ in f.bases if kind == "name" and head in local}
-    found |= {attr for kind, head, attr in f.bases if kind == "attr" and head in aliases}
+    found: set[str] = set()
+    for kind, head, attr in f.bases:
+        if kind == "name" and head in local:
+            found.add(local[head])
+        elif kind == "attr" and head in aliases:
+            found.add(attr)
     return found & names
 
 
