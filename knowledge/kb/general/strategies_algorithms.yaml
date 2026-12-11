@@ -32,7 +32,7 @@
       preconditions: {integer_keys: true}
   costs:
     time:
-      expr: "13.6*n"
+      expr: "11.3*n"
       basis: measured
       form: "n"
       source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §5.2.5: one pass per digit, and 16-bit keys have a fixed number of digits"
@@ -114,7 +114,7 @@
       preconditions: {sorted_input: true}
   costs:
     time:
-      expr: "6.06*(m*log2(n))"
+      expr: "5.25*(m*log2(n))"
       basis: measured
       form: "m*log2(n)"
       source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §6.2.1: about log₂ n comparisons per query"
@@ -1151,7 +1151,7 @@
       preconditions: {invertible_reduction: true}
   costs:
     time:
-      expr: "3.2*n"
+      expr: "3.42*n"
       basis: measured
       form: "n"
       source: "Blelloch (1990), Prefix sums and their applications, CMU-CS-90-190: one scan, then one difference per window"

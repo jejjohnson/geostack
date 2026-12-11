@@ -40,7 +40,7 @@ i(q) = min{ i : a_i ≥ q }
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `6.06*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| time | `5.25*(m*log2(n))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | memory | `1.01*(n + m)` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
