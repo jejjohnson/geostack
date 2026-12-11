@@ -634,7 +634,7 @@ For each operation, choose Core or ORM and say why: (a) write 3,000 candidates f
 
 ::::{solution} course-databases-pw-o2-ex
 :class: dropdown
-(a) Core: one `INSERT ... ON CONFLICT` with many rows; 3,000 ORM objects would be slow for nothing. (b) ORM: one object edited, with a version check on save ([Editing from apps](#course-geo-apps-pw-o7)). (c) Core: a set-based aggregate returning rows, not objects. (d) Core: two `UPDATE` statements in one transaction; nothing is loaded or edited in steps.
+(a) Core: one `INSERT ... ON CONFLICT` with many rows; 3,000 ORM objects would be slow for nothing. (b) ORM: one object edited, with a version check on save ([Editing from apps](#course-geo-apps-ch13-built-versions)). (c) Core: a set-based aggregate returning rows, not objects. (d) Core: two `UPDATE` statements in one transaction; nothing is loaded or edited in steps.
 ::::
 
 ::::::

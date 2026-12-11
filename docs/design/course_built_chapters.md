@@ -113,6 +113,8 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 2 · Schema design | `course_databases_ch2.md` | built, merged |
 | Databases 18 · Versioning, time travel and lineage | `course_databases_ch18.md` | built, merged; the worked example of the format |
 | Databases 19 · Data quality, constraints and schema evolution | `course_databases_ch19.md` | built, merged |
-| Databases 8 · Events and detections | `course_databases_ch8.md` | built, in review |
-| Databases 13 · Analytical queries | `course_databases_ch13.md` | built, in review |
-| Databases 17 · Transactions and concurrency | `course_databases_ch17.md` | built, in review |
+| Databases 8 · Events and detections | `course_databases_ch8.md` | built, merged |
+| Databases 13 · Analytical queries | `course_databases_ch13.md` | built, merged |
+| Databases 17 · Transactions and concurrency | `course_databases_ch17.md` | built, merged |
+| Geo-apps 9 · Identity | `course_geo_apps_ch9.md` | built, in review |
+| Geo-apps 13 · Concurrent writes | `course_geo_apps_ch13.md` | built, in review |
