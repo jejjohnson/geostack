@@ -4,8 +4,6 @@ Also called: CRPS.
 
 Taught in: scientific ml (chapter 19).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `combine`, a kind of `transformation`.
@@ -47,6 +45,14 @@ CRPS(F, y) = ∫ (F(x) − 1[x ≥ y])² dx = E|X − y| − ½ E|X − X′|
 | time | `n*k**2` | illustrative |
 | memory | `n*k` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `estimate_detection_probability`, clause `scale_rates_by_wind`: wrong answer (asked for ratio_per_element; it gives proper_score).
+- `forecast_sea_level_anomaly`, clause `score_against_persistence`: wrong answer (asked for beats_reference; it gives proper_score).
+- `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives proper_score).
+- `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives proper_score).
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

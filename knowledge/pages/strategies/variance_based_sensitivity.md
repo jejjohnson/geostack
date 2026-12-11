@@ -4,11 +4,9 @@ Also called: Sobol indices.
 
 Taught in: numerical methods (chapter 29), modelling (chapter 10).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
-Verb: `estimation`.
+Verb: `propagate_uncertainty`, a kind of `estimation`.
 Rung: algorithm.
 Layer: general.
 
@@ -31,6 +29,7 @@ S_i = Var(E[y | x_i]) / Var(y)
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
 | input | `outputs` | (draw) | `{value}` |
+| input | `input_draws` | (draw, {input}) | `1` |
 | output | `index` | ({input}) | `1` |
 
 ## What it can answer
@@ -46,6 +45,11 @@ S_i = Var(E[y | x_i]) / Var(y)
 | time | `n*p*F` | illustrative |
 | memory | `n*p` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (asked for spread_through_a_function; it gives share_of_output_variance).
+- `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

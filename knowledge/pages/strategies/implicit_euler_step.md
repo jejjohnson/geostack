@@ -4,8 +4,6 @@ Also called: backward Euler.
 
 Taught in: numerical methods (chapter 23).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `forecast`, a kind of `simulation`.
@@ -29,22 +27,32 @@ x_{t+1} = x_t + Δt f(x_{t+1});  for a linear f = L:  (I − Δt L) x_{t+1} = x_
 
 |  | Name | Shape | Units |
 | --- | --- | --- | --- |
-| input | `state` | (cell) | `{value}` |
-| output | `next_state` | (cell) | `{value}` |
+| input | `state` | ({element}) | `{value}` |
+| output | `next_state` | ({element}) | `{value}` |
 
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `stable_at_any_step` | none |
+| `point_value` | `state_after_the_steps` | none |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `30*K*N` | illustrative |
+| time | `30*K*T*N` | illustrative |
 | memory | `5*N` | illustrative |
-| accuracy | `data_dependent` | data dependent |
+| accuracy | `h` | illustrative |
+
+## Where it is used
+
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: unbound (no binding from the clause's nouns to its contract).
+- `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: admitted. A feasible plan uses it, but a faster one was chosen.
+- `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
+- `mix_a_column_for_a_month`, clause `mix_column_a_month`: admitted. It is in the plan selection chose.
+- `step_qg_model_ten_days`, clause `step_qg_ten_days`: admitted. No plan with it is feasible: error 0.05 over 0.01.
+- `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps).
 
 ## In GeoStack
 

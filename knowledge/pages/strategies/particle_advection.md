@@ -4,8 +4,6 @@ Also called: Lagrangian tracking.
 
 Taught in: numerical methods (chapter 16).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `forecast`, a kind of `simulation`.
@@ -47,6 +45,15 @@ dx_p/dt = u(x_p, t)
 | time | `40*T*N` | illustrative |
 | memory | `T*N` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
+- `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
+- `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives path_of_each_parcel).
+- `mix_a_column_for_a_month`, clause `mix_column_a_month`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
+- `step_qg_model_ten_days`, clause `step_qg_ten_days`: wrong answer (asked for state_after_the_steps; it gives path_of_each_parcel).
+- `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

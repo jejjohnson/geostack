@@ -1,0 +1,46 @@
+# From the numerical methods course, sequential data assimilation (chapter 28), and the
+# scientific ML course, one Gaussian in four forms (chapter 5): one day's update, linear and
+# Gaussian, where the Kalman update is exact.
+id: update_todays_sea_level_map
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Update today's forecast of sea level anomaly on 40 000 cells with today's 2000 along-
+  track points, and give each cell's error variance.
+
+question:
+  kind: distribution
+  requirement: calibrated_interval_per_cell
+  needs: [prior_covariance, measurement_noise]
+
+declares:
+  # The tracks sample the field directly and the errors are Gaussian.
+  linear_regime: true
+  prior_covariance_declared: true
+  noise: gaussian
+  forward_model_available: true
+
+given:
+  along_track_sla: {}
+  sla_forecast_for_today: {}
+  regional_grid: {}
+
+residue: [model_error_growth_since_yesterday]
+
+sizes: {N: 40000, M: 2000}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: update
+    status: accepted
+    connective: then
+    clauses:
+      - update_sla_with_todays_tracks
+
+alternatives:
+  - Update with an ensemble, whose covariance has the rank of the ensemble and needs localising.
+  - Assimilate a window of days through the model, which uses the dynamics the single update ignores.

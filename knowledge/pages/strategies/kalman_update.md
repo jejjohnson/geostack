@@ -4,8 +4,6 @@ Also called: Kalman filter analysis, Bayesian linear update.
 
 Taught in: numerical methods (chapter 28), scientific ml (chapter 5), operators (chapter 8).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `assimilate`, a kind of `inversion`.
@@ -32,12 +30,14 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 | input | `forecast_mean` | (cell) | `{value}` |
 | input | `observed` | (obs) | `{signal}` |
 | output | `analysis_mean` | (cell) | `{value}` |
+| output | `analysis_variance` | (cell) | `{value}2` |
 
 ## What it can answer
 
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `minimum_variance_linear_estimate` | none |
+| `distribution` | `calibrated_interval_per_cell` | `linear_regime` = True, `prior_covariance_declared` = True, `noise` = gaussian |
 
 ## Costs
 
@@ -46,6 +46,11 @@ G = Σ_x Hᵀ (H Σ_x Hᵀ + Σ_ε)⁻¹;  μ⁺ = μ + G (y − H μ);  Σ⁺ =
 | time | `M**3 + N*M**2` | illustrative |
 | memory | `N*M` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `map_sea_surface_height`, clause `assimilate_sla`: undetermined (needs linear_regime, which the sentence does not declare).
+- `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

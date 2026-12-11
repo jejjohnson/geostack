@@ -60,6 +60,7 @@ Settings: `max_iterations` = `50`, `probes` = `30`, `solver_iterations` = `200`.
 ## Where it is used
 
 - `map_sea_surface_height`, clause `assimilate_sla`: infeasible (declared time 116160 s is over the budget on its own).
+- `update_todays_sea_level_map`, clause `update_sla_with_todays_tracks`: admitted. A feasible plan uses it, but a faster one was chosen.
 
 ## In GeoStack
 

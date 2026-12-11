@@ -1,0 +1,38 @@
+# From the scientific ML course, calibration and scores (chapters 18 and 19): a proper score
+# for an ensemble, which rewards a spread that matches the error.
+id: score_an_ssh_ensemble_forecast
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Score a 50-member forecast of sea surface height five days ahead against the analysis
+  of that day, in each of 40 000 cells, rewarding both accuracy and a spread that
+  matches the error.
+
+question:
+  kind: point_value
+  requirement: proper_score
+  needs: [verifying_analysis]
+
+given:
+  ssh_ensemble_forecast: {}
+  ssh_verifying_analysis: {}
+
+residue: [error_of_the_analysis_itself]
+
+sizes: {}
+
+budgets:
+  time_seconds: 60
+platform: workstation_16gb
+
+parses:
+  - id: crps
+    status: accepted
+    connective: then
+    clauses:
+      - score_ssh_ensemble
+
+alternatives:
+  - Score the ensemble mean by its squared error, which ignores the spread.
+  - Count how often the analysis falls in each rank of the ensemble, for calibration alone.

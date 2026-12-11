@@ -57,6 +57,7 @@ Settings: `reference` = `persistence`, `lead_days` = `10`.
 - `forecast_sea_level_anomaly`, clause `score_against_persistence`: admitted. It is in the plan selection chose.
 - `map_flood_extent`, clause `difference_backscatter`: wrong answer (asked for difference_per_element; it gives beats_reference).
 - `rank_facilities_by_unreported_methane`, clause `compute_excess_over_reported`: wrong answer (asked for difference_per_element; it gives beats_reference).
+- `score_an_ssh_ensemble_forecast`, clause `score_ssh_ensemble`: wrong answer (asked for proper_score; it gives beats_reference).
 
 ## In GeoStack
 

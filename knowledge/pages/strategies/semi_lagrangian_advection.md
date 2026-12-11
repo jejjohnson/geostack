@@ -2,8 +2,6 @@
 
 Taught in: numerical methods (chapter 21).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `forecast`, a kind of `simulation`.
@@ -37,14 +35,24 @@ c(x_i, t + Δt) = c(x_i − Δt u, t)
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `stable_at_any_step` | none |
+| `point_value` | `state_after_the_steps` | none |
 
 ## Costs
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `40*P` | illustrative |
+| time | `40*T*P` | illustrative |
 | memory | `3*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `advance_a_plume_by_splitting`, clause `advance_plume_an_hour`: unbound (no binding from the clause's nouns to its contract).
+- `advect_sst_with_long_steps`, clause `advect_sst_ten_days`: admitted. It is in the plan selection chose.
+- `forecast_sea_level_anomaly`, clause `forecast_sla_ten_days`: wrong answer (asked for state_at_lead; it gives stable_at_any_step, state_after_the_steps).
+- `mix_a_column_for_a_month`, clause `mix_column_a_month`: unbound (no binding from the clause's nouns to its contract).
+- `step_qg_model_ten_days`, clause `step_qg_ten_days`: unbound (no binding from the clause's nouns to its contract).
+- `virtual_drifters_in_the_gulf_stream`, clause `track_virtual_drifters`: wrong answer (asked for path_of_each_parcel; it gives stable_at_any_step, state_after_the_steps).
 
 ## In GeoStack
 

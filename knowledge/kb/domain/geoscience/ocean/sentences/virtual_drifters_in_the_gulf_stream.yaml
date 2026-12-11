@@ -1,0 +1,37 @@
+# From the numerical methods course, particles (chapter 16): parcels moved by a velocity
+# field, each followed on its own.
+id: virtual_drifters_in_the_gulf_stream
+layer: domain
+part: sentence
+rung: recipe
+text: >-
+  Release 10 000 virtual drifters across the Gulf Stream and give each one's position
+  every hour for thirty days, carried by the surface currents from altimetry.
+
+question:
+  kind: point_value
+  requirement: path_of_each_parcel
+  needs: [surface_currents]
+
+given:
+  drifter_release_positions: {}
+  surface_currents_grid: {}
+
+residue: [ageostrophic_and_wind_driven_currents]
+
+sizes: {}
+
+budgets:
+  time_seconds: 600
+platform: workstation_16gb
+
+parses:
+  - id: drift
+    status: accepted
+    connective: then
+    clauses:
+      - track_virtual_drifters
+
+alternatives:
+  - Add a random walk to each drifter for the currents the altimetry cannot see.
+  - Follow the drifters backwards from where they ended, to find where water came from.

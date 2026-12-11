@@ -54,6 +54,8 @@ m = median(x);  s = 1.4826 · median|x − m|;  variance = s²
 - `find_emission_change`, clause `estimate_baseline_flux`: admitted. It is in the plan selection chose.
 - `find_heatwave_events`, clause `estimate_heat_threshold`: wrong answer (asked for quantile_of_a_sample; it gives usual_level_and_spread).
 - `measure_labeller_agreement`, clause `score_labeller_agreement`: wrong answer (asked for agreement_beyond_chance; it gives usual_level_and_spread).
+- `sla_variogram_along_track`, clause `sla_variogram`: wrong answer (asked for spatial_dependence; it gives usual_level_and_spread).
+- `validate_a_learned_map_on_unseen_regions`, clause `score_mapper_on_unseen_regions`: wrong answer (asked for error_on_unseen_blocks; it gives usual_level_and_spread).
 
 ## In GeoStack
 

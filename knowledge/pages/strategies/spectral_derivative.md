@@ -2,8 +2,6 @@
 
 Taught in: numerical methods (chapter 14).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `differentiate`, a kind of `transformation`.
@@ -35,6 +33,7 @@ For such fields the error falls faster than any power of the spacing, which no s
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `point_value` | `exact_for_resolved_waves` | none |
+| `point_value` | `derivative_per_cell` | `periodic_domain` = True |
 
 ## Costs
 
@@ -43,6 +42,12 @@ For such fields the error falls faster than any power of the spacing, which no s
 | time | `40*P` | illustrative |
 | memory | `2*P` | illustrative |
 | accuracy | `data_dependent` | data dependent |
+
+## Where it is used
+
+- `conservative_plume_tendency`, clause `conservative_advection_tendency`: wrong answer (asked for conserves_the_total; it gives exact_for_resolved_waves, derivative_per_cell).
+- `derive_geostrophic_currents`, clause `derive_currents_from_sla`: wrong answer (asked for calibrated_interval_per_cell; it gives exact_for_resolved_waves, derivative_per_cell).
+- `tracer_gradient_spectrally`, clause `tracer_gradient_on_periodic_channel`: admitted. It is in the plan selection chose.
 
 ## In GeoStack
 

@@ -43,6 +43,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 | Question | Requirement | Needs the sentence to declare |
 | --- | --- | --- |
 | `distribution` | `calibrated_interval` | none |
+| `distribution` | `approximate_posterior` | none |
 
 ## Costs
 
@@ -57,6 +58,7 @@ Settings: `family` = `gaussian`, `trend` = `none`, `draws` = `4000`.
 - `attribute_heatwave_to_warming`, clause `fit_maxima_against_warming`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_annual_maxima`: admitted. It is in the plan selection chose.
 - `estimate_heat_return_period`, clause `fit_threshold_excesses`: admitted. It is in the plan selection chose.
+- `fit_many_stations_together`, clause `fit_hierarchical_gev`: infeasible (declared time 336000 s is over the budget on its own).
 
 ## In GeoStack
 

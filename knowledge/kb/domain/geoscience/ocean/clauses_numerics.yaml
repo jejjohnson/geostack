@@ -1,0 +1,278 @@
+# Domain layer, geoscience, ocean: the clauses of the sentences taken from the numerical
+# methods and scientific ML courses (11 Dec 2026).
+- id: step_qg_ten_days
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: advance the model ten days in steps of five minutes
+  input: qg_potential_vorticity
+  given: []
+  output: qg_vorticity_in_ten_days
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    explicit_euler_step: &qg_binding
+      inputs: {state: qg_potential_vorticity}
+      outputs: {next_state: qg_vorticity_in_ten_days}
+      units: {value: "s-1"}
+      dims: {element: [cell]}
+      # 2880 steps of five minutes, 200 flops a cell for each evaluation
+      sizes: {T: 2880, F: 200, N: 65536, K: 20}
+    runge_kutta_step: *qg_binding
+    implicit_euler_step: *qg_binding
+
+- id: mix_column_a_month
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: mix the column's heat for a month in hourly steps
+  input: column_temperature
+  given: []
+  output: column_temperature_after_a_month
+  preserves: []
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    explicit_euler_step: &column_binding
+      inputs: {state: column_temperature}
+      outputs: {next_state: column_temperature_after_a_month}
+      units: {value: "K"}
+      dims: {element: [level]}
+      sizes: {T: 720, F: 10, N: 200, K: 20}
+    runge_kutta_step: *column_binding
+    implicit_euler_step: *column_binding
+
+- id: advect_sst_ten_days
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: carry the anomaly with the currents for ten days in steps of six hours
+  input: sst_anomaly_field
+  given: [surface_currents_grid]
+  output: sst_anomaly_in_ten_days
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: state_after_the_steps}
+  bindings:
+    semi_lagrangian_advection:
+      inputs: {field: sst_anomaly_field, velocity: surface_currents_grid}
+      outputs: {next_field: sst_anomaly_in_ten_days}
+      units: {value: "K"}
+      sizes: {T: 40, P: 1000000}
+    implicit_euler_step: &sst_binding
+      inputs: {state: sst_anomaly_field}
+      outputs: {next_state: sst_anomaly_in_ten_days}
+      units: {value: "K"}
+      dims: {element: [cell]}
+      sizes: {T: 40, F: 50, N: 1000000, K: 20}
+    runge_kutta_step: *sst_binding
+
+- id: tracer_gradient_on_periodic_channel
+  layer: domain
+  part: clause
+  rung: step
+  verb: differentiate
+  text: take the eastward derivative of the tracer in every cell
+  input: qg_tracer_field
+  given: []
+  output: qg_tracer_gradient_x
+  preserves: [frame, grid]
+  question: {kind: point_value, requirement: derivative_per_cell}
+  bindings:
+    finite_difference_derivative:
+      inputs: {field: qg_tracer_field}
+      outputs: {derivative: qg_tracer_gradient_x}
+      units: {value: "K", length: "m"}
+      sizes: {P: 65536}
+      costs:
+        # a centred difference misses a wave of q = k Δx by about q² / 6
+        accuracy: {expr: "q**2 / 6", basis: illustrative}
+    spectral_derivative:
+      inputs: {field: qg_tracer_field}
+      outputs: {derivative: qg_tracer_gradient_x}
+      units: {value: "K", length: "m"}
+      sizes: {P: 65536}
+      costs:
+        # exact for every wave the grid resolves, on a periodic domain
+        accuracy: {expr: "0.0", basis: illustrative}
+
+- id: interpolate_profile_smoothly
+  layer: domain
+  part: clause
+  rung: step
+  verb: map
+  text: give the temperature at every metre, through every measured value and smooth between them
+  input: argo_temperature_levels
+  given: [argo_level_depths, target_depths]
+  output: argo_temperature_on_depths
+  preserves: []
+  question: {kind: point_value, requirement: smooth_through_every_value}
+  bindings:
+    cubic_spline_interpolation: &profile_binding
+      inputs: {positions: argo_level_depths, values: argo_temperature_levels, queries: target_depths}
+      outputs: {estimate: argo_temperature_on_depths}
+      units: {coordinate: "m", value: "K"}
+      dims: {element: [level], query: [depth]}
+      sizes: {n: 60, m: 2000}
+    linear_interpolation: *profile_binding
+
+- id: sla_variogram
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: give half the mean squared difference of anomalies at each separation
+  input: along_track_sla
+  given: []
+  output: sla_semivariance
+  preserves: []
+  question: {kind: function, requirement: spatial_dependence}
+  bindings:
+    empirical_variogram:
+      inputs: {positions: along_track_sla.coordinates, values: along_track_sla.values}
+      outputs: {semivariance: sla_semivariance}
+      units: {length: "m", value: "m"}
+      dims: {element: [obs], lag: [lag]}
+
+- id: track_virtual_drifters
+  layer: domain
+  part: clause
+  rung: step
+  verb: forecast
+  text: carry each drifter with the surface currents for thirty days, hour by hour
+  input: drifter_release_positions
+  given: [surface_currents_grid]
+  output: drifter_paths
+  preserves: []
+  question: {kind: point_value, requirement: path_of_each_parcel}
+  bindings:
+    particle_advection:
+      inputs: {position: drifter_release_positions, velocity: surface_currents_grid}
+      outputs: {path: drifter_paths}
+      units: {}
+      sizes: {T: 720, N: 10000}
+
+- id: check_qg_order
+  layer: domain
+  part: clause
+  rung: step
+  verb: verify
+  text: fit how fast the error falls with the spacing, and compare it with the scheme's order
+  input: rossby_wave_errors
+  given: [grid_spacings]
+  output: observed_order_of_accuracy
+  preserves: []
+  question: {kind: certificate, requirement: observed_order_matches_the_design}
+  bindings:
+    grid_convergence_test:
+      inputs: {errors: rossby_wave_errors, spacings: grid_spacings}
+      outputs: {order: observed_order_of_accuracy}
+      units: {value: "m2 s-1", length: "m"}
+      dims: {grid: [grid]}
+      # four grids, the finest 512 by 512
+      sizes: {F: 200, P: 262144}
+
+- id: run_mapping_twin
+  layer: domain
+  part: clause
+  rung: step
+  verb: verify
+  text: sample the truth where the altimeters pass, map it, and give the error in every cell
+  input: simulated_true_ssh
+  given: [track_coordinates]
+  output: twin_mapping_error
+  preserves: [frame, grid]
+  question: {kind: meta_answer, requirement: error_against_a_known_truth}
+  bindings:
+    twin_experiment:
+      inputs: {truth: simulated_true_ssh}
+      outputs: {error: twin_mapping_error}
+      units: {value: "m"}
+      sizes: {F: 100000, N: 40000}
+
+- id: update_sla_with_todays_tracks
+  layer: domain
+  part: clause
+  rung: step
+  verb: assimilate
+  text: update the forecast map with today's tracks, and give each cell's error
+  input: along_track_sla
+  given: [sla_forecast_for_today, regional_grid]
+  output: sla_map_estimate
+  preserves: []
+  question: {kind: distribution, requirement: calibrated_interval_per_cell}
+  bindings:
+    kalman_update:
+      inputs: {forecast_mean: sla_forecast_for_today, observed: along_track_sla.values}
+      outputs: {analysis_mean: sla_map_estimate.mean, analysis_variance: sla_map_estimate.variance}
+      units: {value: "m", signal: "m"}
+    variational_assimilation_laplace:
+      inputs:
+        obs_values: along_track_sla.values
+        obs_locations: along_track_sla.coordinates
+        grid_locations: regional_grid
+      outputs: {mean: sla_map_estimate.mean, variance: sla_map_estimate.variance}
+      units: {value: "m", length: "m"}
+      # no model steps inside the update: one time, the observation operator alone
+      sizes: {K: 50, T: 1, F: 1000, Kp: 30, Kc: 200}
+
+- id: rank_qg_parameters
+  layer: domain
+  part: clause
+  rung: step
+  verb: propagate_uncertainty
+  text: give the share of the eddy energy's variance each parameter explains
+  input: eddy_energy_at_draws
+  given: [qg_parameter_draws]
+  output: parameter_sensitivity_indices
+  preserves: []
+  question: {kind: point_value, requirement: share_of_output_variance}
+  bindings:
+    variance_based_sensitivity:
+      inputs: {outputs: eddy_energy_at_draws, input_draws: qg_parameter_draws}
+      outputs: {index: parameter_sensitivity_indices}
+      units: {value: "m2 s-2"}
+      dims: {input: [param]}
+      sizes: {n: 8000, p: 6}
+      costs:
+        # the model runs are given: what is left is the estimator, about n (p + 2)
+        time: {expr: "n*(p + 2)", basis: illustrative}
+
+- id: score_mapper_on_unseen_regions
+  layer: domain
+  part: clause
+  rung: step
+  verb: estimate_statistics
+  text: train on nine regions and score on the tenth, for each region in turn
+  input: mapper_training_pairs
+  given: [mapper_region_blocks]
+  output: mapper_score_on_unseen_regions
+  preserves: []
+  question: {kind: distribution, requirement: error_on_unseen_blocks}
+  bindings:
+    blocked_cross_validation:
+      inputs: {data: mapper_training_pairs, block: mapper_region_blocks}
+      outputs: {score: mapper_score_on_unseen_regions}
+      units: {value: "m"}
+      # ten fits of 10 000 steps of about a million flops each
+      sizes: {B: 10, K: 10000, F: 1000000, n: 1000000}
+
+- id: score_ssh_ensemble
+  layer: domain
+  part: clause
+  rung: step
+  verb: combine
+  text: score the ensemble in each cell against the analysis, rewarding a spread that matches the error
+  input: ssh_ensemble_forecast
+  given: [ssh_verifying_analysis]
+  output: ssh_crps_per_cell
+  preserves: []
+  question: {kind: point_value, requirement: proper_score}
+  bindings:
+    continuous_ranked_probability_score:
+      inputs: {members: ssh_ensemble_forecast, observed: ssh_verifying_analysis}
+      outputs: {score: ssh_crps_per_cell}
+      units: {value: "m"}
+      dims: {element: [cell]}
+      sizes: {n: 40000, k: 50}

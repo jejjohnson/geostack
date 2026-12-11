@@ -44,6 +44,7 @@ x̂, v = g_θ(y, locations)
 
 ## Where it is used
 
+- `argo_profile_at_every_metre`, clause `interpolate_profile_smoothly`: wrong answer (asked for smooth_through_every_value; it gives calibrated_interval_per_cell).
 - `fill_cloud_gaps_sst`, clause `reconstruct_under_clouds`: wrong answer (asked for best_estimate_per_cell; it gives calibrated_interval_per_cell).
 - `find_dominant_tides`, clause `fill_gauge_gaps`: wrong answer (asked for between_neighbours; it gives calibrated_interval_per_cell).
 - `map_methane_column`, clause `map_xch4`: undetermined (needs trained_model_available, which the sentence does not declare).

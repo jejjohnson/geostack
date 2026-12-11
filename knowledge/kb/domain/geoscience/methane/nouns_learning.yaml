@@ -1,0 +1,45 @@
+# Domain layer, geoscience, methane: nouns of the sentences taken from the scientific ML
+# course (11 Dec 2026): a background model fitted to more soundings than memory holds, and
+# a decision on which detections to notify.
+- id: sounding_predictors
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [sounding, feature]
+  summary: Forty predictors of each sounding's background column (surface albedo, aerosol, angles, altitude), scaled.
+  declares: {units: "1"}
+- id: sounding_xch4
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [sounding]
+  summary: The column-averaged methane of each sounding of five years of an instrument.
+  declares: {units: "ppb"}
+- id: background_model_weights
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [feature]
+  summary: How much the background column changes with each predictor.
+  declares: {units: "ppb"}
+- id: plume_state_probabilities
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [plume, state]
+  summary: For each of a day's detections, the probability that it is a real emission and that it is an artefact.
+  declares: {units: "1"}
+- id: notification_loss_table
+  layer: domain
+  part: noun
+  kind: volume
+  dims: [action, state]
+  summary: The cost of notifying and of not notifying, for a real emission and for an artefact, in analyst and operator hours.
+  declares: {units: "h"}
+- id: notification_actions
+  layer: domain
+  part: noun
+  kind: sequence
+  dims: [plume]
+  summary: Whether each detection is notified.
+  declares: {units: "1"}

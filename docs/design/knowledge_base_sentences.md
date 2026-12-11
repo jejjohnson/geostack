@@ -1,7 +1,7 @@
-# Fifty-five sentences, worked
+# Seventy-two sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for fifty-five problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for seventy-two problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -38,6 +38,7 @@ How the design came to its present form is in the repository's history and in th
 | Compare two detectors | 1 | evidence that is paired, a test that ignores the pairing |
 | Measure labeller agreement | 1 | agreement that chance gives |
 | Choose scenes to label | 1 | a cost that is a person's time, a sample that is no longer random |
+| Seventeen sentences from the numerical methods and scientific ML courses | 1 each | steppers inside and past their limits, a spectral derivative, a spline, a variogram, particles, verification and twins, a Kalman update, sensitivity, minibatches, variational inference, blocked validation, a proper score, decisions |
 | Sixteen sentences from the operators course | 1 each | solves, quadrature, convolutions direct and through the FFT, conservative fluxes, splitting, restriction and prolongation, Green's functions, regularisation, footprints by rows and by emulator, modes of variance and of frequency |
 | Fifteen sentences from the courses' tables of contents | 1 or 2 each | joins on time and on intervals, spatial indexes, graph walks, flows, sketches, sliding windows, reductions over more than memory holds |
 
@@ -1161,6 +1162,64 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 56 to 72. Sentences from the numerical methods and scientific ML courses
+
+Both courses follow the Gulf Stream: the numerical methods course builds a quasi-geostrophic model, verifies it against exact Rossby waves, steps it and runs it backwards against altimetry, and the scientific ML course maps sea surface height from altimetry and validates, calibrates and scores the map.
+These seventeen sentences take an operation from a chapter of either: thirteen for the ocean, two for methane and two for extremes.
+They bind seventeen methods the courses seeded and add none: every method they needed was already a seed, and every rival was already bound.
+
+| # | Sentence | From | Plan | What decides |
+| --- | --- | --- | --- | --- |
+| 56 | Advance the quasi-geostrophic model ten days in five-minute steps, inside the explicit limit, to within 1 % | numerical 20 | fourth-order Runge–Kutta | both first-order schemes leave an error of h = 0.05; Runge–Kutta leaves h⁴ |
+| 57 | Mix a 200-level column for a month in hourly steps, far past the explicit limit, to within 5 % | numerical 20, 23 | implicit Euler | the explicit steps need `step_within_stability_limit` |
+| 58 | Carry an SST anomaly on a million cells for ten days in six-hour steps, four times the limit | numerical 21 | semi-Lagrangian | both stable steps admitted; 40 T P for the departure points against 30 K T N for the solves |
+| 59 | The eastward derivative of a tracer on the doubly periodic channel, to within 5 % | numerical 12, 14 | spectral derivative | a centred difference misses a wave of eight cells by q² / 6 = 0.11; the spectral derivative needs `periodic_domain` |
+| 60 | An Argo profile at every metre, through every value and smooth between them | numerical 3 | cubic spline | a straight line between neighbours is not smooth |
+| 61 | The variogram of 20 000 along-track anomalies | numerical 7 | empirical variogram | the only method; at 100 000 points its n² pairs do not fit |
+| 62 | The paths of 10 000 virtual drifters for thirty days | numerical 16 | particle advection | the only method that answers with paths |
+| 63 | Does the model's error against a Rossby wave fall with the square of the spacing? | numerical 24 | grid convergence | a twin answers with an error, not an order |
+| 64 | The error of a map made from a model truth sampled where the altimeters passed | modelling 11, scientific ML 16 | twin experiment | the convergence test answers with an order |
+| 65 | Update today's forecast map on 40 000 cells with 2000 along-track points, with each cell's error | numerical 28, scientific ML 5 | Kalman update | both admitted; 168 s against 484 s; declared nonlinear, the variational analysis wins |
+| 66 | The share of the eddy energy's variance each of six parameters explains, from 8000 runs | numerical 29 | variance-based sensitivity | the error propagations answer with a spread, not shares |
+| 67 | A learned map's error on regions of the Gulf Stream it was not trained on | scientific ML 16 | blocked cross-validation | a random holdout answers for the gaps, not for unseen regions |
+| 68 | Score a 50-member SSH forecast in every cell, rewarding a spread that matches the error | scientific ML 18, 19 | CRPS | the skill score answers whether a forecast beats a reference |
+| 69 | Fit a linear background model of the methane column on 40 predictors over two billion soundings within an hour | scientific ML 9 | stochastic gradient descent | least squares in one solve takes 6400 s and would hold 640 GB; at a million soundings it wins again |
+| 70 | Decide which of a day's 200 detections to notify | scientific ML 20 | expected loss | the only method |
+| 71 | Fit 2000 stations' annual maxima together, 6000 parameters, within three hours | scientific ML 11 | variational inference | sampling the posterior takes four days; asked for a calibrated interval, variational inference is ruled out |
+| 72 | Issue a heat warning level for each of 50 provinces | scientific ML 20 | expected loss | the only method |
+
+A tolerance decides more often here than in any batch before: it rules out two admitted steppers in 56, and it is what the spectral derivative beats the difference by in 59.
+A stability property sends the same steppers three ways: Runge–Kutta inside the limit (56), implicit Euler past it for diffusion (57), and the semi-Lagrangian step past it for advection (58).
+In 65 an exact update and an approximate analysis are both admitted and the exact one is also the cheaper; in 71 the approximation is the only answer the budget allows, and the question has to ask for an approximate posterior for it to be admitted at all.
+Two new verbs were needed: `verify` (63 and 64) and `decide` (70 and 72), each used by two sentences.
+Five seeds moved off a core verb as they were bound, so that none is offered for every clause of its core: stochastic gradient descent to `regress`, variance-based sensitivity to `propagate_uncertainty`, blocked cross-validation to `estimate_statistics`, the convergence test and the twin experiment to `verify`, and the expected-loss decision to `decide`.
+
+### What they reused, and what they had to bring
+
+| | Count | Which |
+| --- | --- | --- |
+| Seeds bound | 17 | explicit Euler, Runge–Kutta, implicit Euler, semi-Lagrangian, the spectral derivative, the cubic spline, the empirical variogram, particle advection, grid convergence, the twin experiment, the Kalman update, variance-based sensitivity, blocked cross-validation, CRPS, stochastic gradient descent, the expected-loss decision, variational inference |
+| Contracts edited on binding | 8 | the three steppers take any dims and, with the semi-Lagrangian step, are costed over T steps with an error in h; the Kalman update gives the variance too; variance-based sensitivity reads the draws of its inputs; stochastic gradient descent and variational inference take the contracts of least squares and of posterior sampling, so that each meets its rival |
+| Moods added | 10 | the state after the steps (four steppers, the explicit two needing `step_within_stability_limit`), a derivative per cell (two), an interval per cell for the Kalman update, least squares for the minibatches, an approximate posterior (two) |
+| Older strategies bound as rivals | 5 | least squares, the variational analysis with its Laplace variance, posterior sampling, the straight-line interpolation and the finite difference |
+| Added, domain | 43 nouns, 17 clauses, 17 sentences | ocean 31, 13 and 13; methane 6, 2 and 2; extremes 6, 2 and 2 |
+| Added, core | 2 properties | `step_within_stability_limit`, `periodic_domain` |
+| Added, general | 2 verbs | `verify`, `decide` |
+
+Two general strategies serve a second application through this batch: least squares (the ocean's trend and methane's background) and the expected-loss decision (methane and extremes).
+The ocean now has 23 sentences, against methane's 34.
+
+### In the code
+
+Every method here was a seed, and each kept the link or the search it had. Most are in the stack: the steppers in integrix (`euler_step`, `rk4_step`, `semi_lagrangian_step`; its implicit step is an implicit–explicit pair, not a plain implicit Euler), the spectral derivative in spectraldiffx, the variogram in kernellib, particle steps in tracerax, the observed order in pipekit and sesmax, the twin in sesmax, the Kalman gain in gaussx, CRPS in geotoolz and filterax, a training step in vardax, an expected cost in gaussx and the ELBO in gaussx and pyrox. Variance-based sensitivity and blocked cross-validation were searched for when they were seeded and are not in the stack.
+
+### Limits
+
+- The errors of the steppers are the leading terms of their orders, with h the step over the time scale the answer must resolve; the constants in front are taken as one.
+- The variance-based sensitivity is costed as its estimator alone, since the 8000 runs are given; the runs are what such a study costs.
+- The two decisions have no rival: a fixed threshold on a probability is a mask, under another verb, and the knowledge base cannot yet say that it is the expected-loss decision for one table of costs.
+- Still seeds from these courses: Euler–Maruyama, importance sampling, split conformal intervals, the eigendecomposition, and the modelling course's dimensionless groups, budget residual and residual structure test.
 
 ## 40 to 55. Sentences from the operators course
 

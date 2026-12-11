@@ -47,6 +47,7 @@ And that inputs with related errors need the whole covariance, not the variances
 ## Where it is used
 
 - `propagate_wind_error_to_flux`, clause `propagate_wind_error`: wrong answer (needs linear_regime = True; declared False).
+- `rank_qg_parameter_sensitivity`, clause `rank_qg_parameters`: wrong answer (asked for share_of_output_variance; it gives spread_through_a_function).
 
 ## In GeoStack
 

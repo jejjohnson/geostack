@@ -272,6 +272,7 @@
   settings: {family: gaussian, trend: none, draws: 4000}
   satisfies:
     - {question: distribution, requirement: calibrated_interval}
+    - {question: distribution, requirement: approximate_posterior}
   costs:
     # K draws, each L gradient evaluations.
     time: {expr: "K*L*p*10*n", basis: illustrative}
