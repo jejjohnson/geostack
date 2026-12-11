@@ -293,7 +293,7 @@ Each of these is a paper of its own, and none blocks v1.
 
 - **Data and code are final at submission.** In 2026 they were not supplementary material, so the data freeze is a hard milestone.
 - **Croissant with Responsible AI metadata.** Written as the archive is built, not after.
-- **Double-blind by default.** The stack's repositories are public, so the benchmark gets its own anonymized repository and dataset from M0, with no stack-specific names or issue references.
+- **Double-blind by default.** The stack's repositories are public, so the submission needs an anonymized repository and dataset with no stack-specific names or issue references. Until then MethaneBench lives in [geobench](https://github.com/jejjohnson/geobench) (decided 11 Dec 2026): its cards under `suites/sources/` and its scorer under `scorer/`, which imports nothing from the stack, so the anonymized repository is a copy of the scorer, the card files and the frozen data.
 - **A team.** In 2026, 25.8% of E&D submissions were accepted and single-author papers had the lowest acceptance rate (7%). Each v1 card gets an owner: the WRF-LES and controlled-release anchors, the external detection and quantification baselines, the persistence baselines, and the dataset and its metadata.
 - **Our own prose and checked references.** The manuscript is written by its authors, and every reference is checked against its publisher's record before submission.
 
@@ -303,13 +303,13 @@ The 2027 call is not out, so the dates assume a deadline in early May, as in 202
 
 | Milestone | By | Holds |
 |---|---|---|
-| M0 framework frozen | 31 Dec 2026 | the name; the v1 cards, contracts and shortcuts; the false-alarm likelihood and the identifiability check; the licence split; co-authors and card owners; the anonymized repository |
+| M0 framework frozen | 31 Dec 2026 | the name; the v1 cards, contracts and shortcuts; the false-alarm likelihood and the identifiability check; the licence split; co-authors and card owners |
 | (schema frozen) | 15 Jan 2027 | the card schema and the prediction-file format; data generation starts on it |
 | M1 scorer | 31 Jan 2027 | the standalone scorer: detection (POD, false alarms per area), proper scores, coverage, SBC with randomized ranks, contrasts and resolving power |
 | M2 data v1 frozen | 28 Feb 2027 | the nature run with $\mathcal{O}$, structured noise and the WRF-LES rung, the hybrid scenes, the anchors, Croissant; sized by the resolving-power check |
 | M3 baselines | 31 Mar 2027 | every baseline in the table above; open weights |
 | M4 results frozen | 15 Apr 2027 | the five figures; contrasts, twin-ladder gaps, cascade attribution |
-| Submission | early May 2027 | the paper, final data and code, the leaderboard page |
+| Submission | early May 2027 | the paper, final data and code, the leaderboard page; the anonymized repository, copied from geobench |
 
 The data is generated once, from pinned commits of plumax and radtrax, and the scorer reads files, so the stack's ongoing reorganisation does not sit on the critical path. If anything slips, we cut the emulator rungs first, then `atm.ch4.detect`, and keep `atm.ch4.persistency`, the hybrid scenes and the controlled releases. If February slips badly, the fallback is to publish the full physics study in a geoscience journal (AMT or ESSD) and bring a smaller, fully anchored benchmark to NeurIPS.
 
