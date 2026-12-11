@@ -97,6 +97,10 @@ project:
             - file: docs/courses/course_data_structures.md
             - file: docs/courses/course_algorithms.md
             - file: docs/courses/course_databases.md
+              children:
+                - file: docs/courses/course_databases_ch2.md
+                - file: docs/courses/course_databases_ch18.md
+                - file: docs/courses/course_databases_ch19.md
             - file: docs/courses/course_orchestration.md
             - file: docs/courses/course_engineering.md
         - title: Delivery
@@ -265,6 +269,7 @@ project:
             - file: docs/design/extremes/extremes_analysis.md
         - file: docs/design/courses_migration.md
         - file: docs/design/artifacts_migration.md
+        - file: docs/design/course_built_chapters.md
         - file: docs/design/decisions.md
     - title: Reports
       children:
