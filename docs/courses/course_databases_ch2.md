@@ -154,15 +154,29 @@ It is fine as long as it is rebuilt from the normalised tables and nobody ever w
 Now we can arrange the tables around the questions people actually ask, which almost always have the same shape: *how many days above 40 °C, per comunidad, per summer*.
 A **star schema** puts the measurements in the middle, in a **fact table** with one row per reading, and puts what the readings are about around them, in **dimension tables**: station, province, variable and provider.
 
-```text
-           province ── comunidad
-              │
-           station ── provider
-              │
-   variable ─ OBS ─ date
-              │
-            flags, unit
-```
+(fig-course-databases-ch2-built-star)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-co-star" aria-label="The star schema of the station archive: the obs fact table in the middle, joined to the station, variable and date; the station joined to its province and provider">
+<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 1 / 3"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">province</span><span class="gs-co-star-cols"><span class="gs-co-star-key">province_id</span> · name · comunidad</span></div>
+<div class="gs-co-star-v" style="grid-area: 2 / 3"></div>
+<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 3 / 3"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">station</span><span class="gs-co-star-cols"><span class="gs-co-star-key">station_key</span> · provider_id · indicativo · name · province_id</span></div>
+<div class="gs-co-star-h" style="grid-area: 3 / 4"></div>
+<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 3 / 5"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">provider</span><span class="gs-co-star-cols"><span class="gs-co-star-key">provider_id</span> · name · licence</span></div>
+<div class="gs-co-star-v" style="grid-area: 4 / 3"></div>
+<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 5 / 1"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">variable</span><span class="gs-co-star-cols"><span class="gs-co-star-key">variable_id</span> · unit · description</span></div>
+<div class="gs-co-star-h" style="grid-area: 5 / 2"></div>
+<div class="gs-co-star-box gs-co-star-fact" style="grid-area: 5 / 3"><span class="gs-co-star-role">fact</span><span class="gs-co-star-name">obs</span><span class="gs-co-star-cols"><span class="gs-co-star-key">station_key · date · variable_id</span> · value · flag</span></div>
+<div class="gs-co-star-h" style="grid-area: 5 / 4"></div>
+<div class="gs-co-star-box gs-co-star-dim gs-co-star-planned" style="grid-area: 5 / 5"><span class="gs-co-star-role">dimension, not built here</span><span class="gs-co-star-name">date</span><span class="gs-co-star-cols">day · month · summer</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+The star of the station archive. The fact table, `obs`, holds one row per station, day and variable, keyed by all three (highlighted); the dimensions around it hold what the readings are about, and the station carries its own province and provider. The date is a plain column in this chapter, so its dimension is dashed: it is the first one an analytical store adds, for months and summers.
+:::
+::::
 
 The dimensions are small, and they carry the metadata that keeps numbers honest.
 The unit of each variable lives on the variable row (°C), the licence on the provider row, and the province hierarchy that later roll-ups climb ([chapter 9](#course-databases-ch9)) on the province rows:

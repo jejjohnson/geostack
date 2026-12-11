@@ -34,16 +34,29 @@ The databases course has 26 cards on one page of about 3,600 lines; building eve
 A page per chapter keeps the syllabus as a map and lets each chapter be read, linked and revised on its own.
 The Operators course already does this for three chapters ([](#course-operators-ch1-built) is one).
 
-```text
-course_databases.md            the syllabus: one card per chapter
-│  card 2 ──── "This chapter is built" ────┐
-│  card 18 ─── "This chapter is built" ──┐ │
-│  …                                     │ │
-│                                        ▼ ▼
-├── course_databases_ch2.md    a built chapter, in the format below
-├── course_databases_ch18.md
-└── course_databases_ch19.md
-```
+(fig-design-built-chapters-workflow)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow" aria-label="How a chapter is built: from the card and its sources, to the problem, the build run first, the prose, the render, and the merge">
+<div class="gs-step gs-step-data"><span class="gs-name">The card and its sources</span><span class="gs-q">the chapter card, the course's running example and conventions, any dropdown or doc it absorbs</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-describe"><span class="gs-name">The problem</span><span class="gs-q">a concrete situation on the running example that the chapter will answer</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-physics"><span class="gs-name">The build, run first</span><span class="gs-q">every number on the page comes from this run; a surprise becomes a pitfall</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name">The prose</span><span class="gs-q">the template filled in: each idea in paragraphs, the code inside them</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-assemble"><span class="gs-name">Rendered for review</span><span class="gs-q">built with the site's theme and read as a page before anything merges</span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-orch gs-step-dashed"><span class="gs-name">Merged</span><span class="gs-q">only when asked; the card links the built page</span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+How a chapter is built, in the order the `build-course-chapter` skill follows. The course page stays the syllabus; each built chapter is a page of its own beside it (`course_<course>_ch<N>.md`), linked from its card.
+:::
+::::
 
 (design-built-chapters-format)=
 ## The format
@@ -66,6 +79,10 @@ The template, `docs/templates/built-chapter.md`, gives the shape and the `build-
 Every idea is explained in sentences; a bold term appears once, inside the sentence that defines it.
 Bold-label fragments, tables standing in for explanations, and a folded block of code followed by a table of results are what this format replaces: the pilot's first draft was written that way and read as scaffolding.
 Equations are introduced by a sentence and followed by a "where …" clause and one "Intuitively, …" sentence.
+**Figures.**
+A diagram is an HTML figure in the site's kit, never a Unicode or ASCII drawing in a text block: a labelled `gs-figure` with raw HTML, from the shared classes (`gs-flow`, `gs-step`, `gs-arrow`, …) or a `gs-co-` class added to `geostack.css`, with a caption that says what to notice ([](#fig-course-databases-ch2-built-star) is one).
+It uses the colour tokens, so it reads in both themes, and it fits a 390 px phone.
+
 The voice is the stack author's teaching voice: "we" walking the reader through, "I" for a judgement, plain words, sentences of uneven length, parentheses for glosses, and no em dashes.
 
 (design-built-chapters-rules)=

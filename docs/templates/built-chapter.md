@@ -93,6 +93,30 @@ it, followed by a "where ..." clause and an "Intuitively, ..." sentence. -->
 where <each symbol not yet defined>.
 Intuitively, <what it says in words>.
 
+<!-- A diagram is an HTML figure in the site's kit, never a Unicode or ASCII
+text block: a labelled {div} of class gs-figure holding raw HTML (gs-flow,
+gs-step, gs-arrow, gs-split, gs-pair, or a gs-co- class of its own in
+docs/assets/geostack.css), then a gs-figcap that says what to see in it. It
+uses the colour tokens so it reads in both themes, and fits a 390 px phone.
+See "How a figure is built" in docs/design/courses_migration.md, and the star
+in course_databases_ch2.md. -->
+
+(fig-course-<course>-ch<N>-built-<name>)=
+::::{div}
+:class: gs-figure
+
+<div class="gs-flow" aria-label="<what the figure shows, in words>">
+<div class="gs-step gs-step-data"><span class="gs-name"><first box></span><span class="gs-q"><what it holds></span></div>
+<div class="gs-arrow"></div>
+<div class="gs-step gs-step-fit"><span class="gs-name"><second box></span><span class="gs-q"><what it holds></span></div>
+</div>
+
+:::{div}
+:class: gs-figcap
+<What the figure shows, and what to notice in it.>
+:::
+::::
+
 (course-<course>-ch<N>-built-<third-idea>)=
 ## <Third idea>
 

@@ -64,6 +64,14 @@ it read well:
   build and the line that matters), then say what running it gave, with the
   numbers, and what that means for the problem. No folded build dump with a
   results table.
+- **Diagrams are HTML figures, never Unicode or ASCII text.** Use the
+  site's kit: a labelled `{div}` of class `gs-figure` with raw HTML inside
+  (`gs-flow`, `gs-step`, `gs-arrow`, `gs-split`, `gs-pair`), and a
+  `gs-figcap`. A shape the kit lacks gets a `gs-co-` class of its own in
+  `docs/assets/geostack.css`, built from the colour tokens so it reads in
+  both themes, and fitting a 390 px phone (the star schema in
+  `course_databases_ch2.md` is one). The rules are in "How a figure is
+  built" in `docs/design/courses_migration.md`.
 - **Equations** are introduced by a sentence, followed by "where …" for any
   symbol not yet defined and one sentence starting "Intuitively,".
 - **The voice** is Eman's teaching voice: "we" walking the reader through,
