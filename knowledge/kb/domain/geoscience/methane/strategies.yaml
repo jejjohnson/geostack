@@ -41,7 +41,13 @@
       preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
   costs:
     time: {expr: "4*P", basis: illustrative}
-    memory: {expr: "2*P", basis: illustrative}
+    memory:
+      expr: "1.17*P"
+      basis: measured
+      form: "P"
+      source: "the column mass and the plume mask"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     # plumax's default for IMEEstimate (uncertainty_fraction), which its docstring takes
     # from Varon et al. (2018), Table 3. It is a total for the method, so it already holds
     # some wind error, and the chain counts the declared wind uncertainty on top of it.
@@ -97,7 +103,13 @@
       preconditions: {wind_direction_known: true, wind_uncertainty_declared: true}
   costs:
     time: {expr: "10*P", basis: illustrative}
-    memory: {expr: "2*P", basis: illustrative}
+    memory:
+      expr: "2.14*P"
+      basis: measured
+      form: "P"
+      source: "the column mass, the plume mask and their product"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: "0.20", basis: illustrative}
   # Where the bench exercised it. The bias it found is the mask's, as for the mass enhancement.
   # A transect on a tip of the mask reads only the cells the mask was grown by: with two

@@ -154,14 +154,20 @@
     - {question: point_value, requirement: stable_least_squares}
   costs:
     time: {expr: "10*m*n**2", basis: illustrative}
-    memory: {expr: "3*m*n", basis: illustrative}
+    memory:
+      expr: "4.97*(m*n)"
+      basis: measured
+      form: "m*n"
+      source: "the matrix and its thin factors"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness]
   notations:
     tex:
       - "\\hat{\\vect{x}} = \\sum_{i=1}^{k} \\frac{\\vect{u}_i^\\top \\vect{y}}{\\sigma_i} \\vect{v}_i"
-    numpy: "estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]"
+    numpy: "left, stretch, patterns = np.linalg.svd(A, full_matrices=False); estimate = (left[:, :k].T @ observed / stretch[:k]) @ patterns[:k]"
   sources:
     - "Hansen (2010), Discrete Inverse Problems, SIAM"
 
@@ -194,7 +200,13 @@
   costs:
     # the normal matrix, m n², then its factor, n³ / 3
     time: {expr: "m*n**2 + n**3 / 3", basis: illustrative}
-    memory: {expr: "n**2", basis: illustrative}
+    memory:
+      expr: "1.32*(m*n)"
+      basis: measured
+      form: "m*n"
+      source: "the matrix, and the normal matrix and right side it gives"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [non_uniqueness]

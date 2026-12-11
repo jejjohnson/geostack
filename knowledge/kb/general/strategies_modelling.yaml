@@ -183,7 +183,13 @@
       preconditions: {away_from_equator: true}
   costs:
     time: {expr: "10*N", basis: illustrative}
-    memory: {expr: "4*N", basis: illustrative}
+    memory:
+      expr: "5*N"
+      basis: measured
+      form: "N"
+      source: "the height, its two slopes and the two currents"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: [cell]}
   requires: [dynamical_balance, error_propagation]

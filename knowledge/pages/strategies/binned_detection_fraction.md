@@ -40,7 +40,7 @@ Settings: `bins` = `10`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n` | illustrative |
-| memory | `n` | illustrative |
+| memory | `3.02*n` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

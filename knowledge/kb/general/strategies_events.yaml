@@ -168,7 +168,7 @@
   notations:
     tex:
       - '\ell_t(k) = \op{argmax}_j \vert R_t(k) \cap R_{t-1}(j) \vert'
-    numpy: "overlap = np.bincount(previous.ravel() * kmax + current.ravel()).reshape(kmax, kmax)"
+    numpy: "overlap = np.bincount(previous.ravel() * kmax + current.ravel(), minlength=kmax * kmax).reshape(kmax, kmax)"
   sources:
     - "Chelton, Schlax and Samelson (2011), Prog. Oceanogr. 91, 167–216"
 

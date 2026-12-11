@@ -37,7 +37,7 @@ present(q) = [q ∈ K]
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `2*n + 2*m` | illustrative |
-| memory | `3*n` | illustrative |
+| memory | `11*n + 6.15*m` | measured, `python` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `0.0` | derived: it looks each value up in a set of the stored values themselves |
 
 ## Where it is used
@@ -48,7 +48,7 @@ present(q) = [q ∈ K]
 - `deduplicate_delivered_detections`, clause `keep_latest_version`: wrong answer (asked for one_row_per_key; it gives no_false_negatives).
 - `estimate_heat_return_period`, clause `keep_cluster_peaks`: wrong answer (asked for one_per_cluster; it gives no_false_negatives).
 - `find_heatwave_events`, clause `keep_persistent_heat`: wrong answer (asked for all_that_pass; it gives no_false_negatives).
-- `find_new_offered_scenes`, clause `check_offers_against_archive`: infeasible (declared memory 48.0 GB is over the platform).
+- `find_new_offered_scenes`, clause `check_offers_against_archive`: infeasible (declared memory 176.2 GB is over the platform).
 - `find_scenes_over_site`, clause `keep_scenes_in_month`: wrong answer (asked for key_in_range; it gives no_false_negatives).
 - `group_detections_into_sources`, clause `flag_new_sources`: wrong answer (asked for none_within_radius; it gives no_false_negatives).
 - `invert_basin_emissions`, clause `select_valid_soundings`: wrong answer (asked for all_that_pass; it gives no_false_negatives).

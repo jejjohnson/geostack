@@ -134,7 +134,13 @@
     - {question: point_value, requirement: mean_of_a_sample}
   costs:
     time: {expr: "n", basis: illustrative}
-    memory: {expr: "n", basis: illustrative}
+    memory:
+      expr: "19 + 1*n"
+      basis: measured
+      form: ["1", "n"]
+      source: "the values, and a fixed cost of the call"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy, detection_limit]

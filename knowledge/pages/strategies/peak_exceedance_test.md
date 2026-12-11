@@ -39,7 +39,7 @@ Settings: `false_alarm_rate` = `None`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `3*P` | illustrative |
-| memory | `P` | illustrative |
+| memory | `3*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it

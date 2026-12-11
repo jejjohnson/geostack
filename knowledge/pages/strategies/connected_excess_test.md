@@ -49,7 +49,7 @@ Settings: `false_alarm_rate` = `None`, `k` = `2.0`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `20*P*(S + 1)` | illustrative |
-| memory | `2*P` | illustrative |
+| memory | `4*P` | measured, `scipy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where the bench exercised it

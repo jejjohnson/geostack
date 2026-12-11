@@ -1100,7 +1100,13 @@
     - {question: cardinality, requirement: exact_count}
   costs:
     time: {expr: "3*n", basis: illustrative}
-    memory: {expr: "3*n", basis: illustrative}
+    memory:
+      expr: "2.43*n"
+      basis: measured
+      form: "n"
+      source: "the values and their sorted copy"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy:
       expr: "0.0"
       basis: derived

@@ -208,7 +208,13 @@
       preconditions: {independent_errors: true}
   costs:
     time: {expr: "2*n*p**2", basis: illustrative}
-    memory: {expr: "n*p", basis: illustrative}
+    memory:
+      expr: "2.05*(n*p)"
+      basis: measured
+      form: "n*p"
+      source: "the features and LAPACK's working copy of them"
+      evidence: geobench/costs/second_batch.json
+      notation: numpy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
@@ -787,7 +793,13 @@
   costs:
     # T steps, each a departure point and an interpolation per cell
     time: {expr: "40*T*P", basis: illustrative}
-    memory: {expr: "3*P", basis: illustrative}
+    memory:
+      expr: "7.14*P"
+      basis: measured
+      form: "P"
+      source: "the field, its spline coefficients and the departure points"
+      evidence: geobench/costs/second_batch.json
+      notation: scipy
     accuracy: {expr: data_dependent, basis: data_dependent}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []

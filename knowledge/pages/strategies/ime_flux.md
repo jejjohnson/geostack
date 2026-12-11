@@ -56,7 +56,7 @@ Settings: `length` = `downwind_extent`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `4*P` | illustrative |
-| memory | `2*P` | illustrative |
+| memory | `1.17*P` | measured, `numpy` notation, in `geobench/costs/second_batch.json` |
 | accuracy | `0.5` | code default |
 
 ## Where the bench exercised it
