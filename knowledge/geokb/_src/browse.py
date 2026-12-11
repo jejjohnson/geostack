@@ -450,8 +450,8 @@ def progress(
     readings: dict[str, int] = {}
     for sentence in by_part(knowledge_base, "sentence"):
         for parse in sentence["parses"]:
-            status = parse.get("status") or "not said"
-            readings[status] = readings.get(status, 0) + 1
+            reading = parse.get("status") or "not said"
+            readings[reading] = readings.get(reading, 0) + 1
     chapters: dict[str, dict[str, Any]] = {}
     for name, pages in taught.items():
         for page in pages:

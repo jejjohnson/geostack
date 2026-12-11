@@ -116,3 +116,11 @@ def test_the_grammar_counts_what_the_literature_exercises(knowledge_base, data):
     # retrieve is used by the methane sentences, and so is the core verb it narrows
     assert "retrieve" not in used["missing"]
     assert "inversion" not in used["missing"]
+
+
+def test_the_links_are_counted_by_status(knowledge_base):
+    record = browse.progress(knowledge_base, {})
+    links = entries.by_part(knowledge_base, "implementation")
+    # the readings of the sentences once took this name over
+    assert sum(record["links"]["status"].values()) == len(links)
+    assert set(record["links"]["status"]) <= {"read", "run", "not_found"}
