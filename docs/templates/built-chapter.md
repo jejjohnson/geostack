@@ -98,8 +98,12 @@ text block: a labelled {div} of class gs-figure holding raw HTML (gs-flow,
 gs-step, gs-arrow, gs-split, gs-pair, or a gs-co- class of its own in
 docs/assets/geostack.css), then a gs-figcap that says what to see in it. It
 uses the colour tokens so it reads in both themes, and fits a 390 px phone.
-See "How a figure is built" in docs/design/courses_migration.md, and the star
-in course_databases_ch2.md. -->
+See "How a figure is built" in docs/design/courses_migration.md.
+A diagram with real geometry (a schema with connectors, a timeline) is a
+drawn SVG pair instead, written by a make_svgs.py beside it and shown with
+{image} directives classed gs-only-light and gs-only-dark: the ER star of
+course_databases_ch2.md and its docs/images/course_databases_ch2/make_svgs.py.
+mystmd strips inline <svg>. -->
 
 (fig-course-<course>-ch<N>-built-<name>)=
 ::::{div}

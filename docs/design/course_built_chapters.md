@@ -80,7 +80,8 @@ Every idea is explained in sentences; a bold term appears once, inside the sente
 Bold-label fragments, tables standing in for explanations, and a folded block of code followed by a table of results are what this format replaces: the pilot's first draft was written that way and read as scaffolding.
 Equations are introduced by a sentence and followed by a "where …" clause and one "Intuitively, …" sentence.
 **Figures.**
-A diagram is an HTML figure in the site's kit, never a Unicode or ASCII drawing in a text block: a labelled `gs-figure` with raw HTML, from the shared classes (`gs-flow`, `gs-step`, `gs-arrow`, …) or a `gs-co-` class added to `geostack.css`, with a caption that says what to notice ([](#fig-course-databases-ch2-built-star) is one).
+A diagram is an HTML figure in the site's kit, never a Unicode or ASCII drawing in a text block: a labelled `gs-figure` with raw HTML, from the shared classes (`gs-flow`, `gs-step`, `gs-arrow`, …) or a `gs-co-` class added to `geostack.css`, with a caption that says what to notice.
+A diagram that needs real geometry (a schema whose connectors run from one column to another, a timeline) is drawn as SVG by a `make_svgs.py` beside it, in a light and a dark file with the colour tokens baked in, and the page shows the one that matches the theme; [](#fig-course-databases-ch2-built-star) is one, and mystmd's sanitiser is why it cannot be inline SVG.
 It uses the colour tokens, so it reads in both themes, and it fits a 390 px phone.
 
 The voice is the stack author's teaching voice: "we" walking the reader through, "I" for a judgement, plain words, sentences of uneven length, parentheses for glosses, and no em dashes.

@@ -69,9 +69,19 @@ it read well:
   (`gs-flow`, `gs-step`, `gs-arrow`, `gs-split`, `gs-pair`), and a
   `gs-figcap`. A shape the kit lacks gets a `gs-co-` class of its own in
   `docs/assets/geostack.css`, built from the colour tokens so it reads in
-  both themes, and fitting a 390 px phone (the star schema in
-  `course_databases_ch2.md` is one). The rules are in "How a figure is
-  built" in `docs/design/courses_migration.md`.
+  both themes, and fitting a 390 px phone. The rules are in "How a figure
+  is built" in `docs/design/courses_migration.md`.
+- **A diagram with real geometry** (a schema with connectors, a timeline, a
+  graph) is drawn as SVG instead: a `make_svgs.py` in
+  `docs/images/<page>/` writes a light and a dark file with the colour
+  tokens of `geostack.css` baked in, and the page shows them with two
+  `{image}` directives classed `gs-only-light` and `gs-only-dark` inside a
+  `gs-co-er-scroll` div (it scrolls sideways on a phone instead of
+  shrinking its text). mystmd strips inline `<svg>`, and a raw `<img>` is
+  not copied into the site, so use `{image}`. The entity-relationship star
+  of `course_databases_ch2.md` is the example. Look at the render, and
+  draw it again if it only boxes things up without showing how they
+  connect.
 - **Equations** are introduced by a sentence, followed by "where …" for any
   symbol not yet defined and one sentence starting "Intuitively,".
 - **The voice** is Eman's teaching voice: "we" walking the reader through,

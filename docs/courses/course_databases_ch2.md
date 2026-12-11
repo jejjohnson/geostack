@@ -158,23 +158,23 @@ A **star schema** puts the measurements in the middle, in a **fact table** with 
 ::::{div}
 :class: gs-figure
 
-<div class="gs-co-star" aria-label="The star schema of the station archive: the obs fact table in the middle, joined to the station, variable and date; the station joined to its province and provider">
-<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 1 / 3"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">province</span><span class="gs-co-star-cols"><span class="gs-co-star-key">province_id</span> · name · comunidad</span></div>
-<div class="gs-co-star-v" style="grid-area: 2 / 3"></div>
-<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 3 / 3"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">station</span><span class="gs-co-star-cols"><span class="gs-co-star-key">station_key</span> · provider_id · indicativo · name · province_id</span></div>
-<div class="gs-co-star-h" style="grid-area: 3 / 4"></div>
-<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 3 / 5"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">provider</span><span class="gs-co-star-cols"><span class="gs-co-star-key">provider_id</span> · name · licence</span></div>
-<div class="gs-co-star-v" style="grid-area: 4 / 3"></div>
-<div class="gs-co-star-box gs-co-star-dim" style="grid-area: 5 / 1"><span class="gs-co-star-role">dimension</span><span class="gs-co-star-name">variable</span><span class="gs-co-star-cols"><span class="gs-co-star-key">variable_id</span> · unit · description</span></div>
-<div class="gs-co-star-h" style="grid-area: 5 / 2"></div>
-<div class="gs-co-star-box gs-co-star-fact" style="grid-area: 5 / 3"><span class="gs-co-star-role">fact</span><span class="gs-co-star-name">obs</span><span class="gs-co-star-cols"><span class="gs-co-star-key">station_key · date · variable_id</span> · value · flag</span></div>
-<div class="gs-co-star-h" style="grid-area: 5 / 4"></div>
-<div class="gs-co-star-box gs-co-star-dim gs-co-star-planned" style="grid-area: 5 / 5"><span class="gs-co-star-role">dimension, not built here</span><span class="gs-co-star-name">date</span><span class="gs-co-star-cols">day · month · summer</span></div>
-</div>
+:::{div}
+:class: gs-co-er-scroll
+
+```{image} ../images/course_databases_ch2/er_star-light.svg
+:class: gs-only-light
+:alt: Entity-relationship diagram of the station archive's star schema: the obs fact table in the middle, keyed by station_key, date and variable_id, references station, variable and date; station references province and provider; the date dimension is dashed, not built in this chapter
+```
+
+```{image} ../images/course_databases_ch2/er_star-dark.svg
+:class: gs-only-dark
+:alt: Entity-relationship diagram of the station archive's star schema: the obs fact table in the middle, keyed by station_key, date and variable_id, references station, variable and date; station references province and provider; the date dimension is dashed, not built in this chapter
+```
+:::
 
 :::{div}
 :class: gs-figcap
-The star of the station archive. The fact table, `obs`, holds one row per station, day and variable, keyed by all three (highlighted); the dimensions around it hold what the readings are about, and the station carries its own province and provider. The date is a plain column in this chapter, so its dimension is dashed: it is the first one an analytical store adds, for months and summers.
+The star of the station archive. The fact table `obs` holds one row per station, day and variable, and its key is all three columns together. Every edge runs from a foreign-key row to the key it references, with the crow's foot on the side that has many rows: many readings at one station, many stations in one province. The station's natural key (provider and *indicativo*, marked NK) is what makes a reload safe. The date dimension is dashed because this chapter keeps the date as a plain column; it is the first dimension an analytical store adds, for months and summers.
 :::
 ::::
 
