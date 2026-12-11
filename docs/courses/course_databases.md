@@ -962,6 +962,10 @@ matchup = duckdb.sql("""
 
 A drifter, an aircraft and a satellite all move while they measure. Their data is a path through space and time, and the first question is nearly always: which of them passed here, and when?
 
+:::{seealso}
+This chapter is built: [the station that climbed 240 m](#course-databases-ch7-built) teaches it on the station archive, from sites valid over intervals to satellite footprints with times, trajectories in time order and the antimeridian, with a build that runs and exercises.
+:::
+
 Builds on
 : [3 · Snapshots: reference data](#course-databases-ch3); [4 · Fixed sites, changing values: time series](#course-databases-ch4)
 
@@ -1106,6 +1110,10 @@ FROM hot GROUP BY station_id, run_key HAVING count(*) >= 3
 
 Facilities sit in basins, basins in countries, and a country's emissions are the sum of its facilities'. Hierarchies make rolling up and drilling down a query instead of a spreadsheet exercise.
 
+:::{seealso}
+This chapter is built: [the national figure built from regional summaries](#course-databases-ch9-built) teaches it on the station archive, from ROLLUP and drill-down to additive and non-additive measures, multiscale keys and stale roll-ups, with a build that runs and exercises.
+:::
+
 Builds on
 : [2 · Schema design: keys, normalisation and star schemas](#course-databases-ch2); [3 · Snapshots: reference data](#course-databases-ch3)
 
@@ -1249,6 +1257,10 @@ How an engine turns a declarative question into a plan, then the two kinds of qu
 **Core** · push-down, join algorithms, EXPLAIN · stages 4 · Events
 
 You say what you want; the database decides how to get it, the way a taxi driver picks the route. Reading the route it chose, the plan, is how you find out why a query is slow.
+
+:::{seealso}
+This chapter is built: [the same question, forty times slower](#course-databases-ch11-built) teaches it on the station archive, from push-down and reading a plan to the three join algorithms, statistics and functions on indexed columns, with a build that runs and exercises.
+:::
 
 Builds on
 : [1 · Tables and the core operations: SQL and pandas side by side](#course-databases-ch1)
@@ -2595,5 +2607,5 @@ Left out: the artifact's notes on how it changed from its draft (its changes sec
 Not linked, because their pages are not on this site yet: nothing.
 The sketches' library calls are unchecked against any version and nothing in them was run, as the artifact says.
 The plume-watch dropdowns come from the concept docs of 9–11 December 2026, folded in on 11 December 2026 ([](#am-group-h)): Relational records (`VPqGGPbUN6eUsVTizK13Mc`), chapters 1–5 and 8; ORMs and the data layer (`JCBngkqHfm8px9ztrPNDPY`), chapters 1–6 and 8; Versioning, provenance and observability (`NZoeEKq2HWV8Q2t8TPxnVm`), chapter 4. Each chapter of a doc became one dropdown, with its concepts, trade-offs, example, pitfall and exercise in the doc's wording; its "builds on" line and the doc's introduction, tools list and capstone were left out, and its references to other chapters became links to the dropdowns they now live in.
-Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed.
+Later the same day chapters 2, 18 and 19 were built as pages of their own ([](#design-built-chapters)); the dropdowns of those three cards moved into them. Chapters 8, 13 and 17 followed the same afternoon, and the dropdowns of their cards moved into them too. Chapters 0, 1 and 3 began the course-by-course pass on 11 December 2026, and chapter 1's dropdown moved into its page; chapters 4, 5 and 6 followed, then 7, 9 and 11.
 :::

@@ -127,6 +127,9 @@ The voice is the stack author's teaching voice: "we" walking the reader through,
 | Databases 0 · Why databases | `course_databases_ch0.md` | built, merged |
 | Databases 1 · Tables and the core operations | `course_databases_ch1.md` | built, merged |
 | Databases 3 · Snapshots: reference data | `course_databases_ch3.md` | built, merged |
-| Databases 4 · Fixed sites, changing values: time series | `course_databases_ch4.md` | built, in review |
-| Databases 5 · Fields over time: datacubes | `course_databases_ch5.md` | built, in review |
-| Databases 6 · Model runs and states | `course_databases_ch6.md` | built, in review |
+| Databases 4 · Fixed sites, changing values: time series | `course_databases_ch4.md` | built, merged |
+| Databases 5 · Fields over time: datacubes | `course_databases_ch5.md` | built, merged |
+| Databases 6 · Model runs and states | `course_databases_ch6.md` | built, merged |
+| Databases 7 · Moving objects | `course_databases_ch7.md` | built, in review |
+| Databases 9 · Hierarchies | `course_databases_ch9.md` | built, in review |
+| Databases 11 · Query processing | `course_databases_ch11.md` | built, in review |

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 402" width="780" height="402" role="img" aria-label="Heatwave days per station for five comunidades as bars as wide as their station counts, with the pooled mean at 13.85 days and the mean of comunidad means at 11.80.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e3eaee; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #94a4ac; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #94a4ac; }
+.axis { stroke: #2a363d; stroke-width: 1.2; }
+.grid { stroke: #2a363d; stroke-width: 1; stroke-dasharray: 2 3; }
+.tick { font-size: 10px; fill: #94a4ac; }
+.legend { font-size: 11px; fill: #94a4ac; }
+.bar { fill: #2f2618; stroke: #d79f50; stroke-width: 1.4; }
+.name { font-size: 11px; font-weight: 650; fill: #d79f50; }
+.pool { stroke: #55b9aa; stroke-width: 2.2; }
+.mom { stroke: #e07a62; stroke-width: 2.2; stroke-dasharray: 7 4; }
+.lpool { font-size: 11px; font-weight: 650; fill: #55b9aa; }
+.lmom { font-size: 11px; font-weight: 650; fill: #e07a62; }
+</style>
+<text class="kicker" x="16" y="22">HEATWAVE DAYS PER STATION · SUMMER 2022 · 511 STATIONS</text>
+<text class="title" x="16" y="42">A mean of means counts comunidades, not stations</text>
+<text class="sub" x="16" y="60">Each bar is as wide as its number of stations; the national mean weighs the bars by area.</text>
+<line class="grid" x1="60" x2="590" y1="330.0" y2="330.0"/>
+<text class="tick" x="52" y="333.5" text-anchor="end">0 d</text>
+<line class="grid" x1="60" x2="590" y1="280.8" y2="280.8"/>
+<text class="tick" x="52" y="284.3" text-anchor="end">5 d</text>
+<line class="grid" x1="60" x2="590" y1="231.6" y2="231.6"/>
+<text class="tick" x="52" y="235.1" text-anchor="end">10 d</text>
+<line class="grid" x1="60" x2="590" y1="182.4" y2="182.4"/>
+<text class="tick" x="52" y="185.9" text-anchor="end">15 d</text>
+<line class="grid" x1="60" x2="590" y1="133.2" y2="133.2"/>
+<text class="tick" x="52" y="136.7" text-anchor="end">20 d</text>
+<line class="grid" x1="60" x2="590" y1="84.0" y2="84.0"/>
+<text class="tick" x="52" y="87.5" text-anchor="end">25 d</text>
+<rect class="bar" x="60.0" y="110.6" width="199.2" height="219.4" rx="2"/>
+<text class="name" x="159.6" y="346" text-anchor="middle">Andalucía</text>
+<text class="name" x="159.6" y="359" text-anchor="middle"></text>
+<text class="legend" x="159.6" y="376" text-anchor="middle">198 stations</text>
+<text class="legend" x="159.6" y="390" text-anchor="middle">22.3 d each</text>
+<rect class="bar" x="263.2" y="177.5" width="49.3" height="152.5" rx="2"/>
+<text class="name" x="287.8" y="346" text-anchor="middle">Extremadura</text>
+<text class="name" x="287.8" y="359" text-anchor="middle"></text>
+<text class="legend" x="287.8" y="376" text-anchor="middle">49 stations</text>
+<text class="legend" x="287.8" y="390" text-anchor="middle">15.5 d each</text>
+<rect class="bar" x="316.5" y="211.9" width="114.7" height="118.1" rx="2"/>
+<text class="name" x="373.8" y="346" text-anchor="middle">Castilla-</text>
+<text class="name" x="373.8" y="359" text-anchor="middle">La Mancha</text>
+<text class="legend" x="373.8" y="376" text-anchor="middle">114 stations</text>
+<text class="legend" x="373.8" y="390" text-anchor="middle">12.0 d each</text>
+<rect class="bar" x="435.1" y="255.2" width="49.3" height="74.8" rx="2"/>
+<text class="name" x="459.8" y="346" text-anchor="middle">Comunitat</text>
+<text class="name" x="459.8" y="359" text-anchor="middle">Valenciana</text>
+<text class="legend" x="459.8" y="376" text-anchor="middle">49 stations</text>
+<text class="legend" x="459.8" y="390" text-anchor="middle">7.6 d each</text>
+<rect class="bar" x="488.4" y="313.3" width="101.6" height="16.7" rx="2"/>
+<text class="name" x="539.2" y="346" text-anchor="middle">Galicia</text>
+<text class="name" x="539.2" y="359" text-anchor="middle"></text>
+<text class="legend" x="539.2" y="376" text-anchor="middle">101 stations</text>
+<text class="legend" x="539.2" y="390" text-anchor="middle">1.7 d each</text>
+<line class="axis" x1="60" x2="590" y1="330" y2="330"/>
+<line class="pool" x1="60" x2="590" y1="193.7" y2="193.7"/>
+<line class="mom" x1="60" x2="590" y1="213.9" y2="213.9"/>
+<text class="lpool" x="612" y="189.7">pooled: 13.85 d</text>
+<text class="legend" x="612" y="204.7">one vote per station</text>
+<text class="lmom" x="612" y="227.9">mean of means: 11.80 d</text>
+<text class="legend" x="612" y="242.9">one vote per comunidad</text>
+</svg>
