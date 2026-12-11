@@ -121,7 +121,9 @@ jobs:
     # index is current and it adds no name clash (tests/test_capabilities.py)
     name: Capabilities (${{ matrix.layer }})
     needs: scope
-    if: needs.scope.outputs.full == 'true' && needs.scope.outputs.capabilities == 'true'
+    if: >-
+      needs.scope.outputs.full == 'true'
+      && (needs.scope.outputs.capabilities == 'true' || needs.scope.outputs.cross == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -138,6 +140,7 @@ jobs:
           environments: ${{ matrix.layer }}
           cache: true
       - name: Check the index
+        if: needs.scope.outputs.capabilities == 'true'
         # failing lines become annotations, readable without the full log
         run: |
           set +e
