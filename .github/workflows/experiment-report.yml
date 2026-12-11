@@ -1,16 +1,22 @@
 name: Experiment Report
 
 # The DVC metrics, params and status only change with the pipeline, so the
-# comment is posted only on a PR that touches it.
+# comment is posted only on a PR that touches it: dvc.yaml, its lock and
+# pointers, and every stage's cmd, deps and params as dvc.yaml lists them
+# (keep the two in step when a stage is added).
 on:
   pull_request:
     paths:
       - "dvc.yaml"
       - "dvc.lock"
-      - "*.dvc"
+      - "**/*.dvc"
       - "configs/**"
       - "scripts/**"
       - "results/metrics/**"
+      - "docs/design/prototypes/**"
+      - "notebooks/sar_terrain_correction.py"
+      - "pixi.lock"
+      - "references/**"
       - ".github/workflows/experiment-report.yml"
 
 jobs:

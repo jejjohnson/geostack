@@ -3,11 +3,15 @@ name: CI
 # A pull request runs only the test files whose area it changes: the paths
 # each test file reads are mapped in tests/areas.py, and the Scope job picks
 # the files from the PR's diff. A docs-only or knowledge-only PR runs none of
-# them (knowledge.yml tests knowledge/). A push to main runs everything.
+# them (knowledge.yml tests knowledge/). A push to main or a manual run runs
+# everything.
 on:
   push:
     branches: [main]
   pull_request:
+  # every tier on any branch, such as a middle layer of a stack:
+  # gh workflow run ci.yml --ref <branch>
+  workflow_dispatch:
 
 permissions:
   contents: read
