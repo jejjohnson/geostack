@@ -41,7 +41,7 @@ Settings: `frame` = `7 days`.
 | Criterion | Declared | Basis |
 | --- | --- | --- |
 | time | `w*n` | illustrative |
-| memory | `n` | illustrative |
+| memory | `2.01*n` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
@@ -73,6 +73,10 @@ It builds the windows as a new last dim; the reduction over that dim is a second
 Windows are counted in elements, not in key distance.
 
 ## Other notations
+
+```numpy
+reduced = np.lib.stride_tricks.sliding_window_view(values, width).mean(axis=-1)
+```
 
 ```tex
 y_i = \bigoplus_{j \in W(i)} x_j

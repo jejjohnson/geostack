@@ -1,8 +1,10 @@
-"""Evaluating cost expressions: plain arithmetic in size symbols such as ``P*C**2``."""
+"""Evaluating cost expressions: plain arithmetic in size symbols such as ``P*C**2``,
+and ``log2`` for the forms of methods that halve or recurse (``P*log2(P)``)."""
 
 from __future__ import annotations
 
 import ast
+import math
 import operator
 from collections.abc import Mapping
 
@@ -24,8 +26,8 @@ _BINARY = {
 def evaluate(expression: str, sizes: Mapping[str, float]) -> float:
     """Evaluate an arithmetic cost expression for given sizes.
 
-    Only numbers, size symbols, ``+ - * / **`` and parentheses are accepted,
-    so an entry cannot run code.
+    Only numbers, size symbols, ``+ - * / **``, parentheses and ``log2`` of a
+    positive value are accepted, so an entry cannot run code.
 
     Args:
         expression: The cost, for example ``"P*C**2 + C**3"``.
@@ -43,6 +45,8 @@ def evaluate(expression: str, sizes: Mapping[str, float]) -> float:
         90.0
         >>> evaluate("0.10", {})
         0.1
+        >>> evaluate("3*n*log2(n)", {"n": 8})
+        72.0
         >>> evaluate("P*K", {"P": 10})  # doctest: +IGNORE_EXCEPTION_DETAIL
         Traceback (most recent call last):
         ...
@@ -64,10 +68,37 @@ def _evaluate_node(node: ast.expr, sizes: Mapping[str, float]) -> float:
         left = _evaluate_node(node.left, sizes)
         right = _evaluate_node(node.right, sizes)
         return _BINARY[type(node.op)](left, right)
+    if _is_log2(node):
+        argument = _evaluate_node(node.args[0], sizes)
+        if argument <= 0:
+            raise CostExpressionError(f"log2 of {argument}, not a positive size")
+        # log₂ x
+        return math.log2(argument)
     raise CostExpressionError(f"not plain arithmetic: {ast.unparse(node)!r}")
 
 
+def _is_log2(node: ast.expr) -> bool:
+    """Whether a node is ``log2(x)``, the one function a cost may call."""
+    return (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "log2"
+        and len(node.args) == 1
+        and not node.keywords
+    )
+
+
 def symbols(expression: str) -> set[str]:
-    """Return the size symbols an expression uses."""
+    """Return the size symbols an expression uses.
+
+    Examples:
+        >>> sorted(symbols("P*log2(P) + w"))
+        ['P', 'w']
+    """
     tree = ast.parse(str(expression), mode="eval")
-    return {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    calls = {id(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
+    return {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and id(node) not in calls
+    }

@@ -71,12 +71,25 @@
   satisfies:
     - {question: assignment, requirement: latest_at_or_before}
   costs:
-    time: {expr: "20*nl + 20*nr", basis: illustrative}
-    memory: {expr: "nl + nr", basis: illustrative}
+    time:
+      expr: "14.6*(nl + nr)"
+      basis: measured
+      form: "nl + nr"
+      source: "Knuth (1998), The Art of Computer Programming 3, 2nd ed., §5.2.4: one merge of two sorted runs, which a stable sort of their concatenation finds"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "5.25*(nl + nr)"
+      basis: measured
+      form: "nl + nr"
+      source: "the two records, their merged order and the partners"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    numpy: "times = np.r_[right_time, left_time]; from_left = np.r_[np.zeros(right_time.size, bool), np.ones(left_time.size, bool)]; order = np.argsort(times, kind='stable'); seen = np.cumsum(~from_left[order]) - 1; partner = np.empty(left_time.size, int); partner[order[from_left[order]] - right_time.size] = seen[from_left[order]]"
     tex:
       - "j(i) = \\mathrm{argmax}_j \\{ t_j : t_j \\le t_i \\}"
     pandas: "pd.merge_asof(left, right, on='time', tolerance=pd.Timedelta('30min'))"
@@ -179,11 +192,18 @@
   costs:
     # w values in each window, read again for every row
     time: {expr: "w*n", basis: illustrative}
-    memory: {expr: "n", basis: illustrative}
+    memory:
+      expr: "2.01*n"
+      basis: measured
+      form: "n"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: []}
   requires: []
   notations:
+    numpy: "reduced = np.lib.stride_tricks.sliding_window_view(values, width).mean(axis=-1)"
     tex:
       - "y_i = \\bigoplus_{j \\in W(i)} x_j"
     pandas: "series.rolling('7D').mean()"

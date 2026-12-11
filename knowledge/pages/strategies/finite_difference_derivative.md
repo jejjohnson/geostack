@@ -40,8 +40,8 @@ And that noise is amplified by one over the spacing.
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `3*P` | illustrative |
-| memory | `P` | illustrative |
+| time | `1.24*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `3*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

@@ -50,8 +50,8 @@ k ⋆ x = 𝓕⁻¹(𝓕k · 𝓕x)
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `60*P` | illustrative |
-| memory | `4*P` | illustrative |
+| time | `1.5*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `3.03*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `0.0` | illustrative |
 
 ## Where it is used
@@ -80,6 +80,12 @@ How the code differs from this entry:
 An integral operator built from a kernel function on a grid; it goes through the FFT only when the kernel is translation-invariant, and takes the taps from the kernel, not from a list.
 
 ## Other notations
+
+```numpy
+length = scipy.fft.next_fast_len(field.size + kernel.size - 1, real=True)
+full = np.fft.irfft(np.fft.rfft(field, length) * np.fft.rfft(kernel, length), length)
+smoothed = full[(kernel.size - 1) // 2:][:field.size]
+```
 
 ```tex
 k \star x = \mathcal{F}^{-1}(\mathcal{F} k \cdot \mathcal{F} x)

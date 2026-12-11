@@ -88,6 +88,11 @@ def _costs(strategy: Entry) -> str:
         if cost is None:
             continue
         basis = str(cost.get("basis", "")).replace("_", " ")
+        # where a grounded number comes from, so a reader can check it
+        if cost.get("basis") == "measured":
+            basis = f"measured, `{cost['notation']}` notation, in `{cost['evidence']}`"
+        elif cost.get("basis") in ("cited", "derived"):
+            basis = f"{basis}: {cost.get('source') or cost.get('derivation')}"
         rows.append([criterion, f"`{cost['expr']}`", basis])
     return _table(["Criterion", "Declared", "Basis"], rows)
 

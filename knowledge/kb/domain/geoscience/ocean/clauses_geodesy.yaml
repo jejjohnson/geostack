@@ -150,7 +150,8 @@
       outputs: {position: gauge_hour_of_pass}
       units: {value: "s"}
       dims: {element: [hour], query: [pass]}
-      sizes: {m: 50}
+      # 50 passes searched in 30 years of hourly readings
+      sizes: {m: 50, n: 262800}
     as_of_join:
       inputs: {left_time: pass_times, right_time: gauge_hourly_times}
       outputs: {partner: gauge_hour_of_pass}

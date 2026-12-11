@@ -3,6 +3,7 @@ parse."""
 
 from __future__ import annotations
 
+import ast
 import itertools
 import re
 
@@ -287,12 +288,76 @@ def _check_strategy(knowledge_base: KnowledgeBase, strategy: Entry) -> list[str]
     for criterion, cost in strategy.get("costs", {}).items():
         if knowledge_base.get(criterion, {}).get("part") != "criterion":
             problems.append(f"{name}: cost on unknown criterion {criterion!r}")
+        problems += _check_basis(name, criterion, cost, strategy.get("notations", {}))
         if cost["expr"] == costs.DATA_DEPENDENT:
             continue
         try:
             costs.symbols(cost["expr"])
         except (SyntaxError, KnowledgeBaseError) as error:
             problems.append(f"{name}: cost {criterion} cannot be read ({error})")
+    return problems
+
+
+# What each basis of a cost must carry beside it, so a reader can check the number.
+BASES = {
+    "illustrative": (),
+    "data_dependent": (),
+    "code_default": (),
+    "cited": ("source",),
+    "derived": ("derivation",),
+    "measured": ("form", "source", "evidence", "notation"),
+}
+
+# The criteria a measurement may set without review: what the code costs on a named
+# machine is a fact about that code and machine; what it gets right is a claim about
+# the world, and only a researcher's review turns a bench number into one (rule 3).
+MEASURED_WITHOUT_REVIEW = ("time", "memory", "storage", "io")
+
+
+def _check_basis(
+    name: str, criterion: str, cost: Entry, strategy_notations: Entry
+) -> list[str]:
+    """A cost's basis is a known one and carries what lets a reader check it.
+
+    A measured cost is ``c*(form)``: the form is cited (``source``), and the constant
+    ``c`` is fitted to the evidence file, which timed the strategy's ``notation``, in
+    operations of the machine that ran it,
+    which the sentence's platform turns into seconds. ``python -m geokb evidence``
+    checks the fit.
+    """
+    basis = cost.get("basis")
+    if basis is None:
+        return []
+    if basis not in BASES:
+        return [f"{name}: cost {criterion} has unknown basis {basis!r}"]
+    problems = [
+        f"{name}: a {basis} cost {criterion} needs {field!r}"
+        for field in BASES[basis]
+        if not cost.get(field)
+    ]
+    if basis != "measured" or problems:
+        return problems
+    if cost["notation"] not in strategy_notations:
+        problems.append(
+            f"{name}: measured cost {criterion} timed the {cost['notation']!r} "
+            "notation, which the strategy does not have"
+        )
+    if criterion not in MEASURED_WITHOUT_REVIEW and not cost.get("reviewed"):
+        problems.append(
+            f"{name}: a measured {criterion} needs 'reviewed': a bench number becomes "
+            "a claim about the world only through review"
+        )
+    expression = ast.parse(str(cost["expr"]), mode="eval").body
+    form = ast.unparse(ast.parse(str(cost["form"]), mode="eval").body)
+    is_product = isinstance(expression, ast.BinOp) and isinstance(
+        expression.op, ast.Mult
+    )
+    constant = is_product and isinstance(expression.left, ast.Constant)
+    if not (constant and ast.unparse(expression.right) == form):
+        problems.append(
+            f"{name}: measured cost {criterion} is not a constant times its form "
+            f"({cost['expr']!r} against {cost['form']!r})"
+        )
     return problems
 
 

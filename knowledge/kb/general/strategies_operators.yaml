@@ -33,11 +33,18 @@
   costs:
     # w taps for each of P elements
     time: {expr: "2*P*w", basis: illustrative}
-    memory: {expr: "2*P", basis: illustrative}
+    memory:
+      expr: "2*P"
+      basis: measured
+      form: "P"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: []
   notations:
+    numpy: "smoothed = np.convolve(field, kernel, mode='same')"
     tex:
       - "y_i = \\sum_j k_j x_{i-j}"
     scipy: "smoothed = ndimage.convolve(field, kernel, mode='nearest')"
@@ -353,12 +360,25 @@
     - {question: point_value, requirement: same_weights_everywhere}
   costs:
     # two forward transforms and one inverse, about 20 P each, whatever the kernel's width
-    time: {expr: "60*P", basis: illustrative}
-    memory: {expr: "4*P", basis: illustrative}
+    time:
+      expr: "1.5*(P*log2(P))"
+      basis: measured
+      form: "P*log2(P)"
+      source: "Cooley and Tukey (1965), Math. Comp. 19(90), 297–301; the kernel is shorter than the field"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
+    memory:
+      expr: "3.03*P"
+      basis: measured
+      form: "P"
+      source: "the input, the output and temporaries each as long as the input"
+      evidence: geobench/costs/first_batch.json
+      notation: numpy
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: true, splittability: []}
   requires: [sampling_adequacy]
   notations:
+    numpy: "length = scipy.fft.next_fast_len(field.size + kernel.size - 1, real=True); full = np.fft.irfft(np.fft.rfft(field, length) * np.fft.rfft(kernel, length), length); smoothed = full[(kernel.size - 1) // 2:][:field.size]"
     tex:
       - 'k \star x = \mathcal{F}^{-1}(\mathcal{F} k \cdot \mathcal{F} x)'
     scipy: "smoothed = signal.fftconvolve(field, kernel, mode='same')"

@@ -39,8 +39,8 @@ For such fields the error falls faster than any power of the spacing, which no s
 
 | Criterion | Declared | Basis |
 | --- | --- | --- |
-| time | `40*P` | illustrative |
-| memory | `2*P` | illustrative |
+| time | `0.784*(P*log2(P))` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
+| memory | `4.5*P` | measured, `numpy` notation, in `geobench/costs/first_batch.json` |
 | accuracy | `data_dependent` | data dependent |
 
 ## Where it is used

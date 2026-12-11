@@ -1,7 +1,7 @@
 {
   "source": {
     "repo": "jejjohnson/geobench",
-    "commit": "cbe325d158d565d4b1c5b98bc2bc419ee3086f3a",
+    "commit": "8ccbeac1476f962e60a57520debfad13a17e1551",
     "path": "results/metrics/kb/gulf_stream_like_field_v1.json"
   },
   "metrics": {
