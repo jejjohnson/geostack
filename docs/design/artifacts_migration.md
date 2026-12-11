@@ -128,14 +128,14 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 Seven docs written on 9–11 Dec 2026 about records, versioning and provenance, three of them concepts and four of them about the MARS methane workflow.
 None becomes a page of its own: the concepts repeat chapters the courses already have ([](#am-decisions) AM-D4, AM-D6), the two MARS workflows become campaign pages once MARS's internal details are removed (AM-D7), and the schema and data layer belong to the geoapps repository (AM-D8).
 
-**Concept docs → course chapters.** What a chapter gains is the doc's running example, its exercises, the ownership rule (one writer per value; everyone else keeps ids; derived values are queried) and the five ingredients of a reproducible product (data, code, config, environment, seed).
+**Concept docs → course chapters.** The mapping below is the one carried out, chapter by chapter of each doc; it moved a few chapters from the first plan to the card whose gist fits best. What a chapter gains is the doc's running example, its exercises, the ownership rule (one writer per value; everyone else keeps ids; derived values are queried) and the five ingredients of a reproducible product (data, code, config, environment, seed).
 
 | Doc | Source | Goes to | Label of the target |
 | --- | --- | --- | --- |
-| Relational records | `VPqGGPbUN6eUsVTizK13Mc` | databases ch 1–2 (tables, keys, schema design) and ch 17 (transactions) | `course-databases` |
-| Versioning, provenance and observability | `NZoeEKq2HWV8Q2t8TPxnVm` | databases ch 18 (versioning, lineage) and ch 21 (Icechunk); orchestration ch 12–13 (DAGs, caching), ch 15–17 (idempotence, provenance, observability) | `course-databases`, `course-orchestration` |
-| Versioning, ch 10: pipelines that read their own records | `NZoeEKq2HWV8Q2t8TPxnVm` | a new elective of the orchestration course: non-detections as measurements, and feedback loops in which a detection creates the next target | `course-orchestration` |
-| ORMs and the data layer | `JCBngkqHfm8px9ztrPNDPY` | geo-apps Part V (ch 12–15), mainly ch 13 (concurrent writes: optimistic locking for labels) and databases ch 19 (migrations and schema evolution) | `course-geo-apps`, `course-databases` |
+| Relational records | `VPqGGPbUN6eUsVTizK13Mc` | databases ch 2 (chapters 1–2), 8 (5), 13 (8), 18 (4) and 19 (3); geo-apps ch 9 (7) and 13 (6) | `course-databases`, `course-geo-apps` |
+| Versioning, provenance and observability | `NZoeEKq2HWV8Q2t8TPxnVm` | orchestration ch 13 (chapter 3), 15 (7), 16 (1, 2, 9), 17 (8) and 19 (5); databases ch 21 (4); engineering ch 11 (6) | `course-orchestration`, `course-databases`, `course-engineering` |
+| Versioning, ch 10: pipelines that read their own records | `NZoeEKq2HWV8Q2t8TPxnVm` | orchestration ch 21, a new elective: non-detections as measurements, and feedback loops in which a detection creates the next target | `course-orchestration-ch21` |
+| ORMs and the data layer | `JCBngkqHfm8px9ztrPNDPY` | databases ch 1 (chapter 2), 2 (3), 13 (8), 17 (6), 19 (4, 5) and 25 (1); geo-apps ch 13 (7); engineering ch 9 (9) | `course-databases`, `course-geo-apps`, `course-engineering` |
 
 **MARS workflows → children of the methane campaign.** Both are GeoStack code (geotoolz, pipekit, radtrax, plumax) on a methane example; they become pages under Sources, after `campaign_methane.md`, once generalised: no MARS notification flow, watchlist contents, promotion process, table names or figures from the production database ([](#am-left)).
 The campaign's phases link to them as worked answers: training answers the reference-labels and better-detector phases, monitoring the watch-known-sites phase, and the persistence sketch the reprocessing phase.
@@ -148,7 +148,7 @@ The campaign's phases link to them as worked answers: training answers the refer
 Each sketch keeps its status markers and its pin list, re-checked at the commit the page is written from; the gaps it lists link the issues under the records-and-provenance epic (#426) rather than repeating them.
 
 **Schema and data layer → the geoapps repository.** geoapps#1 decided that geoapps-db is the base, and geoapps keeps its tables in `docs/design/03-data-model.md`.
-The two docs go there, not here; what is already in geoapps-db's code and in geoapps#2–#9 is dropped, and two pieces are kept: the migration acceptance test and optimistic locking for labels.
+The two docs go there, not here; what is already in geoapps-db's code and in geoapps#2–#9 is dropped. The two pieces first meant to be kept were already there in another form (the migration acceptance test is geoapps' gate A1; labels are append-only and a verdict locks its detection), so geoapps' data model instead gains a section that maps the drafts to what it has and lists three planned additions: a source's discovery detection, why a look was invalid, and the notification state machine.
 `docs/design/geoapps_methane_schema.md`, a copy of 7 Dec 2026 that lacks the overpass and watch-area tables, is cut to a short page that points to the geoapps data model, so that one copy of the schema exists.
 
 | Doc | Source | Goes to |
@@ -218,8 +218,8 @@ The two docs go there, not here; what is already in geoapps-db's code and in geo
 | Maths explainers (4 pages) | #399 | in review |
 | Design docs | | waiting for a go-ahead |
 | pipekit rollouts | | waiting for a go-ahead |
-| Records and provenance concepts → databases, orchestration and geo-apps chapters | | waiting for a go-ahead |
-| Orchestration elective: pipelines that read their own records | | waiting for a go-ahead |
-| Methane campaign: the monitoring flow | | waiting for a go-ahead |
-| Methane campaign: training and release | | waiting for a go-ahead |
-| Schema and data layer → geoapps (and the pointer here) | | waiting for a go-ahead |
+| Records and provenance concepts → databases, orchestration, geo-apps and engineering chapters | #435 | in review |
+| Orchestration elective: pipelines that read their own records | #435 | in review |
+| Methane campaign: the monitoring flow | #436 | in review |
+| Methane campaign: training and release | #436 | in review |
+| Schema and data layer → geoapps (and the pointer here) | #436, geoapps#10 | in review |
