@@ -1,0 +1,26 @@
+# Storage and I/O (11 Dec 2026): the clause of the speckled flood mask.
+- id: encode_scene_flood_mask
+  layer: domain
+  part: clause
+  rung: step
+  verb: encode
+  text: keep the scene's mask without loss, in as few bytes as the archive allows
+  input: scene_flood_mask_cells
+  given: []
+  output: scene_flood_mask_stored
+  preserves: []
+  question: {kind: point_value, requirement: lossless_recoding}
+  bindings:
+    run_length_encoding:
+      inputs: {values: scene_flood_mask_cells}
+      outputs: {run_value: scene_flood_mask_stored.run_value, run_length: scene_flood_mask_stored.run_length}
+      units: {}
+      dims: {element: [cell], run: [run]}
+      # speckle ends a run every 20 cells or so
+      sizes: {n: 1.0e+8, r: 5.0e+6}
+    bit_packed_mask:
+      inputs: {values: scene_flood_mask_cells}
+      outputs: {packed: scene_flood_mask_stored.bits}
+      units: {}
+      dims: {element: [cell], byte: [byte]}
+      sizes: {n: 1.0e+8}

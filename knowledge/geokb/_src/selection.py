@@ -56,6 +56,9 @@ class Verdict:
         time_seconds: Declared run time on this platform, repeats included.
         memory_bytes: Declared peak memory.
         accuracy: Declared relative error, or ``None`` when it depends on the data.
+        resources: The other budgeted resources (storage, requests, latency, human
+            effort), each in its criterion's unit, or ``None`` when it depends on
+            the data.
     """
 
     clause: str
@@ -65,6 +68,7 @@ class Verdict:
     time_seconds: float | None = None
     memory_bytes: float | None = None
     accuracy: float | None = None
+    resources: dict[str, float | None] = dataclasses.field(default_factory=dict)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -84,6 +88,8 @@ class Plan:
             of this sentence, one line per run, each naming the scenario and its
             rung of realism. A caveat is shown beside the plan; it never changes
             the plan's costs or whether it is feasible.
+        resources: The other budgeted resources of the chain, each under its
+            criterion's rule, or ``None`` when a step's depends on the data.
     """
 
     parse: str
@@ -94,6 +100,7 @@ class Plan:
     feasible: bool
     reason: str
     caveats: tuple[str, ...] = ()
+    resources: dict[str, float | None] = dataclasses.field(default_factory=dict)
 
 
 def caveats(
@@ -136,6 +143,28 @@ def caveats(
     return tuple(dict.fromkeys(lines))
 
 
+def budgeted(knowledge_base: KnowledgeBase) -> list[Entry]:
+    """The criteria a sentence may budget besides time, memory and accuracy.
+
+    They are the resource criteria whose budget comes from the sentence: storage,
+    requests, latency and human effort. Each says under ``undeclared`` what a step
+    that declares no cost on it counts: ``zero``, or its own ``time``.
+
+    Examples:
+        >>> from pathlib import Path
+        >>> from geokb._src.entries import load
+        >>> knowledge_base = load(Path(__file__).parents[2] / "kb")
+        >>> [criterion["id"] for criterion in budgeted(knowledge_base)]
+        ['human_effort', 'io', 'latency', 'storage']
+    """
+    found = []
+    for criterion in by_part(knowledge_base, "criterion"):
+        from_sentence = criterion.get("budget", {}).get("from") == "sentence"
+        if from_sentence and criterion["id"] not in ("time", "accuracy"):
+            found.append(criterion)
+    return sorted(found, key=lambda criterion: criterion["id"])
+
+
 # The dim a sample of draws runs along, and the two moods lifting over it connects.
 DRAW = "draw"
 INTERVAL = ("distribution", "calibrated_interval")
@@ -174,12 +203,15 @@ def select_clause(
         One verdict per candidate, admitted ones first and fastest first.
     """
     platform = knowledge_base[sentence["platform"]]
+    criteria = budgeted(knowledge_base)
     verdicts = []
     for strategy in by_part(knowledge_base, "strategy"):
         # A step with no `satisfies` cannot answer a clause on its own.
         answers = bool(strategy.get("satisfies")) and strategy.get("status") != SEED
         if answers and verb_matches(knowledge_base, clause["verb"], strategy["verb"]):
-            verdicts.append(_judge(strategy, clause, sentence, platform, repeat))
+            verdicts.append(
+                _judge(strategy, clause, sentence, platform, repeat, criteria)
+            )
     order = {"admitted": 0}
     verdicts.sort(key=lambda v: (order.get(v.verdict, 1), v.time_seconds or math.inf))
     return verdicts
@@ -200,7 +232,9 @@ def select_parse(
     time = Σ_i n_i time_i,  memory = max_i memory_i,  ε = √(Σ_i ε_i² + Σ_g ε_g²),
 
     where n_i is the number of times clause i repeats inside a ``for each``,
-    ε_i is the relative error of clause i and ε_g that of a given noun.
+    ε_i is the relative error of clause i and ε_g that of a given noun. Storage,
+    requests, latency and human effort add over the chain, r = Σ_i r_i, and are
+    checked only against the budgets the sentence states.
     These are the default rules of the criteria. A sentence can replace any of them
     by naming another rule from ``CHAIN_RULES`` under ``compose``.
 
@@ -240,6 +274,10 @@ def select_parse(
         criterion: CHAIN_RULES[chain_rule(knowledge_base, sentence, criterion)]
         for criterion in ("time", "memory", "accuracy")
     }
+    criteria = budgeted(knowledge_base)
+    for criterion in criteria:
+        rule = chain_rule(knowledge_base, sentence, criterion["id"])
+        combine[criterion["id"]] = CHAIN_RULES[rule]
     plans = []
     for combination in itertools.product(*admitted):
         # time = Σ_i n_i time_i, unless the sentence names another rule
@@ -263,6 +301,12 @@ def select_parse(
         memory_limit = platform["memory_bytes"] * (
             platform.get("workers", 1) if spread else 1
         )
+        # r = Σ_i r_i for storage, requests, latency and human effort
+        resources = {}
+        for criterion in criteria:
+            name = criterion["id"]
+            spent = [v.resources.get(name) for v in combination]
+            resources[name] = None if None in spent else combine[name](spent)
         reason = ""
         if time_seconds > budgets["time_seconds"]:
             reason = f"time {time_seconds:.0f} s over {budgets['time_seconds']} s"
@@ -270,6 +314,8 @@ def select_parse(
             reason = "memory over the platform's capacity"
         elif known and tolerance is not None and accuracy > tolerance:
             reason = f"error {accuracy:.2f} over {tolerance}"
+        else:
+            reason = _over_budget(criteria, resources, budgets)
         plan = Plan(
             parse["id"],
             strategies,
@@ -279,6 +325,7 @@ def select_parse(
             not reason,
             reason,
             found,
+            resources,
         )
         plans.append(plan)
     plans.sort(key=lambda plan: (not plan.feasible, plan.time_seconds))
@@ -347,6 +394,25 @@ def _spreads(strategy: Entry, clause: Entry, name: str) -> bool:
     return bool(splits) or bool(binding.get("lifted_over"))
 
 
+def _over_budget(
+    criteria: list[Entry],
+    resources: dict[str, float | None],
+    budgets: dict[str, Any],
+) -> str:
+    """Name the first budgeted resource over the sentence's budget, or nothing.
+
+    A resource that depends on the data cannot be checked, so it never rules a
+    plan out; the plan shows it as unknown.
+    """
+    for criterion in criteria:
+        limit = budgets.get(criterion["budget"]["key"])
+        spent = resources.get(criterion["id"])
+        if limit is not None and spent is not None and spent > limit:
+            unit = criterion["unit"]
+            return f"{criterion['id']} {spent:.3g} {unit} over {limit:.3g} {unit}"
+    return ""
+
+
 def _holds(required: Any, declared: Any) -> bool:
     if isinstance(required, dict) and "min" in required:
         return declared >= required["min"]
@@ -359,6 +425,7 @@ def _judge(
     sentence: Entry,
     platform: Entry,
     repeat: str | None,
+    criteria: list[Entry],
 ) -> Verdict:
     name = strategy["id"]
     asked = clause["question"]
@@ -411,11 +478,37 @@ def _judge(
     accuracy = None
     if accuracy_expression != costs.DATA_DEPENDENT:
         accuracy = costs.evaluate(accuracy_expression, sizes)
+    # --- storage, requests, latency and human effort ---
+    resources: dict[str, float | None] = {}
+    for criterion in criteria:
+        cost = declared_costs.get(criterion["id"])
+        if cost is None or cost["expr"] == costs.DATA_DEPENDENT:
+            resources[criterion["id"]] = None if cost else 0.0
+            continue
+        # r = n · lifted · cost
+        spent = costs.evaluate(cost["expr"], sizes)
+        resources[criterion["id"]] = repeats * lifted * spent
+    # A request takes the platform's time for one, shared by the workers.
+    for criterion in criteria:
+        per_unit = criterion.get("adds_time")
+        spent = resources[criterion["id"]]
+        if per_unit and spent:
+            time_seconds += spent * platform.get(per_unit["key"], 0.0) / workers
+    # A step that declares no wait is ready when it has run.
+    for criterion in criteria:
+        undeclared = criterion["id"] not in declared_costs
+        if undeclared and criterion["undeclared"] == "time":
+            resources[criterion["id"]] = time_seconds
     measured = (time_seconds, memory_bytes, accuracy)
-    if time_seconds > sentence["budgets"]["time_seconds"]:
+    budgets = sentence["budgets"]
+    if time_seconds > budgets["time_seconds"]:
         reason = f"declared time {time_seconds:.0f} s is over the budget on its own"
-        return Verdict(clause["id"], name, "infeasible", reason, *measured)
+        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
     if memory_bytes > capacity:
         reason = f"declared memory {memory_bytes / 1e9:.1f} GB is over the platform"
-        return Verdict(clause["id"], name, "infeasible", reason, *measured)
-    return Verdict(clause["id"], name, "admitted", "", *measured)
+        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
+    over = _over_budget(criteria, resources, budgets)
+    if over:
+        reason = f"declared {over} on its own"
+        return Verdict(clause["id"], name, "infeasible", reason, *measured, resources)
+    return Verdict(clause["id"], name, "admitted", "", *measured, resources)

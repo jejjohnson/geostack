@@ -1,7 +1,7 @@
-# A hundred and twenty-nine sentences, worked
+# A hundred and thirty sentences, worked
 
 This page is the literature of [knowledge_base.md](knowledge_base.md).
-The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and twenty-nine problems, with the entries, the selection and the code as they stand.
+The design says how a problem is parsed, selected and checked; this page shows that happening for a hundred and thirty problems, with the entries, the selection and the code as they stand.
 Every table here can be reproduced, from the `knowledge/` folder:
 
 ```bash
@@ -1162,6 +1162,24 @@ The eighteen seeds kept the links or searches they had as seeds.
 - Maximum flow, Dijkstra's shortest path, the KD-tree's nearest neighbour, the hash join and the sort-merge join stay seeds: they are the rivals these sentences name, and they are not offered until a clause binds them.
 - A memory budget is the platform's: on a cluster, sentences 30, 34 and 37 would choose the exact methods. Nothing yet lets a sentence say it may run on more than one platform.
 - The tasking sentence's chance of a detection per site is a given number; where it comes from (sentence 12's curve and a cloud forecast) is in the residue.
+
+## 130. Storage and requests
+
+Selection now budgets the four resource criteria it used to ignore: storage, requests, latency and human effort.
+Each is read from the sentence's budgets, adds over the chain, and counts zero for a step that declares nothing (latency counts the step's run time instead); a request also takes the platform's seconds per request, 0.1 ms on the workstation's local disk and 50 ms on the cluster's object storage.
+No earlier plan changes.
+Two earlier sentences gain a rival, and one is new.
+
+| # | App | Sentence | Rivals | What decides |
+| --- | --- | --- | --- | --- |
+| 128 | geoapps | store a plume mask of 1000 × 1000 cells in at most 50 kB | run lengths (8 r bytes), packed bits (n/8 bytes) | about 1000 runs take 8 kB and the bits 125 kB, so the runs win though they are three times slower; without the budget the bits win |
+| 130 | floods | keep a speckled radar flood mask of 10 000 × 10 000 cells in at most 20 MB | the same pair | speckle ends a run every 20 cells, so runs take 40 MB and are ruled out; the bits take 12.5 MB |
+| 127 | geoapps | return a day's 10 000 step results within ten minutes, keeping at most 20 GB | content-addressed cache (a lookup each, 1 MB kept each), running the step again (0.01 s each) | on the workstation 10 000 lookups take 1 s against 100 s of steps; on the cluster they take 500 s of object storage over 32 workers, 15.6 s, against 3.1 s, so running again wins; within 1 GB the cache is ruled out anywhere |
+
+The two flood and plume masks are one clause shape with one size changed, the number of runs, the way sentences 35 and 36 were one shape with one property changed.
+Packed bits are not in the stack: geotoolz reads quality flags out of packed bits, and nothing stores a mask that way.
+
+The budgets that two sentences already stated are now enforced: choosing scenes to label needs exactly its 8 hours (200 scenes at 25 an hour), and grouping detections into sources is ready about a second after its inputs, within its day.
 
 ## 103 to 129. The last seeds
 

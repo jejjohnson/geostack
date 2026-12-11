@@ -1572,3 +1572,28 @@
     The four capability indexes and the source of the libraries under references/, at
     their pinned commits, for: standard error. Integrix returns a standard error with each
     expectation, and no test helper uses one.
+
+# --- storage and I/O (11 Dec 2026) ---
+- id: geostack.bit_packed_mask
+  layer: implementation
+  part: implementation
+  strategy: bit_packed_mask
+  status: not_found
+  searched: >-
+    The four capability indexes and the source of the libraries under references/, at
+    their pinned commits, for: packbits, bit pack, bitmap. Geotoolz's quality-flag counts
+    read bits out of packed flags with a lookup table, but nothing stores a mask packed.
+
+- id: pipekit.recompute_on_request
+  layer: implementation
+  part: implementation
+  strategy: recompute_on_request
+  repo: jejjohnson/pipekit
+  commit: b2f3043b25388484aac58bde956f8eb982ccdf2d
+  stack_layer: Core
+  status: read
+  symbols:
+    - {path: packages/pipekit-ops/src/pipekit_ops/core/_operator.py, name: Operator, line: 124}
+  differs: >-
+    Running again is calling the step itself, the operator a Cache would wrap; nothing
+    chooses between the two by what a lookup costs.

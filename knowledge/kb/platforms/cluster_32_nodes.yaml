@@ -3,10 +3,12 @@
 id: cluster_32_nodes
 layer: implementation
 part: platform
-summary: Thirty-two nodes of a cluster, no accelerator; a method that cannot spread uses one.
+summary: Thirty-two nodes of a cluster, no accelerator, reading object storage; a method that cannot spread uses one node.
 memory_bytes: 6.4e+10
 bytes_per_float: 8
 # Effective arithmetic rate per node. Illustrative: nothing has measured it.
 flops_per_second: 1.0e+9
 workers: 32
+# Seconds one read or write of the store takes: object storage, which every node reads over the network. Illustrative.
+seconds_per_request: 0.05
 languages: [python]

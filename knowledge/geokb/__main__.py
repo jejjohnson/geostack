@@ -68,6 +68,12 @@ def select(
             if plan.accuracy is not None:
                 error = f"{plan.accuracy:.2f}"
             costs = f"{plan.time_seconds:.0f} s, declared error {error}"
+            # the other resources the sentence budgets, in their criteria's units
+            for criterion in selection.budgeted(knowledge_base):
+                key = criterion["budget"]["key"]
+                spent = plan.resources.get(criterion["id"])
+                if key in entry["budgets"] and spent is not None:
+                    costs += f", {criterion['id']} {spent:.3g} {criterion['unit']}"
             logger.info(f"  plan [{plan.parse}] {chain}: {state}; {costs}")
             for caveat in plan.caveats:
                 logger.info(f"    caveat: {caveat}")

@@ -44,6 +44,8 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 | time | `100*m` | illustrative |
 | memory | `m` | illustrative |
 | accuracy | `0.0` | illustrative |
+| storage | `b*m` | illustrative |
+| io | `m` | illustrative |
 
 ## Where it is used
 
@@ -57,7 +59,7 @@ result = store[h(inputs, code, settings)] when present; otherwise compute it and
 - `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives same_inputs_same_result).
 - `gauge_hours_for_altimeter_passes`, clause `gauge_hour_at_each_pass`: wrong answer (asked for latest_at_or_before; it gives same_inputs_same_result).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives same_inputs_same_result).
-- `reuse_pipeline_results`, clause `reuse_stored_results`: admitted. It is in the plan selection chose.
+- `reuse_pipeline_results`, clause `reuse_stored_results`: admitted. It is in the plan selection chose. On `cluster_32_nodes` it is not in the plan selection chose.
 - `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives same_inputs_same_result).
 
 ## In GeoStack

@@ -23,7 +23,8 @@ from geokb._src.entries import (
 )
 
 
-CRITERIA = ("time", "memory", "accuracy")
+# The criteria a strategy page lists, in this order, when the strategy declares them.
+CRITERIA = ("time", "memory", "accuracy", "storage", "io", "latency", "human_effort")
 
 
 def _sentences(text: str) -> str:

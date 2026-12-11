@@ -41,6 +41,7 @@ Settings: `radius_m` = `500.0`.
 | time | `20*n + 20*m` | illustrative |
 | memory | `n + m` | illustrative |
 | accuracy | `0.0` | illustrative |
+| latency | `1` | illustrative |
 
 ## Where it is used
 

@@ -72,6 +72,8 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
            fails it.
         6. A strategy marked as a seed names the course that teaches it, and is not
            bound by any clause.
+        7. Every budget a sentence states is a criterion's, and every criterion a
+           sentence may budget says what a step that declares no cost on it counts.
 
     Returns:
         One line per problem found. An empty list means the knowledge base is
@@ -89,6 +91,15 @@ def validate(knowledge_base: KnowledgeBase) -> list[str]:
         problems += _check_bindings(knowledge_base, clause)
     for sentence in by_part(knowledge_base, "sentence"):
         problems += _check_sentence(knowledge_base, sentence)
+    for criterion in by_part(knowledge_base, "criterion"):
+        from_sentence = criterion.get("budget", {}).get("from") == "sentence"
+        selected = criterion["id"] in ("time", "accuracy")
+        silent = criterion.get("undeclared") not in ("zero", "time")
+        if from_sentence and not selected and silent:
+            problems.append(
+                f"{criterion['id']}: say whether a step that declares no cost "
+                "on it counts zero or its own time (undeclared)"
+            )
     used = bound_strategies(knowledge_base)
     for strategy in by_part(knowledge_base, "strategy"):
         if strategy.get("status") == SEED and strategy["id"] in used:
@@ -475,6 +486,15 @@ def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]
     for key in sentence.get("declares", {}):
         if knowledge_base.get(key, {}).get("part") != "property":
             problems.append(f"{sentence['id']}: declares unknown property {key!r}")
+    # A budget is read through a criterion, so one no criterion names is never checked.
+    budget_keys = {
+        criterion["budget"]["key"]
+        for criterion in by_part(knowledge_base, "criterion")
+        if criterion.get("budget", {}).get("from") == "sentence"
+    }
+    for key in sentence.get("budgets", {}):
+        if key not in budget_keys:
+            problems.append(f"{sentence['id']}: budget {key!r} names no criterion")
     for parse in sentence["parses"]:
         for _, count in flatten(parse):
             if count is not None and count not in sentence["sizes"]:

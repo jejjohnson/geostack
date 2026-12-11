@@ -76,9 +76,16 @@
   dims: [run]
   summary: How many cells each run holds.
   declares: {units: "1"}
-- id: label_mask_runs
+- id: label_mask_bits
   layer: domain
   part: noun
-  summary: The mask as runs, as the app stores and sends it.
-  parts: {run_value: label_mask_run_values, run_length: label_mask_run_lengths}
+  kind: sequence
+  dims: [byte]
+  summary: The mask as one bit per cell, eight cells to a byte.
+  declares: {units: "1"}
+- id: label_mask_stored
+  layer: domain
+  part: noun
+  summary: The mask as the app stores and sends it, as runs or as packed bits.
+  parts: {run_value: label_mask_run_values, run_length: label_mask_run_lengths, bits: label_mask_bits}
   main: run_value
