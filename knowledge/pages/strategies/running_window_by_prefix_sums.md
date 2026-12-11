@@ -2,7 +2,7 @@
 
 Also called: running mean by cumulative sums.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: algorithm.
 Layer: general.
 
@@ -19,7 +19,7 @@ The name stands for these steps, joined by `then`.
 
 |  | Step | Verb | What it does |
 | --- | --- | --- | --- |
-| 1 | [`prefix_sum`](prefix_sum.md) | `accumulation` | The running total of a sequence: each output is the sum of everything up to it. |
+| 1 | [`prefix_sum`](prefix_sum.md) | `aggregate` | The running total of a sequence: each output is the sum of everything up to it. |
 
 ## In maths
 
@@ -53,7 +53,6 @@ Settings: `frame` = `31 days`, `reduction` = `mean`.
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: wrong answer (asked for mean_of_a_sample; it gives one_value_per_row).
-- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives one_value_per_row).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives one_value_per_row).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives one_value_per_row).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives one_value_per_row).

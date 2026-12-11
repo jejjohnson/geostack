@@ -11,6 +11,7 @@ Put every stored key in a hash set, and answer each query exactly.
 ## What the name hides
 
 Memory for every stored key, which is what a Bloom filter trades for a few false positives.
+Spread over workers by a hash of the key, each holds its share and answers the queries that hash to it; sending them there is not costed.
 
 ## In maths
 

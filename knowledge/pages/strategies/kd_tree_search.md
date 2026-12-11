@@ -2,8 +2,6 @@
 
 Taught in: algorithms (chapter 5).
 
-A seed: a course teaches it, and no sentence uses it yet.
-
 Lives: in memory.
 
 Verb: `matching`.
@@ -45,6 +43,16 @@ j(q) = argmin_j ‖q − p_j‖
 | time | `20*n + 40*m` | illustrative |
 | memory | `3*n` | illustrative |
 | accuracy | `0.0` | illustrative |
+
+## Where it is used
+
+- `attach_wind_to_detections`, clause `attach_wind_steps`: wrong answer (asked for latest_at_or_before; it gives nearest_stored_point).
+- `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives nearest_stored_point).
+- `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives nearest_stored_point).
+- `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives nearest_stored_point).
+- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (asked for same_label_for_the_same_feature; it gives nearest_stored_point).
+- `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives nearest_stored_point).
+- `track_ocean_eddies`, clause `link_eddies_in_time`: wrong answer (asked for same_label_for_the_same_feature; it gives nearest_stored_point).
 
 ## In GeoStack
 

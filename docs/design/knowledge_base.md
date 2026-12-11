@@ -4,7 +4,7 @@ label: design-knowledge-base
 
 # GeoStack knowledge base: a grammar for geoscience problems
 
-J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with seventy-two sentences written as entries
+J. Emmanuel Johnson · design started 6 Dec 2026, revised 11 Dec 2026, with seventy-four sentences written as entries
 
 This doc designs one knowledge base for GeoStack.
 It turns a geoscience problem into steps someone can act on, picks a justified method for each step, and uses the same source to document, to teach, to advise and to improve itself.
@@ -18,7 +18,7 @@ Fifteen more, written the same day, came from the chapters of the algorithms, da
 Sixteen more, written on 11 Dec 2026, came from the chapters of the operators course, and bind fourteen more.
 Seventeen more, written the same day, came from the numerical methods and scientific ML courses, and bind seventeen more.
 The entries and the tools are in [`knowledge/`](../../knowledge/README.md).
-This doc states the design the seventy-two run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
+This doc states the design the seventy-four run on, and [knowledge_base_sentences.md](knowledge_base_sentences.md) shows each one in full: its parse, its selection and its code.
 The bench that runs them against a truth it built is a separate experiment, kept in the geobench repository; where the line runs between the two, and around the stack and the courses, is in The knowledge base and the bench.
 What comes after a selected plan, rewriting it so that it reads less and makes fewer passes, is a draft in [knowledge_base_planning.md](knowledge_base_planning.md).
 Where something is planned and not built, the text says so.
@@ -658,6 +658,7 @@ Whether the answer is the right *kind* of answer is the mood's requirement, and 
 A budget says what the answer may cost; the platform says what is available: memory per machine, accelerators, languages, how many workers.
 "Fits in memory" is a relation between the data's size and the machine, not a property of the data.
 So the platform is an entry of its own, named by the sentence, and "fits in memory" is a check of a strategy's memory cost against it.
+A platform's memory and rate are per worker. A strategy has all its workers only if it spreads over them: if its guarantees name a dim it splits over, or a clause runs it once per element of a lifted dim; otherwise it has one. A sentence may name other platforms under `also_on`, and selection runs it on each, so that a plan ruled out by one machine's memory is shown as the chosen one on another.
 The choice of notation falls out of the platform too.
 
 In grammar terms: adjectives describe nouns, mood parameters qualify the question, preconditions belong to adverbs, budgets and the platform are the setting of the sentence, and the compatibility check is agreement between its parts.
@@ -864,8 +865,8 @@ The other parts use fewer fields.
 | --- | --- |
 | noun | `kind` or `is`, `dims`, `properties`; a compound has `parts` and `main` |
 | clause | `verb`, `input`, `given`, `output`, `preserves`, `question`, `bindings` |
-| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, and `compose` when it overrides a chain rule |
-| platform | memory, bytes per number, arithmetic rate, workers, languages |
+| sentence | `text`, `question`, `declares`, `given`, `residue`, `sizes`, `budgets`, `platform`, `parses`, `alternatives`, `compose` when it overrides a chain rule, and `also_on` when it is asked on other platforms too |
+| platform | memory and arithmetic rate per worker, bytes per number, workers, languages |
 | scenario | kept with the bench, in geobench |
 | implementation | `strategy`, `repo`, `commit`, `symbols` (file, name, line), `status`, `differs` |
 | principle | `statement`, and `reveals`: what its absence looks like from outside |
@@ -1065,7 +1066,7 @@ A learner's failed exercise and a client's surprising outcome are both findings.
 
 | Piece | Where | State |
 | --- | --- | --- |
-| Entries | `knowledge/kb/` | 1051, of twelve parts (scenarios are in geobench); 204 are strategies, 43 of them seeds from eleven courses; seventy-two are sentences, in six applications |
+| Entries | `knowledge/kb/` | 1063, of twelve parts (scenarios are in geobench); 205 are strategies, 38 of them seeds from eleven courses; seventy-four are sentences, in six applications; two platforms |
 | Validator | `python -m geokb validate` | references, layers, bindings, joins of every parse, steps, measurements |
 | Evidence | `knowledge/evidence/geobench/`, `python -m geokb evidence` | seven metrics files of geobench (four NumPy runs, three GeoStack runs), with the commit they came from; the four strategy pointers and the eight code-link pointers resolve against them |
 | Selection | `python -m geokb select` | verdicts, plans on declared costs, chain rules, bench caveats |
@@ -1218,3 +1219,4 @@ The first milestone, one real problem end to end, is passed seven times over.
 | 10 Dec 2026 | Fifteen sentences from the courses' tables of contents bind eighteen seeds; union-find moves to `cluster`, and the two ways of carrying an error, with their sampler, to a new verb `propagate_uncertainty` | so that the courses' methods are tested by questions a monitoring system asks; a method under a core verb is offered for every clause of that core, so a seed gets a narrower verb when it is bound |
 | 11 Dec 2026 | Sixteen sentences from the operators course bind fourteen seeds; three verbs are added (`solve`, `regrid`, `decompose`), the factorisations and the Fourier transform move to `decompose` and the convolution to `observe`, and a regridding clause keeps the frame and not the grid | so that the operators course's methods meet their rivals on the course's own plume; rivals are given a shared mood where they answer the same question, and each pair has a property, a size or a tolerance that flips it |
 | 11 Dec 2026 | Seventeen sentences from the numerical methods and scientific ML courses bind seventeen seeds and add no strategy; two verbs are added (`verify`, `decide`), and five seeds move off a core verb as they are bound | so that the courses' Gulf Stream example tests the stack's numerics and learning; the steppers are costed over a run and scored by the error their order leaves, so that a tolerance can decide between them |
+| 11 Dec 2026 | The gaps the course batches left are closed: platforms are per worker and a sentence may be asked on several (`also_on`); reductions get the verb `aggregate`, apart from integrals; a test holds every general verb to two sentences; the expected-loss decision gets a fixed-threshold rival; the rivals the pages named are no longer seeds | so that memory no longer decides only because one machine was assumed, a clause sees only methods of its own kind, the rule of second use is checked and not just stated, and every rival a page names is judged |

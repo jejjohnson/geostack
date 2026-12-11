@@ -6,7 +6,7 @@ A seed: a course teaches it, and no sentence uses it yet.
 
 Lives: in memory, at rest, distributed.
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
 

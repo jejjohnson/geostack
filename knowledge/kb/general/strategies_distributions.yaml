@@ -4,7 +4,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: maths, chapter: 15, family: randomness_hazard_and_space}
   summary: The largest value of a sample.

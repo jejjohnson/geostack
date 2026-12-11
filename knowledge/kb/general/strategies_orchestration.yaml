@@ -5,7 +5,7 @@
 # Written from textbook knowledge: none has been run or measured here.
 # Costs are illustrative constants times the leading term; a logarithm cannot be written
 # in a cost expression, so it is folded into the constant.
-# Size symbols: n elements, m requests, P cells, N tasks, M dependencies, F flops per element, W workers, B values per piece.
+# Size symbols: n elements, m requests, P cells, N tasks, M dependencies, F flops per element, B values per piece; the workers are the platform's.
 - id: split_into_patches
   layer: general
   part: strategy
@@ -79,7 +79,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: orchestration, chapter: 9, family: task_graphs_and_distributed_runtimes}
     - {name: orchestration, chapter: 3, family: stream}
@@ -104,10 +104,11 @@
   satisfies:
     - {question: point_value, requirement: same_in_any_order}
   costs:
-    time: {expr: "n*F / W", basis: illustrative}
+    # n F in all, shared among the platform's workers
+    time: {expr: "n*F", basis: illustrative}
     memory: {expr: "B", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{piece}"]}
   requires: []
   notations:
     tex:
@@ -226,7 +227,7 @@
   layer: general
   part: strategy
   rung: algorithm
-  verb: accumulation
+  verb: aggregate
   aliases: [mean by map and reduce]
   summary: >-
     A mean over more values than fit in memory: each worker reads its files and returns a
@@ -245,7 +246,8 @@
   satisfies:
     - {question: point_value, requirement: mean_of_a_sample}
   costs:
-    time: {expr: "2*n/W", basis: illustrative}
+    # 2 n in all, shared among the platform's workers
+    time: {expr: "2*n", basis: illustrative}
     memory: {expr: "B", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
   guarantees: {reproducibility: true, differentiability: false, splittability: ["{sample}"]}

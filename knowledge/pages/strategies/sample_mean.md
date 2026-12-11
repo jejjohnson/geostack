@@ -2,7 +2,7 @@
 
 Taught in: maths (chapter 8).
 
-Verb: `accumulation`.
+Verb: `aggregate`, a kind of `accumulation`.
 Rung: primitive.
 Layer: general.
 
@@ -43,7 +43,6 @@ x̄ = (1 / n) Σ_i x_i
 ## Where it is used
 
 - `average_basin_column_over_a_decade`, clause `average_decade_xch4`: infeasible (declared memory 800.0 GB is over the platform).
-- `column_from_a_profile`, clause `integrate_profile_to_column`: wrong answer (asked for integral_of_a_profile; it gives mean_of_a_sample).
 - `count_sources_seen`, clause `count_distinct_sources`: wrong answer (asked for approximate_count; it gives mean_of_a_sample).
 - `estimate_heat_return_period`, clause `take_annual_maximum`: wrong answer (asked for extreme_of_a_sample; it gives mean_of_a_sample).
 - `estimate_sea_level_trend`, clause `average_sea_level_by_month`: wrong answer (asked for one_value_per_group; it gives mean_of_a_sample).

@@ -216,3 +216,10 @@
   is: scalar_grid_field
   summary: The continuous ranked probability score of the forecast in each cell.
   declares: {units: "m"}
+- id: argo_depth_integrated_temperature
+  layer: domain
+  part: noun
+  kind: quantity
+  dims: []
+  summary: The temperature of the profile integrated over the upper 2000 m, which times ρ c_p is its heat content.
+  declares: {units: "K m"}

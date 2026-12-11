@@ -31,6 +31,8 @@ budgets:
   time_seconds: 86400
   relative_tolerance: 0.1
 platform: workstation_16gb
+# Also asked on a cluster, where a method that spreads over workers has their memory.
+also_on: [cluster_32_nodes]
 
 parses:
   - id: emulated

@@ -269,3 +269,39 @@
     tex:
       - "a^\\star = \\mathrm{argmin}_a \\sum_s L(a, s) p(s \\mid \\vect{y})"
     numpy: "action = np.argmin(probability @ loss.T, axis=1)"
+
+- id: fixed_threshold_decision
+  layer: general
+  part: strategy
+  rung: primitive
+  verb: decide
+  courses:
+    - {name: scientific_ml, chapter: 20, family: decisions}
+  scales: [in_memory]
+  aliases: [act above one half, probability threshold]
+  summary: >-
+    Act wherever the probability of the event is above one half.
+  hides: >-
+    That one half is the expected-loss threshold only when a false alarm and a miss cost
+    the same: with a miss ten times as costly the threshold is one in eleven. And that there
+    are two actions and two states; a third level of warning has no single threshold.
+  math: "a = 1 if p(event | y) > 1/2, else 0"
+  contract:
+    inputs:
+      probability: {dims: ["{element}", "{state}"], units: "1"}
+    outputs:
+      action: {dims: ["{element}"], units: "1"}
+  satisfies:
+    - question: plan
+      requirement: least_expected_loss
+      preconditions: {losses_symmetric: true}
+  costs:
+    time: {expr: "n", basis: illustrative}
+    memory: {expr: "n", basis: illustrative}
+    accuracy: {expr: "0.0", basis: illustrative}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{element}"]}
+  requires: []
+  notations:
+    tex:
+      - 'a = \mathbb{1}[p(s_1 \mid \vect{y}) > 1/2]'
+    numpy: "action = probability[:, 1] > 0.5"

@@ -10,7 +10,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: databases, chapter: 1, family: tables_and_the_core_operations}
     - {name: databases, chapter: 9, family: hierarchies}
@@ -87,7 +87,6 @@
   part: strategy
   rung: algorithm
   verb: matching
-  status: seed
   courses:
     - {name: databases, chapter: 11, family: query_processing}
   scales: [at_rest]
@@ -159,7 +158,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: databases, chapter: 13, family: analytical_queries}
   scales: [in_memory, at_rest]

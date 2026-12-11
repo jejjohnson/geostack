@@ -49,6 +49,7 @@ Settings: `max_gap_steps` = `0`.
 - `find_facilities_near_soundings`, clause `find_facilities_within_radius`: wrong answer (asked for within_radius; it gives same_label_for_the_same_feature).
 - `find_maintenance_at_detection`, clause `find_maintenance_covering_detections`: wrong answer (asked for overlaps_the_query; it gives same_label_for_the_same_feature).
 - `find_scenes_over_site`, clause `keep_scenes_over_site`: wrong answer (asked for boxes_overlap; it gives same_label_for_the_same_feature).
+- `follow_flooded_areas`, clause `link_flooded_areas`: wrong answer (needs well_sampled = True; declared False).
 - `rank_facilities_by_unreported_methane`, clause `attribute_plumes`: wrong answer (asked for one_partner_or_none; it gives same_label_for_the_same_feature).
 - `track_ocean_eddies`, clause `link_eddies_in_time`: admitted. It is in the plan selection chose.
 

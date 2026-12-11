@@ -45,7 +45,6 @@
   part: strategy
   rung: primitive
   verb: matching
-  status: seed
   courses:
     - {name: data_structures, chapter: 12, family: hash_tables_and_approximate_sets}
     - {name: databases, chapter: 11, family: query_processing}
@@ -112,7 +111,7 @@
     # ten bits per stored key, counted in 8-byte floats
     memory: {expr: "n/6", basis: illustrative}
     accuracy: {expr: "0.01", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
     tex:
@@ -385,7 +384,10 @@
   verb: filtering
   aliases: [hash set membership]
   summary: Put every stored key in a hash set, and answer each query exactly.
-  hides: Memory for every stored key, which is what a Bloom filter trades for a few false positives.
+  hides: >-
+    Memory for every stored key, which is what a Bloom filter trades for a few false
+    positives. Spread over workers by a hash of the key, each holds its share and answers
+    the queries that hash to it; sending them there is not costed.
   math: "present(q) = [q ∈ K]"
   contract:
     inputs:
@@ -398,7 +400,7 @@
     time: {expr: "2*n + 2*m", basis: illustrative}
     memory: {expr: "3*n", basis: illustrative}
     accuracy: {expr: "0.0", basis: illustrative}
-  guarantees: {reproducibility: true, differentiability: false, splittability: []}
+  guarantees: {reproducibility: true, differentiability: false, splittability: ["{query}"]}
   requires: []
   notations:
     tex:

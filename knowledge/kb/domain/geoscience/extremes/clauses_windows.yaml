@@ -4,7 +4,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: for each day, take the mean of the 31 days centred on it
   input: buoy_daily_sst
   given: []
@@ -25,7 +25,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: for each day, take the highest daily maximum of the seven days ending on it
   input: station_daily_tmax
   given: []

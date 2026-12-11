@@ -14,6 +14,10 @@ question:
   requirement: least_expected_loss
   needs: [loss_table]
 
+declares:
+  # Three levels and three outcomes: no single threshold.
+  losses_symmetric: false
+
 given:
   province_heat_probabilities: {}
   heat_warning_loss_table: {}

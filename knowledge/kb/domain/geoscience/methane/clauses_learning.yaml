@@ -44,3 +44,9 @@
       units: {cost: "h"}
       dims: {element: [plume], state: [state], action: [action]}
       sizes: {n: 200, k: 4}
+    fixed_threshold_decision:
+      inputs: {probability: plume_state_probabilities}
+      outputs: {action: notification_actions}
+      units: {}
+      dims: {element: [plume], state: [state]}
+      sizes: {n: 200}

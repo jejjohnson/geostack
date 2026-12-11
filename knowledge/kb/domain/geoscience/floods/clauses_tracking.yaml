@@ -1,0 +1,21 @@
+# Domain layer, geoscience, floods: the clause of the flood-tracking sentence.
+- id: link_flooded_areas
+  layer: domain
+  part: clause
+  rung: step
+  verb: track
+  text: give each flooded area on each acquisition the number of the same area on the one before
+  input: flood_area_labels
+  given: []
+  output: flood_area_tracks
+  preserves: [frame, grid]
+  question: {kind: assignment, requirement: same_label_for_the_same_feature}
+  bindings:
+    overlap_tracking: &flood_tracking_binding
+      inputs: {labels: flood_area_labels}
+      outputs: {tracks: flood_area_tracks}
+      units: {}
+      dims: {element: [cell]}
+      # 30 acquisitions of 25 million cells
+      sizes: {T: 30, N: 25000000}
+    nearest_centroid_tracking: *flood_tracking_binding

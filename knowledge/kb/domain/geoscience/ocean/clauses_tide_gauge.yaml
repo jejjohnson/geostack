@@ -89,7 +89,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: turn the cosine and the sine weight of each tide into one amplitude
   input: tidal_harmonic_weights
   given: [tide_of_feature]
@@ -130,7 +130,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: average the hourly sea level over every month of the record
   input: hourly_sea_level
   given: [month_of_record]

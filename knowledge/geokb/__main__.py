@@ -71,6 +71,12 @@ def select(
             logger.info(f"  plan [{plan.parse}] {chain}: {state}; {costs}")
             for caveat in plan.caveats:
                 logger.info(f"    caveat: {caveat}")
+        # The same sentence on the other platforms it is asked on: the chosen plan.
+        elsewhere = selection.select_on_platforms(knowledge_base, entry, bench)
+        for platform, (_, platform_plans) in list(elsewhere.items())[1:]:
+            feasible = [plan for plan in platform_plans if plan.feasible]
+            chosen = " → ".join(feasible[0].strategies) if feasible else "no plan"
+            logger.info(f"  on {platform}: {chosen}")
 
 
 @app.command

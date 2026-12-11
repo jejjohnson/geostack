@@ -117,7 +117,7 @@
   layer: general
   part: strategy
   rung: primitive
-  verb: accumulation
+  verb: aggregate
   courses:
     - {name: maths, chapter: 8, family: measurement_and_error}
   summary: The average of a sample.

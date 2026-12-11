@@ -94,7 +94,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: for each heatwave, say when it started, how long it lasted, how many cells it reached and how hot it got
   input: heatwave_labels
   given: [daily_temperature]

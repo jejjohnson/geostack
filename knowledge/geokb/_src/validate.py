@@ -467,6 +467,11 @@ def _check_lifted_sizes(
 
 def _check_sentence(knowledge_base: KnowledgeBase, sentence: Entry) -> list[str]:
     problems = []
+    # Platforms are where a sentence runs, not words it builds on, so they are
+    # checked here and not with the references.
+    for name in [sentence["platform"], *sentence.get("also_on", [])]:
+        if knowledge_base.get(name, {}).get("part") != "platform":
+            problems.append(f"{sentence['id']}: unknown platform {name!r}")
     for key in sentence.get("declares", {}):
         if knowledge_base.get(key, {}).get("part") != "property":
             problems.append(f"{sentence['id']}: declares unknown property {key!r}")

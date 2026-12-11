@@ -1,4 +1,5 @@
 # A platform says what is available where the sentence runs. Budgets say what the answer may cost.
+# Memory and rate are per worker: a method that spreads over workers has W times both.
 id: workstation_16gb
 layer: implementation
 part: platform

@@ -23,6 +23,8 @@ sizes: {O: 1.0e+11}
 budgets:
   time_seconds: 3600
 platform: workstation_16gb
+# Also asked on a cluster, where a method that spreads over workers has their memory.
+also_on: [cluster_32_nodes]
 
 parses:
   - id: map_then_reduce

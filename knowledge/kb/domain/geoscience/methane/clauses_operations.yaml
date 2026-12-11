@@ -108,7 +108,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: count the distinct sources among every detection
   input: detection_source_ids
   given: []
@@ -188,7 +188,7 @@
   layer: domain
   part: clause
   rung: step
-  verb: accumulation
+  verb: aggregate
   text: take the mean of every sounding of the decade
   input: decade_xch4_values
   given: []
@@ -201,6 +201,6 @@
       outputs: {mean: decade_mean_xch4}
       units: {value: "ppb"}
       dims: {sample: [obs]}
-      # n soundings, W workers, B values a worker holds at once.
-      sizes: {n: 1.0e+11, W: 64, B: 1.0e+6}
+      # n soundings, B values a worker holds at once; the workers are the platform's.
+      sizes: {n: 1.0e+11, B: 1.0e+6}
     distributed_mean: *decade_mean_binding
