@@ -17,7 +17,7 @@ The status table at the end is the single record of progress.
 
 :::{important} TL;DR
 - **Same rules as the courses migration:** the page format, the figure rule (drawn once, embedded elsewhere), the MyST elements and the checks of [](#cm-per-page) hold for every page here.
-- **Seven groups, in this order:** the two pages the courses already link to; the extreme events framework; the knowledge base; the methane explainers; the maths explainers; the design docs; the pipekit rollouts.
+- **Eight groups, in this order:** the two pages the courses already link to; the extreme events framework; the knowledge base; the methane explainers; the maths explainers; the design docs; the pipekit rollouts; the records and provenance docs ([](#am-group-h)), which fold into course chapters, the methane campaign and the geoapps repository rather than becoming pages of their own.
 - **Two pull requests now:** this plan with the problem bank and the operator gap list, then the extreme events framework. The other groups wait for a go-ahead.
 - **Left behind on purpose:** drafts that a site page already replaces, and anything that is not about GeoStack ([](#am-left)).
 - **Any agent can continue** from the status table in [](#am-status).
@@ -122,6 +122,40 @@ Each is read against the library design pages first: where a library page alread
 
 The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`Ag8s3jugdLWNE7GW4m2mM3`, `YNbmtJhJiFc8LB4TZd7zi1`, `Jc2aDYmBg2KsFcpArWtMsA`, `J7WgXQYRtcQwhE7Cg4mRwu`, `MPAiBm7CT29pV6VfpSiEY9`, `Mr3wTUM1QwP1n9xrQLWEaU`), as one Design group.
 
+(am-group-h)=
+### H. Records, provenance and the MARS workflows
+
+Seven docs written on 9–11 Dec 2026 about records, versioning and provenance, three of them concepts and four of them about the MARS methane workflow.
+None becomes a page of its own: the concepts repeat chapters the courses already have ([](#am-decisions) AM-D4, AM-D6), the two MARS workflows become campaign pages once MARS's internal details are removed (AM-D7), and the schema and data layer belong to the geoapps repository (AM-D8).
+
+**Concept docs → course chapters.** What a chapter gains is the doc's running example, its exercises, the ownership rule (one writer per value; everyone else keeps ids; derived values are queried) and the five ingredients of a reproducible product (data, code, config, environment, seed).
+
+| Doc | Source | Goes to | Label of the target |
+| --- | --- | --- | --- |
+| Relational records | `VPqGGPbUN6eUsVTizK13Mc` | databases ch 1–2 (tables, keys, schema design) and ch 17 (transactions) | `course-databases` |
+| Versioning, provenance and observability | `NZoeEKq2HWV8Q2t8TPxnVm` | databases ch 18 (versioning, lineage) and ch 21 (Icechunk); orchestration ch 12–13 (DAGs, caching), ch 15–17 (idempotence, provenance, observability) | `course-databases`, `course-orchestration` |
+| Versioning, ch 10: pipelines that read their own records | `NZoeEKq2HWV8Q2t8TPxnVm` | a new elective of the orchestration course: non-detections as measurements, and feedback loops in which a detection creates the next target | `course-orchestration` |
+| ORMs and the data layer | `JCBngkqHfm8px9ztrPNDPY` | geo-apps Part V (ch 12–15), mainly ch 13 (concurrent writes: optimistic locking for labels) and databases ch 19 (migrations and schema evolution) | `course-geo-apps`, `course-databases` |
+
+**MARS workflows → children of the methane campaign.** Both are GeoStack code (geotoolz, pipekit, radtrax, plumax) on a methane example; they become pages under Sources, after `campaign_methane.md`, once generalised: no MARS notification flow, watchlist contents, promotion process, table names or figures from the production database ([](#am-left)).
+The campaign's phases link to them as worked answers: training answers the reference-labels and better-detector phases, monitoring the watch-known-sites phase, and the persistence sketch the reprocessing phase.
+
+| Doc | Source | File | Label |
+| --- | --- | --- | --- |
+| MARS daily monitoring | `5WrGBjV8c63cwqdcCtFQHa` | `docs/applications/campaign_methane_monitoring.md` | `campaign-methane-monitoring` |
+| MARS training | `U6h8ZKjm2gbRALezyjP4zm` | `docs/applications/campaign_methane_training.md` | `campaign-methane-training` |
+
+Each sketch keeps its status markers and its pin list, re-checked at the commit the page is written from; the gaps it lists link the issues under the records-and-provenance epic (#426) rather than repeating them.
+
+**Schema and data layer → the geoapps repository.** geoapps#1 decided that geoapps-db is the base, and geoapps keeps its tables in `docs/design/03-data-model.md`.
+The two docs go there, not here; what is already in geoapps-db's code and in geoapps#2–#9 is dropped, and two pieces are kept: the migration acceptance test and optimistic locking for labels.
+`docs/design/geoapps_methane_schema.md`, a copy of 7 Dec 2026 that lacks the overpass and watch-area tables, is cut to a short page that points to the geoapps data model, so that one copy of the schema exists.
+
+| Doc | Source | Goes to |
+| --- | --- | --- |
+| PostgreSQL schema | `VzwJFpquPrwpcGjAz7rjTg` | geoapps, `docs/design/03-data-model.md` |
+| Data layer (ORM) | `WgpCMKmJwKM3vEwB6n6JqX` | geoapps, its design docs, next to the data model |
+
 (am-left)=
 ### What stays behind, and why
 
@@ -129,6 +163,7 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 - **Superseded:** the October geo-apps design plan (replaced by "geoapps: what to own, what to borrow").
 - **Not about GeoStack:** recipes, household projects, and hiring documents. They are never migrated.
 - **Internal data:** the non-detection case study (`FoS6g8RkdiMwC9w8Yobczh`) is built on a snapshot of the MARS production database, with its table names and queries; it does not go on a public site.
+  The same holds for the MARS workflow docs of group H as they stand: they go on the site only in the generalised form AM-D7 describes, and their MARS-specific versions stay as artifacts.
 - **A whiteboard:** the learned-background whiteboard (`A6rgrgvXcoVSo4RWLmbBMJ`) keeps its notes in the artifact's database, not on a page; it stays where it is.
 
 (am-differs)=
@@ -146,6 +181,7 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | 1 | this plan, the problem bank, the operator gap list | `main` |
 | 2 | the extreme events framework (six pages) | PR 1 |
 | 3 onwards | one per group C to G, each after a go-ahead | the previous one, or `main` |
+| H | one per target: the course chapters, the two campaign pages, and a geoapps PR for the schema and data layer, each after a go-ahead | `main` (the geoapps PR on geoapps' `main`) |
 
 (am-decisions)=
 ## Decisions
@@ -157,6 +193,9 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | AM-D3 | The extreme events framework is a Design group in its own folder, in the source's page order | decided 8 Dec 2026 |
 | AM-D4 | An artifact is left behind when a site page already says what it says; the site page's Sources note names it | decided 8 Dec 2026 |
 | AM-D5 | An explainer goes to the section it explains: a derivation a GeoModels library implements becomes that library's page, a primer becomes a child of its lens | decided 8 Dec 2026, closes AM-Q2 |
+| AM-D6 | A concept doc whose subject a course chapter already covers folds into that chapter (its running example, exercises and framing), and becomes a new elective only where no chapter covers it | decided 11 Dec 2026 |
+| AM-D7 | A workflow doc written for MARS becomes a child of the methane campaign only once generalised: GeoStack code on a methane example, without MARS's operational flow, watchlist, table names or production figures | decided 11 Dec 2026 |
+| AM-D8 | Design that belongs to one application (geoapps' schema and data layer) lives in that application's repository; this site keeps a pointer, not a copy | decided 11 Dec 2026 |
 
 (am-open)=
 ## Open questions
@@ -179,3 +218,8 @@ The six docs of "pipekit × trainax × picardax: rollouts and autoregression" (`
 | Maths explainers (4 pages) | #399 | in review |
 | Design docs | | waiting for a go-ahead |
 | pipekit rollouts | | waiting for a go-ahead |
+| Records and provenance concepts → databases, orchestration and geo-apps chapters | | waiting for a go-ahead |
+| Orchestration elective: pipelines that read their own records | | waiting for a go-ahead |
+| Methane campaign: the monitoring flow | | waiting for a go-ahead |
+| Methane campaign: training and release | | waiting for a go-ahead |
+| Schema and data layer → geoapps (and the pointer here) | | waiting for a go-ahead |
