@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 656" width="780" height="656" role="img" aria-label="Two timelines from 10:00 to 10:08 for detection 4129. Top, last write wins: Lucía confirms at 10:05 and an alert is sent, Tom rejects at 10:07 and the row ends rejected with no record of the confirmation. Bottom, a guarded write: Lucía confirms at 10:05, adding a label and validating the row; Tom's reject at 10:07 updates 0 rows and gets a 409 naming her verdict.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1d2b33; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; }
+.kicker { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; fill: #5b6b74; }
+.title { font-size: 15px; font-weight: 650; }
+.sub { font-size: 12px; fill: #5b6b74; }
+.ptitle { font-size: 13.5px; font-weight: 650; }
+.psub { font-size: 11px; fill: #5b6b74; }
+.panel { fill: none; stroke: #d5dde1; stroke-width: 1.2; }
+.lane { stroke: #d5dde1; stroke-width: 1.5; }
+.who { font-size: 12px; font-weight: 650; }
+.who-l { fill: #2f4b5d; } .who-t { fill: #74569f; } .who-r { fill: #9c6318; }
+.tick { stroke: #d5dde1; stroke-width: 1; stroke-dasharray: 2 3; }
+.tlab { font-size: 10px; fill: #5b6b74; }
+.seg-pred { fill: #f3e8d6; stroke: #9c6318; stroke-width: 1.1; }
+.seg-good { fill: #ddeeea; stroke: #23796d; stroke-width: 1.3; }
+.seg-bad { fill: #f6e2dd; stroke: #b4442f; stroke-width: 1.3; }
+.segt { font-size: 11px; font-weight: 650; }
+.segt-pred { fill: #9c6318; } .segt-good { fill: #23796d; } .segt-bad { fill: #b4442f; }
+.dot-l { fill: #2f4b5d; } .dot-t { fill: #74569f; }
+.m-l { stroke: #2f4b5d; stroke-width: 1.5; fill: none; }
+.m-t { stroke: #74569f; stroke-width: 1.5; fill: none; }
+.m-x { stroke: #b4442f; stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
+.h-l { fill: #2f4b5d; } .h-t { fill: #74569f; } .h-x { fill: #b4442f; }
+.lab { font-size: 10.5px; }
+.lab-l { fill: #2f4b5d; } .lab-t { fill: #74569f; } .lab-x { fill: #b4442f; font-weight: 650; }
+.alert { fill: #f6e2dd; stroke: #b4442f; stroke-width: 1.1; }
+.alertt { font-size: 10px; font-weight: 650; fill: #b4442f; }
+.foot { font-size: 11px; fill: #5b6b74; }
+.footbad { font-size: 11px; font-weight: 650; fill: #b4442f; }
+.footgood { font-size: 11px; font-weight: 650; fill: #23796d; }
+</style>
+<text class="kicker" x="16" y="22">DETECTION 4129 · 5 DECEMBER 2026 · TIME RUNS RIGHT</text>
+<text class="title" x="16" y="42">Two validators, one plume, two minutes apart</text>
+<text class="sub" x="16" y="60">Lucía confirms at 10:05; Tom, who opened it at 10:00 and never saw her verdict, rejects at 10:07.</text>
+<rect class="panel" x="16" y="78" width="748" height="274" rx="10"/>
+<text class="ptitle" x="30" y="102">Last write wins</text>
+<text class="psub" x="30" y="118">the old review app writes the status</text>
+<line class="tick" x1="150.0" x2="150.0" y1="150" y2="288"/>
+<text class="tlab" x="150.0" y="144" text-anchor="middle">10:00</text>
+<line class="tick" x1="222.5" x2="222.5" y1="150" y2="288"/>
+<line class="tick" x1="295.0" x2="295.0" y1="150" y2="288"/>
+<text class="tlab" x="295.0" y="144" text-anchor="middle">10:02</text>
+<line class="tick" x1="367.5" x2="367.5" y1="150" y2="288"/>
+<line class="tick" x1="440.0" x2="440.0" y1="150" y2="288"/>
+<text class="tlab" x="440.0" y="144" text-anchor="middle">10:04</text>
+<line class="tick" x1="512.5" x2="512.5" y1="150" y2="288"/>
+<text class="tlab" x="512.5" y="144" text-anchor="middle">10:05</text>
+<line class="tick" x1="585.0" x2="585.0" y1="150" y2="288"/>
+<text class="tlab" x="585.0" y="144" text-anchor="middle">10:06</text>
+<line class="tick" x1="657.5" x2="657.5" y1="150" y2="288"/>
+<text class="tlab" x="657.5" y="144" text-anchor="middle">10:07</text>
+<line class="tick" x1="730.0" x2="730.0" y1="150" y2="288"/>
+<text class="tlab" x="730.0" y="144" text-anchor="middle">10:08</text>
+<text class="who who-l" x="30" y="178">Lucía</text>
+<line class="lane" x1="150" x2="730" y1="174" y2="174"/>
+<text class="who who-r" x="30" y="228">detection</text>
+<text class="who who-t" x="30" y="278">Tom</text>
+<line class="lane" x1="150" x2="730" y1="274" y2="274"/>
+<circle class="dot-l" cx="150.0" cy="174" r="4.5"/>
+<circle class="dot-t" cx="150.0" cy="274" r="4.5"/>
+<text class="lab lab-l" x="159.0" y="166">opens it, sees predicted</text>
+<text class="lab lab-t" x="159.0" y="292">opens it, sees predicted</text>
+<rect class="seg-pred" x="150.0" y="212" width="362.5" height="24" rx="5"/>
+<text class="segt segt-pred" x="331.25" y="228" text-anchor="middle">predicted</text>
+<rect class="seg-good" x="512.5" y="212" width="145.0" height="24" rx="5"/>
+<text class="segt segt-good" x="585.0" y="228" text-anchor="middle">validated</text>
+<rect class="seg-bad" x="657.5" y="212" width="72.5" height="24" rx="5"/>
+<text class="segt segt-bad" x="693.75" y="228" text-anchor="middle">rejected</text>
+<circle class="dot-l" cx="512.5" cy="174" r="4.5"/>
+<path class="m-l" d="M512.5,179 L512.5,210"/>
+<path class="h-l" d="M512.5,210 l-4,-7 l8,0 z"/>
+<text class="lab lab-l" x="504.5" y="166" text-anchor="end">confirm</text>
+<rect class="alert" x="520.5" y="154" width="74" height="18" rx="4"/>
+<text class="alertt" x="557.5" y="166.5" text-anchor="middle">alert sent</text>
+<circle class="dot-t" cx="657.5" cy="274" r="4.5"/>
+<path class="m-t" d="M657.5,269 L657.5,238"/>
+<path class="h-t" d="M657.5,238 l-4,7 l8,0 z"/>
+<text class="lab lab-t" x="649.5" y="292" text-anchor="end">reject</text>
+<text class="footbad" x="30" y="338">The row says rejected, the alert says confirmed, and no row records that Lucía confirmed it.</text>
+<rect class="panel" x="16" y="366" width="748" height="274" rx="10"/>
+<text class="ptitle" x="30" y="390">A guarded write</text>
+<text class="psub" x="30" y="406">geoapps: WHERE status = &#x27;predicted&#x27;, and labels are rows</text>
+<line class="tick" x1="150.0" x2="150.0" y1="438" y2="576"/>
+<text class="tlab" x="150.0" y="432" text-anchor="middle">10:00</text>
+<line class="tick" x1="222.5" x2="222.5" y1="438" y2="576"/>
+<line class="tick" x1="295.0" x2="295.0" y1="438" y2="576"/>
+<text class="tlab" x="295.0" y="432" text-anchor="middle">10:02</text>
+<line class="tick" x1="367.5" x2="367.5" y1="438" y2="576"/>
+<line class="tick" x1="440.0" x2="440.0" y1="438" y2="576"/>
+<text class="tlab" x="440.0" y="432" text-anchor="middle">10:04</text>
+<line class="tick" x1="512.5" x2="512.5" y1="438" y2="576"/>
+<text class="tlab" x="512.5" y="432" text-anchor="middle">10:05</text>
+<line class="tick" x1="585.0" x2="585.0" y1="438" y2="576"/>
+<text class="tlab" x="585.0" y="432" text-anchor="middle">10:06</text>
+<line class="tick" x1="657.5" x2="657.5" y1="438" y2="576"/>
+<text class="tlab" x="657.5" y="432" text-anchor="middle">10:07</text>
+<line class="tick" x1="730.0" x2="730.0" y1="438" y2="576"/>
+<text class="tlab" x="730.0" y="432" text-anchor="middle">10:08</text>
+<text class="who who-l" x="30" y="466">Lucía</text>
+<line class="lane" x1="150" x2="730" y1="462" y2="462"/>
+<text class="who who-r" x="30" y="516">detection</text>
+<text class="who who-t" x="30" y="566">Tom</text>
+<line class="lane" x1="150" x2="730" y1="562" y2="562"/>
+<circle class="dot-l" cx="150.0" cy="462" r="4.5"/>
+<circle class="dot-t" cx="150.0" cy="562" r="4.5"/>
+<text class="lab lab-l" x="159.0" y="454">opens it, sees predicted</text>
+<text class="lab lab-t" x="159.0" y="580">opens it, sees predicted</text>
+<rect class="seg-pred" x="150.0" y="500" width="362.5" height="24" rx="5"/>
+<text class="segt segt-pred" x="331.25" y="516" text-anchor="middle">predicted</text>
+<rect class="seg-good" x="512.5" y="500" width="217.5" height="24" rx="5"/>
+<text class="segt segt-good" x="621.25" y="516" text-anchor="middle">validated</text>
+<circle class="dot-l" cx="512.5" cy="462" r="4.5"/>
+<path class="m-l" d="M512.5,467 L512.5,498"/>
+<path class="h-l" d="M512.5,498 l-4,-7 l8,0 z"/>
+<text class="lab lab-l" x="504.5" y="454" text-anchor="end">confirm</text>
+<rect class="alert" x="520.5" y="442" width="74" height="18" rx="4"/>
+<text class="alertt" x="557.5" y="454.5" text-anchor="middle">alert sent</text>
+<text class="mono lab-l" x="520.5" y="479">+ label: confirm, kc|7f3a</text>
+<circle class="dot-t" cx="657.5" cy="562" r="4.5"/>
+<path class="m-x" d="M652.5,557 L652.5,542"/>
+<text class="lab lab-x" x="652.5" y="539" text-anchor="middle">✕</text>
+<path class="m-t" d="M664.5,526 L664.5,557"/>
+<path class="h-t" d="M664.5,557 l-4,-7 l8,0 z"/>
+<text class="lab lab-t" x="643.5" y="580" text-anchor="end">reject → 0 rows updated</text>
+<text class="lab lab-x" x="671.5" y="596" text-anchor="end">409: already validated, by kc|7f3a at 10:05</text>
+<text class="footgood" x="30" y="626">One label, the status Lucía set, and Tom sees her verdict before he decides anything.</text>
+</svg>
