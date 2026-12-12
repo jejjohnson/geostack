@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.3.1](https://github.com/jejjohnson/geostack/compare/geostack-v0.3.0...geostack-v0.3.1) (2026-12-12)
+
+
+### Features
+
+* **kb:** ground 61 deciding claims by derivation and citation ([#459](https://github.com/jejjohnson/geostack/issues/459)) ([cd270c4](https://github.com/jejjohnson/geostack/commit/cd270c4469a9adebcce130e765fcfd4baf3f76f0))
+* **kb:** measure thirteen memories from a second cost batch ([#460](https://github.com/jejjohnson/geostack/issues/460)) ([b5ee97e](https://github.com/jejjohnson/geostack/commit/b5ee97e127b7f20063fdee5083ee8566f1c24d5c))
+* **kb:** measured costs of two terms ground three more times ([#456](https://github.com/jejjohnson/geostack/issues/456)) ([5189b22](https://github.com/jejjohnson/geostack/commit/5189b2248daafbade0d05ae6109de8b1b407df35))
+* **kb:** refit the measured costs to a new run, and measure the SVD's time ([#458](https://github.com/jejjohnson/geostack/issues/458)) ([fbf0981](https://github.com/jejjohnson/geostack/commit/fbf09814363bb0e09590d7e90378fdcc71e38820))
+* **knowledge:** balance the applications with methane's general methods ([#441](https://github.com/jejjohnson/geostack/issues/441)) ([a8aae26](https://github.com/jejjohnson/geostack/commit/a8aae266059bb201be75f120c8726f8a07a45d22))
+* **knowledge:** bind the courses' last chapters and seeds ([#437](https://github.com/jejjohnson/geostack/issues/437)) ([1c5cbe0](https://github.com/jejjohnson/geostack/commit/1c5cbe0b5b7a14d8bd996b484de565bd126fabf5))
+* **knowledge:** bind the last seeds of the courses ([#442](https://github.com/jejjohnson/geostack/issues/442)) ([b63c01b](https://github.com/jejjohnson/geostack/commit/b63c01b7e2e592471671e27f717243e56e2795b1))
+* **knowledge:** budget storage, requests, latency and human effort ([#445](https://github.com/jejjohnson/geostack/issues/445)) ([51b8feb](https://github.com/jejjohnson/geostack/commit/51b8feb0fc4d9570831af394a113aaa0d5852df7))
+* **knowledge:** ground the cost claims that decide between methods ([#453](https://github.com/jejjohnson/geostack/issues/453)) ([6cb719d](https://github.com/jejjohnson/geostack/commit/6cb719db26817e69b63e41fe739a6a5b1187f7ec))
+
+
+### Documentation
+
+* **applications:** add the methane monitoring flow and training pages ([#436](https://github.com/jejjohnson/geostack/issues/436)) ([0c6a0af](https://github.com/jejjohnson/geostack/commit/0c6a0af39560f88b7d07ddc3de9e0fa61c551a09))
+* **courses:** build databases chapters 0, 1 and 3 as prose pages ([#450](https://github.com/jejjohnson/geostack/issues/450)) ([d663b93](https://github.com/jejjohnson/geostack/commit/d663b932c2253733dfb3d408222c2567b10c4e6b))
+* **courses:** build databases chapters 12, 14 and 15 ([#455](https://github.com/jejjohnson/geostack/issues/455)) ([454038b](https://github.com/jejjohnson/geostack/commit/454038bb45bd3fefab28a9b1b639695f290b543f))
+* **courses:** build databases chapters 2, 18 and 19 as pages ([#444](https://github.com/jejjohnson/geostack/issues/444)) ([7dcc193](https://github.com/jejjohnson/geostack/commit/7dcc193e4bab0ea7cf97ec4418d00c9a3a25b1cc))
+* **courses:** build databases chapters 20, 21, 22 and 23 ([#457](https://github.com/jejjohnson/geostack/issues/457)) ([fcd2273](https://github.com/jejjohnson/geostack/commit/fcd2273ab0f7c765445f9dc01433b910b6f448be))
+* **courses:** build databases chapters 4, 5 and 6 as prose pages ([#452](https://github.com/jejjohnson/geostack/issues/452)) ([3e3a8a9](https://github.com/jejjohnson/geostack/commit/3e3a8a9e3a80256871423cd1d9029e7fdaf04d4d))
+* **courses:** build databases chapters 7, 9 and 11 ([#454](https://github.com/jejjohnson/geostack/issues/454)) ([550f22b](https://github.com/jejjohnson/geostack/commit/550f22b4e40b7d1e289d482fe2d377fffdef1b9f))
+* **courses:** build databases chapters 8, 13 and 17 as prose pages ([#446](https://github.com/jejjohnson/geostack/issues/446)) ([8bc2521](https://github.com/jejjohnson/geostack/commit/8bc252149015abf86a2c55ef6436690365c8b557))
+* **courses:** build geo-apps chapters 9 and 13 as prose pages ([#447](https://github.com/jejjohnson/geostack/issues/447)) ([ac1d9d1](https://github.com/jejjohnson/geostack/commit/ac1d9d19baf6050fcb22f846ae0a67b27260327c))
+* **courses:** build orchestration chapters 13, 15 and 16 as prose pages ([#448](https://github.com/jejjohnson/geostack/issues/448)) ([6d94f1c](https://github.com/jejjohnson/geostack/commit/6d94f1ce29277eee461d53c16004ec52cff14d5e))
+* **courses:** build orchestration chapters 17, 19 and 21 as prose pages ([#449](https://github.com/jejjohnson/geostack/issues/449)) ([3334d64](https://github.com/jejjohnson/geostack/commit/3334d64778852fba292a55a4c1ec39b0c7059bd5))
+* **courses:** fold the records and provenance concept docs into chapters ([#435](https://github.com/jejjohnson/geostack/issues/435)) ([f24e131](https://github.com/jejjohnson/geostack/commit/f24e131c851d327467b0d83f2df011f77773540f))
+* **knowledge:** bring the design page's counts up to date ([#451](https://github.com/jejjohnson/geostack/issues/451)) ([53a9e20](https://github.com/jejjohnson/geostack/commit/53a9e2087fe875c8f2e6a0d01dca4212987c20c9))
+* **lenses:** geobench is one repository on pipekit-evaluate, and MethaneBench lives in it ([#443](https://github.com/jejjohnson/geostack/issues/443)) ([30207c6](https://github.com/jejjohnson/geostack/commit/30207c6626497f13dad6843d3c73547f3daad08d))
+* link GeoStack's README and home page to GeoKnowledge ([#462](https://github.com/jejjohnson/geostack/issues/462)) ([f0bd6e7](https://github.com/jejjohnson/geostack/commit/f0bd6e7c00b0f32adb998e13173111cf20021594))
+* move the lenses, courses, applications and knowledge base to geoknowledge ([#461](https://github.com/jejjohnson/geostack/issues/461)) ([f185f73](https://github.com/jejjohnson/geostack/commit/f185f734f42e144e7b29b52e405ba81ee3ec4678))
+
 ## [0.3.0](https://github.com/jejjohnson/geostack/compare/geostack-v0.2.7...geostack-v0.3.0) (2026-12-11)
 
 
