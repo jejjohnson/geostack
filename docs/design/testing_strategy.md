@@ -148,7 +148,6 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 - **C4. The template is the only place a rule changes.** A change to the standard is a pull request there, then a sync to every repository. A repository never edits its copy alone.
 - **C5. A real difference is declared.** A repository that needs one (macOS support, shards, an x64 job) records it in a `[tool.geostack.ci]` table in its `pyproject.toml`, and the workflow reads it from there.
 
-(enforcement)=
 ## Enforcement
 
 - **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, S1 to S4, P1, P2, C1 and C3.
