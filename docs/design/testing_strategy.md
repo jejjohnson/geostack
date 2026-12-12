@@ -23,7 +23,7 @@ numbering:
 
 12 Dec 2026 · draft for review
 
-- **Status:** a proposal. Each rule below is a recommendation until it is agreed; the decisions already made and those still open are at the end.
+- **Status:** agreed in outline on 12 Dec 2026; the owner's decisions are at the end. Nothing is built yet beyond geostack's own selection in #440.
 - **Scope:** geostack and the 23 libraries: its 21 submodules that are ours, plus diagnostix and rbig. georeader belongs to spaceml-org and is out of scope.
 - **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) and [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (geostack's own tiers and selection), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
 
@@ -63,11 +63,11 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 
 | Event | Tiers | Python | OS |
 | --- | --- | --- | --- |
-| Pull request | unit and docs, by change class | lowest supported | Ubuntu |
-| Pull request with the `ci:full` label | adds slow and integration | lowest supported | Ubuntu |
-| Merge to main | unit, docs, slow, integration | every supported | Ubuntu, and macOS where the repository supports it |
-| Weekly | everything, validation included | every supported | every supported |
-| Nightly, in geostack | unit, with the stack at heads | lowest supported | Ubuntu |
+| Pull request | unit and docs, by change class | 3.12 | Ubuntu |
+| Pull request with the `ci:full` label | adds slow and integration | 3.12 | Ubuntu |
+| Merge to main | unit, docs, slow, integration | 3.12 | Ubuntu |
+| Weekly | everything, validation included | 3.12 and the newest | Ubuntu, and macOS where declared |
+| Nightly, in geostack | unit, with the stack at heads | 3.12 | Ubuntu |
 
 **R2. The change class decides what a pull request runs.** The scope job sorts the changed paths into classes, and the classes are the same everywhere.
 
@@ -86,6 +86,15 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 - **R8. The target for a pull request is ten minutes of waiting.** A unit tier that takes longer is split into shards, as plumax and gauss_flows do; it is not moved to a later event.
 - **R9. A failed run on main files an issue.** When the merge run or the weekly run fails, the workflow opens one issue in the repository, labelled `ci-failure`. The issue names the failing tests, the tier, the commit and the pull request that merged it. A later failure of the same tier adds a comment instead of a second issue, and the next green run on main closes it. This is what makes it safe to run slow tests after the merge: a break on main is fixed forward, and it cannot go unnoticed.
 
+## Versions and operating systems
+
+- **V1. One Python floor for the whole stack: 3.12.** Every library sets `requires-python = ">=3.12"`, and rbig drops 3.10. Pull requests, merges and the nightly run test on the floor only, because the floor is the version that newer syntax and newer standard-library calls break.
+- **V2. The newest Python is tested weekly.** It catches deprecations before they become errors, and nothing in it needs to gate a pull request.
+- **V3. Ubuntu is the only operating system on a pull request and a merge.**
+- **V4. macOS is tested weekly, and only where a repository declares it** in `[tool.geostack.ci]` (C5). vardax and gridax declare it, for the reason below. spectraldiffx and rbig drop it.
+
+The matrix was counted before it was cut. Between 12 Sep and 12 Dec 2026 the 24 repositories ran `ci.yml` 10,430 times, and 1,158 runs failed. In 9 of them the newest Python failed while the lowest passed on the same commit, under 0.1 % of all runs; their logs have expired, so they could not be told apart from flaky tests. In 18 of them macOS failed while Ubuntu passed, all in vardax (12) and gridax (6), and the logs that remain show real numerical differences: closed-form oracle tests off tolerance and a linear solve that returned non-finite values. macOS therefore finds something in those two libraries, and a weekly run is enough to find it. gridax's weekly macOS run failed five weeks in a row, from 19 Oct to 16 Nov, with no issue filed; R9 exists so that this cannot happen again.
+
 ## Stacked pull requests
 
 - **S1. Tests trigger on a pull request to any base.** No `branches: [main]` filter.
@@ -96,7 +105,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 ## Pins between stack libraries
 
 - **P1. One style.** A stack package is pinned by `tag` in `[tool.uv.sources]`. No `rev`, no branch, and no `@ git+` URL in a dependency list.
-- **P2. Every library commits `uv.lock`,** and CI installs with `uv sync --frozen`. What CI tested is what the lock says.
+- **P2. Every library commits `uv.lock`,** vardax included, and CI installs with `uv sync --frozen`. What CI tested is what the lock says.
 - **P3. A pin is at most 30 days behind its upstream's newest tag.** The nightly run lists the pins that are older. The list is a report, not a gate.
 - **P4. A breaking release names its consumers.** Its pull request links the on-demand run of X2 for each consumer, so the breaks are known before the tag exists.
 - **P5. geostack's submodules move at least once a week.**
@@ -145,13 +154,13 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 | Commands | `make test` (unit), `make test-docs`, `make test-extended`, `make test-all` |
 
 - **C2. CI calls the same commands a developer does.** A workflow runs `make test`; it does not spell out its own pytest line.
-- **C3. The supported Pythons are read from `pyproject.toml`.** No workflow lists versions of its own.
+- **C3. The Python floor is read from `requires-python` in `pyproject.toml`.** No workflow lists versions of its own.
 - **C4. The template is the only place a rule changes.** A change to the standard is a pull request there, then a sync to every repository. A repository never edits its copy alone.
 - **C5. A real difference is declared.** A repository that needs one (macOS support, shards, an x64 job) records it in a `[tool.geostack.ci]` table in its `pyproject.toml`, and the workflow reads it from there.
 
 ## Enforcement
 
-- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, R9, S1 to S4, P1, P2, C1 and C3.
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, R9, V1 to V4, S1 to S4, P1, P2, C1 and C3.
 - **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test fails on a new entry and on an entry that no longer applies.
 - **E3. The budget hook enforces T3** in each repository, and `--strict-markers` enforces T5.
 - **E4. The nightly run reports P3** and files X3.
@@ -166,6 +175,7 @@ Measured on 11 Dec 2026 on each library's `origin/main`. This is the starting `K
 | T1: `slow` and `integration` registered | 21 |
 | T1: `docs` and `validation` registered | 0, and 1 (plumax) |
 | R2: a pull request selects by change class | 0 |
+| V3: Ubuntu only on a pull request | 19 |
 | S1: tests on a pull request to any base | 12 |
 | S2: the covered rule | 1 (vardax) |
 | S3: superseded runs cancelled | 8 |
@@ -185,11 +195,13 @@ Three measurements show what the gaps cost. [gaussx#968](https://github.com/jejj
 5. **The other libraries,** one pull request each, lowest tier of the dependency graph first. Each one leaves `KNOWN`.
 6. **The stack together.** diagnostix and rbig become submodules, then the nightly run and its on-demand form.
 
-## Decisions for the owner
+## Decisions
 
-Decided on 12 Dec 2026: the unit budget is 5 s (T3), and slow and integration tests run at the merge, with R9 filing an issue when they break main.
+Made by the owner on 12 Dec 2026.
 
-1. **The 30 days of P3,** and whether the list should ever become a gate.
-2. **Where a broken edge is filed (X3):** geostack, or the consumer's repository.
-3. **vardax's lock (P2).** It is gitignored today. Is there a reason?
-4. **The lowest Python (R1).** 3.12 everywhere, or rbig keeps 3.10.
+1. **The unit budget is 5 s (T3),** because of JAX compilation.
+2. **Slow and integration tests run at the merge (R1),** and R9 files an issue when they break main.
+3. **A pin may be 30 days old (P3),** and the list of older pins is a report, never a gate.
+4. **A broken edge is filed in geostack (X3).**
+5. **vardax commits its lock (P2).**
+6. **One Python on pull requests and merges, the newest weekly, and macOS weekly in vardax and gridax only (V1 to V4).**
