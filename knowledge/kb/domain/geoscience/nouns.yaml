@@ -1,8 +1,0 @@
-# Domain layer, geoscience: nouns that more than one application uses.
-# An application's own nouns are in its folder (methane/, ocean/, extremes/, catalogue/).
-- id: regional_grid
-  layer: domain
-  part: noun
-  is: grid_coordinates
-  summary: Cell centres of the regular grid the map is asked for.
-  declares: {units: "m"}

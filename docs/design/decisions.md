@@ -42,7 +42,7 @@ When a status changes, change it on the page first, then here.
 | GR | [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) |
 | GL | [gauss_flows layout](./gauss_flows_layout.md) |
 | GX | [gaussx layout](./gaussx_layout.md) |
-| CM | [Courses migration](./courses_migration.md) |
+| CM | [Courses migration](xref:geoknowledge#cm-scope) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.

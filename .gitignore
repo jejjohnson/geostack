@@ -126,6 +126,3 @@ _build/
 *.tmp
 *.swp
 .data/
-
-# The Lexicon, written from knowledge/kb by every docs build (make lexicon)
-docs/design/pages/lexicon.html
