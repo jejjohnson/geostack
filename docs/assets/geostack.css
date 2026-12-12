@@ -3068,3 +3068,10 @@ a.gs-pb-row:hover { text-decoration: underline !important; }
    absolutely positioned, widens the page on a phone; fixed, it stays out of the
    scroll width and screen readers still read it. */
 .katex .katex-mathml { position: fixed; }
+
+/* Courses (gs-co-): a drawn figure with a light and a dark file (databases chapter 2's ER star).
+   The page carries both images; the theme shows one. Below 680 px the figure scrolls sideways
+   inside .gs-co-er-scroll rather than shrinking its text. */
+html:not(.dark) .gs-only-dark, html.dark .gs-only-light { display: none !important; }
+.gs-co-er-scroll { width: 100%; overflow-x: auto; }
+.gs-co-er-scroll img { display: block; width: 100%; min-width: 680px; max-width: 900px; height: auto; margin: 0.25rem auto; }

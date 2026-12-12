@@ -206,39 +206,39 @@ Someone responsible for methane emissions needs four answers, and each one feeds
 
 None of these is in the image. The image holds radiance: light, per channel, per pixel. Between it and a rate in tonnes per hour sit a radiative-transfer model, a guess at the background, a plume model and a wind that nobody measured at that spot.
 
-The numbers in the worked examples make this concrete. The plume holds about 440 kg of excess methane, which with a wind of 3 m s⁻¹ gives a rate of 2 kg s⁻¹, or 7.2 t h⁻¹ ([quantification](#bg-cycle-quantification)). Almost all of the error bar on that rate comes from the wind, not from the image: with the wind known to ±1 m s⁻¹, the rate is somewhere between about 5 and 10 t h⁻¹. And a source that emits twice a day for three hours is caught by a sensitive instrument on about one overpass in five; a coarser one misses most of its smaller events, and with them about two fifths of the methane ([persistency](#bg-cycle-persistency)).
+The numbers in the worked examples make this concrete. The plume holds about 440 kg of excess methane, which with a wind of 3 m s⁻¹ gives a rate of 2 kg s⁻¹, or 7.2 t h⁻¹ ([quantification](xref:geoknowledge#bg-cycle-quantification)). Almost all of the error bar on that rate comes from the wind, not from the image: with the wind known to ±1 m s⁻¹, the rate is somewhere between about 5 and 10 t h⁻¹. And a source that emits twice a day for three hours is caught by a sensitive instrument on about one overpass in five; a coarser one misses most of its smaller events, and with them about two fifths of the methane ([persistency](xref:geoknowledge#bg-cycle-persistency)).
 
 So the hard part is not seeing the plume. It is every step from the light to a number someone can act on, and knowing how far to trust that number.
 
 (why-five-problems)=
 ## Five problems with the same outline
 
-Methane is one case of a pattern. The stack is built for five problems, each with its own [application page](#app-application-stack). Each starts from measurements that do not directly contain the answer.
+Methane is one case of a pattern. The stack is built for five problems, each with its own [application page](xref:geoknowledge#app-application-stack). Each starts from measurements that do not directly contain the answer.
 
 (why-sources)=
 ### Sources: is something leaking, how much, and how often?
 
-The plume above is the running example, but the chain is the same for anything that puts a trace into a moving fluid from a place: NO₂ from a stack, SO₂ from a volcano, heat from an outfall. Retrieve the trace, find the plume, quantify the source, attribute it, ask how often it comes back. What stands in the way: we see radiance, not gas; the wind is uncertain; overpasses are rare and irregular. ([Sources](#app-sources))
+The plume above is the running example, but the chain is the same for anything that puts a trace into a moving fluid from a place: NO₂ from a stack, SO₂ from a volcano, heat from an outfall. Retrieve the trace, find the plume, quantify the source, attribute it, ask how often it comes back. What stands in the way: we see radiance, not gas; the wind is uncertain; overpasses are rare and irregular. ([Sources](xref:geoknowledge#app-sources))
 
 (why-ocean)=
 ### Ocean surface: what is the ocean doing between the satellite tracks?
 
-Satellite altimeters measure sea-surface height along narrow tracks, tens to hundreds of kilometres apart, and the ocean's eddies are a few tens of kilometres across and move between passes. A wide-swath mission such as SWOT sees more at once, but rarely. Tide gauges see one point each. The question is the whole field, every day, and what it will do next. What stands in the way: the observations are thin lines in space and gaps in time, and the model that would fill them is itself approximate. ([Ocean surface](#app-ocean-surface))
+Satellite altimeters measure sea-surface height along narrow tracks, tens to hundreds of kilometres apart, and the ocean's eddies are a few tens of kilometres across and move between passes. A wide-swath mission such as SWOT sees more at once, but rarely. Tide gauges see one point each. The question is the whole field, every day, and what it will do next. What stands in the way: the observations are thin lines in space and gaps in time, and the model that would fill them is itself approximate. ([Ocean surface](xref:geoknowledge#app-ocean-surface))
 
 (why-fusion)=
 ### Sensor fusion: can one picture be sharp in space, time and colour at once?
 
-No sensor is fine in all three. One satellite sees at 30 m but returns every two weeks; another sees every day but at hundreds of metres; a hyperspectral instrument sees hundreds of colours but in narrow strips. The question is whether one underlying field can be recovered at the finest sampling of all its inputs. What stands in the way: the sensors disagree in footprint, timing and calibration, and nothing observes the fused field directly. ([Sensor fusion](#app-sensor-fusion))
+No sensor is fine in all three. One satellite sees at 30 m but returns every two weeks; another sees every day but at hundreds of metres; a hyperspectral instrument sees hundreds of colours but in narrow strips. The question is whether one underlying field can be recovered at the finest sampling of all its inputs. What stands in the way: the sensors disagree in footprint, timing and calibration, and nothing observes the fused field directly. ([Sensor fusion](xref:geoknowledge#app-sensor-fusion))
 
 (why-extremes)=
 ### Land extremes: how hot can it get here, and did warming make this heatwave likelier?
 
-The running example is daily maximum temperature at Spanish weather stations, from 1896 to today. The questions are the hottest day to expect once in a hundred years at any place (not just at a station), how that level moves as the climate warms, and how much warming made one particular event more likely. What stands in the way: extremes are rare by definition, so each station has few of them; stations are sparse and their records have gaps; and attribution compares the world with a world that did not happen. ([Land extremes](#app-land-extremes))
+The running example is daily maximum temperature at Spanish weather stations, from 1896 to today. The questions are the hottest day to expect once in a hundred years at any place (not just at a station), how that level moves as the climate warms, and how much warming made one particular event more likely. What stands in the way: extremes are rare by definition, so each station has few of them; stations are sparse and their records have gaps; and attribution compares the world with a world that did not happen. ([Land extremes](xref:geoknowledge#app-land-extremes))
 
 (why-calibration)=
 ### Calibration: how would we know any answer is right?
 
-Real data never comes with the truth. There is no meter on the plume, no second ocean to compare with, no record of the heatwave in a cooler world. So the fifth problem is about the other four: three small systems whose answers are known exactly (a linear-Gaussian state space and the Lorenz-63 and Lorenz-96 models) on which any method can be checked before it is trusted on real data. What stands in the way: nothing, which is the point. When a method fails here, the method is wrong, not the data. ([Calibration](#app-calibration))
+Real data never comes with the truth. There is no meter on the plume, no second ocean to compare with, no record of the heatwave in a cooler world. So the fifth problem is about the other four: three small systems whose answers are known exactly (a linear-Gaussian state space and the Lorenz-63 and Lorenz-96 models) on which any method can be checked before it is trusted on real data. What stands in the way: nothing, which is the point. When a method fails here, the method is wrong, not the data. ([Calibration](xref:geoknowledge#app-calibration))
 
 (why-four-kinds)=
 ## Four kinds of question
@@ -258,7 +258,7 @@ Under the domain words, every one of these problems asks for one of four things:
 | Land extremes | ● | ● |  |  |
 | Calibration |  | ● | ● |  |
 
-● the benchmark already has a test for it · ○ the problem asks it but nothing tests it yet. The [application stack](#app-application-stack) gives the same grid with the formal names: interpolation, state estimation, forecasting, and emulation, identification or representation.
+● the benchmark already has a test for it · ○ the problem asks it but nothing tests it yet. The [application stack](xref:geoknowledge#app-application-stack) gives the same grid with the formal names: interpolation, state estimation, forecasting, and emulation, identification or representation.
 
 The same four kinds recur because the problems share their shape, not their physics. A method that fills in sea height between tracks and one that fills in temperature between stations solve the same kind of problem on different data. That is why one stack can serve all five.
 
@@ -302,12 +302,12 @@ Six difficulties, and the lens that answers each. The numbers are the stops on t
 
 | Difficulty | Answered by | How |
 |---|---|---|
-| The data is indirect | [Data levels](#lens-data-levels) | every dataset sits on a level from L0 (raw telemetry) to L5 (derived products), and every arrow between levels is a named operator |
-| Sparse and mismatched | [Numerical methods](#lens-numerical-methods) | fields, grids and the operators on them, run forward and backward |
-| The models are wrong | [Mathematical modelling](#lens-mathematical-modelling) | the modelling cycle: a random misfit re-fits the model, a systematic one changes it |
-| Uncertainty through the chain | [Scientific ML](#lens-scientific-ml) | probabilistic models, emulators for the slow parts, and how to evaluate them |
-| The archives are big | [Data engineering](#lens-data-engineering) | find, read, compute and keep, on cloud-native formats with versions |
-| Nobody can check | [Applications](#app-application-stack) and [GeoBench](#lens-geobench) | a reference standing in for the truth, a protocol frozen before anything runs |
+| The data is indirect | [Data levels](xref:geoknowledge#lens-data-levels) | every dataset sits on a level from L0 (raw telemetry) to L5 (derived products), and every arrow between levels is a named operator |
+| Sparse and mismatched | [Numerical methods](xref:geoknowledge#lens-numerical-methods) | fields, grids and the operators on them, run forward and backward |
+| The models are wrong | [Mathematical modelling](xref:geoknowledge#lens-mathematical-modelling) | the modelling cycle: a random misfit re-fits the model, a systematic one changes it |
+| Uncertainty through the chain | [Scientific ML](xref:geoknowledge#lens-scientific-ml) | probabilistic models, emulators for the slow parts, and how to evaluate them |
+| The archives are big | [Data engineering](xref:geoknowledge#lens-data-engineering) | find, read, compute and keep, on cloud-native formats with versions |
+| Nobody can check | [Applications](xref:geoknowledge#app-application-stack) and [GeoBench](xref:geoknowledge#lens-geobench) | a reference standing in for the truth, a protocol frozen before anything runs |
 
 (why-how-we-know)=
 ## How we would know
@@ -319,22 +319,22 @@ The last row deserves a word, because it is the promise the rest has to keep. A 
 3. **A protocol frozen before anything runs**, so that nobody tunes the test to the answer.
 4. **One change at a time**, so that a difference in the score has a cause.
 
-[GeoBench](#lens-geobench) is built on these. It is also, honestly, where the stack is thinnest today: it names things well and reasons about them well, but showing others the result is where most of the open work sits ([five lenses](#lens-five-lenses-trivium)).
+[GeoBench](xref:geoknowledge#lens-geobench) is built on these. It is also, honestly, where the stack is thinnest today: it names things well and reasons about them well, but showing others the result is where most of the open work sits ([five lenses](xref:geoknowledge#lens-five-lenses-trivium)).
 
 (why-next)=
 ## Where to go next
 
-Follow the difficulties in order. The [five lenses](#lens-five-lenses-reading-path) page gives the full reading path, with the pages to read at each stop.
+Follow the difficulties in order. The [five lenses](xref:geoknowledge#lens-five-lenses-reading-path) page gives the full reading path, with the pages to read at each stop.
 
-1. [Data levels](#lens-data-levels): what the data is.
-2. [Numerical methods](#lens-numerical-methods): how to compute on it.
-3. [Mathematical modelling](#lens-mathematical-modelling): how a model is built and improved, with the plume above as three worked examples ([retrieval](#bg-cycle-retrieval), [quantification](#bg-cycle-quantification), [persistency](#bg-cycle-persistency)).
-4. [Scientific ML](#lens-scientific-ml): how to learn parts of a model.
-5. [Data engineering](#lens-data-engineering): how all of it runs at scale.
+1. [Data levels](xref:geoknowledge#lens-data-levels): what the data is.
+2. [Numerical methods](xref:geoknowledge#lens-numerical-methods): how to compute on it.
+3. [Mathematical modelling](xref:geoknowledge#lens-mathematical-modelling): how a model is built and improved, with the plume above as three worked examples ([retrieval](xref:geoknowledge#bg-cycle-retrieval), [quantification](xref:geoknowledge#bg-cycle-quantification), [persistency](xref:geoknowledge#bg-cycle-persistency)).
+4. [Scientific ML](xref:geoknowledge#lens-scientific-ml): how to learn parts of a model.
+5. [Data engineering](xref:geoknowledge#lens-data-engineering): how all of it runs at scale.
 
-Then the [applications](#app-application-stack) and [GeoBench](#lens-geobench), where the five lenses meet in one problem each.
+Then the [applications](xref:geoknowledge#app-application-stack) and [GeoBench](xref:geoknowledge#lens-geobench), where the five lenses meet in one problem each.
 
 :::{admonition} Sources and status
 :class: dropdown
-The plume numbers are the running example of the three modeling-cycle explainers, where the illustrative values are marked: an integrated mass of 439 kg over 120 pixels, an effective wind of 3.0 ± 1.0 m s⁻¹, a rate of 2.0 kg s⁻¹ (68 % interval 1.44 to 2.78 kg s⁻¹), and for persistency two events a day of three hours each, seen by a hyperspectral sensor on 18 % of overpasses and by a coarser one on 5 %, which misses 43 % of the mass. The five problems and the grid of question kinds follow the [application stack](#app-application-stack) and the GeoBench design; the four parts of a believable benchmark follow [GeoBench](#lens-geobench). The software-side motivation is in the [overview](#sec-problem).
+The plume numbers are the running example of the three modeling-cycle explainers, where the illustrative values are marked: an integrated mass of 439 kg over 120 pixels, an effective wind of 3.0 ± 1.0 m s⁻¹, a rate of 2.0 kg s⁻¹ (68 % interval 1.44 to 2.78 kg s⁻¹), and for persistency two events a day of three hours each, seen by a hyperspectral sensor on 18 % of overpasses and by a coarser one on 5 %, which misses 43 % of the mass. The five problems and the grid of question kinds follow the [application stack](xref:geoknowledge#app-application-stack) and the GeoBench design; the four parts of a believable benchmark follow [GeoBench](xref:geoknowledge#lens-geobench). The software-side motivation is in the [overview](#sec-problem).
 :::
