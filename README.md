@@ -19,7 +19,8 @@
   <a href="docs/overview.md"><b>Overview</b></a> ·
   <a href="docs/api/capabilities.md"><b>Capability indexes</b></a> ·
   <a href="docs/api/dependency_graph.md"><b>Dependency graph</b></a> ·
-  <a href="docs/benchmarks_gallery.md"><b>Benchmarks</b></a>
+  <a href="docs/benchmarks_gallery.md"><b>Benchmarks</b></a> ·
+  <a href="https://jejjohnson.github.io/geoknowledge/"><b>GeoKnowledge</b></a>
 </p>
 
 **A JAX-native research stack for geophysical modeling, inference and data assimilation.**
@@ -32,6 +33,12 @@ the experiments and the write-up. It has no package of its own; thin
 scripts and notebooks compose the libraries, Hydra configs hold every
 setting, a DVC pipeline ties data, code and results together, and MyST
 writes it up.
+
+What the stack teaches and knows lives next door, in
+[GeoKnowledge](https://github.com/jejjohnson/geoknowledge)
+([site](https://jejjohnson.github.io/geoknowledge/)): the five lenses, the
+courses, the applications and their campaigns, and the knowledge base, a
+grammar of geoscience problems whose entries link back to the code here.
 
 <p align="center">
   <img alt="The stack in four layers between external foundations at the bottom and external orchestration and serving at the top: Core (maths and plumbing that know no geography) at the bottom, then GeoNumerics (numerics), GeoStack (data), GeoML (learning and inference) and GeoModels (physics) on top; imports point down" src="docs/images/overview/tier_stack.svg" width="100%">
