@@ -1,17 +1,18 @@
 ---
-title: "Testing across the stack: run what a change can break"
-subtitle: "Design · area selection and shared tiers inside every repository, and a nightly run in geostack that tests each library against the main branch of everything it installs"
+title: "Testing strategy: one standard for every repository"
+subtitle: "Design · the tiers, the markers, what runs when, how stack packages are pinned, how the stack is tested together, and the check that keeps all 24 repositories the same"
 short_title: Testing strategy
-description: "How the 23 stack repositories and geostack decide which tests a change runs. Inside a repository, each test file names the paths it reads and a pull request runs only the unit tests whose paths it touches; merges to main add the full matrix and a nightly run executes everything. Across repositories, geostack runs every library's unit tier each night with every stack package it installs moved to that package's main, and names the upstream that broke it. Measured on origin/main and the GitHub API on 11 December 2026."
-date: 2026-12-11
+description: "The testing standard for geostack and the 23 libraries of the stack, as numbered rules. Five tiers with the same marker names everywhere; one table that says which tier runs on a pull request, on a merge, each night and each week; a change-class rule so a docs commit runs only docs tests; one rule for stacked pull requests; one way to pin stack packages; a nightly run in geostack that tests every library against the others' main; and a conformance test in geostack that fails when a repository drifts from the standard."
+date: 2026-12-12
 keywords:
-  - continuous integration
-  - test selection
+  - testing strategy
   - test tiers
+  - pytest markers
+  - continuous integration
   - stacked pull requests
-  - downstream testing
   - git pins
-  - geostack
+  - downstream testing
+  - conformance
 numbering:
   heading_1: true
   heading_2: true
@@ -20,106 +21,88 @@ numbering:
   code: true
 ---
 
-11 Dec 2026 · draft for review
+12 Dec 2026 · draft for review
 
-- **Status:** a proposal. Only geostack's own area selection exists, in [geostack#440](https://github.com/jejjohnson/geostack/pull/440); the questions at the end are open.
-- **Repositories:** all 24. That is geostack, the 21 libraries it holds as submodules, and diagnostix and rbig, which it does not hold. georeader is a submodule too, but it belongs to spaceml-org and is out of scope.
-- **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) (test tiers and the `pins` and `prototype` markers in geostack), [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (`tests/areas.py`), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
+- **Status:** a proposal. Each rule below is a recommendation until it is agreed; the decisions that need the owner are at the end.
+- **Scope:** geostack and the 23 libraries: its 21 submodules that are ours, plus diagnostix and rbig. georeader belongs to spaceml-org and is out of scope.
+- **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) and [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (geostack's own tiers and selection), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
 
-## Decision
+## The strategy
 
-A change runs the tests it can break, and nothing else. The stack applies this one rule at two scales.
+Four principles, and every rule below follows from one of them.
 
-Inside a repository, each test file names the paths it reads, in `tests/areas.py`. A pull request runs only the unit tests whose paths it touches, on one Python and Ubuntu. A merge to main runs the same selection on the full matrix, and a nightly run executes every test as the backstop for a wrong map.
+1. **A change runs the tests it can break, and no others.** A docs commit runs docs tests. A source commit runs the unit tests of its package. Nothing runs twice for the same commit.
+2. **Speed decides the tier, and the tier decides when a test runs.** Fast tests gate the pull request. Slow tests gate the merge. The most expensive tests run on a schedule. No test is in two tiers.
+3. **Every repository is the same.** The same marker names, the same workflow and job names, the same commands and the same triggers. Knowing one repository means knowing all of them, and a difference is a defect.
+4. **The stack is tested together, on purpose.** Libraries pin each other for reproducible CI, and one run tests them all at their heads, so a break is found by the next morning and not at the next pin move.
 
-Across repositories, geostack runs every library's unit tier each night. Each library is installed from its own lock, but every stack package it installs is moved to that package's main. When a library fails, the run retries it with one moved upstream at a time, so the report names the upstream that broke it.
+The standard lives in pypackage_template and is synced from there. A test in geostack reads every library and fails when one has drifted ([Enforcement](#enforcement)).
 
-| Scale | Today | After |
+## The tiers
+
+**T1. Five tiers, with these marker names in every repository.**
+
+| Tier | Marker | What belongs in it |
 | --- | --- | --- |
-| A docs-only pull request | the whole suite | the tests that read docs |
-| A code pull request | the whole suite, often on two Pythons | the touched areas, one Python |
-| A stack of pull requests | every layer, or no layer until it targets main | the top of the stack once |
-| An upstream merge | tested by no consumer until a pin moves | every consumer by the next morning |
+| Unit | none | offline, deterministic, at most 5 s per test |
+| Docs | `docs` | reads a README, a docs page, a notebook or a skill card |
+| Slow | `slow` | correct but over the unit budget: convergence, large sizes, long compiles |
+| Integration | `integration` | an end-to-end workflow, or two or more stack libraries used together |
+| Validation | `validation` | compares with a reference outside the repository: published numbers, data, another implementation |
 
-## Motivation
+- **T2. A test has exactly one tier.** An unmarked test is a unit test. `slow`, `integration` and `validation` never combine; a slow end-to-end test is `integration`.
+- **T3. The unit budget is enforced.** The template's `conftest.py` fails an unmarked test that takes longer than 5 s, as plumax's does today. A test over budget is made smaller or marked `slow`; the budget is not raised.
+- **T4. Unit tests are offline.** No network, no downloaded data, no file outside the test's temporary directory. A test that needs any of these is `validation`.
+- **T5. Markers are strict.** `--strict-markers` is in every `addopts`, so a misspelt marker fails collection.
+- **T6. Other markers describe a capability, never a tier.** `x64_only` in gaussx and `jax` or `xarray` in diagnostix say what a test needs, and they stay. Markers that name a tier under another word are renamed: `fast` in functax goes (unmarked is the unit tier), and `statistical` in rbig and `oracle` in diagnostix become `validation`.
+- **T7. A prototype is not a tier.** geostack's `prototype` tests rerun a design page's script. They never run in CI, and no library has them.
 
-Every number below was measured on 11 Dec 2026, from each repository's `origin/main` and from the GitHub API. The window for runs and pull requests is 27 Nov to 10 Dec 2026, fourteen days.
+## What runs when
 
-### Inside a repository
+**R1. One table, the same in every repository.**
 
-**Every change runs the whole suite.** No library's `ci.yml` filters its triggers by path. geostack is the one exception, and only once #440 merges. In the window, the 24 repositories ran `ci.yml` 2,357 times: 1,671 runs for pull requests, 656 for pushes to main and 30 for schedules and manual runs.
-
-**Docs-only pull requests pay full price.** Of 688 pull requests opened in the window, 57 changed only Markdown files or non-code files under `docs/`. One example is [gaussx#968](https://github.com/jejjohnson/gaussx/pull/968), which changed three READMEs. It ran the fast tier on Python 3.12 (13 min) and 3.13 (15 min), the no-x64 job (6 min) and the gaussx-linalg package job (5 min), about 39 runner-minutes. Of its test files, only `tests/test_readme.py` reads a README.
-
-**Stacks are handled three ways.** Eleven repositories test only pull requests into main, so the layers of a stack run nothing until they are retargeted. Eleven others test every pull request, so every layer runs the full suite. vardax alone uses a stack rule. The template's `stack-position.sh` is copied into 22 of the 23 libraries, but no workflow calls it. Fifteen of the 23 libraries do not cancel a run that a newer push has superseded.
-
-**The matrix runs on every pull request.** Nineteen of the 23 libraries list two Python versions in their test matrix, and four of them (gridax, rbig, spectraldiffx, vardax) add macOS. 21 libraries already mark `slow` and `integration` tests, so the tiers exist; what differs from repository to repository is when each tier runs.
-
-### Across repositories
-
-**Each library tests against its own copy of the others.** Libraries take stack packages as git pins. Their `pyproject.toml` files hold 132 git sources (112 by `tag`, 19 by `rev` and one with no ref), plus direct `@ git+` URLs in the dependency lists. The lock files resolve these to different commits of the same upstream.
-
-| Package | Commits installed across locks | Behind main |
-| --- | --- | --- |
-| pipekit-ops | 7 | 2 to 80 commits |
-| functax | 6 | 2 to 65 |
-| pipekit-array | 6 | 2 to 80 |
-| integrix | 5 | 3 to 35 |
-| diagnostix, gridax | 4 each | 1 to 22, 1 to 37 |
-| gaussx | 2 | 17, and 110 |
-
-**Some locks predate a split.** The gaussx at 110 commits behind is the single package from before the three-package split; radiomax and tracerax install it through their locks. vardax commits no lock, so its CI resolves its pins afresh on every run.
-
-**Nothing tests a library's consumers.** No workflow in the 23 libraries listens for `repository_dispatch` or `workflow_run`. The only scheduled job that installs newer dependencies is gaussx's `latest-deps.yml`, which upgrades third-party packages. A change to functax, which 18 repositories install, therefore reaches its consumers only when each one moves its pin. If that pin move fails, it does not say which upstream commit caused the failure.
-
-**geostack is where the stack already meets.** Its pixi environments install every library editable from its submodule, and they override the libraries' own pins. Its submodules sit between 0 and 12 commits behind each library's main (geostack b5ee97e, 11 Dec). Even so, geostack's tests only check its pages and indexes against the libraries; it runs none of the libraries' own tests.
-
-**The map has two holes.** diagnostix is installed by six repositories but is not a submodule; [#310](https://github.com/jejjohnson/geostack/issues/310) is open. rbig is pinned by gauss_flows and appears nowhere in geostack.
-
-## User stories
-
-1. A README edit in gaussx runs `test_readme.py` and the lint gates, and nothing else.
-2. A change to `packages/gaussx-infer` runs the tests of gaussx-infer, plus the tests of the workspace packages that import it.
-3. A five-layer stack runs its suite once, on the top layer. A lower layer runs its own suite only when it has commits that the top layer lacks.
-4. After a gaussx merge, the next morning's report says which of the 15 repositories that install gaussx fail at gaussx's main, and that gaussx is the reason.
-5. Before moving plumax's pin on pipekit-ops, a manual run says whether plumax passes at pipekit's main.
-6. A pull request that changes numerics can ask for every tier, on every Python, with one label.
-
-## Inside a repository
-
-### Areas
-
-`tests/areas.py` maps each test file to the glob patterns of the paths it reads. geostack's version in #440 is the reference implementation.
-
-- **Selection.** A test runs when its own file changed, when a changed path matches its area, or when it has no area. A change to anything in `EVERYTHING` (the lock, `pyproject.toml`, `conftest.py`, `areas.py`, the CI workflow) runs every test.
-- **Guard.** `tests/test_areas.py` fails when a test file has no entry, so a new test is never silently skipped.
-- **Granularity.** In a workspace an area is a package: a change under `packages/<p>/` selects the tests of `<p>` and of the workspace packages that depend on it. In a single-package repository an area is the source tree as a whole. A finer area is worth writing only for a test file that is measured as slow.
-- **Where the gain is.** Most library tests read the source, so a source change still runs most of the suite. The saving comes from every change that is not source: docs, READMEs, skills and plugin cards, notebooks, workflow files outside `ci.yml`.
-
-### Tiers
-
-The markers stay as they are: unmarked tests are the unit tier, and `slow` and `integration` keep their meaning. `prototype` is added only where a repository has design prototypes, as geostack does.
-
-| Tier | Pull request | Merge to main | Nightly |
+| Event | Tiers | Python | OS |
 | --- | --- | --- | --- |
-| Unit, touched areas | Python 3.12, Ubuntu | every Python, and macOS where the repository tests it | |
-| Slow and integration, touched areas | with the `ci:full` label | every Python | |
-| Everything | | | every Python and OS |
-| Prototype | never | never | never; `make test-prototypes` |
+| Pull request | unit and docs, by change class | lowest supported | Ubuntu |
+| Pull request with the `ci:full` label | adds slow and integration | lowest supported | Ubuntu |
+| Merge to main | unit, docs, slow, integration | every supported | Ubuntu, and macOS where the repository supports it |
+| Weekly | everything, validation included | every supported | every supported |
+| Nightly, in geostack | unit, with the stack at heads | lowest supported | Ubuntu |
 
-A merge-to-main failure is fixed forward, as it is today. The nightly run catches what a wrong area map misses within a day.
+**R2. The change class decides what a pull request runs.** The scope job sorts the changed paths into classes, and the classes are the same everywhere.
 
-### Stacks
+| Change class | Paths | Runs |
+| --- | --- | --- |
+| Meta | `.github/` outside the test workflows, `LICENSE`, issue templates | lint only |
+| Docs | `docs/`, `*.md`, `notebooks/`, `plugins/`, `myst.yml` | `-m docs` |
+| Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
+| Everything | `pyproject.toml`, `uv.lock`, `conftest.py`, the test workflows | every unit and docs test |
 
-Every repository uses vardax's covered rule. Under it, a pull request skips its suite only when an open pull request stacked on it already contains its head commit, so a layer with new commits always runs. `ci.yml` triggers on pull requests to any base. The `branches: [main]` filters and the unused `stack-position.sh` go. Every test workflow cancels superseded runs on pull requests and accepts `workflow_dispatch`, so a skipped layer can be run on demand.
+- **R3. In a workspace, the class is per package.** A change under `packages/<p>/` runs the tests of `<p>` and of the workspace packages that depend on it.
+- **R4. A repository whose tests read many kinds of path keeps a map.** geostack is the only one today: `tests/areas.py` maps each test file to the paths it reads, and a guard test fails when a test file has no entry.
+- **R5. A merge to main is not selected.** It runs all four tiers of R1. It is the gate that R2 cannot get wrong.
+- **R6. Lint, format and type checks run on every pull request,** whatever the class and whatever the base.
+- **R7. Coverage is measured once,** on the unit tier of the pull request. Each repository's `fail_under` only goes up.
+- **R8. The target for a pull request is ten minutes of waiting.** A unit tier that takes longer is split into shards, as plumax and gauss_flows do; it is not moved to a later event.
 
-geostack's #440 uses `stack-position.sh`, which tests the bottom and the top of a stack. It moves to the covered rule with the others.
+## Stacked pull requests
 
-## Across repositories
+- **S1. Tests trigger on a pull request to any base.** No `branches: [main]` filter.
+- **S2. A stack runs its suite once, at the top.** A pull request skips its suite only when an open pull request stacked on it already contains its head commit. This is vardax's covered rule, and `stack-top.yml` is the one implementation. `stack-position.sh` is removed.
+- **S3. A newer push cancels the older run** on a pull request. Runs on main are never cancelled.
+- **S4. Every test workflow accepts `workflow_dispatch`,** so a skipped layer or an extra tier can be run by hand.
 
-### Nightly stack at heads
+## Pins between stack libraries
 
-One workflow in geostack runs a matrix over the 23 libraries each night.
+- **P1. One style.** A stack package is pinned by `tag` in `[tool.uv.sources]`. No `rev`, no branch, and no `@ git+` URL in a dependency list.
+- **P2. Every library commits `uv.lock`,** and CI installs with `uv sync --frozen`. What CI tested is what the lock says.
+- **P3. A pin is at most 30 days behind its upstream's newest tag.** The nightly run lists the pins that are older. The list is a report, not a gate.
+- **P4. A breaking release names its consumers.** Its pull request links the on-demand run of X2 for each consumer, so the breaks are known before the tag exists.
+- **P5. geostack's submodules move at least once a week.**
+
+## The stack together
+
+**X1. geostack runs every library's unit tier each night with the stack at heads.**
 
 ```mermaid
 flowchart TD
@@ -128,65 +111,84 @@ flowchart TD
   D --> E{"C's unit tier"}
   E -- passes --> G["Green: record the commits tested"]
   E -- fails --> F{"C's unit tier at its own lock"}
-  F -- fails --> H["C's main is broken: C's own CI owns it"]
+  F -- fails --> H["C's main is broken: C owns it"]
   F -- passes --> I["Move one changed upstream at a time"]
   I --> J["Report the edge: upstream U at commits a..b breaks C"]
 ```
 
-1. **Install.** Check out C at its main and run `uv sync --frozen`; vardax, which has no lock, runs `uv sync`. C's own test dependencies come with it.
-2. **Move to heads.** For each package in the environment that resolves from a stack repository, install that repository's main with `uv pip install --no-deps`.
-3. **Run.** Run the unit tier, `-m "not slow and not integration"`.
-4. **Attribute.** When C fails, rerun it at its own lock. If that fails too, C's main is broken and its own CI owns the failure. Otherwise, rerun with only one upstream moved at a time, for each upstream whose main changed since C's last green night. The upstream that fails alone is the broken edge.
-5. **Report.** Each broken edge gets one issue in geostack, labelled `downstream`, naming the upstream's commit range. The next night updates it, and the next green night closes it.
+- **X2. The same workflow runs on demand** for one library and one ref. It runs that library's consumers with only that library moved. It is the check before a breaking release (P4) and before a pin move.
+- **X3. A broken edge is one issue in geostack,** labelled `downstream`, that names the upstream's commit range. The next green night closes it.
+- **X4. The upstream that moved owns the break.** It fixes the break, or it files the change its consumer needs before its next release.
+- **X5. The map is complete.** Every stack library is a geostack submodule, diagnostix ([#310](https://github.com/jejjohnson/geostack/issues/310)) and rbig included.
 
-### Why nightly, and not on every merge
+Nightly was chosen over a run on every merge by cost. From the pushes to main between 27 Nov and 10 Dec 2026, a run per merge would have launched 3,607 consumer jobs, more than the 2,357 `ci.yml` runs of all 24 repositories in the same fourteen days. The nightly run launches 322.
 
-The alternatives were costed from the window's pushes to main and from the consumer lists in the locks.
+## Writing tests
 
-| Trigger | Consumer jobs in 14 days | Names the upstream |
-| --- | --- | --- |
-| Every push to main | 3,607 | yes |
-| Pushes batched by hour | 1,645 | yes |
-| Daily, consumers of what moved | 653 | yes |
-| Nightly, every library at heads | 322, plus reruns on failure | yes, through step 4 |
+- **W1. A bug fix arrives with the test that fails without it.**
+- **W2. Incidental randomness uses a fixed seed.** A test of a random procedure bounds its statistic by its own sampling distribution, and a comment says where the bound comes from.
+- **W3. Warnings are errors,** and `xfail_strict = true`.
+- **W4. A flaky test is fixed or deleted.** No rerun plugin, and no retry loop in a workflow.
+- **W5. Every claim that a doc makes in code is tested in the docs tier:** the README quickstart, the code blocks of the mathematical reference, and notebooks that must stay in step with their source.
 
-A per-merge trigger would launch more jobs than all of today's `ci.yml` runs (2,357). The whole stack shares one account's limit on concurrent jobs, so those runs would queue behind everyday pull requests. The nightly run costs about a seventh of that, and in exchange a break surfaces the next morning rather than within the hour. It also catches a break that only appears when two upstream changes meet.
+## The same in every repository
 
-### On demand, before a pin move or a release
+**C1. The names are fixed.**
 
-The same workflow accepts `workflow_dispatch` with a library and a ref. It then runs only that library's consumers, with only that library moved. This is the check to run before a breaking release, or before moving a pin.
+| Thing | Name |
+| --- | --- |
+| Test workflow | `ci.yml`, named "Tests" |
+| Its jobs | `scope`, `unit`, `docs`, `extended` (slow and integration) |
+| Weekly workflow | `full-tests.yml` |
+| Stack rule | `stack-top.yml` |
+| Commands | `make test` (unit), `make test-docs`, `make test-extended`, `make test-all` |
 
-### Why in geostack
+- **C2. CI calls the same commands a developer does.** A workflow runs `make test`; it does not spell out its own pytest line.
+- **C3. The supported Pythons are read from `pyproject.toml`.** No workflow lists versions of its own.
+- **C4. The template is the only place a rule changes.** A change to the standard is a pull request there, then a sync to every repository. A repository never edits its copy alone.
+- **C5. A real difference is declared.** A repository that needs one (macOS support, shards, an x64 job) records it in a `[tool.geostack.ci]` table in its `pyproject.toml`, and the workflow reads it from there.
 
-geostack already holds the libraries as submodules and computes their dependency graph, so one workflow replaces 23. Every repository is public, so the run only reads them and needs no token. A trigger from each upstream would need a secret with write access to geostack in every library.
+(enforcement)=
+## Enforcement
 
-### Pins stay
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, S1 to S4, P1, P2, C1 and C3.
+- **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test fails on a new entry and on an entry that no longer applies.
+- **E3. The budget hook enforces T3** in each repository, and `--strict-markers` enforces T5.
+- **E4. The nightly run reports P3** and files X3.
 
-Consumers keep pinning by tag, and their own CI stays reproducible. The nightly report says whether a pin move is safe before anyone makes it. A red edge is fixed upstream, or by a follow-up in the consumer before its next pin move.
+## Where the repositories are today
 
-### Complete the map
+Measured on 11 Dec 2026 on each library's `origin/main`. This is the starting `KNOWN` list.
 
-diagnostix becomes a submodule ([#310](https://github.com/jejjohnson/geostack/issues/310)). rbig needs a decision; see the open questions.
+| Rule | Conform today, of 23 libraries |
+| --- | --- |
+| T1: `slow` and `integration` registered | 21 |
+| T1: `docs` and `validation` registered | 0, and 1 (plumax) |
+| R2: a pull request selects by change class | 0 |
+| S1: tests on a pull request to any base | 12 |
+| S2: the covered rule | 1 (vardax) |
+| S3: superseded runs cancelled | 8 |
+| S4: `workflow_dispatch` | 3 |
+| P1: pinned by `tag` only | 112 of 132 sources; argminax, geonnax and integrix use `@ git+` URLs |
+| P2: `uv.lock` committed | 22 (not vardax) |
+| X1: consumers tested at heads | 0 |
+
+Three measurements show what the gaps cost. [gaussx#968](https://github.com/jejjohnson/gaussx/pull/968) changed three READMEs and ran about 39 runner-minutes of tests, of which only `tests/test_readme.py` reads a README. The locks install seven different commits of pipekit-ops and six of functax, between 2 and 80 commits behind main. radiomax and tracerax still lock the single gaussx package from before its split, 110 commits behind.
 
 ## Rollout
 
-1. **The template.** pypackage_template gets `tests/areas.py` and its guard test, the scope job, the covered rule, cancellation, `workflow_dispatch` and the tier table above.
-2. **gaussx as the pilot.** It has the docs-commit case and the longest unit tier. Measure a docs-only pull request and a source pull request before and after.
-3. **The other libraries.** Sync the template, one pull request per repository, each with its own area map.
-4. **geostack.** Move #440 to the covered rule, add diagnostix as a submodule, then add the nightly workflow and its script.
-5. **On demand.** Add the `workflow_dispatch` inputs to the nightly workflow.
+1. **Agree the rules.** This page, with the decisions below.
+2. **The template.** pypackage_template gets the markers, the budget hook, the scope job, `stack-top.yml`, the fixed names and the make targets.
+3. **The conformance test.** geostack gets E1 with every library in `KNOWN`. From here the gap is visible and can only shrink.
+4. **gaussx first.** It has the docs-commit case and the longest unit tier. Measure a docs pull request and a source pull request before and after.
+5. **The other libraries,** one pull request each, lowest tier of the dependency graph first. Each one leaves `KNOWN`.
+6. **The stack together.** diagnostix and rbig become submodules, then the nightly run and its on-demand form.
 
-## Open questions
+## Decisions for the owner
 
-1. **The opt-in label.** `ci:full` is a placeholder name. Should a change to numerics opt in by label, or by area, for example any change under a `solvers/` directory?
-2. **Where a broken edge is reported.** The proposal is an issue in geostack. An issue in the consumer is closer to the code that has to change, but it would mean a bot that writes to 23 repositories.
-3. **vardax's lock.** Committing `uv.lock` would make vardax's step 1 the same as everyone else's. Is there a reason it is ignored?
-4. **rbig.** Should it become a submodule of geostack? gauss_flows is its only consumer in the stack.
-5. **The pull-request Python.** The proposal uses the lowest supported version, 3.12. rbig supports 3.10.
-
-## How this was measured
-
-- **Pins and locks.** Every `pyproject.toml` and `uv.lock` on each library's `origin/main`, parsed with `tomllib`. A commit's distance is `git rev-list --count <commit>..origin/main` in the upstream's checkout.
-- **Workflows.** Each `ci.yml` on `origin/main`, parsed for its triggers, concurrency and matrix, and every workflow file searched for `repository_dispatch`, `workflow_run` and schedules.
-- **Runs and pull requests.** `gh run list --workflow ci.yml` and `gh pr list --search created:2026-11-27..2026-12-10` for each repository. A pull request counts as docs-only when every changed path ends in `.md`, or sits under `docs/` and is neither `.py` nor `.ipynb`.
-- **Costs.** For each library: its pushes to main in the window, or the distinct hours or days that had one, times the number of repositories whose lock or pins install it, summed over the libraries. The nightly figure is 23 libraries times 14 nights.
+1. **The unit budget (T3).** 5 s is plumax's number. gaussx's comments ask for about 1 s. JAX compilation makes 1 s hard to hold.
+2. **Slow tests on a pull request (R1).** The table runs them at the merge, or with a label. kernellib and vardax run them on every pull request today. Running them at the merge means a slow-test break can land on main and is fixed forward.
+3. **The 30 days of P3,** and whether the list should ever become a gate.
+4. **Where a broken edge is filed (X3):** geostack, or the consumer's repository.
+5. **vardax's lock (P2).** It is gitignored today. Is there a reason?
+6. **The lowest Python (R1).** 3.12 everywhere, or rbig keeps 3.10.
