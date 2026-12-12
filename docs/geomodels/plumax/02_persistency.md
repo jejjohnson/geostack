@@ -12,7 +12,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-In this note, we derive what the persistency of a methane source actually measures. We start from a marked Poisson process of emission episodes, thin it twice (once by the satellite only looking at a few instants, once by the detector only catching some plumes), and end at a likelihood for the source parameters, a de-biased duty cycle and the time-averaged emission rate, which is the number an inventory really wants. In the last part we use the same model to compare sources, to forecast whether a source will be on in the future and to compute its total emission with honest error bars. The [modeling cycle's persistency example](#bg-cycle-persistency) climbs the same ladder of models in fewer steps; this page derives every rung.
+In this note, we derive what the persistency of a methane source actually measures. We start from a marked Poisson process of emission episodes, thin it twice (once by the satellite only looking at a few instants, once by the detector only catching some plumes), and end at a likelihood for the source parameters, a de-biased duty cycle and the time-averaged emission rate, which is the number an inventory really wants. In the last part we use the same model to compare sources, to forecast whether a source will be on in the future and to compute its total emission with honest error bars. The [modeling cycle's persistency example](xref:geoknowledge#bg-cycle-persistency) climbs the same ladder of models in fewer steps; this page derives every rung.
 
 +++
 
