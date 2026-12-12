@@ -1,0 +1,239 @@
+{
+  "ci_runs": {
+    "pull_request": 1671,
+    "push": 656,
+    "schedule": 30,
+    "total": 2357
+  },
+  "consumers": {
+    "argminax": 5,
+    "diagnostix": 6,
+    "filterax": 2,
+    "functax": 18,
+    "gauss_flows": 4,
+    "gaussx": 15,
+    "geonnax": 4,
+    "geophysix": 13,
+    "geotoolz": 2,
+    "gridax": 7,
+    "integrix": 8,
+    "kernellib": 4,
+    "pipekit": 16,
+    "pyrox": 1,
+    "radiomax": 3,
+    "radtrax": 1,
+    "rbig": 1,
+    "spectraldiffx": 2,
+    "tracerax": 1,
+    "vardax": 2,
+    "xrreader": 1
+  },
+  "downstream_jobs": {
+    "by_day": 653,
+    "by_hour": 1645,
+    "every_push": 3607,
+    "nightly": 322
+  },
+  "lock_commits": {
+    "argminax": {
+      "behind": [
+        1,
+        3,
+        5
+      ],
+      "commits": 3
+    },
+    "diagnostix": {
+      "behind": [
+        1,
+        3,
+        12,
+        22
+      ],
+      "commits": 4
+    },
+    "filterax": {
+      "behind": [
+        3,
+        64
+      ],
+      "commits": 2
+    },
+    "functax": {
+      "behind": [
+        2,
+        6,
+        9,
+        19,
+        41,
+        65
+      ],
+      "commits": 6
+    },
+    "gauss-flows-maps": {
+      "behind": [
+        42,
+        54
+      ],
+      "commits": 2
+    },
+    "gaussx": {
+      "behind": [
+        17,
+        110
+      ],
+      "commits": 2
+    },
+    "geonnax": {
+      "behind": [
+        2,
+        10,
+        47
+      ],
+      "commits": 3
+    },
+    "geophysix": {
+      "behind": [
+        1,
+        3,
+        7
+      ],
+      "commits": 3
+    },
+    "geotoolz-array": {
+      "behind": [
+        18,
+        34
+      ],
+      "commits": 2
+    },
+    "geotoolz-ops": {
+      "behind": [
+        18,
+        34
+      ],
+      "commits": 2
+    },
+    "gridax": {
+      "behind": [
+        1,
+        7,
+        16,
+        37
+      ],
+      "commits": 4
+    },
+    "integrix": {
+      "behind": [
+        3,
+        6,
+        20,
+        28,
+        35
+      ],
+      "commits": 5
+    },
+    "kernellib": {
+      "behind": [
+        3,
+        23
+      ],
+      "commits": 2
+    },
+    "pipekit-array": {
+      "behind": [
+        2,
+        7,
+        13,
+        40,
+        45,
+        80
+      ],
+      "commits": 6
+    },
+    "pipekit-cycle": {
+      "behind": [
+        2,
+        13,
+        45
+      ],
+      "commits": 3
+    },
+    "pipekit-experiment": {
+      "behind": [
+        2,
+        7,
+        13,
+        18
+      ],
+      "commits": 4
+    },
+    "pipekit-ops": {
+      "behind": [
+        2,
+        7,
+        13,
+        18,
+        40,
+        45,
+        80
+      ],
+      "commits": 7
+    },
+    "pipekit-train": {
+      "behind": [
+        2,
+        7,
+        18,
+        40
+      ],
+      "commits": 4
+    },
+    "radiomax": {
+      "behind": [
+        0,
+        7
+      ],
+      "commits": 2
+    },
+    "vardax": {
+      "behind": [
+        4,
+        16
+      ],
+      "commits": 2
+    }
+  },
+  "matrix": {
+    "failed": 1158,
+    "macos_only": {
+      "by_repo": {
+        "gridax": 6,
+        "vardax": 12
+      },
+      "runs": 18
+    },
+    "newest_python_only": {
+      "by_repo": {
+        "argminax": 1,
+        "gridax": 1,
+        "kernellib": 1,
+        "plumax": 2,
+        "radtrax": 1,
+        "sesmax": 1,
+        "spectraldiffx": 2
+      },
+      "runs": 9
+    },
+    "runs": 9272
+  },
+  "pin_sources": {
+    "head": 1,
+    "rev": 19,
+    "tag": 112
+  },
+  "pull_requests": {
+    "docs_only": 57,
+    "total": 688
+  }
+}

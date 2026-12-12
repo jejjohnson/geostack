@@ -84,7 +84,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 - **R6. Lint, format and type checks run on every pull request,** whatever the class and whatever the base.
 - **R7. Coverage is measured once,** on the unit tier of the pull request. Each repository's `fail_under` only goes up.
 - **R8. The target for a pull request is ten minutes of waiting.** A unit tier that takes longer is split into shards, as plumax and gauss_flows do; it is not moved to a later event.
-- **R9. A failed run on main files an issue.** When the merge run or the weekly run fails, the workflow opens one issue in the repository, labelled `ci-failure`. The issue names the failing tests, the tier, the commit and the pull request that merged it. A later failure of the same tier adds a comment instead of a second issue, and the next green run on main closes it. This is what makes it safe to run slow tests after the merge: a break on main is fixed forward, and it cannot go unnoticed.
+- **R9. A failed run on main files an issue.** When the merge run or the weekly run fails, the workflow opens one issue in the repository, labelled `ci-failure`. The issue names the failing tests, the tier, the commit and the pull request that merged it. A later failure of the same tier adds a comment instead of a second issue. The issue closes when a run on main executes that same tier and passes; a green merge run does not close an issue that the weekly run opened for a validation test. This is what makes it safe to run slow tests after the merge: a break on main is fixed forward, and it cannot go unnoticed.
 
 ## Versions and operating systems
 
@@ -93,12 +93,12 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 - **V3. Ubuntu is the only operating system on a pull request and a merge.**
 - **V4. macOS is tested weekly, and only where a repository declares it** in `[tool.geostack.ci]` (C5). vardax and gridax declare it, for the reason below. spectraldiffx and rbig drop it.
 
-The matrix was counted before it was cut. Between 12 Sep and 12 Dec 2026 the 24 repositories ran `ci.yml` 10,430 times, and 1,158 runs failed. In 9 of them the newest Python failed while the lowest passed on the same commit, under 0.1 % of all runs; their logs have expired, so they could not be told apart from flaky tests. In 18 of them macOS failed while Ubuntu passed, all in vardax (12) and gridax (6), and the logs that remain show real numerical differences: closed-form oracle tests off tolerance and a linear solve that returned non-finite values. macOS therefore finds something in those two libraries, and a weekly run is enough to find it. gridax's weekly macOS run failed five weeks in a row, from 19 Oct to 16 Nov, with no issue filed; R9 exists so that this cannot happen again.
+The matrix was counted before it was cut. Between 12 Sep and 12 Dec 2026 the 24 repositories ran `ci.yml` 9,272 times (the newest 1,000 runs of each), and 1,158 runs failed. In 9 of them the newest Python failed while the lowest passed on the same commit, under 0.1 % of all runs; their logs have expired, so they could not be told apart from flaky tests. In 18 of them macOS failed while Ubuntu passed, all in vardax (12) and gridax (6), and the logs that remain show real numerical differences: closed-form oracle tests off tolerance and a linear solve that returned non-finite values. macOS therefore finds something in those two libraries, and a weekly run is enough to find it. gridax's weekly macOS run failed five weeks in a row, from 19 Oct to 16 Nov, with no issue filed; R9 exists so that this cannot happen again.
 
 ## Stacked pull requests
 
 - **S1. Tests trigger on a pull request to any base.** No `branches: [main]` filter.
-- **S2. A stack runs its suite once, at the top.** A pull request skips its suite only when an open pull request stacked on it already contains its head commit. This is vardax's covered rule, and `stack-top.yml` is the one implementation. `stack-position.sh` is removed.
+- **S2. A stack runs its suite once, at the top.** A pull request skips its suite only when an open pull request stacked on it already contains its head commit. This is vardax's covered rule, and `stack-top.yml` is the one implementation. The pull request that runs for others selects for them too: its change classes (R2) are computed from the diff against the base of the lowest pull request it covers, so a docs-only top layer still runs the unit tests of a source change below it. `stack-position.sh` is removed.
 - **S3. A newer push cancels the older run** on a pull request. Runs on main are never cancelled.
 - **S4. Every test workflow accepts `workflow_dispatch`,** so a skipped layer or an extra tier can be run by hand.
 
@@ -122,13 +122,14 @@ flowchart TD
   E -- passes --> G["Green: record the commits tested"]
   E -- fails --> F{"C's unit tier at its own lock"}
   F -- fails --> H["C's main is broken: C owns it"]
-  F -- passes --> I["Move one changed upstream at a time"]
-  I --> J["Report the edge: upstream U at commits a..b breaks C"]
+  F -- passes --> I["Move one upstream at a time: each one whose main differs from C's lock"]
+  I --> J["Report the edge: U from C's locked commit to U's main breaks C"]
 ```
 
+- **X1a. Attribution compares with the lock, not with last night.** The one-at-a-time step moves every upstream whose main differs from the commit C's lock installs. An upstream that has not moved since the last green night is still tried, because C itself may have changed to use something that upstream's main no longer has. The range the report names runs from C's locked commit to the upstream's main.
 - **X2. The same workflow runs on demand** for one library and one ref. It runs that library's consumers with only that library moved. It is the check before a breaking release (P4) and before a pin move.
-- **X3. A broken edge is one issue in geostack,** labelled `downstream`, that names the upstream's commit range. The next green night closes it.
-- **X4. The upstream that moved owns the break.** It fixes the break, or it files the change its consumer needs before its next release.
+- **X3. A broken edge is one issue in geostack,** labelled `downstream`, that names the consumer and the upstream's commit range. A green night for that consumer closes it.
+- **X4. The upstream owns the break.** It fixes the break, or it files the change its consumer needs before its next release.
 - **X5. The map is complete.** Every stack library is a geostack submodule, diagnostix ([#310](https://github.com/jejjohnson/geostack/issues/310)) and rbig included.
 
 Nightly was chosen over a run on every merge by cost. From the pushes to main between 27 Nov and 10 Dec 2026, a run per merge would have launched 3,607 consumer jobs, more than the 2,357 `ci.yml` runs of all 24 repositories in the same fourteen days. The nightly run launches 322.
@@ -168,7 +169,7 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 
 ## Where the repositories are today
 
-Measured on 11 Dec 2026 on each library's `origin/main`. This is the starting `KNOWN` list.
+Measured on 11 Dec 2026 on each library's `origin/main`. This is the starting `KNOWN` list. The script that makes every count on this page is [`prototypes/testing_strategy.py`](./prototypes/testing_strategy.py): `collect` captures the pins, the locks and the GitHub API responses, and `report` computes the numbers from them into [`prototypes/testing_strategy.json`](./prototypes/testing_strategy.json), which is committed beside it.
 
 | Rule | Conform today, of 23 libraries |
 | --- | --- |
