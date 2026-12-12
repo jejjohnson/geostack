@@ -20,7 +20,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "skill_tree.py"
-HAVE_SUBMODULES = (ROOT / "references/geostack/pipekit/pyproject.toml").exists()
 
 _spec = importlib.util.spec_from_file_location("skill_tree", SCRIPT)
 assert _spec is not None and _spec.loader is not None
@@ -356,7 +355,7 @@ def test_marketplace_lists_each_plugin_with_the_plugins_it_builds_on(tree) -> No
     assert by_name["top"]["dependencies"] == ["base", "mid"]
 
 
-@pytest.mark.skipif(not HAVE_SUBMODULES, reason="the submodules are not checked out")
+@pytest.mark.pins
 def test_the_tree_at_the_pins_passes_its_gates() -> None:
     graph = st.dg.build()
     tree = st.build(graph)
