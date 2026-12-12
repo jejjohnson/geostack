@@ -1,30 +1,108 @@
 name: CI
 
+# A pull request runs only the test files whose area it changes: the paths
+# each test file reads are mapped in tests/areas.py, and the Scope job picks
+# the files from the PR's diff. A docs-only or knowledge-only PR runs none of
+# them (knowledge.yml tests knowledge/). A push to main or a manual run runs
+# everything.
 on:
   push:
     branches: [main]
   pull_request:
+  # every tier on any branch, such as a middle layer of a stack:
+  # gh workflow run ci.yml --ref <branch>
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [ubuntu-latest, macos-latest]
+  scope:
+    # Where the PR sits in a stack (.github/scripts/stack-position.sh): the
+    # bottom and the top run every tier, a middle layer only the unit tier.
+    # A push to main always runs every tier.
+    name: Scope
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      full: ${{ steps.position.outputs.full }}
+      tests: ${{ steps.select.outputs.tests }}
+      run: ${{ steps.select.outputs.run }}
+      capabilities: ${{ steps.select.outputs.capabilities }}
+      cross: ${{ steps.select.outputs.cross }}
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          fetch-depth: 0  # the PR's base, to diff against
+      - id: select
+        # the test files this PR can break (tests/areas.py); a push runs all
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --name-only "$BASE_SHA" HEAD > changed.txt
+          else
+            echo pyproject.toml > changed.txt  # selects everything
+          fi
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tests")
+          import areas
+          changed = Path("changed.txt").read_text().split()
+          tests = sorted(str(p) for p in Path("tests").glob("test_*.py"))
+          chosen = areas.select(changed, tests)
+          picked = tests if chosen is None else chosen
+          print("tests=" + ("" if chosen is None else " ".join(chosen)))
+          print("run=" + str(bool(picked)).lower())
+          print("capabilities=" + str("tests/test_capabilities.py" in picked).lower())
+          print("cross=" + str("tests/test_cross_library_bases.py" in picked).lower())
+          PY
+          cat "$GITHUB_OUTPUT"
+      - id: position
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          BASE: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: bash .github/scripts/stack-position.sh
+
+  test:
+    # macOS adds nothing a PR needs (the tests read files and run NumPy), so
+    # it runs only on main, where it still catches a broken osx-arm64 lock
+    name: Test (${{ matrix.os }})
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true  # pixi installs the stack from them
       - uses: prefix-dev/setup-pixi@v0.8.1
         with:
           pixi-version: v0.81.0
           cache: true
       - name: Run tests
-        run: pixi run test
+        # the selected test files (all of them on main), every tier, or the
+        # unit tier in the middle of a stack (tests/conftest.py)
+        run: >-
+          pixi run pytest -v --durations=10
+          ${{ needs.scope.outputs.full != 'true' && '-m "not pins and not prototype"' || '' }}
+          ${{ needs.scope.outputs.tests }}
+          || [ $? -eq 5 ]  # a middle layer whose selection is all pins tests
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
@@ -42,7 +120,12 @@ jobs:
     # each layer above GeoStack in its own pixi environment: its capability
     # index is current and it adds no name clash (tests/test_capabilities.py)
     name: Capabilities (${{ matrix.layer }})
+    needs: scope
+    if: >-
+      needs.scope.outputs.full == 'true'
+      && (needs.scope.outputs.capabilities == 'true' || needs.scope.outputs.cross == 'true')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -57,6 +140,7 @@ jobs:
           environments: ${{ matrix.layer }}
           cache: true
       - name: Check the index
+        if: needs.scope.outputs.capabilities == 'true'
         # failing lines become annotations, readable without the full log
         run: |
           set +e
@@ -67,7 +151,7 @@ jobs:
       - name: Cross-library bases (spectraldiffx ↔ geonnax)
         # the one environment that installs both: they may not import each
         # other, so their shared Legendre tables are checked here (#63)
-        if: matrix.layer == 'geoml'
+        if: matrix.layer == 'geoml' && needs.scope.outputs.cross == 'true'
         run: |
           set +e
           pixi run -e geoml pytest tests/test_cross_library_bases.py -o addopts= -v 2>&1 | tee pytest.log

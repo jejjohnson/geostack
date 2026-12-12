@@ -1,9 +1,16 @@
 name: Type Check
 
+# ty checks scripts/ only, so a PR that changes nothing it reads skips it
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - "scripts/**"
+      - "pyproject.toml"
+      - "pixi.toml"
+      - "pixi.lock"
+      - ".github/workflows/typecheck.yml"
 
 permissions:
   contents: read
