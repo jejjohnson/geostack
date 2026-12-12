@@ -23,7 +23,7 @@ numbering:
 
 12 Dec 2026 · draft for review
 
-- **Status:** a proposal. Each rule below is a recommendation until it is agreed; the decisions that need the owner are at the end.
+- **Status:** a proposal. Each rule below is a recommendation until it is agreed; the decisions already made and those still open are at the end.
 - **Scope:** geostack and the 23 libraries: its 21 submodules that are ours, plus diagnostix and rbig. georeader belongs to spaceml-org and is out of scope.
 - **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) and [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (geostack's own tiers and selection), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
 
@@ -51,7 +51,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Validation | `validation` | compares with a reference outside the repository: published numbers, data, another implementation |
 
 - **T2. A test has exactly one tier.** An unmarked test is a unit test. `slow`, `integration` and `validation` never combine; a slow end-to-end test is `integration`.
-- **T3. The unit budget is enforced.** The template's `conftest.py` fails an unmarked test that takes longer than 5 s, as plumax's does today. A test over budget is made smaller or marked `slow`; the budget is not raised.
+- **T3. The unit budget is 5 s, and it is enforced.** The template's `conftest.py` fails an unmarked test that takes longer, as plumax's does today. The number allows for JAX compilation, which a 1 s budget would not. A test over budget is made smaller or marked `slow`; the budget is not raised.
 - **T4. Unit tests are offline.** No network, no downloaded data, no file outside the test's temporary directory. A test that needs any of these is `validation`.
 - **T5. Markers are strict.** `--strict-markers` is in every `addopts`, so a misspelt marker fails collection.
 - **T6. Other markers describe a capability, never a tier.** `x64_only` in gaussx and `jax` or `xarray` in diagnostix say what a test needs, and they stay. Markers that name a tier under another word are renamed: `fast` in functax goes (unmarked is the unit tier), and `statistical` in rbig and `oracle` in diagnostix become `validation`.
@@ -84,6 +84,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 - **R6. Lint, format and type checks run on every pull request,** whatever the class and whatever the base.
 - **R7. Coverage is measured once,** on the unit tier of the pull request. Each repository's `fail_under` only goes up.
 - **R8. The target for a pull request is ten minutes of waiting.** A unit tier that takes longer is split into shards, as plumax and gauss_flows do; it is not moved to a later event.
+- **R9. A failed run on main files an issue.** When the merge run or the weekly run fails, the workflow opens one issue in the repository, labelled `ci-failure`. The issue names the failing tests, the tier, the commit and the pull request that merged it. A later failure of the same tier adds a comment instead of a second issue, and the next green run on main closes it. This is what makes it safe to run slow tests after the merge: a break on main is fixed forward, and it cannot go unnoticed.
 
 ## Stacked pull requests
 
@@ -150,10 +151,11 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 
 ## Enforcement
 
-- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, S1 to S4, P1, P2, C1 and C3.
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, R9, S1 to S4, P1, P2, C1 and C3.
 - **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test fails on a new entry and on an entry that no longer applies.
 - **E3. The budget hook enforces T3** in each repository, and `--strict-markers` enforces T5.
 - **E4. The nightly run reports P3** and files X3.
+- **E5. The merge and weekly workflows file R9.**
 
 ## Where the repositories are today
 
@@ -185,9 +187,9 @@ Three measurements show what the gaps cost. [gaussx#968](https://github.com/jejj
 
 ## Decisions for the owner
 
-1. **The unit budget (T3).** 5 s is plumax's number. gaussx's comments ask for about 1 s. JAX compilation makes 1 s hard to hold.
-2. **Slow tests on a pull request (R1).** The table runs them at the merge, or with a label. kernellib and vardax run them on every pull request today. Running them at the merge means a slow-test break can land on main and is fixed forward.
-3. **The 30 days of P3,** and whether the list should ever become a gate.
-4. **Where a broken edge is filed (X3):** geostack, or the consumer's repository.
-5. **vardax's lock (P2).** It is gitignored today. Is there a reason?
-6. **The lowest Python (R1).** 3.12 everywhere, or rbig keeps 3.10.
+Decided on 12 Dec 2026: the unit budget is 5 s (T3), and slow and integration tests run at the merge, with R9 filing an issue when they break main.
+
+1. **The 30 days of P3,** and whether the list should ever become a gate.
+2. **Where a broken edge is filed (X3):** geostack, or the consumer's repository.
+3. **vardax's lock (P2).** It is gitignored today. Is there a reason?
+4. **The lowest Python (R1).** 3.12 everywhere, or rbig keeps 3.10.
