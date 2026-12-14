@@ -37,7 +37,7 @@ jobs:
       capabilities: ${{ steps.select.outputs.capabilities }}
       cross: ${{ steps.select.outputs.cross }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0  # the PR's base, to diff against
       - id: select
@@ -88,7 +88,7 @@ jobs:
       matrix:
         os: ${{ fromJSON(github.event_name == 'push' && '["ubuntu-latest", "macos-latest"]' || '["ubuntu-latest"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true  # pixi installs the stack from them
       - uses: prefix-dev/setup-pixi@v0.8.1
@@ -105,7 +105,7 @@ jobs:
           || [ $? -eq 5 ]  # a middle layer whose selection is all pins tests
       - name: Upload coverage report
         if: matrix.os == 'ubuntu-latest'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage.xml
@@ -131,7 +131,7 @@ jobs:
       matrix:
         layer: [numerics, geoml, geomodels]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: prefix-dev/setup-pixi@v0.8.1
