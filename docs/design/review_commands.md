@@ -1,8 +1,8 @@
 ---
 title: "Review on a label: an Opus orchestrator with cheaper reviewers"
-subtitle: "Design · a `review` label on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's P1 and P2 form"
+subtitle: "Design · a `review:claude` label on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's P1 and P2 form"
 short_title: Review on a label
-description: "Adding the review label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. An evaluation on 244 findings Codex made in two weeks measures what the cheaper reviewers miss and settles the number of reviewers."
+description: "Adding the review:claude label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:claude-deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. An evaluation on 244 findings Codex made in two weeks measures what the cheaper reviewers miss and settles the number of reviewers."
 date: 2026-12-14
 keywords:
   - code review
@@ -27,7 +27,7 @@ numbering:
 
 ## Decision
 
-When the owner adds the `review` label to a pull request, GitHub Actions runs the geostack plugin's `review` skill on it. Opus runs the skill and orchestrates; the reviewers that read the code run on cheaper models.
+When the owner adds the `review:claude` label to a pull request, GitHub Actions runs the geostack plugin's `review` skill on it. Opus runs the skill and orchestrates; the reviewers that read the code run on cheaper models.
 
 | Role | Model | Job |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ When the owner adds the `review` label to a pull request, GitHub Actions runs th
 | Reuse, behaviour, numerics, API, tests reviewers | Sonnet | read the diff and its code, report every candidate with a file and line |
 | Docs, style reviewers | Haiku | the same, for docs, docstrings and house style |
 
-The `review:deep` label runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments marked 🔴 P1 or 🟡 P2 (Codex's priorities), with 🟣 for a bug the pull request did not introduce, plus one summary comment and a check run that never blocks. The owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
+The `review:claude-deep` label runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments marked 🔴 P1 or 🟡 P2 (Codex's priorities), with 🟣 for a bug the pull request did not introduce, plus one summary comment and a check run that never blocks. The owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
 
 The same models apply when the skill runs in a local session, so a review reads the same wherever it is asked for.
 
@@ -53,8 +53,8 @@ The same models apply when the skill runs in a local session, so a review reads 
 
 ## User stories
 
-1. A docs-only pull request gets the `review` label; only the docs reviewer runs, on Haiku, and Opus checks what it found.
-2. A gridax pull request that changes a stencil gets `review:deep`, and the numerics reviewer runs on Opus with gridax's own grid reviewer beside it.
+1. A docs-only pull request gets the `review:claude` label; only the docs reviewer runs, on Haiku, and Opus checks what it found.
+2. A gridax pull request that changes a stencil gets `review:claude-deep`, and the numerics reviewer runs on Opus with gridax's own grid reviewer beside it.
 3. Every finding can be resolved and minimized like a Codex finding, so the loop does not change.
 4. The label added by anyone else does nothing.
 5. Adding the label again after a new commit replaces the first summary, not adds to it.
@@ -95,14 +95,14 @@ flowchart TD
 - **O1. Opus orchestrates, and its context stays small.** It reads the diff's file list and the pull request's body to route, then only the candidates the reviewers return and the lines each one cites. It does not read the whole diff itself.
 - **O2. Reviewers aim for recall.** Each reports every candidate it suspects, with a file, a line, the claim and the scenario it expects to fail, and does not filter its own list. Dropping is the orchestrator's job.
 - **O3. The orchestrator aims for precision.** It confirms a candidate the way the skill's verify step says: it runs a short script for a claim of wrong behaviour, and reads the cited symbol for a claim of reuse or a convention. It drops what it cannot confirm, merges duplicates, and alone assigns P1 or P2.
-- **O4. Models are set per run, not only in the agent files.** The reviewers' definitions name their default models (O5), and the orchestrator passes a model when it starts a reviewer, which takes precedence over the definition. That is how the `review:deep` label lifts two reviewers to Opus without a second set of agents.
+- **O4. Models are set per run, not only in the agent files.** The reviewers' definitions name their default models (O5), and the orchestrator passes a model when it starts a reviewer, which takes precedence over the definition. That is how the `review:claude-deep` label lifts two reviewers to Opus without a second set of agents.
 - **O5. The defaults.** The plugin's agent files change from Opus to Sonnet for reuse, behaviour, numerics and API, and from Sonnet to Haiku for docs and style; tests stays on Sonnet. The review skill states that it runs on Opus.
 - **O6. The risk, and its guard.** The orchestrator can only verify what a reviewer reported, so a bug that a Sonnet reviewer never flags is lost. Numerics and behaviour therefore never run below Sonnet, and the evaluation counts these misses by reviewer. A reviewer whose misses cluster goes back to Opus by default.
 
 ### Triggers
 
 - **T1. Labels, not comments or mentions.** A label is the cleanest request: it leaves no comment in the conversation, notifies nobody, and shows in the pull request's label list while the review runs. A mention would also be unsafe: `@claude-haiku` and `@claude-sonnet` are real GitHub accounts (created in 2024 and 2025), so it would notify a stranger.
-- **T2. Two labels.** `review` runs the default; `review:deep` puts numerics and behaviour on Opus. Both are created in every repository by the template's label script, with one colour and a description that says what each runs.
+- **T2. Two labels.** `review:claude` runs the default; `review:claude-deep` puts numerics and behaviour on Opus. Both are created in every repository by the template's label script, with one colour and a description that says what each runs.
 - **T3. The event is the label being added.** The workflow runs on `pull_request` with `types: [labeled]` and its job runs only when `github.event.label.name` is one of the two labels. The action's own `label_trigger` input matches labels on issues only, so the workflow filters itself and passes the review skill to the action as its `prompt`.
 - **T4. The label is a request, and the workflow removes it when the run ends,** whether the run succeeded or failed. A label present means a review is running; adding it again asks for a new review of the current head. A push does not start a review on its own.
 - **T5. One run per pull request.** A new label on the same pull request cancels the run still going.
@@ -165,7 +165,7 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 ## Usage
 
 1. Open or update a pull request.
-2. Add the `review` label, or `review:deep` on a change to numerics or behaviour.
+2. Add the `review:claude` label, or `review:claude-deep` on a change to numerics or behaviour.
 3. Read the summary, fix the findings, resolve and minimize each thread.
 4. To review the new head after fixing, add the label again.
 
@@ -182,14 +182,14 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 The questions are what the cheaper reviewers miss, whether Opus's verification keeps the report clean, and how many reviewers are worth running.
 
 1. **The set.** Every inline Codex finding in the stack from 30 Nov to 13 Dec 2026, 244 in all, each with the commit it was made on and its P1 or P2 label.
-2. **The arms.** For each finding's commit, against the same base: `review`; `review:deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
+2. **The arms.** For each finding's commit, against the same base: `review:claude`; `review:claude-deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
 3. **What is counted.** For each arm: the share of Codex's findings that some reviewer reported as a candidate, the share that survived verification, the confirmed findings of its own, the candidates the orchestrator dropped that a person judges real, and the wall time and usage.
-4. **The decision.** A Codex finding that no reviewer reported is a reviewer miss; if those cluster in one reviewer, it moves up a model. A finding reported but dropped is an orchestrator miss, and its verify rule is tightened. If the single-reviewer arm finds about as much as `review`, the reviewers merge into fewer. If every reviewer on Opus finds clearly more than `review:deep`, the defaults move up.
+4. **The decision.** A Codex finding that no reviewer reported is a reviewer miss; if those cluster in one reviewer, it moves up a model. A finding reported but dropped is an orchestrator miss, and its verify rule is tightened. If the single-reviewer arm finds about as much as `review:claude`, the reviewers merge into fewer. If every reviewer on Opus finds clearly more than `review:claude-deep`, the defaults move up.
 
 The `eval-builder` skill in Claude Code builds and runs this kind of replay over a repository's past.
 
 ## Decisions for the owner
 
-1. **The label names.** `review` and `review:deep`, or another pair.
+1. **The label names.** `review:claude` and `review:claude-deep`. The `review:` prefix groups review requests together and leaves room for others, and `claude` says which reviewer answers, since Codex reviews too.
 2. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
 3. **The evaluation first or the pilot first.** The pilot can run while the evaluation is built; the evaluation decides the defaults and the reviewer count either way.
