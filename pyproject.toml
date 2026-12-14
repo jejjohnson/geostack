@@ -46,6 +46,11 @@ exclude = [
     ".claude/**/evals/*/files/",
 ]
 
+[tool.ruff.format]
+# The Python sketches in the docs and skills keep their aligned shape comments
+# (style-code-sketch), which the formatter would collapse; ruff check still reads them.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["E402", "E721", "E731", "E741", "F722"]
