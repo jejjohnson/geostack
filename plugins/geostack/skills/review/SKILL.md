@@ -1,6 +1,6 @@
 ---
 name: review
-description: Review a diff, branch or pull request in any GeoStack repo with the plugin's seven read-only reviewers (reuse, behaviour, numerics, tests, docs, style, API and boundaries), routed by what the diff touches, then verify every finding before reporting it as P1 or P2. Reads the repo's own "Review guidelines" in AGENTS.md. Use when asked to review a change, before opening or updating a PR, or when Codex flags something and the miss should be recorded.
+description: Review a diff, branch or pull request in any GeoStack repo. An Opus orchestrator routes the diff to the plugin's seven read-only reviewers on cheaper models (reuse, behaviour, numerics, tests, docs, style, API and boundaries), then confirms or drops every candidate before reporting it as P1 or P2. Reads the repo's own "Review guidelines" in AGENTS.md. Use when asked to review a change, before opening or updating a PR, or when Codex flags something and the miss should be recorded.
 ---
 
 # Review a change
@@ -35,19 +35,24 @@ Skip a reviewer whose row is not touched; say which ran in the report.
 
 ## 3. Run the reviewers in parallel
 
-Each is a plugin agent, named `geostack:<kind>-reviewer`, with its model set in its definition: the strongest model for reuse, behaviour, numerics and api; Sonnet for tests, docs and style.
+This skill is the orchestrator and runs on Opus; the reviewers read the code on cheaper models.
+The orchestrator's own context stays small: it reads the file list and the PR body to route, then only the candidates the reviewers return and the lines each one cites, never the whole diff.
+
+Each reviewer is a plugin agent, named `geostack:<kind>-reviewer`, with its default model in its definition: Sonnet for reuse, behaviour, numerics, api and tests, Haiku for docs and style.
+In **deep** mode (asked for by name, or by the `review:claude-deep` label) start the numerics and behaviour reviewers with `model: opus`; a model passed when starting an agent takes precedence over its definition.
 Give each the base, the file list and, for a PR, its number.
-Each reads its own checklist and the repo's `## Review guidelines`.
-A repository's own reviewers in `.claude/agents/` (grid numerics, spectral numerics, distributions and the like) run alongside these, with the same inputs, whenever their description fits the diff; their findings go through the same verify pass.
+Each reads its own checklist and the repo's `## Review guidelines`, and reports every candidate it suspects without filtering its own list.
+A repository's own reviewers in `.claude/agents/` (grid numerics, spectral numerics, distributions and the like) run alongside these on Sonnet, with the same inputs, whenever their description fits the diff; their candidates go through the same verify pass.
 
-## 4. Verify every finding
+## 4. Verify every candidate
 
-A finding reaches the report only if it is confirmed here:
+Reviewers aim for recall; this step aims for precision. A candidate reaches the report only if it is confirmed here:
 
 - **Run it** when it claims wrong behaviour: a short `uv run python -c "…"` that shows the failure, or the existing test that should catch it.
 - **Read the cited lines** when it claims reuse, a convention or a missing doc: the existing symbol must exist at the path given, on the base.
 - **Drop** what cannot be confirmed, what a linter or type checker already enforces, and what the repo's Review guidelines allow.
 - **Merge** duplicates across reviewers into one finding.
+- **Flag pre-existing** a confirmed finding about code the diff did not change; it is reported, but it does not hold up the merge.
 
 Priority, as Codex labels it, so the two reports compare:
 
@@ -59,13 +64,24 @@ Priority, as Codex labels it, so the two reports compare:
 Most severe first, one block per finding:
 
 ```markdown
-**P1 · `src/<pkg>/_src/<module>.py:120` · <what is wrong, in one sentence>**
+**🔴 P1 · `src/<pkg>/_src/<module>.py:120` · <what is wrong, in one sentence>**
+
 <The input or scenario that shows it, and what was seen when it was run.>
-Fix: <the concrete change, with the symbol or path to use>.
+
+**Fix:** <the concrete change, with the symbol or path to use>.
+
+<details><summary>Why this was flagged</summary>
+
+<reviewer> reviewer (<model>) · confirmed by the orchestrator, which <ran the check above | read the cited lines> · rule: <the Review guidelines bullet or checklist item>
+
+</details>
 ```
 
-Then one line: which reviewers ran, and how many findings each raised and how many survived.
+🟡 marks P2; a pre-existing finding adds `· 🟣 pre-existing` after its priority.
+Then one line: which reviewers ran on which model, and how many candidates each raised and how many survived.
 For a PR, the docs reviewer also checks the body's claims against the diff, so run it even when no docs changed; a false claim is a P2 finding.
+
+When a workflow runs this skill (the `review:claude` labels, `.github/workflows/claude-review.yml` in geostack), it asks for the same content as structured output and posts it itself; the review never writes to GitHub.
 
 ## 6. Learn from misses
 

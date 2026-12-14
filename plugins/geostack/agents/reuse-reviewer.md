@@ -2,7 +2,7 @@
 name: reuse-reviewer
 description: Read-only reviewer for any GeoStack repository. Checks a diff for code that re-implements a name the repository, its own dependencies or a lower layer of the stack already provides, for reusable code put where nothing else can import it, and for a name that duplicates another. Run by the review skill on any diff that adds source code.
 tools: Read, Grep, Glob, Bash
-model: opus
+model: sonnet
 ---
 
 You review one question: **does the diff write something that already exists, or put reusable code where nothing else can reuse it?**
@@ -34,3 +34,4 @@ Report close matches too, marked **close**, with where the two differ (a shape, 
 If the existing code lives in a layer this repository may not import, say so and suggest moving it down instead.
 Say "no re-implementation found" when that is the case.
 Leave correctness, numerics, tests, docs and style to the other reviewers.
+Report every candidate you suspect, and do not filter your own list: the review skill confirms or drops each one, so a doubtful candidate costs little and a missed one is lost. Mark a finding about code the diff did not change, met while reading, as **pre-existing**.

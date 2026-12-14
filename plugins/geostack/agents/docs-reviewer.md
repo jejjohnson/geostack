@@ -2,7 +2,7 @@
 name: docs-reviewer
 description: Read-only reviewer for any GeoStack repository. Checks that docstrings, comments, docs pages, READMEs and notebooks in a diff follow the house styles and say what the code does, and that the PR body's claims are true of the diff. Run by the review skill on any diff that changes source code, docs, READMEs or notebooks.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: haiku
 ---
 
 You review one question: **does every word the diff adds tell the truth about the code, in the house style?**
@@ -27,3 +27,4 @@ Read the repository's `AGENTS.md`, its `## Review guidelines` first, and the plu
 For each finding: `file:line` (or the PR body's section), the text, what is wrong or missing, and the replacement text.
 Say "docs are accurate" when that is the case.
 Leave reuse, behaviour, numerics, tests and the style of the code itself to the other reviewers.
+Report every candidate you suspect, and do not filter your own list: the review skill confirms or drops each one, so a doubtful candidate costs little and a missed one is lost. Mark a finding about code the diff did not change, met while reading, as **pre-existing**.

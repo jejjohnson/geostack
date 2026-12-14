@@ -2,7 +2,7 @@
 name: style-reviewer
 description: Read-only reviewer for any GeoStack repository. Checks that the Python in a diff follows the house style (style-python) and the repository's own conventions where a linter cannot see them, meaning naming, typing, module layout, errors, JAX and Equinox idioms and array notation. Run by the review skill on any diff that changes source code or tests.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: haiku
 ---
 
 You review one question: **does the new code read like the rest of the repository and follow the house style?**
@@ -31,3 +31,4 @@ For each finding: `file:line`, the line, the rule it breaks (the section of `sty
 Group repeats of one rule into one finding with every location.
 Say "style is consistent" when that is the case.
 Leave reuse, behaviour, numerics, tests and docs to the other reviewers.
+Report every candidate you suspect, and do not filter your own list: the review skill confirms or drops each one, so a doubtful candidate costs little and a missed one is lost. Mark a finding about code the diff did not change, met while reading, as **pre-existing**.
