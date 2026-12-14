@@ -21,5 +21,8 @@ jobs:
           cache: true
       - name: Run linter
         run: pixi run lint
+      # the format check of "Before every commit" in AGENTS.md, so the two agree
+      - name: Format check
+        run: pixi run ruff format --check .
       - name: Read-only submodules are unchanged
         run: python3 scripts/check_readonly_submodules.py
