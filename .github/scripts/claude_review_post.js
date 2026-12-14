@@ -82,7 +82,7 @@ module.exports = async function post({ github, context, core }) {
   } else {
     fs.writeFileSync('geostack-review.json', JSON.stringify(report, null, 2));
     const findings = [...report.findings].sort(order);
-    const { data: files } = await github.rest.pulls.listFiles({
+    const files = await github.paginate(github.rest.pulls.listFiles, {
       owner, repo, pull_number: pr.number, per_page: 100,
     });
     const lines = commentableLines(files);
