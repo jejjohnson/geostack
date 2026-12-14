@@ -43,6 +43,8 @@ Findings arrive as inline comments in Codex's form (a P1 or P2 badge, the proble
 
 **The review skill knows the stack and Codex does not.** The skill's reviewers read the stack's house styles, its layers and the capability indexes; Codex reads only the repository's `AGENTS.md`. Running the skill on the pull request adds the stack's view beside Codex's, at the moment the change is reviewed.
 
+**The repository facts the reviewers need are missing.** The review skill and Codex both read a `## Review guidelines` section in each repository's `AGENTS.md`: the helpers to reuse, the traps, the rules a reviewer should not flag. pypackage_template has the section, but on 14 Dec 2026 none of the 23 libraries and not geostack had it, so every review today runs on the stack-wide checklists alone.
+
 **Asking should be cheap and deliberate.** A review on every push would spend the owner's subscription on commits nobody asked about. A command spends it only when asked, at the depth the change needs.
 
 ## User stories
@@ -104,7 +106,7 @@ flowchart TD
 ### What it reads
 
 - **R1. The plugin from geostack's main.** The action's `plugin_marketplaces` points at geostack and `plugins` names the geostack plugin, so every repository reviews with the same skill and the same checklists, and a change to a checklist reaches every repository at once.
-- **R2. The repository's `## Review guidelines`** in `AGENTS.md`, the section Codex also reads. The review skill already reads it.
+- **R2. The repository's `## Review guidelines`** in `AGENTS.md`, the section Codex also reads. The review skill already reads it, but no stack repository has it yet, so writing it in each repository comes before the rollout (step 2 below).
 - **R3. The diff against the pull request's base,** which in a stack is the parent branch, never main.
 
 ### The report
@@ -125,6 +127,13 @@ flowchart TD
 2. Comment `/sonnet` on it.
 3. Read the summary, fix the findings, resolve and minimize each thread.
 4. On a change to numerics, comment `/opus` as well; the two summaries are separate.
+
+## Rollout
+
+1. **Pilot in geostack.** The workflow and the secret in geostack only, and the three commands tried on one real pull request, which settles D2.
+2. **Review guidelines.** Each repository gets its `## Review guidelines` section, filled from its own traps and from what Codex has flagged there.
+3. **The template.** The reusable workflow and its caller go into pypackage_template, then sync to every repository with the secret.
+4. **The evaluation,** run once the commands exist everywhere.
 
 ## Evaluation
 
