@@ -35,7 +35,7 @@ A comment by the owner on a pull request that starts with `/review` runs the geo
 | Reuse, behaviour, numerics, API, tests reviewers | Sonnet | read the diff and its code, report every candidate with a file and line |
 | Docs, style reviewers | Haiku | the same, for docs, docstrings and house style |
 
-`/review deep` runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments in Codex's form plus one summary comment, so the owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
+`/review deep` runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments marked 🔴 P1 or 🟡 P2 (Codex's priorities), with 🟣 for a bug the pull request did not introduce, plus one summary comment and a check run that never blocks. The owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
 
 The same models apply when the skill runs in a local session, so a review reads the same wherever it is asked for.
 
@@ -84,7 +84,7 @@ flowchart TD
   C --> D["Sonnet and Haiku reviewers in parallel: candidates with file and line"]
   D --> E["Opus: open the cited lines, run a check, confirm or drop"]
   E --> F["Inline comments, P1 then P2"]
-  E --> G["One summary comment, replaced on a re-run"]
+  E --> G["One summary comment and a neutral check run, replaced on a re-run"]
 ```
 
 ### Roles
@@ -110,16 +110,47 @@ flowchart TD
 ### What it reads
 
 - **R1. The plugin from geostack's main.** The action's `plugin_marketplaces` points at geostack and `plugins` names the geostack plugin, so every repository reviews with the same skill and checklists, and a change to a checklist reaches every repository at once.
-- **R2. The repository's `## Review guidelines`** in `AGENTS.md`, the section Codex also reads. The review skill already reads it, but no stack repository has it yet, so writing it in each repository comes before the rollout.
+- **R2. The repository's `## Review guidelines`** in `AGENTS.md`, the section Codex also reads. The review skill already reads it, but no stack repository has it yet, so writing it in each repository comes before the rollout. Anthropic's managed Code Review reads a root `REVIEW.md` instead; a `REVIEW.md` holding only the line `@AGENTS.md` would let it read the same guidelines, if the owner ever moves to a plan that includes it.
 - **R3. A repository's own reviewers** (gridax's grid reviewer, spectraldiffx's spectral one) run beside the plugin's on Sonnet, and their candidates go through the same verification.
 - **R4. The diff against the pull request's base,** which in a stack is the parent branch, never main.
 
 ### The report
 
-- **F1. One inline comment per finding, in Codex's form.** A P1 or P2 badge, the problem in one sentence, the scenario that shows it and what was seen when it ran, and the fix.
-- **F2. One summary comment.** It names the command, the commit reviewed, which reviewers ran on which model, and how many candidates each raised and how many the orchestrator confirmed. A re-run replaces it (`use_sticky_comment`).
-- **F3. A machine-readable copy.** The run uploads every candidate and the orchestrator's verdict on it as JSON, which is what the evaluation reads.
-- **F4. Nothing when nothing survives.** The summary says so in one line, and no inline comment is posted.
+The report keeps the review skill's P1 and P2, which are Codex's labels, so the owner's loop and the evaluation treat both bots' findings alike. It borrows two things from Anthropic's managed Code Review: a flag for bugs the pull request did not introduce, and a check run that never blocks. Anthropic's Code Review itself is a GitHub App for Team and Enterprise plans only, which is why this design runs the review skill through the action on the owner's own subscription.
+
+| | Codex | Anthropic's Code Review | This design |
+| --- | --- | --- | --- |
+| Severity | `P1`, `P2` badges | 🔴 Important, 🟡 Nit, 🟣 Pre-existing | 🔴 P1, 🟡 P2, with 🟣 Pre-existing as a flag |
+| Each finding | title, explanation, link to the `AGENTS.md` rule, hidden tag | inline comment, collapsed "Why this was flagged" | inline comment, collapsed "Why this was flagged", hidden tag |
+| Summary | a separate comment | review body and a check run | one comment and a check run |
+| Blocks a merge | no | no (the check ends neutral) | no (the check ends neutral) |
+
+- **F1. One inline comment per finding,** on the line it is about, in this form:
+
+  ```markdown
+  **🔴 P1 · `src/gridax/_src/stencils.py:120` · The fourth-order weights lose an order on a stretched grid**
+
+  With a 1.1 stretch the error falls as h², not h⁴: ran `uv run python -c "…"`, slopes 2.01 and 1.98.
+
+  **Fix:** use `nonuniform_coeffs(order=4)` from `gridax.stencils`.
+
+  <details><summary>Why this was flagged</summary>
+
+  numerics reviewer (Sonnet) · confirmed by the orchestrator (Opus), which ran the check above · rule: `AGENTS.md` Review guidelines, "stencil order"
+
+  </details>
+
+  <!-- geostack-review-finding:v1 priority=P1 reviewer=numerics -->
+  ```
+
+- **F2. The first line carries everything a glance needs:** the marker (🔴 P1 or 🟡 P2), the file and line, and the problem in one sentence. The body gives the scenario and what was seen when it ran, then the fix with the symbol or path to use. The priorities are the review skill's: P1 for a wrong result, lost behaviour, a broken contract or boundary, a re-implementation or a test that cannot fail; P2 for a misleading doc or claim, a convention, a missing edge-case test, a cost.
+- **F3. Pre-existing is a flag, not a level.** A finding about code the pull request did not change, but that a reviewer met while reading, gets 🟣 after its priority (`🔴 P1 · 🟣 pre-existing`). It does not hold up the merge. The summary lists it under its own heading, ready to become an issue.
+- **F4. "Why this was flagged" says who and how.** The reviewer and its model, how the orchestrator confirmed the finding (the script it ran or the lines it read), and the guideline or checklist item it rests on, linked when it is in `AGENTS.md`. It stays collapsed, so the comment reads short.
+- **F5. A hidden tag on every comment,** `<!-- geostack-review-finding:v1 … -->`, with the priority, the reviewer and the pre-existing flag. Scripts find Claude's comments by it, to resolve and minimize them or to score the evaluation, the way Codex's `codex-code-review-finding:v1` tag works.
+- **F6. One summary comment.** It names the command, the commit reviewed, which reviewers ran on which model, and how many candidates each raised and how many the orchestrator confirmed; then the findings by priority, and the pre-existing ones last. A re-run replaces it (`use_sticky_comment`).
+- **F7. A check run named "GeoStack review".** Its summary is a table of every confirmed finding (severity, `file:line`, the problem), most severe first. It always ends neutral: it informs and never blocks, as Anthropic's does. With no findings its title is "GeoStack review found no issues".
+- **F8. A machine-readable copy.** The run uploads every candidate and the orchestrator's verdict on it as JSON, which is what the evaluation reads.
+- **F9. Nothing inline when nothing survives.** The summary and the check run say so in one line.
 
 ### Where it lives
 
@@ -154,6 +185,5 @@ The `eval-builder` skill in Claude Code builds and runs this kind of replay over
 ## Decisions for the owner
 
 1. **The command.** `/review` and `/review deep`, or another name.
-2. **Inline comments.** Codex's form, inline, so the loop stays the same; or the summary comment alone.
-3. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
-4. **The evaluation first or the pilot first.** The pilot can run while the evaluation is built; the evaluation decides the defaults and the reviewer count either way.
+2. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
+3. **The evaluation first or the pilot first.** The pilot can run while the evaluation is built; the evaluation decides the defaults and the reviewer count either way.
