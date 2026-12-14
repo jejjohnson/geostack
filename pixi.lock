@@ -37679,9 +37679,9 @@ packages:
   - numpy>=2.0.0
   - scipy>=1.14.0
   - jaxtyping>=0.3.0
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.13
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-ops
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-array
   - jax>=0.4.38 ; extra == 'jax'
   - jaxlib>=0.4.38 ; extra == 'jax'
   - equinox>=0.11.0 ; extra == 'jax'
@@ -37689,7 +37689,7 @@ packages:
   - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg ; extra == 'jax'
   - spectraldiffx @ git+https://github.com/jejjohnson/spectraldiffx.git@0.1.2 ; extra == 'jax'
   - gridax[jax] @ ./references/numerics/gridax/packages/gridax ; extra == 'pipekit'
-  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-jax ; extra == 'pipekit'
+  - pipekit-jax @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-jax ; extra == 'pipekit'
   - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.9 ; extra == 'pipekit'
   requires_python: '>=3.12,<3.14'
 - pypi: ./references/numerics/integrix

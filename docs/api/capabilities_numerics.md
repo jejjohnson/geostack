@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.0, gaussx-infer 0.11.0, gridax 0.4.5, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.1, integrix 0.0.18, geophysix 0.0.12, radiomax 0.0.18, tracerax 0.2.0.
+Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.0, gaussx-infer 0.11.0, gridax 0.4.6, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.1, integrix 0.0.18, geophysix 0.0.12, radiomax 0.0.18, tracerax 0.2.0.
 
 ## Upstream: `gaussx-sketch`
 
