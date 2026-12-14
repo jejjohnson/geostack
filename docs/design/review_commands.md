@@ -184,7 +184,7 @@ The questions are what the cheaper reviewers miss, whether Opus's verification k
 1. **The set.** Every inline Codex finding in the stack from 30 Nov to 13 Dec 2026, 244 in all, each with the commit it was made on and its P1 or P2 label.
 2. **The arms.** For each finding's commit, against the same base: `review`; `review:deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
 3. **What is counted.** For each arm: the share of Codex's findings that some reviewer reported as a candidate, the share that survived verification, the confirmed findings of its own, the candidates the orchestrator dropped that a person judges real, and the wall time and usage.
-4. **The decision.** A Codex finding that no reviewer reported is a reviewer miss; if those cluster in one reviewer, it moves up a model. A finding reported but dropped is an orchestrator miss, and its verify rule is tightened. If the single-reviewer arm finds about as much as `/review`, the reviewers merge into fewer. If every reviewer on Opus finds clearly more than `/review deep`, the defaults move up.
+4. **The decision.** A Codex finding that no reviewer reported is a reviewer miss; if those cluster in one reviewer, it moves up a model. A finding reported but dropped is an orchestrator miss, and its verify rule is tightened. If the single-reviewer arm finds about as much as `review`, the reviewers merge into fewer. If every reviewer on Opus finds clearly more than `review:deep`, the defaults move up.
 
 The `eval-builder` skill in Claude Code builds and runs this kind of replay over a repository's past.
 
