@@ -1,0 +1,101 @@
+# Review a pull request with the geostack plugin's review skill when the owner
+# adds the review:claude or review:claude-deep label. Design:
+# docs/design/review_commands.md. Claude only reads; the last steps post what
+# it returns (inline comments, one summary comment, a neutral check run) and
+# remove the label.
+name: Claude review
+
+on:
+  pull_request:
+    types: [labeled]
+
+# a new review label on the same PR cancels the review still running; any
+# other label gets its own group, so it cancels nothing
+concurrency:
+  group: >-
+    claude-review-${{ github.event.pull_request.number }}-${{
+    startsWith(github.event.label.name, 'review:claude') && 'review' || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      (github.event.label.name == 'review:claude'
+      || github.event.label.name == 'review:claude-deep')
+      && github.event.sender.login == 'jejjohnson'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: write
+    env:
+      MODE: ${{ github.event.label.name == 'review:claude-deep' && 'deep' || 'default' }}
+      SCHEMA: >-
+        {"type":"object","required":["reviewers","findings","candidates"],"properties":{
+        "reviewers":{"type":"array","items":{"type":"object","required":["name","model","candidates","confirmed"],"properties":{"name":{"type":"string"},"model":{"type":"string"},"candidates":{"type":"integer"},"confirmed":{"type":"integer"}}}},
+        "findings":{"type":"array","items":{"type":"object","required":["priority","pre_existing","path","line","title","scenario","fix","reviewer","reviewer_model","confirmed_by","rule"],"properties":{"priority":{"enum":["P1","P2"]},"pre_existing":{"type":"boolean"},"path":{"type":"string"},"line":{"type":"integer"},"title":{"type":"string"},"scenario":{"type":"string"},"fix":{"type":"string"},"reviewer":{"type":"string"},"reviewer_model":{"type":"string"},"confirmed_by":{"type":"string"},"rule":{"type":"string"}}}},
+        "candidates":{"type":"array","items":{"type":"object","required":["reviewer","path","line","claim","verdict","reason"],"properties":{"reviewer":{"type":"string"},"path":{"type":"string"},"line":{"type":"integer"},"claim":{"type":"string"},"verdict":{"enum":["confirmed","dropped","merged"]},"reason":{"type":"string"}}}}}}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Review
+        id: review
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Run the geostack plugin's review skill (`review`) on pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Mode: ${{ env.MODE }}. In deep mode, start the numerics and behaviour reviewers with model opus.
+            The base is `origin/${{ github.event.pull_request.base.ref }}` and the head is checked out at ${{ github.event.pull_request.head.sha }}; review `git diff origin/${{ github.event.pull_request.base.ref }}...HEAD` only.
+            You are read-only: never edit files, commit, push, comment, approve or write to GitHub in any way. The workflow posts what you return.
+            Return the report as the structured output: every confirmed finding (with `pre_existing` true for code the diff did not change, and `line` a line number in the head version of the file), each reviewer that ran with its model and its counts, and every candidate with your verdict on it.
+          claude_args: |
+            --model opus
+            --plugin-dir ./plugins/geostack
+            --allowedTools "Skill,Agent,Task,Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git merge-base:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh api repos/jejjohnson/geostack/contents/docs/api/:*),Bash(uv run python:*),Bash(uv run pytest:*)"
+            --json-schema '${{ env.SCHEMA }}'
+
+      - name: Post the review
+        if: always() && steps.review.outcome != 'cancelled'
+        uses: actions/github-script@v7
+        env:
+          REPORT: ${{ steps.review.outputs.structured_output }}
+          LABEL: ${{ github.event.label.name }}
+        with:
+          script: |
+            const post = require('./.github/scripts/claude_review_post.js');
+            await post({ github, context, core });
+
+      - name: Keep the candidates and verdicts
+        if: always() && steps.review.outputs.structured_output != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: geostack-review-${{ github.event.pull_request.number }}-${{ github.run_attempt }}
+          path: geostack-review.json
+          if-no-files-found: ignore
+
+      - name: Remove the label
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          LABEL: ${{ github.event.label.name }}
+        with:
+          script: |
+            try {
+              await github.rest.issues.removeLabel({
+                ...context.repo,
+                issue_number: context.payload.pull_request.number,
+                name: process.env.LABEL,
+              });
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }

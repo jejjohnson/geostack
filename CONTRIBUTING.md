@@ -35,6 +35,7 @@ Each check runs only on what the PR touches, so a docs PR waits for lint and the
 - In a stack, the bottom PR (based on `main`) and the top PR run every tier; a PR in the middle runs only the unit tier (`.github/scripts/stack-position.sh`). To run every tier on a middle layer, run `gh workflow run ci.yml --ref <branch>`.
 - `typecheck.yml` runs when `scripts/` or the environment changes; `experiment-report.yml` runs when the pipeline or any stage's command, dependency or parameter changes (its path filter lists them, and is kept in step with `dvc.yaml`), and `dvc-check.yml` when the pipeline, its configs or its scripts change; `notebooks.yml` when a notebook changes; `citation.yml` when `CITATION.cff` changes.
 - Lint, CodeQL, the PR-title check and the labeller run on every PR.
+- `claude-review.yml` runs only when the owner adds the `review:claude` or `review:claude-deep` label: the plugin's `review` skill reads the PR, the workflow posts its findings inline with one summary comment and a neutral "GeoStack review" check, and removes the label. Add the label again to review a new head. The design is [`docs/design/review_commands.md`](docs/design/review_commands.md).
 - The design pages' prototype tests never run in CI; run them with `make test-prototypes` when you change a prototype or its page.
 - `main` has no branch protection, so no check is required to merge.
 
