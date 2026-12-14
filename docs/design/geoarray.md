@@ -1012,10 +1012,26 @@ All five packages switch to `GeoArray` in one coordinated, breaking release; no 
 2. **Reject `GeoTensor` at the door.** A `GeoTensor` is an `np.ndarray` subclass, so `np.asarray` would accept it silently as a plain array and the output would lose its georeferencing.
    Each operator therefore checks its carriers before `np.asarray` and raises a `TypeError` naming `from_georeader`; there is no warning period.
 3. **Drop georeader from the base dependencies.** It moves to extras in all five packages; import-linter enforces that base modules never import it.
+   *Deferred to phase 3b (see "Step 1 as built" below): georeader is also the engine behind reprojection, mosaics, rasterize / vectorize and lazy rasterio reads, which geoarray does not replace.*
 4. **Release together.** The five packages and the umbrella publish in one release-please run, each with a `BREAKING CHANGE:` footer and a minor bump, and the umbrella pins the new set.
 
 Downstream, `radtrax.geo` and `plumax.geo` take `GeoTensor`s (radtrax backlog RTX-30 and RTX-34).
 They pin geotoolz below the breaking release until they migrate; each migration is one PR that calls `from_georeader` at its own boundary.
+
+### Step 1 as built: the carrier first, georeader later
+
+Surveying the five packages before the switch showed that georeader is more than the carrier.
+geopatcher had 24 georeader import lines in 11 modules, not seven: 12 imported the `GeoTensor` type, 4 the `GeoData` protocols, and 8 functions, of which only 4 were window maths that `Grid.window` and `Grid.bounds_of` replace.
+Across the stack, georeader also reprojected, mosaicked, rasterized and vectorized, read lazily through rasterio, and computed solar geometry, none of which geoarray does.
+The switch was therefore split in two on 17 Oct 2026, and decisions A1–A4, B1 and B2 were confirmed as written.
+
+- **Phase 3, the carrier switch.** geotoolz #500–#505 merged as one stack and shipped as one breaking release on 19 Oct 2026: geotoolz-array 0.2.0 (the `RasterSource` and `AsyncRasterSource` protocols and the georeader reader adapters), geotoolz-ops 0.12.0, geotoolz-patcher 0.12.0, geotoolz-catalog 0.7.0, geotoolz-cloud 0.6.0, geotoolz-products 0.6.0 and the umbrella 0.12.0, each a minor bump.
+  Every public API takes and returns `GeoArray`, and every lazy reader is a `geoarray.RasterSource`.
+  A `GeoTensor` is refused with a `TypeError` naming `from_georeader` (GA-G13).
+  georeader stays an internal engine behind one boundary per package: `geoops._src.engine` in geoops, and `geoarray.interop.georeader` elsewhere.
+- **Phase 3b, georeader out of the base (GA-G14).** Each engine call is replaced on its own, without changing a public API: windows by `Grid.window`, warps by the JAX kernels of the geoops gates GA-G24 to GA-G26, and the rest by rasterio directly.
+  Solar geometry no longer needs georeader: geoops computes it with `radiomax.geometry`.
+  At geotoolz `2a50cdf` (14 Dec 2026), geoops and geocatalog hold georeader only behind extras (`sensors` and `patch`), while geocloud, geopatcher and geoproducts still list it as a base dependency.
 
 ### Step 2: stored dims
 
@@ -1040,8 +1056,13 @@ Step 1  GeoTensor → GeoArray
           │
           ▼
         one coordinated switch of ops, catalog, cloud,
-        products, patcher; georeader to extras
-        gates GA-G13, GA-G14
+        products, patcher (released 19 Oct 2026)
+        gate GA-G13
+          │
+          ▼
+3b      georeader out of the base, one engine
+        call at a time; no public API changes
+        gate GA-G14 (open)
           │
           ▼
 P0      spike: stored dims, 3 kernels,
@@ -1094,8 +1115,8 @@ The "Was" column gives the gate's ID on the two pages this one merges.
 | GA-G10 Backend parity | GC1 | every geoarray function gives equal results on NumPy and JAX: exactly for indexing, to 1e-12 in float64 for `pixel_coords`; eager `np.asarray(g)` equals `g.to_numpy().data`, the same call raises `GeoArrayTraceError` under `jit`, `grad` and `vmap`, and mixed backends raise |
 | GA-G11 georeader round trip | GC2 | `from_georeader(to_georeader(g))` is identical to g, for all geoops fixtures |
 | GA-G12 Light base install | GC3 | `pip install geotoolz-array` into a fresh environment installs none of jax, rasterio, georeader, xarray; if not: move the import behind its extra |
-| GA-G13 One carrier | GD1 | the full suites of all five packages pass on `GeoArray` fixtures, and every geoops operator given a `GeoTensor` raises a `TypeError` naming `from_georeader` |
-| GA-G14 No georeader in base | GD2 | import-linter: no base module of the five packages imports georeader |
+| GA-G13 One carrier | GD1 | the full suites of all five packages pass on `GeoArray` fixtures; every geoops operator given a `GeoTensor`, as its first carrier or as a second one, raises a `TypeError` naming `from_georeader`, and so does every public geocloud, geopatcher and geoproducts function that takes a carrier or a reader (geocatalog takes none) |
+| GA-G14 No georeader in base | GD2 | import-linter: no base module of the five packages imports georeader (phase 3b) |
 | GA-G15 Patches | G2 | 64 patches with different transforms run in one trace via `map_over`, and the stitch matches today's within float tolerance; if not: keep patches as raw arrays inside the model, carriers outside |
 | GA-G16 DA gradient | G3 | `jax.grad(cost)` with respect to the state works with observations padded to a fixed N, and J and ∇ₓJ are unchanged by the pad length and finite with NaN-filled padding; if not: `interp_at` returns raw arrays; the carrier stops at the boundary |
 | GA-G17 No JAX on I/O | G4 | geocatalog, geocloud and geoproducts import and read with JAX not installed; if not: move the import behind `[jax]` |
