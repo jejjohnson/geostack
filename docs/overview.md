@@ -72,7 +72,7 @@ Great JAX numerics and great xarray pipelines exist today. However, what is miss
 (sec-problem)=
 ## The shape of the problem
 
-There are five gaps which motivate everything below. The first four are old, whereas the fifth has only become visible recently.
+There are five gaps which motivate everything below. The first four are old, whereas the fifth has only become visible recently. These are the software gaps; the science questions the stack exists to answer are on [What the stack is for](#why).
 
 ::::{grid} 1 1 2 2
 

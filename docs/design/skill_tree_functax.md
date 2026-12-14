@@ -28,15 +28,15 @@ A unit's name here is its key in functax's `shelf.toml`, which holds the title a
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Geometry | ⓪ | numerics, geoscience | `functax.geometry` 31 | 31 |
-| Errors | ⓪ | numerics | `functax.exceptions` 7, `functax` 1 | 8 |
-| Interp | ① ②, setup | numerics | `functax.interp` 70 | 70 |
+| Geometry | ⓪ | numerics, geoscience | `functax.geometry` 33 | 33 |
+| Errors | ⓪ | numerics | `functax.filter` 25, `functax.transfer` 8, `functax.exceptions` 7, `functax` 1 | 41 |
+| Interp | ① ②, setup | numerics | `functax.interp` 72 | 72 |
 | Basis | ① | numerics, ML | `functax.basis` 50 | 50 |
 | Quad | ⓪ ① | numerics | `functax.quad` 13 | 13 |
 | Diffops | ① | numerics | `functax.diffops` 8 | 8 |
 | Project | ① ④ | numerics | `functax.project` 4 | 4 |
-| Transform | setup | numerics | `functax.transform` 6 | 6 |
-| **All** | | | | **190** |
+| Transform | setup | numerics | `functax.transform` 16 | 16 |
+| **All** | | | | **237** |
 <!-- shelf:units:end -->
 :::
 
@@ -61,20 +61,24 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:uses:begin -->
 | Dependent package | Names used | Geometry | Errors | Interp | Basis | Quad | Diffops | Project | Transform |
 |---|---|---|---|---|---|---|---|---|---|
-| geonnax | 68 | 14 | 0 | 0 | 41 | 1 | 8 | 0 | 4 |
-| kernellib | 15 | 2 | 0 | 0 | 12 | 1 | 0 | 0 | 0 |
-| tracerax | 14 | 7 | 0 | 6 | 0 | 1 | 0 | 0 | 0 |
-| pyrox-nn | 8 | 1 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
+| kernellib | 17 | 4 | 0 | 0 | 12 | 1 | 0 | 0 | 0 |
+| geonnax | 15 | 1 | 0 | 0 | 10 | 0 | 0 | 0 | 4 |
+| plumax | 13 | 5 | 2 | 4 | 0 | 2 | 0 | 0 | 0 |
+| tracerax | 13 | 7 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
+| pyrox-nn | 10 | 1 | 0 | 0 | 9 | 0 | 0 | 0 | 0 |
+| integrix | 9 | 1 | 0 | 5 | 0 | 3 | 0 | 0 | 0 |
+| sesmax-param | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 |
+| vardax | 8 | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
+| sesmax-experiment | 7 | 3 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | spectraldiffx | 7 | 1 | 0 | 0 | 2 | 2 | 0 | 0 | 2 |
-| gauss-flows | 6 | 1 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
-| integrix | 6 | 1 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
+| gauss-flows-maps | 6 | 1 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
 | pyrox-gp | 6 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 |
-| geotoolz-ops | 5 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| geotoolz-ops | 5 | 3 | 0 | 1 | 1 | 0 | 0 | 0 | 0 |
 | pyrox-lgm | 5 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| vardax | 5 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-array | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-core | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
-| plumax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| radtrax | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
+| xrtoolz-ops | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
 
@@ -84,20 +88,24 @@ The five small modules share one skill: each is a few functions, and a task that
 <!-- shelf:cards:begin -->
 | Dependent package | Cards | Also uses |
 |---|---|---|
-| geonnax | Geometry; Basis; Diffops; Transform | Quad (1) |
-| kernellib | Basis | Geometry (2); Quad (1) |
+| kernellib | Geometry; Basis | Quad (1) |
+| geonnax | Basis; Transform | Geometry (1) |
+| plumax | Geometry; Interp | Errors (2); Quad (2) |
 | tracerax | Geometry; Interp | Quad (1) |
 | pyrox-nn | Basis | Geometry (1) |
+| integrix | Interp; Quad | Geometry (1) |
+| sesmax-param | Basis |  |
+| vardax | Geometry; Basis | Interp (2) |
+| sesmax-experiment | Geometry; Interp |  |
 | spectraldiffx | none | Geometry (1); Basis (2); Quad (2); Transform (2) |
-| gauss-flows | Interp | Geometry (1) |
-| integrix | Interp | Geometry (1) |
+| gauss-flows-maps | Interp | Geometry (1) |
 | pyrox-gp | Basis |  |
-| geotoolz-ops | Geometry | Interp (2) |
+| geotoolz-ops | Geometry | Interp (1); Basis (1) |
 | pyrox-lgm | Geometry | Interp (2) |
-| vardax | Geometry | Interp (2) |
 | geotoolz-array | Geometry |  |
 | sesmax-core | Interp |  |
-| plumax | none | Geometry (1) |
+| radtrax | none | Basis (1) |
+| xrtoolz-ops | none | Errors (1) |
 <!-- shelf:cards:end -->
 :::
 

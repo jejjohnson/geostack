@@ -1,5 +1,91 @@
 # Changelog
 
+## [0.3.0](https://github.com/jejjohnson/geostack/compare/geostack-v0.2.7...geostack-v0.3.0) (2026-12-11)
+
+
+### ⚠ BREAKING CHANGES
+
+* **knowledge:** entries use `question:` and `requirement:` in place of `answer:` and `criterion:`, `platform:` in place of `context:`, and `criterion:` in place of `axis:` in `measured_by`; the parts are `question`, `criterion`, `principle` and `platform`.
+
+### Features
+
+* add the grammar knowledge base under knowledge/ ([#403](https://github.com/jejjohnson/geostack/issues/403)) ([e40f43e](https://github.com/jejjohnson/geostack/commit/e40f43ec3f7cdb3ce5a7a1f7c7c164c1a23315c8))
+* **dependency-graph:** per-package layers for workspace packages ([#350](https://github.com/jejjohnson/geostack/issues/350)) ([ddcf6ad](https://github.com/jejjohnson/geostack/commit/ddcf6add002fae9db30eb8f3077f875acb4b5e86))
+* **env:** pure jupyterlab server with pixi-kernel, and a viz environment ([#364](https://github.com/jejjohnson/geostack/issues/364)) ([bc0e187](https://github.com/jejjohnson/geostack/commit/bc0e18710761f2efd2e9ee31b7c4fb908c72d183))
+* **knowledge:** add a page to browse the knowledge base and its coverage ([#406](https://github.com/jejjohnson/geostack/issues/406)) ([f893894](https://github.com/jejjohnson/geostack/commit/f893894ec4c22af325d1167d969e14c965e1c440))
+* **knowledge:** add four sentences from the seeds, a planning draft and a docs section ([#410](https://github.com/jejjohnson/geostack/issues/410)) ([e18da8f](https://github.com/jejjohnson/geostack/commit/e18da8ff740c7c7210a248415820025860be3264))
+* **knowledge:** cite geobench metrics as evidence for measured records ([#414](https://github.com/jejjohnson/geostack/issues/414)) ([20d9099](https://github.com/jejjohnson/geostack/commit/20d9099c654c51497ed54ad7f4025f43686ee541))
+* **knowledge:** cite the bench's geostack runs as evidence of the ran records ([#415](https://github.com/jejjohnson/geostack/issues/415)) ([4b18bae](https://github.com/jejjohnson/geostack/commit/4b18baedb157fdeb5ad3ce60044f95c67c28f5c3))
+* **knowledge:** close the first three progress bars ([#413](https://github.com/jejjohnson/geostack/issues/413)) ([ac4f67d](https://github.com/jejjohnson/geostack/commit/ac4f67db911dd304298aafe487d80fdf735d91bf))
+* **knowledge:** fifteen sentences from the courses' tables of contents ([#429](https://github.com/jejjohnson/geostack/issues/429)) ([0df48fb](https://github.com/jejjohnson/geostack/commit/0df48fb07b987e79d6358b4ec545f3f87ed258ce))
+* **knowledge:** give each seed sentence a choice, and the trend an interval ([#412](https://github.com/jejjohnson/geostack/issues/412)) ([53ed823](https://github.com/jejjohnson/geostack/commit/53ed8236ca350531d8501da00a202ab208c59aae))
+* **knowledge:** look every seed up in the stack, with review fixes ([#409](https://github.com/jejjohnson/geostack/issues/409)) ([964a5b7](https://github.com/jejjohnson/geostack/commit/964a5b790d6da14e6d335b8e75ec56267682b0b9))
+* **knowledge:** rank plans on declared claims and point at bench runs ([#424](https://github.com/jejjohnson/geostack/issues/424)) ([b66c287](https://github.com/jejjohnson/geostack/commit/b66c287008ea14cff2c4df88d52f73bc1ce0b97c))
+* **knowledge:** seed 48 fundamental methods from four courses ([#407](https://github.com/jejjohnson/geostack/issues/407)) ([a5506bc](https://github.com/jejjohnson/geostack/commit/a5506bcbd9c7d57ccb3dcefcad8738b843247a1f))
+* **knowledge:** seed 56 more fundamentals from the remaining courses ([#408](https://github.com/jejjohnson/geostack/issues/408)) ([7bc2e78](https://github.com/jejjohnson/geostack/commit/7bc2e785aa14a1f48ebb339e15d3878d1b2986b9))
+* **knowledge:** seventeen sentences from the numerical methods and scientific ml courses ([#432](https://github.com/jejjohnson/geostack/issues/432)) ([e86a777](https://github.com/jejjohnson/geostack/commit/e86a7771018ccb6d1a2d030696632c745d41fff2))
+* **knowledge:** sixteen sentences from the operators course ([#430](https://github.com/jejjohnson/geostack/issues/430)) ([d8d9827](https://github.com/jejjohnson/geostack/commit/d8d9827e449aede8f113893031536419e870fdb7))
+* **knowledge:** the lexicon, the knowledge base shown as four books ([#417](https://github.com/jejjohnson/geostack/issues/417)) ([a7c0bf7](https://github.com/jejjohnson/geostack/commit/a7c0bf7593e11b0dfc05431be9af146cca795ff5))
+* **knowledge:** thirteen sentences from the applications ([#427](https://github.com/jejjohnson/geostack/issues/427)) ([ae03968](https://github.com/jejjohnson/geostack/commit/ae03968f9824e85e34fb21d60081ebd9e59e67ba))
+* **notebooks:** terrain-correct one Sentinel-1 scene and compare it with OPERA RTC-S1 ([#384](https://github.com/jejjohnson/geostack/issues/384)) ([0c4bfe4](https://github.com/jejjohnson/geostack/commit/0c4bfe4e9f6adede7187351072648b0d5b24ecd8)), closes [#380](https://github.com/jejjohnson/geostack/issues/380)
+* **plugin:** add the review skill and seven stack-wide reviewers ([#378](https://github.com/jejjohnson/geostack/issues/378)) ([8b2a1a1](https://github.com/jejjohnson/geostack/commit/8b2a1a184f4ec51ed295393e58b27f25a10c7d2b))
+* **plugins:** add the repo-tutorials skill, the standard for a library's tutorial series ([#394](https://github.com/jejjohnson/geostack/issues/394)) ([f484787](https://github.com/jejjohnson/geostack/commit/f48478703b8028b52243e08aaa76aa583c6f0264))
+
+
+### Documentation
+
+* **applications:** add the methane, land extremes and ocean campaigns ([#392](https://github.com/jejjohnson/geostack/issues/392)) ([5ff1e3d](https://github.com/jejjohnson/geostack/commit/5ff1e3d074a5c2956e1c6ee8d8a7f8241a04fb31))
+* **applications:** add the MethaneBench framework page ([#421](https://github.com/jejjohnson/geostack/issues/421)) ([8f0174c](https://github.com/jejjohnson/geostack/commit/8f0174c4b6913587935e618a6c3ce96d559a9c0c))
+* **applications:** fold the external review into the MethaneBench page ([#425](https://github.com/jejjohnson/geostack/issues/425)) ([1c5dc54](https://github.com/jejjohnson/geostack/commit/1c5dc547a6162f3c419c69d646be1c2343546daf))
+* background, lenses and applications as myst pages ([#365](https://github.com/jejjohnson/geostack/issues/365)) ([b01e359](https://github.com/jejjohnson/geostack/commit/b01e359243a31a774334fe614c4fe855a554b972))
+* **background:** split the role ladder into a parent and two worked examples ([#366](https://github.com/jejjohnson/geostack/issues/366)) ([e5bb25a](https://github.com/jejjohnson/geostack/commit/e5bb25aa9665bfe68ec036791e6958396670654d))
+* **courses:** add the computing courses ([#389](https://github.com/jejjohnson/geostack/issues/389)) ([2ea4f65](https://github.com/jejjohnson/geostack/commit/2ea4f65861b9367f17a58271298dd3be54c75afb))
+* **courses:** add the courses hub and the geospatial course ([#386](https://github.com/jejjohnson/geostack/issues/386)) ([fef2d46](https://github.com/jejjohnson/geostack/commit/fef2d46f4c284082b8625ae4c78d798ea8720549))
+* **courses:** add the delivery courses and the capstone bank ([#390](https://github.com/jejjohnson/geostack/issues/390)) ([ea0b8ed](https://github.com/jejjohnson/geostack/commit/ea0b8ed4873c64545a84826635ecd5d327254fa5))
+* **courses:** add the foundations and theory courses ([#387](https://github.com/jejjohnson/geostack/issues/387)) ([38c2473](https://github.com/jejjohnson/geostack/commit/38c2473b8b267f77a7ab48a9b93436950695737c))
+* **courses:** build chapters 0 and 2 of the operators course ([#405](https://github.com/jejjohnson/geostack/issues/405)) ([aad1fca](https://github.com/jejjohnson/geostack/commit/aad1fca0220c0676961f6ad223a31242f56a0a2d))
+* **courses:** build the first chapter of the operators course ([#404](https://github.com/jejjohnson/geostack/issues/404)) ([88ef164](https://github.com/jejjohnson/geostack/commit/88ef164aab51be74564809ace25c766d41781668))
+* **design:** add probabilistic numerics, each method beside its classical solver ([#353](https://github.com/jejjohnson/geostack/issues/353)) ([0cc21d9](https://github.com/jejjohnson/geostack/commit/0cc21d92a9a253764577fe7454de77010e8ce76b))
+* **design:** add the extreme events framework ([#397](https://github.com/jejjohnson/geostack/issues/397)) ([3dc1ac8](https://github.com/jejjohnson/geostack/commit/3dc1ac8a90c69a5be54e4358e33b5bff0363e3f2))
+* **design:** add the missing operators design doc ([#371](https://github.com/jejjohnson/geostack/issues/371)) ([8ce2730](https://github.com/jejjohnson/geostack/commit/8ce2730ef95848d4f41720a03aa07652f9ee50f5))
+* **design:** add the SAR geocoding and terrain-flattening design, with its prototype ([#376](https://github.com/jejjohnson/geostack/issues/376)) ([348a862](https://github.com/jejjohnson/geostack/commit/348a8629e2b4b4ac034d196e0e63cb8b67a809ac))
+* **design:** add the tech stack and the geoapps pages ([#393](https://github.com/jejjohnson/geostack/issues/393)) ([349fea3](https://github.com/jejjohnson/geostack/commit/349fea3ac5bc6d8437e0bd26d72c6546b226c5e1))
+* **design:** five gauss_flows pages settle where conditioners, positive maps and Gaussians live ([#346](https://github.com/jejjohnson/geostack/issues/346)) ([f4f9240](https://github.com/jejjohnson/geostack/commit/f4f9240a65bdf0a3df141a890b5b2e14997d31db))
+* **design:** gaussx layout, three packages placed by what each module computes ([#362](https://github.com/jejjohnson/geostack/issues/362)) ([12963af](https://github.com/jejjohnson/geostack/commit/12963af3048d27c20761a7fd101c19ea993f34fd))
+* **design:** patterns from coordax for DimArray, GeoArray and CField ([#368](https://github.com/jejjohnson/geostack/issues/368)) ([bce39cc](https://github.com/jejjohnson/geostack/commit/bce39cc7b704ecccc2e23f6a844e09a13e5aa306))
+* **design:** plan group h of the artifacts migration ([#433](https://github.com/jejjohnson/geostack/issues/433)) ([c91f210](https://github.com/jejjohnson/geostack/commit/c91f210274dcd7a0e72782f29cb99a4c42e8b02c))
+* **design:** plan the courses migration ([#385](https://github.com/jejjohnson/geostack/issues/385)) ([7c28dff](https://github.com/jejjohnson/geostack/commit/7c28dff3f07e05bd7a0c8c6c66223883f35dca07))
+* **design:** record gaussx decisions GX-D9 and GX-D10 ([#363](https://github.com/jejjohnson/geostack/issues/363)) ([549ee65](https://github.com/jejjohnson/geostack/commit/549ee6578cc38d64d96f7422db20232efd6cf320))
+* **design:** record the diagnostix Wave 7 decisions and their porting rows ([#356](https://github.com/jejjohnson/geostack/issues/356)) ([9c8444f](https://github.com/jejjohnson/geostack/commit/9c8444f8860846479da9fc345f94f83aa5487816))
+* **design:** record where xrops's remaining metric formulas move ([#348](https://github.com/jejjohnson/geostack/issues/348)) ([055172b](https://github.com/jejjohnson/geostack/commit/055172b0981ce3a9b1d3d9b1f3eda1803b524fe9))
+* **design:** the gauss_flows pages name N1 and N3 as gauss_flows[#162](https://github.com/jejjohnson/geostack/issues/162) and [#114](https://github.com/jejjohnson/geostack/issues/114) ([#349](https://github.com/jejjohnson/geostack/issues/349)) ([866eb9f](https://github.com/jejjohnson/geostack/commit/866eb9f7c5fa5c7f4a1a2ff2baf0408e8b9c801b))
+* **design:** tracerax as built, with its decisions and its neighbours' lines ([#323](https://github.com/jejjohnson/geostack/issues/323)) ([81f99ba](https://github.com/jejjohnson/geostack/commit/81f99bae13ae708bb2059b9a90e939a6296cb0ef))
+* **figures:** pipekit-evaluate's figures and the stack layer map show 0.4.0 ([#347](https://github.com/jejjohnson/geostack/issues/347)) ([4c3619c](https://github.com/jejjohnson/geostack/commit/4c3619c6f16068bb3e8686c969c82c73525784a4))
+* **github:** sync issue and PR templates from pypackage_template ([#381](https://github.com/jejjohnson/geostack/issues/381)) ([b61a371](https://github.com/jejjohnson/geostack/commit/b61a371ecdc296c0b685f93b43caeb9223fbf69c))
+* **images:** gauss_flows's workspace and package figures ([#360](https://github.com/jejjohnson/geostack/issues/360)) ([e9199c2](https://github.com/jejjohnson/geostack/commit/e9199c2a41ef2c0e3277275a49da584a7b4ee4fc))
+* **images:** gaussx's workspace and package figures ([#377](https://github.com/jejjohnson/geostack/issues/377)) ([94a8850](https://github.com/jejjohnson/geostack/commit/94a8850779364bd7c6d0ac5d9196c4adb31bba72))
+* **images:** gridax's dependency figure shows the packages that import it today ([#320](https://github.com/jejjohnson/geostack/issues/320)) ([586f7a3](https://github.com/jejjohnson/geostack/commit/586f7a347787630385c1f81cfbd9de405caab0f5))
+* **images:** the pipekit workspace overview and dependency figures ([#338](https://github.com/jejjohnson/geostack/issues/338)) ([aaab8d7](https://github.com/jejjohnson/geostack/commit/aaab8d7bbaddb8b76f092dc8832f88a9aa601b82))
+* **images:** the pipekit-array overview, role ladder and dependency figures ([#332](https://github.com/jejjohnson/geostack/issues/332)) ([64626d6](https://github.com/jejjohnson/geostack/commit/64626d6cd66f2e954ab7b376477b9ec4d28ab781))
+* **images:** the pipekit-cycle overview, role ladder and dependency figures ([#333](https://github.com/jejjohnson/geostack/issues/333)) ([d104f39](https://github.com/jejjohnson/geostack/commit/d104f393f0270b841aed44d09f4d1d263435b6d4))
+* **images:** the pipekit-evaluate overview, role ladder and dependency figures ([#335](https://github.com/jejjohnson/geostack/issues/335)) ([a41cbcc](https://github.com/jejjohnson/geostack/commit/a41cbccde0166ac52c843e4696d85e4f48eff38b))
+* **images:** the pipekit-experiment overview, role ladder and dependency figures ([#336](https://github.com/jejjohnson/geostack/issues/336)) ([fe7eb0c](https://github.com/jejjohnson/geostack/commit/fe7eb0cad0c639bdf5b56fd985ffedd3a74d97cd))
+* **images:** the pipekit-jax overview, role ladder and dependency figures ([#337](https://github.com/jejjohnson/geostack/issues/337)) ([56e3346](https://github.com/jejjohnson/geostack/commit/56e33464a3234fb938ed9bab0f26b4c4d421557f))
+* **images:** the pipekit-ops overview, role ladder and dependency figures ([#330](https://github.com/jejjohnson/geostack/issues/330)) ([56f7b6c](https://github.com/jejjohnson/geostack/commit/56f7b6cb4cf9cea54ba83edc20e1d78eb9ec0f38))
+* **images:** the pipekit-train figures show the Keras backend that trains ([#339](https://github.com/jejjohnson/geostack/issues/339)) ([8a3dfde](https://github.com/jejjohnson/geostack/commit/8a3dfdebf6a9fcd1b02e32cfff6561d3fe401710))
+* **images:** the pipekit-train overview, role ladder and dependency figures ([#334](https://github.com/jejjohnson/geostack/issues/334)) ([9c7a85d](https://github.com/jejjohnson/geostack/commit/9c7a85d573ac318c478b24b2f43a4c46a6cae1b8))
+* **knowledge:** fold the boundaries into the kb pages and bring them up to date ([#420](https://github.com/jejjohnson/geostack/issues/420)) ([52dd132](https://github.com/jejjohnson/geostack/commit/52dd1328a0cc052f27e8adb0d877d1cdad193802))
+* **knowledge:** put the Lexicon on the site, written from the entries at each build ([#423](https://github.com/jejjohnson/geostack/issues/423)) ([3102477](https://github.com/jejjohnson/geostack/commit/3102477dd191593e169e8152ae04f110c1a81351))
+* migrate the maths explainers to their lenses ([#399](https://github.com/jejjohnson/geostack/issues/399)) ([75750bd](https://github.com/jejjohnson/geostack/commit/75750bd9f17b1fe97c75e00e967a83c559996d81))
+* migrate the methane explainers to their sections ([#398](https://github.com/jejjohnson/geostack/issues/398)) ([ae786b4](https://github.com/jejjohnson/geostack/commit/ae786b490c0b004fb2e0d6f98cbac68554883aac))
+* **pipekit:** a code map of pipekit-array's six areas ([#341](https://github.com/jejjohnson/geostack/issues/341)) ([d42019e](https://github.com/jejjohnson/geostack/commit/d42019e0f9ca1aa4b9116b2365cedbcdd1937f5c))
+* plan the artifacts migration, and add the problem bank and operator gaps ([#396](https://github.com/jejjohnson/geostack/issues/396)) ([6e7bb7b](https://github.com/jejjohnson/geostack/commit/6e7bb7b3794f26f99a1f4625b9d7836669d6fffb))
+
+
+### Code Refactoring
+
+* **knowledge:** rename answer, axis, concept and context for what they are ([#418](https://github.com/jejjohnson/geostack/issues/418)) ([3195c99](https://github.com/jejjohnson/geostack/commit/3195c992e06196c62637652db4998fffc37b581e))
+
 ## [0.2.7](https://github.com/jejjohnson/geostack/compare/geostack-v0.2.6...geostack-v0.2.7) (2026-11-25)
 
 

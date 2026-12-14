@@ -1,6 +1,6 @@
 [project]
 name = "geostack"
-version = "0.2.7"
+version = "0.3.0"
 description = "A JAX-native research software stack for geophysical modeling, inference and data assimilation"
 channels = ["conda-forge"]
 platforms = ["linux-64", "osx-arm64"]
@@ -23,6 +23,9 @@ pyproj = "*"
 rasterio = "*"
 geopandas = "*"
 shapely = "*"
+# Script output and arguments (scripts/fetch_sar_terrain_correction.py).
+loguru = "*"
+cyclopts = "*"
 
 [pypi-dependencies]
 hydra-zen = ">=0.13"
@@ -83,7 +86,12 @@ xrtoolz-products = { path = "references/geostack/geotoolz/packages/xrtoolz-produ
 # GeoNumerics, GeoML and GeoModels: installed only in the environments below,
 # each sibling pinned to its submodule (their own [tool.uv.sources] pin older
 # commits of one another; see .plans/submodules_by_stack.md).
-gaussx = { path = "references/numerics/gaussx", editable = true }
+# gaussx is a workspace: its three packages, and the thin `gaussx` that
+# re-exports them for the libraries that still import it by that name
+gaussx-sketch = { path = "references/numerics/gaussx/packages/gaussx-sketch", editable = true }
+gaussx-linalg = { path = "references/numerics/gaussx/packages/gaussx-linalg", editable = true }
+gaussx-infer = { path = "references/numerics/gaussx/packages/gaussx-infer", editable = true }
+gaussx = { path = "references/numerics/gaussx/packages/gaussx", editable = true }
 gridax = { path = "references/numerics/gridax/packages/gridax", editable = true }
 spectraldiffx = { path = "references/numerics/spectraldiffx", editable = true }
 functax = { path = "references/numerics/functax", editable = true }
@@ -96,7 +104,8 @@ geonnax = { path = "references/geoml/geonnax", editable = true }
 kernellib = { path = "references/geoml/kernellib", editable = true }
 filterax = { path = "references/geoml/filterax", editable = true }
 vardax = { path = "references/geoml/vardax", editable = true }
-gauss-flows = { path = "references/geoml/gauss_flows", editable = true }
+gauss-flows-maps = { path = "references/geoml/gauss_flows/packages/gauss-flows-maps", editable = true }
+gauss-flows-models = { path = "references/geoml/gauss_flows/packages/gauss-flows-models", editable = true }
 pyrox = { path = "references/geoml/pyrox/packages/pyrox", editable = true }
 pyrox-gp = { path = "references/geoml/pyrox/packages/pyrox-gp", editable = true }
 pyrox-lgm = { path = "references/geoml/pyrox/packages/pyrox-lgm", editable = true }
@@ -109,11 +118,12 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
-# diagnostix is a dependency of xrtoolz-ops and plumax and not a submodule yet (#310):
-# the tag on pipekit-array 0.2.0, as geotoolz pins it.
-diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.7" }
+# diagnostix is a dependency of xrtoolz-ops, plumax and vardax and not a submodule yet (#310):
+# v0.0.12, the lowest tag geotoolz d66f306 (xrtoolz-ops) accepts.
+diagnostix = { git = "https://github.com/jejjohnson/diagnostix", tag = "v0.0.12" }
 
 [feature.dev.dependencies]
 pytest = ">=8"
@@ -131,20 +141,117 @@ nodejs = ">=18"
 [feature.docs.pypi-dependencies]
 mystmd = "*"
 
+# ── JupyterLab: one server, kernels from any environment ───────────────────
+# `jupyterlab` holds the server, the IDE extensions and the browser halves of
+# the widgets, and nothing from the stack (no-default-feature). Notebooks run
+# in a kernel from another environment of this workspace (default, viz,
+# numerics, geoml, geomodels), which pixi-kernel starts through pixi, so the
+# environment is activated (GDAL_DATA, PROJ_DATA). Pick the environment in
+# the notebook's property inspector. Widgets have two halves: keep the majors
+# of ipywidgets, jupyter_leaflet / ipyleaflet, pyviz_comms / holoviews and
+# jupytergis in step between `jupyterlab` and the kernel environments.
 [feature.jupyterlab.dependencies]
-jupyterlab = ">=4"
-ipykernel = ">=6.29"
-jupyterlab-git = "*"
+python = ">=3.12,<3.14"
+jupyterlab = ">=4.6,<5"
+pixi-kernel = "*"
+# code intelligence (point jedi at the kernel's Python: docs/tutorials/jupyterlab.md)
 jupyterlab-lsp = "*"
 jupyter-lsp = "*"
 python-lsp-server = "*"
-jupyterlab-myst = "*"
-ipywidgets = ">=8"
+python-lsp-ruff = "*"
+jupyterlab_code_formatter = "*"
+ruff = ">=0.9"
+# files, git, notebooks as .py
+jupyterlab-unfold = "*"
+jupytext = ">=1.16"
+jupyterlab-git = "*"
 nbdime = "*"
+jupyterlab-myst = "*"
+# running and inspecting
+jupyterlab_execute_time = "*"
+jupyter-resource-usage = "*"
+jupyterlab-variableinspector = "*"
+jupyterlab-spreadsheet-editor = "*"
+# browser halves of the widgets the kernels use
+ipywidgets = ">=8,<9"
+anywidget = "*"
+jupyter_leaflet = "*"
+pyviz_comms = "*"
+jupyter_bokeh = "*"
+# tiles served from a kernel (localtileserver, titiler) reach the browser here
+jupyter-server-proxy = "*"
 
 [feature.jupyterlab.pypi-dependencies]
-jupyterlab-code-formatter = "*"
 jupyterlab-spellchecker = "*"
+
+# VS Code in a JupyterLab tab; code-server is built for Linux only here.
+[feature.jupyterlab.target.linux-64.dependencies]
+jupyter-vscode-proxy = "*"
+code-server = "*"
+
+# JupyterGIS brings jupyter-collaboration; Jupyter AI 3 runs its own document
+# engine (jupyter-server-documents), so the two are kept in separate environments.
+[feature.jupytergis.dependencies]
+jupytergis = "*"
+
+[feature.jupyter-ai.dependencies]
+jupyter-ai = ">=3.2"
+
+# What makes an environment a kernel for the `jupyterlab` server.
+[feature.kernel.dependencies]
+ipykernel = ">=6.29"
+ipywidgets = ">=8,<9"
+anywidget = "*"
+
+# ── viz: viewing Zarr, COGs and vectors ────────────────────────────────────
+# GeoStack plus the cloud-native viewing stack; a solve group of its own so
+# its pins never move the default (GeoStack) solve.
+[feature.viz.dependencies]
+# storage and auth
+obstore = ">=0.12"
+azure-identity = "*"
+adlfs = "*"
+# arrays
+xarray = ">=2026.9"
+zarr = ">=3.4"
+icechunk = ">=2.0"
+virtualizarr = ">=2.7"
+dask = "*"
+rioxarray = "*"
+odc-stac = "*"
+pystac-client = "*"
+xvec = "*"
+xdggs = "*"
+# GDAL from conda-forge only: one libgdal for rasterio, pyogrio and GDAL
+libgdal = ">=3.13"
+pyogrio = "*"
+# COGs without GDAL
+async-geotiff = ">=0.5"
+morecantile = "*"
+pillow = "*"
+# vectors
+geoarrow-pyarrow = "*"
+python-duckdb = ">=1.5"
+# viewers (kernel halves)
+lonboard = ">=0.17"
+jupytergis = "*"
+leafmap = ">=0.64"
+anymap-ts = ">=0.17"
+localtileserver = "*"
+hvplot = "*"
+datashader = "*"
+geoviews = "*"
+pmtiles = "*"
+sidecar = "*"
+
+[feature.viz.pypi-dependencies]
+titiler-xarray = { version = ">=2.2", extras = ["full"] }
+lazycogs = "*"   # young: GDAL-free STAC COGs into xarray
+topozarr = "*"   # multiscale GeoZarr for browser viewing
+
+[feature.viz.activation.env]
+# localtileserver tiles go through jupyter-server-proxy in the `jupyterlab` server
+LOCALTILESERVER_CLIENT_PREFIX = "proxy/{port}"
 
 [feature.marimo.dependencies]
 marimo = "*"
@@ -158,6 +265,22 @@ anywidget = "*"
 vegafusion = {version = ">=2", extras = ["embed"]}
 plotly = ">=5"
 
+# What the background notebooks (notebooks/background/) import beyond the default
+# environment: `pixi run -e background python notebooks/background/<name>.py`.
+[feature.background.dependencies]
+scikit-learn = "*"
+duckdb = ">=1"
+zarr = ">=3"
+fastapi = "*"
+uvicorn = "*"
+httpx = "*"
+pyyaml = "*"
+
+[feature.background.pypi-dependencies]
+icechunk = ">=1"
+einx = "*"
+jaxtyping = "*"
+
 # ── The layers above GeoStack ──────────────────────────────────────────────
 # GeoNumerics ← GeoML ← GeoModels: each environment adds one layer on top of the
 # ones it may import. They share a solve group of their own, so the JAX stack
@@ -166,7 +289,10 @@ plotly = ">=5"
 [feature.numerics.pypi-dependencies]
 # gaussx v0.7.0 imports no NumPyro (its distributions moved to pyrox-gauss);
 # numpyro stays listed because argminax still declares a numpyro extra.
-gaussx = { path = "references/numerics/gaussx", editable = true }
+gaussx-sketch = { path = "references/numerics/gaussx/packages/gaussx-sketch", editable = true }
+gaussx-linalg = { path = "references/numerics/gaussx/packages/gaussx-linalg", editable = true }
+gaussx-infer = { path = "references/numerics/gaussx/packages/gaussx-infer", editable = true }
+gaussx = { path = "references/numerics/gaussx/packages/gaussx", editable = true }
 numpyro = ">=0.21"
 # gridax itself is in the default environment; gridax.solvers and gridax.pipekit
 # need its jax and pipekit extras, and every library in them is in this one
@@ -191,7 +317,8 @@ geonnax = { path = "references/geoml/geonnax", editable = true }
 kernellib = { path = "references/geoml/kernellib", editable = true }
 filterax = { path = "references/geoml/filterax", editable = true }
 vardax = { path = "references/geoml/vardax", editable = true }
-gauss-flows = { path = "references/geoml/gauss_flows", editable = true }
+gauss-flows-maps = { path = "references/geoml/gauss_flows/packages/gauss-flows-maps", editable = true }
+gauss-flows-models = { path = "references/geoml/gauss_flows/packages/gauss-flows-models", editable = true }
 pyrox = { path = "references/geoml/pyrox/packages/pyrox", editable = true }
 pyrox-gp = { path = "references/geoml/pyrox/packages/pyrox-gp", editable = true }
 pyrox-lgm = { path = "references/geoml/pyrox/packages/pyrox-lgm", editable = true }
@@ -206,6 +333,7 @@ plumax = { path = "references/geomodels/plumax", editable = true }
 radtrax = { path = "references/geomodels/radtrax", editable = true }
 sesmax = { path = "references/geomodels/sesmax/packages/sesmax", editable = true }
 sesmax-core = { path = "references/geomodels/sesmax/packages/sesmax-core", editable = true }
+sesmax-param = { path = "references/geomodels/sesmax/packages/sesmax-param", editable = true }
 sesmax-ocean = { path = "references/geomodels/sesmax/packages/sesmax-ocean", editable = true }
 sesmax-experiment = { path = "references/geomodels/sesmax/packages/sesmax-experiment", editable = true }
 # what the GeoModels notebooks import beyond the libraries
@@ -214,13 +342,16 @@ openpyxl = "*"
 tqdm = "*"
 
 [environments]
-default = { features = ["dev"], solve-group = "default" }
+default = { features = ["dev", "kernel"], solve-group = "default" }
 docs = { features = ["docs"], solve-group = "default" }
-jupyterlab = { features = ["dev", "jupyterlab"], solve-group = "default" }
+jupyterlab = { features = ["jupyterlab", "jupytergis"], no-default-feature = true, solve-group = "jupyterlab" }
+jupyterlab-ai = { features = ["jupyterlab", "jupyter-ai"], no-default-feature = true, solve-group = "jupyterlab-ai" }
+viz = { features = ["kernel", "viz"], solve-group = "viz" }
 marimo = { features = ["dev", "marimo"], solve-group = "default" }
-numerics = { features = ["dev", "numerics"], solve-group = "geo" }
-geoml = { features = ["dev", "numerics", "geoml"], solve-group = "geo" }
-geomodels = { features = ["dev", "numerics", "geoml", "geomodels"], solve-group = "geo" }
+background = { features = ["dev", "kernel", "background"], solve-group = "default" }
+numerics = { features = ["dev", "kernel", "numerics"], solve-group = "geo" }
+geoml = { features = ["dev", "kernel", "numerics", "geoml"], solve-group = "geo" }
+geomodels = { features = ["dev", "kernel", "numerics", "geoml", "geomodels"], solve-group = "geo" }
 
 [tasks]
 test = "pytest -v"

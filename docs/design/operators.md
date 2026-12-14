@@ -48,7 +48,7 @@ The two carrier families:
 
 | Family | Carriers | Good at |
 | --- | --- | --- |
-| geoarray | `GeoArray`, `GeoSwath`, `GeoPoints` | one item or a fixed batch: strict grids, compiles, \~1–10 µs per op |
+| geoarray | `GeoArray`, `GeoSwath`, `GeoPoints` | one item or a fixed batch: strict grids, compiles, \~35–250 µs per op on a patch ([GA-G22](#design-measured-costs)) |
 | xarray | `DataArray`, `Dataset`, `DataTree` | many items: selection by value, laziness, out-of-core, variables with different dims |
 
 The five kinds of operation and their owners:
@@ -338,7 +338,7 @@ series: GeoMapSeries = vardax.geo.assimilate(
 vardax only knows M through `forward`, so the same assimilator runs any model the caller binds, and the dependency points down.
 `simulate` turns requested output times into step counts before tracing, so a daily output with a 600 s step takes 144 steps per frame, and t = 0 returns the initial state.
 Inside `cost` the series is built and unwrapped once per evaluation.
-Whether that is cheap enough under `grad`, or `cost` should call the L1 loop directly, is open (OP-O8 in the open questions).
+It may (OP-O8, decided 14 Dec 2026). The stored-dims spike (geotoolz #516) found this form traced once and cost no more per gradient than calling the L1 loop on raw frames, but it ran on a prototype branch closed without merging (geotoolz #540), so its numbers are not quoted here; the committed benchmark of the gradient is jejjohnson/geobench#57.
 
 ## Where each operation is written, once
 
@@ -662,5 +662,5 @@ Each step is a 0.X.0 bump. xrops now follows geoops instead of moving in paralle
 | OP-O5 | How operators use `KernelOp` | **Decided 29 Oct 2026:** by composition: an operator keeps its own config and calls a `KernelOp` inside, as built in geotoolz #582–#584 (`geoops._src.kernels`) | every kernel operator subclasses `KernelOp` |
 | OP-O6 | The `backends` vocabulary | **Decided 29 Oct 2026:** `"numpy"`, `"jax"`, `"dask"`; a `DataArray` reports the backend of its data (`pipekit_ops.backend_of`), so there is no `"xarray"` entry, as the geoops contract test enforces (geotoolz #580) | backends and carrier families declared separately |
 | OP-O7 | Where grid calculus lives | **Decided 22 Oct 2026:** the diagnostic gradient kernel in geoops (`geoops/geom/_src/array.py`), wrapped by `geoops.geom.Gradient` and `xrops.Gradient` (today's `xrgrad`); pipekit-array keeps no domain kernels; model-grade calculus in finitevolX, wrapped by the GeoStack (OP-O9), GeoML or GeoModels package that uses it | kernel in pipekit-array (not taken) |
-| OP-O8 | Does an L3 algorithm call L3 algorithms inside a differentiated cost (the assimilator calling `simulate`)? | yes, while wrap and unwrap stay cheap under `grad`; measured in the spike | the cost calls the L1 loop directly, and only the outer call returns a `GeoMapSeries` |
+| OP-O8 | Does an L3 algorithm call L3 algorithms inside a differentiated cost (the assimilator calling `simulate`)? | **Decided 14 Dec 2026 (geostack #79):** yes, on the stored-dims spike's finding (geotoolz #516); the committed benchmark is jejjohnson/geobench#57 | the cost calls the L1 loop directly, and only the outer call returns a `GeoMapSeries` |
 | OP-O9 | May GeoStack import GeoNumerics? | **Decided 23 Nov 2026:** yes, and GeoNumerics never imports GeoStack; geoops, geopatcher, xrops and xrproducts already import geophysix ([geostack#306](https://github.com/jejjohnson/geostack/issues/306)) | neither imports the other, as before (not taken) |

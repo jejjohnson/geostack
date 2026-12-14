@@ -36,6 +36,13 @@ When a status changes, change it on the page first, then here.
 | SL | [Levels across the stack](./stack_levels.md) |
 | ES | [esmax](./esmax.md) |
 | NF | [Neural fields](./neural_fields.md) |
+| GC | [gauss_flows conditioning](./gauss_flows_conditioning.md) |
+| GG | [gauss_flows Gaussians](./gauss_flows_gaussians.md) |
+| GM | [gauss_flows monotone maps](./gauss_flows_monotone_maps.md) |
+| GR | [gauss_flows reparametrisation](./gauss_flows_reparametrisation.md) |
+| GL | [gauss_flows layout](./gauss_flows_layout.md) |
+| GX | [gaussx layout](./gaussx_layout.md) |
+| CM | [Courses migration](xref:geoknowledge#cm-scope) |
 
 Statuses: **decided** (with the date), **forced** (follows from the dependency rules, no real choice), **open** (not yet decided; the page gives the recommendation and the alternative), **superseded** (replaced; the page says by what), **deferred**.
 Testing gates are not listed here; each page keeps its own.
@@ -49,7 +56,7 @@ These change a principle or block other work.
 | [CS-F1](./case_studies.md) | A readable type becomes a dim signature that any carrier can match | **decided 23 Oct 2026** (geostack #74): principle 5 changed; `GeoImageSeries` is `time band y x`, `GeoMapSeries` is `time y x` |
 | [CS-F2](./case_studies.md) | One L3 algorithm may take carriers from two families | changes vision principle 4 |
 | [CS-F11](./case_studies.md) | Packaged pipelines are versioned and record provenance | a new principle; most of the missing pipelines page |
-| [OP-O8](./operators.md) | May an L3 algorithm call another L3 algorithm inside a differentiated cost | decides how esmax and vardax compose |
+| [OP-O8](./operators.md) | May an L3 algorithm call another L3 algorithm inside a differentiated cost | **decided 14 Dec 2026** (geostack #79): yes; the `ForwardModel` contract stays L3 |
 | [GA-Q2](./geoarray.md) / [LL-F1](./labeled_lane.md) | The CRS encoding on the xarray side | **decided 23 Oct 2026** (geostack #77): a hand-written CF `spatial_ref` with `crs_wkt`, `CRS.to_cf()` attributes and `GeoTransform`; no rioxarray |
 | [GA-Q5](./geoarray.md) | Do geoops kernel operators accept a `DataArray` directly | **decided 23 Oct 2026** (geostack #78): yes, lazily through `apply_ufunc`; geometry operators raise and name `xrops.lift` |
 
@@ -155,7 +162,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | OP-O5 | Operators use `KernelOp` by composition, not subclassing | decided 29 Oct 2026 |
 | OP-O6 | The `backends` vocabulary: `"numpy"`, `"jax"`, `"dask"`; a `DataArray` reports its data's backend | decided 29 Oct 2026 |
 | OP-O7 | The diagnostic gradient kernel lives in geoops; model-grade calculus stays in finitevolX | decided 22 Oct 2026 |
-| OP-O8 | Whether an L3 algorithm calls another L3 algorithm inside a differentiated cost | open (decide first) |
+| OP-O8 | Whether an L3 algorithm calls another L3 algorithm inside a differentiated cost | decided 14 Dec 2026 (geostack #79) |
 | OP-O9 | GeoStack may import GeoNumerics, and GeoNumerics never imports GeoStack | decided 23 Nov 2026 |
 
 ## Operator coupling (OC)
@@ -232,7 +239,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | ES-N1 | The umbrella name: `esmax` | open |
 | ES-N2 | One distribution per component, like pyrox | open |
 | ES-N3 | Land and ice start only with real code (phase P4) | open |
-| ES-N4 | `les_fvm` stays in plumax | open |
+| ES-N4 | `les_fvm` stays in plumax; the workspace, radtrax and plumax stay separate repositories | decided 26 Nov 2026 (geostack #255) |
 | ES-N5 | Synthetic climates are not in esmax | open |
 
 ## Neural fields (NF)
@@ -247,3 +254,90 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | NF-O5 | SWOT wave-correlated noise in case 9 | open |
 | NF-O6 | Ownership of field derivatives (`geonnax.diffops` vs `xrgrad` vs spectraldiffx) | open |
 | NF-O7 | Whether compression is worth building | open (research, geostack#86) |
+
+## gauss_flows conditioning (GC)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GC-D1 | Positive maps and conditioners live in geonnax; gauss_flows moves to GeoML tier 1 and keeps only flowjax adapters | open (proposed) |
+| GC-O1 | `HyperSIREN`'s default `init_scale` becomes 1 | **decided 1 Dec 2026**: yes |
+| GC-O2 | Flows start from an exact zero readout or from 1e-2 | **decided 1 Dec 2026**: exact zero |
+| GC-O3 | geonnax renames the condition argument from `z` to `c` | **decided 1 Dec 2026**: yes |
+| GC-O4 | Elementwise bijections from the maps package's maps or from flowjax's | **decided 1 Dec 2026**: the maps package's maps |
+
+## gauss_flows Gaussians (GG)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GG-D1 | gauss_flows declares gaussx and takes every non-diagonal Gaussian computation from it; diagonal Gaussians with a known log-scale keep the change-of-variables form; `GaussianPCA` becomes `LowRankGaussian` (isotropic or diagonal noise) | open (proposed) |
+| GG-O1 | `info_theory` takes lineax operators as well as arrays | **decided 1 Dec 2026**: yes |
+| GG-O2 | `LinearGaussianSSM` takes time-varying matrices | **decided 1 Dec 2026**: yes |
+
+## gauss_flows monotone maps (GM)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GM-D1 | functax's monotone 1-D interpolants gain an exact `inverse` and a `RationalQuadratic` scheme; gauss_flows's histogram and spline bijections become flowjax shells over them; mixture-CDF inverses use argminax | open (proposed) |
+| GM-O1 | Safeguarded Newton or the closed-form cubic root for the Hermite inverse | **decided 1 Dec 2026**: safeguarded Newton |
+| GM-O2 | `inverse` on a flat cell: refuse, or the left end of the flat run | **decided 1 Dec 2026**: refuse flat cells |
+| GM-O3 | gauss_flows drops flowjax's spline everywhere | **decided 1 Dec 2026**: yes |
+| GM-O4 | Where the epic lives | **decided 1 Dec 2026**: gauss_flows |
+
+## gauss_flows reparametrisation (GR)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GR-D1 | argminax owns one reparametrisation contract (elementwise, structured, learned); paramax stores unconditional parameters through `parameter()` behind an `argminax[paramax]` extra | open (proposed) |
+| GR-O1 | geonnax imports argminax, or takes a duck-typed map | decided 1 Dec 2026 (yes), **superseded** by GL-D1: geonnax imports `gauss-flows-maps` |
+| GR-O2 | Reparametrisation moves to its own module, `argminax.reparam` | decided 1 Dec 2026, **superseded** by GL-D1: the maps live in `gauss-flows-maps` |
+| GR-O3 | Where the epic lives | decided 1 Dec 2026 (argminax), **superseded** by GL-D1: filed with the layout's issues |
+
+## gauss_flows layout (GL)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GL-D1 | gauss_flows splits into `gauss-flows-maps` (Core 1) and `gauss-flows-models` (GeoML 0) along the role ladder | **decided 1 Dec 2026** |
+| GL-D2 | Names `gauss-flows-maps` and `gauss-flows-models` | **decided 1 Dec 2026** |
+| GL-D3 | geostack's graph gains per-package layers | **decided 1 Dec 2026** |
+| GL-D4 | Continuous-time flows go to the models package, with a reuse audit (L9) | **decided 1 Dec 2026** |
+
+## gaussx layout (GX)
+
+| ID | Decision or question | Status |
+| --- | --- | --- |
+| GX-D1 | gaussx becomes a uv workspace of three packages: sketch, linear algebra and Gaussian inference | **decided 2 Dec 2026** |
+| GX-D2 | Names `gaussx-sketch`, `gaussx-linalg` and `gaussx-infer` | **decided 2 Dec 2026** |
+| GX-D3 | functax does not import gaussx; `eof_basis` takes the truncated SVD as an argument | **decided 2 Dec 2026** |
+| GX-D4 | `gaussx-linalg` is not cut further | **decided 3 Dec 2026** |
+| GX-D5 | A module is placed by what it computes (a probability law, or not), not by its folder | **decided 3 Dec 2026** |
+| GX-D6 | The bracketed inverse of a CDF and its root finder are `gauss-flows-maps`'s; gaussx removes its copies | **decided 3 Dec 2026** |
+| GX-D7 | Great-circle distance is geophysix's; kernellib calls it and gaussx removes its own | **decided 3 Dec 2026** |
+| GX-D8 | The localisation tapers are kernellib's; `localized_kalman_gain` stays in gaussx | **decided 3 Dec 2026** |
+| GX-D9 | The name `gaussx` is kept as a thin package that re-exports the three | **decided 3 Dec 2026** |
+| GX-D10 | functax assembles the P1 finite-element matrices and returns their entries; kernellib wraps them; gaussx removes `fem_matrices` and `fem_projector` | **decided 3 Dec 2026** |
+| GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
+| GX-O3 | A finer cut of the Gaussian package | deferred |
+
+## Courses migration (CM)
+
+Moving the courses, the campaigns and two geoapps pages from artifacts into the docs.
+
+| ID | Question | Status |
+| --- | --- | --- |
+| CM-D1 | One page per course; chapters are sections of it | decided 7 Dec 2026 |
+| CM-D2 | Campaigns live under Applications, each under its application; the capstone bank stays under Courses | decided 7 Dec 2026 |
+| CM-D3 | The Sources, Land extremes and Ocean surface pages stay beside their campaigns in this round | decided 7 Dec 2026 |
+| CM-D4 | Interactive parts become static; view switches become tab sets; list filters are dropped | decided 7 Dec 2026 |
+| CM-D5 | Lenses and courses that share a subject are cross-linked, not merged | decided 7 Dec 2026 |
+| CM-D6 | Only the 21 listed pages move in this round, plus a glossary page | decided 7 Dec 2026 |
+| CM-D7 | No page links to a claude.ai artifact | decided 7 Dec 2026 |
+| CM-D8 | Course and campaign files carry a `course_` or `campaign_` prefix | forced: MyST addresses come from file names |
+| CM-D9 | Figures are live figures in the page, as the lenses have, at the artifact's level of detail | decided 7 Dec 2026 |
+| CM-D10 | A figure is drawn once, on its home page, and linked or embedded elsewhere | decided 7 Dec 2026 |
+| CM-D11 | Raw HTML only inside live figures; MyST elements everywhere else | decided 7 Dec 2026 |
+| CM-D12 | A scene two sources drew is drawn once, in the first course in reading order, and embedded by the others | decided 8 Dec 2026 |
+| CM-Q1 | Merge or trim the application pages the campaigns overlap | open: trim after the campaigns land |
+| CM-Q2 | Generate the tech stack page from the submodules | open: yes, once the format is settled |
+| CM-Q3 | Commit and test the methane schema's SQL | open: yes, in the repository that will own geoapps |
+| CM-Q4 | Keep a link to the original HTML for interactive parts | resolved 8 Dec 2026: no; the experiment card is written out as its rules |
+| CM-Q5 | Number live figures by a caption convention or a build step | open: not yet |

@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.0.11, kernellib 0.0.22, filterax 0.0.8, vardax 0.3.9, gauss-flows 0.1.9, pyrox 0.3.1, pyrox-gp 0.3.1, pyrox-lgm 0.1.4, pyrox-nn 0.2.1, pyrox-ssm 0.2.1, pyrox-gauss 0.1.0, pyrox-xtreme 0.0.4, manipy-jax 0.1.0.
+Listed at geonnax 0.2.0, kernellib 0.0.24, filterax 0.0.10, vardax 0.5.1, gauss-flows-maps 0.3.1, gauss-flows-models 0.3.2, pyrox 0.3.3, pyrox-gp 0.4.1, pyrox-lgm 0.2.1, pyrox-nn 0.3.1, pyrox-ssm 0.2.4, pyrox-gauss 0.1.2, pyrox-xtreme 0.0.4, manipy-jax 0.1.1.
 
 ## Upstream: `geonnax`
 
@@ -27,103 +27,105 @@ Basis functions, neural layers and coordinate transforms in Equinox.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `AbstractConditioner` | class | Duck-typed protocol for ``(h, z) -> y`` conditioning layers. |
-| `AffineModulation` | class | Feature-wise Linear Modulation (FiLM): ``y = γ(z) ⊙ h + β(z)``. |
 | `AntiAliasedActivation` | class | A pointwise nonlinearity between band-limited function spaces. |
 | `Attention` | class | Pre-norm multi-head self-attention with cosine (QK-normalised) similarity. |
 | `BasisSpectralConv` | class | Spectral convolution in a precomputed basis: per-mode channel mixing. |
-| `BasisTransform` | class | Frozen analysis / synthesis pair for a precomputed basis. |
-| `Block` | class | Conv → GroupNorm → SiLU, the residual-block primitive. |
+| `BasisTransform` | class | Frozen analysis and synthesis pair for a precomputed basis. |
+| `Block` | class | Conv, GroupNorm, SiLU: the residual-block primitive. |
 | `CNO` | class | Convolutional Neural Operator: lift → U-Net of band-limited blocks → project. |
 | `CNOBlock` | class | Convolution then band-limited activation: the CNO I, D and U blocks. |
-| `CNOResBlock` | class | The CNO residual (R) block, $v \mapsto v + K_2\,\Sigma\,K_1 v$. |
+| `CNOResBlock` | class | The CNO residual (R) block, `v ↦ v + K₂ Σ K₁ v`. |
 | `CPTensor` | class | Canonical-Polyadic (CP / PARAFAC) factorization. |
-| `Cartesian3DEncoder` | class | Lift a single lon/lat coordinate onto the unit sphere $S^2$. |
-| `ConcatConditioner` | class | Concatenate ``h`` and ``z`` then apply a single ``Linear``. |
+| `Cartesian3DEncoder` | class | Lift a single longitude and latitude onto the unit sphere `S²`. |
 | `ConditionedINR` | class | Wrap an inner network's per-layer activations with conditioners. |
-| `ConvNeXtBlock` | class | ConvNeXt-V2 block: depthwise conv → norm → MLP with GRN (Woo et al., 2023). |
-| `CyclicEncoder` | class | Encode a single periodic input as concatenated cos/sin features. |
+| `ConvGRUCell` | class | A convolutional GRU cell: one step of the GRU with convolutions. |
+| `ConvLSTMCell` | class | A convolutional LSTM cell: one step of the LSTM with convolutions. |
+| `ConvLSTMState` | class | The state of a `ConvLSTMCell`: the hidden field h and the cell field c. |
+| `ConvNeXtBlock` | class | ConvNeXt-V2 block: depthwise conv, norm, MLP with GRN (Woo et al., 2023). |
+| `CyclicEncoder` | class | Encode a single periodic input as concatenated cosine and sine features. |
 | `DeepVSSGPCore` | class | Deterministic deep RFF spectral core. |
-| `Deg2Rad` | class | Element-wise degrees-to-radians conversion. |
-| `DenseRank1` | class | Rank-1 ensemble dense layer (deterministic BatchEnsemble core). |
-| `DenseTensor` | class | A full, un-factorised tensor. |
+| `Deg2Rad` | class | Element-wise conversion from degrees to radians. |
+| `DenseRank1` | class | Rank-1 ensemble dense layer, the deterministic BatchEnsemble core. |
+| `DenseTensor` | class | A full, un-factorised tensor `T`. |
 | `DomainPadding` | class | Zero-pad spatial axes by a fraction of their size, then crop back. |
-| `Downsample` | class | Memory-efficient factor-2 downsample: space-to-depth, then ``1x1`` conv. |
-| `FNO` | class | Fourier Neural Operator: lifting → Fourier blocks → projection. |
-| `FNOBlock` | class | One Fourier layer: spectral conv + pointwise skip, then an activation. |
-| `FourierFilter` | class | Single Fourier filter: $g(x) = \sin(\Omega x + \varphi)$. |
-| `FourierNet` | class | Multiplicative Fourier Filter Network (Fathony et al., ICLR 2021). |
-| `GaborFilter` | class | Single Gabor filter: $g(x) = \sin(\Omega x + \varphi) \odot \exp(-\tfrac{\gamma}{2}\\|x - \mu\\|^2)$. |
-| `GaborNet` | class | Multiplicative Gabor Filter Network (Fathony et al., ICLR 2021). |
+| `Downsample` | class | Factor-2 downsample by space-to-depth, then a `1×1` convolution. |
+| `FFTConv` | class | A "same" convolution with a full kernel, computed as a product of spectra. |
+| `FNO` | class | Fourier Neural Operator: lifting, Fourier blocks, then projection. |
+| `FNOBlock` | class | One Fourier layer: a spectral convolution plus a pointwise skip. |
+| `FourierFilter` | class | Single Fourier filter, `g(x) = sin(Ω x + φ)`. |
+| `FourierNet` | class | Multiplicative Fourier Filter Network (Fathony et al., 2021). |
+| `GaborFilter` | class | Single Gabor filter, a sinusoid under a Gaussian envelope. |
+| `GaborNet` | class | Multiplicative Gabor Filter Network (Fathony et al., 2021). |
 | `GaussianFourierEncoder` | class | Gaussian random Fourier-feature positional encoding (Tancik et al., 2020). |
-| `GaussianRegressionHead` | class | Heteroscedastic Gaussian regression head (mean plus log-scale). |
+| `GaussianRegressionHead` | class | Heteroscedastic Gaussian regression head (mean and log-scale). |
 | `GeneratedSiren` | class | Wrapper around a SIREN whose layers consume generated weights. |
 | `GeoContextEncoder` | class | Encode geoscience metadata into a single context vector. |
 | `GeoFNO` | class | Geo-FNO: a Fourier neural operator on per-sample point clouds. |
 | `GlobalResponseNorm` | class | Global Response Normalization (Woo et al., 2023, "ConvNeXt-V2"). |
 | `HeteroscedasticHead` | class | Shared state and init for the FA-noise heteroscedastic layers. |
 | `HybridSphericalSlepianEncoder` | class | Concatenate low-bandwidth global SHs with local Slepian cap modes. |
-| `HyperLinear` | class | Generate a target ``Linear``'s ``(W, b)`` from ``z``, then apply. |
-| `HyperSIREN` | function | NIF-style ShapeNet/ParameterNet composite (Pan, Brunton, Kutz — JMLR 2023). |
+| `HyperSIREN` | function | Build the NIF-style ShapeNet and ParameterNet composite. |
 | `LNO` | class | Local Neural Operator: pad → local core → crop, marched with `jax.lax.scan`. |
 | `LaplaceRandomFeatureCovariance` | class | Laplace-approximation precision for an SNGP output head. |
-| `LayerNormEnsemble` | class | Per-ensemble-member LayerNorm (deterministic core). |
+| `LayerNormEnsemble` | class | Per-ensemble-member LayerNorm, the deterministic core. |
 | `LearnedDeformation` | class | A learned chart from the physical domain onto the latent torus (Geo-FNO). |
-| `LinearAttention` | class | Pre-norm linear attention — ``O(n)`` in the number of spatial positions. |
-| `LinearChainCRF` | class | Deterministic linear-chain CRF — forward algorithm plus Viterbi decoding. |
-| `LonLatScale` | class | Affine-rescale a single lon/lat pair into ``[-1, 1]``. |
-| `MCSigmoidDenseFA` | class | Heteroscedastic multi-label output layer (FA noise + sigmoid). |
-| `MCSoftmaxDenseFA` | class | Heteroscedastic multi-class output layer (FA noise + softmax). |
+| `LinearAttention` | class | Pre-norm linear attention, linear in the number of spatial positions. |
+| `LinearChainCRF` | class | Deterministic linear-chain CRF: forward algorithm plus Viterbi decoding. |
+| `LocalConv` | class | A locally connected layer: a convolution whose kernel differs at every location. |
+| `LonLatScale` | class | Affine-rescale a single longitude and latitude pair into `[-1, 1]`. |
+| `MCSigmoidDenseFA` | class | Heteroscedastic multi-label output layer (FA noise and sigmoid). |
+| `MCSoftmaxDenseFA` | class | Heteroscedastic multi-class output layer (FA noise and softmax). |
 | `MSWT` | class | Multi-Scale Wavelet Transformer operator (Wang et al., 2026). |
-| `MSWTBlock` | class | Pre-norm wavelet-attention block: an attention residual, then an FFN residual. |
-| `ManifoldNO` | class | Manifold Neural Operator: lifting → basis blocks → projection. |
-| `ManifoldNOBlock` | class | One manifold-operator layer: basis spectral conv + pointwise skip. |
+| `MSWTBlock` | class | Pre-norm wavelet-attention block: an attention residual, then a feed-forward one. |
+| `ManifoldNO` | class | Manifold neural operator: lifting, basis blocks and projection. |
+| `ManifoldNOBlock` | class | One manifold-operator layer: a basis spectral conv plus a pointwise skip. |
 | `MixtureOfGaussiansDenseHead` | class | Deterministic mixture-density-network output head. |
 | `MultiHeadAttentionBE` | class | Multi-head attention with BatchEnsemble rank-1 projections. |
 | `MultiScaleSIREN` | class | Parallel frequency-banded SIRENs summed at the readout. |
 | `NCPContinuousPerturb` | class | Input perturbation for the Noise Contrastive Prior pattern. |
 | `NestedResidualUNet` | class | A small residual U-Net used as one stage block (Qin et al., 2020, "U²-Net"). |
 | `NeuralFieldMLP` | class | The BayesNF spatiotemporal network as a deterministic `equinox.Module`. |
-| `OrthogonalRandomFeatures` | class | Orthogonal Random Features (Yu et al., 2016) — variance-reduced RFF. |
-| `RandomFeatureGaussianProcess` | class | SNGP output layer (Liu et al., 2020) — deterministic core. |
-| `Rank1ProjInit` | class | Per-projection BatchEnsemble inits used by `MultiHeadAttentionBE`. |
+| `OrthogonalRandomFeatures` | class | Orthogonal Random Features (Yu et al., 2016), a variance-reduced RFF. |
+| `RandomFeatureGaussianProcess` | class | SNGP output layer (Liu et al., 2020), deterministic core. |
+| `Rank1ProjInit` | class | One rank-1 BatchEnsemble projection, bundled as a single pytree leaf. |
 | `ResnetBlock` | class | Two `Block`s with squeeze-excitation and a residual skip. |
-| `SFNO` | class | Spherical Fourier Neural Operator: lift → spherical blocks → project. |
+| `SFNO` | class | Spherical Fourier Neural Operator: lifting, spherical blocks, then projection. |
 | `SIREN` | class | Multi-layer sinusoidal representation network (Sitzmann et al., NeurIPS 2020). |
-| `SeparableINR` | class | A rank-$r$ separable neural field over $A$ input axes. |
-| `SirenDense` | class | Sine-activated dense layer: ``y = sin(ω · (W x + b))`` or ``y = W x + b``. |
+| `SeparableINR` | class | A rank-r separable neural field over A input axes. |
+| `SirenDense` | class | Sine-activated dense layer, the single primitive of a SIREN. |
 | `SirenLayerSpec` | class | Static per-layer metadata shared by deterministic and Bayesian SIRENs. |
 | `SirenLayerType` | function | Re-exported from `typing`. |
-| `SlepianEncoder` | class | Deterministic Slepian-cap positional encoder on $S^2$. |
-| `SpectralConv` | class | Fourier spectral convolution over ``num_spatial_dims = len(n_modes)`` axes. |
-| `SpectralNormalization` | class | Wrap an Equinox linear layer to be $c$-Lipschitz via power iteration. |
-| `SphericalFNOBlock` | class | One spherical Fourier layer: spherical spectral conv + pointwise skip. |
+| `SlepianEncoder` | class | Deterministic Slepian-cap positional encoder on `S²`. |
+| `SpectralConv` | class | Fourier spectral convolution over `num_spatial_dims = len(n_modes)` axes. |
+| `SpectralNormalization` | class | Wrap a linear layer so that it is approximately `c`-Lipschitz. |
+| `SphericalFNOBlock` | class | One spherical Fourier layer: a spherical spectral convolution plus a skip. |
 | `SphericalHarmonicEncoder` | class | Real spherical-harmonic features on the unit 2-sphere for a single point. |
-| `SphericalSpectralConv` | class | Spherical spectral convolution: per-degree channel mixing in SH space. |
-| `SphericalWaveletConv` | class | Per-scale channel mixing in the spherical-wavelet domain. |
+| `SphericalSpectralConv` | class | Mix channels with one matrix per spherical-harmonic degree. |
+| `SphericalWaveletConv` | class | Mix channels with one matrix per needlet scale. |
 | `SqueezeExcitation` | class | Squeeze-and-Excitation channel gating (Hu et al., 2018). |
-| `Stage` | class | One encoder/decoder stage: a leaf block, then an optional nested U-Net. |
-| `StandardizedConv` | class | Convolution with optional on-the-fly weight standardization. |
+| `Stage` | class | One encoder or decoder stage: a leaf block, then an optional nested U-Net. |
+| `StandardizedConv` | class | Convolution with optional on-the-fly weight standardisation. |
 | `TTTensor` | class | Tensor-Train (Matrix-Product) factorization. |
 | `TuckerTensor` | class | Tucker factorization: a small core contracted with per-mode factor matrices. |
-| `UNet` | class | Dimension-flexible U-Net with modern blocks, attention, and nested stages. |
-| `Upsample` | class | Factor-2 upsample via pixel-shuffle: ``1x1`` conv, then depth-to-space. |
-| `WNO` | class | Wavelet Neural Operator: lifting → wavelet blocks → projection. |
-| `WNOBlock` | class | One wavelet layer: wavelet conv + pointwise skip, then an activation. |
+| `UNet` | class | Dimension-flexible U-Net with modern blocks, attention and nested stages. |
+| `Upsample` | class | Factor-2 upsample by pixel shuffle: a `1×1` convolution, then depth-to-space. |
+| `WNO` | class | Wavelet Neural Operator: lifting, wavelet blocks, then projection. |
+| `WNOBlock` | class | One wavelet layer: a wavelet convolution plus a pointwise skip. |
 | `WaveletAttention` | class | Self-attention performed inside the wavelet domain (Wang et al., 2026). |
-| `WaveletConv` | class | Wavelet-domain channel mixing — the wavelet analogue of ``SpectralConv``. |
+| `WaveletConv` | class | Wavelet-domain channel mixing, the wavelet analogue of `SpectralConv`. |
 | `WindowedAttention` | class | Swin-style windowed multi-head self-attention with cosine similarity. |
-| `apply_rank1_proj` | function | Apply ``y_i = ((x ⊙ s_i) @ W) ⊙ r_i + b_i`` per ensemble member. |
-| `band_limited_resize` | function | Resample a periodic field onto a new grid by Fourier truncation / zero-padding. |
-| `build_siren_specs` | function | Produce per-layer specs for a depth-``depth`` SIREN, first + hidden… + last. |
-| `cno_receptive_radius` | function | Effective receptive radius, in grid points, of a `CNO` run on its input grid. |
-| `hetero_noisy_logits` | function | Sample ``num_mc_samples`` heteroscedastic logits for one example. |
+| `apply_rank1_proj` | function | Apply the per-member rank-1 projection `yᵢ = ((x ⊙ sᵢ) W) ⊙ rᵢ + bᵢ`. |
+| `band_limited_resize` | function | Resample a periodic field onto a new grid by Fourier truncation or padding. |
+| `build_siren_specs` | function | Produce the per-layer specs of a SIREN: first, hidden layers, then last. |
+| `cno_receptive_radius` | function | Effective receptive radius, in grid points, of a `CNO` on its input grid. |
+| `hetero_noisy_logits` | function | Sample heteroscedastic logits for one example. |
 | `init_factorized_tensor` | function | Construct a factorized tensor of the requested kind. |
-| `init_rank1_proj` | function | Glorot-init shared kernel + per-member rank-1 vectors + zero bias. |
-| `log_spaced_omegas` | function | Return ``num_scales`` log-spaced frequencies spanning the closed band. |
-| `mfn_forward` | function | Pure-JAX MFN forward pass given user-supplied filter and linear callables. |
-| `orthogonal_blocks` | function | Build the ORF frequency matrix as ``[Q_1 S_1, ..., Q_K S_K]``. |
-| `siren_W_limit` | function | Return the half-width ``a`` of the ``U(-a, a)`` weight init for a SIREN layer. |
+| `init_rank1_proj` | function | Draw a Glorot kernel, per-member rank-1 vectors and zero biases. |
+| `log_spaced_omegas` | function | Return `num_scales` log-spaced frequencies spanning the closed band. |
+| `mfn_forward` | function | Pure-JAX MFN forward pass for user-supplied filter and linear callables. |
+| `orthogonal_blocks` | function | Build the ORF frequency matrix `W = [Q₁S₁, …, Q_K S_K]`. |
+| `scan_cell` | function | Run a recurrent cell over the leading time axis with `jax.lax.scan`. |
+| `siren_W_limit` | function | Return the half-width `a` of the `U(-a, a)` weight init for a SIREN layer. |
 
 ## Upstream: `kernellib`
 
@@ -156,7 +158,7 @@ Covariance kernels and scalable kernel methods on gaussx.
 | `Distance` | class | Distance-induced kernel, ``k(x, x') = σ² (\|x\|^a + \|x'\|^a - \|x - x'\|^a) / 2``. |
 | `DivergenceFree` | class | Divergence-free kernel: the covariance of a rotated gradient field. |
 | `DivergenceFreeFeatures` | class | Hilbert-space features of a divergence-free 2-D vector field. |
-| `EARTH_RADIUS_KM` | constant | `6371.0088` |
+| `EARTH_RADIUS_KM` | constant | `6371.008771415059` |
 | `EigenPro` | class | Kernel regression by EigenPro-preconditioned SGD (Ma & Belkin, 2017). |
 | `EigenProPreconditioner` | class | Spectral correction state for EigenPro kernel SGD. |
 | `Falkon` | class | Nyström kernel ridge regression solved by Falkon (Rudi et al., 2017). |
@@ -288,7 +290,7 @@ Covariance kernels and scalable kernel methods on gaussx.
 | `graph_laplacian` | function | Graph Laplacian of a symmetric adjacency matrix. |
 | `graph_null_space` | function | Orthonormal basis of the Laplacian's null space. |
 | `grid_graph` | function | The lattice graph of an array of shape ``shape``. |
-| `hadamard_transform` | function | Re-exported from `gaussx`. |
+| `hadamard_transform` | function | Re-exported from `gaussx_sketch`. |
 | `hessian` | function | Per-point Hessian $H_n[j, k] = \partial^2 f(x_n) / \partial x^j \partial x^k$. |
 | `hsic` | function | Hilbert-Schmidt Independence Criterion between paired samples. |
 | `hsic_penalty` | function | The HSIC penalty operator $M = H K_s H / n^2$ on protected attributes. |
@@ -303,7 +305,10 @@ Covariance kernels and scalable kernel methods on gaussx.
 | `laplacian_penalty` | function | The graph-smoothness penalty operator $M = L / n^2$. |
 | `lengthscale_grid` | function | Log-spaced lengthscales within ``decades`` orders of magnitude of ``center``. |
 | `lengthscale_to_gamma` | function | ``gamma = 1 / (2 lengthscale^2)``, the scikit-learn RBF parameter. |
+| `localization_matrix` | function | Pairwise Gaspari-Cohn taper $\rho(d(a_n, b_m); c)$ of two point sets. |
 | `matern_graph_kernel` | function | Graph Matérn kernel $K = U \Phi(\Lambda) U^\top$ (Borovitskiy et al., 2021). |
+| `mesh_fem_matrices` | function | Lumped mass $\tilde C$ and stiffness $G$ of P1 elements on a mesh. |
+| `mesh_fem_projector` | function | The P1 interpolation matrix $A$ from vertex values to points. |
 | `mesh_graph` | function | The edge graph of a triangle mesh. |
 | `mmd_squared` | function | Squared maximum mean discrepancy between samples ``X`` and ``Y``. |
 | `n_components_graph` | function | Number of connected components (an isolated node is one). |
@@ -358,10 +363,9 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `ConditionalFlowHead` | class | Conditional normalising flow head (stub). |
 | `ConfigurationError` | class | A hyperparameter or constructor argument has an invalid value. |
 | `ConvAEPrior1D` | class | Convolutional autoencoder prior for 1-D spatially-structured data. |
-| `ConvLSTMGradMod1D` | class | 1-D ConvLSTM gradient modulator. |
-| `ConvLSTMGradMod2D` | class | 2-D ConvLSTM gradient modulator. |
 | `CostFunction` | class | Variational cost function over the state. |
 | `DataError` | class | A dataset cannot be processed (no observed values, too few samples). |
+| `DescentState` | class | The carry of learned descent: the iterate, the rule's carry and the step. |
 | `DualThreeDVar` | class | 3D variational analysis of a single time, solved in observation space (PSAS). |
 | `DynIncrements` | class | One-step-increment dynamical prior. |
 | `DynTrajectory` | class | Full-rollout dynamical prior. |
@@ -373,7 +377,8 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `FourDVarNet2D` | class | End-to-end 4DVarNet model for 2-D spatiotemporal reconstruction. |
 | `GaussNewtonHessian` | class | Gauss–Newton posterior at the analysis, with a Krylov budget. |
 | `GaussianMarkLikelihood` | class | Serialise a Gaussian posterior into a mark-likelihood dict. |
-| `GradModulator` | class | Learned gradient modulator for the FourDVarNet inner solver. |
+| `GradModulator` | class | An update rule for learned descent, the inner solver of `FourDVarNet`. |
+| `GradientDescent` | class | Fixed-step gradient descent, the classical inner step of 4DVar. |
 | `GridError` | class | Grid axes or coordinates are malformed (too few points, not increasing). |
 | `GridPointObs` | class | Gridded state or trajectory at scattered, time-stamped points. |
 | `IdentityObsEncoder` | class | Concatenate ``input`` and ``mask`` into a flat context vector. |
@@ -388,8 +393,6 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `KStepAdjoint` | class | Deprecated alias of ``argminax.adjoint.KStep``; use that name instead. |
 | `L63Prior` | class | Learned prior for the Lorenz-63 system. |
 | `L96Prior` | class | Learned prior for the Lorenz-96 system. |
-| `LSTMState1D` | class | Hidden state for a 1-D ConvLSTM gradient modulator. |
-| `LSTMState2D` | class | Hidden state for a 2-D ConvLSTM gradient modulator. |
 | `LaplaceCovariance` | class | Laplace approximation of the posterior at the analysis. |
 | `LinearBasis` | class | Generic linear reduced basis with a diagonal prior over the coefficients. |
 | `LinearObs` | class | Linear observation operator H held as a lineax operator. |
@@ -410,12 +413,14 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `ObservationOperator` | class | Re-exported from `pipekit_cycle`. |
 | `OneStepAdjoint` | class | Deprecated alias of ``argminax.adjoint.OneStep``; use that name instead. |
 | `OptaxMinimiser` | class | First-order minimisation with an ``optax`` optimiser. |
+| `OptaxRule` | class | Any optax optimiser as an update rule, a classical baseline in the same loop. |
 | `OptimalInterpolation` | class | Best linear unbiased estimate: the linear-Gaussian analysis in closed form. |
 | `OptimistixMinimiser` | class | An ``optimistix`` minimiser behind the `Minimiser` protocol. |
 | `PointObsBatch` | class | Scattered point observations, padded to a fixed count. |
 | `Posterior` | class | Posterior of an analysis, with optional samples and provenance. |
 | `PosteriorAdapter` | class | Turns an analysis output into a `Posterior` container. |
 | `Prior` | class | Prior model: maps a state to its regularised reconstruction. |
+| `RecurrentRule` | class | A learned update rule on a convolutional recurrent cell (ConvLSTM or ConvGRU). |
 | `RecursiveCheckpointAdjoint` | class | Re-exported from `optimistix`. |
 | `ReducedBasis` | class | Reduced-basis control-vector operator. |
 | `ReducedBasisFourDVar` | class | Strong-constraint 4D-Var with the control in a reduced basis. |
@@ -424,8 +429,6 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `ScoreDiffusionHead` | class | Score-based diffusion head (stub). |
 | `ShapeError` | class | An array or batch has a shape the operation cannot use. |
 | `SoftBoundedForward` | class | ``ForwardModel`` adapter that softly confines states to a box. |
-| `SolverState1D` | class | Carry of the 1-D solver loop: iterate, ConvLSTM carry and iteration index. |
-| `SolverState2D` | class | Carry of the 2-D solver loop: iterate, ConvLSTM carry and iteration index. |
 | `SpaceTimeFieldResult` | class | A fitted space-time field and its minimisation diagnostics. |
 | `SpaceTimeFieldVar` | class | Neural-field 4D-Var: fit one continuous field x(t, s; θ) to a whole window. |
 | `StateParameterization` | class | Control-to-state map with its own penalty. |
@@ -445,18 +448,16 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `background_cost` | function | Background cost: the mean square of the departure from the first guess. |
 | `composite_basis` | function | Build a `CompositeBasis` from a sequence of `ReducedBasis` components. |
 | `decomposed_loss` | function | Decomposed variational loss: the weighted terms alongside their sum. |
+| `descent_step` | function | One iteration of learned descent. |
 | `eof_basis` | function | Data-driven EOF (PCA) reduced basis from a sample matrix. |
 | `eval_step` | function | Compute the evaluation loss for a single batch (no gradient). |
 | `fourier_basis` | function | Laplacian-eigenfunction reduced basis on a box, Dirichlet or HSGP. |
 | `fp_solver_step_1d` | function | Perform a single 1-D fixed-point projection step. |
-| `init_solver_state_1d` | function | Initialise a 1-D solver state from a batch. |
-| `init_solver_state_2d` | function | Initialise a 2-D solver state from a batch. |
 | `interp_obs_from_coords` | function | Build an `InterpObs` from grid axis arrays and observation locations. |
+| `learned_descent` | function | Run N_iter iterations of learned descent on one window and return x^(N_iter). |
 | `linear_basis` | function | Build a `LinearBasis` from an arbitrary precomputed design matrix. |
 | `obs_cost_1d` | function | Observation cost for 1-D data: the masked mean-squared error. |
 | `obs_cost_2d` | function | Observation cost for 2-D data: the masked mean-squared error. |
-| `one_step_solve_4dvarnet_1d` | function | Solve 4DVarNet-1D using k-step differentiation (Bolte et al., 2023). |
-| `one_step_solve_4dvarnet_2d` | function | Solve 4DVarNet-2D using k-step differentiation (Bolte et al., 2023). |
 | `optimal_estimation` | function | Rodgers optimal estimation of x from y = h(x) + ε. |
 | `plot_l96_grid` | function | Hovmöller-style image of Lorenz-96 states over time. |
 | `plot_l96_trajectories` | function | Line plot of selected Lorenz-96 variables over time. |
@@ -467,12 +468,8 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `reconstruction_loss` | function | Mean-squared reconstruction loss. |
 | `simulate_lorenz63` | function | Simulate the Lorenz-63 system and return the state trajectory. |
 | `simulate_lorenz96` | function | Simulate the Lorenz-96 system and return the state trajectory. |
-| `simulation_based_calibration` | function | Rank histogram of true draws within posterior samples (Talts et al. 2018). |
-| `solve_4dvarnet_1d` | function | Run the full 1-D 4DVarNet solver for ``n_steps`` iterations. |
+| `simulation_based_calibration` | function | Rank of each state component among its posterior samples (Talts et al. 2018). |
 | `solve_4dvarnet_1d_fixedpoint` | function | Run ``n_fp_steps`` fixed-point projection steps using ``jax.lax.scan``. |
-| `solve_4dvarnet_2d` | function | Run the full 2-D 4DVarNet solver for ``n_steps`` iterations. |
-| `solver_step_1d` | function | Perform a single 1-D solver iteration. |
-| `solver_step_2d` | function | Perform a single 2-D solver iteration. |
 | `strong_variational_cost` | function | Strong-constraint variational cost of the initial state. |
 | `time_patches` | function | Overlapping consecutive time pairs for one-step increment losses. |
 | `to_optimistix_adjoint` | function | Map an adjoint spec onto an ``optimistix.AbstractAdjoint``. |
@@ -482,39 +479,25 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `variational_cost_grad` | function | Gradient of `variational_cost` w.r.t. ``x``. |
 | `wavelet_basis` | function | Orthonormal wavelet (DWT) reduced basis on a periodic grid. |
 
-## Upstream: `gauss-flows`
+## Upstream: `gauss-flows-maps`
 
-Gaussianization (RBIG) and normalizing flows.
+Invertible and conditioned maps: bijections, surjections.
 
-### `gauss_flows`
+### `gauss_flows_maps.bijections`
 
 | Name | Kind | What it does |
 |---|---|---|
-| `AbstractStochastic` | class | Base class for transforms that are stochastic in **both** directions. |
-| `AbstractSurjection` | class | Base class for SurVAE surjective transforms. |
 | `ActNorm` | class | Activation normalization (ActNorm) for image-shaped events. |
 | `ActNorm1D` | class | Activation normalization (ActNorm) for 1-D events. |
 | `AffineCoupling` | class | Affine coupling layer. |
-| `Augment` | class | Generative surjection that appends conditionally sampled dimensions. |
 | `BatchNorm` | class | Invertible batch normalization layer for 1D inputs. |
 | `CircularRQSplineCoupling` | class | Coupling layer whose transformer is a circular rational quadratic spline. |
 | `CircularRationalQuadraticSpline` | class | Scalar rational quadratic spline with tied endpoint derivatives. |
-| `ClassCondDiagGaussian` | class | Class-conditional diagonal Gaussian with learned per-class parameters. |
-| `ClassCondFlow` | class | Class-conditional flow built on a `ClassCondDiagGaussian` base. |
-| `ConditionalDiagGaussian` | class | Diagonal Gaussian whose ``(loc, log_scale)`` are produced by a single net. |
-| `Conditioner` | class | Wrap an unconditional bijection with a context-amortised affine. |
-| `ConjugateTransformFilter` | class | Ensemble Kalman analysis performed in a Gaussianised latent space. |
 | `ContinuousAffineCoupling` | class | Time-gated affine coupling with optional control conditioning. |
 | `DeepSigmoidCoupling` | class | Coupling layer with a monotone single-layer sigmoidal transformer. |
-| `DiffeqConcat` | class | MLP vector field with a learnable scalar time embedding. |
-| `DiffeqMLP` | class | MLP vector field ``f(ode_time, x, condition)`` via concatenation. |
-| `FFJORD` | class | Continuous normalizing flow via a learned ODE. |
+| `Elementwise` | class | The bijection x ↦ y = g(x), elementwise, for a reparametrisation map g. |
 | `FixedRotation` | class | Fixed (non-trainable) orthogonal rotation matrix. |
-| `FlowDist` | class | Wrap a flowjax ``Transformed`` distribution as a NumPyro distribution. |
-| `FlowGuide` | class | NumPyro variational guide using a Gaussianization flow. |
 | `GINCoupling` | class | Volume-preserving affine coupling from Sorrenson et al. (2020). |
-| `GaussianMixture` | class | Trainable multivariate Gaussian-mixture base distribution. |
-| `GaussianPCA` | class | Probabilistic-PCA Gaussian base distribution (low-rank + diagonal Σ). |
 | `GeneralizedDivisiveNormalization` | class | Generalized divisive normalization for image-shaped events ``(..., C)``. |
 | `GeneralizedDivisiveNormalization1D` | class | 1-D Generalized divisive normalization with full ``D x D`` coupling. |
 | `HaarWavelet` | class | Haar wavelet transform bijection (1-D, last axis). |
@@ -527,7 +510,6 @@ Gaussianization (RBIG) and normalizing flows.
 | `MixtureGaussianCDF` | class | Marginal Gaussianization via a mixture-of-Gaussians CDF. |
 | `MixtureGaussianCDFCoupling` | class | Coupling layer whose transformed half goes through a mixture-CDF. |
 | `MixtureLogisticCDF` | class | Marginal Gaussianization via a mixture-of-logistics CDF. |
-| `NumpyroBase` | class | Wrap any `numpyro.distributions.Distribution` as a flowjax base. |
 | `Orthogonal1x1Conv` | class | Orthogonal 1x1 convolution (Cayley-parameterised orthogonal mixing). |
 | `OrthogonalConvExponential` | class | Orthogonal convolution via the exponential of a skew-symmetric operator. |
 | `OrthogonalRotation` | class | Learnable orthogonal rotation via the Cayley map. |
@@ -536,48 +518,116 @@ Gaussianization (RBIG) and normalizing flows.
 | `PlanarFlow` | class | Planar normalizing-flow bijection (Rezende & Mohamed 2015). |
 | `RQSplineCoupling` | class | Rational quadratic spline coupling layer. |
 | `RQSplineMarginal` | class | Marginal Gaussianization via rational-quadratic splines. |
-| `SimpleAbsSurjection` | class | Elementwise absolute-value surjection with a random-sign inverse. |
-| `SimpleMaxPoolSurjection2d` | class | 2D max-pooling surjection with a learned residual decoder. |
-| `SimpleSortSurjection` | class | Sort along one axis; invert via independent per-slice permutations. |
-| `Slice` | class | Inference surjection that drops the trailing dimensions of a 1D event. |
 | `Squeeze` | class | Volume-preserving squeeze that trades spatial extent for channels. |
-| `StochasticPermutation` | class | Uniform random permutation along one axis (zero log-det). |
-| `SurVAEFlow` | class | Container that threads PRNG keys through a mixed bijection / surjection chain. |
 | `SylvesterFlow` | class | Sylvester normalizing flow (van den Berg et al. 2018). |
 | `TimeFourier` | class | Fourier-feature time gate with ``g(0) = 0`` by construction. |
 | `TimeIdentity` | class | Identity time gate ``g(t) = t``. |
 | `TimeTanh` | class | Tanh time gate with ``g(0) = 0`` by construction. |
-| `TransformFilter` | class | Run a Gaussian filter in warped coordinates. |
-| `UniformOnSphere` | class | Uniform distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+
+### `gauss_flows_maps.surjections`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbstractStochastic` | class | Base class for transforms that are stochastic in **both** directions. |
+| `AbstractSurjection` | class | Base class for SurVAE surjective transforms. |
+| `Augment` | class | Generative surjection that appends conditionally sampled dimensions. |
+| `SimpleAbsSurjection` | class | Elementwise absolute-value surjection with a random-sign inverse. |
+| `SimpleMaxPoolSurjection2d` | class | 2D max-pooling surjection with a learned residual decoder. |
+| `SimpleSortSurjection` | class | Sort along one axis; invert via independent per-slice permutations. |
+| `Slice` | class | Inference surjection that drops the trailing dimensions of a 1D event. |
+| `StochasticPermutation` | class | Uniform random permutation along one axis (zero log-det). |
 | `VAE` | class | Variational autoencoder as a SurVAE stochastic transform. |
-| `VonMisesFisher` | class | Von Mises–Fisher distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
-| `coupling_gaussianization_flow` | function | Construct a coupling-based Gaussianization flow. |
-| `entropy` | function | Differential entropy of a flow (flow-based Monte-Carlo estimator). |
-| `entropy_reduction` | function | Differential entropy of ``x`` via a Gaussianization flow (RBIG-way). |
+
+### `gauss_flows_maps.conditioning`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbstractConditioner` | class | Protocol for `(h, c) → y` conditioning layers. |
+| `AffineModulation` | class | Feature-wise linear modulation (FiLM): `y = γ(c) ⊙ h + β(c)`. |
+| `ConcatConditioner` | class | Concatenate `h` and `c`, then apply one `Linear`. |
+| `Conditioner` | class | Wrap an unconditional bijection with a context-amortised affine modulation. |
+| `HyperLinear` | class | Generate a target `Linear`'s `(W, b)` from `c`, then apply it. |
+| `pack_time_control` | function | Pack time and optional control vector into one condition array. |
+| `time_control_cond_shape` | function | Return the FlowJax ``cond_shape`` for packed ``(time, control)`` inputs. |
+| `unpack_time_control` | function | Unpack a packed ``(time, control)`` condition. |
+| `zero_readout` | function | Scale a readout's weight by `scale` and set its bias to `bias`. |
+
+### `gauss_flows_maps.sphere`
+
+| Name | Kind | What it does |
+|---|---|---|
 | `expmap_sphere` | function | Map a tangent vector at ``x`` to the sphere via the exponential map. |
-| `fit_gaussianization_flow` | function | Fit a Gaussianization flow to data by maximum likelihood. |
+| `logmap_sphere` | function | Return the tangent vector at ``x`` whose exp-map reaches ``y``. |
+| `tangent_basis` | function | Return an orthonormal basis of the tangent space ``Tₓ Sᵈ``. |
+
+## Upstream: `gauss-flows-models`
+
+Gaussianization (RBIG) and normalizing flows, filters.
+
+### `gauss_flows_models.flows`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ClassCondFlow` | class | Class-conditional flow built on a `ClassCondDiagGaussian` base. |
+| `DiffeqConcat` | class | MLP vector field with a learnable scalar time embedding. |
+| `DiffeqMLP` | class | MLP vector field ``f(ode_time, x, condition)`` via concatenation. |
+| `FFJORD` | class | Continuous normalizing flow via a learned ODE. |
+| `SurVAEFlow` | class | Container that threads PRNG keys through a mixed bijection / surjection chain. |
+| `coupling_gaussianization_flow` | function | Construct a coupling-based Gaussianization flow. |
+| `gaussianization_flow` | function | Construct a Gaussianization flow. |
+| `iterative_rbig` | function | Construct an iterative RBIG (Rotation-Based Iterative Gaussianization) flow. |
+
+### `gauss_flows_models.filters`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ConjugateTransformFilter` | class | Ensemble Kalman analysis performed in a Gaussianised latent space. |
+| `TransformFilter` | class | Run a Gaussian filter in warped coordinates. |
+| `normalizing_kalman_filter` | function | Compose a state-space base with a per-timestep observation warp. |
+| `rbig_conjugate_filter` | function | Fit a Gaussianising warp to a prior ensemble with RBIG. |
+
+### `gauss_flows_models.distributions`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbstractOperatorGaussian` | class | 𝒩(μ, Σ) with Σ a lineax operator that the subclass builds. |
+| `ClassCondDiagGaussian` | class | Class-conditional diagonal Gaussian with learned per-class parameters. |
+| `ConditionalDiagGaussian` | class | Diagonal Gaussian whose location and scale are an affine modulation of noise. |
+| `GMRFBase` | class | A flow base over a gaussx Gaussian Markov random field. |
+| `GaussianFieldLike` | class | What `GMRFBase` uses of a Gaussian field. |
+| `GaussianMixture` | class | Trainable multivariate Gaussian-mixture base distribution. |
+| `LinearGaussianSSM` | class | p(y_1:T) of a linear-Gaussian state-space model; event shape (T, M). |
+| `LowRankGaussian` | class | 𝒩(μ, W Wᵀ + Ψ): probabilistic PCA (isotropic Ψ) or factor analysis (diagonal Ψ). |
+| `StructuredGaussian` | class | 𝒩(μ, Σ) for a structured covariance operator whose array leaves are trainable. |
+| `UniformOnSphere` | class | Uniform distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+| `VonMisesFisher` | class | Von Mises–Fisher distribution on the unit sphere ``Sᵈ ⊂ ℝ^{d+1}``. |
+
+### `gauss_flows_models.inference`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `fit_gaussianization_flow` | function | Fit a flow to samples by maximum likelihood, with early stopping. |
 | `fit_rbig` | function | Fit an iterative-Gaussianization (RBIG) flow to data in closed form. |
 | `fit_rbig_coupling` | function | Warm-start an RBIG-style coupling flow in closed form. |
+| `negative_log_likelihood` | function | Mean negative log-likelihood of a batch under a flow. |
+
+### `gauss_flows_models.info_theory`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `entropy` | function | Differential entropy of a flow (flow-based Monte-Carlo estimator). |
+| `entropy_reduction` | function | Differential entropy of ``x`` via a Gaussianization flow (RBIG-way). |
 | `gaussian_entropy` | function | Differential entropy of a Gaussian (analytical Gaussian closed form). |
 | `gaussian_kl_divergence` | function | KL divergence of two Gaussians (analytical Gaussian closed form). |
 | `gaussian_mutual_information` | function | Mutual information of Gaussian blocks (analytical Gaussian closed form). |
 | `gaussian_total_correlation` | function | Total correlation of a Gaussian (analytical Gaussian closed form). |
-| `gaussianization_flow` | function | Construct a Gaussianization flow. |
 | `information_reduction` | function | Total correlation removed between two representations (RBIG-way reduction). |
-| `iterative_rbig` | function | Construct an iterative RBIG (Rotation-Based Iterative Gaussianization) flow. |
 | `kl_divergence` | function | KL divergence KL(P ‖ Q) of flows (flow-based Monte-Carlo estimator). |
 | `kl_divergence_reduction` | function | KL divergence ``KL(P \|\| Q)`` via a reference Gaussianization (RBIG-way). |
-| `logmap_sphere` | function | Return the tangent vector at ``x`` whose exp-map reaches ``y``. |
 | `mutual_information` | function | Mutual information I(X; Y) of flows (flow-based Monte-Carlo estimator). |
 | `negentropy` | function | Negentropy of a flow (flow-based Monte-Carlo estimator). |
-| `normalizing_kalman_filter` | function | Compose a state-space base with a per-timestep observation warp. |
-| `pack_time_control` | function | Pack time and optional control vector into one condition array. |
-| `rbig_conjugate_filter` | function | Fit a Gaussianising warp to a prior ensemble with RBIG. |
-| `tangent_basis` | function | Return an orthonormal basis of the tangent space ``Tₓ Sᵈ``. |
-| `time_control_cond_shape` | function | Return the FlowJax ``cond_shape`` for packed ``(time, control)`` inputs. |
 | `total_correlation` | function | Total correlation of a flow (flow-based Monte-Carlo estimator). |
 | `total_correlation_reduction` | function | Total correlation of ``x`` via a Gaussianization flow (RBIG-way). |
-| `unpack_time_control` | function | Unpack a packed ``(time, control)`` condition. |
 
 ## Upstream: `pyrox`
 
@@ -607,10 +657,14 @@ Gaussian processes for pyrox.
 
 | Name | Kind | What it does |
 |---|---|---|
-| `BernoulliLikelihood` | class | Binary classification likelihood with logit link, over `gaussx.BernoulliLikelihood`. |
+| `BernoulliLikelihood` | class | Binary classification likelihood with logit link, over `gaussx_infer.BernoulliLikelihood`. |
 | `ConditionedGP` | class | GP conditioned on Gaussian-likelihood training observations. |
 | `ConditionedLatentFactorGP` | class | Latent-factor posterior — MAP latents plus the decoder posterior. |
+| `ConditionedMultiOutputGP` | class | Multi-output GP conditioned on Gaussian-likelihood observations. |
+| `ConditionedMultiOutputSparseGP` | class | A sparse multi-output GP conditioned through a fitted guide. |
+| `ConditionedNonGaussGP` | class | GP conditioned on a non-Gaussian likelihood via an advanced strategy. |
 | `ConditionedOILMMGP` | class | OILMM posterior — ``Q`` conditioned scalar GPs plus the mixing. |
+| `ConditionedSparseGP` | class | A sparse GP conditioned through a fitted guide on its inducing values. |
 | `ConjugateVI` | class | Natural-gradient / CVI update for sparse variational GPs. |
 | `Constant` | class | Constant kernel ``k(x, x') = sigma^2``. |
 | `Cosine` | class | Cosine kernel ``sigma^2 cos(2 pi \|\|x - x'\|\| / period)``. |
@@ -623,10 +677,10 @@ Gaussian processes for pyrox.
 | `FullRankGuide` | class | Full-rank Gaussian variational posterior over inducing values ``u``. |
 | `GPPrior` | class | Finite-dimensional GP prior over a fixed training input set. |
 | `GaussNewtonInference` | class | Gauss-Newton inference: Newton loop with PSD-projected curvature. |
-| `GaussianLikelihood` | class | Gaussian observation model $p(y \mid f) = N(y \mid f, \sigma^2)$, over `gaussx.GaussianLikelihood`. |
+| `GaussianLikelihood` | class | Gaussian observation model $p(y \mid f) = N(y \mid f, \sigma^2)$, over `gaussx_infer.GaussianLikelihood`. |
 | `GradientPosterior` | class | Gaussian posterior over $\nabla f$ at $M$ test points (point-major). |
 | `Guide` | class | Re-exported from `pyrox`. |
-| `HeteroscedasticGaussianLikelihood` | class | Gaussian regression with input-dependent noise, over `gaussx.HeteroscedasticGaussianLikelihood`. |
+| `HeteroscedasticGaussianLikelihood` | class | Gaussian regression with input-dependent noise, over `gaussx_infer.HeteroscedasticGaussianLikelihood`. |
 | `ICMKernel` | class | Intrinsic coregionalization model with one shared latent kernel. |
 | `InducingFeatures` | class | Protocol for inter-domain inducing features. |
 | `LMCKernel` | class | Linear model of coregionalization for vector-valued GPs. |
@@ -637,18 +691,16 @@ Gaussian processes for pyrox.
 | `Linear` | class | Linear kernel ``sigma^2 x^T x' + bias``. |
 | `Matern` | class | Matern kernel with ``nu in {0.5, 1.5, 2.5}``. |
 | `MeanFieldGuide` | class | Diagonal Gaussian variational posterior over inducing values ``u``. |
-| `MultiOutputConditionedGP` | class | Multi-output GP conditioned on Gaussian-likelihood observations. |
 | `MultiOutputGPPrior` | class | Finite-dimensional multi-output GP prior over fixed training inputs. |
 | `MultiOutputInducingVariables` | class | Shared inducing-point structure for LMC-style sparse workflows. |
 | `MultiOutputSparseGPPrior` | class | Sparse multi-output GP prior over shared inducing inputs. |
 | `NaturalGuide` | class | Natural-parameter Gaussian variational posterior over inducing values. |
-| `NonGaussConditionedGP` | class | GP conditioned on a non-Gaussian likelihood via an advanced strategy. |
 | `OILMMGPPrior` | class | Orthogonal-mixing multi-output GP prior with a projected exact posterior. |
 | `OILMMKernel` | class | Orthogonal instantaneous linear mixing model. |
 | `PathwiseFunction` | class | Callable posterior function draw(s) produced by a pathwise sampler. |
 | `PathwiseSampler` | class | Exact-GP pathwise posterior sampler using Matheron's rule. |
 | `Periodic` | class | Periodic (MacKay) kernel. |
-| `PoissonLikelihood` | class | Count likelihood with log link, over `gaussx.PoissonLikelihood`. |
+| `PoissonLikelihood` | class | Count likelihood with log link, over `gaussx_infer.PoissonLikelihood`. |
 | `Polynomial` | class | Polynomial kernel ``sigma^2 (x^T x' + bias)^degree``. |
 | `PosteriorLinearization` | class | Iterated statistical-linearization site updates. |
 | `QuasiNewtonInference` | class | MAP optimization via L-BFGS, Laplace covariance at convergence. |
@@ -656,17 +708,19 @@ Gaussian processes for pyrox.
 | `RationalQuadratic` | class | Rational quadratic kernel. |
 | `SharedInducingPoints` | class | Shared inducing inputs for multi-output latent GP collections. |
 | `SlepianInducingFeatures` | class | Region-localized Slepian inducing features on $S^2$. |
-| `SoftmaxLikelihood` | class | Multi-class classification likelihood with softmax link, over `gaussx.SoftmaxLikelihood`. |
+| `SoftmaxLikelihood` | class | Multi-class classification likelihood with softmax link, over `gaussx_infer.SoftmaxLikelihood`. |
 | `SparseGPPrior` | class | GP prior parameterized over inducing inputs ``Z``. |
 | `SphericalHarmonicInducingFeatures` | class | VISH — inducing harmonics on $S^2$ (Dutordoir et al. 2020). |
-| `StudentTLikelihood` | class | Heavy-tailed regression $p(y \mid f) = \mathrm{StudentT}(\nu, f, \sigma)$, over `gaussx.StudentTLikelihood`. |
+| `StudentTLikelihood` | class | Heavy-tailed regression $p(y \mid f) = \mathrm{StudentT}(\nu, f, \sigma)$, over `gaussx_infer.StudentTLikelihood`. |
 | `WarpedGaussianLikelihood` | class | $p(y \mid f) = N(y \mid G(f), \sigma^2)$ -- the transformed-GP model. |
 | `White` | class | White-noise kernel ``sigma^2 delta(x, x')``. |
 | `WhitenedGuide` | class | Whitened-coordinate Gaussian variational posterior over inducing values. |
+| `bbmm_solver` | function | BBMM with a low-rank preconditioner (pyrox#557). |
 | `collapsed_lfr_log_prob` | function | Log-likelihood with the linear decoder marginalized analytically. |
 | `decoder_posterior` | function | Closed-form matrix-normal posterior over the decoder. |
 | `funk_hecke_coefficients` | function | Deprecated: use `kernellib.funk_hecke_coefficients` on a frozen kernel. |
 | `gp_factor` | function | Register the collapsed GP log marginal likelihood with NumPyro. |
+| `gp_laplace_factor` | function | Register the Laplace approximate GP evidence with NumPyro. |
 | `gp_sample` | function | Sample a latent function ``f`` at the prior's training inputs. |
 | `init_inducing` | function | Inducing inputs ``(M, D)``: rows of ``X`` picked by `kernellib.select_landmarks`. |
 | `latent_init` | function | Initial latents ``(N, n_latent)`` for a GPLVM or latent-factor model. |
@@ -674,12 +728,19 @@ Gaussian processes for pyrox.
 | `lfr_factor` | function | Register the collapsed latent-factor log-likelihood with NumPyro. |
 | `lfr_model` | function | MAP-over-latents collapsed latent-factor regression model. |
 | `lfr_predictive_moments` | function | Exact moments of the product of two independent Gaussians. |
+| `matfree_solver` | function | CG and a matfree-backed log-determinant, preconditioned (pyrox#557). |
 | `mo_gp_factor` | function | Register the collapsed multi-output GP marginal likelihood with NumPyro. |
 | `mo_svgp_elbo` | function | Structured multi-output SVGP ELBO as a differentiable scalar. |
 | `mo_svgp_factor` | function | Register the multi-output SVGP ELBO as a NumPyro factor site. |
-| `preconditioned_cg_solver` | function | A gaussx solver strategy for exact GPs: preconditioned CG plus SLQ. |
+| `oilmm_factor` | function | Register the OILMM collapsed log marginal likelihood with NumPyro. |
+| `preconditioned_cg_solver` | function | Deprecated alias of `matfree_solver`, with its old arguments and defaults. |
 | `svgp_elbo` | function | Structured SVGP ELBO as a differentiable scalar. |
 | `svgp_factor` | function | Register the structured SVGP ELBO as a NumPyro factor site. |
+| `uncertain_bgplvm_predict` | function | Multi-output uncertain GP prediction for a Bayesian GP-LVM. |
+| `uncertain_gp_predict` | function | Predictive mean and variance of a GP at an uncertain input. |
+| `uncertain_gp_predict_mc` | function | Monte Carlo GP prediction at an uncertain input, by total variance. |
+| `uncertain_svgp_predict` | function | Predictive mean and variance of an SVGP at an uncertain input. |
+| `uncertain_vgp_predict` | function | Predictive mean and variance of a dense VGP at an uncertain input. |
 | `warp_to_base` | function | Map observations into the space where the factor model is linear. |
 | `warped_decoder_posterior` | function | Matrix-normal decoder posterior, read in the warped space. |
 | `warped_lfr_log_prob` | function | Collapsed latent-factor log-likelihood on warped observations. |
@@ -701,6 +762,8 @@ Latent Gaussian models for pyrox.
 | `Besag` | class | Intrinsic CAR (ICAR / Besag): precision $\tau R$, $R = D - W$. |
 | `Binomial` | class | ``y ~ Binomial(n, sigmoid(eta))`` with ``n = data["n_trials"]``. |
 | `CAR` | class | Proper CAR: precision $\tau(D - \rho W)$, $\rho \in [0, 1)$. |
+| `ConditionedLGM` | class | An `LGMPrior` conditioned on Gaussian observations, at fixed $\theta$. |
+| `ConditionedNonGaussLGM` | class | An `LGMPrior` conditioned under any likelihood, at fixed $\theta$. |
 | `Diagnostics` | class | Leave-one-out and information criteria of an `INLAResult`. |
 | `FixedEffects` | class | Fixed effects $\beta \sim \mathcal N(0, \lambda^{-1} I)$, columns of $X$. |
 | `Gaussian` | class | ``y ~ N(eta, 1/prec)``; ``prec`` under ``PCPrecision(1, 0.01)``. |
@@ -709,6 +772,7 @@ Latent Gaussian models for pyrox.
 | `INLAResult` | class | What `inla()` returns. |
 | `Kronecker` | class | Separable product $Q = Q_\text{main} \otimes Q_\text{group}$ (R-INLA ``group``). |
 | `LGM` | class | A latent Gaussian model: components, fixed effects and an observation model. |
+| `LGMPrior` | class | The latent field of an `LGM`: its components and fixed effects. |
 | `Leroux` | class | Leroux CAR: precision $\tau(\rho R + (1 - \rho) I)$, $\rho \in [0, 1]$. |
 | `MarkovGP` | class | A temporal Gaussian process with a gaussx SDE kernel, in precision form. |
 | `NegativeBinomial` | class | ``y ~ NegBin(mean exp(eta), size)``; ``size`` under ``Gamma(1, 0.1)``. |
@@ -726,6 +790,8 @@ Latent Gaussian models for pyrox.
 | `diagnostics` | function | DIC, WAIC, CPO and PIT of an `INLAResult`, with no refits. |
 | `f` | function | Build a latent component named after the data column it indexes. |
 | `inla` | function | Integrated nested Laplace approximation of a latent Gaussian model. |
+| `lgm_factor` | function | Register an LGM's exact log marginal under Gaussian noise with NumPyro. |
+| `lgm_laplace_factor` | function | Register an LGM's Laplace log marginal with NumPyro, for any likelihood. |
 | `structure_spectrum` | function | The spectrum of $R^{+}$ that `PCBYM2Phi` needs, computed once. |
 
 ## Upstream: `pyrox-nn`
@@ -737,11 +803,11 @@ Bayesian neural networks for pyrox.
 | Name | Kind | What it does |
 |---|---|---|
 | `ArcCosineFourierFeatures` | class | Random features for the arc-cosine kernel (Cho & Saul, 2009). |
-| `BayesianAffineModulation` | class | `geonnax.AffineModulation` with Normal priors on the FiLM generator. |
-| `BayesianConcatConditioner` | class | `geonnax.ConcatConditioner` with Normal priors on the projection. |
+| `BayesianAffineModulation` | class | `AffineModulation` of gauss-flows-maps with Normal priors on the FiLM generator. |
+| `BayesianConcatConditioner` | class | `ConcatConditioner` of gauss-flows-maps with Normal priors on the projection. |
 | `BayesianFourierNet` | class | FourierNet with Bayesian priors on all filter and linear weights. |
 | `BayesianGaborNet` | class | GaborNet with Bayesian priors on all filter and linear weights. |
-| `BayesianHyperLinear` | class | `geonnax.HyperLinear` with Normal priors on the generator only. |
+| `BayesianHyperLinear` | class | `HyperLinear` of gauss-flows-maps with Normal priors on the generator only. |
 | `BayesianNeuralField` | class | The full Bayesian Neural Field architecture, wrapping `geonnax.NeuralFieldMLP`. |
 | `BayesianSIREN` | class | SIREN with regime-scaled Normal priors on all layer weights. |
 | `BayesianSlepianEncoder` | class | Slepian encoder with NumPyro sites for cap radius and centre. |
@@ -779,12 +845,11 @@ Bayesian neural networks for pyrox.
 | `Standardization` | class | Apply a fixed-coefficient affine standardization. |
 | `VariationalFourierFeatures` | class | VSSGP — RFF with a learnable variational posterior over frequencies. |
 | `cyclic_encode` | function | Re-exported from `geonnax`. |
-| `deg2rad` | function | Re-exported from `geonnax`. |
 | `fourier_features` | function | Re-exported from `functax`. |
 | `interaction_features` | function | Re-exported from `geonnax`. |
 | `last_layer_laplace` | function | Fit a post-hoc GGN Laplace posterior over a parameter group. |
 | `lonlat_scale` | function | Re-exported from `geonnax`. |
-| `lonlat_to_cartesian3d` | function | Re-exported from `geonnax`. |
+| `lonlat_to_cartesian3d` | function | Lift lon/lat coordinates onto the unit sphere. |
 | `seasonal_features` | function | Re-exported from `functax`. |
 | `seasonal_frequencies` | function | Re-exported from `functax`. |
 | `spherical_harmonic_encode` | function | Re-exported from `geonnax`. |
@@ -801,27 +866,31 @@ State-space models for pyrox.
 |---|---|---|
 | `ConditionedLinearGaussianSSM` | class | A `LinearGaussianSSMPrior` conditioned on observations. |
 | `ConditionedMarkovGP` | class | Markov GP conditioned on Gaussian-likelihood observations. |
-| `ConditionedSharedPlusSiteMarkovGP` | class | A `SharedPlusSiteMarkovGP` conditioned on its observations. |
-| `ConstantSDE` | class | Re-exported from `gaussx`. |
-| `CosineSDE` | class | Re-exported from `gaussx`. |
+| `ConditionedMarkovGPSites` | class | A `MarkovGPSitesPrior` conditioned on every site's observations. |
+| `ConditionedNonGaussMarkovGP` | class | Markov GP conditioned on a non-Gaussian likelihood via a site-based strategy. |
+| `ConditionedNonlinearGaussianSSM` | class | A `NonlinearGaussianSSMPrior` conditioned on observations. |
+| `ConditionedSharedPlusSiteMarkovGP` | class | A `SharedPlusSiteMarkovGPPrior` conditioned on its observations. |
+| `ConditionedSparseMarkovGP` | class | Sparse Markov GP fitted to a guide. |
+| `ConstantSDE` | class | Re-exported from `gaussx_infer`. |
+| `CosineSDE` | class | Re-exported from `gaussx_infer`. |
 | `ExpectationPropagationMarkov` | class | Parallel Expectation Propagation for `MarkovGPPrior`. |
 | `GaussNewtonMarkovInference` | class | Gauss-Newton (Markov) inference: Newton with a strict PSD floor. |
-| `IntegratedWienerSDE` | class | Re-exported from `gaussx`. |
+| `IntegratedWienerSDE` | class | Re-exported from `gaussx_infer`. |
 | `LaplaceMarkovInference` | class | Laplace approximation for `MarkovGPPrior`. |
 | `LinearGaussianSSMPrior` | class | Prior over a linear-Gaussian state-space model given by its matrices. |
 | `MarkovGPPrior` | class | Linear-time temporal GP prior over a sorted 1-D grid. |
-| `MaternSDE` | class | Re-exported from `gaussx`. |
-| `NonGaussConditionedMarkovGP` | class | Markov GP conditioned on a non-Gaussian likelihood via a site-based strategy. |
-| `PeriodicSDE` | class | Re-exported from `gaussx`. |
+| `MarkovGPSitesPrior` | class | A Markov GP prior over $S$ padded sites that share one SDE kernel. |
+| `MaternSDE` | class | Re-exported from `gaussx_infer`. |
+| `NonlinearGaussianSSMPrior` | class | Prior over a nonlinear state-space model, filtered by moment matching. |
+| `PeriodicSDE` | class | Re-exported from `gaussx_infer`. |
 | `PosteriorLinearizationMarkov` | class | Posterior linearization for `MarkovGPPrior` (Markov IPLF). |
-| `ProductSDE` | class | Re-exported from `gaussx`. |
-| `QuasiPeriodicSDE` | class | Re-exported from `gaussx`. |
-| `SDEKernel` | class | Re-exported from `gaussx`. |
-| `SDEParams` | class | Re-exported from `gaussx`. |
-| `SharedPlusSiteMarkovGP` | class | A shared GP plus one independent GP per site, on a merged time grid. |
-| `SparseConditionedMarkovGP` | class | Sparse Markov GP fitted to a guide. |
+| `ProductSDE` | class | Re-exported from `gaussx_infer`. |
+| `QuasiPeriodicSDE` | class | Re-exported from `gaussx_infer`. |
+| `SDEKernel` | class | Re-exported from `gaussx_infer`. |
+| `SDEParams` | class | Re-exported from `gaussx_infer`. |
+| `SharedPlusSiteMarkovGPPrior` | class | A shared GP plus one independent GP per site, on a merged time grid. |
 | `SparseMarkovGPPrior` | class | Sparse variational GP prior over an SDE kernel and inducing time grid. |
-| `SumSDE` | class | Re-exported from `gaussx`. |
+| `SumSDE` | class | Re-exported from `gaussx_infer`. |
 | `lgssm_factor` | function | Register a linear-Gaussian SSM's log marginal as a NumPyro factor. |
 | `markov_gp_factor` | function | Register the collapsed Markov-GP marginal log-likelihood with NumPyro. |
 | `markov_gp_from_innovations` | function | Latent path of a Markov GP from whitened innovations, in linear time. |
@@ -833,6 +902,7 @@ State-space models for pyrox.
 | `noncentred_log_normal` | function | A positive per-site parameter around a population value, non-centred. |
 | `nonlinear_ssm_factor` | function | Register a nonlinear state-space model's log likelihood as a factor. |
 | `pad_sites` | function | Pad ragged site series to ``(S, N)`` with strictly increasing padded times. |
+| `shared_plus_site_factor` | function | Register the log marginal of a shared GP plus one GP per site. |
 | `sparse_markov_elbo` | function | Sparse variational ELBO for `SparseMarkovGPPrior`. |
 | `sparse_markov_factor` | function | Register `sparse_markov_elbo` as a NumPyro factor site. |
 
@@ -913,6 +983,9 @@ Extreme-value and point-process models in NumPyro.
 | `decluster_separation` | function | Decluster by enforcing minimum separation between peaks. |
 | `declustered_block_maxima` | function | Extract declustered block maxima by identifying independent extreme events. |
 | `estimate_extremal_index` | function | Estimate the extremal index (theta), a measure of clustering. |
+| `exceedance_counts` | function | Count the values above a threshold within each temporal block. |
+| `exceedance_rate` | function | The fraction of observed values above a threshold within each temporal block. |
+| `exceedance_statistic` | function | Summarise the values above a threshold within each temporal block. |
 | `quantile_regression_threshold` | function | Estimate a time-varying threshold via linear quantile regression. |
 | `quantile_threshold` | function | Calculate threshold based on a percentile of the data. |
 | `r_largest_block_maxima` | function | Extract r-largest order statistics from each block. |
@@ -921,6 +994,7 @@ Extreme-value and point-process models in NumPyro.
 | `sliding_block_maxima` | function | Extract block maxima using a sliding window approach. |
 | `spatial_block_maxima` | function | Extract spatial block maximum values from an xarray DataArray. |
 | `temporal_block_maxima` | function | Extract temporal block maximum values from an xarray DataArray. |
+| `temporal_block_minima` | function | Extract temporal block minimum values from an xarray DataArray. |
 | `temporal_threshold` | function | Calculate time-varying threshold based on temporal grouping. |
 
 ### `pyrox_xtreme.point_processes`
@@ -945,6 +1019,124 @@ Extreme-value and point-process models in NumPyro.
 | `integrate_log_intensity_spatiotemporal` | function | Compute :math:`\int_{t_0}^{t_1} \int_D \exp(\log\lambda(s, t))\, ds\, dt`. |
 | `time_varying_marks` | function | Wrap a time → Distribution callable into the full signature. |
 | `time_varying_retention` | function | Wrap a pure function of time into the full retention signature. |
+
+### `pyrox_xtreme.point_processes.operators`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbstractRetention` | class | A retention probability ``p(t \| H, m) ∈ [0, 1]`` that composes by product. |
+| `ExponentialHawkes` | class | Hawkes process with exponential excitation on ``[0, T]``. |
+| `ExponentialKernel` | class | Exponential excitation kernel :math:`\phi(\tau) = \alpha e^{-\beta \tau}`. |
+| `GeneralHawkesProcess` | class | Hawkes process with a user-supplied kernel module. |
+| `HomogeneousPoissonProcess` | class | Homogeneous Poisson process on ``[0, T]``. |
+| `HomogeneousSpatialPP` | class | Homogeneous spatial Poisson process on a rectangular domain. |
+| `HomogeneousSpatioTemporalPP` | class | Homogeneous Poisson process on ``D × [t0, t1)``. |
+| `InhomogeneousPoissonProcess` | class | Inhomogeneous Poisson process on ``[0, T]``. |
+| `InhomogeneousSpatialPP` | class | Inhomogeneous spatial Poisson process on a rectangular domain. |
+| `InhomogeneousSpatioTemporalPP` | class | Inhomogeneous Poisson process on ``D × [t0, t1)``. |
+| `MarkedSpatialPP` | class | Separable marked spatial PP: ground process × mark distribution. |
+| `MarkedSpatioTemporalPP` | class | Separable marked spatiotemporal PP: ground × mark distribution. |
+| `MarkedTemporalPointProcess` | class | Separable marked TPP: ground process + time-/history-conditioned marks. |
+| `MarkovModulatedPoisson` | class | Events at rate λ_on while a two-state Markov chain is on. |
+| `PiecewiseConstantLogIntensity` | class | Piecewise-constant log-intensity as an ``eqx.Module``. |
+| `ProductRetention` | class | Retention of independent stages: ``p(t \| H, m) = ∏ⱼ pⱼ(t \| H, m)``. |
+| `RenewalProcess` | class | Renewal process on ``[0, T]`` with a user-supplied inter-event law. |
+| `ScheduleRetention` | class | p_sched(t) = 1 − ∏ₖ (1 − 𝟙[t ≤ tₖ ≤ t + d] (1 − cₖ)). |
+| `SpatioTemporalHawkes` | class | ETAS-style separable exp-Gaussian Hawkes process. |
+| `ThinningProcess` | class | Thinned TPP: base ground process + retention callable. |
+
+### `pyrox_xtreme.point_processes.primitives`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `compensator_curve` | function | Pairs ``(t_i, Λ(t_i))`` for a compensator plot. |
+| `csr_l_function` | function | Besag's L-function, the variance-stabilised K. |
+| `csr_pair_correlation` | function | Pair correlation function under CSR: ``g(r) ≡ 1``. |
+| `csr_ripleys_k` | function | Theoretical Ripley's K-function under CSR, :math:`K(r) = V_d r^d`. |
+| `exp_hawkes_cumulative_intensity` | function | Exponential-kernel Hawkes compensator. |
+| `exp_hawkes_intensity` | function | Conditional intensity of the exponential-kernel Hawkes process. |
+| `exp_hawkes_lambda_max` | function | Upper bound :math:`\mu + \alpha \cdot N(t)` valid from the last event onward. |
+| `exp_hawkes_log_prob` | function | Log-likelihood :math:`\sum_i \log \lambda^*(t_i) - \Lambda(T)` for exp Hawkes. |
+| `exp_hawkes_sample` | function | Ogata thinning sample of an exponential-kernel Hawkes process. |
+| `general_hawkes_cumulative_intensity` | function | Compensator :math:`\mu T + \sum_i \int_{t_i}^{T} \phi(s - t_i) ds`. |
+| `general_hawkes_intensity` | function | Conditional intensity for a general kernel. |
+| `general_hawkes_log_prob` | function | Log-likelihood for a general-kernel Hawkes process. |
+| `general_hawkes_sample` | function | Ogata thinning for a general-kernel Hawkes process. |
+| `hpp_cumulative_intensity` | function | Compensator :math:`\Lambda(t) = \lambda t`. |
+| `hpp_exceedance_log_prob` | function | log P(N > k) over ``[start, end]``, computed via the Poisson CDF. |
+| `hpp_hazard` | function | Constant hazard equal to ``rate``. |
+| `hpp_intensity` | function | Constant intensity :math:`\lambda(t) = \lambda`. |
+| `hpp_inter_event_log_prob` | function | Log density of ``τ ~ Exp(λ)``: :math:`\log \lambda - \lambda \tau`. |
+| `hpp_log_prob` | function | Log-likelihood :math:`\log L = n \log \lambda - \lambda T`. |
+| `hpp_mean_residual_life` | function | Memorylessness gives :math:`\mathbb{E}[T - s \mid T > s] = 1/\lambda`. |
+| `hpp_predict_count` | function | Expected event count on ``[start, end]``: ``λ (end - start)``. |
+| `hpp_return_period` | function | Time ``τ`` such that :math:`P(\text{no event in } \tau) = 1 - p`. |
+| `hpp_sample` | function | Sample ordered event times from a homogeneous Poisson process. |
+| `hpp_spatial_count_log_prob` | function | Marginal Poisson-count log-pmf ``log P(N = n)``. |
+| `hpp_spatial_intensity` | function | Constant intensity ``λ(s) = λ``, broadcast against ``locations``. |
+| `hpp_spatial_log_prob` | function | Joint Janossy log-likelihood of a homogeneous Poisson pattern. |
+| `hpp_spatial_nearest_neighbor_distance` | function | Expected nearest-neighbour distance for a CSR pattern in ``ℝᵈ``. |
+| `hpp_spatial_predict_count` | function | Mean and variance of the count in a sub-domain (both ``λ \|A\|``). |
+| `hpp_spatial_sample` | function | Sample a CSR realisation on a rectangular domain. |
+| `hpp_spatiotemporal_count_log_prob` | function | Marginal Poisson-count log-pmf ``log P(N = n)`` with mean ``λ \|D\| T``. |
+| `hpp_spatiotemporal_intensity` | function | Constant intensity ``λ(s, t) = λ``, broadcast against ``times``. |
+| `hpp_spatiotemporal_log_prob` | function | Janossy log-likelihood ``n log λ − λ \|D\| (t1 − t0)``. |
+| `hpp_spatiotemporal_predict_count` | function | Mean and variance of the count in a sub-slab (both ``λ \|A\| τ``). |
+| `hpp_spatiotemporal_sample` | function | Sample a homogeneous spatiotemporal Poisson realisation. |
+| `hpp_survival` | function | :math:`S(t\|s) = \exp(-\lambda (t - s))` for ``t >= s``. |
+| `ipp_cumulative_hazard` | function | :math:`\Lambda(t) - \Lambda(s)` via quadrature. |
+| `ipp_cumulative_intensity` | function | Compensator :math:`\Lambda(t)` via composite trapezoid. |
+| `ipp_hazard` | function | Hazard equals the intensity for an IPP. |
+| `ipp_intensity` | function | Pointwise intensity ``λ(t) = exp(log_intensity_fn(t))``. |
+| `ipp_inter_event_log_prob` | function | Log density of the next-event delay ``τ`` given last event at ``s``. |
+| `ipp_log_prob` | function | Log-likelihood of an observed IPP event sequence. |
+| `ipp_predict_count` | function | Expected count :math:`\Lambda(end) - \Lambda(start)` on ``[start, end]``. |
+| `ipp_sample_inversion` | function | Exact inversion sampling when :math:`\Lambda^{-1}` is available. |
+| `ipp_sample_thinning` | function | Sample via Lewis–Shedler thinning with a static buffer. |
+| `ipp_spatial_intensity` | function | Pointwise intensity ``λ(s) = exp(log_intensity_fn(s))``. |
+| `ipp_spatial_log_prob` | function | Log-likelihood of an observed inhomogeneous spatial pattern. |
+| `ipp_spatial_predict_count` | function | Expected count over a sub-domain ``A``. |
+| `ipp_spatial_sample_thinning` | function | Lewis–Shedler thinning sampler with a static buffer. |
+| `ipp_spatiotemporal_chi_square_gof` | function | Pearson :math:`\chi^2` statistic from binned residuals. |
+| `ipp_spatiotemporal_intensity` | function | Evaluate ``λ(s, t) = exp(log λ(s, t))`` on a batch of events. |
+| `ipp_spatiotemporal_intensity_surface_at_time` | function | Evaluate ``λ(s, t)`` on a tensor-product spatial grid at fixed ``t``. |
+| `ipp_spatiotemporal_log_prob` | function | Janossy log-likelihood :math:`\sum_i \log \lambda(s_i, t_i) - \Lambda`. |
+| `ipp_spatiotemporal_marginal_spatial_intensity` | function | Compute :math:`\lambda_S(s) = \int_{t_0}^{t_1} \lambda(s, t)\, dt`. |
+| `ipp_spatiotemporal_marginal_temporal_intensity` | function | Compute :math:`\lambda_T(t) = \int_D \lambda(s, t)\, ds`. |
+| `ipp_spatiotemporal_pearson_residuals` | function | Pearson residuals on a tensor-product space-time grid. |
+| `ipp_spatiotemporal_predict_count` | function | Mean and variance of the Poisson count over the integration domain. |
+| `ipp_spatiotemporal_sample_thinning` | function | Lewis–Shedler thinning on ``D × [t_0, t_1)``. |
+| `ipp_survival` | function | :math:`S(t\|s) = \exp(-[\Lambda(t) - \Lambda(s)])` for ``t >= s``. |
+| `ks_statistic_exp1` | function | Two-sided Kolmogorov–Smirnov statistic against ``Exp(1)``. |
+| `marks_log_prob` | function | Sum of ``log f(mᵢ \| tᵢ, Hᵢ)`` over real events. |
+| `mmpp_forward_filter` | function | Log-likelihood of thinned MMPP events and the filtered state at ``T``. |
+| `mmpp_no_event_log_prob` | function | Log-probability of no event in the next ``horizon``: ``log π exp(τ (G − Λ)) 1``. |
+| `mmpp_sample` | function | Sample an MMPP on ``[0, T]`` by uniformisation. |
+| `qq_exp1_quantiles` | function | Theoretical vs empirical quantiles against ``Exp(1)`` for a QQ plot. |
+| `renewal_cumulative_hazard` | function | :math:`\Lambda(\tau) = -\log S(\tau) = -\log(1 - F(\tau))`. |
+| `renewal_expected_count` | function | Expected number of events on ``[0, T]`` via the renewal equation. |
+| `renewal_hazard` | function | Hazard of the inter-event distribution: :math:`h(\tau) = f(\tau)/S(\tau)`. |
+| `renewal_intensity` | function | Conditional intensity :math:`\lambda^*(t) = h(t - t_{N(t)})`. |
+| `renewal_inter_event_log_prob` | function | Log density of an inter-event gap: ``log f(τ)``. |
+| `renewal_log_prob` | function | Log-likelihood of an observed renewal-process sequence. |
+| `renewal_ogata_intensity_fn` | function | Build a ``(t, history) -> λ*(t)`` closure usable by thinning samplers. |
+| `renewal_sample` | function | Sample a renewal-process event sequence by accumulating gaps. |
+| `renewal_survival` | function | ``S(τ) = 1 − F(τ)`` clipped to be non-negative. |
+| `retention_compensator` | function | Compute the retention compensator via trapezoid quadrature. |
+| `sample_marks_at_times` | function | Draw marks ``mᵢ ~ f(· \| tᵢ, Hᵢ)`` at each observed time. |
+| `sample_spatial_marks_at_locations` | function | Draw marks ``mᵢ ~ f(· \| sᵢ)`` at every location. |
+| `sample_spatiotemporal_marks` | function | Draw marks :math:`m_i \sim f(\cdot \mid s_i, t_i)` at every event. |
+| `spatial_marks_log_prob` | function | Sum of ``log f(mᵢ \| sᵢ)`` over real events. |
+| `spatiotemporal_marks_log_prob` | function | Sum of :math:`\log f(m_i \mid s_i, t_i)` over real events. |
+| `stpp_hawkes_compensator` | function | Closed-form compensator :math:`\Lambda` of the ETAS Hawkes process. |
+| `stpp_hawkes_intensity` | function | Conditional intensity :math:`\lambda^*(s, t)` of the ETAS Hawkes process. |
+| `stpp_hawkes_lambda_max` | function | Adaptive upper bound :math:`\bar\lambda = \mu + N \alpha \beta k_s(0)`. |
+| `stpp_hawkes_log_prob` | function | Log-likelihood :math:`\sum_i \log \lambda^*(s_i, t_i) - \Lambda`. |
+| `stpp_hawkes_sample` | function | Ogata-style spatiotemporal thinning sample. |
+| `thinning_retention_log_prob` | function | Sum of ``log p(tᵢ \| Hᵢ, mᵢ)`` over retained events. |
+| `thinning_sample` | function | Sample a history-dependent temporal point process via Ogata thinning. |
+| `time_rescaling_residuals` | function | Rescaled inter-event times under the compensator. |
+| `unit_ball_volume` | function | Volume of the unit ``ℝᵈ`` ball: :math:`V_d = \pi^{d/2}/\Gamma(d/2+1)`. |
 
 ### `pyrox_xtreme.simulations`
 

@@ -99,7 +99,9 @@ UPSTREAM_BLURB: dict[str, str] = {
     "xrtoolz-ops": "Composable operators for Earth System Data Cubes (xrops).",
     "xrtoolz-products": "Archive readers (CMEMS, CDS, AEMET) and the CF registry.",
     # GeoNumerics
-    "gaussx": "Structured linear algebra and Gaussian primitives on lineax.",
+    "gaussx-sketch": "Randomized sketches and low-rank factorisations.",
+    "gaussx-linalg": "Structured linear operators, solves and strategies on lineax.",
+    "gaussx-infer": "Gaussian inference: densities, GPs, state space, ensembles.",
     "gridax": "Structured grids, masks and the finite-volume operators on them.",
     "spectraldiffx": "Pseudospectral differentiation, filters and PDE solvers.",
     "functax": "Function approximation: bases, quadrature rules, interpolation.",
@@ -113,7 +115,8 @@ UPSTREAM_BLURB: dict[str, str] = {
     "kernellib": "Covariance kernels and scalable kernel methods on gaussx.",
     "filterax": "Differentiable ensemble Kalman filters and smoothers.",
     "vardax": "Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.",
-    "gauss-flows": "Gaussianization (RBIG) and normalizing flows.",
+    "gauss-flows-maps": "Invertible and conditioned maps: bijections, surjections.",
+    "gauss-flows-models": "Gaussianization (RBIG) and normalizing flows, filters.",
     "pyrox": "Equinox modules with NumPyro sample and param sites.",
     "pyrox-gp": "Gaussian processes for pyrox.",
     "pyrox-lgm": "Latent Gaussian models for pyrox.",
@@ -127,12 +130,16 @@ UPSTREAM_BLURB: dict[str, str] = {
     "radtrax": "Differentiable radiative transfer for methane remote sensing.",
     "sesmax": "The sesmax workspace in one install; an umbrella that holds no code.",
     "sesmax-core": "Simple Earth-system models: state, terms, steppers, forcing.",
+    "sesmax-param": "The parametric part of a model: forcing, bases and priors.",
     "sesmax-ocean": "Simple ocean models: shallow water and quasi-geostrophic.",
     "sesmax-experiment": "What is done with a model: runs, monitors, checkpoints.",
 }
 
 NUMERICS: dict[str, list[str]] = {
-    "gaussx": ["gaussx"],
+    # gaussx is a workspace of three packages; the thin `gaussx` re-exports them
+    "gaussx-sketch": ["gaussx_sketch"],
+    "gaussx-linalg": ["gaussx_linalg"],
+    "gaussx-infer": ["gaussx_infer"],
     "gridax": [
         "gridax",
         *(
@@ -158,10 +165,12 @@ NUMERICS: dict[str, list[str]] = {
             for sub in (
                 "basis",
                 "diffops",
+                "filter",
                 "geometry",
                 "interp",
                 "project",
                 "quad",
+                "transfer",
                 "transform",
             )
         ),
@@ -174,7 +183,16 @@ NUMERICS: dict[str, list[str]] = {
         "integrix",
         *(
             f"integrix.{sub}"
-            for sub in ("adapt", "adjoint", "expect", "march", "rule", "scan")
+            for sub in (
+                "adapt",
+                "adjoint",
+                "expect",
+                "green",
+                "march",
+                "operator",
+                "rule",
+                "scan",
+            )
         ),
     ],
     # geophysix and radiomax export only their errors at the top level too
@@ -238,7 +256,20 @@ GEOML: dict[str, list[str]] = {
         "filterax.pipekit",
     ],
     "vardax": ["vardax"],
-    "gauss-flows": ["gauss_flows"],
+    # gauss_flows reaches every name through a public module
+    "gauss-flows-maps": [
+        "gauss_flows_maps.bijections",
+        "gauss_flows_maps.surjections",
+        "gauss_flows_maps.conditioning",
+        "gauss_flows_maps.sphere",
+    ],
+    "gauss-flows-models": [
+        "gauss_flows_models.flows",
+        "gauss_flows_models.filters",
+        "gauss_flows_models.distributions",
+        "gauss_flows_models.inference",
+        "gauss_flows_models.info_theory",
+    ],
     "pyrox": ["pyrox", "pyrox.inference"],
     "pyrox-gp": ["pyrox_gp"],
     "pyrox-lgm": ["pyrox_lgm"],
@@ -250,6 +281,8 @@ GEOML: dict[str, list[str]] = {
         "pyrox_xtreme.distributions",
         "pyrox_xtreme.extraction",
         "pyrox_xtreme.point_processes",
+        "pyrox_xtreme.point_processes.operators",
+        "pyrox_xtreme.point_processes.primitives",
         "pyrox_xtreme.primitives",
         "pyrox_xtreme.simulations",
     ],
@@ -306,16 +339,34 @@ GEOMODELS: dict[str, list[str]] = {
                 "component",
                 "da",
                 "domain",
+                "fields",
                 "flows",
                 "forcing",
                 "gfd",
+                "guards",
                 "io",
                 "operators",
                 "scales",
                 "solvers",
                 "terms",
-                "testing",
                 "train",
+                "validation",
+                "vertical",
+            )
+        ),
+    ],
+    "sesmax-param": [
+        "sesmax_param",
+        *(
+            f"sesmax_param.{sub}"
+            for sub in (
+                "basis",
+                "da",
+                "error",
+                "forcing",
+                "multiscale",
+                "parameterizations",
+                "priors",
             )
         ),
     ],
@@ -323,12 +374,30 @@ GEOMODELS: dict[str, list[str]] = {
         "sesmax_ocean",
         *(
             f"sesmax_ocean.{sub}"
-            for sub in ("eval", "forcing", "qg", "resolution", "spherical", "swm")
+            for sub in (
+                "basins",
+                "checks",
+                "errors",
+                "eval",
+                "forcing",
+                "initial_conditions",
+                "observables",
+                "priors",
+                "qg",
+                "resolution",
+                "scenarios",
+                "spherical",
+                "swm",
+                "terms",
+            )
         ),
     ],
     "sesmax-experiment": [
         "sesmax_experiment",
-        *(f"sesmax_experiment.{sub}" for sub in ("checkpoint", "monitor", "run")),
+        *(
+            f"sesmax_experiment.{sub}"
+            for sub in ("checkpoint", "components", "monitor", "problem", "run", "sim")
+        ),
     ],
 }
 
@@ -373,7 +442,17 @@ _GP_KERNEL = (
     "pyrox-gp's kernel is kernellib's with priors and guides on its"
     " hyperparameters, and freezes into the kernellib kernel of the same name"
 )
+_NN_LAYER = (
+    "pyrox_nn's layer is a PyroxModule around geonnax's layer of the same name,"
+    " with priors on its weights"
+)
 ALLOWED_SHARED_NAMES: dict[str, str] = {
+    "DenseRank1": _NN_LAYER,
+    "LayerNormEnsemble": _NN_LAYER,
+    "MCSigmoidDenseFA": _NN_LAYER,
+    "MCSoftmaxDenseFA": _NN_LAYER,
+    "MultiHeadAttentionBE": _NN_LAYER,
+    "RandomFeatureGaussianProcess": _NN_LAYER,
     "BernoulliLikelihood": _GP_LIKELIHOOD,
     "GaussianLikelihood": _GP_LIKELIHOOD,
     "HeteroscedasticGaussianLikelihood": _GP_LIKELIHOOD,
@@ -416,8 +495,9 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
         " the input warp x - offset of a kernel."
     ),
     "Squeeze": (
-        "pipekit_array.Squeeze drops named length-1 dims; gauss_flows.Squeeze is"
-        " a volume-preserving bijection that trades spatial extent for channels."
+        "pipekit_array.Squeeze drops named length-1 dims;"
+        " gauss_flows_maps.bijections.Squeeze is a volume-preserving bijection"
+        " that trades spatial extent for channels."
     ),
     "compose": (
         "pipekit_ops.compose composes operators right to left;"
@@ -503,29 +583,29 @@ _GRIDAX = "gridax's function on a C-grid beside another library's on something e
 _DIFFOPS = (
     "gridax's on a C-grid, functax.diffops' on a function and kernellib's on a kernel"
 )
-_TOY_MODELS = "toy models in both sesmax_core.testing and vardax"
 _TRANSFORMS = (
     "moved from spectraldiffx to functax.transform (spectraldiffx#166);"
     " spectraldiffx keeps its own copy"
 )
-_NN_LAYERS = "layers in both geonnax and pyrox-nn"
+_SESMAX_ERRORS = (
+    "sesmax_ocean.errors' own exception beside another library's (sesmax#433)"
+)
 _SAME_NAME = "different objects under one name in several GeoML and GeoStack libraries"
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
 _PLUME_PUFF = "the same name in plumax's plume and puff models"
-_RADTRAX_MF = (
-    "the matched-filter operators moved from geoops to radtrax.geo; geoops keeps"
-    " its copy until geotoolz#482 removes it"
+_SESMAX_PROBLEM = (
+    "sesmax_experiment.problem's name beside another library's; the module failed"
+    " to import before pipekit-array 0.3.4, so the index never listed it"
 )
-_PLUMAX_LOGQUAD = (
-    "deprecated plumax.population aliases forwarding to integrix.expect"
-    " (plumax#253), until plumax#283 removes them"
-)
-_TRACERAX = "moves from plumax to tracerax when plumax switches (tracerax#12)"
-_DIVERGENCES = "Gaussian divergences in both gauss_flows and gaussx"
+_DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
     "numerics": {
+        "Box": (
+            "integrix.expect's uniform probability measure on a box beside"
+            " tracerax.advect's half-open spatial box (tracerax#89)"
+        ),
         "CapacitanceSolver": _NUMERICS,
         "MultigridSolver": _NUMERICS,
         "Scheme": "functax.interp's interpolation scheme, gridax.schemes' stencil one",
@@ -533,6 +613,11 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "ChebyshevTransform2D": _TRANSFORMS,
         "SphericalHarmonicTransform": _TRANSFORMS,
         "build_capacitance_solver": _NUMERICS,
+        "push_forward": (
+            "argminax.curvature's map out of whitened coordinates beside"
+            " argminax.solve's linearisation through a reparametrisation"
+            " (argminax#119)"
+        ),
         "cell_area": (
             "functax.quad's quadrature rule of a grid beside geophysix.earth's areas"
             " on the ellipsoid"
@@ -554,28 +639,22 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
     },
     "geoml": {
         "ApplyMask": _GRIDAX,
-        "Augment": "different objects in gauss_flows and xrtoolz",
+        "Augment": "different objects in gauss_flows_maps and xrtoolz",
         "Axis": "functax.geometry.Axis beside pipekit-evaluate's evaluation Axis",
         "Cubic": _FX_KERNELS,
-        "DenseRank1": _NN_LAYERS,
         "Difference": _GRIDAX,
         "Graph": "kernellib's Graph beside pipekit's operator Graph",
         "Identity": "functax.interp.Identity beside geoops' Identity operator",
         "ImplicitAdjoint": _VARDAX,
         "Kernel": "functax.interp's RBF kernel protocol beside pyrox-gp's Kernel",
         "Kronecker": "Kronecker structures in both gaussx and pyrox-lgm",
-        "LayerNormEnsemble": _NN_LAYERS,
         "Linear": _FX_KERNELS,
         "LinearBasis": "functax.interp.LinearBasis beside vardax's LinearBasis",
         "LinearObs": _VARDAX,
-        "MCSigmoidDenseFA": _NN_LAYERS,
-        "MCSoftmaxDenseFA": _NN_LAYERS,
-        "MultiHeadAttentionBE": _NN_LAYERS,
         "OrthogonalRandomFeatures": "random features in geonnax, kernellib, pyrox-nn",
         "Pick": "pipekit_ops' on a dict of outputs beside gridax.pipekit's on a tuple",
         "Prior": "different objects in pipekit-evaluate and vardax",
         "RBF": _FX_KERNELS,
-        "RandomFeatureGaussianProcess": _NN_LAYERS,
         "RecursiveCheckpointAdjoint": _VARDAX,
         "ReducedBasis": _VARDAX,
         "SphericalHarmonicTransform": "spherical harmonics, geonnax and spectraldiffx",
@@ -596,35 +675,19 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "where": "gridax.fields' on fields beside pipekit_array's on named carriers",
     },
     "geomodels": {
-        "AdaptiveWindowBackground": _RADTRAX_MF,
-        "ApplyAdaptiveMF": _RADTRAX_MF,
-        "ApplyClusterMF": _RADTRAX_MF,
-        "ColumnEnhancement": _RADTRAX_MF,
-        "DetectionThreshold": _RADTRAX_MF,
-        "EstimateCovEmpirical": _RADTRAX_MF,
-        "EstimateCovLowRank": _RADTRAX_MF,
-        "EstimateCovShrunk": _RADTRAX_MF,
-        "EstimateMean": _RADTRAX_MF,
-        "GMMClusterBackground": _RADTRAX_MF,
-        "LinearTargetFromObs": _RADTRAX_MF,
-        "MatchedFilter": _RADTRAX_MF,
-        "MatchedFilterPixel": _RADTRAX_MF,
-        "MatchedFilterSNR": _RADTRAX_MF,
-        "NonlinearTargetFromObs": _RADTRAX_MF,
-        "SBMP": _RADTRAX_MF,
-        "StreamingBackground": _RADTRAX_MF,
-        "ValidateMFInputs": _RADTRAX_MF,
-        "effective_sample_size": _PLUMAX_LOGQUAD,
-        "log_gauss_hermite": _PLUMAX_LOGQUAD,
-        "log_simpson": _PLUMAX_LOGQUAD,
-        "pareto_smoothed_log_weights": _PLUMAX_LOGQUAD,
+        "ConfigurationError": _SESMAX_ERRORS,
+        "Constants": (
+            "geophysix.constants' physical constants beside"
+            " sesmax_ocean.scenarios' constants of a basin (sesmax#433)"
+        ),
         "Diagnostics": _SAME_NAME,
         "Domain": _SAME_NAME,
+        "Gaussian": (
+            "pyrox_lgm's Gaussian likelihood beside sesmax_param.priors'"
+            " diagonal Gaussian prior of a leaf (sesmax#433)"
+        ),
+        "GeometryError": _SESMAX_ERRORS,
         "InstrumentSpec": _PORTED,
-        "ParticleState": _TRACERAX,
-        "langevin_step": _TRACERAX,
-        "Lorenz63": _TOY_MODELS,
-        "Lorenz96": _TOY_MODELS,
         "ModelOp": "geoops' ModelOp beside sesmax_core.operators' ModelOp",
         "PosteriorCovariance": (
             "functax.interp's kriging covariance beside plumax.les_fvm's"
@@ -638,6 +701,11 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "number_density": (
             "radtrax's in atm and cm⁻³, around geophysix.thermo's in Pa and m⁻³"
         ),
+        "Method": _SESMAX_PROBLEM,
+        "Result": _SESMAX_PROBLEM,
+        "Variational": _SESMAX_PROBLEM,
+        "Window": _SESMAX_PROBLEM,
+        "priors": _SESMAX_PROBLEM,
     },
 }
 

@@ -224,7 +224,7 @@ The class keeps its diffrax interface, so call sites do not change; finitevolX k
 
 ## Decisions and open questions
 
-Seven decided, two open. Each entry gives the position first, then the trade-off.
+Eight decided, two open. Each entry gives the position first, then the trade-off.
 
 Decisions 10 to 13, on integrals over space, are in [integrix: integrals over space](integrix_spatial.md); all four were decided on 10 Nov 2026.
 
@@ -263,6 +263,13 @@ Decisions 10 to 13, on integrals over space, are in [integrix: integrals over sp
 ### 9. Monte Carlo here or in pyrox?
 
 **Open.** Plain Monte Carlo and quasi-Monte Carlo expectations are integration and fit `integrix.expect`. Sampling from a posterior (MCMC, SVI) stays in NumPyro and pyrox; integrix only averages what they draw.
+
+### 14. Integral operators and Green's kernels: integrix's
+
+**Built (integrix v0.0.17), from decisions GS-D5, GS-D7 and GS-D9 of the [missing operators](../missing_operators.md) design (4 Dec 2026).** An integral operator sums a rule, so it belongs beside the kernel means and Bayesian quadrature in integrix rather than in functax (GS-O1).
+
+- **`integrix.operator`** ([integrix#139](https://github.com/jejjohnson/integrix/pull/139), [integrix#141](https://github.com/jejjohnson/integrix/pull/141), [integrix#142](https://github.com/jejjohnson/integrix/pull/142)): `IntegralOperator(kernel, rule, targets)` applies 𝒦 on the existing `KernelLike` protocol in blocks of targets, with `adjoint`, `weighted_adjoint` and a lineax view; `convolution` applies a translation-invariant kernel on a grid by FFT; `solve_second_kind` solves u − λ𝒦u = f matrix-free and returns a `SecondKindSolution` with its Nyström interpolant; `VolterraOperator` is the causal operator with an exponential kernel, applied by an associative scan, with `atoms` for point masses and `causal_quadrature` for any other kernel (GS-D9). integrix never imports kernellib and never names a function `nystrom`, since kernellib's landmark Nyström is a different method (GS-D5).
+- **`integrix.green`** ([integrix#140](https://github.com/jejjohnson/integrix/pull/140)): `PoissonGreen`, `ScreenedPoissonGreen` and `HeatGreen`, free-space kernels with a length or a diffusivity as their only parameter, each with an exact or second-order cell average, and `green_operator`, which uses that average where a target coincides with a node and nothing more singular (GS-O3). The Gaussian plume kernel is physics and stays in plumax as `ColumnPlumeKernel` (GS-D7).
 
 ## Roadmap
 

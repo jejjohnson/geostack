@@ -17,7 +17,7 @@ may exist already, and the write-up builds on it.
 
 | Content | Page |
 |---|---|
-| Motivation, related work, problem statement | `docs/notes/background.md` |
+| Motivation and problem statement | `docs/why.md` (the science); the software gaps are in `docs/overview.md` |
 | Approach, model, training procedure, evaluation protocol | `docs/notes/methods.md` |
 | How to install and run the experiments | `docs/tutorials/getting_started.md` |
 | Results, ablations, discussion | a new page, e.g. `docs/notes/results.md` |

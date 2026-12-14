@@ -27,6 +27,8 @@ results together, and MyST docs write it up. Anything a script or a
 notebook needs twice goes upstream into the library that owns the concept,
 not into a local package.
 
+The stack's lenses, courses, applications and knowledge base live in their own repository, [geoknowledge](https://github.com/jejjohnson/geoknowledge), and its site; pages here link to them with cross-site references, `[text](xref:geoknowledge#label)`, resolved through `references` in `myst.yml`.
+
 | Path | Owns |
 |---|---|
 | `references/<layer>/` | Git submodules of the libraries geostack builds on, one folder per layer (`geostack/`, `numerics/`, `geoml/`, `geomodels/`; see "The layers"). Installed into pixi from there (`pixi.toml`): GeoStack in every environment, the other layers in their own environments. Read them for the real API; change them upstream, never here |
@@ -37,14 +39,14 @@ not into a local package.
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
-| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards and the three `style-*` house styles), and the contract cards geostack holds for libraries that ship none |
+| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers
 
 | Layer | `references/…` | Libraries | pixi environment | Capability index |
 |---|---|---|---|---|
 | GeoStack | `geostack/` | pipekit, geotoolz (uv workspaces; members under `packages/`; geotoolz holds xrtoolz too), georeader | every environment (`default`) | [`docs/api/capabilities.md`](docs/api/capabilities.md) |
-| GeoNumerics | `numerics/` | gaussx, functax, argminax, integrix, geophysix, spectraldiffx, gridax (a workspace; the package is under `packages/`), radiomax, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
+| GeoNumerics | `numerics/` | gaussx (a workspace: gaussx-sketch, gaussx-linalg, gaussx-infer, and a thin gaussx that re-exports them), functax, argminax, integrix, geophysix, spectraldiffx, gridax (a workspace; the package is under `packages/`), radiomax, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
 | GeoML | `geoml/` | geonnax, kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox, -gauss, -xtreme, -gp, -lgm, -nn, -ssm), manipy | `geoml` | [`capabilities_geoml.md`](docs/api/capabilities_geoml.md) |
 | GeoModels | `geomodels/` | plumax, radtrax, sesmax (a workspace: sesmax, sesmax-core, sesmax-ocean, sesmax-experiment) | `geomodels` | [`capabilities_geomodels.md`](docs/api/capabilities_geomodels.md) |
 
@@ -100,7 +102,7 @@ fails on the next run, the next machine or in CI.
 
 | Tool | Used for | The rule it brings |
 |---|---|---|
-| **pixi** (`pixi.toml`, `pixi.lock`) | The runtime and CI environment: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second); extra environments `docs`, `jupyterlab`, `marimo`, and one per layer above GeoStack: `numerics`, `geoml`, `geomodels` (solve group `geo`, apart from the default solve) | CI's test, lint, type-check, DVC and docs workflows run through `pixi run`. A runtime dependency goes into `pixi.toml` and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `dependencies` in `pyproject.toml`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand. |
+| **pixi** (`pixi.toml`, `pixi.lock`) | The runtime and CI environment: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second); extra environments `docs`, `marimo`, `background` (for geoknowledge's background notebooks, which import the stack: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py` from a geoknowledge checkout), `viz` (Zarr, COG and vector viewing; solve group `viz`), `jupyterlab` and `jupyterlab-ai` (the server alone, no stack; every other environment is its kernel through pixi-kernel, see `docs/tutorials/jupyterlab.md`), and one per layer above GeoStack: `numerics`, `geoml`, `geomodels` (solve group `geo`, apart from the default solve) | CI's test, lint, type-check, DVC and docs workflows run through `pixi run`. A runtime dependency goes into `pixi.toml` and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `dependencies` in `pyproject.toml`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand. |
 | **uv** (`pyproject.toml`, `Makefile`) | The local developer loop: pytest, ruff, ty, pre-commit, the MyST CLI | The uv environment holds the tooling but not the upstream libraries, Hydra or DVC: lint, types and docs run with `make` / `uv run`; tests, the capability index and experiments with `pixi run` (`make test` / `make capabilities` call pixi). `uv.lock` is gitignored: `pixi.lock` is the lockfile of record. Always `uv run`, never the system Python. |
 | **Hydra** + **OmegaConf** (`configs/`) | Every setting of a run, composed from config groups and overridden on the command line | No hard-coded hyperparameter, seed, split or path in a script; read it from `cfg`. Outputs the pipeline tracks go to fixed project-root paths (`get_original_cwd()`), not into Hydra's run directory. |
 | **hydra-zen** | Configs generated from Python signatures (`builds`, `make_config`, `ZenStore`) | The structured config is built from the class it configures (`builds(TheClass, populate_full_signature=True)`), so the two cannot drift apart. |
@@ -246,11 +248,11 @@ The step-by-step for each is a skill (see "Recipes").
 | `tests/test_skill_tree.py` | the skill tree at the pins: no cycle; a "Builds on" block that a repository's `SKILL.md` carries equals what `scripts/skill_tree.py` generates; skills, descriptions and contract cards stay within their budgets; no skill names a skill of a repository that is not below it; every repository that another builds on has a contract card, and each `package.name` a card writes is public; a library's copy of the shelf check equals `scripts/templates/skill_shelf.py`; `.claude-plugin/marketplace.json` is current |
 | `tests/test_shelf_check.py` | the shelf check that every library with a shelf carries (`scripts/templates/skill_shelf.py`): its gates SH-1 to SH-3 on a library of one module and of two |
 | `pixi-lock.yml` | on a feature branch whose `pixi.toml`, submodules or `capabilities.py` changed: regenerates `pixi.lock` and the indexes and commits them |
-| ruff (`make lint`), ty (`make typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `scripts/` |
+| ruff (`make lint`), ty (`make typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `scripts/`; `lint.yml` also runs `ruff format --check .`, which leaves Markdown alone so the docs' sketches keep their aligned shape comments |
 | `.pre-commit-config.yaml` (`make precommit`) | ruff, ruff-format, whitespace, YAML / JSON syntax, files over 5 MB |
 | `notebooks.yml` | `notebooks/*.py` parse; warns on committed `.ipynb` |
 | `dvc-check.yml` | `dvc status` and `dvc dag` run on PRs touching the pipeline |
-| `experiment-report.yml` | A PR comment with `dvc metrics diff`, `dvc params diff`, `dvc status` |
+| `experiment-report.yml` | A PR comment with `dvc metrics diff`, `dvc params diff`, `dvc status`, on PRs that touch the pipeline, its configs or its scripts |
 | `reproducibility.yml` | The whole pipeline (`dvc repro`) weekly and on demand |
 | `citation.yml` | `CITATION.cff` validates |
 | `conventional-commits.yml` | PR titles are Conventional Commits with a lowercase subject |
@@ -272,15 +274,16 @@ agent can read and follow them), and two read-only review checklists in
 | Reproduce the results, or debug a pipeline that does not reproduce | `reproduce-results` |
 | Write up methods and results in the MyST docs, cite, update `CITATION.cff` | `write-up-results` |
 | Verify before a PR | `pre-pr-check` |
-| Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`) |
+| Review a change | `geostack-review` (+ the read-only `.claude/agents/reuse-reviewer.md` and `reproducibility-reviewer.md`); in any stack repository, `review`, in `plugins/geostack/skills/`, with its seven reviewers in `plugins/geostack/agents/` |
 | Write a squash commit message | `squash-commit` |
 | Write, rebuild or review the README of a stack library (vardax, argminax, …) | `repo-readme`, in `plugins/geostack/skills/` |
 | Draw, place or update the figures of a stack library's docs | `repo-docs-figures`, in `plugins/geostack/skills/` |
 | Plan, write or review the mathematical reference of a stack library's docs | `repo-math-reference`, in `plugins/geostack/skills/` |
+| Plan, port, write or review a stack library's tutorial series of executed notebooks | `repo-tutorials`, in `plugins/geostack/skills/` |
 | Write or review a stack library's design docs, a boundary or a decision record | `repo-design-docs`, in `plugins/geostack/skills/` |
 | Place data, a method or a next step on the stack's three axes | `data-levels`, `modeling-cycle`, `six-step-cycle`, in `plugins/geostack/skills/` |
 | Write or review Python, maths notation or pseudocode in a stack library | `style-python`, `style-math`, `style-code-sketch`, in `plugins/geostack/skills/` |
-| Open or link GitHub issues | `create-gh-issue`, `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
+| Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
 A research project is not a library other projects build on, so the
 template ships no downstream plugin or `llms.txt`; the skills above are for
@@ -291,8 +294,9 @@ geostack does publish one thing for other projects: the skill tree.
 each with the plugins of the libraries it builds on, and geostack's own
 plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
 `modeling-cycle`, `six-step-cycle`), the `repo-readme`,
-`repo-docs-figures`, `repo-math-reference` and `repo-design-docs` standards, and the
-`style-python`, `style-math` and `style-code-sketch` house styles). It is generated
+`repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, and the
+`style-python`, `style-math` and `style-code-sketch` house styles, and the
+`review` skill with its seven reviewers). It is generated
 (`make skill-tree`); the design is
 [`docs/design/skill_tree.md`](docs/design/skill_tree.md).
 
@@ -346,9 +350,9 @@ Run one test with `uv run pytest tests/test_capabilities.py -v -o addopts=`.
 
 ### Test tiers
 
-- No markers are registered: every test runs everywhere. CI ("CI",
-  `ci.yml`) runs `pixi run test` (`pytest -v` with the coverage `addopts`)
-  on Ubuntu and macOS, uploads `coverage.xml` and gates nothing on it.
+- Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`make test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page; a design page records a decision, often about code that has since merged upstream, so they are skipped unless asked for with `--prototypes` (`make test-prototypes`) and never run in CI. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
+- CI ("CI", `ci.yml`) runs `pytest -v` with the coverage `addopts` on Ubuntu, and on macOS too for pushes to `main`; it uploads `coverage.xml` and gates nothing on it. A PR runs only the test files whose area it changes (`tests/areas.py` maps each test file to the paths it reads; a test that reads a new path adds it there), and a PR in the middle of a stack runs the unit tier only. "What Runs On A Pull Request" in `CONTRIBUTING.md` lists every workflow's trigger.
+- A check over the whole stack reads each source file once per run (`skill_shelf.file_facts`, `dependency_graph._file_imports`); a new one reuses them rather than parsing the submodules again.
 - `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any
   other warning into a failure; `xfail_strict = true`.
 - Keep tests fast and offline. A test that needs data, a network or minutes

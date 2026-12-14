@@ -39,11 +39,11 @@ argminax is small, new, and extends another library's protocols, so most of what
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Solvers and adjoints | ② ④ | ML | `argminax.solve` 11, `argminax.adjoint` 3, `argminax.exceptions` 3, `argminax` 1 | 18 |
+| Solvers and adjoints | ② ④ | ML | `argminax.solve` 15, `argminax.adjoint` 6, `argminax.exceptions` 3, `argminax` 1 | 25 |
 | Curvature | ⓪ ③ | numerics, ML | `argminax.curvature` 7 | 7 |
 | Diagnostics | ④ | ML | `argminax.diagnose` 6 | 6 |
 | Bayesian learning rule | ② ④ | ML | `argminax.blr` 12 | 12 |
-| **All** | | | | **43** |
+| **All** | | | | **50** |
 <!-- shelf:units:end -->
 :::
 
@@ -54,8 +54,11 @@ argminax is small, new, and extends another library's protocols, so most of what
 | Dependent package | Names used | Solvers and adjoints | Curvature | Diagnostics | Bayesian learning rule |
 |---|---|---|---|---|---|
 | vardax | 6 | 5 | 1 | 0 | 0 |
+| sesmax-experiment | 4 | 1 | 1 | 2 | 0 |
 | pyrox-nn | 3 | 0 | 1 | 2 | 0 |
+| pyrox-gp | 2 | 2 | 0 | 0 | 0 |
 | pyrox-lgm | 2 | 2 | 0 | 0 | 0 |
+| pyrox-ssm | 2 | 2 | 0 | 0 | 0 |
 | plumax | 1 | 0 | 1 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
@@ -98,8 +101,11 @@ Its `AGENTS.md` puts the boundary in one line, "one step is gaussx's; the loop i
 | Dependent package | Cards | Also uses |
 |---|---|---|
 | vardax | Solvers and adjoints (subclasses `KStep`) | Curvature (1) |
+| sesmax-experiment | none | Solvers and adjoints (1); Curvature (1); Diagnostics (2) |
 | pyrox-nn | none | Curvature (1); Diagnostics (2) |
+| pyrox-gp | none | Solvers and adjoints (2) |
 | pyrox-lgm | none | Solvers and adjoints (2) |
+| pyrox-ssm | none | Solvers and adjoints (2) |
 | plumax | none | Curvature (1) |
 <!-- shelf:cards:end -->
 :::

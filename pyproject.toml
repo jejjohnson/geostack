@@ -1,6 +1,6 @@
 [project]
 name = "geostack"
-version = "0.2.7"
+version = "0.3.0"
 description = "A JAX-native research software stack for geophysical modeling, inference and data assimilation"
 requires-python = ">=3.12"
 dependencies = [
@@ -46,6 +46,11 @@ exclude = [
     ".claude/**/evals/*/files/",
 ]
 
+[tool.ruff.format]
+# The Python sketches in the docs and skills keep their aligned shape comments
+# (style-code-sketch), which the formatter would collapse; ruff check still reads them.
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["E402", "E721", "E731", "E741", "F722"]
@@ -72,7 +77,11 @@ unresolved-import = "ignore"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--cov=scripts --cov-report=term-missing --cov-report=xml:coverage.xml"
+addopts = "--strict-markers --cov=scripts --cov-report=term-missing --cov-report=xml:coverage.xml"
+markers = [
+    "pins: checks this repository against the libraries at their submodule pins (skipped when the submodules are not checked out)",
+    "prototype: reruns a design page's prototype script and compares what it prints with the page (runs only with --prototypes)",
+]
 filterwarnings = ["error", "ignore::DeprecationWarning"]
 xfail_strict = true
 

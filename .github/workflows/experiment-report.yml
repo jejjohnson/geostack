@@ -1,7 +1,23 @@
 name: Experiment Report
 
+# The DVC metrics, params and status only change with the pipeline, so the
+# comment is posted only on a PR that touches it: dvc.yaml, its lock and
+# pointers, and every stage's cmd, deps and params as dvc.yaml lists them
+# (keep the two in step when a stage is added).
 on:
   pull_request:
+    paths:
+      - "dvc.yaml"
+      - "dvc.lock"
+      - "**/*.dvc"
+      - "configs/**"
+      - "scripts/**"
+      - "results/metrics/**"
+      - "docs/design/prototypes/**"
+      - "notebooks/sar_terrain_correction.py"
+      - "pixi.lock"
+      - "references/**"
+      - ".github/workflows/experiment-report.yml"
 
 jobs:
   report:
@@ -9,7 +25,7 @@ jobs:
     permissions:
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
           fetch-depth: 0
@@ -30,6 +46,6 @@ jobs:
           pixi run dvc status >> report.md || echo "DVC status unavailable." >> report.md
         continue-on-error: true
       - name: Comment on PR
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           path: report.md

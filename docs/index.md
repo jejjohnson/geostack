@@ -8,7 +8,7 @@ GeoStack is a vertically integrated, JAX-native research software stack for geop
 
 geostack has no package of its own. The scripts and notebooks here compose the libraries it builds on ([pipekit](https://github.com/jejjohnson/pipekit), [geotoolz](https://github.com/jejjohnson/geotoolz), which holds xrtoolz too, and [georeader](https://github.com/spaceml-org/georeader)), which are pinned as git submodules under `references/`. So any reusable code goes into those libraries.
 
-::::{grid} 1 1 3 3
+::::{grid} 1 2 2 4
 
 :::{card} Overview
 :link: overview.md
@@ -26,6 +26,12 @@ reproducibility artifacts.
 :link: api/capabilities.md
 Every public name in the libraries GeoStack builds on. Search it before
 writing new code.
+:::
+
+:::{card} GeoKnowledge
+:link: https://jejjohnson.github.io/geoknowledge/
+The lenses, the courses, the applications and the knowledge base, on a
+site of their own.
 :::
 ::::
 

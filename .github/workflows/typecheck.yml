@@ -1,9 +1,16 @@
 name: Type Check
 
+# ty checks scripts/ only, so a PR that changes nothing it reads skips it
 on:
   push:
     branches: [main]
   pull_request:
+    paths:
+      - "scripts/**"
+      - "pyproject.toml"
+      - "pixi.toml"
+      - "pixi.lock"
+      - ".github/workflows/typecheck.yml"
 
 permissions:
   contents: read
@@ -12,7 +19,7 @@ jobs:
   typecheck:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           submodules: true
       - uses: prefix-dev/setup-pixi@v0.8.1

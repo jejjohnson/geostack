@@ -35,6 +35,8 @@ pixi run dvc repro
 pixi run -e jupyterlab lab
 ```
 
+The server holds no stack; notebooks run in a kernel from another environment (`default`, `viz`, `numerics`, `geoml`, `geomodels`). See [JupyterLab and the viz environment](jupyterlab.md).
+
 ### Marimo
 
 ```bash

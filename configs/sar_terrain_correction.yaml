@@ -1,0 +1,50 @@
+# Settings of the Sentinel-1 terrain-correction notebook
+# (notebooks/sar_terrain_correction.py) and of the script that fetches its
+# inputs (scripts/fetch_sar_terrain_correction.py). The DVC stages
+# sar_terrain_correction_data and sar_terrain_correction declare every key
+# below as a param.
+scene:
+  # Planetary Computer sentinel-1-grd item: S1A, relative orbit 64, ascending,
+  # datatake 439864 (0x6B638), over Mount Rainier
+  item: S1A_IW_GRDH_1SDV_20240806T015404_20240806T015429_055086_06B638
+  pol: VV
+  stac_api: https://planetarycomputer.microsoft.com/api/stac/v1
+  sas_api: https://planetarycomputer.microsoft.com/api/sas/v1/token
+  # GRD lines and columns read beyond the window's footprint on the
+  # geolocation grid: relief up to 4.4 km moves a target by up to about 750
+  # columns towards the sensor
+  margin_lines: 300
+  margin_columns: 1000
+window:
+  # about 20 km × 20 km on OPERA's UTM grid, centred on the summit
+  centre_lon: -121.7604
+  centre_lat: 46.8529
+  half_size_m: 10000.0
+  # OPERA RTC-S1's posting; its UTM grids sit on multiples of it
+  pixel_m: 30.0
+  crs: EPSG:32610
+dem:
+  collection: cop-dem-glo-30
+  # read around the window, so terrain nearer the sensor can cast shadow into it
+  margin_m: 3000.0
+  datum: EGM2008
+opera:
+  # OPERA RTC-S1 bursts of the same datatake that cover the window
+  granules:
+    - OPERA_L2_RTC-S1_T064-135596-IW1_20240806T015418Z_20240806T104030Z_S1A_30_v1.0
+    - OPERA_L2_RTC-S1_T064-135597-IW1_20240806T015421Z_20240806T104030Z_S1A_30_v1.0
+  url: https://datapool.asf.alaska.edu/RTC/OPERA-S1
+  layers: [VV, mask]
+correct:
+  scheme: linear
+  # facets per DEM cell along each axis; null lets TerrainCorrect choose
+  upsample_default: null
+  upsample_coarse: 1
+compare:
+  # pixels whose γ⁰ is at or below this are left out of the dB statistics
+  gamma0_floor: 1.0e-6
+  histogram_range_db: [-6.0, 6.0]
+  histogram_bins: 120
+  map_range_db: [-25.0, 5.0]
+  # PhaseAlign's sub-pixel factor for the offset between the two γ⁰ maps
+  shift_upsample: 20

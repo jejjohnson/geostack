@@ -19,7 +19,8 @@
   <a href="docs/overview.md"><b>Overview</b></a> ·
   <a href="docs/api/capabilities.md"><b>Capability indexes</b></a> ·
   <a href="docs/api/dependency_graph.md"><b>Dependency graph</b></a> ·
-  <a href="docs/benchmarks_gallery.md"><b>Benchmarks</b></a>
+  <a href="docs/benchmarks_gallery.md"><b>Benchmarks</b></a> ·
+  <a href="https://jejjohnson.github.io/geoknowledge/"><b>GeoKnowledge</b></a>
 </p>
 
 **A JAX-native research stack for geophysical modeling, inference and data assimilation.**
@@ -32,6 +33,12 @@ the experiments and the write-up. It has no package of its own; thin
 scripts and notebooks compose the libraries, Hydra configs hold every
 setting, a DVC pipeline ties data, code and results together, and MyST
 writes it up.
+
+What the stack teaches and knows lives next door, in
+[GeoKnowledge](https://github.com/jejjohnson/geoknowledge)
+([site](https://jejjohnson.github.io/geoknowledge/)): the five lenses, the
+courses, the applications and their campaigns, and the knowledge base, a
+grammar of geoscience problems whose entries link back to the code here.
 
 <p align="center">
   <img alt="The stack in four layers between external foundations at the bottom and external orchestration and serving at the top: Core (maths and plumbing that know no geography) at the bottom, then GeoNumerics (numerics), GeoStack (data), GeoML (learning and inference) and GeoModels (physics) on top; imports point down" src="docs/images/overview/tier_stack.svg" width="100%">
@@ -94,7 +101,7 @@ walks a running example through each row, from detector counts to heatwave retur
 | | [kernellib](https://github.com/jejjohnson/kernellib) | Covariance kernels and scalable kernel methods |
 | | [filterax](https://github.com/jejjohnson/filterax) | Differentiable ensemble Kalman filters and smoothers |
 | | [vardax](https://github.com/jejjohnson/vardax) | Variational data assimilation (BLUE/OI, 3D-Var, 4D-Var, …) |
-| | [gauss_flows](https://github.com/jejjohnson/gauss_flows) | Gaussianization (RBIG) and normalizing flows |
+| | [gauss_flows](https://github.com/jejjohnson/gauss_flows) | Gaussianization (RBIG) and normalizing flows (gauss-flows-models), on invertible maps that Core libraries share (gauss-flows-maps, Core tier 1) |
 | | [pyrox](https://github.com/jejjohnson/pyrox) | Equinox + NumPyro: GPs, Bayesian NNs, latent Gaussian models, state-space models, Gaussian distributions, extremes (`pyrox`, `-gp`, `-lgm`, `-nn`, `-ssm`, `-gauss`, `-xtreme`) |
 | **GeoModels** · physics | [plumax](https://github.com/jejjohnson/plumax) | Plume transport: Gaussian plume and puff, Lagrangian, LES |
 | | [radtrax](https://github.com/jejjohnson/radtrax) | Differentiable radiative transfer for methane remote sensing |
@@ -126,7 +133,7 @@ run on both:
   <img alt="The repositories in five layer bands, with edges pointing down from each repository to those it depends on or imports" src="docs/images/overview/dependency_graph.svg" width="100%">
 </p>
 
-22 repositories, 47 packages and 75 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+22 repositories, 54 packages and 84 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -183,7 +190,9 @@ make install                      # the uv developer loop and pre-commit hooks
 | `geoml` | + GeoNumerics, GeoML | `pixi run -e geoml …` |
 | `geomodels` | + GeoNumerics, GeoML, GeoModels | `pixi run -e geomodels …` |
 | `docs` | MyST | `pixi run -e docs docs-build` |
-| `jupyterlab`, `marimo` | notebooks | `pixi run -e jupyterlab lab`, `pixi run -e marimo marimo-edit` |
+| `viz` | GeoStack + Zarr, COG and vector viewing (lonboard, JupyterGIS, leafmap, icechunk, obstore) | a kernel for `jupyterlab` |
+| `jupyterlab`, `jupyterlab-ai` | the JupyterLab server and IDE extensions, no stack; kernels from the environments above ([guide](docs/tutorials/jupyterlab.md)) | `pixi run -e jupyterlab lab` |
+| `marimo` | marimo notebooks | `pixi run -e marimo marimo-edit` |
 
 ## Working in the repo
 

@@ -525,6 +525,14 @@ The rule to police is that only `functax.geometry.affine` and its backend helper
 - **Rejected: JAX required, with consumers gating functax behind their own `jax` extras.** geoarray would keep its own `to_pixel` for NumPy-only installs, so the duplicate decision 16 removes would stay.
 - **Rejected: a separate `functax-core` distribution.** It means two packages to release for four functions.
 
+### 18. Filter plans, grid transfer and the trace
+
+**Built (functax v0.0.18), from decisions GS-D1 to GS-D4 of the [missing operators](../missing_operators.md) design (4 Dec 2026).** functax holds the operators that change a function's representation, and integrix those that integrate against a measure (GS-D1). Three additions follow from that test.
+
+- **Filter plans** in `functax.filter` ([functax#217](https://github.com/jejjohnson/functax/pull/217)): `GaussianFilter`, `BoxFilter`, `Correlation` and `FFTFilter` each build a plan, `SeparableFilterPlan` or `FourierFilterPlan`, with a hand-written `adjoint` and a `self_adjoint` flag that is true for a symmetric kernel under the reflect, wrap or constant boundary without a mask (GS-D2). Reverse mode reaches `adjoint` through a linear Equinox primitive rather than a custom VJP, so forward mode works too. The plans need the `functax[jax]` extra and load lazily, so the NumPy-only base of decision 17 is unchanged.
+- **`functax.transfer`**, a new public module ([functax#215](https://github.com/jejjohnson/functax/pull/215)): `coarsen_grid` refuses an axis that does not nest and names the padding, and a `Transfer` holds a prolongation P and both grids' cell volumes, so its restriction is R = M\_H⁻¹ Pᵀ M\_h and its Galerkin coarse operator R A\_h P (GS-D3). `interpolating_transfer` restricts a constant exactly at interior coarse nodes only; `conservative_transfer` keeps the integral on any rectilinear grid. The per-axis overlap bands become public in `functax.interp`.
+- **The trace** ([functax#216](https://github.com/jejjohnson/functax/pull/216)): `trace_plan(grid, curve)` is a plan from a grid onto the nodes of a `CurveRule`, bilinear by default, and `boundary_curve` gives a grid's boundary as such a rule (GS-D4). The flux through the curve stays `integrix.rule.integrate`.
+
 ## Roadmap
 
 Six waves, each a GitHub issue epic in the functax repository once it exists. Each wave ends a duplicate somewhere else in the stack; the order follows the imports, so geometry and bases land before anything that reads them.

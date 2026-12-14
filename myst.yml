@@ -11,6 +11,15 @@ project:
     '\gvect': '\boldsymbol{#1}'
     '\gmat': '\boldsymbol{#1}'
     '\op': '\mathrm{#1}'
+    '\rIn': '\textcolor{##1d6bb5}{#1}'
+    '\rExt': '\textcolor{##7a4cc2}{#1}'
+    '\rPar': '\textcolor{##a85d00}{#1}'
+    '\rCon': '\textcolor{##5b6672}{#1}'
+    '\rSta': '\textcolor{##0a7a6e}{#1}'
+    '\rEst': '\textcolor{##b02e74}{#1}'
+    '\rOut': '\textcolor{##2b7a30}{#1}'
+  references:
+    geoknowledge: https://jejjohnson.github.io/geoknowledge/
   toc:
     - file: docs/index.md
     - file: docs/overview.md
@@ -18,14 +27,18 @@ project:
       children:
         - file: docs/overview_examples.md
         - file: docs/benchmarks_gallery.md
+    - file: docs/why.md
     - title: GeoModels
       children:
         - file: docs/geomodels/package_boundaries.md
         - title: radtrax
           children:
+            - file: docs/geomodels/radtrax/00_beer_lambert.md
             - file: docs/geomodels/radtrax/01_column_retrieval.md
             - file: docs/geomodels/radtrax/02_mbmp.md
             - file: docs/geomodels/radtrax/03_design.md
+            - file: docs/geomodels/radtrax/04_automcu.md
+            - file: docs/geomodels/radtrax/05_snr_budget.md
         - title: esmax
           children:
             - title: ocean
@@ -44,12 +57,15 @@ project:
         - title: plumax
           children:
             - file: docs/geomodels/plumax/01_emission_rate.md
+            - file: docs/geomodels/plumax/02_persistency.md
     - title: Design
       children:
+        - file: docs/design/tech_stack.md
         - file: docs/design/vision.md
         - file: docs/design/case_studies.md
         - file: docs/design/geoarray.md
         - file: docs/design/labeled_lane.md
+        - file: docs/design/coordax_carriers.md
         - file: docs/design/pipekit_kernels.md
         - file: docs/design/operators.md
         - file: docs/design/operator_coupling.md
@@ -58,18 +74,22 @@ project:
         - file: docs/design/xrops_layer.md
         - file: docs/design/stack_levels.md
         - file: docs/design/stack_layer_map.md
+        - file: docs/design/probabilistic_numerics.md
+        - file: docs/design/missing_operators.md
+        - file: docs/design/operator_gaps.md
+        - file: docs/design/sar_geocoding.md
         - file: docs/design/kinds_and_roles.md
         - file: docs/design/skill_tree.md
         - file: docs/design/skill_shelf_recipe.md
         - file: docs/design/skill_tree_gaussx.md
         - file: docs/design/skill_tree_functax.md
+        - file: docs/design/skill_tree_integrix.md
         - file: docs/design/skill_tree_kernellib.md
         - file: docs/design/skill_tree_geotoolz.md
         - file: docs/design/skill_tree_pipekit.md
         - file: docs/design/skill_tree_argminax.md
         - title: Storage and catalogs
           children:
-            - file: docs/design/storage_formats.md
             - file: docs/design/l2_collections.md
             - file: docs/design/product_catalog.md
             - file: docs/design/recipe_registries.md
@@ -118,6 +138,25 @@ project:
                 - file: docs/design/libraries/pyrox_ssm.md
         - file: docs/design/esmax.md
         - file: docs/design/neural_fields.md
+        - file: docs/design/gauss_flows_conditioning.md
+        - file: docs/design/gauss_flows_gaussians.md
+        - file: docs/design/gauss_flows_monotone_maps.md
+        - file: docs/design/gauss_flows_reparametrisation.md
+        - file: docs/design/gauss_flows_layout.md
+        - file: docs/design/gaussx_layout.md
+        - title: geoapps
+          children:
+            - file: docs/design/geoapps_own_or_borrow.md
+            - file: docs/design/geoapps_methane_schema.md
+        - title: Extreme events framework
+          children:
+            - file: docs/design/extremes/extremes_point.md
+            - file: docs/design/extremes/extremes_classes.md
+            - file: docs/design/extremes/extremes_discovery.md
+            - file: docs/design/extremes/extremes_monitoring.md
+            - file: docs/design/extremes/extremes_attribution.md
+            - file: docs/design/extremes/extremes_analysis.md
+        - file: docs/design/artifacts_migration.md
         - file: docs/design/decisions.md
     - title: Reports
       children:
@@ -149,11 +188,11 @@ project:
             - file: docs/reports/18_neural_fields.md
     - title: Notes
       children:
-        - file: docs/notes/background.md
         - file: docs/notes/methods.md
     - title: Tutorials
       children:
         - file: docs/tutorials/getting_started.md
+        - file: docs/tutorials/jupyterlab.md
     - title: API Reference
       children:
         - file: docs/api/dependency_graph.md
@@ -168,3 +207,4 @@ site:
     logo: docs/assets/logo-light.svg
     logo_dark: docs/assets/logo-dark.svg
     favicon: docs/assets/icon.svg
+    style: docs/assets/geostack.css

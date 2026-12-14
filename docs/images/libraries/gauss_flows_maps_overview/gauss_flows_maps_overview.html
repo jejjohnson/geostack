@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gauss-flows-maps — every map carries its term</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1700px; }
+  #diagram .katex { font-size: 1.08em; }
+  #diagram .joint .katex { font-size: 1.15em; }
+  #diagram .term .eq .katex { font-size: 1.05em; }
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 262px 362px 482px 286px;
+    column-gap: 70px;
+    align-items: center;
+  }
+  .lane .node + .node { margin-top: 12px; }
+  .term { margin-top: 12px; }
+  .term .eq {
+    color: var(--ink-accent); text-align: center;
+    background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .joint { color: var(--ink-accent); margin: 2px 0 0; text-align: center; }
+  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0 2px; line-height: 1.45; }
+  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  .note.gf-first { margin-top: 4px; text-align: center; }
+  /* one card per public module: its name, its equation, its names */
+  .lane .gf-mod + .gf-mod { margin-top: 9px; }
+  .gf-mod { padding: 8px 12px; }
+  .gf-mod .name { display: flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+  .gf-mod .name code { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .gf-mod .form { font-size: 12.5px; font-weight: 500; color: var(--ink-accent); }
+  .base-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .slab {
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .slab .lib { font-weight: 700; font-size: 15px; }
+  .slab .what { margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gauss-flows-maps — every map carries its term</div>
+  <div class="subtitle">Each map returns its output with its term of the log-likelihood, and each constrained parameter is stored as a free leaf, so any flow, field or network can chain them.</div>
+
+  <div class="grid">
+    <!-- column 1: what you supply -->
+    <div class="lane find" id="lane-supply">
+      <div class="lane-head"><span class="verb">supply</span><span class="pkg">the inputs</span></div>
+      <div class="node">
+        <div class="name">one event <span class="m">\mathbf{x} \in \mathbb{R}^{D}</span></div>
+        <div class="desc">a map sees one event; <code>jax.vmap</code> runs a batch</div>
+      </div>
+      <div class="node">
+        <div class="name">a condition <span class="m">\mathbf{c} \in \mathbb{R}^{C}</span></div>
+        <div class="desc">optional: a time, a control, a class or a code</div>
+      </div>
+      <div class="node">
+        <div class="name">constrained values <span class="m">\theta</span></div>
+        <div class="desc">a scale above a floor, weights on a simplex, a Cholesky factor</div>
+      </div>
+      <div class="node">
+        <div class="name">an increasing <span class="m">f</span></div>
+        <div class="desc">a mixture CDF or a transformer with no closed-form inverse</div>
+      </div>
+    </div>
+
+    <!-- column 2: the one contract -->
+    <div class="lane compute" id="lane-idea">
+      <div class="lane-head"><span class="verb">one contract</span><span class="pkg">output and term</span></div>
+      <div class="joint"><span class="m">{\log p_{\mathrm{in}}(\mathbf{x}) \ge \mathbb{E}[\log p_{\mathrm{out}}(\mathbf{z}) + \mathcal{V}]}</span></div>
+      <div class="note gf-first">for <span class="m">\mathbf{z} = T(\mathbf{x}; \mathbf{c})</span>; <span class="m">\mathbb{E}</span> over a stochastic map&#39;s draw; equal when the map is exact</div>
+      <div class="term">
+        <div class="lbl">a bijection: exact, and inverted exactly</div>
+        <div class="eq"><span class="m">{\mathcal{V} = \log \lvert \det \mathbf{J}_T(\mathbf{x}; \mathbf{c}) \rvert}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a surjection or an injection: exact or a bound, flagged</div>
+        <div class="eq"><span class="m">{\mathcal{V} = \log q(\mathbf{x} \mid \mathbf{z}) \ \text{or} \ -\log q(\boldsymbol{\varepsilon} \mid \mathbf{x})}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a constrained parameter, stored as the free <span class="m">u</span></div>
+        <div class="eq"><span class="m">{\theta = g(u), \ \log g'(u) \ \text{in closed form}}</span></div>
+      </div>
+      <div class="note">a conditioned map starts as the unconditioned one, <span class="m">T(\mathbf{x}; \mathbf{c}) = T(\mathbf{x})</span> for every <span class="m">\mathbf{c}</span>, until training moves it</div>
+    </div>
+
+    <!-- column 3: one card per public module -->
+    <div class="lane cut" id="lane-modules">
+      <div class="lane-head"><span class="verb">gauss-flows-maps</span><span class="pkg">six public modules</span></div>
+      <div class="node gf-mod">
+        <div class="name"><code>bijections</code> <span class="form">couplings, marginal CDFs, rotations, norms</span></div>
+        <div class="desc"><code>AffineCoupling</code> · <code>MixtureGaussianCDF</code> · <code>HouseholderRotation</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>surjections</code> <span class="form">drop or add dimensions, with three flags</span></div>
+        <div class="desc"><code>Slice</code> · <code>Augment</code> · <code>SimpleAbsSurjection</code> · <code>VAE</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>conditioning</code> <span class="form"><span class="m">\mathbf{y} = \boldsymbol{\gamma}(\mathbf{c}) \odot \mathbf{h} + \boldsymbol{\beta}(\mathbf{c})</span>, from the identity</span></div>
+        <div class="desc"><code>Conditioner</code> · <code>AffineModulation</code> · <code>HyperLinear</code> · <code>zero_readout</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>reparam</code> <span class="form"><span class="m">\theta = g(u)</span> as a <code>paramax</code> leaf</span></div>
+        <div class="desc"><code>Reparametrised</code> · <code>Composed</code> · <code>CholeskyFactor</code> · <code>Simplex</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>monotone</code> <span class="form"><span class="m">f^{-1}(\tau)</span>, the root of <span class="m">f(x) - \tau</span></span></div>
+        <div class="desc"><code>monotone_inverse</code> · <code>Chandrupatla</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>sphere</code> <span class="form">between <span class="m">S^{D-1}</span> and its tangent planes</span></div>
+        <div class="desc"><code>expmap_sphere</code> · <code>logmap_sphere</code> · <code>tangent_basis</code></div>
+      </div>
+    </div>
+
+    <!-- column 4: what comes out -->
+    <div class="lane out" id="lane-out">
+      <div class="lane-head"><span class="verb">out</span><span class="pkg">layers to chain</span></div>
+      <div class="node solid">
+        <div class="name"><span class="m">\mathbf{z}</span> and its term <span class="m">\mathcal{V}</span></div>
+        <div class="desc">from <code>transform_and_log_det</code>, for one event</div>
+      </div>
+      <div class="node">
+        <div class="name"><span class="m">\mathbf{x}</span> back from <span class="m">\mathbf{z}</span></div>
+        <div class="desc">exact for a bijection; a draw where a surjection forgot</div>
+      </div>
+      <div class="node">
+        <div class="name">free leaves to optimise</div>
+        <div class="desc"><code>paramax.unwrap</code> gives the constrained values back</div>
+      </div>
+      <div class="node">
+        <div class="name">inverses with gradients</div>
+        <div class="desc">through the root, not the iterations</div>
+      </div>
+      <div class="node">
+        <div class="name">layers for other libraries</div>
+        <div class="desc">flows in gauss-flows-models, fields in geonnax, networks in pyrox-nn</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base-row">
+    <div class="slab">
+      <div class="lib">flowjax · equinox</div>
+      <div class="what">Every bijection is a flowjax <code>AbstractBijection</code> on one event, so it chains with flowjax's own.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">paramax</div>
+      <div class="what">Constrained parameters as <code>Parameterize</code> leaves; <code>unwrap</code> reads them.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">optimistix · lineax</div>
+      <div class="what">The root finds of <code>monotone_inverse</code>, with the implicit adjoint and a diagonal Jacobian tag.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">functax</div>
+      <div class="what">The monotone interpolants under <code>HistogramCDF</code>, the one stack library imported.</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  typeset(document);
+  document.fonts.ready.then(() => {
+    wire("lane-supply", "lane-idea", { label: "inputs", color: "#7b6bb5" });
+    wire("lane-idea", "lane-modules", { label: "kinds", color: "#cf9418" });
+    wire("lane-modules", "lane-out", { label: "layers", color: "#3f6fb5" });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>

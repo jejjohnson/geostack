@@ -20,7 +20,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "skill_tree.py"
-HAVE_SUBMODULES = (ROOT / "references/geostack/pipekit/pyproject.toml").exists()
 
 _spec = importlib.util.spec_from_file_location("skill_tree", SCRIPT)
 assert _spec is not None and _spec.loader is not None
@@ -306,6 +305,29 @@ def test_st7_a_card_names_only_public_names_by_a_path_that_exists(tmp_path) -> N
     assert not st.resolves(pkg, ["solve", "attr"])
 
 
+def test_st7_reads_a_re_exporting_package_through_its_star_imports(tmp_path) -> None:
+    thin = tmp_path / "thin.py"
+    thin.write_text(
+        "import os\nfrom part_a import *\nfrom part_b import solve\n"
+        "from .local import *\n__all__ = [*part_a.__all__]\n"
+    )
+    assert st._star_imports(thin) == ["part_a"]
+    assert st._star_imports(tmp_path / "absent.py") == []
+    sibling = tmp_path / "sibling"
+    (sibling / "sub").mkdir(parents=True)
+    (sibling / "__init__.py").write_text("__all__ = ['solve']\n")
+    (sibling / "sub" / "__init__.py").write_text("__all__ = ['Grid']\n")
+    root = tmp_path / "thinpkg"
+    root.mkdir()
+    (root / "__init__.py").write_text("from sibling import *\n")
+    modules = {"thinpkg": root, "sibling": sibling}
+    assert st._re_exported(root, ["solve"], modules)
+    # a star import binds no submodule the sibling leaves out of __all__
+    assert not st._re_exported(root, ["sub"], modules)
+    assert not st._re_exported(root, ["sub", "Grid"], modules)
+    assert not st._re_exported(root, ["nope"], modules)
+
+
 def test_description_length_reads_plain_and_folded_scalars() -> None:
     assert st.description_length("---\nname: a\ndescription: four\n---\nbody") == 4
     folded = "---\ndescription: >-\n  two\n  words\nname: a\n---\n"
@@ -333,7 +355,7 @@ def test_marketplace_lists_each_plugin_with_the_plugins_it_builds_on(tree) -> No
     assert by_name["top"]["dependencies"] == ["base", "mid"]
 
 
-@pytest.mark.skipif(not HAVE_SUBMODULES, reason="the submodules are not checked out")
+@pytest.mark.pins
 def test_the_tree_at_the_pins_passes_its_gates() -> None:
     graph = st.dg.build()
     tree = st.build(graph)

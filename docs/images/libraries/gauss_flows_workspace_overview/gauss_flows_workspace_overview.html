@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gauss_flows workspace — one log-likelihood, a term per layer</title>
+<link rel="stylesheet" href="_base.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+  #diagram { width: 1700px; }
+  #diagram .katex { font-size: 1.1em; }
+  #diagram .joint .katex { font-size: 1.15em; }
+  #diagram .term .eq .katex { font-size: 1.05em; }
+  .wire-label .chip { font-family: var(--sans); font-size: 12.5px; padding: 4px 9px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 262px 372px 452px 286px;
+    column-gap: 76px;
+    align-items: center;
+  }
+  .lane .node + .node { margin-top: 12px; }
+  .term { margin-top: 12px; }
+  .term .eq {
+    color: var(--ink-accent); text-align: center;
+    background: var(--card); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 9px 12px;
+  }
+  .term .lbl { font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; }
+  .joint { color: var(--ink-accent); margin: 2px 0 0; text-align: center; }
+  .note { font-size: 12px; color: var(--muted); margin: 12px 0 0 2px; line-height: 1.45; }
+  .note.gf-first { margin-top: 4px; text-align: center; }
+  .note code { font-family: var(--mono); font-size: 11.5px; color: var(--ink); }
+  /* a package heading, then one card per public module */
+  .gf-pkg {
+    font-size: 12.5px; font-weight: 700; color: var(--ink-accent);
+    margin: 16px 0 6px 2px;
+  }
+  .gf-pkg .gf-what { font-weight: 500; color: var(--muted); }
+  .lane-head + .gf-pkg { margin-top: 0; }
+  .lane .gf-mod + .gf-mod { margin-top: 7px; }
+  .gf-mod { padding: 7px 12px; }
+  .gf-mod .name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  .gf-mod .name code { font-family: var(--mono); font-size: 13px; font-weight: 700; }
+  .gf-mod .form { font-size: 12.5px; font-weight: 500; color: var(--ink-accent); }
+  .base-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 34px;
+  }
+  .slab {
+    border-radius: 14px; padding: 12px 16px;
+    background: var(--base-bg); border: 1.5px solid #cbd5e1;
+  }
+  .slab .lib { font-weight: 700; font-size: 15px; }
+  .slab .what { margin-top: 3px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .slab code { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="diagram">
+  <div class="title">gauss_flows — one log-likelihood, a term per layer</div>
+  <div class="subtitle">gauss-flows-maps writes each layer with its term of the log-likelihood (exact for a bijection, exact or a bound for a surjection or an injection) and each constrained parameter as a free leaf; gauss-flows-models chains the layers into a density and reads answers off it.</div>
+
+  <div class="grid">
+    <!-- column 1: what you supply -->
+    <div class="lane find" id="lane-supply">
+      <div class="lane-head"><span class="verb">supply</span><span class="pkg">what you have</span></div>
+      <div class="node">
+        <div class="name">samples <span class="m">\mathbf{x}_n \in \mathbb{R}^{D}</span></div>
+        <div class="desc">an ensemble, retrieval errors, climate indices, with no density</div>
+      </div>
+      <div class="node">
+        <div class="name">a condition <span class="m">\mathbf{c}</span></div>
+        <div class="desc">optional: a time, a control, a class or a code</div>
+      </div>
+      <div class="node">
+        <div class="name">a base you trust</div>
+        <div class="desc">a standard Gaussian, a low-rank or Markov Gaussian, a distribution on the sphere</div>
+      </div>
+      <div class="node">
+        <div class="name">what the parameters must obey</div>
+        <div class="desc">positive scales, bounded values, simplex weights, Cholesky factors</div>
+      </div>
+    </div>
+
+    <!-- column 2: the one idea -->
+    <div class="lane compute" id="lane-idea">
+      <div class="lane-head"><span class="verb">one idea</span><span class="pkg">a term per layer</span></div>
+      <div class="joint"><span class="m">{\log p_\theta(\mathbf{x}) \ge \mathbb{E}[\log p(\mathbf{z}_L) + \textstyle\sum_{\ell=1}^{L} \mathcal{V}_\ell]}</span></div>
+      <div class="note gf-first">layer <span class="m">\ell</span> takes <span class="m">\mathbf{z}_{\ell-1}</span> to <span class="m">\mathbf{z}_\ell</span>, from <span class="m">\mathbf{z}_0 = \mathbf{x}</span>; <span class="m">\mathbb{E}</span> is over the stochastic layers&#39; draws</div>
+      <div class="term">
+        <div class="lbl">a bijection, exact</div>
+        <div class="eq"><span class="m">{\mathcal{V}_\ell = \log \lvert \det \mathbf{J}_{T_\ell}(\mathbf{z}_{\ell-1}) \rvert}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">a surjection that drops what <span class="m">q</span> can restore, exact if <span class="m">q</span> is</div>
+        <div class="eq"><span class="m">{\mathcal{V}_\ell = \log q(\mathbf{z}_{\ell-1} \mid \mathbf{z}_\ell)}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">an injection that adds <span class="m">\boldsymbol{\varepsilon} \sim q</span>, a bound</div>
+        <div class="eq"><span class="m">{\mathcal{V}_\ell = -\log q(\boldsymbol{\varepsilon} \mid \mathbf{z}_{\ell-1})}</span></div>
+      </div>
+      <div class="term">
+        <div class="lbl">and each constrained parameter maps a free one</div>
+        <div class="eq"><span class="m">{\theta = g(u), \ u \in \mathbb{R}}</span></div>
+      </div>
+      <div class="note">equal when every layer is exact: a Gaussianization flow, <span class="m">T = R_L \circ G_L \circ \ldots \circ R_1 \circ G_1</span>, is all bijections; a condition enters every layer as <span class="m">\mathbf{c}</span></div>
+    </div>
+
+    <!-- column 3: the two packages, one card per public module -->
+    <div class="lane cut" id="lane-packages">
+      <div class="lane-head"><span class="verb">gauss_flows</span><span class="pkg">a module for each piece</span></div>
+
+      <div class="gf-pkg">gauss-flows-maps <span class="gf-what">· one layer and its term</span></div>
+      <div class="node gf-mod">
+        <div class="name"><code>bijections</code> <span class="form">exact, both ways</span></div>
+        <div class="desc"><code>AffineCoupling</code> · <code>MixtureGaussianCDF</code> · <code>HouseholderRotation</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>surjections</code> <span class="form">drop or add dimensions</span></div>
+        <div class="desc"><code>Slice</code> · <code>Augment</code> · <code>SimpleAbsSurjection</code> · <code>VAE</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>conditioning</code> <span class="form">identity at the start</span></div>
+        <div class="desc"><code>Conditioner</code> · <code>AffineModulation</code> · <code>HyperLinear</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>reparam</code> <span class="form"><span class="m">\theta = g(u)</span> as a paramax leaf</span></div>
+        <div class="desc"><code>Reparametrised</code> · <code>CholeskyFactor</code> · <code>Simplex</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>monotone</code> · <code>sphere</code> <span class="form">inverses, the sphere</span></div>
+        <div class="desc"><code>monotone_inverse</code> · <code>expmap_sphere</code> · <code>logmap_sphere</code></div>
+      </div>
+
+      <div class="gf-pkg">gauss-flows-models <span class="gf-what">· a density and what it says</span></div>
+      <div class="node gf-mod">
+        <div class="name"><code>flows</code> <span class="form">the chain as a distribution</span></div>
+        <div class="desc"><code>gaussianization_flow</code> · <code>SurVAEFlow</code> · <code>FFJORD</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>inference</code> <span class="form">by likelihood or in closed form</span></div>
+        <div class="desc"><code>fit_gaussianization_flow</code> · <code>fit_rbig</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>distributions</code> <span class="form">the base <span class="m">p(\mathbf{z})</span></span></div>
+        <div class="desc"><code>LowRankGaussian</code> · <code>StructuredGaussian</code> · <code>GMRFBase</code></div>
+      </div>
+      <div class="node gf-mod">
+        <div class="name"><code>filters</code> · <code>info_theory</code> <span class="form">what is read off</span></div>
+        <div class="desc"><code>normalizing_kalman_filter</code> · <code>entropy</code> · <code>total_correlation</code></div>
+      </div>
+    </div>
+
+    <!-- column 4: what comes out -->
+    <div class="lane out" id="lane-out">
+      <div class="lane-head"><span class="verb">out</span><span class="pkg">a density you can ask</span></div>
+      <div class="node solid">
+        <div class="name">the density <span class="m">\log p_{\hat{\theta}}(\mathbf{x})</span></div>
+        <div class="desc">at any sample, to score a new scene or flag an anomaly</div>
+      </div>
+      <div class="node">
+        <div class="name">new samples <span class="m">\mathbf{x}^{(s)} \sim p_{\hat{\theta}}</span></div>
+        <div class="desc">through the inverse of the map</div>
+      </div>
+      <div class="node">
+        <div class="name">Gaussianized coordinates <span class="m">\mathbf{z} = T(\mathbf{x})</span></div>
+        <div class="desc">where a Kalman or ensemble filter applies</div>
+      </div>
+      <div class="node">
+        <div class="name">information measures</div>
+        <div class="desc">entropy, total correlation, mutual information, KL divergence</div>
+      </div>
+      <div class="node">
+        <div class="name">layers for other libraries</div>
+        <div class="desc">geonnax and pyrox-nn import the maps without the flows</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="base-row">
+    <div class="slab">
+      <div class="lib">flowjax · equinox</div>
+      <div class="what">Every layer is a flowjax bijection and every flow a flowjax distribution; training runs on <code>fit_to_data</code>.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">paramax · optimistix · lineax</div>
+      <div class="what">Constrained parameters as leaves, and root finds whose gradients come from the implicit adjoint.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">functax</div>
+      <div class="what">The monotone interpolants under <code>HistogramCDF</code>, the one stack library the maps import.</div>
+    </div>
+    <div class="slab">
+      <div class="lib">gaussx · diffrax</div>
+      <div class="what">The Gaussian bases, Kalman and ensemble filters and traces, and the ODE solves of <code>FFJORD</code>.</div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="_connect.js"></script>
+<script>
+  // Typeset every .m span with KaTeX; wires are measured after the fonts load.
+  const typeset = (root) =>
+    root.querySelectorAll(".m:not(.katex-done)").forEach((el) => {
+      katex.render(el.textContent, el, { throwOnError: true });
+      el.classList.add("katex-done");
+    });
+  typeset(document);
+  document.fonts.ready.then(() => {
+    wire("lane-supply", "lane-idea", { label: "samples", color: "#7b6bb5" });
+    wire("lane-idea", "lane-packages", { label: "terms", color: "#cf9418" });
+    wire("lane-packages", "lane-out", { label: "a fit", color: "#3f6fb5" });
+    typeset(document);
+    return document.fonts.ready;
+  }).then(ready);
+</script>
+</body>
+</html>

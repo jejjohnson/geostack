@@ -48,7 +48,7 @@ There are two families, and xarray's data structures are carriers just as much a
 
 | Family | Carriers | Holds | Good at |
 | --- | --- | --- | --- |
-| geoarray | `GeoArray`, `GeoSwath`, `GeoPoints` | NumPy or JAX data, dims, static coordinates, a geometry leaf (transform, lat/lon, xy), CRS | one item or a fixed batch: strict grids, compiles under `jit`, about 1–10 µs per op |
+| geoarray | `GeoArray`, `GeoSwath`, `GeoPoints` | NumPy or JAX data, dims, static coordinates, a geometry leaf (transform, lat/lon, xy), CRS | one item or a fixed batch: strict grids, compiles under `jit`, about 35–250 µs per op on a patch ([measured](#design-measured-costs)) |
 | xarray | `DataArray`, `Dataset`, `DataTree` | NumPy or dask data, dims, coordinate values, attributes; `Dataset` groups variables on shared dims, `DataTree` nests groups | many items: selection by value, laziness, out-of-core, variables with different dims |
 
 geoarray has no `Dataset` or `DataTree` equivalent on purpose: a carrier holds one stack of values (several bands or variables share one `band` or `variable` dim).
@@ -98,20 +98,22 @@ What the other packages change, in one table:
 | geopatcher | geoarray carriers | the batch is a `GeoPatches` carrier with a `(patch, 6)` transform; split and stitch stay NumPy; the silent `jnp = np` fallback goes |
 | geoops | both families | `dim=` replaces `axis=`; each operator declares `backends`; no xarray in its base install ([operators](./operators.md)) |
 
-### Indicative costs (not yet reproducible)
+(design-measured-costs)=
+### Measured costs (GA-G22)
 
-One exploratory run on a CPU sandbox compared a 4-op normalized difference and a window on a mock thin NumPy carrier and on `xr.DataArray`.
-No script or output from that run is committed, so these numbers motivate the design but are not results: gate GA-G22 replaces them with a committed benchmark and its output, and the claims below stand or fall with it.
+A committed benchmark times a 4-op normalized difference and a 32 × 32 window on the carrier (geotoolz-array 0.2.0) and on `xr.DataArray`: `packages/geotoolz-array/benchmarks/carrier_vs_xarray.py` in geotoolz (#543), with its output in `benchmarks/results/carrier_vs_xarray.json`.
+Each number is the median over 7 repeats of the per-call mean after a warm-up, on a Linux x86-64 CPU with NumPy 2.4.5 and xarray 2026.4.0.
 
 | Shape | ND op, carrier | ND op, xarray | Window, carrier | Window, xarray |
 | --- | --- | --- | --- | --- |
-| 2 × 64 × 64 | 12 µs | 2,257 µs | 1.4 µs | 80 µs |
-| 2 × 256 × 256 | 275 µs | 2,779 µs | 1.0 µs | 63 µs |
-| 2 × 2000 × 2000 | 48 ms | 52 ms | 2.4 µs | 96 µs |
+| 2 × 64 × 64 | 131 µs | 1,524 µs | 35 µs | 53 µs |
+| 2 × 256 × 256 | 241 µs | 1,724 µs | 35 µs | 55 µs |
+| 2 × 2000 × 2000 | 24.8 ms | 26.8 ms | 34 µs | 57 µs |
 
-- In that run, on a full scene the difference was noise; on patches xarray was 10–200× slower per op (to be confirmed by GA-G22).
-- Two grids whose x coordinates differ by 10⁻⁷ m, added in xarray, gave shape `(1, 4, 0)`: every pixel dropped, no error.
-- `import xarray` took about 0.57 s, against 0.11 s for NumPy.
+- On patches the carrier is 7–12× faster per op for arithmetic and 1.6× for a window; on a full scene the difference is noise.
+- This replaces an earlier indicative table from one uncommitted run on a mock carrier, which put the carrier at 1–12 µs per op: the real carrier costs about 35 µs per call before any arithmetic.
+- Two grids whose x coordinates differ by 10⁻⁷ m, added in xarray, give shape `(1, 4, 0)`: every pixel dropped, no error; the carrier raises `GridMismatchError`.
+- `import xarray` takes 0.46 s, against 0.07 s for NumPy.
 
 The carrier earns its place by what it refuses (mismatched grids, a transform drifting from its coordinates, ambiguous pixel edges) and by compiling, not by speed on large scenes.
 
@@ -561,7 +563,7 @@ The full operator surface is not shared, because the backends differ in four beh
 | two inputs on different grids | refuses | refuses | inner-joins silently in plain arithmetic |
 | laziness | eager | traced under `jit` | often dask-lazy; `.data` can trigger a full compute |
 | compiles | no | yes | no |
-| per-op overhead (indicative, GA-G22) | about 1–10 µs | about 1–10 µs eager | about 60–2,000 µs |
+| per-op overhead on a patch (GA-G22) | about 35–250 µs | not measured | about 50–1,700 µs |
 
 On xarray, `combine` and `stack` use the xarray adapter's exact comparison, so the silent-alignment trap does not apply to them; the alignment difference is one explicit check per carrier family instead of a hidden default.
 
@@ -1012,10 +1014,26 @@ All five packages switch to `GeoArray` in one coordinated, breaking release; no 
 2. **Reject `GeoTensor` at the door.** A `GeoTensor` is an `np.ndarray` subclass, so `np.asarray` would accept it silently as a plain array and the output would lose its georeferencing.
    Each operator therefore checks its carriers before `np.asarray` and raises a `TypeError` naming `from_georeader`; there is no warning period.
 3. **Drop georeader from the base dependencies.** It moves to extras in all five packages; import-linter enforces that base modules never import it.
+   *Deferred to phase 3b (see "Step 1 as built" below): georeader is also the engine behind reprojection, mosaics, rasterize / vectorize and lazy rasterio reads, which geoarray does not replace.*
 4. **Release together.** The five packages and the umbrella publish in one release-please run, each with a `BREAKING CHANGE:` footer and a minor bump, and the umbrella pins the new set.
 
 Downstream, `radtrax.geo` and `plumax.geo` take `GeoTensor`s (radtrax backlog RTX-30 and RTX-34).
 They pin geotoolz below the breaking release until they migrate; each migration is one PR that calls `from_georeader` at its own boundary.
+
+### Step 1 as built: the carrier first, georeader later
+
+Surveying the five packages before the switch showed that georeader is more than the carrier.
+geopatcher had 24 georeader import lines in 11 modules, not seven: 12 imported the `GeoTensor` type, 4 the `GeoData` protocols, and 8 functions, of which only 4 were window maths that `Grid.window` and `Grid.bounds_of` replace.
+Across the stack, georeader also reprojected, mosaicked, rasterized and vectorized, read lazily through rasterio, and computed solar geometry, none of which geoarray does.
+The switch was therefore split in two on 17 Oct 2026, and decisions A1–A4, B1 and B2 were confirmed as written.
+
+- **Phase 3, the carrier switch.** geotoolz #500–#505 merged as one stack and shipped as one breaking release on 19 Oct 2026: geotoolz-array 0.2.0 (the `RasterSource` and `AsyncRasterSource` protocols and the georeader reader adapters), geotoolz-ops 0.12.0, geotoolz-patcher 0.12.0, geotoolz-catalog 0.7.0, geotoolz-cloud 0.6.0, geotoolz-products 0.6.0 and the umbrella 0.12.0, each a minor bump.
+  Every public API takes and returns `GeoArray`, and every lazy reader is a `geoarray.RasterSource`.
+  A `GeoTensor` is refused with a `TypeError` naming `from_georeader` (GA-G13).
+  georeader stays an internal engine behind one boundary per package: `geoops._src.engine` in geoops, and `geoarray.interop.georeader` elsewhere.
+- **Phase 3b, georeader out of the base (GA-G14).** Each engine call is replaced on its own, without changing a public API: windows by `Grid.window`, warps by the JAX kernels of the geoops gates GA-G24 to GA-G26, and the rest by rasterio directly.
+  Solar geometry no longer needs georeader: geoops computes it with `radiomax.geometry`.
+  At geotoolz `2a50cdf` (14 Dec 2026), geoops and geocatalog hold georeader only behind extras (`sensors` and `patch`), while geocloud, geopatcher and geoproducts still list it as a base dependency.
 
 ### Step 2: stored dims
 
@@ -1040,8 +1058,13 @@ Step 1  GeoTensor → GeoArray
           │
           ▼
         one coordinated switch of ops, catalog, cloud,
-        products, patcher; georeader to extras
-        gates GA-G13, GA-G14
+        products, patcher (released 19 Oct 2026)
+        gate GA-G13
+          │
+          ▼
+3b      georeader out of the base, one engine
+        call at a time; no public API changes
+        gate GA-G14 (open)
           │
           ▼
 P0      spike: stored dims, 3 kernels,
@@ -1094,8 +1117,8 @@ The "Was" column gives the gate's ID on the two pages this one merges.
 | GA-G10 Backend parity | GC1 | every geoarray function gives equal results on NumPy and JAX: exactly for indexing, to 1e-12 in float64 for `pixel_coords`; eager `np.asarray(g)` equals `g.to_numpy().data`, the same call raises `GeoArrayTraceError` under `jit`, `grad` and `vmap`, and mixed backends raise |
 | GA-G11 georeader round trip | GC2 | `from_georeader(to_georeader(g))` is identical to g, for all geoops fixtures |
 | GA-G12 Light base install | GC3 | `pip install geotoolz-array` into a fresh environment installs none of jax, rasterio, georeader, xarray; if not: move the import behind its extra |
-| GA-G13 One carrier | GD1 | the full suites of all five packages pass on `GeoArray` fixtures, and every geoops operator given a `GeoTensor` raises a `TypeError` naming `from_georeader` |
-| GA-G14 No georeader in base | GD2 | import-linter: no base module of the five packages imports georeader |
+| GA-G13 One carrier | GD1 | the full suites of all five packages pass on `GeoArray` fixtures; every geoops operator given a `GeoTensor`, as its first carrier or as a second one, raises a `TypeError` naming `from_georeader`, and so does every public geocloud, geopatcher and geoproducts function that takes a carrier or a reader (geocatalog takes none) |
+| GA-G14 No georeader in base | GD2 | import-linter: no base module of the five packages imports georeader (phase 3b) |
 | GA-G15 Patches | G2 | 64 patches with different transforms run in one trace via `map_over`, and the stitch matches today's within float tolerance; if not: keep patches as raw arrays inside the model, carriers outside |
 | GA-G16 DA gradient | G3 | `jax.grad(cost)` with respect to the state works with observations padded to a fixed N, and J and ∇ₓJ are unchanged by the pad length and finite with NaN-filled padding; if not: `interp_at` returns raw arrays; the carrier stops at the boundary |
 | GA-G17 No JAX on I/O | G4 | geocatalog, geocloud and geoproducts import and read with JAX not installed; if not: move the import behind `[jax]` |
@@ -1103,7 +1126,7 @@ The "Was" column gives the gate's ID on the two pages this one merges.
 | GA-G19 No silent alignment | G6 | `combine` and `stack` raise on a 10⁻⁷ m offset on every backend; if not: the xarray path is not shared |
 | GA-G20 Lossless round trip | G7 | `from_xarray(to_xarray(g))` returns the same transform, dims and coordinates for random windows and rotated grids; the geotoolz #463 and #464 regression cases pass; if not: conventions are fixed before release |
 | GA-G21 Patch overhead | G8 | 10k patches through a 5-op chain cost no more than today's carrier plus a budget you set; if not: profile and cut before release |
-| GA-G22 Reproducible costs | G9 | a committed benchmark script times the normalized difference and the window on the carrier and on xarray at the three shapes above, writes its output to a tracked file, and those numbers replace the indicative table; if not: drop the per-op cost argument from this page |
+| GA-G22 Reproducible costs | G9 | a committed benchmark script times the normalized difference and the window on the carrier and on xarray at the three shapes above, writes its output to a tracked file, and those numbers replace the indicative table; if not: drop the per-op cost argument from this page; **passed** (geotoolz #543) |
 | GA-G23 Primitives stay pure | G10 | a test in geostack's dependency-graph suite finds no import of geoarray, xarray, pyproj, rasterio, geopandas or shapely in any `*/_src/array.py`; if not: move the offending code up into the operator |
 | GA-G24 Warp parity (geoops) | GE1 | JAX bilinear warp equals rasterio's bilinear reprojection to 1e-5 relative on interior pixels |
 | GA-G25 CRS kernels (geoops) | GE2 | each closed-form projection equals pyproj to 1 mm over its valid domain, in float64; if not: the CRS stays NumPy-only |

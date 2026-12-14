@@ -12,7 +12,7 @@ specific to Claude Code.
   lands (the `adopt-template` skill).
 - **No local package.** Reusable code goes upstream, not into `src/`: to the
   library that owns it, in the lowest layer that may hold it. The layers are
-  GeoStack (pipekit, geotoolz with xrtoolz, georeader), GeoNumerics (gaussx,
+  GeoStack (pipekit, geotoolz with xrtoolz, georeader), GeoNumerics (gaussx (a workspace: gaussx-sketch, -linalg, -infer),
   functax, argminax, integrix, geophysix, gridax, spectraldiffx, radiomax, tracerax), GeoML (geonnax,
   kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox,
   -gauss, -xtreme, -gp, -lgm, -nn, -ssm),
@@ -40,16 +40,18 @@ specific to Claude Code.
   - research workflow: `add-experiment`, `add-dataset`, `add-model`,
     `add-notebook`, `reproduce-results`, `write-up-results`;
   - shipping: `pre-pr-check`, `geostack-review`, `squash-commit`;
-  - GitHub housekeeping: `create-gh-issue`, `link-gh-issues`;
-  - the README, docs figures and mathematical reference of a stack
-    library: `repo-readme`, `repo-docs-figures` and
-    `repo-math-reference`, with `repo-design-docs` for its design docs,
+  - GitHub housekeeping: `link-gh-issues`;
+  - the README, docs figures, mathematical reference and tutorials of a
+    stack library: `repo-readme`, `repo-docs-figures`,
+    `repo-math-reference` and `repo-tutorials`, with `repo-design-docs` for its design docs,
     kept in `plugins/geostack/skills/` so the
     geostack plugin installs them in every repository;
   - the stack's three organising axes: `data-levels`, `modeling-cycle` and
     `six-step-cycle`, in the same place;
   - the house styles for Python, maths notation and pseudocode:
-    `style-python`, `style-math` and `style-code-sketch`, in the same place.
+    `style-python`, `style-math` and `style-code-sketch`, in the same place;
+  - reviewing a change in any stack repository: `review`, in the same
+    place, with its seven reviewers in `plugins/geostack/agents/`.
 - **Subagents** (`.claude/agents/`), both read-only, both used by
   `geostack-review`; run them on any diff that adds code, configs
   or pipeline stages, before committing:
