@@ -49,17 +49,18 @@ The six layers, foundations first; each library with its version, coloured by st
 (design-tech-stack-repos)=
 ## Repos: today and the plan
 
-Today every library is its own repository, most of them uv workspaces with several packages. The plan groups them into eight repos by shelf, the shelves of the five lenses: describe, fit, physics, data, assemble and orchestrate. A repo imports only from repos above it in this table.
+Today every library is its own repository, most of them uv workspaces with several packages. The plan, decided on 14 December 2026, groups them into nine repos by shelf, the shelves of the five lenses: describe, fit, physics, data, assemble and orchestrate. A repo is named after its base package (the one the others in it build on) unless it has none, and imports only from repos above it in this table (pipekit imports neither gaussx nor functax).
 
 :::{table} Repos: today and the plan.
 :label: tbl-design-tech-stack-repos
 | Planned repo | Layer · shelf | Libraries | Note |
 | --- | --- | --- | --- |
-| **mathax** | Core · describe | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2 | inherits diffrax and lineax |
+| **gaussx** | Core · describe | [gaussx](#design-tech-stack-lib-gaussx) 0.11 | already one repo; inherits lineax |
+| **functax** | Core · describe | [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3, [geonnax](#design-tech-stack-lib-geonnax) 0.2 | the functax repo becomes the workspace; inherits diffrax |
 | **pipekit** | Core · orchestrate | [pipekit](#design-tech-stack-lib-pipekit) 0.3 | already one repo |
-| **inferax** | Core · fit | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3, [manipy](#design-tech-stack-lib-manipy) 0.1.1 | inherits optimistix |
+| **inferax** | Core · fit | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [manipy](#design-tech-stack-lib-manipy) 0.1.1 | the one new repo in Core; inherits optimistix |
 | **pyrox** | Core · fit | [pyrox](#design-tech-stack-lib-pyrox) 0.3 | already one repo |
-| **geonumerics** | GeoNumerics · physics | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax) | geogrids and geofields folded into one |
+| **geonumerix** | GeoNumerics · physics | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax) | geogrids and geofields folded into one; named after its layer, since geophysix, its base, is a small part of it |
 | **geotoolz** | GeoStack · data | [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 | already one repo, xrtoolz inside |
 | **geomodels** | GeoModels · assemble | [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
 | **geobench** | GeoBench | [GeoBench](#design-tech-stack-lib-geobench) | no repo yet |
@@ -75,7 +76,7 @@ One card per library: what it owns, its packages, what it builds on in the stack
 (design-tech-stack-lib-gaussx)=
 #### gaussx
 
-*released, active* · v0.11 · last commit 2026-12-05 · 74k lines · planned repo: mathax · [GitHub](https://github.com/jejjohnson/gaussx) · [docs](https://jejjohnson.github.io/gaussx)
+*released, active* · v0.11 · last commit 2026-12-05 · 74k lines · planned repo: gaussx · [GitHub](https://github.com/jejjohnson/gaussx) · [docs](https://jejjohnson.github.io/gaussx)
 
 structured linear algebra and Gaussian inference: sketches, structured operators and their solvers, Kalman filters and GP primitives
 
@@ -91,7 +92,7 @@ Courses
 (design-tech-stack-lib-functax)=
 #### functax
 
-*released, active* · v0.0.18 · last commit 2026-12-05 · 33k lines · planned repo: mathax · [GitHub](https://github.com/jejjohnson/functax) · [docs](https://jejjohnson.github.io/functax)
+*released, active* · v0.0.18 · last commit 2026-12-05 · 33k lines · planned repo: functax · [GitHub](https://github.com/jejjohnson/functax) · [docs](https://jejjohnson.github.io/functax)
 
 function approximation: bases, interpolation plans with adjoints, quadrature rules and transforms
 
@@ -107,7 +108,7 @@ Courses
 (design-tech-stack-lib-integrix)=
 #### integrix
 
-*released, active* · v0.0.18 · last commit 2026-12-05 · 13k lines · planned repo: mathax · [GitHub](https://github.com/jejjohnson/integrix) · [docs](https://jejjohnson.github.io/integrix)
+*released, active* · v0.0.18 · last commit 2026-12-05 · 13k lines · planned repo: functax · [GitHub](https://github.com/jejjohnson/integrix) · [docs](https://jejjohnson.github.io/integrix)
 
 integration of every kind: quadrature sums, running integrals, time steppers, adjoints, expectations
 
@@ -123,7 +124,7 @@ Courses
 (design-tech-stack-lib-kernellib)=
 #### kernellib
 
-*released, active* · v0.0.24 · last commit 2026-12-05 · 30k lines · planned repo: mathax · [GitHub](https://github.com/jejjohnson/kernellib) · [docs](https://jejjohnson.github.io/kernellib)
+*released, active* · v0.0.24 · last commit 2026-12-05 · 30k lines · planned repo: functax · [GitHub](https://github.com/jejjohnson/kernellib) · [docs](https://jejjohnson.github.io/kernellib)
 
 kernels and scalable kernel methods: operators that are never formed, random and Nyström features, HSIC
 
@@ -139,7 +140,7 @@ Courses
 (design-tech-stack-lib-geonnax)=
 #### geonnax
 
-*released, active* · v0.2 · last commit 2026-12-05 · 18k lines · planned repo: mathax · [GitHub](https://github.com/jejjohnson/geonnax) · [docs](https://jejjohnson.github.io/geonnax)
+*released, active* · v0.2 · last commit 2026-12-05 · 18k lines · planned repo: functax · [GitHub](https://github.com/jejjohnson/geonnax) · [docs](https://jejjohnson.github.io/geonnax)
 
 networks, neural operators and basis functions for fields on the plane and the sphere
 
@@ -219,7 +220,7 @@ Courses
 (design-tech-stack-lib-gauss_flows)=
 #### gauss_flows
 
-*released, active* · v0.3 · last commit 2026-12-05 · 17k lines · planned repo: inferax · [GitHub](https://github.com/jejjohnson/gauss_flows) · [docs](https://jejjohnson.github.io/gauss_flows)
+*released, active* · v0.3 · last commit 2026-12-05 · 17k lines · planned repo: functax · [GitHub](https://github.com/jejjohnson/gauss_flows) · [docs](https://jejjohnson.github.io/gauss_flows)
 
 normalizing flows and Gaussianization: invertible maps, flows, filters and information measures
 
@@ -269,7 +270,7 @@ Courses
 (design-tech-stack-lib-geophysix)=
 #### geophysix
 
-*early (0.0.x)* · v0.0.13 · last commit 2026-12-05 · 3k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/geophysix)
+*early (0.0.x)* · v0.0.13 · last commit 2026-12-05 · 3k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/geophysix)
 
 the physical Earth on any array library: constants, the ellipsoid, rotation, air thermodynamics, sea water, column units
 
@@ -285,7 +286,7 @@ Courses
 (design-tech-stack-lib-gridax)=
 #### gridax
 
-*released, active* · v0.4.6 · last commit 2026-12-05 · 27k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/gridax) · [docs](https://jejjohnson.github.io/gridax)
+*released, active* · v0.4.6 · last commit 2026-12-05 · 27k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/gridax) · [docs](https://jejjohnson.github.io/gridax)
 
 Arakawa C-grids, land and ocean masks and the finite-volume operators on them (once finitevolX)
 
@@ -301,7 +302,7 @@ Courses
 (design-tech-stack-lib-spectraldiffx)=
 #### spectraldiffx
 
-*released, active* · v0.1.3 · last commit 2026-12-05 · 13k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/spectraldiffx) · [docs](https://jejjohnson.github.io/spectraldiffx)
+*released, active* · v0.1.3 · last commit 2026-12-05 · 13k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/spectraldiffx) · [docs](https://jejjohnson.github.io/spectraldiffx)
 
 pseudospectral differentiation, filtering and PDE solvers: Fourier, Chebyshev, spherical harmonics
 
@@ -317,7 +318,7 @@ Courses
 (design-tech-stack-lib-diagnostix)=
 #### diagnostix
 
-*early (0.0.x)* · v0.0.13 · last commit 2026-12-05 · 12k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/diagnostix)
+*early (0.0.x)* · v0.0.13 · last commit 2026-12-05 · 12k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/diagnostix)
 
 diagnostics of fields on any array library: kinematics, columns, budgets, climatologies, spectra, EOFs, skill scores
 
@@ -333,7 +334,7 @@ Courses
 (design-tech-stack-lib-radiomax)=
 #### radiomax
 
-*early (0.0.x)* · v0.0.17 · last commit 2026-12-05 · 6k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/radiomax)
+*early (0.0.x)* · v0.0.17 · last commit 2026-12-05 · 6k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/radiomax)
 
 observation geometry and radiometry: angles, counts to reflectance, Planck, air-mass factors, empirical retrievals
 
@@ -349,7 +350,7 @@ Courses
 (design-tech-stack-lib-tracerax)=
 #### tracerax
 
-*released, active* · v0.2.1 · last commit 2026-11-28 · 6k lines · planned repo: geonumerics · [GitHub](https://github.com/jejjohnson/tracerax)
+*released, active* · v0.2.1 · last commit 2026-11-28 · 6k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/tracerax)
 
 Lagrangian particles: advection, dispersion, binning, footprints, residence and connectivity
 
@@ -365,7 +366,7 @@ Courses
 (design-tech-stack-lib-meshax)=
 #### meshax
 
-*planned, no code* · planned repo: geonumerics
+*planned, no code* · planned repo: geonumerix
 
 unstructured meshes and their operators, the mesh twin of gridax
 
@@ -562,12 +563,12 @@ Referee: sesmax-ocean QG and shallow-water twins. Readers: CMEMS in xrtoolz-prod
 
 - Three Core libraries import GeoNumerics today: kernellib and filterax import geophysix, filterax and vardax import diagnostix. Either the layer rule bends, or geophysix and the skill scores move down.
 - Nothing is on PyPI: repos pin each other by git tag, and the pins drift (filterax and vardax carry comments working round two tags of one repo). The planned monorepos would remove most of this.
-- The layer-map page still names nine repos (geocore, geo-inference, geogrids, geofields); the later decision is eight (mathax, pipekit, inferax, pyrox, geonumerics, geotoolz, geomodels, geobench). The libraries are all still separate repos today.
+- The repos were decided on 14 December 2026 (gaussx, functax, pipekit, inferax, pyrox, geonumerix, geotoolz, geomodels, geobench) and the layer map shows them; the libraries are all still separate repos today.
 - GeoBench has no repo yet; its preliminary code is in pipekit (pipekit-evaluate, pipekit-experiment).
 - geoapps was last touched on 8 October: four packages at 0.0.1, before the six apps were decided.
 - meshax and xrcf are designed but have no code.
 - somax and the standalone geocatalog are superseded but neither is archived; geonumerix is an empty template.
-- pyrox-flows and pipekit-experiment exist in code but not on the layer map; gaussx is now four packages, drawn as one there.
+- gaussx is four packages and gauss_flows two, each drawn as one node on the layer map.
 - There is no visualisation library: plotting lives in geoops.viz and diagnostix.
 - The engineering course's running example (fusionops) is not a repo; the closest real code is functax's interpolation plans and radiomax.
 
