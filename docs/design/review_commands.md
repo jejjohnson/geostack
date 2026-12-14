@@ -2,7 +2,7 @@
 title: "Review on a label: an Opus orchestrator with cheaper reviewers"
 subtitle: "Design · a `review:claude` label on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's P1 and P2 form"
 short_title: Review on a label
-description: "Adding the review:claude label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:claude-deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. An evaluation on 244 findings Codex made in two weeks measures what the cheaper reviewers miss and settles the number of reviewers."
+description: "Adding the review:claude label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:claude-deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. The pilot runs in geostack first; the full evaluation is not run, for its cost, and the defaults change from the misses the review records instead."
 date: 2026-12-14
 keywords:
   - code review
@@ -175,11 +175,11 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 2. **Pilot in geostack.** The workflow and the secret in geostack only, and both labels tried on one real pull request.
 3. **Review guidelines.** Each repository gets its `## Review guidelines` section, filled from its own traps and from what Codex has flagged there.
 4. **The template.** The reusable workflow and its caller go into pypackage_template, then sync to every repository with the secret.
-5. **The evaluation,** run once the labels exist everywhere.
+5. **No full evaluation.** The replay below would cost hundreds of reviews, so it is not run (owner, 14 Dec 2026). The defaults change instead from what the review is seen to miss: each Codex finding on a pull request the review also read, recorded by the skill's "learn from misses" step against the reviewer that should have caught it.
 
 ## Evaluation
 
-The questions are what the cheaper reviewers miss, whether Opus's verification keeps the report clean, and how many reviewers are worth running.
+This replay is not run (Rollout, step 5); it stays here as the method, should a cheaper form of it be worth running later. The questions are what the cheaper reviewers miss, whether Opus's verification keeps the report clean, and how many reviewers are worth running.
 
 1. **The set.** Every inline Codex finding in the stack from 30 Nov to 13 Dec 2026, 244 in all, each with the commit it was made on and its P1 or P2 label.
 2. **The arms.** For each finding's commit, against the same base: `review:claude`; `review:claude-deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
@@ -192,4 +192,4 @@ The `eval-builder` skill in Claude Code builds and runs this kind of replay over
 
 1. **The label names.** `review:claude` and `review:claude-deep`. The `review:` prefix groups review requests together and leaves room for others, and `claude` says which reviewer answers, since Codex reviews too.
 2. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
-3. **The evaluation first or the pilot first.** The pilot can run while the evaluation is built; the evaluation decides the defaults and the reviewer count either way.
+3. **The pilot, and no full evaluation** (decided 14 Dec 2026). The pilot runs in geostack; the replay of 244 findings through four arms is not run, for its cost, and the defaults move on recorded misses instead.
