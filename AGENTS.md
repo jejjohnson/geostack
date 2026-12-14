@@ -350,9 +350,9 @@ Run one test with `uv run pytest tests/test_capabilities.py -v -o addopts=`.
 
 ### Test tiers
 
-- No markers are registered: every test runs everywhere. CI ("CI",
-  `ci.yml`) runs `pixi run test` (`pytest -v` with the coverage `addopts`)
-  on Ubuntu and macOS, uploads `coverage.xml` and gates nothing on it.
+- Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`make test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page; a design page records a decision, often about code that has since merged upstream, so they are skipped unless asked for with `--prototypes` (`make test-prototypes`) and never run in CI. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
+- CI ("CI", `ci.yml`) runs `pixi run test` (`pytest -v` with the coverage `addopts`, every tier) on Ubuntu and macOS, uploads `coverage.xml` and gates nothing on it.
+- A check over the whole stack reads each source file once per run (`skill_shelf.file_facts`, `dependency_graph._file_imports`); a new one reuses them rather than parsing the submodules again.
 - `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any
   other warning into a failure; `xfail_strict = true`.
 - Keep tests fast and offline. A test that needs data, a network or minutes

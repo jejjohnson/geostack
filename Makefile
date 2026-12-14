@@ -54,7 +54,7 @@ RESET  := \033[0m
 # ---------------------------------------------------------------------------
 # Phony declarations
 # ---------------------------------------------------------------------------
-.PHONY: help install lint format typecheck test test-cov \
+.PHONY: help install lint format typecheck test test-unit test-prototypes test-cov \
 	precommit clean version docs docs-serve docs-deploy \
 	init gh-labels gh-sub gh-block gh-show capabilities \
 	dependency-graph skill-shelves skill-tree
@@ -125,6 +125,16 @@ typecheck: ## Type-check with ty
 test: ## Run tests with pytest (no coverage)
 	@printf "$(YELLOW)>>> Running tests (no coverage)...$(RESET)\n"
 	pixi run pytest -v -o addopts=
+	@printf "$(GREEN)>>> Tests passed!$(RESET)\n"
+
+test-unit: ## Run the unit tier only: no submodules, no prototypes, seconds
+	@printf "$(YELLOW)>>> Running the unit tier...$(RESET)\n"
+	pixi run pytest -v -o addopts=--strict-markers -m "not pins and not prototype"
+	@printf "$(GREEN)>>> Tests passed!$(RESET)\n"
+
+test-prototypes: ## Rerun the design pages' prototypes (never in CI)
+	@printf "$(YELLOW)>>> Running the design prototypes...$(RESET)\n"
+	pixi run pytest -v -o addopts=--strict-markers --prototypes -m prototype
 	@printf "$(GREEN)>>> Tests passed!$(RESET)\n"
 
 test-cov: ## Run tests with coverage report

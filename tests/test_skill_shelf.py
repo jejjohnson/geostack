@@ -18,9 +18,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "skill_shelf.py"
-if not (ROOT / "references" / "geostack" / "pipekit" / "pyproject.toml").exists():
-    pytest.skip("the submodules are not checked out", allow_module_level=True)
-
 _spec = importlib.util.spec_from_file_location("skill_shelf", SCRIPT)
 assert _spec is not None and _spec.loader is not None
 ss = importlib.util.module_from_spec(_spec)
@@ -33,24 +30,20 @@ def pkgs():
     return ss.dg.packages()
 
 
+@pytest.mark.pins
 def test_every_shelf_page_is_current(pkgs) -> None:
     assert ss.stale(pkgs) == [], "run python scripts/skill_shelf.py"
 
 
+@pytest.mark.pins
 @pytest.mark.parametrize("library", sorted(ss.SHELVES))
-def test_every_public_name_belongs_to_a_unit(library: str, pkgs) -> None:
+def test_the_units_partition_the_public_names(library: str, pkgs) -> None:
     shelf = ss.SHELVES[library]
     measured = ss.measure(shelf, pkgs)
     assert measured.names, f"{library} exports no public name"
-    assert ss.unassigned(shelf, measured) == []
-
-
-@pytest.mark.parametrize("library", sorted(ss.SHELVES))
-def test_every_unit_holds_a_name(library: str, pkgs) -> None:
-    shelf = ss.SHELVES[library]
-    measured = ss.measure(shelf, pkgs)
+    assert ss.unassigned(shelf, measured) == [], "a public name is in no unit"
     held = {ss.unit_of(shelf, origin) for origin in measured.names.values()}
-    assert held == {unit.name for unit in shelf.units}
+    assert held == {unit.name for unit in shelf.units}, "a unit holds no name"
 
 
 def test_uses_counts_from_imports_and_aliased_attributes() -> None:
@@ -112,6 +105,7 @@ def test_a_subclass_earns_the_card_below_the_threshold() -> None:
     ]
 
 
+@pytest.mark.pins
 def test_pipekit_operator_subclasses_receive_the_operator_card(pkgs) -> None:
     shelf = ss.SHELVES["pipekit"]
     measured = ss.measure(shelf, pkgs)

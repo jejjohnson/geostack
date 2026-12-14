@@ -31,6 +31,8 @@ _spec.loader.exec_module(dg)
 
 GRAPH = dg.build()
 
+pytestmark = pytest.mark.pins
+
 
 def test_no_new_violation_and_none_fixed() -> None:
     new, gone = dg.check(GRAPH)

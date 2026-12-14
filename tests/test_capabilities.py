@@ -66,7 +66,7 @@ LAYERS = list(capabilities.LAYERS)
 # Importing the libraries compiles them; an upstream docstring with an invalid
 # escape (kernellib's ``4\pi``) warns then, and that is upstream's to fix, not
 # a failure of the index.
-pytestmark = pytest.mark.filterwarnings("ignore::SyntaxWarning")
+pytestmark = [pytest.mark.pins, pytest.mark.filterwarnings("ignore::SyntaxWarning")]
 
 
 @pytest.mark.parametrize("layer", LAYERS)

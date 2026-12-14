@@ -24,6 +24,8 @@ PAGE = ROOT / "docs" / "design" / "missing_operators.md"
 # are checked against a bound rather than the digits the page prints.
 ROUNDING = 1e-14
 
+pytestmark = pytest.mark.prototype
+
 
 @pytest.fixture(scope="module")
 def output() -> str:

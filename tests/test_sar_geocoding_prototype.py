@@ -50,16 +50,26 @@ PAIRS = [
 ]
 
 
+pytestmark = pytest.mark.prototype
+
+
 @pytest.fixture(scope="module")
-def output() -> str:
+def run(tmp_path_factory: pytest.TempPathFactory) -> tuple[str, Path]:
+    """What the prototype prints, and the metrics file it writes, from one run."""
+    fresh = tmp_path_factory.mktemp("prototype") / "sar_geocoding.json"
     result = subprocess.run(
-        [sys.executable, str(PROTOTYPE)],
+        [sys.executable, str(PROTOTYPE), str(fresh)],
         capture_output=True,
         text=True,
         check=True,
         timeout=120,
     )
-    return result.stdout
+    return result.stdout, fresh
+
+
+@pytest.fixture(scope="module")
+def output(run: tuple[str, Path]) -> str:
+    return run[0]
 
 
 @pytest.fixture(scope="module")
@@ -81,12 +91,5 @@ def test_slope_rule_agrees_everywhere(output: str) -> None:
     assert output.count("slope rule agrees on 100.0%") == 4
 
 
-def test_committed_metrics_match_prototype(tmp_path: Path) -> None:
-    fresh = tmp_path / "sar_geocoding.json"
-    subprocess.run(
-        [sys.executable, str(PROTOTYPE), str(fresh)],
-        capture_output=True,
-        check=True,
-        timeout=120,
-    )
-    assert json.loads(METRICS.read_text()) == json.loads(fresh.read_text())
+def test_committed_metrics_match_prototype(run: tuple[str, Path]) -> None:
+    assert json.loads(METRICS.read_text()) == json.loads(run[1].read_text())

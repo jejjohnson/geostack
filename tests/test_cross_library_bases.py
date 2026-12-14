@@ -24,6 +24,8 @@ import numpy as np
 import pytest
 
 
+pytestmark = pytest.mark.pins
+
 sdx = pytest.importorskip("spectraldiffx")
 gbasis = pytest.importorskip("functax.basis.polynomial")
 glayers = pytest.importorskip("functax.transform")
