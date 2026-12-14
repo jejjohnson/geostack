@@ -1,8 +1,8 @@
 ---
-title: "Review on command: an Opus orchestrator with cheaper reviewers"
-subtitle: "Design · /review on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's form"
-short_title: Review commands
-description: "A comment of /review by the owner on a pull request in any stack repository runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. /review deep puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. An evaluation on 244 findings Codex made in two weeks measures what the cheaper reviewers miss and settles the number of reviewers."
+title: "Review on a label: an Opus orchestrator with cheaper reviewers"
+subtitle: "Design · a `review` label on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's P1 and P2 form"
+short_title: Review on a label
+description: "Adding the review label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. An evaluation on 244 findings Codex made in two weeks measures what the cheaper reviewers miss and settles the number of reviewers."
 date: 2026-12-14
 keywords:
   - code review
@@ -27,7 +27,7 @@ numbering:
 
 ## Decision
 
-A comment by the owner on a pull request that starts with `/review` runs the geostack plugin's `review` skill in GitHub Actions. Opus runs the skill and orchestrates; the reviewers that read the code run on cheaper models.
+When the owner adds the `review` label to a pull request, GitHub Actions runs the geostack plugin's `review` skill on it. Opus runs the skill and orchestrates; the reviewers that read the code run on cheaper models.
 
 | Role | Model | Job |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ A comment by the owner on a pull request that starts with `/review` runs the geo
 | Reuse, behaviour, numerics, API, tests reviewers | Sonnet | read the diff and its code, report every candidate with a file and line |
 | Docs, style reviewers | Haiku | the same, for docs, docstrings and house style |
 
-`/review deep` runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments marked 🔴 P1 or 🟡 P2 (Codex's priorities), with 🟣 for a bug the pull request did not introduce, plus one summary comment and a check run that never blocks. The owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
+The `review:deep` label runs the numerics and behaviour reviewers on Opus as well, for changes where a subtle bug costs most. Findings arrive as inline comments marked 🔴 P1 or 🟡 P2 (Codex's priorities), with 🟣 for a bug the pull request did not introduce, plus one summary comment and a check run that never blocks. The owner fixes, resolves and minimizes them exactly as with Codex. Nobody else can trigger a run.
 
 The same models apply when the skill runs in a local session, so a review reads the same wherever it is asked for.
 
@@ -47,17 +47,18 @@ The same models apply when the skill runs in a local session, so a review reads 
 
 **The repository facts the reviewers need are missing.** The review skill and Codex both read a `## Review guidelines` section in each repository's `AGENTS.md`: the helpers to reuse, the traps, the rules a reviewer should not flag. pypackage_template has the section, but on 14 Dec 2026 none of the 23 libraries and not geostack had it, so every review today runs on the stack-wide checklists alone.
 
-**Asking should be cheap and deliberate.** A review on every push would spend the owner's subscription on commits nobody asked about. A command spends it only when asked.
+**Asking should be cheap and deliberate.** A review on every push would spend the owner's subscription on commits nobody asked about. A label spends it only when asked.
 
 **The expensive model is in the wrong place.** In the review skill today, four of the seven reviewers (reuse, behaviour, numerics and API) run on Opus, and the step that decides which findings are real runs on whatever model the session uses. Reading the diff and the code around it is where most of a review's tokens go, and every reviewer does that reading again. Judging a short list of findings takes few tokens and the most judgement. The design puts Opus on the judging and cheaper models on the reading.
 
 ## User stories
 
-1. A docs-only pull request gets `/review`; only the docs reviewer runs, on Haiku, and Opus checks what it found.
-2. A gridax pull request that changes a stencil gets `/review deep`, and the numerics reviewer runs on Opus with gridax's own grid reviewer beside it.
+1. A docs-only pull request gets the `review` label; only the docs reviewer runs, on Haiku, and Opus checks what it found.
+2. A gridax pull request that changes a stencil gets `review:deep`, and the numerics reviewer runs on Opus with gridax's own grid reviewer beside it.
 3. Every finding can be resolved and minimized like a Codex finding, so the loop does not change.
-4. A comment of `/review` by anyone else does nothing.
-5. A second `/review` on a new commit replaces the first summary, not adds to it.
+4. The label added by anyone else does nothing.
+5. Adding the label again after a new commit replaces the first summary, not adds to it.
+6. The pull request's label list shows at a glance whether a review is running.
 
 ## Why seven reviewers
 
@@ -78,13 +79,15 @@ Seven is the most that run, not the usual number. The orchestrator routes by wha
 
 ```mermaid
 flowchart TD
-  A["Owner comments /review on a pull request"] --> B{"Author is the owner?"}
+  A["Owner adds the review label"] --> B{"Added by the owner?"}
   B -- no --> X["Job skipped"]
   B -- yes --> C["Opus: read the diff's file list, route"]
   C --> D["Sonnet and Haiku reviewers in parallel: candidates with file and line"]
   D --> E["Opus: open the cited lines, run a check, confirm or drop"]
   E --> F["Inline comments, P1 then P2"]
   E --> G["One summary comment and a neutral check run, replaced on a re-run"]
+  F --> H["The workflow removes the label"]
+  G --> H
 ```
 
 ### Roles
@@ -98,13 +101,15 @@ flowchart TD
 
 ### Triggers
 
-- **T1. Slash commands, not mentions.** `@claude-haiku` and `@claude-sonnet` are real GitHub accounts (created in 2024 and 2025), so a mention would notify a stranger on every review. `/review` notifies nobody.
-- **T2. One workflow, two commands.** The workflow runs on `issue_comment` and `pull_request_review_comment`, with the action's `trigger_phrase` set to `/review`. The action matches a phrase only as a whole word; the first step reads whether `deep` follows it.
-- **T3. One run per pull request.** A new command on the same pull request cancels the run still going.
+- **T1. Labels, not comments or mentions.** A label is the cleanest request: it leaves no comment in the conversation, notifies nobody, and shows in the pull request's label list while the review runs. A mention would also be unsafe: `@claude-haiku` and `@claude-sonnet` are real GitHub accounts (created in 2024 and 2025), so it would notify a stranger.
+- **T2. Two labels.** `review` runs the default; `review:deep` puts numerics and behaviour on Opus. Both are created in every repository by the template's label script, with one colour and a description that says what each runs.
+- **T3. The event is the label being added.** The workflow runs on `pull_request` with `types: [labeled]` and its job runs only when `github.event.label.name` is one of the two labels. The action's own `label_trigger` input matches labels on issues only, so the workflow filters itself and passes the review skill to the action as its `prompt`.
+- **T4. The label is a request, and the workflow removes it when the run ends,** whether the run succeeded or failed. A label present means a review is running; adding it again asks for a new review of the current head. A push does not start a review on its own.
+- **T5. One run per pull request.** A new label on the same pull request cancels the run still going.
 
 ### Who may run it
 
-- **A1. The owner only.** The job's condition is `github.event.comment.user.login == 'jejjohnson'`. The action also refuses anyone without write access, and skips pull requests from forks by default.
+- **A1. The owner only.** The job's condition is `github.event.sender.login == 'jejjohnson'`: the account that added the label, not the pull request's author. The action also refuses anyone without write access, and pull requests from forks get no secrets, so they cannot run it.
 - **A2. Read-only.** The job has `contents: read` and `pull-requests: write`, and the agents' tools are limited to reading, searching and running Python. Nothing pushes, commits or approves.
 
 ### What it reads
@@ -147,7 +152,7 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 - **F3. Pre-existing is a flag, not a level.** A finding about code the pull request did not change, but that a reviewer met while reading, gets 🟣 after its priority (`🔴 P1 · 🟣 pre-existing`). It does not hold up the merge. The summary lists it under its own heading, ready to become an issue.
 - **F4. "Why this was flagged" says who and how.** The reviewer and its model, how the orchestrator confirmed the finding (the script it ran or the lines it read), and the guideline or checklist item it rests on, linked when it is in `AGENTS.md`. It stays collapsed, so the comment reads short.
 - **F5. A hidden tag on every comment,** `<!-- geostack-review-finding:v1 … -->`, with the priority, the reviewer and the pre-existing flag. Scripts find Claude's comments by it, to resolve and minimize them or to score the evaluation, the way Codex's `codex-code-review-finding:v1` tag works.
-- **F6. One summary comment.** It names the command, the commit reviewed, which reviewers ran on which model, and how many candidates each raised and how many the orchestrator confirmed; then the findings by priority, and the pre-existing ones last. A re-run replaces it (`use_sticky_comment`).
+- **F6. One summary comment.** It names the label, the commit reviewed, which reviewers ran on which model, and how many candidates each raised and how many the orchestrator confirmed; then the findings by priority, and the pre-existing ones last. A re-run replaces it (`use_sticky_comment`).
 - **F7. A check run named "GeoStack review".** Its summary is a table of every confirmed finding (severity, `file:line`, the problem), most severe first. It always ends neutral: it informs and never blocks, as Anthropic's does. With no findings its title is "GeoStack review found no issues".
 - **F8. A machine-readable copy.** The run uploads every candidate and the orchestrator's verdict on it as JSON, which is what the evaluation reads.
 - **F9. Nothing inline when nothing survives.** The summary and the check run say so in one line.
@@ -160,23 +165,24 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 ## Usage
 
 1. Open or update a pull request.
-2. Comment `/review` on it, or `/review deep` on a change to numerics or behaviour.
+2. Add the `review` label, or `review:deep` on a change to numerics or behaviour.
 3. Read the summary, fix the findings, resolve and minimize each thread.
+4. To review the new head after fixing, add the label again.
 
 ## Rollout
 
 1. **The plugin.** The review skill and the seven agent files change to the roles and models above, in geostack; in-session reviews use them at once.
-2. **Pilot in geostack.** The workflow and the secret in geostack only, and both commands tried on one real pull request.
+2. **Pilot in geostack.** The workflow and the secret in geostack only, and both labels tried on one real pull request.
 3. **Review guidelines.** Each repository gets its `## Review guidelines` section, filled from its own traps and from what Codex has flagged there.
 4. **The template.** The reusable workflow and its caller go into pypackage_template, then sync to every repository with the secret.
-5. **The evaluation,** run once the commands exist everywhere.
+5. **The evaluation,** run once the labels exist everywhere.
 
 ## Evaluation
 
 The questions are what the cheaper reviewers miss, whether Opus's verification keeps the report clean, and how many reviewers are worth running.
 
 1. **The set.** Every inline Codex finding in the stack from 30 Nov to 13 Dec 2026, 244 in all, each with the commit it was made on and its P1 or P2 label.
-2. **The arms.** For each finding's commit, against the same base: `/review`; `/review deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
+2. **The arms.** For each finding's commit, against the same base: `review`; `review:deep`; every reviewer on Opus (today's most expensive form); and one Sonnet reviewer with all seven checklists, under the same Opus orchestrator.
 3. **What is counted.** For each arm: the share of Codex's findings that some reviewer reported as a candidate, the share that survived verification, the confirmed findings of its own, the candidates the orchestrator dropped that a person judges real, and the wall time and usage.
 4. **The decision.** A Codex finding that no reviewer reported is a reviewer miss; if those cluster in one reviewer, it moves up a model. A finding reported but dropped is an orchestrator miss, and its verify rule is tightened. If the single-reviewer arm finds about as much as `/review`, the reviewers merge into fewer. If every reviewer on Opus finds clearly more than `/review deep`, the defaults move up.
 
@@ -184,6 +190,6 @@ The `eval-builder` skill in Claude Code builds and runs this kind of replay over
 
 ## Decisions for the owner
 
-1. **The command.** `/review` and `/review deep`, or another name.
+1. **The label names.** `review` and `review:deep`, or another pair.
 2. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
 3. **The evaluation first or the pilot first.** The pilot can run while the evaluation is built; the evaluation decides the defaults and the reviewer count either way.
