@@ -613,10 +613,6 @@ _SAME_NAME = "different objects under one name in several GeoML and GeoStack lib
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
 _PLUME_PUFF = "the same name in plumax's plume and puff models"
-_SESMAX_PROBLEM = (
-    "sesmax_experiment.problem's name beside another library's; the module failed"
-    " to import before pipekit-array 0.3.4, so the index never listed it"
-)
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 _RBIG = (
@@ -684,7 +680,7 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "Cubic": _FX_KERNELS,
         "Difference": _GRIDAX,
         "Distance": (
-            "diagnostix.trajectories' distance between two positions beside"
+            "diagnostix.trajectories' type for the choice of a distance beside"
             " kernellib's kernel"
         ),
         "Graph": "kernellib's Graph beside pipekit's operator Graph",
@@ -762,11 +758,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         ),
         "qg_balance_residual": _DIAGNOSTIX_SCORE,
         "rms_divergence": _DIAGNOSTIX_SCORE,
-        "Method": _SESMAX_PROBLEM,
-        "Result": _SESMAX_PROBLEM,
-        "Variational": _SESMAX_PROBLEM,
-        "Window": _SESMAX_PROBLEM,
-        "priors": _SESMAX_PROBLEM,
     },
 }
 
