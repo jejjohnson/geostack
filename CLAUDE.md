@@ -13,10 +13,10 @@ specific to Claude Code.
 - **No local package.** Reusable code goes upstream, not into `src/`: to the
   library that owns it, in the lowest layer that may hold it. The layers are
   GeoStack (pipekit, geotoolz with xrtoolz, georeader), GeoNumerics (gaussx (a workspace: gaussx-sketch, -linalg, -infer),
-  functax, argminax, integrix, geophysix, gridax, spectraldiffx, radiomax, tracerax), GeoML (geonnax,
+  functax, argminax, integrix, geophysix, gridax, spectraldiffx, radiomax, diagnostix, tracerax), GeoML (geonnax,
   kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox,
   -gauss, -xtreme, -gp, -lgm, -nn, -ssm),
-  manipy) and GeoModels (plumax, radtrax, sesmax), under
+  manipy, rbig) and GeoModels (plumax, radtrax, sesmax), under
   `references/<layer>/`; edges between layers point down ("The layers" in
   `AGENTS.md`).
 - **georeader is not ours.** It is spaceml-org's: read it, never write it,

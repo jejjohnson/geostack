@@ -110,6 +110,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "geophysix": "Physical constants, the Earth's shape, its air and its sea water.",
     "radiomax": "Observation geometry and radiometry, on any array library.",
     "tracerax": "Lagrangian particles: advection, deposits, footprints, analysis.",
+    "diagnostix": "Physical and statistical diagnostics of geophysical fields.",
     # GeoML
     "geonnax": "Basis functions, neural layers and coordinate transforms in Equinox.",
     "kernellib": "Covariance kernels and scalable kernel methods on gaussx.",
@@ -125,6 +126,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "pyrox-gauss": "Gaussian NumPyro distributions on gaussx operators.",
     "pyrox-xtreme": "Extreme-value and point-process models in NumPyro.",
     "manipy-jax": "Manifold learning and alignment, and hyperspectral workflows.",
+    "rbig": "Rotation-based iterative Gaussianization on NumPy and scikit-learn.",
     # GeoModels
     "plumax": "Plume transport: Gaussian plume and puff, Lagrangian and LES.",
     "radtrax": "Differentiable radiative transfer for methane remote sensing.",
@@ -225,7 +227,23 @@ NUMERICS: dict[str, list[str]] = {
             )
         ),
     ],
-    # and so does tracerax
+    # and so do diagnostix and tracerax
+    "diagnostix": [
+        "diagnostix",
+        *(
+            f"diagnostix.{sub}"
+            for sub in (
+                "budgets",
+                "climate",
+                "columns",
+                "eofs",
+                "kinematics",
+                "skill",
+                "spectra",
+                "trajectories",
+            )
+        ),
+    ],
     "tracerax": [
         "tracerax",
         *(
@@ -289,6 +307,7 @@ GEOML: dict[str, list[str]] = {
     # manipy.sklearn needs scikit-learn (manipy's sklearn extra), which no
     # environment installs
     "manipy-jax": ["manipy", "manipy.datasets", "manipy.hsi", "manipy.metrics"],
+    "rbig": ["rbig"],
 }
 # The GeoModels export their APIs from subpackages, which are listed one by one.
 GEOMODELS: dict[str, list[str]] = {

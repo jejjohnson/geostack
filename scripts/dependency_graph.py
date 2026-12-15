@@ -65,12 +65,14 @@ TIERS: dict[str, dict[str, int]] = {
         "spectraldiffx": 0,
         "gridax": 1,
         "radiomax": 1,
+        "diagnostix": 2,
         "tracerax": 2,
     },
     "geostack": {"georeader": 0, "geotoolz": 1},
     "geoml": {
         "geonnax": 0,
         "gauss_flows": 0,
+        "rbig": 0,
         "kernellib": 1,
         "filterax": 2,
         "manipy": 2,
@@ -106,7 +108,7 @@ TIER_ROLES = {
     "numerics": (
         "physical facts about the Earth, and spectral methods",
         "grids and finite volume, and observation geometry and radiometry",
-        "Lagrangian particles",
+        "Lagrangian particles, and diagnostics of fields",
     ),
     "geostack": (
         "readers",

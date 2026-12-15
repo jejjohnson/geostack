@@ -65,6 +65,7 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | sesmax-experiment | 26 | 15 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 7 |
 | gridax | 23 | 8 | 0 | 0 | 14 | 0 | 1 | 0 | 0 | 0 |
 | geotoolz-array | 22 | 8 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
+| diagnostix | 18 | 1 | 0 | 0 | 17 | 0 | 0 | 0 | 0 | 0 |
 | plumax | 14 | 4 | 0 | 5 | 4 | 0 | 0 | 1 | 0 | 0 |
 | radiomax | 12 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |
 | xrtoolz-ops | 11 | 6 | 0 | 0 | 4 | 0 | 0 | 0 | 1 | 0 |
@@ -133,6 +134,7 @@ That is two structures, one primitive, two strategies, one model, four steps, te
 | sesmax-experiment | Operators and composition (subclasses `Operator`, `StatefulOperator`); Experiments and registries | Control and execution (1); Recipes as data (2); Cycles (1) |
 | gridax | Operators and composition; Named arrays; JAX bridge (subclasses `JaxOperator`) |  |
 | geotoolz-array | Operators and composition; Named arrays |  |
+| diagnostix | Named arrays | Operators and composition (1) |
 | plumax | Operators and composition (subclasses `Operator`); Recipes as data; Named arrays | Training (1) |
 | radiomax | Named arrays |  |
 | xrtoolz-ops | Operators and composition (subclasses `Operator`); Named arrays | Evaluation (1) |

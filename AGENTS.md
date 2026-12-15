@@ -46,8 +46,8 @@ The stack's lenses, courses, applications and knowledge base live in their own r
 | Layer | `references/…` | Libraries | pixi environment | Capability index |
 |---|---|---|---|---|
 | GeoStack | `geostack/` | pipekit, geotoolz (uv workspaces; members under `packages/`; geotoolz holds xrtoolz too), georeader | every environment (`default`) | [`docs/api/capabilities.md`](docs/api/capabilities.md) |
-| GeoNumerics | `numerics/` | gaussx (a workspace: gaussx-sketch, gaussx-linalg, gaussx-infer, and a thin gaussx that re-exports them), functax, argminax, integrix, geophysix, spectraldiffx, gridax (a workspace; the package is under `packages/`), radiomax, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
-| GeoML | `geoml/` | geonnax, kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox, -gauss, -xtreme, -gp, -lgm, -nn, -ssm), manipy | `geoml` | [`capabilities_geoml.md`](docs/api/capabilities_geoml.md) |
+| GeoNumerics | `numerics/` | gaussx (a workspace: gaussx-sketch, gaussx-linalg, gaussx-infer, and a thin gaussx that re-exports them), functax, argminax, integrix, geophysix, spectraldiffx, gridax (a workspace; the package is under `packages/`), radiomax, diagnostix, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
+| GeoML | `geoml/` | geonnax, kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox, -gauss, -xtreme, -gp, -lgm, -nn, -ssm), manipy, rbig | `geoml` | [`capabilities_geoml.md`](docs/api/capabilities_geoml.md) |
 | GeoModels | `geomodels/` | plumax, radtrax, sesmax (a workspace: sesmax, sesmax-core, sesmax-ocean, sesmax-experiment) | `geomodels` | [`capabilities_geomodels.md`](docs/api/capabilities_geomodels.md) |
 
 Edges between layers point down: GeoModels may import GeoML, GeoStack and
