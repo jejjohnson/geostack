@@ -2,7 +2,7 @@
 title: "Review on a label: an Opus orchestrator with cheaper reviewers"
 subtitle: "Design · a `review:claude` label on a pull request runs the geostack plugin's review skill in GitHub Actions, with Opus routing and verifying and Sonnet and Haiku doing the reading, and reports in Codex's P1 and P2 form"
 short_title: Review on a label
-description: "Adding the review:claude label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:claude-deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. The pilot runs in geostack first; the full evaluation is not run, for its cost, and the defaults change from the misses the review records instead."
+description: "Adding the review:claude label to a pull request in any stack repository, as the owner, runs the geostack plugin's review skill in GitHub Actions. Opus orchestrates: it routes the diff, reads the candidate findings, confirms or drops each one and writes the report. The reviewers that read the code run on cheaper models: Sonnet for reuse, behaviour, numerics, API and tests, Haiku for docs and style. The review:claude-deep label puts the numerics and behaviour reviewers on Opus. Findings are posted as inline comments in Codex's P1 and P2 form plus one summary comment. The design is parked: a pilot is built but not switched on."
 date: 2026-12-14
 keywords:
   - code review
@@ -172,7 +172,7 @@ The report keeps the review skill's P1 and P2, which are Codex's labels, so the 
 ## Rollout
 
 1. **The plugin.** The review skill and the seven agent files change to the roles and models above, in geostack; in-session reviews use them at once.
-2. **Pilot in geostack.** The workflow and the secret in geostack only, and both labels tried on one real pull request.
+2. **Pilot in geostack.** The workflow and the secret in geostack only, and both labels tried on one real pull request. Parked (owner, 15 Dec 2026): the workflow is built in the draft pull request [#475](https://github.com/jejjohnson/geostack/pull/475), with a limit of 20 minutes a review (30 for `review:claude-deep`), and has never run.
 3. **Review guidelines.** Each repository gets its `## Review guidelines` section, filled from its own traps and from what Codex has flagged there.
 4. **The template.** The reusable workflow and its caller go into pypackage_template, then sync to every repository with the secret.
 5. **No full evaluation.** The replay below would cost hundreds of reviews, so it is not run (owner, 14 Dec 2026). The defaults change instead from what the review is seen to miss: each Codex finding on a pull request the review also read, recorded by the skill's "learn from misses" step against the reviewer that should have caught it.
@@ -192,4 +192,4 @@ The `eval-builder` skill in Claude Code builds and runs this kind of replay over
 
 1. **The label names.** `review:claude` and `review:claude-deep`. The `review:` prefix groups review requests together and leaves room for others, and `claude` says which reviewer answers, since Codex reviews too.
 2. **Docs and style on Haiku.** The cheapest choice; Sonnet if the evaluation shows Haiku's candidates are too thin for Opus to work with.
-3. **The pilot, and no full evaluation** (decided 14 Dec 2026). The pilot runs in geostack; the replay of 244 findings through four arms is not run, for its cost, and the defaults move on recorded misses instead.
+3. **A design only, for now** (decided 15 Dec 2026). Nothing here is in use: the pilot is parked in a draft pull request, and the replay of 244 findings through four arms is not run, for its cost. If the pilot is switched on, the defaults move on recorded misses instead.
