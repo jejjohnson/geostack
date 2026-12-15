@@ -42,16 +42,16 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Operators and composition | ⑤ ⑥ | geoscience, data | `pipekit_ops.operators` 51, `pipekit_ops.carriers` 23, `pipekit_ops.core` 23, `pipekit_ops.testing` 2 | 99 |
+| Operators and composition | ⑤ ⑥ | geoscience, data | `pipekit_ops.operators` 51, `pipekit_ops.carriers` 23, `pipekit_ops.core` 23, `pipekit_ops.testing` 3 | 100 |
 | Control and execution | ⑥ | data | `pipekit_ops.execution` 11, `pipekit_ops.observe` 9 | 20 |
-| Recipes as data | ⑥ | data | `pipekit_ops.saving` 15 | 15 |
+| Recipes as data | ⑥ | data | `pipekit_ops.saving` 19 | 19 |
 | Named arrays | ⓪ ① ⑤ | geoscience, ML | `pipekit_array.named` 43, `pipekit_array.arrays` 32, `pipekit_array.testing` 32, `pipekit_array.operators` 29, `pipekit_array.bridges` 9, `pipekit_array.kernels` 7, `pipekit_array` 1 | 153 |
 | Cycles | ⑥ | ML, geoscience | `pipekit_cycle.protocols` 14, `pipekit_cycle.cycles` 13, `pipekit_cycle.components` 7, `pipekit_cycle.assimilation` 4 | 38 |
 | JAX bridge | ⑤ ⑥ | ML | `pipekit_jax.cycle` 3, `pipekit_jax` 2, `pipekit_jax.model_op` 1, `pipekit_jax.operator` 1 | 7 |
-| Training | ⑥ | ML | `pipekit_train.backends` 20, `pipekit_train.loop` 8, `pipekit_train.data` 7, `pipekit_train.losses` 6, `pipekit_train.sweep` 4 | 45 |
+| Training | ⑥ | ML | `pipekit_train.backends` 20, `pipekit_train.data` 8, `pipekit_train.loop` 8, `pipekit_train.losses` 6, `pipekit_train.sweep` 4 | 46 |
 | Evaluation | ⑥ | ML | `pipekit_evaluate.benchmark` 16, `pipekit_evaluate.scoring` 12, `pipekit_evaluate.reports` 3, `pipekit_evaluate` 1 | 32 |
-| Experiments and registries | orchestration | data | `pipekit_experiment.protocols` 3, `pipekit_experiment.registry` 3, `pipekit_experiment.run` 3, `pipekit_experiment.artifacts` 2, `pipekit_experiment.writers` 2, `pipekit_experiment.provenance` 1, `pipekit_experiment.steps` 1 | 15 |
-| **All** | | | | **424** |
+| Experiments and registries | orchestration | data | `pipekit_experiment.protocols` 4, `pipekit_experiment.registry` 4, `pipekit_experiment.run` 3, `pipekit_experiment.artifacts` 2, `pipekit_experiment.writers` 2, `pipekit_experiment.bridges` 1, `pipekit_experiment.provenance` 1, `pipekit_experiment.steps` 1 | 18 |
+| **All** | | | | **433** |
 <!-- shelf:units:end -->
 :::
 
@@ -65,17 +65,17 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | sesmax-experiment | 26 | 15 | 1 | 2 | 0 | 1 | 0 | 0 | 0 | 7 |
 | gridax | 23 | 8 | 0 | 0 | 14 | 0 | 1 | 0 | 0 | 0 |
 | geotoolz-array | 22 | 8 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
+| plumax | 14 | 4 | 0 | 5 | 4 | 0 | 0 | 1 | 0 | 0 |
 | radiomax | 12 | 0 | 0 | 0 | 12 | 0 | 0 | 0 | 0 | 0 |
 | xrtoolz-ops | 11 | 6 | 0 | 0 | 4 | 0 | 0 | 0 | 1 | 0 |
-| plumax | 9 | 4 | 0 | 0 | 4 | 0 | 0 | 1 | 0 | 0 |
 | vardax | 7 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | geophysix | 6 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-patcher | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 |
 | sesmax-testing | 6 | 0 | 0 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
+| tracerax | 5 | 1 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-core | 4 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
+| radtrax | 3 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-products | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| radtrax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| tracerax | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
 :::
 
@@ -133,17 +133,17 @@ That is two structures, one primitive, two strategies, one model, four steps, te
 | sesmax-experiment | Operators and composition (subclasses `Operator`, `StatefulOperator`); Experiments and registries | Control and execution (1); Recipes as data (2); Cycles (1) |
 | gridax | Operators and composition; Named arrays; JAX bridge (subclasses `JaxOperator`) |  |
 | geotoolz-array | Operators and composition; Named arrays |  |
+| plumax | Operators and composition (subclasses `Operator`); Recipes as data; Named arrays | Training (1) |
 | radiomax | Named arrays |  |
 | xrtoolz-ops | Operators and composition (subclasses `Operator`); Named arrays | Evaluation (1) |
-| plumax | Operators and composition (subclasses `Operator`); Named arrays | Training (1) |
 | vardax | Cycles (subclasses `CallableObs`, `LinearObs`) |  |
 | geophysix | Named arrays |  |
 | geotoolz-patcher | Operators and composition (subclasses `Operator`); Training (subclasses `TrainingDataset`) | Named arrays (1) |
 | sesmax-testing | Named arrays; JAX bridge (subclasses `JaxOperator`) |  |
+| tracerax | Named arrays | Operators and composition (1) |
 | sesmax-core | Operators and composition (subclasses `Operator`); JAX bridge (subclasses `JaxOperator`) |  |
+| radtrax | Operators and composition (subclasses `Operator`) | Recipes as data (2) |
 | geotoolz-products | none | Operators and composition (1) |
-| radtrax | Operators and composition (subclasses `Operator`) |  |
-| tracerax | none | Named arrays (1) |
 <!-- shelf:cards:end -->
 :::
 
