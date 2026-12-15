@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.2.0, kernellib 0.0.24, filterax 0.0.10, vardax 0.5.1, gauss-flows-maps 0.3.1, gauss-flows-models 0.3.2, pyrox 0.3.3, pyrox-gp 0.4.1, pyrox-lgm 0.2.1, pyrox-nn 0.3.1, pyrox-ssm 0.2.4, pyrox-gauss 0.1.2, pyrox-xtreme 0.0.4, manipy-jax 0.1.1.
+Listed at geonnax 0.2.0, kernellib 0.0.24, filterax 0.0.10, vardax 0.5.1, gauss-flows-maps 0.3.1, gauss-flows-models 0.3.2, pyrox 0.3.3, pyrox-gp 0.4.2, pyrox-lgm 0.2.2, pyrox-nn 0.3.2, pyrox-ssm 0.2.5, pyrox-gauss 0.1.2, pyrox-xtreme 0.0.5, manipy-jax 0.1.1, rbig 0.1.16.
 
 ## Upstream: `geonnax`
 
@@ -446,6 +446,7 @@ Variational data assimilation: BLUE/OI, 3D-Var, 4D-Var and kin.
 | `assert_adjoint_calibrated` | function | Random-vector probe of the Jacobian agreement at ``y``. |
 | `assert_posterior_agreement` | function | Check that the fast posterior mean lies near the oracle's, per component. |
 | `background_cost` | function | Background cost: the mean square of the departure from the first guess. |
+| `bayes_cg_marginals` | function | Marginal variances of a Gauss–Newton posterior, with BayesCG's error bar. |
 | `composite_basis` | function | Build a `CompositeBasis` from a sequence of `ReducedBasis` components. |
 | `decomposed_loss` | function | Decomposed variational loss: the weighted terms alongside their sum. |
 | `descent_step` | function | One iteration of learned descent. |
@@ -712,6 +713,7 @@ Gaussian processes for pyrox.
 | `SparseGPPrior` | class | GP prior parameterized over inducing inputs ``Z``. |
 | `SphericalHarmonicInducingFeatures` | class | VISH — inducing harmonics on $S^2$ (Dutordoir et al. 2020). |
 | `StudentTLikelihood` | class | Heavy-tailed regression $p(y \mid f) = \mathrm{StudentT}(\nu, f, \sigma)$, over `gaussx_infer.StudentTLikelihood`. |
+| `SurrogateGP` | class | A conditioned GP on scaled inputs and standardised costs. |
 | `WarpedGaussianLikelihood` | class | $p(y \mid f) = N(y \mid G(f), \sigma^2)$ -- the transformed-GP model. |
 | `White` | class | White-noise kernel ``sigma^2 delta(x, x')``. |
 | `WhitenedGuide` | class | Whitened-coordinate Gaussian variational posterior over inducing values. |
@@ -734,6 +736,7 @@ Gaussian processes for pyrox.
 | `mo_svgp_factor` | function | Register the multi-output SVGP ELBO as a NumPyro factor site. |
 | `oilmm_factor` | function | Register the OILMM collapsed log marginal likelihood with NumPyro. |
 | `preconditioned_cg_solver` | function | Deprecated alias of `matfree_solver`, with its old arguments and defaults. |
+| `surrogate_fit` | function | Return ``fit(X, y)``, which learns a GP on the runs so far and conditions. |
 | `svgp_elbo` | function | Structured SVGP ELBO as a differentiable scalar. |
 | `svgp_factor` | function | Register the structured SVGP ELBO as a NumPyro factor site. |
 | `uncertain_bgplvm_predict` | function | Multi-output uncertain GP prediction for a Bayesian GP-LVM. |
@@ -1006,6 +1009,7 @@ Extreme-value and point-process models in NumPyro.
 | `MarkedSampleResult` | class | Marked temporal sample: ``(times, mask, marks)``. |
 | `MarkedSpatialSampleResult` | class | Marked spatial sample: ``(locations, mask, marks)``. |
 | `MarkedSpatiotemporalSampleResult` | class | Marked spatiotemporal sample: ``(locations, times, mask, marks)``. |
+| `OnOffRateSource` | class | A single on–off source with S held rate levels, as a CT-HMM. |
 | `RectangularDomain` | class | Axis-aligned rectangle ``[lo, hi] ⊂ ℝᵈ``. |
 | `SampleResult` | class | Unmarked temporal sample: ``(times, mask, n_events)``. |
 | `SpatialSampleResult` | class | Unmarked spatial sample: ``(locations, mask, n_events)``. |
@@ -1112,6 +1116,7 @@ Extreme-value and point-process models in NumPyro.
 | `mmpp_forward_filter` | function | Log-likelihood of thinned MMPP events and the filtered state at ``T``. |
 | `mmpp_no_event_log_prob` | function | Log-probability of no event in the next ``horizon``: ``log π exp(τ (G − Λ)) 1``. |
 | `mmpp_sample` | function | Sample an MMPP on ``[0, T]`` by uniformisation. |
+| `panel_forward_filter` | function | Log-likelihood and filtered states of a panel-observed Markov chain. |
 | `qq_exp1_quantiles` | function | Theoretical vs empirical quantiles against ``Exp(1)`` for a QQ plot. |
 | `renewal_cumulative_hazard` | function | :math:`\Lambda(\tau) = -\log S(\tau) = -\log(1 - F(\tau))`. |
 | `renewal_expected_count` | function | Expected number of events on ``[0, T]`` via the renewal equation. |
@@ -1207,3 +1212,132 @@ Manifold learning and alignment, and hyperspectral workflows.
 | `overall_accuracy` | function | Overall accuracy (OA): the fraction of correctly classified pixels. |
 | `per_class_accuracy` | function | Producer's accuracy of each class: its recall, ``C[i, i] / sum_j C[i, j]``. |
 | `trustworthiness` | function | Trustworthiness of an embedding (Venna & Kaski, 2001). |
+
+## Upstream: `rbig`
+
+Rotation-based iterative Gaussianization on NumPy and scikit-learn.
+
+### `rbig`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AnnealedRBIG` | class | Rotation-Based Iterative Gaussianization (RBIG). |
+| `BaseITMeasure` | class | Abstract base class for information-theoretic (IT) measures. |
+| `BaseTransform` | class | Abstract base class for all RBIG transforms. |
+| `Bijector` | class | Abstract base class for invertible transformations (bijectors). |
+| `BoxCoxTransform` | class | Box-Cox power transform fitted independently to each feature. |
+| `CompositeBijector` | class | A bijector that chains a sequence of bijectors in order. |
+| `Cube` | class | Elementwise cube bijector (y = x³) with analytic log-det Jacobian. |
+| `DCTRotation` | class | Type-II orthonormal 2-D Discrete Cosine Transform rotation. |
+| `Exp` | class | Elementwise exponential bijector with analytic log-det Jacobian. |
+| `GIS` | class | Gaussianization via Iterative Slicing (Dai & Seljak 2020). |
+| `GMMGaussianizer` | class | Gaussianize each marginal using a Gaussian Mixture Model (GMM) CDF. |
+| `GaussianRandomProjection` | class | Johnson-Lindenstrauss style random projection with Gaussian entries. |
+| `HartleyRotation` | class | Discrete Hartley Transform — real-to-real orthonormal rotation. |
+| `ICARotation` | class | ICA-based rotation using the Picard algorithm or FastICA fallback. |
+| `ImageBijector` | class | Abstract base class for bijective image transforms. |
+| `ImageRBIG` | class | RBIG orchestrator for image data. |
+| `InformationMeasures` | class | Fit-caching interface to the RBIG information-theoretic measures. |
+| `KDEGaussianizer` | class | Gaussianize each marginal using a KDE-estimated CDF and probit. |
+| `LogitTransform` | class | Logit transform: bijectively maps the unit hypercube (0,1)ᵈ to ℝᵈ. |
+| `MarginalBijector` | class | Abstract bijector for independent, per-dimension (marginal) transforms. |
+| `MarginalGaussianize` | class | Transform each marginal to standard Gaussian using empirical CDF + probit. |
+| `MarginalKDEGaussianize` | class | Transform each marginal to Gaussian using a KDE-estimated CDF. |
+| `MarginalUniformize` | class | Transform each marginal to uniform [0, 1] using the empirical CDF. |
+| `OrthogonalDimensionalityReduction` | class | Full orthogonal rotation followed by optional dimension truncation. |
+| `OrthogonalWaveletLayer` | class | Single-level 2-D DWT "squeeze" bijector. |
+| `PCARotation` | class | PCA-based rotation with optional whitening (decorrelation + rescaling). |
+| `PicardRotation` | class | ICA rotation via the Picard algorithm with a FastICA fallback. |
+| `QuantileGaussianizer` | class | Gaussianize each marginal using sklearn's QuantileTransformer. |
+| `QuantileTransform` | class | Quantile transform that maps each feature to a target distribution. |
+| `RBIGBayesClassifier` | class | Generative Bayes classifier with RBIG class-conditional densities. |
+| `RBIGFairTransformer` | class | Remove sensitive-attribute information from features. |
+| `RBIGKMeans` | class | K-means / Gaussian-mixture clustering in the RBIG latent space. |
+| `RBIGLayer` | class | Single RBIG layer: marginal Gaussianization followed by rotation. |
+| `RBIGMISelector` | class | Feature selection by RBIG mutual information. |
+| `RBIGOutlierDetector` | class | Density-based outlier detection via the RBIG normalizing flow. |
+| `RBIGReducer` | class | Dimensionality reduction by negentropy pruning of whitened axes. |
+| `RQSpline` | class | Strictly monotonic 1D rational-quadratic spline for Gaussianization. |
+| `RandomChannelRotation` | class | Orthogonal 1×1 convolution that mixes information across channels. |
+| `RandomOrthogonalProjection` | class | Semi-orthogonal random projection from D to K dimensions via QR. |
+| `RandomRotation` | class | Random orthogonal rotation drawn from the Haar measure via QR. |
+| `ResidualDiagnostics` | class | Wrap a regressor and quantify residual misspecification in nats. |
+| `RotationBijector` | class | Abstract bijector for orthogonal rotation transforms. |
+| `SIG` | class | Sliced Iterative Gaussianization (Dai & Seljak 2020). |
+| `SIGLayer` | class | One sliced-Gaussianization layer: projection + per-direction splines. |
+| `SplineGaussianizer` | class | Gaussianize each marginal using a monotonic rational-quadratic spline. |
+| `Tanh` | class | Elementwise hyperbolic-tangent bijector with analytic log-det Jacobian. |
+| `WaveletTransform` | class | Multi-level 2-D wavelet decomposition for image data. |
+| `XarrayRBIG` | class | RBIG model with an xarray-aware interface. |
+| `beta` | function | Sample from a Beta distribution on the interval (0, 1). |
+| `bin_estimation` | function | Estimate the number of histogram bins for a given sample size. |
+| `check_density` | function | Verify that the model density approximately integrates to one. |
+| `dirichlet` | function | Sample from a Dirichlet distribution. |
+| `entropy_gaussian` | function | Analytic differential entropy of a multivariate Gaussian. |
+| `entropy_histogram` | function | Per-dimension differential entropy via histogram binning. |
+| `entropy_marginal` | function | Per-dimension marginal entropy using the Vasicek spacing estimator. |
+| `entropy_normal_approx` | function | Entropy via Gaussian approximation H(X) ≈ ½ log\|2πeΣ\|. |
+| `entropy_quantile_spacing` | function | Estimate univariate differential entropy via quantile spacings. |
+| `entropy_rbig` | function | Estimate differential entropy of X using a fitted RBIG model. |
+| `entropy_rbig_reduction` | function | Entropy via marginal entropies minus RBIG-way TC. |
+| `entropy_reduction` | function | Compute the reduction in Total Correlation between two representations. |
+| `entropy_univariate` | function | Univariate differential entropy via the Vasicek spacing estimator. |
+| `estimate_cmi` | function | Estimate conditional mutual information I(X; Y \| Z). |
+| `estimate_dtc` | function | Estimate dual total correlation (binding information) of X. |
+| `estimate_entropy` | function | Estimate differential entropy of X via RBIG-way TC reduction. |
+| `estimate_interaction_information` | function | Estimate interaction information II(X; Y; Z) = I(X;Y\|Z) - I(X;Y). |
+| `estimate_jsd` | function | Estimate the Jensen-Shannon divergence JSD(P \|\| Q). |
+| `estimate_kld` | function | Estimate KL divergence KLD(P_X ‖ P_Y) via RBIG-way TC reduction. |
+| `estimate_mi` | function | Estimate mutual information MI(X; Y) via RBIG-way TC reduction. |
+| `estimate_o_information` | function | Estimate the O-information Omega(X) = TC(X) - DTC(X). |
+| `estimate_tc` | function | Estimate total correlation of X via RBIG-way TC reduction. |
+| `exponential` | function | Sample from an exponential distribution with given scale (mean). |
+| `extract_patches` | function | Extract overlapping square patches from a 2-D or 3-D image. |
+| `gamma` | function | Sample from a Gamma distribution. |
+| `gaussian` | function | Sample from a univariate Gaussian (normal) distribution. |
+| `gaussian_entropy` | function | Analytic entropy of a multivariate Gaussian distribution. |
+| `generate_batches` | function | Yield (start, end) index pairs that partition a range into batches. |
+| `information_reduction` | function | Compute reduction in Total Correlation between two representations. |
+| `information_summary` | function | Compute a summary of information-theoretic quantities from a RBIG model. |
+| `joint_entropy_gaussian` | function | Entropy of a multivariate Gaussian fitted to the covariance of X. |
+| `kl_divergence_gaussian` | function | Analytic KL divergence KL(P₀ ‖ P₁) between two multivariate Gaussians. |
+| `kl_divergence_rbig` | function | Estimate a divergence between distributions P and Q via a fitted RBIG model. |
+| `kl_divergence_rbig_reduction` | function | KL divergence via RBIG-way TC reduction. |
+| `kl_to_standard_normal` | function | Per-dimension KL divergence from the empirical distribution to N(0,1). |
+| `laplace` | function | Sample from a Laplace (double-exponential) distribution. |
+| `lognormal` | function | Sample from a log-normal distribution. |
+| `make_banana` | function | Gaussian bent along a parabola (the classic "banana"). |
+| `make_bimodal` | function | Two well-separated Gaussian modes along the first axis. |
+| `make_cdf_monotonic` | function | Enforce monotonicity on an empirical CDF via running maximum. |
+| `make_cross` | function | Two orthogonal elongated Gaussian bars forming a cross. |
+| `make_equicorrelated_gaussian` | function | Zero-mean Gaussian with equicorrelation matrix ``R = (1-rho)I + rho*J``. |
+| `make_heavy_tail` | function | Independent Student-t marginals (heavy tails). |
+| `make_rings` | function | Concentric noisy rings with per-ring labels. |
+| `make_signal_plus_noise_dims` | function | Low-variance bimodal signal dims + high-variance Gaussian noise dims. |
+| `make_variance_leak` | function | Two groups with equal means but unequal variances (nonlinear leakage). |
+| `make_xor_labels` | function | XOR classification data: ``y = sign(x1 * x2)`` plus noise features. |
+| `marginal_entropy` | function | Estimate the marginal (per-dimension) differential entropy using KDE. |
+| `matrix_to_patches` | function | Reshape a 2-D feature matrix back into a stack of image patches. |
+| `matrix_to_xr_image` | function | Reconstruct an xarray image DataArray from a 2-D pixel matrix. |
+| `matrix_to_xr_st` | function | Reconstruct an xarray object from a 2-D sample matrix. |
+| `multivariate_gaussian` | function | Sample from a multivariate Gaussian distribution. |
+| `mutual_information_gaussian` | function | Analytic mutual information between two jointly Gaussian variables. |
+| `mutual_information_rbig` | function | Estimate mutual information between X and Y via RBIG models. |
+| `mutual_information_rbig_reduction` | function | Mutual information via RBIG-way TC reduction. |
+| `negative_log_likelihood` | function | Average negative log-likelihood of X under the RBIG model. |
+| `negentropy` | function | Compute per-dimension negentropy J(Xᵢ) = H_Gauss(Xᵢ) − H(Xᵢ). |
+| `negentropy_kde` | function | Per-dimension negentropy via KDE on histogram bins. |
+| `pairwise_mi_matrix` | function | Pairwise mutual-information matrix of the columns of X. |
+| `patches_to_matrix` | function | Flatten image patches into a 2-D feature matrix. |
+| `student_t` | function | Sample from a Student-t distribution with ``df`` degrees of freedom. |
+| `total_correlation` | function | Estimate the Total Correlation (multivariate mutual information) of X. |
+| `total_correlation_gaussian` | function | Analytic Total Correlation of a multivariate Gaussian. |
+| `total_correlation_rbig` | function | Estimate Total Correlation (multivariate mutual information) of X. |
+| `total_correlation_rbig_reduction` | function | Total correlation via per-layer TC reduction. |
+| `uniform` | function | Sample from a continuous uniform distribution on [low, high). |
+| `von_mises` | function | Sample from a von Mises distribution on the circle. |
+| `wishart` | function | Sample from a Wishart distribution. |
+| `xr_apply_rbig` | function | Apply a fitted RBIG model to an xarray DataArray. |
+| `xr_image_to_matrix` | function | Flatten an xarray image DataArray into a 2-D pixel matrix. |
+| `xr_rbig_fit_transform` | function | Fit an RBIG model on xarray spatiotemporal data and return the transform. |
+| `xr_st_to_matrix` | function | Flatten an xarray spatiotemporal object into a 2-D sample matrix. |

@@ -17,7 +17,7 @@ This page is the GeoStack layer. It may import GeoNumerics.
 
 <!-- upstream -->
 
-Listed at pipekit-ops 0.4.2, pipekit 0.3.1, pipekit-array 0.3.4, pipekit-cycle 0.3.2, pipekit-evaluate 0.4.1, pipekit-experiment 0.2.3, pipekit-jax 0.4.2, pipekit-train 0.5.0, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.9.0, xrtoolz-products 0.5.1.
+Listed at pipekit-ops 0.4.3, pipekit 0.3.1, pipekit-array 0.3.5, pipekit-cycle 0.3.2, pipekit-evaluate 0.4.1, pipekit-experiment 0.2.4, pipekit-jax 0.4.2, pipekit-train 0.5.0, georeader-spaceml 2.4.2, geotoolz-ops 0.20.1, geotoolz-array 0.6.1, geotoolz-catalog 0.9.0, geotoolz-cloud 0.7.1, geotoolz-patcher 0.16.1, geotoolz-products 0.7.1, xrtoolz-ops 0.9.0, xrtoolz-products 0.5.1.
 
 ## Upstream: `pipekit-ops`
 
@@ -113,6 +113,7 @@ The core: Operator, Graph and the ready-made operators.
 | `ThreadMap` | class | Apply ``op`` to each item of an iterable using a thread pool. |
 | `Timeout` | class | Raise `TimeoutError` if ``op`` has not returned after ``seconds``. |
 | `Try` | class | Run ``primary``; on caught exceptions run ``fallback``. |
+| `UnhashableStateWarning` | class | An operator holds state that `pipeline_hash` cannot see. |
 | `Unique` | class | The first occurrence of each item, or of each key (toolz ``unique``). |
 | `Until` | class | Apply ``op`` until ``pred`` holds, at most ``max_iter`` times. |
 | `UpdateIn` | class | Replace the value at a key path by ``op(value)`` (toolz ``update_in``). |
@@ -120,6 +121,7 @@ The core: Operator, Graph and the ready-made operators.
 | `When` | class | Binary conditional on an `Operator` predicate; it round-trips. |
 | `Zip` | class | Align several iterables into tuples (builtin ``zip``), strict by default. |
 | `allowed` | function | Return the registered class names (``"module.Class"`` keys). |
+| `array_digest` | function | The digest of an array: ``sha256(dtype ‖ shape ‖ C-order bytes)``. |
 | `backend_name` | function | ``"jax"``, ``"dask"`` or ``"numpy"`` for raw data (tracers count as JAX). |
 | `backend_of` | function | The backend of a carrier or a raw array; ``None`` for any other value. |
 | `check_pickleable` | function | Return the list of `forbid_in_yaml`-flagged operators inside ``op``. |
@@ -129,6 +131,7 @@ The core: Operator, Graph and the ready-made operators.
 | `compute_output_signature` | function | Free-function dispatch to ``op.compute_output_signature``. |
 | `dumps` | function | JSON-encode an operator's state record. |
 | `executor_scope` | function | Bind the executor that ``Map(executor="scope")`` borrows inside the block. |
+| `fingerprints` | function | The non-empty fingerprints of ``op`` and every operator nested in it. |
 | `from_state_sandboxed` | function | Build an operator tree from a state record, allowlisted classes only. |
 | `get_adapter` | function | The adapter for ``x``'s type, or ``None`` for an unnamed value. |
 | `guard` | function | Report each move between NumPy and JAX inside the ``with`` block. |
@@ -140,6 +143,7 @@ The core: Operator, Graph and the ready-made operators.
 | `juxt` | function | Return a callable that applies each operator to its input and tuples the results. |
 | `loads` | function | Decode an operator from its JSON state record. |
 | `loads_sandboxed` | function | Like `loads`, but reject any class, at any depth, not in the allowlist. |
+| `model_digest` | function | The digest of a model an operator holds outside its config. |
 | `on_import` | function | Call ``callback(module)`` once ``name`` is imported, without importing it. |
 | `opened` | function | Open ``op`` and every operator inside it; close them when the block ends. |
 | `pipe` | function | Apply ``operators`` left-to-right to ``value``. |
@@ -325,6 +329,7 @@ Experiment tracking adapters and a model registry.
 |---|---|---|
 | `ExperimentTracker` | class | Log metrics, parameters, and artifacts from a training run. |
 | `FanoutWriter` | class | Hands each step to several writers, in order; ``close()`` closes each. |
+| `FileTagStore` | class | The default `TagStore`: one ``_tags/<name>`` file per tag, holding a hash. |
 | `HashMismatchError` | class | Stored content does not match the hash it is stored under. |
 | `InferenceArtifact` | class | Reproducibility snapshot for an inference pipeline. |
 | `JSONLWriter` | class | Append-only JSON Lines metric writer. |
@@ -336,6 +341,7 @@ Experiment tracking adapters and a model registry.
 | `RunMetrics` | class | Per-step metric series. |
 | `S3ModelRegistry` | class | fsspec-backed model registry. |
 | `StepStore` | class | Numbered artifacts of a run: ``<directory>/<step:08d><suffix>``. |
+| `TagStore` | class | Where a model registry binds tag names to content hashes. |
 | `TrainingArtifact` | class | Reproducibility snapshot for a training run. |
 | `provenance` | function | What code a run used, as a mapping JSON can hold. |
 
@@ -376,6 +382,7 @@ Training pipelines for emulators and amortized inference.
 | `LogToExperiment` | class | Forward metrics / params / artifacts to a pipekit-experiment tracker. |
 | `Loss` | class | Loss function — per-batch scalar called by the adapter. |
 | `MSE` | class | Mean squared error loss. |
+| `MixtureDataset` | class | An indexable mixture: each item comes from one of several datasets. |
 | `NLL` | class | Negative log-likelihood for distribution-shaped predictions. |
 | `ParameterGrid` | class | Cartesian product over named parameter axes. |
 | `SimulationDataset` | class | Yields ``(parameters, simulator_output)`` pairs. |
@@ -706,7 +713,8 @@ Composable remote-sensing operators on GeoTensor.
 | `Watershed` | class | Watershed segmentation via :func:`skimage.segmentation.watershed`. |
 | `WriteCOG` | class | Write a `GeoArray` as a validated Cloud-Optimized GeoTIFF. |
 | `WriteGeoTIFF` | class | Write a `GeoArray` as a tiled GeoTIFF (no overviews). |
-| `WriteZarr` | class | Write a `GeoArray` to a Zarr store with spatial metadata. |
+| `WriteIcechunk` | class | Write one `GeoArray` (or several) as a group of an Icechunk repository. |
+| `WriteZarr` | class | Write a `GeoArray` to a Zarr group in the CF convention. |
 | `ZeroOne` | class | Scale the current scene extent into ``[0, 1]``. |
 | `dNBR` | class | Differenced Normalized Burn Ratio — Key & Benson 2006. |
 | `kNDVI` | class | Kernel NDVI — Camps-Valls et al. 2021. |
