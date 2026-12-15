@@ -76,7 +76,9 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Meta | `.github/` outside the test workflows, `LICENSE`, issue templates | lint only |
 | Docs | `docs/`, `*.md`, `notebooks/`, `plugins/`, `myst.yml` | `-m docs` |
 | Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
-| Everything | `pyproject.toml`, the lock file, `pixi.toml`, `Makefile`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
+| Everything | `pyproject.toml`, the lock file, `pixi.toml`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
+
+For `pyproject.toml` and the lock file, the content decides. A change that no test can see is docs: the package's own version, the `docs`, `lint` and `typecheck` groups, the developer tools, and the settings of ruff, ty and poe. A release or a newer ruff therefore runs no unit test. The scripts that build the docs, and the tests of those scripts, are docs too.
 
 - **R3. In a workspace, the class is per package.** A change under `packages/<p>/` runs the tests of `<p>` and of the workspace packages that depend on it.
 - **R4. A repository whose tests read many kinds of path keeps a map.** geostack is the only one today: `tests/areas.py` maps each test file to the paths it reads, and a guard test fails when a test file has no entry.
@@ -152,16 +154,27 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 | Its jobs | `scope`, `unit`, `docs`, `extended` (slow and integration) |
 | Weekly workflow | `full-tests.yml` |
 | Stack rule | `stack-top.yml` |
-| Commands | `test` (unit), `test-docs`, `test-extended` and `test-all`, as `make` targets or `poe` tasks, whichever the repository uses |
+| Commands | `test` (unit), `test-docs`, `test-extended` and `test-all`, as `poe` tasks (B3) |
 
-- **C2. CI calls the same commands a developer does.** `make test`, `poe test` and the workflow all run `.github/scripts/ci.py run unit`; a workflow does not spell out its own pytest line.
+- **C2. CI calls the same commands a developer does.** `uv run poe test` and the workflow both run `.github/scripts/ci.py run unit`; a workflow does not spell out its own pytest line.
 - **C3. The Python floor is read from `requires-python` in `pyproject.toml`.** No workflow lists versions of its own.
 - **C4. The template is the only place a rule changes.** A change to the standard is a pull request there, then a sync to every repository. A repository never edits its copy alone.
 - **C5. A real difference is declared.** A repository that needs one (macOS support, shards, an x64 job) records it in a `[tool.geostack.ci]` table in its `pyproject.toml`, and the workflow reads it from there.
 
+## Packaging and docs
+
+Agreed on 15 Dec 2026. These rules make every library install, lint, type-check and publish its docs in the same way.
+
+- **B1. The code lives in `src/<package>/`,** or in `packages/<p>/src/<package>/` in a workspace, and ships a `py.typed` file. Tests then run against the installed package, and a library that imports this one sees its types.
+- **B2. Developer tools are dependency groups, never extras.** An extra is part of the published package, so it lists only what a user of the library needs.
+- **B3. The commands are `poe` tasks in `pyproject.toml`,** with the same names everywhere: `install`, `lint`, `format`, `format-check`, `typecheck`, the four test commands, `docs` and `docs-serve`. No library has a `Makefile`.
+- **B4. ruff selects at least the template's rules** (`E`, `F`, `I`, `UP`, `B`, `SIM`, `RUF`). A library may add rules and may ignore one with its reason.
+- **B5. ty checks the package on every pull request.**
+- **B6. MyST builds the prose and Zensical builds the API reference.** `docs/myst.yml` lists the pages that mystmd builds. Zensical reads `mkdocs.yml` and renders the docstrings at `/reference/`. `scripts/build_docs.py` joins the two and fails on a broken link. A workflow deploys the result to GitHub Pages; nothing pushes to a `gh-pages` branch. Material for MkDocs reached end of life on 5 Nov 2026.
+
 ## Enforcement
 
-- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, commands and workflows, and checks every rule here that a file can show: T1, T5, T6, V1, V4, S2, P1, P2 and C1. T3, R1, R9, S1 to S4 and C3 are in the files that every repository copies from the template, so one digest of those files checks them all.
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, commands and workflows, and checks every rule here that a file can show: T1, T5, T6, V1, V4, S2, P1, P2, C1 and B1 to B6. T3, R1, R9, S1 to S4 and C3 are in the files that every repository copies from the template, so one digest of those files checks them all.
 - **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test reads each library at its submodule pin, so a library leaves the list when its submodule moves. The test fails on a new entry and on an entry that no longer applies.
 - **E3. The plugin `ci_tiers.py` enforces T3** in each repository, and strict markers enforce T5.
 - **E4. The nightly run reports P3** and files X3.
