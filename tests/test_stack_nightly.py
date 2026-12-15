@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,40 @@ def test_locked_reads_the_stack_packages_only() -> None:
         f"gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@{B}"
         "#subdirectory=packages/gaussx-linalg"
     )
+
+
+def test_move_installs_into_the_library_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not into the script's own environment, nor with the library's own pins."""
+    calls = []
+
+    def run(command: list[str], **options: object) -> subprocess.CompletedProcess:
+        calls.append((command, options["cwd"]))
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(nightly.subprocess, "run", run)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.uv]\noverride-dependencies = ["functax[jax] @ git+x", "numpy<3"]\n'
+    )
+    locked = {
+        "functax": {"repo": "functax", "folder": "", "commit": A},
+        "gaussx": {"repo": "gaussx", "folder": "", "commit": A},
+    }
+    stack = {
+        "functax": {"repo": "functax", "folder": "packages/functax", "commit": B},
+        "gaussx": locked["gaussx"],
+        "integrix": {"repo": "integrix", "folder": "", "commit": B},
+    }
+    assert nightly._move(tmp_path, locked, stack)
+    ((command, cwd),) = calls
+    assert cwd == tmp_path
+    assert command[command.index("--python") + 1] == ".venv"
+    moved = [part for part in command if "git+https" in part]
+    assert moved == [nightly.requirement("functax", stack["functax"], B)]
+    overrides = (tmp_path / ".stack-overrides.txt").read_text().splitlines()
+    assert [line.split(" ")[0] for line in overrides] == [*stack, "numpy<3"]
+    assert "--no-config" in command
 
 
 def _result(status: str, *broken: str) -> dict:

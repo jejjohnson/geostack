@@ -24,7 +24,7 @@ lazy, `try`-guarded and type-checking-only imports). It then states eight
 rules that keep the graph free of cycles.
 
 <!-- violation-summary:begin -->
-Today it has **one edge up a layer**. [](#tbl-dg-violations) lists each one with its fix.
+Today the graph breaks none of them.
 <!-- violation-summary:end -->
 
 +++
@@ -75,6 +75,7 @@ flowchart TB
     kernellib["kernellib"]
     gauss_flows["gauss_flows"]
     geonnax["geonnax"]
+    rbig["rbig"]
   end
   subgraph geostack["GeoStack"]
     direction LR
@@ -83,6 +84,7 @@ flowchart TB
   end
   subgraph numerics["GeoNumerics"]
     direction LR
+    diagnostix["diagnostix"]
     tracerax["tracerax"]
     gridax["gridax"]
     radiomax["radiomax"]
@@ -98,16 +100,17 @@ flowchart TB
     pipekit["pipekit"]
   end
   argminax --> gaussx
+  diagnostix --> functax
+  diagnostix --> gridax
+  filterax --> diagnostix
   filterax --> integrix
   filterax --> kernellib
   gauss_flows --> functax
   gauss_flows --> gaussx
   geonnax --> gauss_flows
   geophysix --> pipekit
-  geotoolz --> functax
+  geotoolz --> diagnostix
   geotoolz --> georeader
-  geotoolz --> gridax
-  geotoolz -.-> pyrox
   geotoolz --> radiomax
   gridax --> geophysix
   gridax -.-> integrix
@@ -118,8 +121,9 @@ flowchart TB
   kernellib --> gaussx
   kernellib --> geophysix
   manipy --> kernellib
-  plumax --> gridax
+  plumax --> diagnostix
   plumax --> kernellib
+  plumax -.-> pyrox
   plumax --> radtrax
   plumax --> tracerax
   plumax -.-> vardax
@@ -134,9 +138,9 @@ flowchart TB
   radtrax -.-> geotoolz
   radtrax --> radiomax
   sesmax --> argminax
+  sesmax --> diagnostix
   sesmax -.-> filterax
   sesmax --> gauss_flows
-  sesmax --> gridax
   sesmax --> integrix
   sesmax --> spectraldiffx
   sesmax -.-> vardax
@@ -145,13 +149,13 @@ flowchart TB
   tracerax --> geophysix
   tracerax --> integrix
   vardax --> argminax
+  vardax --> diagnostix
   vardax --> geonnax
   vardax --> integrix
-  vardax --> pipekit
 ```
 :::
 
-22 repositories, 54 packages and 84 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+24 repositories, 56 packages and 92 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -228,11 +232,11 @@ is the rule's name in [](#tbl-dg-violations).
 | GeoML | 3 | pyrox, vardax | probabilistic models and variational assimilation (may build on filterax) |
 | GeoML | 2 | filterax, manipy | ensemble filters and manifold learning |
 | GeoML | 1 | kernellib, pyrox (pyrox-gauss, pyrox-xtreme) | kernels, Gaussian distributions and extremes |
-| GeoML | 0 | gauss_flows, geonnax | layers and flows |
+| GeoML | 0 | gauss_flows, geonnax, rbig | layers and flows |
 | GeoStack | 2 | geotoolz (xrtoolz, xrtoolz-ops, xrtoolz-products) | operators on xarray, lifting geoops over cubes |
 | GeoStack | 1 | geotoolz | operators on arrays and geoarray carriers |
 | GeoStack | 0 | georeader | readers |
-| GeoNumerics | 2 | tracerax | Lagrangian particles |
+| GeoNumerics | 2 | diagnostix, tracerax | Lagrangian particles, and diagnostics of fields |
 | GeoNumerics | 1 | gridax, radiomax | grids and finite volume, and observation geometry and radiometry |
 | GeoNumerics | 0 | geophysix, spectraldiffx | physical facts about the Earth, and spectral methods |
 | Core | 1 | argminax, integrix, gauss_flows (gauss-flows-maps) | optimisation and integration |
@@ -261,7 +265,7 @@ the shared vocabulary belongs in filterax, and vardax reuses it
 <!-- violation-table:begin -->
 | Rule | From | To | Where | Why, and the fix |
 |---|---|---|---|---|
-| upward | xrtoolz-ops | pyrox-xtreme | `extra` | xrtoolz-ops' optional [extremes] extra calls pyrox-xtreme (GeoML) since geotoolz#840; it came in with the geotoolz move for TerrainCorrect, and the fix is upstream, by moving xrops.extremes above GeoStack |
+| none | | | | |
 <!-- violation-table:end -->
 :::
 
@@ -310,6 +314,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | From | To | Strongest evidence | Example |
 |---|---|---|---|
 | plumax | argminax | extra | `plumax → argminax` |
+| plumax | diagnostix | base | `plumax → diagnostix` |
 | plumax | functax | base | `plumax → functax` |
 | plumax | gaussx | base | `plumax → gaussx-infer` |
 | plumax | geophysix | base | `plumax → geophysix` |
@@ -332,6 +337,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | radtrax | pipekit | extra | `radtrax → pipekit-ops` |
 | radtrax | radiomax | base | `radtrax → radiomax` |
 | sesmax | argminax | base | `sesmax-experiment → argminax` |
+| sesmax | diagnostix | base | `sesmax-experiment → diagnostix` |
 | sesmax | filterax | extra | `sesmax-core → filterax` |
 | sesmax | functax | base | `sesmax-core → functax` |
 | sesmax | gauss_flows | base | `sesmax-core → gauss-flows-maps` |
@@ -342,6 +348,7 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | sesmax | pipekit | base | `sesmax-core → pipekit-array` |
 | sesmax | spectraldiffx | base | `sesmax-testing → spectraldiffx` |
 | sesmax | vardax | extra | `sesmax-core → vardax` |
+| filterax | diagnostix | base | `filterax → diagnostix` |
 | filterax | gaussx | base | `filterax → gaussx-infer` |
 | filterax | geophysix | base | `filterax → geophysix` |
 | filterax | integrix | base | `filterax → integrix` |
@@ -364,18 +371,23 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | pyrox | integrix | base | `pyrox-gp → integrix` |
 | pyrox | kernellib | base | `pyrox-gp → kernellib` |
 | vardax | argminax | base | `vardax → argminax` |
+| vardax | diagnostix | base | `vardax → diagnostix` |
 | vardax | functax | base | `vardax → functax` |
 | vardax | gaussx | base | `vardax → gaussx-infer` |
 | vardax | geonnax | base | `vardax → geonnax` |
 | vardax | integrix | base | `vardax → integrix` |
 | vardax | pipekit | base | `vardax → pipekit-cycle` |
+| geotoolz | diagnostix | base | `xrtoolz-ops → diagnostix` |
 | geotoolz | functax | base | `geotoolz-array → functax` |
 | geotoolz | geophysix | base | `geotoolz-ops → geophysix` |
 | geotoolz | georeader | base | `geotoolz-cloud → georeader-spaceml` |
 | geotoolz | gridax | base | `xrtoolz-ops → gridax` |
 | geotoolz | pipekit | base | `geotoolz-array → pipekit-array` |
-| geotoolz | pyrox | extra | `xrtoolz-ops → pyrox-xtreme` |
 | geotoolz | radiomax | base | `geotoolz-ops → radiomax` |
+| diagnostix | functax | base | `diagnostix → functax` |
+| diagnostix | geophysix | base | `diagnostix → geophysix` |
+| diagnostix | gridax | base | `diagnostix → gridax` |
+| diagnostix | pipekit | base | `diagnostix → pipekit-array` |
 | geophysix | pipekit | base | `geophysix → pipekit-array` |
 | gridax | gaussx | extra | `gridax → gaussx-linalg` |
 | gridax | geophysix | base | `gridax → geophysix` |

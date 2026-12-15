@@ -1161,9 +1161,9 @@ LAYERS = {
         ["geotoolz", "xrtoolz", "georeader"],
     ),
     "GeoNumerics": (
-        "Earth physics, grids, spectral methods, radiometry and particles",
+        "Earth physics, grids, spectral methods, radiometry, diagnostics and particles",
         NUMERICS,
-        ["geophysix", "spectraldiffx", "gridax", "radiomax", "tracerax"],
+        ["geophysix", "spectraldiffx", "gridax", "radiomax", "diagnostix", "tracerax"],
     ),
     "Core": (
         "Maths and plumbing that know no geography",
@@ -1417,7 +1417,7 @@ DG_LAYERS = [
             [("vardax", 0.84)],
             [("pyrox", 0.2), ("filterax", 0.42), ("manipy", 0.64)],
             [("kernellib", 0.28), ("xtremax", 0.95)],
-            [("gauss_flows", 0.12), ("geonnax", 0.47)],
+            [("gauss_flows", 0.12), ("geonnax", 0.47), ("rbig", 0.7)],
         ],
     ),
     (
@@ -1436,7 +1436,7 @@ DG_LAYERS = [
         0.0,
         1.0,
         [
-            [("tracerax", 0.36)],
+            [("tracerax", 0.36), ("diagnostix", 0.6)],
             [("gridax", 0.5), ("radiomax", 0.7)],
             [("spectraldiffx", 0.2), ("geophysix", 0.62)],
         ],

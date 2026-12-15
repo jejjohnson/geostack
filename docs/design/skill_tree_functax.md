@@ -66,6 +66,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | plumax | 13 | 5 | 2 | 4 | 0 | 2 | 0 | 0 | 0 |
 | tracerax | 13 | 7 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
 | pyrox-nn | 10 | 1 | 0 | 0 | 9 | 0 | 0 | 0 | 0 |
+| diagnostix | 9 | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 6 |
 | integrix | 9 | 1 | 0 | 5 | 0 | 3 | 0 | 0 | 0 |
 | sesmax-param | 9 | 0 | 0 | 0 | 9 | 0 | 0 | 0 | 0 |
 | vardax | 8 | 3 | 0 | 2 | 3 | 0 | 0 | 0 | 0 |
@@ -93,6 +94,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | plumax | Geometry; Interp | Errors (2); Quad (2) |
 | tracerax | Geometry; Interp | Quad (1) |
 | pyrox-nn | Basis | Geometry (1) |
+| diagnostix | Transform | Errors (2); Basis (1) |
 | integrix | Interp; Quad | Geometry (1) |
 | sesmax-param | Basis |  |
 | vardax | Geometry; Basis | Interp (2) |

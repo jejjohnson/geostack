@@ -17,7 +17,7 @@ This page is the GeoModels layer. It may import GeoML, GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at plumax 0.7.1, radtrax 0.2.3, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-param 0.0.0, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
+Listed at plumax 0.7.2, radtrax 0.2.4, sesmax 0.0.0, sesmax-core 0.3.1, sesmax-param 0.0.0, sesmax-ocean 0.0.0, sesmax-experiment 0.0.0.
 
 ## Upstream: `plumax`
 
@@ -216,11 +216,14 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `MixtureLognormalMark` | class | Mixture of K lognormals f(q) = Σₖ wₖ LN(q; μₖ, σₖ²). |
 | `OffshorePlatformIntensity` | class | Combined tidal and operational intensity for offshore oil & gas platforms. |
 | `OperationalScheduleIntensity` | class | Step-function intensity for facilities with fixed shift schedules. |
+| `OverpassObservation` | class | p(observation at overpass k \| hidden state i) for one sensor. |
 | `PODRetention` | class | A probability-of-detection curve as a pyrox-xtreme retention callable. |
 | `POD_REGISTRY` | constant | `{'logistic': <class 'plumax.population._src.pod.LogisticP...` |
 | `ParadoxResult` | class | Container for a single Monte Carlo paradox simulation. |
 | `PerEventPosterior` | class | Structural type for a per-event ``Q`` posterior (payload v2). |
 | `PeriodicBatchIntensity` | class | Periodic narrow-pulse intensity for scheduled batch venting. |
+| `PersistenceFit` | class | π_on per record: its posterior median and central interval, the rates, and the record's counts. |
+| `PersistencePrior` | class | Priors of the on–off source: log-normal on a and b, flat Dirichlet on the level probabilities. |
 | `PoissonRatePosterior` | class | Gamma posterior over a homogeneous Poisson rate ``lambda``. |
 | `PowerLawMark` | class | Pareto power law f(q) = (α − 1)/q_min · (q/q_min)^(−α) on q ≥ q_min. |
 | `ProbitPOD` | class | Probit GLM on the concentration proxy. |
@@ -251,10 +254,13 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `expected_wait_time` | function | Expected wait until the next event, E[Δt \| t] = ∫₀^∞ exp(−Λ(t, t + s)) ds. |
 | `fit_inhomogeneous_intensity` | function | Log-linear inhomogeneous Poisson-process intensity fit via NUTS. |
 | `fit_lognormal_size_distribution` | function | Hierarchical-Bayes fit of the lognormal population size distribution. |
+| `fit_persistence` | function | Fit π_on of each record by NUTS on the likelihood conditioned on its discovery. |
 | `fit_poisson_rate` | function | Closed-form Gamma-Poisson posterior for a homogeneous event rate. |
 | `fit_size_distribution_iw` | function | Importance-corrected NUTS fit of the population size distribution. |
 | `load_pod_calibrations` | function | Read per-instrument calibrations from a CSV or YAML table. |
 | `log_pod_union` | function | log P_d^∪ as the callable the TMTPP model and ``total_emission`` take. |
+| `log_prob_given_detected` | function | log p(obs \| ≥ 1 detection) = log p(obs) − log(1 − P(no detection)), for catalogues. |
+| `log_prob_given_discovery` | function | log p(obs \| discovery observation) = log p(obs) − log(π e_d), for prospective monitoring. |
 | `logistic_pod` | function | Parametric probability of detection (logistic sigmoid). |
 | `lognorm_cdf` | function | Lognormal CDF used as the probability-of-detection curve. |
 | `lognormal_pdf` | function | Evaluate the Lognormal probability density function. |
@@ -269,6 +275,8 @@ Plume transport: Gaussian plume and puff, Lagrangian and LES.
 | `posterior_conditional_wait_time` | function | Posterior samples of :func:`conditional_wait_time`. |
 | `posterior_metric` | function | Posterior samples of a persistency metric, and their quantiles. |
 | `power_law` | function | Un-normalised power-law PDF: x⁻ᵅ. |
+| `record_log_obs_probs` | function | log e_{k,i} of a record whose overpasses come from several sensors. |
+| `record_obs_probs` | function | e_{k,i} of a record from several sensors, the exponential of :func:`record_log_obs_probs`. |
 | `run_mcmc` | function | Run NumPyro NUTS on the POD-modified power-law model. |
 | `run_scenario_grid` | function | Run the paradox simulation across multiple scenarios. |
 | `simulate_paradox` | function | Run a single Monte Carlo realisation of the Missing Mass Paradox. |
@@ -459,6 +467,7 @@ Differentiable radiative transfer for methane remote sensing.
 | `AdaptiveWindowBackground` | class | Per-pixel local mean and variance over a square window. |
 | `ApplyAdaptiveMF` | class | Matched filter against each pixel's local diagonal background. |
 | `ApplyClusterMF` | class | Matched filter with each pixel's own cluster background. |
+| `Background` | class | A scene's matched-filter background, storable: mean, covariance, target. |
 | `ColumnEnhancement` | class | Trace-gas enhancement map: mean, covariance, target and matched filter. |
 | `DetectionThreshold` | class | Score threshold with a given false-alarm rate under the Gaussian null. |
 | `ECOSTRESS_3BAND` | constant | `('B2', 'B4', 'B5')` |
@@ -474,6 +483,7 @@ Differentiable radiative transfer for methane remote sensing.
 | `LANDSAT_CALIBRATION_K` | constant | `mappingproxy({'L9': mappingproxy({'B10': 0.16, 'B11': 0.6...` |
 | `LANDSAT_NETD_K` | constant | `mappingproxy({'L8': mappingproxy({'B10': 0.048, 'B11': 0....` |
 | `LinearTargetFromObs` | class | Tangent-linear target signature ``(B,)`` from an observation model. |
+| `LowRankCov` | class | A low-rank plus diagonal covariance ``Σ = diag(floor) + V diag(d) Vᵀ``, as arrays. |
 | `MBMP` | class | Sentinel-2 multi-band multi-pass methane signal, with or without scale factors. |
 | `MBSP` | class | Sentinel-2 multi-band single-pass signal, ``−ln(c R₁₂ / R₁₁)``. |
 | `MatchedFilter` | class | Per-pixel matched-filter score map. |
@@ -946,23 +956,23 @@ What is done with a model: runs, monitors, checkpoints.
 | `BilevelResult` | class | The learned scales, the path that led to them, and the problem at them. |
 | `ControlMap` | class | A map from the numbers a method moves to an unknown, with its penalty. |
 | `Ensemble` | class | An ensemble Kalman process of filterax over the whitened control. |
+| `EstimateResult` | class | An estimate, with what is needed to judge it. |
+| `EstimationMethod` | class | How a problem is solved. |
 | `FitCheckpointing` | class | Writes ``(w_i, s_i)`` of a fit when ``due`` says, under ``directory``. |
 | `Iterate` | class | One iteration of a fit: the control, the minimiser's memory, the cost. |
 | `LeastSquares` | class | Minimise ``J(w) = 1/2 \|\|(w, r(w))\|\|^2`` with a least-squares solver, from 0. |
-| `Method` | class | How a problem is solved. |
 | `Minimise` | class | Minimise ``J(w)`` with an optimistix minimiser, from ``w = 0``. |
 | `Observations` | class | ``y_t`` at every saved state of the window, with a diagonal error. |
 | `PointObservations` | class | ``y_i`` at ``(s_i, t_i)``: observations scattered in space and time. |
 | `Problem` | class | What is known, what is unknown and how well. |
-| `Result` | class | An estimate, with what is needed to judge it. |
+| `TimeWindow` | class | The assimilation window: ``T`` steps of ``dt`` from ``t0``, or ``T`` given times. |
 | `TwinResult` | class | An estimate next to the truth it was made from. |
-| `Variational` | class | vardax's 4D-Var on a problem whose one unknown is the initial state. |
-| `Window` | class | The assimilation window: ``T`` steps of ``dt`` from ``t0``, or ``T`` given times. |
+| `VariationalMethod` | class | vardax's 4D-Var on a problem whose one unknown is the initial state. |
 | `bilevel` | function | ``nu_hat = argmin_nu L(z_hat(nu))``, by the implicit gradient. |
+| `default_priors` | function | All the priors the packages below declare for a model and a background. |
 | `estimate` | function | ``z_hat = argmin J(z)``: the unknowns of a problem, by a method. |
 | `misfit` | function | The mean of (y_t - h(x_t(z_hat)))² over the observations that ``mask`` selects. |
 | `observation_operator` | function | ``h = m ∘ L ∘ o`` on a saved window: ``(T, ...)`` in each field to ``(N_y,)``. |
-| `priors` | function | All the priors the packages below declare for a model and a background. |
 | `simulate` | function | ``x_t(mu_z)``, or ``x_t(z)`` at a whitened control, over the window. |
 | `twin` | function | Truth from a model, observations from the truth, an estimate, its error. |
 | `with_prior_std` | function | The problem with sigma of one Gaussian unknown replaced, and nothing else. |

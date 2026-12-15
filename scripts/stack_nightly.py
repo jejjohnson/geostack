@@ -83,6 +83,31 @@ def requirement(name: str, package: dict[str, str], commit: str) -> str:
     return f"{name} @ git+https://github.com/{OWNER}/{package['repo']}@{commit}{suffix}"
 
 
+def members(repo: str, commit: str, work: Path) -> dict[str, dict[str, str]]:
+    """The packages of ``repo`` at ``commit``, in the form ``locked`` returns.
+
+    A package can have moved since a consumer was locked (gaussx became a
+    workspace), so its folder is read at the commit that will be installed. The
+    clone holds no files; git fetches each ``pyproject.toml`` when it is read.
+    """
+    clone = work / "upstreams" / repo
+    if not clone.is_dir():
+        options = ["--quiet", "--depth", "1", "--filter=blob:none", "--no-checkout"]
+        url = f"https://github.com/{OWNER}/{repo}"
+        _out("git", "clone", *options, url, str(clone))
+    _out("git", "fetch", "--quiet", "--depth", "1", "origin", commit, cwd=clone)
+    files = _out("git", "ls-tree", "-r", "--name-only", commit, cwd=clone)
+    found = {}
+    for file in re.findall(r"^(?:packages/[^/\n]+/)?pyproject\.toml$", files, re.M):
+        text = _out("git", "show", f"{commit}:{file}", cwd=clone)
+        name = tomllib.loads(text).get("project", {}).get("name")
+        if name:
+            folder = file.removesuffix("pyproject.toml").rstrip("/")
+            name = re.sub(r"[-_.]+", "-", name).lower()
+            found[name] = {"repo": repo, "folder": folder, "commit": commit}
+    return found
+
+
 # --- One library -------------------------------------------------------------
 
 
@@ -95,22 +120,32 @@ def _sync(library: Path) -> None:
 
 
 def _move(
-    library: Path, packages: dict[str, dict[str, str]], heads: dict[str, str]
+    library: Path, packages: dict[str, dict[str, str]], stack: dict[str, dict[str, str]]
 ) -> bool:
-    """Install the packages of the repositories in ``heads`` at those commits."""
-    lines = [
-        requirement(name, package, heads.get(package["repo"], package["commit"]))
-        for name, package in packages.items()
-    ]
+    """Install the packages of the lock that ``stack`` holds at another commit.
+
+    Args:
+        library: The clone of the library, synced.
+        packages: The stack packages in its lock.
+        stack: Every stack package, at the commit it is to have.
+    """
     moved = [
-        line
-        for line, package in zip(lines, packages.values(), strict=True)
-        if package["repo"] in heads
+        requirement(name, stack[name], stack[name]["commit"])
+        for name, package in packages.items()
+        if name in stack and stack[name]["commit"] != package["commit"]
     ]
-    # the overrides settle that each upstream pins the others at its own tags
+    lines = [requirement(name, p, p["commit"]) for name, p in stack.items()]
+    # The overrides settle that each upstream pins the others at its own tags. The
+    # library's own overrides hold stack packages at tags too, which uv rejects
+    # beside ours, so --no-config leaves them out and the others are copied.
+    table = tomllib.loads((library / "pyproject.toml").read_text(encoding="utf-8"))
+    own = table.get("tool", {}).get("uv", {}).get("override-dependencies", [])
+    kept = [line for line in own if re.split(r"[^\w.-]", line)[0] not in stack]
     overrides = library / ".stack-overrides.txt"
-    overrides.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    command = ["uv", "pip", "install", "--overrides", overrides.name, *moved]
+    overrides.write_text("\n".join([*lines, *kept]) + "\n", encoding="utf-8")
+    # without --python, uv installs into the environment of this very script
+    command = ["uv", "pip", "install", "--no-config", "--python", ".venv"]
+    command += ["--overrides", overrides.name, *moved]
     return subprocess.run(command, cwd=library).returncode == 0
 
 
@@ -156,10 +191,12 @@ def test(
         repos &= {upstream}
     heads: dict[str, str] = {}
     old: dict[str, str] = {p["repo"]: p["commit"] for p in packages.values()}
-    for repo in sorted(repos):
+    # Every stack library, for the upstreams of an upstream that the lock lacks.
+    for repo in {upstream} if upstream else {*libraries(), *repos} - {consumer}:
         listed = _out("git", "ls-remote", f"{url}/{repo}", ref)
         heads[repo] = listed.split()[0] if listed else ref
-    heads = {repo: commit for repo, commit in heads.items() if commit != old[repo]}
+    latest = {repo: members(repo, heads[repo], work) for repo in sorted(heads)}
+    heads = {r: heads[r] for r in sorted(repos) if heads[r] != old[r]}
     result: dict[str, Any] = {
         "consumer": consumer,
         "commit": _out("git", "rev-parse", "HEAD", cwd=library),
@@ -168,22 +205,26 @@ def test(
         "broken": {},
     }
 
-    def attempt(move: dict[str, str], tests: list[str]) -> tuple[bool, list[str]]:
+    def attempt(move: set[str], tests: list[str]) -> tuple[bool, list[str]]:
         _sync(library)
-        if move and not _move(library, packages, move):
+        stay = {n: p for n, p in packages.items() if p["repo"] not in move}
+        stack = {n: p for r in latest if r not in old for n, p in latest[r].items()}
+        for repo in move:
+            stack |= latest[repo]
+        if move and not _move(library, packages, stack | stay):
             return False, ["the packages do not install together"]
         return _unit(library, tests)
 
-    passed, failed = attempt(heads, [])
+    passed, failed = attempt(set(heads), [])
     if not passed:
         tests = [name for name in failed if "::" in name]
         logger.warning("{} fails with every upstream at main: {}", consumer, failed)
-        if not attempt({}, tests)[0]:
+        if not attempt(set(), tests)[0]:
             result["status"] = "main-broken"  # its own CI files that issue (R9)
         else:
             result["status"] = "broken"
-            for repo, commit in heads.items():
-                alone, names = attempt({repo: commit}, tests)
+            for repo in heads:
+                alone, names = attempt({repo}, tests)
                 if not alone:
                     result["broken"][repo] = names or failed
             if not result["broken"]:

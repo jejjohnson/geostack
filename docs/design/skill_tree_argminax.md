@@ -39,11 +39,11 @@ argminax is small, new, and extends another library's protocols, so most of what
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Solvers and adjoints | ② ④ | ML | `argminax.solve` 15, `argminax.adjoint` 6, `argminax.exceptions` 3, `argminax` 1 | 25 |
+| Solvers and adjoints | ② ④ | ML | `argminax.solve` 15, `argminax.bayesopt` 8, `argminax.adjoint` 6, `argminax.exceptions` 3, `argminax` 1 | 33 |
 | Curvature | ⓪ ③ | numerics, ML | `argminax.curvature` 7 | 7 |
 | Diagnostics | ④ | ML | `argminax.diagnose` 6 | 6 |
 | Bayesian learning rule | ② ④ | ML | `argminax.blr` 12 | 12 |
-| **All** | | | | **50** |
+| **All** | | | | **58** |
 <!-- shelf:units:end -->
 :::
 

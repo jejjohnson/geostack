@@ -65,12 +65,14 @@ TIERS: dict[str, dict[str, int]] = {
         "spectraldiffx": 0,
         "gridax": 1,
         "radiomax": 1,
+        "diagnostix": 2,
         "tracerax": 2,
     },
     "geostack": {"georeader": 0, "geotoolz": 1},
     "geoml": {
         "geonnax": 0,
         "gauss_flows": 0,
+        "rbig": 0,
         "kernellib": 1,
         "filterax": 2,
         "manipy": 2,
@@ -106,7 +108,7 @@ TIER_ROLES = {
     "numerics": (
         "physical facts about the Earth, and spectral methods",
         "grids and finite volume, and observation geometry and radiometry",
-        "Lagrangian particles",
+        "Lagrangian particles, and diagnostics of fields",
     ),
     "geostack": (
         "readers",
@@ -128,13 +130,7 @@ TIER_ROLES = {
 #: on one that is gone, so the list only shrinks
 #: Rules between packages name the two packages, and ``undeclared`` names the
 #: importing file, so a new edge or a new import is a new entry
-KNOWN: dict[tuple[str, str, str], str] = {
-    ("upward", "xrtoolz-ops", "pyrox-xtreme"): (
-        "xrtoolz-ops' optional [extremes] extra calls pyrox-xtreme (GeoML) since "
-        "geotoolz#840; it came in with the geotoolz move for TerrainCorrect, and the "
-        "fix is upstream, by moving xrops.extremes above GeoStack"
-    ),
-}
+KNOWN: dict[tuple[str, str, str], str] = {}
 #: imports that stay undeclared on purpose, and why: a guarded integration
 #: with a library that cannot be installed beside the package. Each repository's
 #: guard test carries the same list. {(package, imported distribution): reason}
@@ -823,9 +819,7 @@ def render(page: Path, g: Graph) -> str:
 
 #: where each repository's guard test goes, relative to its root
 GUARD_PATHS = {
-    "pipekit": "packages/pipekit-ops/tests/test_dependency_rules.py",
-    "geotoolz": "packages/geotoolz-ops/tests/test_dependency_rules.py",
-    "pyrox": "packages/pyrox/tests/test_dependency_rules.py",
+    "pipekit": "packages/pipekit/tests/test_dependency_rules.py",
 }
 PAGE_URL = (
     "https://github.com/jejjohnson/geostack/blob/main/docs/api/dependency_graph.md"

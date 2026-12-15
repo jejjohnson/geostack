@@ -110,6 +110,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "geophysix": "Physical constants, the Earth's shape, its air and its sea water.",
     "radiomax": "Observation geometry and radiometry, on any array library.",
     "tracerax": "Lagrangian particles: advection, deposits, footprints, analysis.",
+    "diagnostix": "Physical and statistical diagnostics of geophysical fields.",
     # GeoML
     "geonnax": "Basis functions, neural layers and coordinate transforms in Equinox.",
     "kernellib": "Covariance kernels and scalable kernel methods on gaussx.",
@@ -125,6 +126,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "pyrox-gauss": "Gaussian NumPyro distributions on gaussx operators.",
     "pyrox-xtreme": "Extreme-value and point-process models in NumPyro.",
     "manipy-jax": "Manifold learning and alignment, and hyperspectral workflows.",
+    "rbig": "Rotation-based iterative Gaussianization on NumPy and scikit-learn.",
     # GeoModels
     "plumax": "Plume transport: Gaussian plume and puff, Lagrangian and LES.",
     "radtrax": "Differentiable radiative transfer for methane remote sensing.",
@@ -225,7 +227,23 @@ NUMERICS: dict[str, list[str]] = {
             )
         ),
     ],
-    # and so does tracerax
+    # and so do diagnostix and tracerax
+    "diagnostix": [
+        "diagnostix",
+        *(
+            f"diagnostix.{sub}"
+            for sub in (
+                "budgets",
+                "climate",
+                "columns",
+                "eofs",
+                "kinematics",
+                "skill",
+                "spectra",
+                "trajectories",
+            )
+        ),
+    ],
     "tracerax": [
         "tracerax",
         *(
@@ -289,6 +307,7 @@ GEOML: dict[str, list[str]] = {
     # manipy.sklearn needs scikit-learn (manipy's sklearn extra), which no
     # environment installs
     "manipy-jax": ["manipy", "manipy.datasets", "manipy.hsi", "manipy.metrics"],
+    "rbig": ["rbig"],
 }
 # The GeoModels export their APIs from subpackages, which are listed one by one.
 GEOMODELS: dict[str, list[str]] = {
@@ -433,6 +452,16 @@ LAYERS: dict[str, tuple[str, dict[str, list[str]], Path, tuple[str, ...]]] = {
 # Layers a layer may import though it is not checked with them.
 ALSO_MAY_IMPORT: dict[str, tuple[str, ...]] = {"geostack": ("numerics",)}
 
+_RBIG = (
+    "rbig's on NumPy, for its own rotation-based model, beside gauss_flows_models' in"
+    " JAX; no library imports rbig"
+)
+_RBIG_LAW = "rbig's samples of a known law, for its tests and tutorials, beside "
+_DIAGNOSTIX_SCORE = (
+    "sesmax_ocean.eval's reads the model's grid and mask, then calls"
+    " diagnostix.skill's on arrays"
+)
+
 # Names two homes may share on purpose, and why: {name: reason}.
 _GP_LIKELIHOOD = (
     "pyrox-gp's observation model builds the gaussx likelihood of the same name"
@@ -447,6 +476,37 @@ _NN_LAYER = (
     " with priors on its weights"
 )
 ALLOWED_SHARED_NAMES: dict[str, str] = {
+    "effective_sample_size": (
+        "diagnostix.skill's of a correlated series beside integrix.expect's of"
+        " importance weights"
+    ),
+    "project": (
+        "diagnostix.eofs' of a field on its EOFs beside gaussx_linalg's on a subspace"
+    ),
+    "reconstruct": (
+        "diagnostix.eofs' of a field from its EOFs beside gridax's of face values"
+    ),
+    "Distance": (
+        "diagnostix.trajectories' type for the choice of a distance beside"
+        " kernellib's kernel"
+    ),
+    "Tanh": "rbig's bijector beside kernellib's kernel",
+    "WaveletTransform": (
+        "diagnostix.spectra's result of a wavelet transform beside rbig's image"
+        " transform"
+    ),
+    "beta": _RBIG_LAW + "geophysix.rotation's gradient of the Coriolis parameter",
+    "entropy_reduction": _RBIG,
+    "information_reduction": _RBIG,
+    "negative_log_likelihood": _RBIG,
+    "negentropy": _RBIG,
+    "total_correlation": _RBIG,
+    "uniform": _RBIG_LAW + "tracerax.velocity's uniform velocity",
+    "bias": "diagnostix.skill's score beside sesmax_param's model-error term",
+    "geostrophic_imbalance": _DIAGNOSTIX_SCORE,
+    "lognormal": _RBIG_LAW + "sesmax_param's lognormal prior",
+    "qg_balance_residual": _DIAGNOSTIX_SCORE,
+    "rms_divergence": _DIAGNOSTIX_SCORE,
     "DenseRank1": _NN_LAYER,
     "LayerNormEnsemble": _NN_LAYER,
     "MCSigmoidDenseFA": _NN_LAYER,
@@ -594,10 +654,6 @@ _SAME_NAME = "different objects under one name in several GeoML and GeoStack lib
 _NUMERICS = "the same solver in several GeoNumerics libraries"
 _VARDAX = "vardax's own copy of a pipekit-cycle name"
 _PLUME_PUFF = "the same name in plumax's plume and puff models"
-_SESMAX_PROBLEM = (
-    "sesmax_experiment.problem's name beside another library's; the module failed"
-    " to import before pipekit-array 0.3.4, so the index never listed it"
-)
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
@@ -701,11 +757,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "number_density": (
             "radtrax's in atm and cm⁻³, around geophysix.thermo's in Pa and m⁻³"
         ),
-        "Method": _SESMAX_PROBLEM,
-        "Result": _SESMAX_PROBLEM,
-        "Variational": _SESMAX_PROBLEM,
-        "Window": _SESMAX_PROBLEM,
-        "priors": _SESMAX_PROBLEM,
     },
 }
 

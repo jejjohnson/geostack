@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.0, gaussx-infer 0.11.0, gridax 0.4.6, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.1, integrix 0.0.18, geophysix 0.0.12, radiomax 0.0.18, tracerax 0.2.0.
+Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.1, gaussx-infer 0.11.1, gridax 0.4.6, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.2, integrix 0.0.18, geophysix 0.0.13, radiomax 0.0.18, diagnostix 0.0.13, tracerax 0.2.1.
 
 ## Upstream: `gaussx-sketch`
 
@@ -70,7 +70,9 @@ Structured linear operators, solves and strategies on lineax.
 | `DenseSolver` | class | Exact solver strategy through gaussx structural dispatch. |
 | `DiagonalSplit` | class | A system A = base + diag(diagonal), read back into its two parts. |
 | `DiagonalizedOperator` | class | Linear operator A = W⁻¹ diag(γ) W given by a transform pair. |
+| `EigInfo` | class | How a partial eigendecomposition ended, from `eig_with_info`. |
 | `EigenDecomposition` | class | Precomputed eigendecomposition A = V diag(γ) V⁻¹ of a square matrix. |
+| `EstimateInfo` | class | How a stochastic estimate ended, from the ``*_with_info`` estimators. |
 | `FITCPreconditioner` | class | Nyström-plus-diagonal ("FITC") preconditioner of A = K_XX + Λ. |
 | `GaussxDeprecationWarning` | class | A gaussx API is deprecated. |
 | `IndefiniteSLQLogdet` | class | Stochastic log \|det(A + σ I)\| for symmetric, possibly indefinite, A. |
@@ -80,6 +82,7 @@ Structured linear operators, solves and strategies on lineax.
 | `Kronecker` | class | Kronecker product A = A_1 ⊗ … ⊗ A_D, applied one factor at a time. |
 | `KroneckerSum` | class | Kronecker sum A_1 ⊕ A_2 = A_1 ⊗ I + I ⊗ A_2 of two square operators. |
 | `KroneckerSumSqrt` | class | Symmetric square root S of A_1 ⊕ A_2 from the factor eigenvectors. |
+| `KrylovFunction` | class | f(A) of a symmetric A, applied to a vector by Lanczos. |
 | `LSMRSolver` | class | LSMR iterative least-squares solver (Fong & Saunders 2011). |
 | `LineaxSolver` | class | A lineax solver as a gaussx solve strategy. |
 | `LowRankUpdate` | class | Low-rank update A = A₀ + U D Vᵀ of a base operator, with D = diag(d). |
@@ -131,9 +134,12 @@ Structured linear operators, solves and strategies on lineax.
 | `diag_conditional_variance` | function | Diagonal of the Schur complement, max([K_XX]_nn − [A_X K_ZX]_nn, 0). |
 | `diag_inv` | function | Diagonal of the inverse, diag(A⁻¹), without forming A⁻¹. |
 | `diag_inv_structured` | function | Exact diag(A⁻¹) from the structure of A, or ``None`` if A has none. |
+| `diag_inv_with_info` | function | diag(A⁻¹) as `diag_inv` computes it, with its standard error. |
+| `diag_with_info` | function | diag(A) as `diag` computes it, with the standard error of an estimate. |
 | `diagonal_tag` | constant | `diagonal_tag` |
 | `discrete_lyapunov_solve` | function | Solve the discrete Lyapunov equation X − A X Aᵀ = B by diagonalising A. |
 | `eig` | function | Eigenvalues and eigenvectors of A, with structural dispatch. |
+| `eig_with_info` | function | The K eigenpairs of `eig`, and how the iteration ended; never raises. |
 | `eigh_generalized` | function | Generalised eigenproblem A v = γ B v, A symmetric and B symmetric PSD. |
 | `eigvals` | function | Eigenvalues of A only, with structural dispatch. |
 | `estimate_spectral_bounds` | function | Estimate the extreme eigenvalues (γ_min, γ_max) of a symmetric operator. |
@@ -145,6 +151,7 @@ Structured linear operators, solves and strategies on lineax.
 | `ggn_diagonal` | function | Diagonal of the generalized Gauss-Newton matrix J_hᵀ J_h. |
 | `grid_coupling_indices` | function | Flat indices of masked-out grid cells adjacent to the masked-in region. |
 | `grid_data` | function | Inducing inputs X_ℐ, the Cartesian product of the grid axes. |
+| `hessian_operator` | function | Matrix-free Hessian ∇²f(θ⋆) of a scalar function at a point. |
 | `hutchinson_hessian_diag` | function | Stochastic Hessian diagonal by Hutchinson with Rademacher probes. |
 | `iid_precision` | function | Precision Λ = τ I of n independent effects with variance 1 / τ. |
 | `interpolation_operator` | function | The interpolation matrix W as a matrix-free operator, B × G. |
@@ -176,6 +183,7 @@ Structured linear operators, solves and strategies on lineax.
 | `lower_triangular_tag` | constant | `lower_triangular_tag` |
 | `masked_obs_covariance` | function | Observation-error covariance with masked entries marginalised out. |
 | `matern_spde_params` | function | SPDE parameters (κ, τ, α) of a Matérn field. |
+| `matrix_function` | function | Lazy f(A) of a symmetric operator, applied to vectors. |
 | `negative_semidefinite_tag` | constant | `negative_semidefinite_tag` |
 | `positive_semidefinite_tag` | constant | `positive_semidefinite_tag` |
 | `product_operator` | function | Lazy product A B, applied right to left. |
@@ -219,6 +227,7 @@ Structured linear operators, solves and strategies on lineax.
 | `trace` | function | Trace tr(A) of an operator, with structural dispatch. |
 | `trace_and_diag` | function | Joint stochastic estimate of tr(A) and diag(A) from one probe pass. |
 | `trace_product` | function | Trace of a product of two operators, tr(A B), with structural dispatch. |
+| `trace_with_info` | function | tr(A) as `trace` computes it, with the standard error of an estimate. |
 | `tridiagonal_solve` | function | Solve a tridiagonal system A x = b from its three bands. |
 | `tridiagonal_solve_batched` | function | Solve independent tridiagonal systems over leading batch axes. |
 | `tridiagonal_tag` | constant | `tridiagonal_tag` |
@@ -239,6 +248,7 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `AbstractLikelihood` | class | Base class for likelihood functions with optional analytical ELL. |
 | `AssumedDensityFilter` | class | KL-optimal Gaussian projection of g(x) via moment matching. |
 | `BYM2GMRF` | class | The BYM2 pair (b, u*) (Riebler et al., 2016), with its exact density. |
+| `BayesCGSolver` | class | BayesCG: the CG answer plus a Gaussian over the error of a capped solve. |
 | `BernoulliLikelihood` | class | Bernoulli likelihood with logit link. |
 | `BinomialLikelihood` | class | Binomial likelihood with logit link. |
 | `CallableLikelihood` | class | A factorised likelihood from a per-site log density. |
@@ -287,12 +297,14 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `SumSDE` | class | Sum of independent SDE kernels, stacked block-diagonally. |
 | `TaylorIntegrator` | class | First- or second-order Taylor expansion of g about the mean. |
 | `UnscentedIntegrator` | class | Unscented transform: 2 D_x + 1 deterministic sigma points. |
+| `bayes_cg` | function | Solve A x = b by BayesCG and return the posterior over x. |
 | `blr_diag_update` | function | Damped BLR step on the natural parameters of a diagonal Gaussian. |
 | `blr_full_update` | function | Damped BLR step on the natural parameters of a full-rank Gaussian. |
 | `build_prediction_cache` | function | Solve Σ_y α = y and cache the result. |
 | `cavity_distribution` | function | EP cavity distribution: remove a fraction α of a site from the marginal. |
 | `cavity_from_marginal` | function | Cavity distribution: the marginal with one site divided out. |
 | `collapsed_elbo` | function | Collapsed ELBO (Titsias bound) for sparse GP regression. |
+| `condition_linear` | function | Condition a Gaussian on linear observations H x = y, matrix-free. |
 | `conditional` | function | Conditional p(x_A ∣ x_B = b) of a joint Gaussian 𝒩(μ, Σ) from observed entries. |
 | `conditional_interpolate` | function | Two-filter fusion at t from a filtered state and a backward message. |
 | `cost_expectation` | function | Expected cost of a prediction under an uncertain state. |
@@ -1499,6 +1511,207 @@ Observation geometry and radiometry, on any array library.
 | `planck_radiance` | function | Planck's law: the radiance of a black body per wavenumber. |
 | `to_per_ghz` | function | Radiance per GHz of frequency from radiance per cm⁻¹ of wavenumber. |
 | `to_per_um` | function | Radiance per µm of wavelength from radiance per cm⁻¹ of wavenumber. |
+
+## Upstream: `diagnostix`
+
+Physical and statistical diagnostics of geophysical fields.
+
+### `diagnostix`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `DiagnostixError` | class | Base class for every exception raised by ``diagnostix``. |
+| `ValidationError` | class | Raised for a bad argument: its shape, a dimension name or its value. |
+
+### `diagnostix.budgets`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Budget` | class | d/dt ∫ q dA + ∮ q u·n dl = ∫ S dA over a control volume, term by term. |
+| `ControlVolume` | class | A region of a collocated grid and the signed faces that bound it. |
+| `boundary_flux` | function | The flux of a quantity out of a control volume, through its own faces. |
+| `budget` | function | The budget of a quantity over a control volume, term by term. |
+| `cell_residual` | function | What is left of the budget of each cell, per unit area. |
+| `face_fluxes` | function | The flux of a quantity through every face between two cells. |
+| `flux_divergence` | function | The flux out of each cell through its four faces, per unit area. |
+| `region_integral` | function | The area integral of a quantity over a control volume. |
+
+### `diagnostix.climate`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Climatology` | class | The mean of each slot of the year, on the axis the samples were on. |
+| `Trend` | class | x ≈ intercept + slope · (t − centre), fitted along one axis. |
+| `add_climatology` | function | The field whose anomaly is given: the inverse of `anomaly`. |
+| `anomaly` | function | What is left of each sample without the climatology of its slot. |
+| `calendar_day` | function | The day of a date on a leap-year calendar, the same in every year. |
+| `climatology` | function | The mean of each slot of the year over the base period. |
+| `detrend` | function | Samples without their mean and their linear trend. |
+| `harmonic_climatology` | function | The annual cycle as a mean and its first harmonics, defined in every slot. |
+| `linear_trend` | function | The straight line through samples by weighted least squares. |
+| `running_mean` | function | The mean of the valid samples in a window centred on each one. |
+| `smooth_climatology` | function | A climatology smoothed by a running mean that wraps around the year. |
+
+### `diagnostix.columns`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `boundary_layer_height` | function | The lowest height where the bulk Richardson number is critical. |
+| `bulk_richardson` | function | The bulk Richardson number of each level against the lowest. |
+| `buoyancy_frequency_squared` | function | The squared buoyancy (Brunt–Väisälä) frequency of a Boussinesq column. |
+| `column_integral` | function | The integral over a column, by the trapezoid rule. |
+| `first_crossing` | function | The first position along an axis where a profile reaches a level. |
+| `lapse_rate` | function | The rate at which temperature falls with height. |
+| `mixed_layer_depth` | function | The depth where the density first exceeds its near-surface value. |
+| `vertical_derivative` | function | The derivative along a column, second-order accurate on uneven levels. |
+
+### `diagnostix.eofs`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `EOFs` | class | The patterns that explain most of an anomaly field's variance per area. |
+| `eofs` | function | The leading area-weighted EOFs of an anomaly field. |
+| `project` | function | The amplitude of each mode in a field. |
+| `reconstruct` | function | The field that some amplitudes of the modes add up to. |
+
+### `diagnostix.kinematics`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `VelocityGradient` | class | The covariant derivatives of a horizontal velocity. |
+| `advection` | function | The tendency of a scalar by horizontal advection. |
+| `ageostrophic_velocity` | function | What is left of a velocity without its geostrophic part. |
+| `curvature_vorticity` | function | The part of the vorticity due to the flow changing direction. |
+| `frontogenesis` | function | The rate at which the flow sharpens the gradient of a scalar. |
+| `geostrophic_residual` | function | The forces left over by geostrophic balance, defined at the equator too. |
+| `shear_vorticity` | function | The part of the vorticity due to the speed changing across the flow. |
+| `velocity_gradient` | function | The covariant gradient of a horizontal velocity. |
+
+### `diagnostix.skill`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ContingencyTable` | class | How often a forecast event and an observed one did and did not happen. |
+| `CorrelationTest` | class | A correlation, and the t statistic that says whether it differs from 0. |
+| `DieboldMariano` | class | The Diebold–Mariano statistic, and what it is compared with. |
+| `Discrimination` | class | The distribution of a probability given the event and given none. |
+| `HalfwidthTest` | class | The difference of two mean losses, and the half-width of its interval. |
+| `PSDScore` | class | The share of the reference's variance that a prediction has, by scale. |
+| `PSDScore2D` | class | The PSD score over a plane of wavenumbers, or of wavenumber and frequency. |
+| `PhaseShift` | class | The whole-cell shift that best aligns a prediction with its reference. |
+| `RMSESkill` | class | The RMSE summary of a mapping: its score, its stability, and its maps. |
+| `ROC` | class | The relative operating characteristic of a probability. |
+| `RankUniformity` | class | The Kolmogorov–Smirnov statistic of ranks against the uniform law. |
+| `Reliability` | class | What happened when an event was given a probability. |
+| `SignTest` | class | The walk of which method was better, and the walk chance stays within. |
+| `SpreadSkill` | class | The spread of an ensemble beside the error of its mean. |
+| `TripleCollocation` | class | The error variance, sensitivity and signal share of three measurements. |
+| `WaveletPSDScore` | class | The PSD score about each point, from local wavelet spectra. |
+| `accuracy` | function | The share of the cases whose category was forecast right. |
+| `adjust_pvalues` | function | The p-values of a family of m tests, adjusted for testing them together. |
+| `band_rmse` | function | The root mean square error in bands of wavenumber. |
+| `bias` | function | The mean error, positive where the prediction is too large. |
+| `brier_score` | function | The Brier score of each case: the square error of a probability. |
+| `calibration_ranks` | function | The rank of the truth among the posterior draws of each case. |
+| `contingency_table` | function | The 2×2 contingency table of a forecast event against an observed one. |
+| `correlation` | function | The linear correlation of a prediction and its reference. |
+| `correlation_test` | function | A correlation and its t statistic, from n or from the effective n. |
+| `coverage` | function | The share of references inside the central interval of an ensemble. |
+| `critical_success_index` | function | The hits over every case in which the event was forecast or observed. |
+| `crps` | function | The continuous ranked probability score of each case. |
+| `crps_gaussian` | function | The CRPS of a Gaussian forecast, in closed form. |
+| `crps_quadrature` | function | The continuous ranked probability score of a CDF given on a grid of nodes. |
+| `density_inversion_fraction` | function | The share of neighbouring levels of a column with the denser one on top. |
+| `diebold_mariano` | function | The Diebold–Mariano statistic of two methods' errors on the same cases. |
+| `discrimination` | function | The histograms of a probability given the event, and given none. |
+| `effective_sample_size` | function | The number of independent samples a series of correlated ones is worth. |
+| `energy_score` | function | The energy score: the CRPS of vectors, or of whole fields. |
+| `equitable_threat_score` | function | The critical success index less the hits a random forecast would score. |
+| `false_alarm_ratio` | function | The share of the forecast events that did not happen. |
+| `frequency_bias` | function | How often the event was forecast over how often it happened. |
+| `geostrophic_imbalance` | function | The forces left over by geostrophic balance, relative to Coriolis. |
+| `gerrity_score` | function | The equitable score of ordered categories that rewards a near miss. |
+| `gradient_difference` | function | The root mean square difference of the gradients of two fields. |
+| `halfwidth_test` | function | The difference of two mean losses, and the half-width of its interval. |
+| `heidke_skill_score` | function | The accuracy less that of chance, over its largest possible gain. |
+| `mae` | function | The mean absolute error. |
+| `mape` | function | The mean absolute percentage error, as a fraction. |
+| `median_absolute_error` | function | The weighted median of the absolute error, robust to a few wild cells. |
+| `multicategory_table` | function | The K×K contingency table of a forecast and an observed value, by category. |
+| `nrmse_score` | function | 1 minus the root mean square error over the size of the reference. |
+| `odds_ratio` | function | The odds of a hit over the odds of a false alarm. |
+| `odds_ratio_skill_score` | function | The odds ratio mapped onto [−1, 1], Yule's Q. |
+| `peirce_skill_score` | function | The accuracy less that of chance, over that of a forecast unbiased by design. |
+| `phase_shift_error` | function | The whole-cell shift that maximises the cross-correlation of two fields. |
+| `probability_of_detection` | function | The share of the observed events that were forecast, the hit rate. |
+| `probability_of_false_detection` | function | The share of the non-events that were forecast as events, the false alarm rate. |
+| `psd_score` | function | 1 minus the power of the error over that of the reference, by wavenumber. |
+| `psd_score_2d` | function | The PSD score over the plane of the last two axes, such as space and time. |
+| `pv_drift` | function | How far potential vorticity drifts along trajectories, relative to its size. |
+| `qg_balance_residual` | function | How far a potential vorticity is from that of its own streamfunction. |
+| `r2_score` | function | The share of the reference's variance that the prediction explains. |
+| `rank_histogram` | function | How often the reference falls in each slot between the sorted members. |
+| `rank_uniformity` | function | How far ranks of simulation-based calibration are from uniform. |
+| `ranked_probability_score` | function | The ranked probability score of each case, over cumulative categories. |
+| `regression_slope` | function | The slope of the prediction on the reference, by weighted least squares. |
+| `reliability` | function | How often an event happens, by the probability it was given. |
+| `resolved_scale` | function | The wavelength down to which a prediction has the reference's variance. |
+| `rms_divergence` | function | The root mean square of the horizontal divergence. |
+| `rmse` | function | The root mean square error. |
+| `rmse_skill` | function | The RMSE scores of a mapping, as the ocean data challenges report them. |
+| `roc` | function | The hit and false alarm rates of a probability by threshold, and their area. |
+| `segmented_psd_score` | function | The PSD score of Welch spectra, over the windows of a series with gaps. |
+| `sign_test` | function | The sign test of two methods' errors on the same cases, as a random walk. |
+| `smape` | function | The symmetric mean absolute percentage error, as a fraction in [0, 1]. |
+| `spread_skill` | function | The spread of an ensemble, the error of its mean, and their ratio. |
+| `success_ratio` | function | The share of the forecast events that happened. |
+| `threshold_brier_score` | function | The Brier score of an ensemble for exceeding each threshold. |
+| `threshold_weighted_crps` | function | The CRPS of each case on the values above a threshold only. |
+| `triple_collocation` | function | The error variance of each of three measurements of one unknown signal. |
+| `wavelet_psd_score` | function | The PSD score about each point, from the local wavelet spectra. |
+| `wavelet_resolved_scale` | function | The map of the wavelength down to which a prediction has the variance. |
+
+### `diagnostix.spectra`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Coherence` | class | The share of two series' variance that is linearly related, by wavenumber. |
+| `CrossSpectrum` | class | A one-sided density of the covariance of two series over wavenumber. |
+| `LocalSpectrum` | class | The density of a field's variance about each point, over wavenumber. |
+| `RotarySpectrum` | class | A vector's variance, split by the way it turns, over wavenumber. |
+| `SpectralFlux` | class | What advection gives to each ring of wavenumbers, and carries through it. |
+| `Spectrum` | class | A one-sided density of variance over evenly spaced wavenumbers. |
+| `Spectrum2D` | class | A two-sided density of variance over the wavenumber plane. |
+| `WaveletTransform` | class | The wavelet coefficients of a series, and what they were made with. |
+| `coherence` | function | How much of two series is linearly related, at each wavenumber. |
+| `cross_spectrum` | function | The density of two series' covariance over wavenumber or frequency. |
+| `enstrophy_flux` | function | The flux of enstrophy through each scale, positive towards small ones. |
+| `integral_scale` | function | A length that a spectrum's variance is spread about. |
+| `inverse_wavelet_transform` | function | A series back from its wavelet coefficients, or a band of periods of it. |
+| `isotropic_spectrum` | function | The density of a field's variance over the size of the wavenumber. |
+| `kinetic_energy_flux` | function | The flux of kinetic energy through each scale, positive towards small ones. |
+| `power_spectrum` | function | The density of a series' variance over wavenumber or frequency. |
+| `power_spectrum_2d` | function | The density of a field's variance over the wavenumber plane. |
+| `rotary_spectrum` | function | A vector's variance over wavenumber, split by the way it turns. |
+| `segment_signal` | function | The windows of L samples of a series that hold no gap and no NaN. |
+| `segmented_coherence` | function | The coherence of two series, from spectra averaged over windows. |
+| `segmented_csd` | function | The cross spectrum of two series, averaged over windows without a gap. |
+| `segmented_psd` | function | Welch's power spectrum, averaged over the windows that hold no gap. |
+| `spectral_slope` | function | The slope of a spectrum over a band: s in P(k) ∝ kˢ. |
+| `wavelet_power_2d` | function | A field's isotropic spectrum about each point, from Morlet wavelets. |
+| `wavelet_significance` | function | The power at each scale that red noise exceeds with a small probability. |
+| `wavelet_transform` | function | The continuous wavelet transform of a series (Torrence and Compo 1998). |
+
+### `diagnostix.trajectories`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Distance` | constant | `Distance` |
+| `absolute_dispersion` | function | The mean squared distance of particles from where they started. |
+| `cumulative_separation` | function | The normalised cumulative separation of a trajectory from an observed one. |
+| `pair_dispersion` | function | The mean squared distance between the partners of each pair. |
+| `separation` | function | The distance between a trajectory and an observed one, time by time. |
+| `trajectory_skill` | function | The skill of a trajectory: 1 for a perfect one, 0 for one beyond tolerance. |
 
 ## Upstream: `tracerax`
 

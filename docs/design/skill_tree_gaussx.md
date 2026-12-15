@@ -49,14 +49,14 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 <!-- shelf:units:begin -->
 | Unit | Rungs | Home band | Subpackages | Names |
 |---|---|---|---|---|
-| Structures and primitives | ⓪ ① | numerics | `gaussx_linalg._operators` 40, `gaussx_linalg._linalg` 28, `gaussx_linalg._primitives` 27, `gaussx_linalg._tags` 24, `gaussx_linalg._builders` 10, `gaussx_linalg._sparse` 4, `gaussx_linalg._deprecation` 1 | 134 |
+| Structures and primitives | ⓪ ① | numerics | `gaussx_linalg._operators` 41, `gaussx_linalg._primitives` 33, `gaussx_linalg._linalg` 30, `gaussx_linalg._tags` 24, `gaussx_linalg._builders` 10, `gaussx_linalg._sparse` 4, `gaussx_linalg._deprecation` 1 | 143 |
 | Strategies | ②, setup | numerics, ML | `gaussx_linalg._strategies` 27, `gaussx_sketch._randomized` 10, `gaussx_sketch._sketching` 7, `gaussx_linalg._preconditioners` 6, `gaussx_linalg._solve_frontend` 4, `gaussx_linalg._known_values` 2 | 56 |
-| Gaussians | ③ | ML | `gaussx_infer._gaussians` 32 | 32 |
+| Gaussians | ③ | ML | `gaussx_infer._gaussians` 35 | 35 |
 | Gaussian processes | ④ | ML | `gaussx_infer._gp` 28 | 28 |
 | State space | ④ | ML | `gaussx_infer._ssm` 63 | 63 |
 | Quadrature | ② to ④ | ML | `gaussx_infer._quadrature` 37 | 37 |
 | Inference and ensembles | ④ | ML | `gaussx_infer._approximate` 18, `gaussx_infer._ensemble` 15 | 33 |
-| **All** | | | | **383** |
+| **All** | | | | **395** |
 <!-- shelf:units:end -->
 :::
 
@@ -75,7 +75,7 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | pyrox-gauss | 27 | 12 | 3 | 8 | 0 | 4 | 0 | 0 |
 | argminax | 25 | 10 | 7 | 0 | 0 | 0 | 0 | 8 |
 | kernellib | 25 | 16 | 9 | 0 | 0 | 0 | 0 | 0 |
-| vardax | 20 | 15 | 1 | 3 | 0 | 0 | 0 | 1 |
+| vardax | 22 | 15 | 1 | 5 | 0 | 0 | 0 | 1 |
 | gauss-flows-models | 19 | 5 | 0 | 5 | 0 | 6 | 2 | 1 |
 | integrix | 10 | 0 | 0 | 1 | 0 | 6 | 3 | 0 |
 | radtrax | 10 | 6 | 2 | 2 | 0 | 0 | 0 | 0 |
