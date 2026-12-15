@@ -35,6 +35,7 @@ def test_a_script_selects_the_tests_that_read_it() -> None:
 def test_a_submodule_selects_every_check_over_the_stack() -> None:
     assert areas.select(["references/numerics/gaussx"], TESTS) == [
         "tests/test_capabilities.py",
+        "tests/test_ci_conformance.py",
         "tests/test_cross_library_bases.py",
         "tests/test_dependency_graph.py",
         "tests/test_skill_shelf.py",
