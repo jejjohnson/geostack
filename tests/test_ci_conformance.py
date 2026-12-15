@@ -36,7 +36,7 @@ SYNCED = (
     ".github/workflows/full-tests.yml",
     ".github/workflows/stack-top.yml",
 )
-STANDARD = "@@DIGEST@@"
+STANDARD = "7510838d26aa7459573abeff4dd9e4e98e87e459f0126690bb3034672421c953"
 
 TIERS = {"docs", "slow", "integration", "validation"}
 OTHER_TIER_NAMES = {"fast", "unit", "oracle", "statistical", "nightly", "live"}
@@ -45,7 +45,29 @@ COMMANDS = ("test", "test-docs", "test-extended", "test-all")
 MACOS = {"vardax", "gridax"}
 
 #: library → the rules it breaks today
-KNOWN: dict[str, set[str]] = {}
+KNOWN: dict[str, set[str]] = {
+    "argminax": {"C1", "T1"},
+    "filterax": {"C1", "T1"},
+    "functax": {"C1", "T1", "T6"},
+    "gauss_flows": {"C1", "T1"},
+    "gaussx": {"C1", "T1", "T5"},
+    "geonnax": {"C1", "T1"},
+    "geophysix": {"C1", "T1"},
+    "geotoolz": {"C1", "S2", "T1", "T5"},
+    "gridax": {"C1", "S2", "T1", "V4"},
+    "integrix": {"C1", "T1"},
+    "kernellib": {"C1", "T1", "T5"},
+    "manipy": {"C1", "T1", "T5"},
+    "pipekit": {"C1", "S2", "T1", "T5"},
+    "plumax": {"C1", "P1", "T1", "T5"},
+    "pyrox": {"C1", "P1", "T1", "T5"},
+    "radiomax": {"C1", "S2", "T1"},
+    "radtrax": {"C1", "P1", "T1"},
+    "sesmax": {"C1", "T1"},
+    "spectraldiffx": {"C1", "T1", "T5"},
+    "tracerax": {"C1", "T1"},
+    "vardax": {"C1", "P2", "T1", "V4"},
+}
 
 
 def _libraries() -> dict[str, Path]:
