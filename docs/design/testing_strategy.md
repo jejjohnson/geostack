@@ -78,7 +78,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
 | Everything | `pyproject.toml`, the lock file, `pixi.toml`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
 
-For `pyproject.toml` and the lock file, the content decides. A change that no test can see is docs: the package's own version, the `docs`, `lint` and `typecheck` groups, the developer tools, and the settings of ruff, ty and poe. A release or a newer ruff therefore runs no unit test. The scripts that build the docs, and the tests of those scripts, are docs too.
+For `pyproject.toml` and the lock file, the content decides. A change that no test can see is docs: the package's own version, the `docs`, `lint` and `typecheck` groups, the developer tools, and the settings of ruff, ty and poe. The `__version__` line that a release writes in `__init__.py` is docs as well, as long as nothing else in the file changed. A release or a newer ruff therefore runs no unit test. The scripts that build the docs, and the tests of those scripts, are docs too.
 
 - **R3. In a workspace, the class is per package.** A change under `packages/<p>/` runs the tests of `<p>` and of the workspace packages that depend on it.
 - **R4. A repository whose tests read many kinds of path keeps a map.** geostack is the only one today: `tests/areas.py` maps each test file to the paths it reads, and a guard test fails when a test file has no entry.

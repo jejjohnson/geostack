@@ -36,7 +36,7 @@ SYNCED = (
     ".github/workflows/full-tests.yml",
     ".github/workflows/stack-top.yml",
 )
-STANDARD = "37c2ec0620ab556005279b0d13db7e21d91c3ef2bbbf33a30224d3ec1c198d39"
+STANDARD = "162eed311110551a152c27a9585e5bae5295fba65e60d70f388c6fcb38708ddd"
 
 TIERS = {"docs", "slow", "integration", "validation"}
 OTHER_TIER_NAMES = {"fast", "unit", "oracle", "statistical", "nightly"}
