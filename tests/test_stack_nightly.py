@@ -69,14 +69,23 @@ def test_move_installs_into_the_library_environment(
     (tmp_path / "pyproject.toml").write_text(
         '[tool.uv]\noverride-dependencies = ["functax[jax] @ git+x", "numpy<3"]\n'
     )
-    package = {"repo": "functax", "folder": "", "commit": A}
-    assert nightly._move(tmp_path, {"functax": package}, {"functax": B})
+    locked = {
+        "functax": {"repo": "functax", "folder": "", "commit": A},
+        "gaussx": {"repo": "gaussx", "folder": "", "commit": A},
+    }
+    stack = {
+        "functax": {"repo": "functax", "folder": "packages/functax", "commit": B},
+        "gaussx": locked["gaussx"],
+        "integrix": {"repo": "integrix", "folder": "", "commit": B},
+    }
+    assert nightly._move(tmp_path, locked, stack)
     ((command, cwd),) = calls
     assert cwd == tmp_path
     assert command[command.index("--python") + 1] == ".venv"
-    assert command[-1].endswith(f"functax@{B}")
+    moved = [part for part in command if "git+https" in part]
+    assert moved == [nightly.requirement("functax", stack["functax"], B)]
     overrides = (tmp_path / ".stack-overrides.txt").read_text().splitlines()
-    assert overrides == [command[-1], "numpy<3"]
+    assert [line.split(" ")[0] for line in overrides] == [*stack, "numpy<3"]
     assert "--no-config" in command
 
 
