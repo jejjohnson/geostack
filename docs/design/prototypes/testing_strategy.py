@@ -61,7 +61,10 @@ app = cyclopts.App(help=__doc__)
 
 
 def run(*args: str) -> str:
+    """Run a command and return its output; a failure stops the capture."""
     done = subprocess.run(args, capture_output=True, text=True, check=False)
+    if done.returncode:
+        raise RuntimeError(f"{' '.join(args)} failed: {done.stderr.strip()}")
     return done.stdout.strip()
 
 
@@ -75,8 +78,13 @@ def files_on_main(repo: Path, suffix: str) -> list[str]:
 
 
 def behind(repo: Path, commit: str) -> int | None:
-    count = git(repo, "rev-list", "--count", f"{commit}..origin/main")
-    return int(count) if count else None
+    """Commits on main that ``commit`` lacks; None when the clone has no such commit."""
+    if subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "-e", f"{commit}^{{commit}}"],
+        capture_output=True,
+    ).returncode:
+        return None
+    return int(git(repo, "rev-list", "--count", f"{commit}..origin/main"))
 
 
 def pins(clones: Path) -> list[dict]:
