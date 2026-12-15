@@ -1,0 +1,94 @@
+name: Stack at heads
+
+# Each night: every library's unit tests with the rest of the stack at main
+# (rules X1 to X5 of docs/design/testing_strategy.md). A pair that breaks gets
+# an issue labelled `downstream`.
+#
+# Before a breaking release, test a library's consumers against its branch:
+#   gh workflow run stack-nightly.yml -f upstream=functax -f ref=my-branch
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream:
+        description: Move only this library, and test only its consumers
+        default: ""
+      ref:
+        description: The branch or commit of that library
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      libraries: ${{ steps.plan.outputs.libraries }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: astral-sh/setup-uv@v7
+      - id: plan
+        env:
+          UPSTREAM: ${{ inputs.upstream }}
+        run: |
+          chosen=$(uv run --script scripts/stack_nightly.py plan "$UPSTREAM")
+          echo "libraries=$chosen" >> "$GITHUB_OUTPUT"
+
+  test:
+    name: ${{ matrix.library }}
+    needs: plan
+    if: needs.plan.outputs.libraries != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        library: ${{ fromJSON(needs.plan.outputs.libraries) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+      - name: Test with the upstreams at main
+        env:
+          LIBRARY: ${{ matrix.library }}
+          UPSTREAM: ${{ inputs.upstream }}
+          REF: ${{ inputs.ref || 'main' }}
+        run: |
+          args=("$LIBRARY" "$RUNNER_TEMP/stack")
+          if [[ -n "$UPSTREAM" ]]; then args+=(--upstream "$UPSTREAM" --ref "$REF"); fi
+          mkdir -p "$RUNNER_TEMP/stack"
+          uv run --script scripts/stack_nightly.py test "${args[@]}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: stack-${{ matrix.library }}
+          path: stack-report.json
+
+  report:
+    needs: [plan, test]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: stack-*
+          path: stack-reports
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UPSTREAM: ${{ inputs.upstream }}
+        run: |
+          args=(stack-reports)
+          if [[ -n "$UPSTREAM" ]]; then args+=(--no-issues); fi
+          uv run --script scripts/stack_nightly.py report "${args[@]}"
