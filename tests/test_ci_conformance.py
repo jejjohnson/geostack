@@ -36,11 +36,28 @@ SYNCED = (
     ".github/workflows/full-tests.yml",
     ".github/workflows/stack-top.yml",
 )
-STANDARD = "7510838d26aa7459573abeff4dd9e4e98e87e459f0126690bb3034672421c953"
+STANDARD = "162eed311110551a152c27a9585e5bae5295fba65e60d70f388c6fcb38708ddd"
 
 TIERS = {"docs", "slow", "integration", "validation"}
 OTHER_TIER_NAMES = {"fast", "unit", "oracle", "statistical", "nightly"}
-COMMANDS = ("test", "test-docs", "test-extended", "test-all")
+COMMANDS = {
+    *("test", "test-docs", "test-extended", "test-all"),
+    *("install", "lint", "format", "format-check", "typecheck", "docs", "docs-serve"),
+}
+#: the rules of the template's ruff configuration; a library may add to them
+RUFF = {"E", "F", "I", "UP", "B", "SIM", "RUF"}
+#: what only a developer installs, so no extra of a published package lists it
+DEVELOPER_TOOLS = {
+    *("pytest", "pytest-cov", "pytest-xdist", "ruff", "ty", "mypy", "pre-commit"),
+    *("poethepoet", "nbstripout", "jupyterlab", "zensical", "mkdocs", "mkdocstrings"),
+}
+DOCS_FILES = (
+    "docs/myst.yml",
+    "mkdocs.yml",  # read by Zensical
+    "scripts/build_docs.py",
+    ".github/workflows/docs.yml",
+    ".github/workflows/pages.yml",
+)
 #: the two libraries where macOS has found a failure that Ubuntu did not (V4)
 MACOS = {"vardax", "gridax"}
 
@@ -78,6 +95,63 @@ def _stack_pins(pyproject: dict[str, Any], text: str) -> Iterator[tuple[str, str
         yield package, ref
 
 
+def _names(requirements: list[Any]) -> set[str]:
+    """The packages a list of requirements names, without their versions."""
+    return {
+        re.split(r"[\s\[<>=!~;@]", item, maxsplit=1)[0].lower()
+        for item in requirements
+        if isinstance(item, str)
+    }
+
+
+def _broken_packaging_rules(
+    library: Path, configs: dict[Path, dict[str, Any]]
+) -> Iterator[str]:
+    """The packaging and docs rules (B1 to B6) that ``library`` breaks."""
+    root = configs[library / "pyproject.toml"]
+    # the root of a workspace holds no code of its own
+    packages = [file for file in configs if file.parent != library] or list(configs)
+    for file in packages:
+        sources = [init.parent for init in file.parent.glob("src/*/__init__.py")]
+        if not sources or not all((src / "py.typed").is_file() for src in sources):
+            yield "B1"
+        extras = configs[file]["project"].get("optional-dependencies", {})
+        if any(_names(needs) & DEVELOPER_TOOLS for needs in extras.values()):
+            yield "B2"
+
+    tasks = root.get("tool", {}).get("poe", {}).get("tasks", {})
+    if (library / "Makefile").exists() or not tasks.keys() >= COMMANDS:
+        yield "B3"
+
+    lint = root.get("tool", {}).get("ruff", {}).get("lint", {})
+    if not {*lint.get("select", []), *lint.get("extend-select", [])} >= RUFF:
+        yield "B4"
+    if not (library / ".github/workflows/typecheck.yml").is_file():
+        yield "B5"
+
+    groups = [
+        *(needs for c in configs.values() for needs in _groups(c).values()),
+        *root.get("project", {}).get("optional-dependencies", {}).values(),
+    ]
+    tools = set().union(*map(_names, groups))
+    workflows = "".join(
+        file.read_text(encoding="utf-8")
+        for file in (library / ".github/workflows").glob("*.y*ml")
+    )
+    if (
+        not all((library / name).is_file() for name in DOCS_FILES)
+        or not tools >= {"zensical", "mkdocstrings"}
+        or tools & {"mkdocs", "mkdocs-material", "mkdocs-jupyter"}
+        or "gh-deploy" in workflows
+        or "gh-pages" in workflows
+    ):
+        yield "B6"
+
+
+def _groups(pyproject: dict[str, Any]) -> dict[str, list[Any]]:
+    return pyproject.get("dependency-groups", {})
+
+
 def _broken_rules(library: Path) -> Iterator[str]:
     """The rules of the testing strategy that ``library`` breaks."""
     root_text = (library / "pyproject.toml").read_text(encoding="utf-8")
@@ -113,15 +187,7 @@ def _broken_rules(library: Path) -> Iterator[str]:
     if (library / ".github/scripts/stack-position.sh").exists():
         yield "S2"
 
-    makefile = library / "Makefile"
-    targets = re.findall(
-        r"^([\w-]+):",
-        makefile.read_text(encoding="utf-8") if makefile.is_file() else "",
-        re.M,
-    )
-    tasks = {*targets, *root.get("tool", {}).get("poe", {}).get("tasks", {})}
-    if not tasks.issuperset(COMMANDS):
-        yield "C1"
+    yield from _broken_packaging_rules(library, configs)
 
     workflows = [
         file.read_text(encoding="utf-8")
