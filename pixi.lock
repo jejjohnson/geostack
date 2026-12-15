@@ -36957,7 +36957,7 @@ packages:
   - matplotlib>=3.10.9 ; extra == 'colab'
   - watermark>=2.6.0 ; extra == 'colab'
   - pandas>=3.0.3 ; extra == 'colab'
-  - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@bdb23f076ebaaf1ba042aa52ea593487cef3204e ; extra == 'flows'
+  - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@v0.1.9 ; extra == 'flows'
   requires_python: '>=3.12'
 - pypi: ./references/geoml/pyrox/packages/pyrox-lgm
   name: pyrox-lgm
@@ -37011,7 +37011,7 @@ packages:
   - optimistix>=0.1.0
   - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
   - flowjax>=0.9 ; extra == 'flows'
-  - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@bdb23f076ebaaf1ba042aa52ea593487cef3204e ; extra == 'flows'
+  - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@v0.1.9 ; extra == 'flows'
   - filterax @ git+https://github.com/jejjohnson/filterax@v0.0.10 ; extra == 'ensemble'
   requires_python: '>=3.12'
 - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
