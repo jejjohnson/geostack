@@ -76,7 +76,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Meta | `.github/` outside the test workflows, `LICENSE`, issue templates | lint only |
 | Docs | `docs/`, `*.md`, `notebooks/`, `plugins/`, `myst.yml` | `-m docs` |
 | Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
-| Everything | `pyproject.toml`, `uv.lock`, `conftest.py`, the test workflows | every unit and docs test |
+| Everything | `pyproject.toml`, the lock file, `pixi.toml`, `Makefile`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
 
 - **R3. In a workspace, the class is per package.** A change under `packages/<p>/` runs the tests of `<p>` and of the workspace packages that depend on it.
 - **R4. A repository whose tests read many kinds of path keeps a map.** geostack is the only one today: `tests/areas.py` maps each test file to the paths it reads, and a guard test fails when a test file has no entry.
@@ -181,7 +181,7 @@ Measured on 11 Dec 2026 on each library's `origin/main`. This is the starting `K
 | S2: the covered rule | 1 (vardax) |
 | S3: superseded runs cancelled | 8 |
 | S4: `workflow_dispatch` | 3 |
-| P1: pinned by `tag` only | 112 of 132 sources; argminax, geonnax and integrix use `@ git+` URLs |
+| P1: pinned by `tag` only | 112 of 132 `[tool.uv.sources]` entries; argminax, geonnax and integrix also pin with `@ git+` URLs, which this count leaves out |
 | P2: `uv.lock` committed | 22 (not vardax) |
 | X1: consumers tested at heads | 0 |
 

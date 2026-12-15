@@ -218,15 +218,6 @@ def collect(
     (captures / "matrix.json").write_text(json.dumps(legs))
 
 
-def docs_only(pr: dict) -> bool:
-    paths = [f["path"] for f in pr["files"]]
-    return bool(paths) and all(
-        p.endswith(".md")
-        or (p.startswith("docs/") and not p.endswith((".py", ".ipynb")))
-        for p in paths
-    )
-
-
 def lone_failures(groups: dict[str, dict[str, str]]) -> set[str]:
     """Which kind of leg failed while its sibling passed, in one run."""
     kinds = set()
@@ -286,7 +277,6 @@ def report(captures: Path, summary: Path) -> None:
         "ci_runs": {"total": sum(events.values()), **events},
         "pull_requests": {
             "total": sum(len(p) for p in prs.values()),
-            "docs_only": sum(docs_only(pr) for p in prs.values() for pr in p),
         },
         "pin_sources": Counter(
             r["kind"] for r in sources if r["consumer"] != r["upstream"]
