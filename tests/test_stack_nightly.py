@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,25 @@ def test_locked_reads_the_stack_packages_only() -> None:
         f"gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@{B}"
         "#subdirectory=packages/gaussx-linalg"
     )
+
+
+def test_move_installs_into_the_library_environment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The script runs in an environment of its own, where an install does nothing."""
+    calls = []
+
+    def run(command: list[str], **options: object) -> subprocess.CompletedProcess:
+        calls.append((command, options["cwd"]))
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(nightly.subprocess, "run", run)
+    package = {"repo": "functax", "folder": "", "commit": A}
+    assert nightly._move(tmp_path, {"functax": package}, {"functax": B})
+    ((command, cwd),) = calls
+    assert cwd == tmp_path
+    assert command[command.index("--python") + 1] == ".venv"
+    assert command[-1].endswith(f"functax@{B}")
 
 
 def _result(status: str, *broken: str) -> dict:

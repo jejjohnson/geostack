@@ -110,7 +110,9 @@ def _move(
     # the overrides settle that each upstream pins the others at its own tags
     overrides = library / ".stack-overrides.txt"
     overrides.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    command = ["uv", "pip", "install", "--overrides", overrides.name, *moved]
+    # without --python, uv installs into the environment of this very script
+    command = ["uv", "pip", "install", "--python", ".venv"]
+    command += ["--overrides", overrides.name, *moved]
     return subprocess.run(command, cwd=library).returncode == 0
 
 
