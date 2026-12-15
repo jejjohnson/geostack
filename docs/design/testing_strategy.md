@@ -21,10 +21,10 @@ numbering:
   code: true
 ---
 
-12 Dec 2026 · draft for review
+12 Dec 2026 · agreed on 15 Dec 2026
 
-- **Status:** agreed in outline on 12 Dec 2026; the owner's decisions are at the end. Nothing is built yet beyond geostack's own selection in #440.
-- **Scope:** geostack and the 23 libraries: its 21 submodules that are ours, plus diagnostix and rbig. georeader belongs to spaceml-org and is out of scope.
+- **Status:** agreed on 15 Dec 2026; the owner's decisions are at the end. geostack's own selection (#440) and geobench's split ([geobench#58](https://github.com/jejjohnson/geobench/pull/58)) are built; the rest follows the [rollout](#rollout).
+- **Scope:** geostack and the 23 libraries: its 21 submodules that are ours, plus diagnostix and rbig. geobench and geoknowledge use the libraries and are not libraries themselves: they follow the tiers and the table of R1, and they stay out of the nightly run and the conformance test. georeader belongs to spaceml-org and is out of scope.
 - **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) and [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (geostack's own tiers and selection), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
 
 ## The strategy
@@ -190,10 +190,10 @@ Three measurements show what the gaps cost. [gaussx#968](https://github.com/jejj
 ## Rollout
 
 1. **Agree the rules.** This page, with the decisions below.
-2. **The template.** pypackage_template gets the markers, the budget hook, the scope job, `stack-top.yml`, the fixed names and the make targets.
-3. **The conformance test.** geostack gets E1 with every library in `KNOWN`. From here the gap is visible and can only shrink.
-4. **gaussx first.** It has the docs-commit case and the longest unit tier. Measure a docs pull request and a source pull request before and after.
-5. **The other libraries,** one pull request each, lowest tier of the dependency graph first. Each one leaves `KNOWN`.
+2. **The template, as an open pull request.** pypackage_template gets the markers, the budget hook, the scope job, `stack-top.yml`, the fixed names and the make targets.
+3. **gaussx first.** It has the docs-commit case and the longest unit tier. Measure a docs pull request and a source pull request before and after. The template merges once gaussx works, because a mistake in it would be copied to every other library.
+4. **The conformance test.** geostack gets E1 with every other library in `KNOWN`. From here the gap is visible and can only shrink.
+5. **The other libraries,** one pull request each, lowest tier of the dependency graph first. Each one leaves `KNOWN` when geostack's submodule moves to it.
 6. **The stack together.** diagnostix and rbig become submodules, then the nightly run and its on-demand form.
 
 ## Decisions
