@@ -452,6 +452,16 @@ LAYERS: dict[str, tuple[str, dict[str, list[str]], Path, tuple[str, ...]]] = {
 # Layers a layer may import though it is not checked with them.
 ALSO_MAY_IMPORT: dict[str, tuple[str, ...]] = {"geostack": ("numerics",)}
 
+_RBIG = (
+    "rbig's on NumPy, for its own rotation-based model, beside gauss_flows_models' in"
+    " JAX; no library imports rbig"
+)
+_RBIG_LAW = "rbig's samples of a known law, for its tests and tutorials, beside "
+_DIAGNOSTIX_SCORE = (
+    "sesmax_ocean.eval's reads the model's grid and mask, then calls"
+    " diagnostix.skill's on arrays"
+)
+
 # Names two homes may share on purpose, and why: {name: reason}.
 _GP_LIKELIHOOD = (
     "pyrox-gp's observation model builds the gaussx likelihood of the same name"
@@ -466,6 +476,37 @@ _NN_LAYER = (
     " with priors on its weights"
 )
 ALLOWED_SHARED_NAMES: dict[str, str] = {
+    "effective_sample_size": (
+        "diagnostix.skill's of a correlated series beside integrix.expect's of"
+        " importance weights"
+    ),
+    "project": (
+        "diagnostix.eofs' of a field on its EOFs beside gaussx_linalg's on a subspace"
+    ),
+    "reconstruct": (
+        "diagnostix.eofs' of a field from its EOFs beside gridax's of face values"
+    ),
+    "Distance": (
+        "diagnostix.trajectories' type for the choice of a distance beside"
+        " kernellib's kernel"
+    ),
+    "Tanh": "rbig's bijector beside kernellib's kernel",
+    "WaveletTransform": (
+        "diagnostix.spectra's result of a wavelet transform beside rbig's image"
+        " transform"
+    ),
+    "beta": _RBIG_LAW + "geophysix.rotation's gradient of the Coriolis parameter",
+    "entropy_reduction": _RBIG,
+    "information_reduction": _RBIG,
+    "negative_log_likelihood": _RBIG,
+    "negentropy": _RBIG,
+    "total_correlation": _RBIG,
+    "uniform": _RBIG_LAW + "tracerax.velocity's uniform velocity",
+    "bias": "diagnostix.skill's score beside sesmax_param's model-error term",
+    "geostrophic_imbalance": _DIAGNOSTIX_SCORE,
+    "lognormal": _RBIG_LAW + "sesmax_param's lognormal prior",
+    "qg_balance_residual": _DIAGNOSTIX_SCORE,
+    "rms_divergence": _DIAGNOSTIX_SCORE,
     "DenseRank1": _NN_LAYER,
     "LayerNormEnsemble": _NN_LAYER,
     "MCSigmoidDenseFA": _NN_LAYER,
@@ -615,16 +656,6 @@ _VARDAX = "vardax's own copy of a pipekit-cycle name"
 _PLUME_PUFF = "the same name in plumax's plume and puff models"
 _DIVERGENCES = "Gaussian divergences in both gauss_flows_models and gaussx"
 
-_RBIG = (
-    "rbig's on NumPy, for its own rotation-based model, beside gauss_flows_models' in"
-    " JAX; no library imports rbig"
-)
-_RBIG_LAW = "rbig's samples of a known law, for its tests and tutorials, beside "
-_DIAGNOSTIX_SCORE = (
-    "sesmax_ocean.eval's reads the model's grid and mask, then calls"
-    " diagnostix.skill's on arrays"
-)
-
 KNOWN_CLASHES: dict[str, dict[str, str]] = {
     "numerics": {
         "Box": (
@@ -647,17 +678,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
             "functax.quad's quadrature rule of a grid beside geophysix.earth's areas"
             " on the ellipsoid"
         ),
-        "effective_sample_size": (
-            "diagnostix.skill's of a correlated series beside integrix.expect's of"
-            " importance weights"
-        ),
-        "project": (
-            "diagnostix.eofs' of a field on its EOFs beside gaussx_linalg's on a"
-            " subspace"
-        ),
-        "reconstruct": (
-            "diagnostix.eofs' of a field from its EOFs beside gridax's of face values"
-        ),
         "coriolis": (
             "gridax's tendencies (f v, -f u) beside geophysix's Coriolis parameter f"
         ),
@@ -679,10 +699,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "Axis": "functax.geometry.Axis beside pipekit-evaluate's evaluation Axis",
         "Cubic": _FX_KERNELS,
         "Difference": _GRIDAX,
-        "Distance": (
-            "diagnostix.trajectories' type for the choice of a distance beside"
-            " kernellib's kernel"
-        ),
         "Graph": "kernellib's Graph beside pipekit's operator Graph",
         "Identity": "functax.interp.Identity beside geoops' Identity operator",
         "ImplicitAdjoint": _VARDAX,
@@ -698,32 +714,20 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "RecursiveCheckpointAdjoint": _VARDAX,
         "ReducedBasis": _VARDAX,
         "SphericalHarmonicTransform": "spherical harmonics, geonnax and spectraldiffx",
-        "Tanh": "rbig's bijector beside kernellib's kernel",
-        "WaveletTransform": (
-            "diagnostix.spectra's result of a wavelet transform beside rbig's image"
-            " transform"
-        ),
         "Wendland": _FX_KERNELS,
-        "beta": _RBIG_LAW + "geophysix.rotation's gradient of the Coriolis parameter",
         "combine": "gridax's on fields beside pipekit_array's on named carriers",
         "curl": "gridax's on a C-grid beside kernellib's on a kernel",
-        "entropy_reduction": _RBIG,
         "funk_hecke_coefficients": (
             "pyrox-gp's deprecated copy forwards to kernellib's; it goes when pyrox"
             " removes it"
         ),
         "gaussian_entropy": _DIVERGENCES,
-        "information_reduction": _RBIG,
         "kl_divergence": _DIVERGENCES,
-        "negative_log_likelihood": _RBIG,
-        "negentropy": _RBIG,
         "to_dimarray": "geoarray's and gridax's, each of its own carrier",
         "to_optimistix_adjoint": (
             "moved from vardax to argminax.adjoint (vardax#278); the vardax pin"
             " predates it"
         ),
-        "total_correlation": _RBIG,
-        "uniform": _RBIG_LAW + "tracerax.velocity's uniform velocity",
         "where": "gridax.fields' on fields beside pipekit_array's on named carriers",
     },
     "geomodels": {
@@ -746,18 +750,13 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         ),
         "Scaled": _SAME_NAME,
         "Sum": _SAME_NAME,
-        "bias": "diagnostix.skill's score beside sesmax_param's model-error term",
-        "geostrophic_imbalance": _DIAGNOSTIX_SCORE,
         "infer_emission_rate": _PLUME_PUFF,
         "kinetic_energy": (
             "gridax's field on a C-grid beside sesmax_ocean.eval's metric of a state"
         ),
-        "lognormal": _RBIG_LAW + "sesmax_param's lognormal prior",
         "number_density": (
             "radtrax's in atm and cm⁻³, around geophysix.thermo's in Pa and m⁻³"
         ),
-        "qg_balance_residual": _DIAGNOSTIX_SCORE,
-        "rms_divergence": _DIAGNOSTIX_SCORE,
     },
 }
 
