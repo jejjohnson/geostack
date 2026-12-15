@@ -521,11 +521,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/a3/f8d7c246138074f927d15ee151e2d910b5aac3f6dd0e2f0ff145062dec5d/icechunk-2.4.1-cp312-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
@@ -999,11 +999,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/35/a4/fea8facd319ce29c27520406825e76c87fe07415cf34517e6e35cfb8f9fd/regionmask-0.13.0-py3-none-any.whl
@@ -1490,11 +1490,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -1918,11 +1918,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/35/a4/fea8facd319ce29c27520406825e76c87fe07415cf34517e6e35cfb8f9fd/regionmask-0.13.0-py3-none-any.whl
@@ -2361,11 +2361,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
@@ -2741,11 +2741,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/35/a4/fea8facd319ce29c27520406825e76c87fe07415cf34517e6e35cfb8f9fd/regionmask-0.13.0-py3-none-any.whl
@@ -3225,6 +3225,7 @@ environments:
       - pypi: ./references/geoml/pyrox/packages/pyrox-nn
       - pypi: ./references/geoml/pyrox/packages/pyrox-ssm
       - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
+      - pypi: ./references/geoml/rbig
       - pypi: ./references/geoml/vardax
       - pypi: ./references/geostack/georeader
       - pypi: ./references/geostack/geotoolz/packages/geotoolz
@@ -3246,6 +3247,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -3257,7 +3259,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -3296,6 +3297,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/db/bc/83e112abc66cd466c6b83f99118035867cecd41802f8d044638aa78a106e/locket-1.0.0-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e8/c1/650acd5b000b1fb7d75594977032d039b6d334ef70804e1d1494493554a4/numpy_groupies-0.13.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/92/9ae7feac5d317e3b936ac61ff1695634df8dc28f928486e1490f74dcbab6/numpyro-0.22.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f6/9b/b902062455d176824b5d57c345d8c16ee642d95b143541a0e7359f8b98ee/python_picard-0.8.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f6/f9/57a9a2b706e706cdf89c46e2a3875c9a63b4824c7327d980799f11a49aa2/paramax-0.0.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f8/3a/4fc99e788bcfa1b3b3f21abf57da45898d807d007e7f6fd1c7300904eb70/dask-2026.8.0-py3-none-any.whl
       osx-arm64:
@@ -3690,6 +3692,7 @@ environments:
       - pypi: ./references/geoml/pyrox/packages/pyrox-nn
       - pypi: ./references/geoml/pyrox/packages/pyrox-ssm
       - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
+      - pypi: ./references/geoml/rbig
       - pypi: ./references/geoml/vardax
       - pypi: ./references/geostack/georeader
       - pypi: ./references/geostack/geotoolz/packages/geotoolz
@@ -3711,6 +3714,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -3722,7 +3726,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -3761,6 +3764,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e8/c1/650acd5b000b1fb7d75594977032d039b6d334ef70804e1d1494493554a4/numpy_groupies-0.13.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/92/9ae7feac5d317e3b936ac61ff1695634df8dc28f928486e1490f74dcbab6/numpyro-0.22.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f1/03/7cc79acc2a01b3e7146ae8c3df2445c7fe4930e54c3d8b9c052bfa27f389/ty-0.0.87-py3-none-macosx_11_0_arm64.whl
+      - pypi: https://files.pythonhosted.org/packages/f6/9b/b902062455d176824b5d57c345d8c16ee642d95b143541a0e7359f8b98ee/python_picard-0.8.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f6/f9/57a9a2b706e706cdf89c46e2a3875c9a63b4824c7327d980799f11a49aa2/paramax-0.0.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f8/3a/4fc99e788bcfa1b3b3f21abf57da45898d807d007e7f6fd1c7300904eb70/dask-2026.8.0-py3-none-any.whl
   geomodels:
@@ -4217,6 +4221,7 @@ environments:
       - pypi: ./references/geoml/pyrox/packages/pyrox-nn
       - pypi: ./references/geoml/pyrox/packages/pyrox-ssm
       - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
+      - pypi: ./references/geoml/rbig
       - pypi: ./references/geoml/vardax
       - pypi: ./references/geomodels/plumax
       - pypi: ./references/geomodels/radtrax
@@ -4245,6 +4250,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -4256,7 +4262,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -4297,6 +4302,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/db/bc/83e112abc66cd466c6b83f99118035867cecd41802f8d044638aa78a106e/locket-1.0.0-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/e8/c1/650acd5b000b1fb7d75594977032d039b6d334ef70804e1d1494493554a4/numpy_groupies-0.13.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/92/9ae7feac5d317e3b936ac61ff1695634df8dc28f928486e1490f74dcbab6/numpyro-0.22.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/f6/9b/b902062455d176824b5d57c345d8c16ee642d95b143541a0e7359f8b98ee/python_picard-0.8.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f6/f9/57a9a2b706e706cdf89c46e2a3875c9a63b4824c7327d980799f11a49aa2/paramax-0.0.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f8/3a/4fc99e788bcfa1b3b3f21abf57da45898d807d007e7f6fd1c7300904eb70/dask-2026.8.0-py3-none-any.whl
       osx-arm64:
@@ -4691,6 +4697,7 @@ environments:
       - pypi: ./references/geoml/pyrox/packages/pyrox-nn
       - pypi: ./references/geoml/pyrox/packages/pyrox-ssm
       - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
+      - pypi: ./references/geoml/rbig
       - pypi: ./references/geoml/vardax
       - pypi: ./references/geomodels/plumax
       - pypi: ./references/geomodels/radtrax
@@ -4719,6 +4726,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -4730,7 +4738,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -4771,6 +4778,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e8/c1/650acd5b000b1fb7d75594977032d039b6d334ef70804e1d1494493554a4/numpy_groupies-0.13.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/ef/92/9ae7feac5d317e3b936ac61ff1695634df8dc28f928486e1490f74dcbab6/numpyro-0.22.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f1/03/7cc79acc2a01b3e7146ae8c3df2445c7fe4930e54c3d8b9c052bfa27f389/ty-0.0.87-py3-none-macosx_11_0_arm64.whl
+      - pypi: https://files.pythonhosted.org/packages/f6/9b/b902062455d176824b5d57c345d8c16ee642d95b143541a0e7359f8b98ee/python_picard-0.8.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f6/f9/57a9a2b706e706cdf89c46e2a3875c9a63b4824c7327d980799f11a49aa2/paramax-0.0.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f8/3a/4fc99e788bcfa1b3b3f21abf57da45898d807d007e7f6fd1c7300904eb70/dask-2026.8.0-py3-none-any.whl
   jupyterlab:
@@ -6430,11 +6438,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/04/d5/81d1403788f072e7d0e2b2fe539a0ae4410f27886ff52df094e5348c99ea/vegafusion-2.0.3-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/24/ec/014b428c3a05837643768d08aeb8fb1289d119d3f9f6fba479dffae05dbc/jaxlib-0.11.2-cp313-cp313-manylinux_2_27_x86_64.whl
@@ -6876,11 +6884,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2a/2d/d4bf65e47cea8ff2c794a600c4fd1273a7902f268757c531e0ee9f18aa58/pooch-1.9.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/35/a4/fea8facd319ce29c27520406825e76c87fe07415cf34517e6e35cfb8f9fd/regionmask-0.13.0-py3-none-any.whl
@@ -7370,6 +7378,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -7381,7 +7390,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -7818,6 +7826,7 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
       - pypi: ./references/numerics/argminax
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/gaussx/packages/gaussx
       - pypi: ./references/numerics/gaussx/packages/gaussx-infer
@@ -7829,7 +7838,6 @@ environments:
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/1b/10/3544e312442c78a9467e4bc9ea1757727dcc535504588d31d99c6591cf27/matfree-0.6.3-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/93/4e45e37f26c820216704b36b8e67cc55c490a7abd287a78a26a2c0e21386/lazy_loader-0.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/23/cd/066e86230ae37ed0be70aae89aabf03ca8d9f39c8aea0dec8029455b5540/opt_einsum-3.4.0-py3-none-any.whl
@@ -8601,11 +8609,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/00/0b/b170089cd44848f25dbc9efda08e5aa4a8402d9a13f0d4d0f3d7808be539/wadler_lindig-0.1.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/01/34/4b21a7796bf013bab15568ca83f1e2f90c0babbf8e59ecca7bf2e74adb8e/geojson_pydantic-2.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/01/a2/8575b627505c5448367591603d31ac7f619f690951690aeeb30e5a775db4/starlette_cramjam-0.8.0-py3-none-any.whl
@@ -9293,11 +9301,11 @@ environments:
       - pypi: ./references/geostack/pipekit/packages/pipekit-jax
       - pypi: ./references/geostack/pipekit/packages/pipekit-ops
       - pypi: ./references/geostack/pipekit/packages/pipekit-train
+      - pypi: ./references/numerics/diagnostix
       - pypi: ./references/numerics/functax
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/radiomax
-      - pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
       - pypi: https://files.pythonhosted.org/packages/00/0b/b170089cd44848f25dbc9efda08e5aa4a8402d9a13f0d4d0f3d7808be539/wadler_lindig-0.1.8-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/01/34/4b21a7796bf013bab15568ca83f1e2f90c0babbf8e59ecca7bf2e74adb8e/geojson_pydantic-2.2.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/01/a2/8575b627505c5448367591603d31ac7f619f690951690aeeb30e5a775db4/starlette_cramjam-0.8.0-py3-none-any.whl
@@ -36935,7 +36943,7 @@ packages:
   name: pyrox-gp
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
   - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
   - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
   - integrix @ git+https://github.com/jejjohnson/integrix.git@v0.0.18
@@ -36962,7 +36970,7 @@ packages:
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.24
   - matfree>=0.6.0
   - numpyro>=0.21
-  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
   - optimistix>=0.1.0
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.7
   - xarray>=2025.1 ; extra == 'xarray'
@@ -36978,7 +36986,7 @@ packages:
   - functax[jax] @ git+https://github.com/jejjohnson/functax.git@v0.0.17
   - gauss-flows-maps @ git+https://github.com/jejjohnson/gauss_flows.git@gauss-flows-maps-v0.3.0#subdirectory=packages/gauss-flows-maps
   - einx>=0.4.3
-  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
   - optax>=0.2.8 ; extra == 'optax'
   - pandas>=3.0.3 ; extra == 'bnf'
   - optax>=0.2.8 ; extra == 'bnf'
@@ -37001,10 +37009,10 @@ packages:
   - einx>=0.4.3
   - numpyro>=0.21
   - optimistix>=0.1.0
-  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.0.11
+  - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
   - flowjax>=0.9 ; extra == 'flows'
   - gauss-flows @ git+https://github.com/jejjohnson/gauss_flows.git@bdb23f076ebaaf1ba042aa52ea593487cef3204e ; extra == 'flows'
-  - filterax @ git+https://github.com/jejjohnson/filterax@v0.0.8 ; extra == 'ensemble'
+  - filterax @ git+https://github.com/jejjohnson/filterax@v0.0.10 ; extra == 'ensemble'
   requires_python: '>=3.12'
 - pypi: ./references/geoml/pyrox/packages/pyrox-xtreme
   name: pyrox-xtreme
@@ -37022,6 +37030,28 @@ packages:
   - integrix @ git+https://github.com/jejjohnson/integrix.git@v0.0.18
   - scikit-learn>=1.3 ; extra == 'threshold'
   requires_python: '>=3.12'
+- pypi: ./references/geoml/rbig
+  name: rbig
+  requires_dist:
+  - numpy>=1.26
+  - scipy>=1.12
+  - scikit-learn>=1.4
+  - python-picard>=0.7
+  - tqdm>=4.60
+  - pywavelets>=1.6 ; extra == 'image'
+  - xarray>=2024.1 ; extra == 'xarray'
+  - pytest>=9.0.3 ; extra == 'test'
+  - pytest-cov>=5.0.0 ; extra == 'test'
+  - pytest-pretty>=1.2.0 ; extra == 'test'
+  - pytest-xdist>=3.5.0 ; extra == 'test'
+  - coverage>=7.4.0 ; extra == 'test'
+  - pywavelets>=1.6 ; extra == 'test'
+  - xarray>=2024.1 ; extra == 'test'
+  - ruff>=0.8.0 ; extra == 'dev'
+  - pre-commit>=4.0.0 ; extra == 'dev'
+  - nbstripout>=0.7.1 ; extra == 'dev'
+  - rbig[test,dev,image,xarray] ; extra == 'all'
+  requires_python: '>=3.12'
 - pypi: ./references/geoml/vardax
   name: vardax
   requires_dist:
@@ -37034,8 +37064,8 @@ packages:
   - equinox>=0.11
   - optimistix>=0.1
   - lineax>=0.1
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
-  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.1#subdirectory=packages/gaussx-linalg
+  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-infer-v0.11.1#subdirectory=packages/gaussx-infer
   - argminax @ git+https://github.com/jejjohnson/argminax@v0.1.1
   - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.13
   - geonnax @ git+https://github.com/jejjohnson/geonnax@v0.1.0
@@ -37083,10 +37113,10 @@ packages:
   - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
   - gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
   - optimistix>=0.0.10
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
-  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
-  - radtrax @ git+https://github.com/jejjohnson/radtrax@v0.2.1
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-ops
+  - pipekit-array @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-array
+  - radtrax @ git+https://github.com/jejjohnson/radtrax@v0.2.4
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12
   - diagnostix @ git+https://github.com/jejjohnson/diagnostix@v0.0.8
   - einx>=0.4
   - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.17
@@ -37094,20 +37124,20 @@ packages:
   - tracerax @ git+https://github.com/jejjohnson/tracerax@v0.2.0
   - kernellib @ git+https://github.com/jejjohnson/kernellib@v0.0.22
   - numpyro>=0.21 ; extra == 'inference'
-  - xrtoolz-ops @ git+https://github.com/jejjohnson/geotoolz@543ad577824dc28e2997c450e413cc7018c7f7cc#subdirectory=packages/xrtoolz-ops ; extra == 'io'
-  - xrtoolz-products @ git+https://github.com/jejjohnson/geotoolz@543ad577824dc28e2997c450e413cc7018c7f7cc#subdirectory=packages/xrtoolz-products ; extra == 'io'
+  - xrtoolz-ops @ git+https://github.com/jejjohnson/geotoolz@geotoolz-ops-v0.20.1#subdirectory=packages/xrtoolz-ops ; extra == 'io'
+  - xrtoolz-products @ git+https://github.com/jejjohnson/geotoolz@geotoolz-ops-v0.20.1#subdirectory=packages/xrtoolz-products ; extra == 'io'
   - pyproj ; extra == 'io'
   - matplotlib ; extra == 'notebooks'
   - ipython ; extra == 'notebooks'
-  - argminax @ git+https://github.com/jejjohnson/argminax@v0.0.4 ; extra == 'assim'
+  - argminax @ git+https://github.com/jejjohnson/argminax@v0.1.1 ; extra == 'assim'
   - vardax @ git+https://github.com/jejjohnson/vardax@v0.3.10 ; extra == 'assim'
-  - pipekit-train[equinox,cache] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-train ; extra == 'emulate'
+  - pipekit-train[equinox,cache] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-train ; extra == 'emulate'
   - numpyro>=0.21 ; extra == 'population'
   - pyyaml>=6 ; extra == 'population'
-  - pyrox-xtreme @ git+https://github.com/jejjohnson/pyrox@05e38f84305374a68700c06c834b99546bddc64c#subdirectory=packages/pyrox-xtreme ; extra == 'population'
+  - pyrox-xtreme @ git+https://github.com/jejjohnson/pyrox@pyrox-xtreme-v0.0.5#subdirectory=packages/pyrox-xtreme ; extra == 'population'
   - functax @ git+https://github.com/jejjohnson/functax@v0.0.18 ; extra == 'geo'
   - georeader-spaceml>=2.4.1 ; extra == 'geo'
-  - geotoolz-ops[morph] @ git+https://github.com/jejjohnson/geotoolz@543ad577824dc28e2997c450e413cc7018c7f7cc#subdirectory=packages/geotoolz-ops ; extra == 'geo'
+  - geotoolz-ops[morph] @ git+https://github.com/jejjohnson/geotoolz@geotoolz-ops-v0.20.1#subdirectory=packages/geotoolz-ops ; extra == 'geo'
   - scikit-learn>=1.4 ; extra == 'geo'
   - tqdm>=4 ; extra == 'geo'
   - typing-extensions>=4 ; extra == 'geo'
@@ -37138,7 +37168,7 @@ packages:
   - georeader-spaceml>=2.4.1 ; extra == 'geo'
   - geotoolz-ops @ git+https://github.com/jejjohnson/geotoolz@77168bd604d033d74ff57423200eab00a04cb050#subdirectory=packages/geotoolz-ops ; extra == 'geo'
   - openpyxl>=3.1 ; extra == 'geo'
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops ; extra == 'geo'
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.3#subdirectory=packages/pipekit-ops ; extra == 'geo'
   - tqdm>=4 ; extra == 'geo'
   - typing-extensions>=4 ; extra == 'geo'
   requires_python: '>=3.12'
@@ -37333,6 +37363,9 @@ packages:
   - h5py>=3.10 ; extra == 'hdf5'
   - netcdf4>=1.6.5 ; extra == 'netcdf'
   - pyhdf>=0.11.4 ; extra == 'hdf4'
+  - icechunk>=2.4,<3 ; extra == 'icechunk'
+  - xarray>=2025.1 ; extra == 'icechunk'
+  - zarr>=3 ; extra == 'icechunk'
   requires_python: '>=3.12'
 - pypi: ./references/geostack/geotoolz/packages/geotoolz-ops
   name: geotoolz-ops
@@ -37368,8 +37401,11 @@ packages:
   - geotoolz-cloud[hdf4] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'hdf4'
   - geotoolz-cloud[netcdf] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'netcdf'
   - zarr>=3 ; extra == 'zarr'
+  - geotoolz-array[xarray] @ ./references/geostack/geotoolz/packages/geotoolz-array ; extra == 'zarr'
+  - geotoolz-cloud[icechunk] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'icechunk'
+  - geotoolz-array[xarray] @ ./references/geostack/geotoolz/packages/geotoolz-array ; extra == 'icechunk'
   - functax[jax,scipy] @ git+https://github.com/jejjohnson/functax@v0.0.16 ; extra == 'interp'
-  - geotoolz-ops[raster,vector,morph,sensors,viz,learn,hydra,patch,vector-cube,cloud,hdf5,hdf4,netcdf,zarr,interp] @ ./references/geostack/geotoolz/packages/geotoolz-ops ; extra == 'all'
+  - geotoolz-ops[raster,vector,morph,sensors,viz,learn,hydra,patch,vector-cube,cloud,hdf5,hdf4,netcdf,zarr,icechunk,interp] @ ./references/geostack/geotoolz/packages/geotoolz-ops ; extra == 'all'
   requires_python: '>=3.12'
 - pypi: ./references/geostack/geotoolz/packages/geotoolz-patcher
   name: geotoolz-patcher
@@ -37423,6 +37459,9 @@ packages:
   - geotoolz-ops @ ./references/geostack/geotoolz/packages/geotoolz-ops ; extra == 'operators'
   - geotoolz-cloud[hdf5] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'goes'
   - geotoolz-cloud[hdf5] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'himawari'
+  - geotoolz-cloud[hdf5] @ ./references/geostack/geotoolz/packages/geotoolz-cloud ; extra == 'emit'
+  - xarray>=2024.10 ; extra == 'emit'
+  - dask[array]>=2024.8 ; extra == 'emit'
   - requests>=2 ; extra == 'carbonmapper'
   - pydantic>=2 ; extra == 'carbonmapper'
   - shapely>=2 ; extra == 'carbonmapper'
@@ -37468,7 +37507,6 @@ packages:
   - pywavelets>=1.4 ; extra == 'wavelets'
   - scikit-image>=0.21 ; extra == 'image'
   - functax[jax,scipy] @ git+https://github.com/jejjohnson/functax@v0.0.16 ; extra == 'functax'
-  - pyrox-xtreme @ git+https://github.com/jejjohnson/pyrox@pyrox-xtreme-v0.0.2#subdirectory=packages/pyrox-xtreme ; extra == 'extremes'
   - cartopy>=0.22 ; extra == 'maps'
   - geopandas>=1.1.3 ; extra == 'vector'
   - shapely>=2.0 ; extra == 'vector'
@@ -37542,7 +37580,7 @@ packages:
   name: pipekit-experiment
   requires_dist:
   - pipekit-ops @ ./references/geostack/pipekit/packages/pipekit-ops
-  - mlflow>=2.10 ; extra == 'mlflow'
+  - mlflow-skinny>=2.10 ; extra == 'mlflow'
   - wandb>=0.16 ; extra == 'wandb'
   - dvc>=3.30 ; extra == 'dvc'
   - hydra-core>=1.3 ; extra == 'hydra'
@@ -37609,6 +37647,19 @@ packages:
   - matfree>=0.6.2 ; extra == 'matfree'
   - optax>=0.2.4 ; extra == 'optax'
   requires_python: '>=3.12'
+- pypi: ./references/numerics/diagnostix
+  name: diagnostix
+  requires_dist:
+  - numpy>=2.0
+  - jaxtyping>=0.3
+  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.6#subdirectory=packages/gridax
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.13
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-array
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-ops
+  - functax @ git+https://github.com/jejjohnson/functax@v0.0.16
+  - jax>=0.4.38 ; extra == 'jax'
+  - xarray>=2024.10 ; extra == 'xarray'
+  requires_python: '>=3.12,<3.14'
 - pypi: ./references/numerics/functax
   name: functax
   requires_dist:
@@ -37669,7 +37720,7 @@ packages:
   name: geophysix
   requires_dist:
   - numpy>=2.0
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-array
   - jax>=0.4.30 ; extra == 'jax'
   - xarray>=2024.6 ; extra == 'xarray'
   requires_python: '>=3.12'
@@ -37788,21 +37839,8 @@ packages:
   - integrix @ git+https://github.com/jejjohnson/integrix@v0.0.13
   - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.10
   - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-array
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-array-v0.3.0#subdirectory=packages/pipekit-ops
   requires_python: '>=3.12'
-- pypi: git+https://github.com/jejjohnson/diagnostix?tag=v0.0.12#6bf3c5259bd4af37388d5ced537961134aee670f
-  name: diagnostix
-  version: 0.0.12
-  requires_dist:
-  - numpy>=2.0
-  - jaxtyping>=0.3
-  - gridax @ git+https://github.com/jejjohnson/gridax@gridax-v0.4.3#subdirectory=packages/gridax
-  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.12
-  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-array
-  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-evaluate-v0.4.1#subdirectory=packages/pipekit-ops
-  - functax @ git+https://github.com/jejjohnson/functax@v0.0.16
-  - jax>=0.4.38 ; extra == 'jax'
-  - xarray>=2024.10 ; extra == 'xarray'
-  requires_python: '>=3.12,<3.14'
 - pypi: https://files.pythonhosted.org/packages/00/0b/b170089cd44848f25dbc9efda08e5aa4a8402d9a13f0d4d0f3d7808be539/wadler_lindig-0.1.8-py3-none-any.whl
   name: wadler-lindig
   version: 0.1.8
@@ -39271,6 +39309,15 @@ packages:
   version: 0.6.1
   sha256: d9e978182250ce93cbd58068c7409527ecacae16260c86e7db736b453a56d5f3
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/f6/9b/b902062455d176824b5d57c345d8c16ee642d95b143541a0e7359f8b98ee/python_picard-0.8.3-py3-none-any.whl
+  name: python-picard
+  version: 0.8.3
+  sha256: dc24075ec9d46ee7fc74a8993b50497a92b50b5fc23d9ef6abcf1b0c08a2ae19
+  requires_dist:
+  - numpy
+  - scipy
+  - scikit-learn
+  requires_python: '>=3.7'
 - pypi: https://files.pythonhosted.org/packages/f6/f9/57a9a2b706e706cdf89c46e2a3875c9a63b4824c7327d980799f11a49aa2/paramax-0.0.5-py3-none-any.whl
   name: paramax
   version: 0.0.5
