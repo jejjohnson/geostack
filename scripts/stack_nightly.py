@@ -107,11 +107,16 @@ def _move(
         for line, package in zip(lines, packages.values(), strict=True)
         if package["repo"] in heads
     ]
-    # the overrides settle that each upstream pins the others at its own tags
+    # The overrides settle that each upstream pins the others at its own tags. The
+    # library's own overrides hold stack packages at tags too, which uv rejects
+    # beside ours, so --no-config leaves them out and the others are copied.
+    table = tomllib.loads((library / "pyproject.toml").read_text(encoding="utf-8"))
+    own = table.get("tool", {}).get("uv", {}).get("override-dependencies", [])
+    kept = [line for line in own if re.split(r"[^\w.-]", line)[0] not in packages]
     overrides = library / ".stack-overrides.txt"
-    overrides.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    overrides.write_text("\n".join([*lines, *kept]) + "\n", encoding="utf-8")
     # without --python, uv installs into the environment of this very script
-    command = ["uv", "pip", "install", "--python", ".venv"]
+    command = ["uv", "pip", "install", "--no-config", "--python", ".venv"]
     command += ["--overrides", overrides.name, *moved]
     return subprocess.run(command, cwd=library).returncode == 0
 

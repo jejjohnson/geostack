@@ -58,7 +58,7 @@ def test_locked_reads_the_stack_packages_only() -> None:
 def test_move_installs_into_the_library_environment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The script runs in an environment of its own, where an install does nothing."""
+    """Not into the script's own environment, nor with the library's own pins."""
     calls = []
 
     def run(command: list[str], **options: object) -> subprocess.CompletedProcess:
@@ -66,12 +66,18 @@ def test_move_installs_into_the_library_environment(
         return subprocess.CompletedProcess(command, 0)
 
     monkeypatch.setattr(nightly.subprocess, "run", run)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.uv]\noverride-dependencies = ["functax[jax] @ git+x", "numpy<3"]\n'
+    )
     package = {"repo": "functax", "folder": "", "commit": A}
     assert nightly._move(tmp_path, {"functax": package}, {"functax": B})
     ((command, cwd),) = calls
     assert cwd == tmp_path
     assert command[command.index("--python") + 1] == ".venv"
     assert command[-1].endswith(f"functax@{B}")
+    overrides = (tmp_path / ".stack-overrides.txt").read_text().splitlines()
+    assert overrides == [command[-1], "numpy<3"]
+    assert "--no-config" in command
 
 
 def _result(status: str, *broken: str) -> dict:

@@ -1,0 +1,5 @@
+- **Provides.** What a geophysical field shows, on NumPy, JAX and other array libraries: velocity gradients and frontogenesis, mixed and boundary layers, budgets, climatologies and trends, spectra, EOFs, and the scores of a forecast or a trajectory.
+- **Start from.** `diagnostix.kinematics.velocity_gradient`, `diagnostix.columns.mixed_layer_depth`, `diagnostix.budgets.budget`, `diagnostix.climate.climatology`, `diagnostix.climate.anomaly`, `diagnostix.spectra.isotropic_spectrum`, `diagnostix.spectra.rotary_spectrum`, `diagnostix.eofs.eofs`, `diagnostix.skill.rmse`.
+- **Keep.** SI units, time as float seconds or days; the functions over a grid or an axis take plain arrays and a gridax grid, and xrops wraps them for DataArrays; the caller calls `jax.jit`, once.
+- **Never.** Write a score, a climatology, a spectrum or an area-weighted EOF in an application; or ask here for what gridax names (curl, divergence, strain, Okubo–Weiss, geostrophic velocity) or what needs a run of particles, which is tracerax's.
+- **Open the repository when.** You need more than these names: it has no skill yet, so read its `AGENTS.md` and its section of GeoStack's capability index.
