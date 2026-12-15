@@ -31,3 +31,4 @@ For each finding: `file:line` (the test, or the code that has no test), what is 
 For a test you claim cannot fail, say which wrong answer would still pass it, read from the code; do not run anything, and mark the finding **unrun**.
 Say "tests are adequate" when that is the case.
 Leave reuse, behaviour, numerics, docs and style of the source code to the other reviewers.
+Report every candidate you suspect, and do not filter your own list: the review skill confirms or drops each one, so a doubtful candidate costs little and a missed one is lost. Mark a finding about code the diff did not change, met while reading, as **pre-existing**.
