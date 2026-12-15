@@ -51,7 +51,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Validation | `validation` | compares with a reference outside the repository: published numbers, data, another implementation |
 
 - **T2. A test has exactly one tier.** An unmarked test is a unit test. `slow`, `integration` and `validation` never combine; a slow end-to-end test is `integration`.
-- **T3. The unit budget is 5 s, and it is enforced.** The template's `conftest.py` fails an unmarked test that takes longer, as plumax's does today. The number allows for JAX compilation, which a 1 s budget would not. A test over budget is made smaller or marked `slow`; the budget is not raised.
+- **T3. The unit budget is 5 s, and it is enforced.** In CI, the template's pytest plugin `ci_tiers.py` fails an unmarked test that takes longer. It also fails a unit test that reads a docs file, because a docs pull request would skip that test. The number allows for JAX compilation, which a 1 s budget would not. A test over budget is made smaller or marked `slow`; the budget is not raised.
 - **T4. Unit tests are offline.** No network, no downloaded data, no file outside the test's temporary directory. A test that needs any of these is `validation`.
 - **T5. Markers are strict.** `--strict-markers` is in every `addopts`, so a misspelt marker fails collection.
 - **T6. Other markers describe a capability, never a tier.** `x64_only` in gaussx and `jax` or `xarray` in diagnostix say what a test needs, and they stay. Markers that name a tier under another word are renamed: `fast` in functax goes (unmarked is the unit tier), and `statistical` in rbig and `oracle` in diagnostix become `validation`.
@@ -64,7 +64,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Event | Tiers | Python | OS |
 | --- | --- | --- | --- |
 | Pull request | unit and docs, by change class | 3.12 | Ubuntu |
-| Pull request with the `ci:full` label | adds slow and integration | 3.12 | Ubuntu |
+| Pull request with the `ci:full` label, from its next push or re-run | adds slow and integration | 3.12 | Ubuntu |
 | Merge to main | unit, docs, slow, integration | 3.12 | Ubuntu |
 | Weekly | everything, validation included | 3.12 and the newest | Ubuntu, and macOS where declared |
 | Nightly, in geostack | unit, with the stack at heads | 3.12 | Ubuntu |
@@ -104,7 +104,7 @@ The matrix was counted before it was cut. Between 12 Sep and 12 Dec 2026 the 24 
 
 ## Pins between stack libraries
 
-- **P1. One style.** A stack package is pinned by `tag` in `[tool.uv.sources]`. No `rev`, no branch, and no `@ git+` URL in a dependency list.
+- **P1. A pin names a release tag.** `tag = "…"` in `[tool.uv.sources]` is the usual form. `rev = "<tag>"` is equivalent, and so is an `@ git+…@<tag>` URL, which a library needs when pip installs it without reading `[tool.uv.sources]`. A bare commit, a branch and a missing ref are not pins.
 - **P2. Every library commits `uv.lock`,** vardax included, and CI installs with `uv sync --frozen`. What CI tested is what the lock says.
 - **P3. A pin is at most 30 days behind its upstream's newest tag.** The nightly run lists the pins that are older. The list is a report, not a gate.
 - **P4. A breaking release names its consumers.** Its pull request links the on-demand run of X2 for each consumer, so the breaks are known before the tag exists.
@@ -138,7 +138,7 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 
 - **W1. A bug fix arrives with the test that fails without it.**
 - **W2. Incidental randomness uses a fixed seed.** A test of a random procedure bounds its statistic by its own sampling distribution, and a comment says where the bound comes from.
-- **W3. Warnings are errors,** and `xfail_strict = true`.
+- **W3. Warnings are errors,** and `xfail_strict = true`. The rollout sets the second in every repository. A repository takes up the first in a pull request of its own, because each warning it raises has to be read first.
 - **W4. A flaky test is fixed or deleted.** No rerun plugin, and no retry loop in a workflow.
 - **W5. Every claim that a doc makes in code is tested in the docs tier:** the README quickstart, the code blocks of the mathematical reference, and notebooks that must stay in step with their source.
 
@@ -152,18 +152,18 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 | Its jobs | `scope`, `unit`, `docs`, `extended` (slow and integration) |
 | Weekly workflow | `full-tests.yml` |
 | Stack rule | `stack-top.yml` |
-| Commands | `make test` (unit), `make test-docs`, `make test-extended`, `make test-all` |
+| Commands | `test` (unit), `test-docs`, `test-extended` and `test-all`, as `make` targets or `poe` tasks, whichever the repository uses |
 
-- **C2. CI calls the same commands a developer does.** A workflow runs `make test`; it does not spell out its own pytest line.
+- **C2. CI calls the same commands a developer does.** `make test`, `poe test` and the workflow all run `.github/scripts/ci.py run unit`; a workflow does not spell out its own pytest line.
 - **C3. The Python floor is read from `requires-python` in `pyproject.toml`.** No workflow lists versions of its own.
 - **C4. The template is the only place a rule changes.** A change to the standard is a pull request there, then a sync to every repository. A repository never edits its copy alone.
 - **C5. A real difference is declared.** A repository that needs one (macOS support, shards, an x64 job) records it in a `[tool.geostack.ci]` table in its `pyproject.toml`, and the workflow reads it from there.
 
 ## Enforcement
 
-- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, `conftest.py` and workflows, and checks every rule here that a file can show: T1, T3, T5, T6, R1, R9, V1 to V4, S1 to S4, P1, P2, C1 and C3.
-- **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test fails on a new entry and on an entry that no longer applies.
-- **E3. The budget hook enforces T3** in each repository, and `--strict-markers` enforces T5.
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, commands and workflows, and checks every rule here that a file can show: T1, T5, T6, V1, V4, S2, P1, P2 and C1. T3, R1, R9, S1 to S4 and C3 are in the files that every repository copies from the template, so one digest of those files checks them all.
+- **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test reads each library at its submodule pin, so a library leaves the list when its submodule moves. The test fails on a new entry and on an entry that no longer applies.
+- **E3. The plugin `ci_tiers.py` enforces T3** in each repository, and strict markers enforce T5.
 - **E4. The nightly run reports P3** and files X3.
 - **E5. The merge and weekly workflows file R9.**
 
