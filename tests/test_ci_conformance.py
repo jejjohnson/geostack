@@ -44,6 +44,13 @@ COMMANDS = {
     *("test", "test-docs", "test-extended", "test-all"),
     *("install", "lint", "format", "format-check", "typecheck", "docs", "docs-serve"),
 }
+#: the names that the pixi tasks of a repository without a package share with them
+SHARED = {"test", "lint", "format", "format-check", "typecheck", "docs", "docs-serve"}
+#: what Claude Code, Copilot and Codex read
+AGENT_FILES = (
+    *("AGENTS.md", "CLAUDE.md", ".github/copilot-instructions.md"),
+    *(".github/instructions/*.md", ".claude/**/*.md", "plugins/**/*.md"),
+)
 #: the rules of the template's ruff configuration; a library may add to them
 RUFF = {"E", "F", "I", "UP", "B", "SIM", "RUF"}
 #: what only a developer installs, so no extra of a published package lists it
@@ -104,6 +111,17 @@ def _names(requirements: list[Any]) -> set[str]:
     }
 
 
+def _make_commands(repository: Path) -> list[str]:
+    """The places where an agent file tells its reader to run ``make``."""
+    command = re.compile(rf"(?:^|`)\s*make ({'|'.join(sorted(COMMANDS))})\b", re.M)
+    return [
+        f"{file.relative_to(repository)}: make {name}"
+        for pattern in AGENT_FILES
+        for file in sorted(repository.glob(pattern))
+        for name in command.findall(file.read_text(encoding="utf-8"))
+    ]
+
+
 def _broken_packaging_rules(
     library: Path, configs: dict[Path, dict[str, Any]]
 ) -> Iterator[str]:
@@ -120,7 +138,11 @@ def _broken_packaging_rules(
             yield "B2"
 
     tasks = root.get("tool", {}).get("poe", {}).get("tasks", {})
-    if (library / "Makefile").exists() or not tasks.keys() >= COMMANDS:
+    if (
+        (library / "Makefile").exists()
+        or not tasks.keys() >= COMMANDS
+        or _make_commands(library)
+    ):
         yield "B3"
 
     lint = root.get("tool", {}).get("ruff", {}).get("lint", {})
@@ -224,6 +246,18 @@ def test_library_follows_the_testing_strategy(name: str) -> None:
     assert not known - broken, (
         f"{name} follows {sorted(known - broken)} now: remove them from KNOWN"
     )
+
+
+def test_this_repository_runs_every_task_through_pixi() -> None:
+    """Rule B3 where the packages come from conda-forge: pixi, and no second runner."""
+    pixi = tomllib.loads((ROOT / "pixi.toml").read_text(encoding="utf-8"))
+    tasks = set(pixi["tasks"]).union(
+        *(f.get("tasks", {}) for f in pixi["feature"].values())
+    )
+    assert tasks >= SHARED, f"pixi.toml has no task {sorted(SHARED - tasks)}"
+    assert not (ROOT / "Makefile").exists()
+    assert "poe" not in tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]
+    assert _make_commands(ROOT) == []
 
 
 def test_known_names_only_our_libraries() -> None:

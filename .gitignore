@@ -110,12 +110,10 @@ htmlcov/
 # Pixi
 .pixi/
 
-# uv: pixi.lock is the lockfile of record (runtime, experiments, CI); the uv
-# environment only holds local dev tooling (pytest, ruff, ty, mystmd), so its
-# lockfile is not committed.
+# pixi.lock is the lockfile; a stray `uv run` would write this one
 uv.lock
 
-# MyST build output (make docs)
+# MyST build output (pixi run docs)
 _build/
 
 # Plans and scratch notes (see AGENTS.md)

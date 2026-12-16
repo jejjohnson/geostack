@@ -56,7 +56,7 @@ order, unused imports); review what they cannot see.
 - The package does not import Hydra, DVC, a script or a notebook, and does
   not read a `DictConfig`; it takes plain arguments.
 - A new public name is in the regenerated capability index
-  (`make capabilities`).
+  (`pixi run capabilities`).
 
 ### 2. Configs
 

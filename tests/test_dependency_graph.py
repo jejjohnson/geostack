@@ -48,7 +48,7 @@ def test_every_repository_has_a_tier() -> None:
 @pytest.mark.parametrize("page", dg.PAGES, ids=lambda p: p.name)
 def test_page_is_current(page: Path) -> None:
     assert dg.render(page, GRAPH) == page.read_text(encoding="utf-8"), (
-        f"{page.relative_to(ROOT)} is stale: run `make dependency-graph`"
+        f"{page.relative_to(ROOT)} is stale: run `pixi run dependency-graph`"
     )
 
 
@@ -324,7 +324,8 @@ def test_layer_figure_is_current() -> None:
     spec.loader.exec_module(figures)
     svg = path.parent / "dependency_graph.svg"
     assert figures.dependency_graph().render() == svg.read_text(encoding="utf-8"), (
-        "docs/images/overview/dependency_graph.svg is stale: run make dependency-graph"
+        "docs/images/overview/dependency_graph.svg is stale: "
+        "run `pixi run dependency-graph`"
     )
 
 

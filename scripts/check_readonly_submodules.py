@@ -11,8 +11,8 @@ Moving the pin to another upstream commit is allowed.
 
 The other guards: ``.claude/settings.json`` denies edits there and
 ``.claude/hooks/guard_readonly.py`` refuses agent shell commands that write
-there or open issues and pull requests on its repository; ``make install``
-disables its push URL.
+there or open issues and pull requests on its repository; ``pixi run
+install-hooks`` disables its push URL.
 
 Usage::
 

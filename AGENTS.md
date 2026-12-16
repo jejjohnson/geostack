@@ -92,7 +92,7 @@ These hold for every project made from the template:
   there: when a name clashes with it, the copy in our library changes. The
   guards: `scripts/check_readonly_submodules.py` (pre-commit and the Lint
   workflow), the deny rule and hook in `.claude/settings.json`, and the
-  push URL `make install` disables. A further third-party submodule joins
+  push URL `pixi run install-hooks` disables. A further third-party submodule joins
   `READ_ONLY` in that script.
 
 ## What it is built on
@@ -103,7 +103,6 @@ fails on the next run, the next machine or in CI.
 | Tool | Used for | The rule it brings |
 |---|---|---|
 | **pixi** (`pixi.toml`, `pixi.lock`) | The runtime and CI environment: Python, NumPy, SciPy, xarray, netCDF4, matplotlib, DVC, hydra-core, hydra-zen, OmegaConf (conda-forge first, PyPI second); extra environments `docs`, `marimo`, `background` (for geoknowledge's background notebooks, which import the stack: `pixi run --manifest-path ../geostack/pixi.toml -e background python notebooks/background/<name>.py` from a geoknowledge checkout), `viz` (Zarr, COG and vector viewing; solve group `viz`), `jupyterlab` and `jupyterlab-ai` (the server alone, no stack; every other environment is its kernel through pixi-kernel, see `docs/tutorials/jupyterlab.md`), and one per layer above GeoStack: `numerics`, `geoml`, `geomodels` (solve group `geo`, apart from the default solve) | CI's test, lint, type-check, DVC and docs workflows run through `pixi run`. A runtime dependency goes into `pixi.toml` and the lock is regenerated (`pixi lock`, commit `pixi.lock`); one the package imports also goes into `dependencies` in `pyproject.toml`, so the package installs on its own. Never `pip install` / `conda install` into an environment by hand. |
-| **uv** (`pyproject.toml`, `Makefile`) | The local developer loop: pytest, ruff, ty, pre-commit, the MyST CLI | The uv environment holds the tooling but not the upstream libraries, Hydra or DVC: lint, types and docs run with `make` / `uv run`; tests, the capability index and experiments with `pixi run` (`make test` / `make capabilities` call pixi). `uv.lock` is gitignored: `pixi.lock` is the lockfile of record. Always `uv run`, never the system Python. |
 | **Hydra** + **OmegaConf** (`configs/`) | Every setting of a run, composed from config groups and overridden on the command line | No hard-coded hyperparameter, seed, split or path in a script; read it from `cfg`. Outputs the pipeline tracks go to fixed project-root paths (`get_original_cwd()`), not into Hydra's run directory. |
 | **hydra-zen** | Configs generated from Python signatures (`builds`, `make_config`, `ZenStore`) | The structured config is built from the class it configures (`builds(TheClass, populate_full_signature=True)`), so the two cannot drift apart. |
 | **DVC** (`dvc.yaml`, `.dvc/`, `.dvcignore`) | Data versioning and the pipeline from raw data to metrics | Every stage declares everything it reads (`deps`, `params`) and everything it writes (`outs`, `metrics`, `plots`); commit `dvc.lock` and `.dvc` pointer files, never the data. |
@@ -123,7 +122,7 @@ in the package, a script or a notebook — find out whether it exists:
    [GeoNumerics](docs/api/capabilities_numerics.md),
    [GeoML](docs/api/capabilities_geoml.md) and
    [GeoModels](docs/api/capabilities_geomodels.md). They are generated
-   (`make capabilities`) and checked by `tests/test_capabilities.py`, so they
+   (`pixi run capabilities`) and checked by `tests/test_capabilities.py`, so they
    are current.
 2. **Search the scripts and configs**: an entry point may already do it
    (`scripts/`), and a setting may already exist (`configs/`).
@@ -250,8 +249,8 @@ The step-by-step for each is a skill (see "Recipes").
 | `tests/test_ci_conformance.py` | every library submodule carries the shared CI files of `pypackage_template` unchanged and follows the testing strategy's rules (`docs/design/testing_strategy.md`), beyond the exceptions listed in its `KNOWN` |
 | `stack-nightly.yml` | each night, every library's unit tests run with the rest of the stack at main; a pair that breaks opens an issue here labelled `downstream`, and a green night closes it |
 | `pixi-lock.yml` | on a feature branch whose `pixi.toml`, submodules or `capabilities.py` changed: regenerates `pixi.lock` and the indexes and commits them |
-| ruff (`make lint`), ty (`make typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `scripts/`; `lint.yml` also runs `ruff format --check .`, which leaves Markdown alone so the docs' sketches keep their aligned shape comments |
-| `.pre-commit-config.yaml` (`make precommit`) | ruff, ruff-format, whitespace, YAML / JSON syntax, files over 5 MB |
+| ruff (`pixi run lint`), ty (`pixi run typecheck`) | Lint (`E F I UP B SIM RUF`) and types on `scripts/`; `lint.yml` also runs `ruff format --check .`, which leaves Markdown alone so the docs' sketches keep their aligned shape comments |
+| `.pre-commit-config.yaml` (`pixi run precommit`) | ruff, ruff-format, whitespace, YAML / JSON syntax, files over 5 MB |
 | `notebooks.yml` | `notebooks/*.py` parse; warns on committed `.ipynb` |
 | `dvc-check.yml` | `dvc status` and `dvc dag` run on PRs touching the pipeline |
 | `experiment-report.yml` | A PR comment with `dvc metrics diff`, `dvc params diff`, `dvc status`, on PRs that touch the pipeline, its configs or its scripts |
@@ -285,7 +284,7 @@ agent can read and follow them), and two read-only review checklists in
 | Write or review a stack library's design docs, a boundary or a decision record | `repo-design-docs`, in `plugins/geostack/skills/` |
 | Place data, a method or a next step on the stack's three axes | `data-levels`, `modeling-cycle`, `six-step-cycle`, in `plugins/geostack/skills/` |
 | Write or review Python, maths notation or pseudocode in a stack library | `style-python`, `style-math`, `style-code-sketch`, in `plugins/geostack/skills/` |
-| Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `make gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
+| Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `pixi run gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
 A research project is not a library other projects build on, so the
 template ships no downstream plugin or `llms.txt`; the skills above are for
@@ -299,36 +298,36 @@ plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
 `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, and the
 `style-python`, `style-math` and `style-code-sketch` house styles, and the
 `review` skill with its seven reviewers). It is generated
-(`make skill-tree`); the design is
+(`pixi run skill-tree`); the design is
 [`docs/design/skill_tree.md`](docs/design/skill_tree.md).
 
 ## Working in the repo
 
-Two environment managers share the repo. uv (via `make`) is the local
-developer loop; pixi is what CI and the experiments run in.
-
-```bash
-make install              # uv sync --all-groups + pre-commit hooks
-make test                 # pixi run pytest -v -o addopts=   (no coverage)
-make test-cov             # pytest with the coverage report (pyproject addopts)
-make lint                 # ruff check .   (entire repo)
-make format               # ruff format . && ruff check --fix .
-make typecheck            # ty check scripts
-make precommit            # pre-commit on every file
-make capabilities         # regenerate the four capability indexes (one per layer)
-make dependency-graph     # regenerate the dependency graph (README.md, docs/api/)
-make skill-shelves        # regenerate the measured tables of the skill-shelf pages
-make skill-tree           # regenerate the plugin marketplace and print the skill tree (scripts/skill_tree.py --write <repo> writes a repository's blocks)
-make docs                 # myst build --html  (into _build/html)
-make docs-serve           # myst start (live preview)
-make help                 # every target
-```
+pixi manages the environments and runs every task, here and in CI. There is
+no Makefile and no uv environment.
 
 ```bash
 pixi install                          # the default environment (-e <env> for another)
+pixi run install-hooks                # pre-commit hooks; disables pushes to georeader
 pixi run test                         # pytest -v with coverage (what CI runs)
-pixi run lint                         # ruff check .      (what CI runs)
-pixi run typecheck                    # ty check scripts/ (what CI runs)
+pixi run test-unit                    # the unit tier only: no submodules, a few seconds
+pixi run lint                         # ruff check .      (entire repo)
+pixi run format                       # ruff format . && ruff check --fix .
+pixi run format-check                 # ruff format --check .
+pixi run typecheck                    # ty check scripts/
+pixi run check                        # lint, format-check, typecheck and test
+pixi run precommit                    # pre-commit on every file
+pixi run capabilities                 # regenerate the four capability indexes (one per layer)
+pixi run dependency-graph             # regenerate the dependency graph (README.md, docs/api/)
+pixi run skill-shelves                # regenerate the measured tables of the skill-shelf pages
+pixi run skill-tree                   # regenerate the plugin marketplace and print the skill tree
+                                      # (python scripts/skill_tree.py --write <repo> writes a repository's blocks)
+pixi run docs                         # myst build --html, into _build/html
+pixi run docs-serve                   # myst start (live preview)
+pixi task list                        # every task, with what it does
+```
+
+```bash
 pixi run dvc repro                    # the whole pipeline (dvc repro <stage>: one stage + upstream)
 pixi run dvc status                   # what changed since dvc.lock
 pixi run dvc dag                      # the stage graph
@@ -337,7 +336,6 @@ pixi run dvc push                     # upload data (dvc pull downloads); needs 
                                       # remote: dvc remote add -d <name> <url>
 pixi run dvc metrics diff             # compare metrics with the last commit
 pixi run notebooks-to-ipynb           # notebooks/**/*.py → .ipynb (local only)
-pixi run -e docs docs-build           # what pages.yml runs
 pixi run -e jupyterlab lab
 pixi run -e marimo marimo-edit
 pixi run -e geomodels python notebooks/geomodels/<notebook>.py   # a GeoModels page's notebook
@@ -348,11 +346,11 @@ pixi run -e geoml pytest tests/test_capabilities.py -o addopts=   # one layer's 
 3.14 (`ValueError: badly formed help string` from argparse). Lift the pin
 (and re-lock) only once the Hydra release in `pixi.lock` supports it.
 
-Run one test with `uv run pytest tests/test_capabilities.py -v -o addopts=`.
+Run one test with `pixi run pytest tests/test_capabilities.py -v -o addopts=`.
 
 ### Test tiers
 
-- Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`make test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page; a design page records a decision, often about code that has since merged upstream, so they are skipped unless asked for with `--prototypes` (`make test-prototypes`) and never run in CI. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
+- Three tiers, by what a test reads. Unmarked tests check the scripts on small inputs written in the test; they need no submodule and run in seconds (`pixi run test-unit`). `pins` tests check this repository against the libraries at their submodule pins (the dependency graph, the capability indexes, the skill shelves and the skill tree); `tests/conftest.py` skips them when the submodules are not checked out. `prototype` tests rerun a design page's prototype script and compare what it prints with the page; a design page records a decision, often about code that has since merged upstream, so they are skipped unless asked for with `--prototypes` (`pixi run test-prototypes`) and never run in CI. The markers are registered in `pyproject.toml` and `--strict-markers` refuses any other.
 - CI ("CI", `ci.yml`) runs `pytest -v` with the coverage `addopts` on Ubuntu, and on macOS too for pushes to `main`; it uploads `coverage.xml` and gates nothing on it. A PR runs only the test files whose area it changes (`tests/areas.py` maps each test file to the paths it reads; a test that reads a new path adds it there), and a PR in the middle of a stack runs the unit tier only. "What Runs On A Pull Request" in `CONTRIBUTING.md` lists every workflow's trigger.
 - A check over the whole stack reads each source file once per run (`skill_shelf.file_facts`, `dependency_graph._file_imports`); a new one reuses them rather than parsing the submodules again.
 - `filterwarnings = ["error", "ignore::DeprecationWarning"]` turns any
@@ -377,23 +375,23 @@ Run one test with `uv run pytest tests/test_capabilities.py -v -o addopts=`.
 
 All of these must pass, from the repo root:
 
-1. `make test` (or `pixi run test`): zero failures.
-2. `uv run --group lint ruff check .`: the **entire** repo, including
+1. `pixi run test`: zero failures.
+2. `pixi run lint`: the **entire** repo, including
    `tests/` and `scripts/` (notebooks are excluded by the ruff config).
-3. `uv run --group lint ruff format --check .`
-4. `make typecheck` (or `pixi run typecheck`).
+3. `pixi run format-check`
+4. `pixi run typecheck`.
 5. After changing a layer's table in `scripts/capabilities.py` or moving a
    submodule (`git submodule update --remote references/<layer>/<name>`):
-   `pixi lock` and `make capabilities`, then commit the submodule,
+   `pixi lock` and `pixi run capabilities`, then commit the submodule,
    `pixi.lock` and the indexes together. Where conda-forge is unreachable,
    push the branch and let `pixi-lock.yml` commit the lock and the indexes.
 6. After changing `dvc.yaml`, a stage's script or its configs:
    `pixi run dvc status` and `pixi run dvc dag`, and `pixi run dvc repro`
    for the stages you touched (commit `dvc.lock`).
 7. After changing a dependency: `pixi lock` and commit `pixi.lock`. After
-   moving or adding a submodule: `make dependency-graph`, and commit the
+   moving or adding a submodule: `pixi run dependency-graph`, and commit the
    README and `docs/api/dependency_graph.md` with it.
-8. After changing `docs/`, `myst.yml` or `references.bib`: `make docs`.
+8. After changing `docs/`, `myst.yml` or `references.bib`: `pixi run docs`.
 
 ## Coding principles
 
@@ -440,7 +438,7 @@ type hints on every public function, `X | None` over `Optional`,
   or update their status.
 - Code review follows [`CODE_REVIEW.md`](CODE_REVIEW.md); issues follow the
   label taxonomy and epic model in [`CONTRIBUTING.md`](CONTRIBUTING.md)
-  (`make gh-labels`, `gh-sub`, `gh-block`, `gh-show`).
+  (`pixi run gh-labels`, `gh-sub`, `gh-block`, `gh-show`).
 
 ### Pull Request Review Comments
 
@@ -472,9 +470,9 @@ operations.
 ## Documentation
 
 MyST Markdown built by the `mystmd` CLI from `myst.yml` at the repo root
-(book theme); `pages.yml` builds it (`pixi run -e docs docs-build`) and
+(book theme); `pages.yml` builds it (`pixi run docs`) and
 deploys `_build/html` to GitHub Pages on every push to `main`. No workflow
-builds the docs on a pull request, so run `make docs` yourself.
+builds the docs on a pull request, so run `pixi run docs` yourself.
 
 - **Pages** live under `docs/` (`notes/` for background and methods,
   `tutorials/`, `api/`), each listed in the `toc` of `myst.yml`; a page
@@ -486,7 +484,7 @@ builds the docs on a pull request, so run `make docs` yourself.
 - **Notebooks** are not rendered into the site; the docs show their saved
   figures.
 - **API pages**: the four capability indexes (`docs/api/capabilities*.md`)
-  are generated (`make capabilities`).
+  are generated (`pixi run capabilities`).
 
 ## Plans
 

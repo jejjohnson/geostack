@@ -243,8 +243,8 @@ resolves during the work).
 
 ## Definition of Done
 - [ ] Code lands at the intended path
-- [ ] Tests pass: `make test`
-- [ ] Lint + typecheck pass: `make lint && make typecheck`
+- [ ] Tests pass: `pixi run test`
+- [ ] Lint + typecheck pass: `pixi run lint && pixi run typecheck`
 
 ## Testing
 - [ ] Unit test: `<what it asserts>`
@@ -330,9 +330,9 @@ When the draft is ready to become real GitHub issues:
       become native GitHub sub-issue and dependency links, not lists
       in the issue bodies; only `Related` stays in the body.
       - Sub-issues (wave → themes → features):
-        `make gh-sub PARENT=<parent#> CHILDREN="<child1#> <child2#> ..."`
+        `pixi run gh-sub <parent#> "<child1#> <child2#> ..."`
       - Blocked-by:
-        `make gh-block ISSUE=<this#> BLOCKED_BY=<other#>`
+        `pixi run gh-block <this#> <other#>`
       - For bulk application, see `.github/scripts/link-issues.sh`.
 - [ ] Either delete this file or keep it as historical record in
       `.plans/archive/`.

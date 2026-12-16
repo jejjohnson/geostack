@@ -574,7 +574,7 @@ the integrations.
 
 | Follow-up | Where | Why |
 |---|---|---|
-| Index xrtoolz's and geocatalog's subpackages | geostack `scripts/capabilities.py` (`UPSTREAM`), then `make capabilities` | the index lists four xrtoolz names, so scoping from it misses most of this matrix |
+| Index xrtoolz's and geocatalog's subpackages | geostack `scripts/capabilities.py` (`UPSTREAM`), then `pixi run capabilities` | the index lists four xrtoolz names, so scoping from it misses most of this matrix |
 | Fix the oracle docstring and the step-0 note | pipekit-evaluate `benchmark/run.py:77`, `:205` | stage 4 |
 | Give `BenchmarkReport.to_dict` the reference, note and axis | pipekit-evaluate | stage 4 |
 | Document `psd_score` as an error-spectrum score | `xrtoolz.metrics.spectral` | stage 1: it is phase-sensitive, unlike a spectrum comparison |

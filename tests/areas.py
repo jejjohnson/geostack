@@ -38,7 +38,17 @@ AREAS: dict[str, tuple[str, ...]] = {
         "scripts/capabilities.py",
         "docs/api/capabilities*.md",
     ),
-    "tests/test_ci_conformance.py": ("references/*", ".gitmodules"),
+    "tests/test_ci_conformance.py": (
+        "references/*",
+        ".gitmodules",
+        "Makefile",
+        "AGENTS.md",
+        "CLAUDE.md",
+        ".claude/*",
+        ".github/copilot-instructions.md",
+        ".github/instructions/*",
+        "plugins/*",
+    ),
     "tests/test_stack_nightly.py": ("scripts/stack_nightly.py",),
     "tests/test_cross_library_bases.py": ("references/*", ".gitmodules"),
     "tests/test_dependency_graph.py": (

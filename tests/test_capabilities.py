@@ -76,7 +76,7 @@ def test_capability_index_is_current(layer: str) -> None:
     page = capabilities.LAYERS[layer][2]
     current = page.read_text(encoding="utf-8") if page.exists() else ""
     assert not capabilities.stale(current, capabilities.render(layer)), (
-        f"docs/api/{page.name} is stale: run `make capabilities` and commit it."
+        f"docs/api/{page.name} is stale: run `pixi run capabilities` and commit it."
     )
 
 

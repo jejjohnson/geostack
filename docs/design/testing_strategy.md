@@ -167,7 +167,7 @@ Agreed on 15 Dec 2026. These rules make every library install, lint, type-check 
 
 - **B1. The code lives in `src/<package>/`,** or in `packages/<p>/src/<package>/` in a workspace, and ships a `py.typed` file. Tests then run against the installed package, and a library that imports this one sees its types.
 - **B2. Developer tools are dependency groups, never extras.** An extra is part of the published package, so it lists only what a user of the library needs.
-- **B3. The commands are `poe` tasks in `pyproject.toml`,** with the same names everywhere: `install`, `lint`, `format`, `format-check`, `typecheck`, the four test commands, `docs` and `docs-serve`. No library has a `Makefile`.
+- **B3. The commands are `poe` tasks in `pyproject.toml`,** with the same names everywhere: `install`, `lint`, `format`, `format-check`, `typecheck`, the four test commands, `docs` and `docs-serve`. geostack, geobench and geoknowledge need conda packages, so there the same names are `pixi` tasks. A repository has one runner, never both, and no repository has a `Makefile`.
 - **B4. ruff selects at least the template's rules** (`E`, `F`, `I`, `UP`, `B`, `SIM`, `RUF`). A library may add rules and may ignore one with its reason.
 - **B5. ty checks the package on every pull request.**
 - **B6. MyST builds the prose and Zensical builds the API reference.** `docs/myst.yml` lists the pages that mystmd builds. Zensical reads `mkdocs.yml` and renders the docstrings at `/reference/`. `scripts/build_docs.py` joins the two and fails on a broken link. A workflow deploys the result to GitHub Pages; nothing pushes to a `gh-pages` branch. Material for MkDocs reached end of life on 5 Nov 2026.
@@ -203,7 +203,7 @@ Three measurements show what the gaps cost. [gaussx#968](https://github.com/jejj
 ## Rollout
 
 1. **Agree the rules.** This page, with the decisions below.
-2. **The template, as an open pull request.** pypackage_template gets the markers, the budget hook, the scope job, `stack-top.yml`, the fixed names and the make targets.
+2. **The template, as an open pull request.** pypackage_template gets the markers, the budget hook, the scope job, `stack-top.yml`, the fixed names and the task names.
 3. **gaussx first.** It has the docs-commit case and the longest unit tier. Measure a docs pull request and a source pull request before and after. The template merges once gaussx works, because a mistake in it would be copied to every other library.
 4. **The conformance test.** geostack gets E1 with every other library in `KNOWN`. From here the gap is visible and can only shrink.
 5. **The other libraries,** one pull request each, lowest tier of the dependency graph first. Each one leaves `KNOWN` when geostack's submodule moves to it.

@@ -27,14 +27,13 @@ The essentials, in case you only read this file:
   commit `dvc.lock`.
 - Notebooks are jupytext percent-format `.py` files in `notebooks/` and
   marimo apps in `marimo_notebooks/`; no `.ipynb` is committed.
-- Two environments: `make` / `uv run` for tests, lint, types and docs;
-  `pixi run` for experiments and DVC (CI runs everything through pixi).
+- One task runner: `pixi run <task>` for tests, lint, types, docs,
+  experiments and DVC, as in CI (`pixi task list` shows every task).
   Never `pip install` or `conda install` by hand.
 - Propose a test with every feature or fix (write it first, then make it
   pass), and a concrete change with every review suggestion.
-- Before committing, from the repo root: `make test`,
-  `uv run --group lint ruff check .`, `uv run --group lint ruff format --check .`,
-  `make typecheck`; `make capabilities` after changing `UPSTREAM`.
+- Before committing, from the repo root: `pixi run check`
+  (lint, formatting, types and tests); `pixi run capabilities` after changing `UPSTREAM`.
 - Step-by-step recipes (adopt the template, add an experiment / dataset /
   model / notebook, reproduce results, write them up; pre-PR check;
   review) are plain Markdown in `.claude/skills/<name>/SKILL.md`, and the

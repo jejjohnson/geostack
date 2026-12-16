@@ -10,7 +10,7 @@ they pass. Pick the names first:
 
 | Name | Example | Where it appears |
 |---|---|---|
-| Import name | `myproject` | `src/myproject/`, imports, `PKGROOT`, `PACKAGE` in `scripts/capabilities.py`, `dvc.yaml` deps, docs |
+| Import name | `myproject` | `src/myproject/`, imports, the `typecheck` task in `pixi.toml`, `PACKAGE` in `scripts/capabilities.py`, `dvc.yaml` deps, docs |
 | Distribution name | `my-research-project` | `pyproject.toml`, `pixi.toml`, `release-please-config.json`, `pixi.lock` |
 | Title | `My Research Project` | `README.md`, `myst.yml`, `CITATION.cff`, `docs/index.md`, the package docstring |
 | GitHub `owner/repo` | `your-org/your-repo` | README badges and links, `CITATION.cff`, `docs/tutorials/getting_started.md` |
@@ -110,15 +110,11 @@ The example package, configs, stages and notebooks are placeholders:
 ## 5. Regenerate and verify
 
 ```bash
-uv sync --all-groups
-make capabilities                       # rewrites docs/api/capabilities.md
-make test
-uv run --group lint ruff check .
-uv run --group lint ruff format --check .
-make typecheck
-pixi lock && pixi install && pixi run test
+pixi lock && pixi install
+pixi run capabilities                   # rewrites docs/api/capabilities.md
+pixi run check                          # lint, formatting, types and tests
 pixi run dvc dag
-make docs
+pixi run docs
 ```
 
 …and the grep of step 1 prints nothing outside `CHANGELOG.md` and this
@@ -146,7 +142,7 @@ that the "Template note" in `AGENTS.md` and the template bullet in
 
 ## 6. GitHub
 
-- `make gh-labels` creates the label taxonomy (`.github/scripts/create-labels.sh`;
+- `pixi run gh-labels` creates the label taxonomy (`.github/scripts/create-labels.sh`;
   edit its `area:*` labels for your project first).
 - Settings → Pages → Source: GitHub Actions (for `pages.yml`); add a DVC
   remote (`pixi run dvc remote add -d <name> <url>`, credentials in
