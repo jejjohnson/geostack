@@ -1,4 +1,4 @@
-I added docs/notes/results.md and ran `make docs`. Output (trimmed):
+I added docs/notes/results.md and ran `pixi run docs`. Output (trimmed):
 
 ```
 ⛔️ myst.yml The template "book-theme" could not be downloaded: 403 Forbidden

@@ -132,7 +132,7 @@ The docs page keeps the same notation as the README. When the move touches a pag
 - **Documentation**: bold link, colon, what the reader finds there.
 - **Ecosystem**: `Concern | Owner`, one row per upstream library the package extends or composes, with links. Below it, one sentence on the dependency direction and the consumers, with their live status ("their switch-over is Wave 4 (#12)"), checked against the issue before writing.
 - **Repository layout**: plain text, the public modules and the top-level folders only, with `←` comments.
-- **Development**: the repo's own task runner (`make`, `uv run poe`), copied from `AGENTS.md`, then a pointer to `AGENTS.md`.
+- **Development**: the repo's own task runner (`uv run poe`, or `pixi run` in a research repo), copied from `AGENTS.md`, then a pointer to `AGENTS.md`.
 - **References**: author, year, linked title, venue in italics. Use only papers cited in the repo's docs or docstrings, and take venues and identifiers from there.
 
 ## 10. The three schematics

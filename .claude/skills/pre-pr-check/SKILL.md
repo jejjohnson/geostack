@@ -14,33 +14,23 @@ not apply and why, and what each check proves.
 ## Always
 
 ```bash
-make test                                   # pixi run pytest -v, every test, no coverage
-uv run --group lint ruff check .            # entire repo: tests/, scripts/
-uv run --group lint ruff format --check .
-make typecheck                              # ty on scripts/ (there is no package)
-```
-
-CI runs the same through pixi (`ci.yml`, `lint.yml`, `typecheck.yml`), on
-Ubuntu and macOS for the tests; when pixi is installed, confirm with:
-
-```bash
 pixi run test                               # pytest -v with coverage (writes coverage.xml)
-pixi run lint
-pixi run typecheck
+pixi run lint                               # entire repo: tests/, scripts/
+pixi run format-check
+pixi run typecheck                          # ty on scripts/ (there is no package)
 ```
 
-A test that needs Hydra or another pixi-only package starts with
-`pytest.importorskip(...)`, so it skips under uv and runs under pixi: when
-you touched configs or scripts, run `pixi run test`.
+CI runs the same tasks (`ci.yml`, `lint.yml`, `typecheck.yml`), with the
+tests on macOS too for a push to `main`.
 
 ## When a layer's table in `scripts/capabilities.py` or a submodule changed
 
 ```bash
 pixi lock                                           # the libraries install from the submodules
-make capabilities                                   # all four layers
+pixi run capabilities                               # all four layers
 pixi run pytest tests/test_capabilities.py -v -o addopts=              # GeoStack
 pixi run -e <layer> pytest tests/test_capabilities.py -v -o addopts=   # numerics, geoml or geomodels
-make dependency-graph                               # README.md and docs/api/dependency_graph.md
+pixi run dependency-graph                           # README.md and docs/api/dependency_graph.md
 pixi run pytest tests/test_dependency_graph.py -v -o addopts=
 ```
 
@@ -55,8 +45,8 @@ pixi run pytest tests/test_dependency_graph.py -v -o addopts=
 
 ```bash
 pixi run pytest tests/test_skill_tree.py -v -o addopts=   # budgets, Builds-on blocks, cards, the marketplace
-make skill-tree                                     # only if a skill was added, renamed or its description changed
-make skill-shelves                                  # only if a skill-shelf page's library changed
+pixi run skill-tree                                 # only if a skill was added, renamed or its description changed
+pixi run skill-shelves                              # only if a skill-shelf page's library changed
 pixi run pytest tests/test_skill_shelf.py tests/test_shelf_check.py -v -o addopts=
 ```
 
@@ -82,8 +72,7 @@ the PR; `reproducibility.yml` reruns everything weekly. The
 ## When dependencies changed
 
 `pixi lock` and commit `pixi.lock` (a runtime dependency belongs in
-`pixi.toml`); `uv.lock` is gitignored, since `pixi.lock` is the lockfile of
-record.
+`pixi.toml`).
 
 ## When notebooks changed
 
@@ -99,11 +88,11 @@ committed under `docs/images/`.
 ## When docs, `myst.yml`, `references.bib` or `CITATION.cff` changed
 
 ```bash
-make docs                                   # read the ⛔️ / ⚠️ lines for your pages
+pixi run docs                               # read the ⛔️ / ⚠️ lines for your pages
 uvx cffconvert --validate -i CITATION.cff   # what citation.yml runs
 ```
 
-- Read the ⛔️ and ⚠️ lines for your pages: `make docs` finishes even with
+- Read the ⛔️ and ⚠️ lines for your pages: `pixi run docs` finishes even with
   them. A citation key that is not in `references.bib` is only a ⚠️.
 - A new page is in the `toc` of `myst.yml`, or it is not built.
 - `cffconvert` only when `CITATION.cff` changed.

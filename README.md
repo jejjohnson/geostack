@@ -160,7 +160,7 @@ them today, are on the [dependency graph page](docs/api/dependency_graph.md)):
 8. **A new repository arrives with its place:** its layer and tier go into
    `TIERS` in `scripts/dependency_graph.py` in the same pull request.
 
-Regenerate the diagram with `make dependency-graph`.
+Regenerate the diagram with `pixi run dependency-graph`.
 
 ## A worked example: methane
 
@@ -182,7 +182,7 @@ curl -fsSL https://pixi.sh/install.sh | bash
 git clone --recurse-submodules https://github.com/jejjohnson/geostack
 cd geostack                       # already cloned? git submodule update --init
 pixi install                      # the default environment: GeoStack
-make install                      # the uv developer loop and pre-commit hooks
+pixi run install-hooks            # pre-commit hooks
 ```
 
 | Environment | Holds | Run with |
@@ -191,7 +191,7 @@ make install                      # the uv developer loop and pre-commit hooks
 | `numerics` | + the rest of GeoNumerics | `pixi run -e numerics …` |
 | `geoml` | + GeoNumerics, GeoML | `pixi run -e geoml …` |
 | `geomodels` | + GeoNumerics, GeoML, GeoModels | `pixi run -e geomodels …` |
-| `docs` | MyST | `pixi run -e docs docs-build` |
+| `docs` | MyST | `pixi run docs` |
 | `viz` | GeoStack + Zarr, COG and vector viewing (lonboard, JupyterGIS, leafmap, icechunk, obstore) | a kernel for `jupyterlab` |
 | `jupyterlab`, `jupyterlab-ai` | the JupyterLab server and IDE extensions, no stack; kernels from the environments above ([guide](docs/tutorials/jupyterlab.md)) | `pixi run -e jupyterlab lab` |
 | `marimo` | marimo notebooks | `pixi run -e marimo marimo-edit` |
@@ -199,14 +199,14 @@ make install                      # the uv developer loop and pre-commit hooks
 ## Working in the repo
 
 ```bash
-make test               # pytest, through pixi
-make lint               # ruff check . (the entire repo)
-make typecheck          # ty check scripts
-make capabilities       # regenerate the four capability indexes
-make dependency-graph   # regenerate the graph above and its page
-make docs               # build the MyST site; make docs-serve for a live preview
-pixi run dvc repro      # the pipeline, from raw data to metrics
-make help               # every target
+pixi run test               # pytest
+pixi run lint               # ruff check . (the entire repo)
+pixi run typecheck          # ty check scripts
+pixi run capabilities       # regenerate the four capability indexes
+pixi run dependency-graph   # regenerate the graph above and its page
+pixi run docs               # build the MyST site; docs-serve for a live preview
+pixi run dvc repro          # the pipeline, from raw data to metrics
+pixi task list              # every task
 ```
 
 - **Configs.** Every setting of a run lives in `configs/`

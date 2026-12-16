@@ -354,20 +354,47 @@ numerics = { features = ["dev", "kernel", "numerics"], solve-group = "geo" }
 geoml = { features = ["dev", "kernel", "numerics", "geoml"], solve-group = "geo" }
 geomodels = { features = ["dev", "kernel", "numerics", "geoml", "geomodels"], solve-group = "geo" }
 
+# The one task runner of this repository: `pixi task list` shows every task. The
+# names shared with the libraries' poe tasks mean the same here (rule B3 of
+# docs/design/testing_strategy.md).
 [tasks]
-test = "pytest -v"
-lint = "ruff check ."
-format = "ruff format ."
-typecheck = "ty check scripts/"
-precommit = "pre-commit run --all-files"
-notebooks-to-ipynb = "python scripts/convert_notebooks.py --verbose"
+install-hooks = { cmd = "pre-commit install && (git -C references/geostack/georeader remote set-url --push origin DISABLED-georeader-is-read-only || true)", description = "Install the pre-commit hooks and disable pushes to georeader" }
+init = { cmd = "test -f .env || cp .env.example .env", description = "Create .env from .env.example, unless it exists" }
+test = { cmd = "pytest -v", description = "Run the tests with the coverage report (what CI runs)" }
+test-unit = { cmd = "pytest -v -o addopts=--strict-markers -m 'not pins and not prototype'", description = "Run the unit tier only: no submodules, a few seconds" }
+test-prototypes = { cmd = "pytest -v -o addopts=--strict-markers --prototypes -m prototype", description = "Rerun the design pages' prototypes (never in CI)" }
+lint = { cmd = "ruff check .", description = "Lint the entire repo with ruff (what CI runs)" }
+format = { cmd = "ruff format . && ruff check --fix .", description = "Format with ruff and apply its fixes" }
+format-check = { cmd = "ruff format --check .", description = "Check the formatting without changing files (what CI runs)" }
+typecheck = { cmd = "ty check scripts/", description = "Type-check the scripts with ty (what CI runs)" }
+check = { depends-on = ["lint", "format-check", "typecheck", "test"], description = "lint, format-check, typecheck and test in one go" }
+precommit = { cmd = "pre-commit run --all-files", description = "Run every pre-commit hook on every file" }
+notebooks-to-ipynb = { cmd = "python scripts/convert_notebooks.py --verbose", description = "Convert notebooks/*.py to .ipynb (local only, never committed)" }
+
+# Generated pages. Each layer's index is written in that layer's own environment.
+capabilities-layer = { cmd = "python scripts/capabilities.py --layer {{ layer }}", args = ["layer"], description = "Regenerate one layer's capability index: pixi run -e geoml capabilities-layer geoml" }
+capabilities = { depends-on = [
+    { task = "capabilities-layer", args = ["geostack"] },
+    { task = "capabilities-layer", args = ["numerics"], environment = "numerics" },
+    { task = "capabilities-layer", args = ["geoml"], environment = "geoml" },
+    { task = "capabilities-layer", args = ["geomodels"], environment = "geomodels" },
+], description = "Regenerate the four capability indexes (docs/api/capabilities*.md)" }
+dependency-graph = { cmd = "python scripts/dependency_graph.py && python docs/images/overview/make_figures.py", description = "Regenerate the dependency graph (README.md, docs/api/) and its figure" }
+skill-shelves = { cmd = "python scripts/skill_shelf.py", description = "Regenerate the measured tables of the skill-shelf pages" }
+skill-tree = { cmd = "python scripts/skill_tree.py", description = "Regenerate the plugin marketplace and print the skill tree" }
+
+# GitHub housekeeping (the gh CLI must be logged in)
+gh-labels = { cmd = "bash .github/scripts/create-labels.sh", description = "Create the GitHub label taxonomy" }
+gh-sub = { cmd = "bash .github/scripts/link-issues.sh sub {{ parent }} {{ children }}", args = ["parent", "children"], description = "Link children as sub-issues of a parent: pixi run gh-sub 7 '42 43 44'" }
+gh-block = { cmd = "bash .github/scripts/link-issues.sh block {{ issue }} {{ blocked_by }}", args = ["issue", "blocked_by"], description = "Mark an issue as blocked by another: pixi run gh-block 44 43" }
+gh-show = { cmd = "bash .github/scripts/link-issues.sh show {{ issue }}", args = ["issue"], description = "Show an issue's parent, sub-issues and blockers" }
 
 [feature.docs.tasks]
-docs-serve = "myst start"
-docs-build = "myst build --html"
+docs = { cmd = "myst build --html", description = "Build the docs into _build/html (what pages.yml runs)" }
+docs-serve = { cmd = "myst start", description = "Serve the docs with live preview" }
 
 [feature.jupyterlab.tasks]
-lab = "jupyter lab"
+lab = { cmd = "jupyter lab", description = "Start JupyterLab" }
 
 [feature.marimo.tasks]
-marimo-edit = "marimo edit"
+marimo-edit = { cmd = "marimo edit", description = "Open marimo" }

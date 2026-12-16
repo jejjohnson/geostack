@@ -5,27 +5,23 @@ This template uses a lightweight GitHub project scaffold so issues, PRs, and rel
 ## Development Setup
 
 ```bash
-make install
-```
-
-Alternative full environment with pixi:
-
-```bash
-pixi install
+pixi install             # the default environment
+pixi run install-hooks   # pre-commit hooks
 ```
 
 ## Quality Gates
 
-Before opening a PR, run the checks for what you changed, from the repo root. The tests need the pixi environment (it installs the libraries from the submodules), so they run through `make`, not `uv run`:
+Before opening a PR, run the checks for what you changed, from the repo root. Every task runs through pixi, whose environment installs the libraries from the submodules:
 
 ```bash
-make test        # every tier, as CI runs it on a PR to main
-make test-unit   # the unit tier only: no submodules needed, a few seconds
-make lint
-make typecheck
+pixi run test        # every tier, as CI runs it on a PR to main
+pixi run test-unit   # the unit tier only: no submodules needed, a few seconds
+pixi run lint
+pixi run format-check
+pixi run typecheck
 ```
 
-A PR that only changes docs or `myst.yml` runs none of the tests in CI, and no workflow builds the docs on a PR, so run `make docs` yourself.
+A PR that only changes docs or `myst.yml` runs none of the tests in CI, and no workflow builds the docs on a PR, so run `pixi run docs` yourself.
 
 ## What Runs On A Pull Request
 
@@ -35,7 +31,7 @@ Each check runs only on what the PR touches, so a docs PR waits for lint and the
 - In a stack, the bottom PR (based on `main`) and the top PR run every tier; a PR in the middle runs only the unit tier (`.github/scripts/stack-position.sh`). To run every tier on a middle layer, run `gh workflow run ci.yml --ref <branch>`.
 - `typecheck.yml` runs when `scripts/` or the environment changes; `experiment-report.yml` runs when the pipeline or any stage's command, dependency or parameter changes (its path filter lists them, and is kept in step with `dvc.yaml`), and `dvc-check.yml` when the pipeline, its configs or its scripts change; `notebooks.yml` when a notebook changes; `citation.yml` when `CITATION.cff` changes.
 - Lint, CodeQL, the PR-title check and the labeller run on every PR.
-- The design pages' prototype tests never run in CI; run them with `make test-prototypes` when you change a prototype or its page.
+- The design pages' prototype tests never run in CI; run them with `pixi run test-prototypes` when you change a prototype or its page.
 - `main` has no branch protection, so no check is required to merge.
 
 ## Label Taxonomy
@@ -50,7 +46,7 @@ This template uses a small label taxonomy for issue planning and PR routing.
 Bootstrap the standard label set with:
 
 ```bash
-make gh-labels
+pixi run gh-labels
 ```
 
 ## Epic Model
@@ -71,9 +67,9 @@ Parents, children and blockers are GitHub's native links, applied after the issu
 Helper commands:
 
 ```bash
-make gh-sub PARENT=<parent#> CHILDREN="<child1#> <child2#>"
-make gh-block ISSUE=<issue#> BLOCKED_BY=<other#>
-make gh-show ISSUE=<issue#>
+pixi run gh-sub <parent#> "<child1#> <child2#>"
+pixi run gh-block <issue#> <blocked-by#>
+pixi run gh-show <issue#>
 ```
 
 The underlying helper is [.github/scripts/link-issues.sh](.github/scripts/link-issues.sh).
@@ -84,7 +80,7 @@ From Claude Code, the maintainer's personal `report` skill writes the issue body
 
 - Documentation source lives in [docs](docs/)
 - Notebooks live in [notebooks](notebooks/) (Jupytext `.py`) and [marimo_notebooks](marimo_notebooks/)
-- Docs build locally with `make docs-serve` (or `pixi run -e docs docs-serve`)
+- Docs build locally with `pixi run docs-serve`
 - If a notebook produces figures for docs, save committed artifacts under `docs/images/<notebook_name>/`
 
 ## Commit And PR Conventions

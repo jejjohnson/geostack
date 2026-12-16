@@ -29,9 +29,8 @@ specific to Claude Code.
   before writing a loader, a model, a training step or a helper in a script
   or a notebook; the "Reuse before you write" table in `AGENTS.md` maps the
   usual hand-rolled code to what already exists.
-- **Two environments.** `make` / `uv run` for tests, lint, types and docs;
-  `pixi run` for experiments, DVC and anything CI runs. The layers above
-  GeoStack have their own pixi environments (`pixi run -e geomodels …`).
+- **One task runner.** `pixi run <task>` for everything: tests, lint, types,
+  docs, experiments and DVC (`pixi task list`). The layers above GeoStack have their own pixi environments (`pixi run -e geomodels …`).
 - **No conda-forge here?** `pixi lock` needs it. Push the branch and let
   `pixi-lock.yml` commit `pixi.lock` and the indexes.
 - **Skills** in `.claude/skills/` load on their own when a task matches

@@ -14,7 +14,7 @@ there.
 
 Usage::
 
-    make capabilities                                   # every layer
+    pixi run capabilities                               # every layer
     pixi run -e geoml python scripts/capabilities.py --layer geoml
     python scripts/capabilities.py --layer geostack --check   # fail if stale
 
@@ -1020,7 +1020,7 @@ def render(layer: str = "geostack") -> str:
         "sentence of its docstring. Search this page before writing a",
         "loader, a model, a training step or a helper in a script or a",
         "notebook: if what you need is here, use it; if it is almost here,",
-        "extend it where it lives. Regenerate with `make capabilities` after",
+        "extend it where it lives. Regenerate with `pixi run capabilities` after",
         "changing a public API (`tests/test_capabilities.py` checks it is",
         "current).",
         "",
@@ -1044,7 +1044,7 @@ def stale(current: str, text: str) -> bool:
 
     The upstream libraries are pinned by the submodules in ``references/``
     and ``pixi.lock``, so the whole page, versions included, must match:
-    moving a submodule without ``make capabilities`` fails the check.
+    moving a submodule without ``pixi run capabilities`` fails the check.
     """
     return current != text
 
@@ -1071,7 +1071,7 @@ def main() -> int:
     if args.check:
         current = index.read_text(encoding="utf-8") if index.exists() else ""
         if stale(current, text):
-            print(f"{index.relative_to(ROOT)} is stale; run `make capabilities`")
+            print(f"{index.relative_to(ROOT)} is stale; run `pixi run capabilities`")
             status = 1
     else:
         index.write_text(text, encoding="utf-8")
