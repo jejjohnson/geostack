@@ -8,7 +8,7 @@ keywords:
   - levels
   - primitives
   - somax
-  - xtremax
+  - pyrox-xtreme
   - plumax
   - radtrax
   - finitevolX
@@ -29,9 +29,9 @@ Most of the stack above GeoStack is L1, as it should be, whereas carriers (L2) a
 
 | Level | GeoNumerics | GeoML | GeoModels |
 | --- | --- | --- | --- |
-| L3 algorithms and pipelines | none | vardax: 4DVarNet training, cycles; xtremax.simulations | plumax: inference, scenario runs; somax: monitor, run loop |
-| L2 operators on carriers | none (may not import carriers) | xtremax.extraction (mixed); filterax.pipekit (inferred) | plumax: operators, met, matched filter (mixed); somax: operators, io |
-| L1 primitives and machinery | gaussx, finitevolX, spectraldiffx | geonnax, kernellib, pyrox, gauss_flows, optax_bayes, vardax costs and solvers, filterax, xtremax distributions | radtrax (all of it); somax core, solvers, eval, da; plumax transport, radtran, DA |
+| L3 algorithms and pipelines | none | vardax: 4DVarNet training, cycles; pyrox_xtreme.simulations | plumax: inference, scenario runs; somax: monitor, run loop |
+| L2 operators on carriers | none (may not import carriers) | pyrox_xtreme.extraction (mixed); filterax.pipekit (inferred) | plumax: operators, met, matched filter (mixed); somax: operators, io |
+| L1 primitives and machinery | gaussx, finitevolX, spectraldiffx | geonnax, kernellib, pyrox, gauss_flows, optax_bayes, vardax costs and solvers, filterax, pyrox-xtreme distributions | radtrax (all of it); somax core, solvers, eval, da; plumax transport, radtran, DA |
 
 “Mixed” marks a module that holds two levels at once today, and those are the modules that move. GeoNumerics can only ever be L1, because it may not import GeoStack's carriers.
 
@@ -72,7 +72,7 @@ The evidence is the GeoNumerics capability index, and since its packages export 
 
 ## GeoML: L1 with a thin L3 edge
 
-Your intuition holds for geonnax and most of GeoML, as networks, kernels, flows and inference engines are L1. However, two packages reach L3 (vardax, xtremax) and one reaches L2 by accident (xtremax).
+Your intuition holds for geonnax and most of GeoML, as networks, kernels, flows and inference engines are L1. However, two packages reach L3 (vardax, pyrox-xtreme) and one reaches L2 by accident (pyrox-xtreme).
 
 | Package | L1 (primitives, machinery) | L2 (carriers) | L3 (algorithms, pipelines) |
 | --- | --- | --- | --- |
@@ -83,16 +83,16 @@ Your intuition holds for geonnax and most of GeoML, as networks, kernels, flows 
 | optax_bayes 0.0.3 | Bayesian learning rule as optax transforms (not indexed) | — | — |
 | filterax 0.0.5 | ensemble Kalman filters and smoothers (not indexed) | `filterax.pipekit` adapters (inferred) | — |
 | vardax 0.1.9 | costs, observation operators, 3D/4D-Var and OI solvers, reduced bases, Lorenz toys | — | 4DVarNet training loops; `VarDACycle`, `VarSmootherCycle` |
-| xtremax 0.0.4 | GEV/GPD/Gumbel, point processes | `extraction`: thresholds and block maxima **on xarray** | `simulations`: synthetic Iberia climate built into a Dataset |
+| pyrox-xtreme | GEV/GPD/Gumbel, point processes | `extraction`: thresholds and block maxima **on xarray** | `simulations`: synthetic Iberia climate built into a Dataset |
 
 What changes:
 
-- **xtremax extraction gets primitives (decided 22 Oct 2026).** The missing piece was L1, because extraction methods existed only as functions on xarray. Each becomes a primitive on arrays with time last, and the xarray versions become thin L2 operators behind `xtremax[xarray]`:
+- **pyrox-xtreme extraction gets primitives (decided 22 Oct 2026).** The missing piece was L1, because extraction methods existed only as functions on xarray. Each becomes a primitive on arrays with time last, and the xarray versions become thin L2 operators behind `pyrox-xtreme[xarray]`:
   - `block_maxima(x, block)`: `(…, T)` → `(…, T // block)`, Mₖ = max over block k;
   - `peaks_over_threshold(x, u)`: exceedances x − u and their indices where x > u;
   - `decluster_runs(idx, run)`: keeps one peak per cluster, clusters separated by more than `run` steps;
   - quantile thresholds: a fitted operator (fit u(s) by quantile regression once, then apply as a kernel), like the matched filter.
-- **`xtremax.simulations` waits on its purpose** (SL-O6 below): a test fixture for the EVT methods goes to GeoBench or `xtremax.testing`, whereas a stochastic weather generator for scenarios becomes a GeoModels package.
+- **`pyrox_xtreme.simulations` waits on its purpose** (SL-O6 below): a test fixture for the EVT methods goes to GeoBench or `pyrox_xtreme.testing`, whereas a stochastic weather generator for scenarios becomes a GeoModels package.
 - **vardax keeps its L3** (cycles, 4DVarNet training), but they take readable types at their boundary (`GeoMap`, `GeoTracks`), as `vardax.geo.assimilate` does in the case studies. The Lorenz plotting moves out of the main namespace.
 - **filterax and optax_bayes** are missing from the index (their import probably fails during generation), so fixing that comes before classifying them properly.
 
@@ -110,12 +110,12 @@ kernel: kernellib.Kernel = kernellib.GreatCircleMatern(nu=1.5, length_scale=0.05
 # Kᵢⱼ = k(xᵢ, xⱼ), x ∈ 𝕊² ⊂ ℝ³
 K: Float[Array, "N N"] = kernel(xo, xo)  # xo: Float[Array, "N 3"]
 
-# L1 → L2, xtremax after the split: the same block maxima on arrays and on a cube
+# L1 → L2, pyrox-xtreme after the split: the same block maxima on arrays and on a cube
 # Mᵧ(y, x) = max_{t ∈ year y} T(t, y, x)
-annual_max: Float[Array, "Y H W"] = xtremax.block_maxima(tmax_daily, block=365)
-to_annual_max: Operator = xtremax.xarray.BlockMaxima(
+annual_max: Float[Array, "Y H W"] = pyrox_xtreme.block_maxima(tmax_daily, block=365)
+to_annual_max: Operator = pyrox_xtreme.xarray.BlockMaxima(
     dim="time", freq="YS"
-)  # behind xtremax[xarray]
+)  # behind pyrox-xtreme[xarray]
 annual_max_cube: DataArray["year lat lon"] = to_annual_max(tmax_cube)
 
 # L3, vardax: readable types at the boundary, raw arrays inside;
@@ -284,7 +284,7 @@ None of these moves crosses the layer rule, as every “keep” is at or below e
 | SL-O3 | CH₄ column physics on xarray | L1 in radtrax; xarray operators behind `radtrax[xarray]` | keep an xrops copy for analysts, accepting one duplicate across layers |
 | SL-O4 | L3 runs in plumax (NUTS, 4D-Var, scenario grids) | a `plumax.runs` module per model, taking readable types | leave them next to the forward models |
 | SL-O5 | filterax and optax_bayes missing from the index | fix the import failure in `scripts/capabilities.py` before classifying them | classify from source |
-| SL-O6 | What `xtremax.simulations` is for | if it tests EVT methods with known return levels: GeoBench or `xtremax.testing`; if it generates scenarios: a GeoModels package, once it is more than one module | leave it in xtremax as is |
+| SL-O6 | What `pyrox_xtreme.simulations` is for | if it tests EVT methods with known return levels: GeoBench or `pyrox_xtreme.testing`; if it generates scenarios: a GeoModels package, once it is more than one module | leave it in pyrox-xtreme as is |
 | SL-O7 | somax's future | the Earth-system workspace on the [esmax page](./esmax.md) (`esmax`, one package per component, a coupler on top) | keep one ocean-only package under a new name |
 
 The evidence is the three capability indexes, `KNOWN_CLASHES` in `scripts/capabilities.py`, and a read of xrtoolz main for its ocean and atmosphere modules. However, the library sources under `references/` were not checked out, so we did not read module internals marked “inferred”.

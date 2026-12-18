@@ -19,7 +19,7 @@ diagnostix computes what a geophysical field says, physically and statistically:
 | Imports | gridax, geophysix, pipekit-array, NumPy; JAX and xarray optional |
 | Imported by | xrops; sesmax-ocean (planned) |
 | Takes over | the maths of xrops `ocn`, `atm` (vertical and wind), `budgets`, `anomaly`, the spectra in `transforms` and `wavelets`, and the scores in `metrics`; somax's `eval/metrics.py` |
-| Does not own | the DataArray API (xrops); differences, metrics and the diagnostics gridax already names (gridax); facts at a point (geophysix); bases and generic signal processing (functax); benchmark contracts and leaderboards (pipekit-evaluate); extremes modelling (xtremax) |
+| Does not own | the DataArray API (xrops); differences, metrics and the diagnostics gridax already names (gridax); facts at a point (geophysix); bases and generic signal processing (functax); benchmark contracts and leaderboards (pipekit-evaluate); extremes modelling (pyrox-xtreme) |
 | Status | the scaffold, the test harness and the shared reductions are built in [diagnostix](https://github.com/jejjohnson/diagnostix); the public modules are planned |
 | Tracked in | [geostack#309](https://github.com/jejjohnson/geostack/issues/309); the [layer map](../stack_layer_map.md); the companion [gridax](gridax.md) and [functax](functax.md) designs |
 
@@ -121,7 +121,7 @@ The test for every name: does it take a field and say something about it, physic
 | functax | the EOFs, their area weights and their reading | bases and generic signal processing | functax's `eof_basis` is the oracle (decision 6) |
 | tracerax | Eulerian diagnostics of fields | Lagrangian analysis and trajectory skill | vorticity is Eulerian, FTLE is tracerax's |
 | pipekit-evaluate | the scores | benchmark contracts, evaluation protocols, leaderboards | a score is a function here; a benchmark that runs it is pipekit's |
-| xtremax | anomalies and climatologies | extremes modelling: GEV, GPD, return levels | xtremax fits extremes to what diagnostix extracts |
+| pyrox-xtreme | anomalies and climatologies | extremes modelling: GEV, GPD, return levels | pyrox-xtreme fits extremes to what diagnostix extracts |
 
 ### What moves in
 

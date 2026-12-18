@@ -502,7 +502,7 @@ The cache key hashes the scheme's config with the source and target geometries. 
 
 ### 13. Layer: Core tier 0
 
-**Decided (5 Nov 2026).** functax imports only JAX, Equinox, lineax and einx, so it sits at Core tier 0, beside gaussx, pipekit, xtremax and the pyrox core. Every layer above may import it, geotoolz included. The cost: it imports neither pipekit nor kernellib, so it takes kernels and solvers as arguments and follows `JaxOperator`'s conventions without subclassing it.
+**Decided (5 Nov 2026).** functax imports only JAX, Equinox, lineax and einx, so it sits at Core tier 0, beside gaussx, pipekit and the pyrox core. Every layer above may import it, geotoolz included. The cost: it imports neither pipekit nor kernellib, so it takes kernels and solvers as arguments and follows `JaxOperator`'s conventions without subclassing it.
 
 ### 14. interpax and orthax: replaced outright
 

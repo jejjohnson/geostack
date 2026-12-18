@@ -97,7 +97,7 @@ An argument removes the need: `eof_basis(..., svd=...)` takes the routine from t
 
 **Install weight is a reason for the sketch package only.** `gaussx-sketch` needs JAX, Equinox, lineax, einx and jaxtyping, which is exactly functax's `jax` extra, so a later import by functax would add no third-party package. `gaussx-linalg` and `gaussx-infer` need the same ones as each other (matfree is imported by `_primitives`, `_strategies`, `_linalg` and `_gp`; optimistix by `_primitives` and `_ssm`), so the cut between them saves import work, not installs: `import gaussx` loads 210 gaussx modules, 100 of them in the seven folders named for Gaussians, and takes 0.69 s after JAX, lineax, Equinox and einx are loaded (one run on the shared VM).
 
-The other libraries that do not import gaussx today (geonnax, xtremax, tracerax, geophysix, radiomax, diagnostix) all sit in layers above Core and may import it already; nothing in the graph stops them.
+The other libraries that do not import gaussx today (geonnax, pyrox-xtreme, tracerax, geophysix, radiomax, diagnostix) all sit in layers above Core and may import it already; nothing in the graph stops them.
 
 ## User stories
 
@@ -301,7 +301,7 @@ The consumers with few names in `gaussx-infer` use it for what it is: radtrax fo
 
 **Declared and not imported.** Three `pyproject.toml` files list gaussx while no source file under them imports it: the workspace roots of pyrox, sesmax and gridax. Each drops the line or, for a workspace root that only pins its members' version, renames it.
 
-**The rest of the stack.** pipekit, functax, geotoolz, geophysix, radiomax, tracerax, diagnostix, geonnax and xtremax have no import of gaussx; the split changes nothing for them, and they gain three smaller packages they could import.
+**The rest of the stack.** pipekit, functax, geotoolz, geophysix, radiomax, tracerax, diagnostix, geonnax and pyrox-xtreme have no import of gaussx; the split changes nothing for them, and they gain three smaller packages they could import.
 
 ## What moves
 

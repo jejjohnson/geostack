@@ -48,7 +48,7 @@ Read top to bottom, from computing a level down to storing it.
 
 | Job | L0 to L2 (observations) | L3 to L5 (states and derived products) |
 |---|---|---|
-| Compute the step into the level | radtrax retrieves (L1 → L2) | GeoML grids and gap-fills (L2 → L3: pyrox, kernellib, vardax's optimal interpolation); GeoModels with data assimilation (L3 → L4: somax and plumax with filterax and vardax); xtremax derives extremes (L4 → L5) |
+| Compute the step into the level | radtrax retrieves (L1 → L2) | GeoML grids and gap-fills (L2 → L3: pyrox, kernellib, vardax's optimal interpolation); GeoModels with data assimilation (L3 → L4: somax and plumax with filterax and vardax); pyrox-xtreme derives extremes (L4 → L5) |
 | Compose | pipekit, whatever the carrier | pipekit |
 | Read | georeader, into the raster carrier | xrreader, into xarray |
 | Index | geocatalog, as `GeoSlice` rows | `geocatalog.states`, as state rows in the same catalogs |

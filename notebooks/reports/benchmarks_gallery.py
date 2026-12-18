@@ -814,7 +814,7 @@ SCHEMATICS = {
                                (2, 3, ["geocatalog.matchup", "xrtoolz.atm"], True),
                                (4, 5, ["pipekit-cycle Cycle", "xrtoolz.metrics"], True)],
                   "GeoML": [(2, 3, ["pyrox GP", "mapping"], False),
-                            (4, 5, ["filterax ensembles", "xtremax extremes"], False)],
+                            (4, 5, ["filterax ensembles", "pyrox-xtreme extremes"], False)],
                   "GeoModels": [(4, 5, ["somax", "atmosphere models"], False)]},
     },
     "Atmosphere": {

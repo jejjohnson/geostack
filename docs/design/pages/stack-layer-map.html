@@ -528,7 +528,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
           <tr><td class="lib">geomodels</td><td>GeoModels</td><td>sesmax-core, sesmax-ocean, sesmax-atmos, radtrax, plumax</td><td>proposed: the sesmax repo plus two repos today. Open: sesmax and the methane pair as two repos</td><td>geotoolz and below</td></tr>
           <tr><td class="lib">geotoolz</td><td>GeoStack</td><td>geoarray, geocloud, geopatcher, geoops, geocatalog, geoproducts, xrops, xrproducts; xrcf proposed</td><td>today: the xrtoolz repo was folded in, November 2026; the <code>geotoolz</code> and <code>xrtoolz</code> umbrellas hold no code</td><td>GeoNumerics and below</td></tr>
           <tr><td class="lib">geonumerix</td><td>GeoNumerics</td><td>geophysix, spectraldiffx, radiomax, gridax (finitevolX until November 2026), diagnostix, tracerax. Placeholder: meshax</td><td>proposed: six repos today, one library not started. Constants, spheres and structured grids, the operations on them, and what is computed with them: Eulerian diagnostics and Lagrangian particles on top</td><td>the Core repos</td></tr>
-          <tr><td class="lib">pyrox</td><td>Core</td><td>pyrox, pyrox-gauss, pyrox-xtreme, pyrox-flows, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm</td><td>today, as a workspace of eight: the two packages of NumPyro distributions have joined, pyrox-gauss (the Gaussian classes that were in gaussx) and pyrox-xtreme (xtremax until November 2026), and pyrox-flows is a placeholder for bridges to gauss_flows</td><td>inferax and below</td></tr>
+          <tr><td class="lib">pyrox</td><td>Core</td><td>pyrox, pyrox-gauss, pyrox-xtreme, pyrox-flows, pyrox-gp, pyrox-lgm, pyrox-nn, pyrox-ssm</td><td>today, as a workspace of eight: the two packages of NumPyro distributions have joined, pyrox-gauss (the Gaussian classes that were in gaussx) and pyrox-xtreme, and pyrox-flows is a placeholder for bridges to gauss_flows</td><td>inferax and below</td></tr>
           <tr><td class="lib">inferax</td><td>Core</td><td>argminax, filterax, manipy, vardax; inherits optimistix (third-party, read, never written)</td><td>new: four repos today. An estimate with its uncertainty, from a cost or a likelihood</td><td>functax, gaussx and pipekit</td></tr>
           <tr><td class="lib">pipekit</td><td>Core</td><td>pipekit-ops, pipekit-array, pipekit-train, pipekit-cycle, pipekit-jax, pipekit-evaluate; pipekit-experiment until it moves to geobench</td><td>today</td><td>the foundations: it imports none of the other Core repos</td></tr>
           <tr><td class="lib">functax</td><td>Core</td><td>functax, integrix, kernellib, gauss-flows-maps, gauss-flows-models, geonnax; inherits diffrax (third-party, read, never written)</td><td>proposed: the functax repo becomes the workspace and four repos move in. Functions: approximating, integrating, kernels, flows and network layers</td><td>gaussx</td></tr>
@@ -587,7 +587,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
         <div class="rel-from"><span class="pill ext">numpyro</span></div>
         <div class="rel-kind k-extends">extends</div>
         <div class="rel-to"><span class="pill c-core">pyrox-xtreme</span><span class="pill c-core">gaussx</span><span class="pill c-core">pyrox</span></div>
-        <div class="rel-note">28 distribution classes: 18 in pyrox-xtreme (xtremax until November 2026), 6 in pyrox-gauss (moved out of gaussx), 4 in pyrox, each a different family</div>
+        <div class="rel-note">28 distribution classes: 18 in pyrox-xtreme, 6 in pyrox-gauss (moved out of gaussx), 4 in pyrox, each a different family</div>
       </div>
       <div class="rel-row">
         <div class="rel-topic">Normalising flows</div>
@@ -880,7 +880,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
       <ol>
         <li><b>Data assimilation.</b> vardax and filterax import only Core, so the test puts them there. If you read DA as geophysical state estimation, they move up to GeoNumerics.</li>
         <li><b>geonnax.</b> The name says geo, but its encoders and sphere grids are maths on the sphere, which passes the Core test.</li>
-        <li><b>pyrox-xtreme</b> (xtremax until November 2026). Its "spatiotemporal data extraction" belongs in GeoStack if it reads products or CRS data; the modelling stays in Core.</li>
+        <li><b>pyrox-xtreme</b>. Its "spatiotemporal data extraction" belongs in GeoStack if it reads products or CRS data; the modelling stays in Core.</li>
         <li><b>One diagnostics library, not two.</b> Physical diagnostics need statistics (eddy kinetic energy and eddy fluxes are built on anomalies) and spectral statistics need kinematics (spectral fluxes use velocities), so a split would make each import the other. diagnostix holds both, in submodules: <code>kinematics</code>, <code>column</code>, <code>budgets</code>, <code>stats</code>, <code>spectral</code>, <code>modes</code>, <code>skill</code>. What goes in: a quantity derived from a geophysical field, physical or statistical, that needs area weights, a calendar or a constant; signal processing that needs none of these is functax's.</li>
         <li><b>Eulerian or Lagrangian.</b> gridax and spectraldiffx hold operators on fields, whose state stays on the grid; tracerax holds positions carried forward in time and the analysis of their trajectories. Semi-Lagrangian advection traces a departure point for one step and discards it, so it is not tracerax's; its step is integrix's. FTLE needs the flow map, so it is tracerax's; Okubo–Weiss uses the instantaneous field, so it is diagnostix's. The two sides never import each other: a model couples them through velocity in and concentration out.</li>
         <li><b>spectraldiffx.</b> Its package description is stale ("Pre-, Geo-, and ML processing for ocean applications") and should say what it does.</li>
@@ -939,7 +939,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
 
   // x, y are node centres in the 1240 × 1450 viewBox (GeoNumerics shifted by NUM_SHIFT; Core and Foundations by CORE_SHIFT)
   const NODES = [
-    { id: "pyrox-xtreme",  layer: "core",     tier: 0, today: "geoml",    ws: "pyrox", x: 150, y: 728, why: "pyrox-xtreme (today's xtremax): extreme-value distributions and models on NumPyro" },
+    { id: "pyrox-xtreme",  layer: "core",     tier: 0, today: "geoml",    ws: "pyrox", x: 150, y: 728, why: "pyrox-xtreme: extreme-value distributions and models on NumPyro" },
     { id: "geonnax",       layer: "core",     tier: 3, today: "geoml",    x: 320, y: 640, why: "network layers, neural operators, neural fields and encoders, on functax bases" },
     { id: "gaussx",        layer: "core",     tier: 1, today: "core", x: 490, y: 728, why: "structured linear algebra and Gaussians in three packages (gaussx-sketch, gaussx-linalg, gaussx-infer); imported by almost everything" },
     { id: "functax",    layer: "core",     tier: 1, today: "core",     x: 670, y: 728, why: "interpolation core: JAX, Equinox, lineax, einx only" },

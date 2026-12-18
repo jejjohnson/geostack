@@ -7,7 +7,7 @@ builds on underneath. The edges and the areas each package uses are its
 ``TYPE_CHECKING`` blocks. Left out: pipekit-evaluate, whose ``cycle`` extra
 imports the protocols only for type checking; sesmax-core, pipekit-train and
 the pipekit meta-package, which depend on it but import nothing from it in
-their source; filterax, plumax, xtremax and pyrox-xtreme, which import it only
+their source; filterax, plumax and pyrox-xtreme, which import it only
 in their tests; and integrix and argminax, which read the adjoint specs by
 class name. geostack's ``docs/api/dependency_graph.md`` has only the vardax
 edge, so the figure follows ``main``. ``_icon.svg`` is pipekit's

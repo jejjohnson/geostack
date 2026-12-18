@@ -485,7 +485,7 @@ def lifecycle_engineering() -> Svg:
         560,
         "The L0 to L5 data lifecycle, engineering axis: pipekit composes every"
         " level; radtrax retrieves, GeoML grids and gap-fills, GeoModels with"
-        " data assimilation model and assimilate, and xtremax derives; geotoolz"
+        " data assimilation model and assimilate, and pyrox-xtreme derives; geotoolz"
         " and xrtoolz transform, geopatcher patches, GeoTensor and xarray"
         " carry, georeader and xrreader read, geocatalog indexes and geocloud"
         " stores, with the carrier switching from GeoTensor to xarray between"
@@ -511,7 +511,7 @@ def lifecycle_engineering() -> Svg:
         (2, "radtrax", "retrieval", OBS),
         (3, "GeoML", "pyrox · kernellib · vardax OI", ML),
         (4, "GeoModels + DA", "somax · plumax · filterax · vardax", STATE),
-        (5, "xtremax", "extremes", DERIVED),
+        (5, "pyrox-xtreme", "extremes", DERIVED),
     ]
     for lvl, title, sub, hue in compute:
         x = cx[lvl]
@@ -1152,7 +1152,6 @@ LAYERS = {
             "vardax",
             "filterax",
             "gauss_flows",
-            "xtremax",
         ],
     ),
     "GeoStack": (
@@ -1416,7 +1415,7 @@ DG_LAYERS = [
         [
             [("vardax", 0.84)],
             [("pyrox", 0.2), ("filterax", 0.42), ("manipy", 0.64)],
-            [("kernellib", 0.28), ("xtremax", 0.95)],
+            [("kernellib", 0.28)],
             [("gauss_flows", 0.12), ("geonnax", 0.47), ("rbig", 0.7)],
         ],
     ),

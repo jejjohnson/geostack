@@ -254,7 +254,7 @@ Courses
 
 *released, active* · v0.3 · last commit 2026-12-05 · 63k lines · planned repo: pyrox · [GitHub](https://github.com/jejjohnson/pyrox) · [docs](https://jejjohnson.github.io/pyrox)
 
-probabilistic models as NumPyro models: GPs, Bayesian networks, latent Gaussian and state-space models, extremes (pyrox-xtreme, once xtremax)
+probabilistic models as NumPyro models: GPs, Bayesian networks, latent Gaussian and state-space models, extremes (pyrox-xtreme)
 
 Packages
 : `pyrox` `pyrox-gauss` `pyrox-gp` `pyrox-nn` `pyrox-lgm` `pyrox-ssm` `pyrox-xtreme` `pyrox-flows`
@@ -584,7 +584,6 @@ Referee: sesmax-ocean QG and shallow-water twins. Readers: CMEMS in xrtoolz-prod
 | **[xrtoolz](https://github.com/jejjohnson/xrtoolz)** | archived: moved into the geotoolz repo |  |
 | **[xrreader](https://github.com/jejjohnson/xrreader)** | archived: now xrtoolz-products |  |
 | **[geopatcher](https://github.com/jejjohnson/geopatcher)** | archived: now geotoolz-patcher |  |
-| **[xtremax](https://github.com/jejjohnson/xtremax)** | archived: now pyrox-xtreme |  |
 | **[optax_bayes](https://github.com/jejjohnson/optax_bayes)** | archived: absorbed by argminax |  |
 | **[geonumerix](https://github.com/jejjohnson/geonumerix)** | an empty template (initial commit 5 Nov): the GeoNumerics monorepo-to-be? | 2026-11-05 |
 :::

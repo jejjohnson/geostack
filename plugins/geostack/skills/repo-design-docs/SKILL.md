@@ -1,11 +1,11 @@
 ---
 name: repo-design-docs
-description: The GeoStack standard for a library's design docs, the pages written before the code that say what the library is, what it owns, how it is built and why. The set (a README with the reading order, vision, boundaries, architecture, a decision log, API contracts by rung of the role ladder, and examples, with optional feature deep dives, integration recipes and research notes), what each page holds, the form of a decision record, how the docs are written before implementation and turned into issues, and how they are kept honest once code exists. filterax, vardax, xtremax and xr_toolz are the examples it was taken from, not the standard itself, and the skill says where each differs. Use when starting a library or a large feature, when writing or reviewing a design page, a boundary or a decision record, when a design and the code have drifted, or when bringing an existing design-doc set up to the standard.
+description: The GeoStack standard for a library's design docs, the pages written before the code that say what the library is, what it owns, how it is built and why. The set (a README with the reading order, vision, boundaries, architecture, a decision log, API contracts by rung of the role ladder, and examples, with optional feature deep dives, integration recipes and research notes), what each page holds, the form of a decision record, how the docs are written before implementation and turned into issues, and how they are kept honest once code exists. filterax, vardax, pyrox-xtreme and xr_toolz are the examples it was taken from, not the standard itself, and the skill says where each differs. Use when starting a library or a large feature, when writing or reviewing a design page, a boundary or a decision record, when a design and the code have drifted, or when bringing an existing design-doc set up to the standard.
 ---
 
 # Library design docs
 
-Draft 2 · 19 Nov 2026 · taken from the design docs of filterax (`docs/design_docs/`), vardax (`docs/design/`), xtremax (`docs/design_docs/`) and xr_toolz (`docs/design/`), which share one layout, and from the conventions of geostack's own design pages (`docs/overview.md`, "How the pages are written").
+Draft 2 · 19 Nov 2026 · taken from the design docs of filterax (`docs/design_docs/`), vardax (`docs/design/`), pyrox-xtreme (pyrox's `design_docs/pyrox-xtreme/`) and xr_toolz (`docs/design/`), which share one layout, and from the conventions of geostack's own design pages (`docs/overview.md`, "How the pages are written").
 
 A stack library is designed on the page before it is built. Its design docs say what the library is and is not, what it owns, how its pieces fit, and why each contested choice went the way it did. The four sets this skill was taken from are examples, not the standard: they agree on the layout, and §8 lists where each differs from what is written here.
 
@@ -24,7 +24,7 @@ The folder is `docs/design/`. Every page carries `status:` (draft, accepted or s
 | File | Holds | Copy from |
 |---|---|---|
 | `README.md` | one line on what the library is, the tree of the folder with one comment per file, and the reading order | filterax `README.md` |
-| `vision.md` | why the library exists (§2) | xtremax `vision.md`, vardax `vision.md` |
+| `vision.md` | why the library exists (§2) | pyrox-xtreme `vision.md`, vardax `vision.md` |
 | `boundaries.md` | what it owns and what it hands off (§3) | vardax `boundaries.md` |
 | `architecture.md` | how it is built (§4) | filterax `architecture.md` |
 | `decisions.md` | the decision log (§5) | filterax `decisions.md` |
@@ -124,7 +124,7 @@ The layers and the import rules of the stack are in geostack's `AGENTS.md` and i
 **Reviewing a set.** Start with whether the docs describe the library that exists, and only then look at their form.
 
 1. **Read what the repository says about its own docs.** Its `AGENTS.md` or README may already say that the design pages are a draft or a roadmap, and which wins where they disagree with the code.
-2. **Compare the docs with the package.** List the modules and the public names the pages describe and the ones the code has. What is documented and missing, and what exists and is undesigned, are the first findings: xtremax's pages describe a model zoo, max-stable processes and plotting that were never built, and barely mention the point-process package that was.
+2. **Compare the docs with the package.** List the modules and the public names the pages describe and the ones the code has. What is documented and missing, and what exists and is undesigned, are the first findings: pyrox-xtreme's pages describe a model zoo, max-stable processes and plotting that were never built, and barely mention the point-process package that was.
 3. **Check the decisions against the code.** A record the code has overturned is superseded, and a choice the code plainly made with no record needs one.
 4. **Then check the form** against §1 to §6.
 
@@ -136,7 +136,7 @@ Write the review most important first, say what can stay, and separate what one 
 |---|---|---|
 | filterax | the full set with `features/`, `integrations/` and `research/`; decision records with status, context, options, decision and consequences | the folder is `docs/design_docs/`; pages still carry the library's earlier names (ekalmX, filterX) in their titles; "Layer 0, 1, 2" becomes the rungs; the API pages use the literature's letters and spacing macros; the README's count of decisions is stale; the wave backlog is kept as pages under `issues/` |
 | vardax | the set, with the "where does X go" test and the list of what it does not do | paragraphs are hard-wrapped; "three-layer stack" becomes the rungs; decision records are prose without the five fields; extra pages (`latent_da.md`, `posterior.md`, `pipekit_composition.md`) sit at the top level where `features/` and `integrations/` would hold them |
-| xtremax | the core set of pages | the pages describe a library that was not built (a model zoo, max-stable processes, GP, plotting and dataset modules) and leave out the point-process package that was, so the first change is to decide what is cut and what stays as `proposed`; its `AGENTS.md` already calls them a draft roadmap; the folder is `docs/design_docs/`; the README is `design_overview.md`; files repeat their folder's name (`api/api_primitives.md`); "Layer 0, 1, 2" becomes the rungs |
+| pyrox-xtreme | the core set of pages | the pages describe a library that was not built (a model zoo, max-stable processes, GP, plotting and dataset modules) and leave out the point-process package that was, so the first change is to decide what is cut and what stays as `proposed`; its `AGENTS.md` already calls them a draft roadmap; the folder is `design_docs/pyrox-xtreme/` at pyrox's root; the README is `design_overview.md`; files repeat their folder's name (`api/api_primitives.md`); "Layer 0, 1, 2" becomes the rungs |
 | xr_toolz | the core set, with extra folders of its own | pages for single features sit at the top level; the layout of its `bridges/` and `conventions/` folders is its own and may stay |
 
 A move of folder changes every page's URL, so the PR that does it lists the old and new paths.
