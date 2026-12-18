@@ -3,10 +3,11 @@
 The layout follows pyrox-xtreme's ecosystem figure (``pyrox_xtreme_ecosystem/``):
 pyrox-xtreme at the top, what imports it below, and what pyrox-xtreme builds on
 underneath. pyrox-xtreme is ``packages/pyrox-xtreme`` in the pyrox workspace.
-No package imports it yet. plumax's ``population`` extra still imports
-``xtremax.point_processes``, lazily, from the archived xtremax repository that
-pyrox-xtreme replaces, so plumax is drawn dashed: it is the one package that
-will import pyrox-xtreme once it moves. ``_icon.svg`` is pyrox's
+One package imports it: plumax's ``population`` extra, which imports
+``pyrox_xtreme.point_processes`` lazily, inside the functions that need it;
+geostack counts a lazy import as an edge, so it is drawn, dashed.
+pyrox-xtreme builds on integrix for its exponential Hawkes intensity, the one
+stack library it imports. ``_icon.svg`` is pyrox's
 ``docs/assets/icon-xtreme.svg``, copied unchanged. Re-run after editing the data
 below, from the repo root::
 
@@ -30,13 +31,13 @@ app = App(help="Write the pyrox-xtreme dependency figure as light and dark SVGs.
 SANS = "ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace"
 
-LAYER = ("GeoModels", "no package imports pyrox-xtreme yet")
+LAYER = ("GeoModels", "one package imports pyrox-xtreme")
 # (package, what it is, the names it uses, dashed)
 PACKAGES = [
     (
         "plumax.population",
-        "still on the archived xtremax, lazily",
-        "xtremax.point_processes",
+        "lazily, through its population extra",
+        "pyrox_xtreme.point_processes",
         True,
     ),
 ]
@@ -44,6 +45,7 @@ BASE = [
     "JAX",
     "NumPyro",
     "Equinox",
+    "integrix",
     "xarray",
     "NumPy",
     "SciPy",
@@ -164,17 +166,16 @@ def build(theme: str) -> str:
         f'<rect x="40" y="{ly - 12}" width="26" height="16" rx="4" fill="none" '
         f'stroke="{t["accent"]}" stroke-width="1.6" stroke-dasharray="5 4"/>'
         f'<text x="74" y="{ly + 1}" font-family="{SANS}" font-size="12.5" '
-        f'fill="{t["muted"]}">imports xtremax, the archived repo pyrox-xtreme '
-        "replaces; moving it to pyrox-xtreme is a plumax change</text>"
+        f'fill="{t["muted"]}">imported lazily, inside the functions that need '
+        "it; geostack counts a lazy import as an edge</text>"
     )
     height = ly + 22
     label = (
-        "No package imports pyrox-xtreme yet. plumax's population extra still "
-        "imports xtremax.point_processes lazily from the archived xtremax "
-        "repository that pyrox-xtreme replaces, drawn dashed, in GeoModels. "
-        "pyrox-xtreme builds on JAX, NumPyro, Equinox, xarray, NumPy, SciPy, "
+        "One package imports pyrox-xtreme: plumax's population extra, in "
+        "GeoModels, imports pyrox_xtreme.point_processes lazily, drawn dashed. "
+        "pyrox-xtreme builds on JAX, NumPyro, Equinox, integrix, xarray, NumPy, SciPy, "
         "pandas, einops and jaxtyping, and on scikit-learn through its threshold "
-        "extra; it imports no GeoStack library."
+        "extra; integrix is the one stack library it imports."
     )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="960" height="{height}" '

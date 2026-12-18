@@ -393,7 +393,7 @@ Smaller findings:
 
 - **No metric is differentiable or stage-tagged.** xrtoolz's kernels are NumPy (`_pixel_kernels.py`: "Backend: numpy. JAX / CuPy variants are out of scope"), none of them carries a flag, and the differentiable losses live in `pipekit_train.loss`.
 - **`pot_exceedances` returns exceedances, not events.** They have no ids or durations, so marine-heatwave-style events need a detector (E1).
-- **The pilots name libraries which this audit did not check** (somax, vardax, plumax, xtremax, filterax, gaussx). Their scorer lists (SBC, coverage, twCRPS, C2ST, Okubo–Weiss detection, triple collocation) are the best catalogue of what the ladder will need.
+- **The pilots name libraries which this audit did not check** (somax, vardax, plumax, pyrox-xtreme, filterax, gaussx). Their scorer lists (SBC, coverage, twCRPS, C2ST, Okubo–Weiss detection, triple collocation) are the best catalogue of what the ladder will need.
 - **pipekit-evaluate's extras** are `cycle`, `xskill` and `proper`, and the `xskill` and `proper` extras have no code behind them yet.
 
 (r14-ws-a)=

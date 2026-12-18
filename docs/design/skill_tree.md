@@ -27,7 +27,7 @@ Alternative: one geostack plugin that holds a copy of every skill, which install
 Status: open, 12 Nov 2026.
 Revised the same day: the first draft had one skill per repository, which [](#st-tree) replaces with units by band; [gaussx's shelf](./skill_tree_gaussx.md) is the worked example.
 
-What does not change: the dependency graph and its eight rules, the task skills in each repository's `.claude/skills/`, and the eight plugin skills that already exist.
+What does not change: the dependency graph and its eight rules, the task skills in each repository's `.claude/skills/`, and the seven plugin skills that already exist.
 
 (st-question)=
 ## Question
@@ -41,7 +41,7 @@ If so, what is a node, what is an edge, and what stops the tree from growing a c
 The tree already exists as data; only the links between skills are missing.
 
 - **The graph is generated.** `scripts/dependency_graph.py` @ `343d60e` holds `TIERS` (23 repositories in four layers) and reads 41 dependencies between repositories from each `pyproject.toml` and its imports. `tests/test_dependency_graph.py` fails on a cycle or a stale page.
-- **Eight nodes are written.** Eight repositories ship a downstream plugin with one use skill and one reuse-reviewer agent ([](#tbl-st-nodes)). Fifteen ship none.
+- **Seven nodes are written.** Seven repositories ship a downstream plugin with one use skill and one reuse-reviewer agent ([](#tbl-st-nodes)). Fifteen ship none.
 - **The existing skills do not know about each other.** kernellib's skill names gaussx 14 times in prose and pyrox's names it 5 times, but neither says which gaussx skill to load or what gaussx guarantees.
 - **Each plugin is its own marketplace.** gaussx, kernellib, pyrox, geonnax and geotoolz each have a `.claude-plugin/marketplace.json` that lists one plugin, so installing pyrox's skill installs nothing below it.
 - **An agent pays for what it loads.** The four skills on the path from pyrox to gaussx total 732 lines ([](#tbl-st-cost)). An agent fitting a GP rarely needs all of them.
@@ -56,7 +56,6 @@ The tree already exists as data; only the links between skills are missing.
 | GeoNumerics | finitevolX | `finite-volume-models-with-finitevolx` | `32ffb45` |
 | GeoML | geonnax | `build-models-with-geonnax` | `9579986` |
 | GeoML | kernellib | `kernel-methods-with-kernellib` | `98fbbc7` |
-| GeoML | xtremax | `extreme-value-analysis-with-xtremax` | `e3a5520` |
 | GeoML | pyrox | `bayesian-models-with-pyrox` | `94eef13` |
 | GeoStack | geotoolz | `build-geo-pipeline` | `9e92120` |
 :::
@@ -102,7 +101,6 @@ flowchart TB
     filterax:::none
     manipy:::none
     kernellib:::has
-    xtremax:::has
     gauss_flows:::none
     geonnax:::has
   end
@@ -158,7 +156,7 @@ flowchart TB
   classDef none stroke-dasharray:4 3
 ```
 
-The diagram is the one on the [dependency graph](../api/dependency_graph.md#dg-graph) page, with a thick border on the eight repositories that have a skill today and a dashed border on the fifteen that do not.
+The diagram is the one on the [dependency graph](../api/dependency_graph.md#dg-graph) page, with a thick border on the seven repositories that have a skill today and a dashed border on the fifteen that do not.
 It draws 33 of the 41 dependencies, because an arrow that a longer path implies is left out.
 Each arrow reads "builds on", and the base skills sit at the bottom.
 
@@ -341,7 +339,7 @@ The 15-line card and the ST-6 threshold are proposals to tune on the running exa
 - **The agent ignores a "Builds on" link.** Nothing enforces it; a skill body naming another skill is a pattern that works in practice and is not documented behaviour (unverified). Fallback: the card carries the minimum, and option B guarantees the parent is installed.
 - **A card drifts from the library.** A card is prose about an API that changes. Fallback: a card names only symbols in the repository's capability index, and ST-2 fails when one disappears (proposed).
 - **Cross-repository sources are pinned differently from the submodules.** The marketplace takes a `ref` or `sha` per source, whose syntax was not checked (unverified). Fallback: the marketplace tracks each repository's default branch, and skills describe the latest release.
-- **The listing budget.** Skill descriptions share a budget of 1% of the context window. The eight existing descriptions run 577 to 883 characters for the four measured. Fallback: shorten descriptions before adding rung-level skills.
+- **The listing budget.** Skill descriptions share a budget of 1% of the context window. The existing descriptions run 577 to 883 characters for the four measured. Fallback: shorten descriptions before adding rung-level skills.
 - **Fifteen nodes are missing.** A tree with gaps sends the agent to an `AGENTS.md` instead. Fallback: the block falls back to the card alone, as for gauss_flows in option A.
 
 (st-built)=
@@ -426,7 +424,7 @@ ST-6 has no evaluation beyond the two runs recorded in jejagents#6.
 
 - [x] `feat(scripts): emit each skill's builds-on block and plugin dependencies from the dependency graph` — the generator and gates ST-1, ST-2 and ST-4
 - [x] `feat(plugins): a geostack marketplace that lists every repository's plugin` — option B and gate ST-5
-- [ ] `docs(skills): a contract card for each of the eight repositories with a skill` — bottom-up, gaussx first; done for gaussx, finitevolX, geonnax, kernellib, spectraldiffx and xtremax, and geotoolz and pyrox wait on their per-package skills, which the generator now supports (#197)
+- [ ] `docs(skills): a contract card for each of the seven repositories with a skill` — bottom-up, gaussx first; done for gaussx, finitevolX, geonnax, kernellib and spectraldiffx, and geotoolz and pyrox wait on their per-package skills, which the generator now supports (#197)
 - [ ] `[EPIC] a use skill for each of the fifteen repositories without one` — bottom-up by tier: functax, pipekit and gauss_flows first
 - [ ] `[Design] capstone skills for the case studies` — which jobs get a skill and what they are called
 

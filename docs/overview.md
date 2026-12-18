@@ -179,7 +179,7 @@ The `LEVEL_NAMES` of pipekit-evaluate call L2 "gap-filled observations", whereas
 
 ```{figure} images/overview/lifecycle_engineering.svg
 :label: fig-lifecycle-engineering
-:alt: The same six levels across the top. Below, a compute row names what performs the step into each level (radtrax at L2, GeoML at L3, GeoModels with data assimilation at L4, xtremax at L5), then rows for compose (pipekit, all levels), transform (geoops, xrtoolz), patch (geopatcher), carry (GeoTensor, xarray), read (georeader, xrreader), index (geocatalog, geocatalog.states) and store (geocloud, all levels), split by a dashed line where the carrier switches from GeoTensor to xarray.
+:alt: The same six levels across the top. Below, a compute row names what performs the step into each level (radtrax at L2, GeoML at L3, GeoModels with data assimilation at L4, pyrox-xtreme at L5), then rows for compose (pipekit, all levels), transform (geoops, xrtoolz), patch (geopatcher), carry (GeoTensor, xarray), read (georeader, xrreader), index (geocatalog, geocatalog.states) and store (geocloud, all levels), split by a dashed line where the carrier switches from GeoTensor to xarray.
 :width: 100%
 
 **The data lifecycle, engineering axis.**
@@ -191,7 +191,7 @@ stores it, switching carrier from GeoTensor to xarray between L2 and L3.
 
 **The engineering axis** runs top to bottom, from computing a level down to storing it, and it maps every level to the GeoStack tool that handles it.
 
-- **Compute:** what performs the step into each level. radtrax retrieves (L1 → L2). GeoML grids and gap-fills (L2 → L3: pyrox, kernellib, the optimal interpolation of vardax). GeoModels with data assimilation model and assimilate (L3 → L4: somax and plumax with filterax and vardax), which is the inner loop of {numref}`fig-modeling-cycle`. Lastly, xtremax derives extremes (L4 → L5).
+- **Compute:** what performs the step into each level. radtrax retrieves (L1 → L2). GeoML grids and gap-fills (L2 → L3: pyrox, kernellib, the optimal interpolation of vardax). GeoModels with data assimilation model and assimilate (L3 → L4: somax and plumax with filterax and vardax), which is the inner loop of {numref}`fig-modeling-cycle`. Lastly, pyrox-xtreme derives extremes (L4 → L5).
 - **Compose:** `pipekit` wires every level into operator graphs, cycles and training loops, whatever the carrier.
 
 The rows below split where the {term}`carrier` changes:
@@ -423,7 +423,7 @@ A package only imports from the layers below it, so there are no circular depend
 5. **spectraldiffx** and **gridax** own discretisations (spectral and finite-volume operators, no physics).
 6. **pyrox** owns GP and Bayesian NN building blocks for NumPyro. Its pipekit surface (`KrigingOperator`) only lives in `pyrox.adapters.pipekit`.
 7. **filterax** owns ensemble Kalman methods and **vardax** owns 3D/4D-Var. Each one only exposes an `AnalysisStep` through `adapters/pipekit.py`.
-8. **gauss_flows** owns Gaussianization and normalizing flows, and **xtremax** owns extreme-value and point-process models. Neither imports pipekit outside an adapter.
+8. **gauss_flows** owns Gaussianization and normalizing flows, and **pyrox-xtreme**, a package of pyrox, owns extreme-value and point-process models. Neither imports pipekit outside an adapter.
 
 (sec-walkthrough)=
 ## Walkthrough: methane attribution
@@ -592,7 +592,7 @@ This layer is pure math with no domain knowledge, and all of it is `eqx.Module`-
 | `vardax` | Learnable variational DA (3D- and 4D-Var) |
 | `filterax` | Differentiable ensemble Kalman methods |
 | `gauss_flows` | Rotation-based Gaussianization and normalizing flows |
-| `xtremax` | Extreme-value and point-process models; computes the L5 extremes |
+| `pyrox-xtreme` | Extreme-value and point-process models, a package of pyrox; computes the L5 extremes |
 
 The adapter of each library (`*.adapters.pipekit`) makes it composable into pipekit pipelines, whereas the core never imports pipekit. See the [filterax example](#ex-filterax).
 :::
@@ -719,7 +719,7 @@ Each phase produces packages which are useful on their own ([](#tbl-phases)).
 | Phase | Scope | Status | Time |
 |---|---|---|---|
 | 1 | GeoNumerics: gaussx (v0.0.6), spectraldiffx, gridax | gaussx done; the rest drafts | ongoing |
-| 2 | GeoML: geonnax, kernellib, pyrox, filterax, vardax, gauss_flows, xtremax | in progress | each at its own pace |
+| 2 | GeoML: geonnax, kernellib, pyrox, filterax, vardax, gauss_flows | in progress | each at its own pace |
 | 3 | GeoModels: somax, plumax, radtrax | some done | project-driven |
 | 4 | Pipeline framework | **current focus** | ~3–4 months |
 | 5 | Evaluation, benchmarks and cycle discipline | next | ~2 months |

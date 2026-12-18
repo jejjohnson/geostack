@@ -63,7 +63,7 @@ and store the data along the way, with the carrier switching from GeoTensor
 to xarray between L2 and L3.
 
 <p align="center">
-  <img alt="The data lifecycle, engineering axis: the library that computes the step into each level (radtrax, GeoML, GeoModels with data assimilation, xtremax), and the libraries that compose, transform, patch, carry, read, index and store the data across L0 to L5" src="docs/images/overview/lifecycle_engineering.svg" width="100%">
+  <img alt="The data lifecycle, engineering axis: the library that computes the step into each level (radtrax, GeoML, GeoModels with data assimilation, pyrox-xtreme), and the libraries that compose, transform, patch, carry, read, index and store the data across L0 to L5" src="docs/images/overview/lifecycle_engineering.svg" width="100%">
 </p>
 
 That engineering is what lets the modeling cycle improve: with every level

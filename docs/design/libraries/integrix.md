@@ -92,7 +92,7 @@ integrix in one picture: one integral, three operations. The source is `integrix
 
 ## Modules and boundaries
 
-Six modules: one per operation, plus adaptivity, adjoints and probability. integrix owns the machinery, not the domains: spectral responses stay in radtrax and plumax, mass enhancement in plumax and exceedance events in xtremax; they pass in weights, measures or integrands.
+Six modules: one per operation, plus adaptivity, adjoints and probability. integrix owns the machinery, not the domains: spectral responses stay in radtrax and plumax, mass enhancement in plumax and exceedance events in pyrox-xtreme; they pass in weights, measures or integrands.
 
 | Module | Owns | Comes from |
 | --- | --- | --- |
