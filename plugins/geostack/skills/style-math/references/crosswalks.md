@@ -44,6 +44,7 @@ Write the standard form on the right; quote the classic letter only when citing 
 | $`\mathbf{A}`$ | $`\mathbf{J}_{\hat{x}} = \mathbf{G} \mathbf{H}`$ | $`\mathbb{R}^{D_x \times D_x}`$ | averaging kernel |
 | $`\hat{\mathbf{S}}`$ | $`\boldsymbol{\Sigma}_{x \mid y}`$ | $`\mathbb{R}^{D_x \times D_x}`$ | posterior covariance |
 | $`\mathbf{t}`$ (Thompson et al. 2015; Foote et al. 2020) | $`\mathbf{a}`$ | $`\mathbb{R}^{N_{\mathcal{S}_y}}`$ | matched-filter target signature, the unit absorption spectrum |
+| $`a = 10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}}`$ (radiative-transfer texts, positive, with $`\exp(-\alpha a)`$) | $`a = -10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}}`$ | $`\mathbb{R}^{N_{\mathcal{S}_y}}`$ | the same spectrum with the sign inside: $`a = \partial \ln y / \partial \alpha \le 0`$, so the plume factor is $`\exp(\alpha a)`$ |
 
 ## Sparse and variational GPs
 
