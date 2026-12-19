@@ -63,4 +63,4 @@ The matched filter is generalised least squares with a one-column Jacobian, per 
 
 Here $`\mathbf{y}_n, \boldsymbol{\mu}_y, \mathbf{J}_h \in \mathbb{R}^{N_{\mathcal{S}_y}}`$ (spectrum, background mean, Jacobian), $`\boldsymbol{\Sigma}_y \in \mathbb{R}^{N_{\mathcal{S}_y} \times N_{\mathcal{S}_y}}`$ and $`\hat{\alpha}_n \in \mathbb{R}`$.
 The Jacobian is built from the unit absorption spectrum $`\mathbf{a}`$, and depends on what $`\mathbf{y}`$ is: $`\mathbf{J}_h = \mathbf{a}`$ on a log-radiance cube, $`\mathbf{J}_h = \boldsymbol{\mu}_y \odot \mathbf{a}`$ on a radiance cube; the page says which.
-A page that derives $`\mathbf{a}`$ builds it as $`a(\lambda) = -10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}}(\lambda)`$, times the air-mass factor for a slant or two-way path.
+A page that derives $`\mathbf{a}`$ builds it as $`a(\lambda) = -10^{-6} n_\text{air} \sigma_{\mathrm{CH_4}}(\lambda)`$, times the air-mass factor for a slant or two-way path, with $`n_\text{air}`$ in molecule m⁻³ and $`\sigma_{\mathrm{CH_4}}`$ in m² molecule⁻¹ (the tabulated cm² value times 10⁻⁴), so that $`a`$ comes out in (ppm·m)⁻¹.
