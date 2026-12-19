@@ -34,7 +34,7 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 | --- | --- | --- |
 | $`\boldsymbol{\mu}`$ | mean of a distribution | $`\boldsymbol{\mu}_x`$ |
 | bar | sample average | $`\bar{\mathbf{x}}_k = \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} \mathbf{x}^{(e)}_k`$ |
-| hat | estimate from data; the text names the estimator | $`\hat{\mathbf{x}}_{k \mid k}`$, $`\hat{\boldsymbol{\Sigma}}_{x,k}`$ |
+| hat | estimate from data; the text names the estimator. A fitted function is one too, so an emulator of the simulator $`f`$ is $`\hat{f}`$ | $`\hat{\mathbf{x}}_{k \mid k}`$, $`\hat{\boldsymbol{\Sigma}}_{x,k}`$, $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}_\text{emu})`$ |
 | tilde | perturbation or anomaly | $`\tilde{\mathbf{x}}^{(e)}_k = \mathbf{x}^{(e)}_k - \bar{\mathbf{x}}_k`$ |
 | prime | a second argument only | $`k(\mathbf{x}, \mathbf{x}')`$ |
 
@@ -79,7 +79,7 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 | kernel integral operator | function to function | $`\mathcal{K}[z](\mathbf{s}) = \int_\Omega k(\mathbf{s}, \mathbf{s}') z(\mathbf{s}') \mathrm{d}\mathbf{s}'`$ |
 | Fourier transform | function to function on $`\mathcal{W}_s`$ | $`\mathfrak{F}[z](\boldsymbol{\kappa})`$, inverse $`\mathfrak{F}^{-1}`$ |
 
-- An operator with a role keeps the role letter and adds parameters: a learned emulator is $`\mathcal{F}[x; \boldsymbol{\theta}]`$, a learned observation operator $`\mathcal{H}[x; \boldsymbol{\theta}]`$. $`\mathcal{G}`$ and $`g`$ are only for learned operators and maps with no role.
+- An emulator of a vector map $`f`$ is $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}_\text{emu})`$, visibly apart from the simulator. An operator on fields with a role keeps the role letter and adds parameters: a learned dynamics operator is $`\mathcal{F}[x; \boldsymbol{\theta}]`$, a learned observation operator $`\mathcal{H}[x; \boldsymbol{\theta}]`$. $`\mathcal{G}`$ and $`g`$ are only for learned operators and maps with no role.
 - Function spaces are named after their variable: $`u \in \mathcal{U}`$, $`x \in \mathcal{X}`$, $`y \in \mathcal{Y}`$, $`z \in \mathcal{Z}`$. A neural operator is $`\mathcal{G}: \mathcal{U} \to \mathcal{X}`$, evaluated as $`\mathcal{G}[u; \boldsymbol{\theta}](\mathbf{s})`$ or on a grid as $`\mathcal{G}[u; \boldsymbol{\theta}](\mathbf{S}_x)`$.
 - Sensors, where an input function is sampled, are a discrete set $`\Omega_u \subset \Omega`$ with $`N_{\Omega_u}`$ points.
 - Hidden fields are latents with a layer superscript, $`z^{(l)}(\mathbf{s}) \in \mathbb{R}^{N_{\mathcal{V}_z}}`$, $`l = 0, \ldots, N_\text{layer}`$; per-point channels are variables per point, so on a grid $`D_z = N_{\Omega_x} N_{\mathcal{V}_z}`$. Layer operators are $`\mathcal{G}^{(l)}`$ and weights $`\mathbf{W}^{(l)}`$; the activation $`\sigma`$ is declared per page.

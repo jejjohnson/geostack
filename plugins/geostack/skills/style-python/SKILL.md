@@ -44,7 +44,9 @@ from jaxtyping import Array, Bool, Float, PRNGKeyArray
 | --- | --- | --- |
 | `sample` | $`N = \vert \mathcal{D} \vert`$ | independent data pairs |
 | `test` | $`M`$ | test inputs |
-| `member` | $`N_{\mathcal{E}}`$ | ensemble members, Monte Carlo draws |
+| `member` | $`N_{\mathcal{E}}`$ | ensemble members: runs of a model from perturbed starts or parameters |
+| `draw` | $`N_\text{draw}`$ | samples of a distribution (posterior draws, a bootstrap) |
+| `input` | $`D_x`$ | coordinates of an input x that is not a state, such as a GP's inputs |
 | `batch`, `patch`, `tile` | $`N_\text{batch}`$, $`N_\text{patch}`$, $`N_\text{tile}`$ | pieces of a dataset or domain |
 | `time` | $`N_{\mathcal{T}_x}`$ | model time steps |
 | `cell` | $`N_{\Omega_x}`$ | grid cells where the state lives |
@@ -108,7 +110,7 @@ with install_import_hook("radtrax", "beartype.beartype"):
 ## 7. Comments
 
 - Comments go above the line, never beside it.
-- A unicode equation above each mathematical operation, in the notation of `style-math`: `# Λ_x|y = Hᵀ Λ_ε H + Λ_x`. Which characters to use is in that skill's `references/targets.md`.
+- A unicode equation above each mathematical operation, in the notation of `style-math`: `# Λ_x∣y = Hᵀ Λ_ε H + Λ_x` (conditioning is ∣, U+2223; letter subscripts are ASCII, Unicode only for digits). Which characters to use is in that skill's `references/targets.md`.
 - Step headers split a long function into stages: `# --- whiten ---`.
 - Elsewhere, comments say *why*, never *what*.
 

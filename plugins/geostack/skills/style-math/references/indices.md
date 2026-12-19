@@ -21,14 +21,14 @@ The set's own subscript names the variable that lives on it, which tells a state
 | Fourier, space | wavenumber $`\boldsymbol{\kappa} \in \mathbb{R}^{D_s}`$ | $`\mathcal{W}_s`$ | $`\mathcal{W}_{s,x}`$ (wavenumbers resolved on $`\Omega_x`$) | $`N_{\mathcal{W}_{s,x}}`$ | $`n`$ |
 | Fourier, time | angular frequency $`\omega \in \mathbb{R}`$ | $`\mathcal{W}_t`$ | $`\mathcal{W}_{t,x}`$ | $`N_{\mathcal{W}_{t,x}}`$ | $`k`$ |
 | variables | — | — | $`\mathcal{V}_x`$ (e.g. CH₄, wind u, wind v) | $`N_{\mathcal{V}_x}`$ | $`v`$ |
-| ensemble | — | — | $`\mathcal{E}`$ (members or Monte Carlo draws) | $`N_{\mathcal{E}}`$ | $`e`$ |
+| ensemble | — | — | $`\mathcal{E}`$ (members, runs of a model) | $`N_{\mathcal{E}} = \vert \mathcal{E} \vert`$ | $`e`$ |
 | training data | — | — | $`\mathcal{D}`$ (independent pairs) | $`N`$ | $`n`$ |
 | test inputs | — | — | — | $`M`$ | $`m`$ |
 
 A vector's size is the product over the axes it spans: $`D_x = N_{\Omega_x} N_{\mathcal{V}_x}`$; a hyperspectral observation has $`D_y = N_{\Omega_y} N_{\mathcal{S}_y}`$, with entries $`y_{n,c}`$.
 Stacked coordinates are $`\mathbf{S}_x \in \mathbb{R}^{N_{\Omega_x} \times D_s}`$.
-Wavenumber is $`\boldsymbol{\kappa}`$ so that $`k`$ stays a time index and a kernel. Viewing and solar angles are inputs in $`\mathbf{u}`$, not an axis.
-Wavelength owns $`\lambda`$, so eigenvalues of a covariance are written as the variances along each direction, $`\boldsymbol{\Sigma}_x = \boldsymbol{\Phi} \mathrm{diag}(\boldsymbol{\sigma}^2) \boldsymbol{\Phi}^\top`$ with $`\boldsymbol{\sigma}^2 \in \mathbb{R}^{D_z}_{\ge 0}`$, and general eigenvalues as $`\gamma_d`$.
+Wavenumber is $`\boldsymbol{\kappa}`$ so that $`k`$ stays a time index and a kernel. A bare $`\kappa`$ is only ever the wavenumber: a condition number is $`\kappa(\mathbf{A})`$, always with its argument. Viewing and solar angles are inputs in $`\mathbf{u}`$, not an axis.
+Wavelength owns $`\lambda`$, so eigenvalues of a covariance are written as the variances along each direction, $`\boldsymbol{\Sigma}_x = \boldsymbol{\Phi} \mathrm{diag}(\boldsymbol{\sigma}^2) \boldsymbol{\Phi}^\top`$ with $`\boldsymbol{\sigma}^2 \in \mathbb{R}^{D_z}_{\ge 0}`$, and a general eigenvalue is declared on its page ($`\gamma_d`$ only where no step size appears, since $`\gamma`$ is the step size).
 Two sets for one variable get a word label: $`\Omega_{x,\text{coarse}}`$, $`\Omega_{x,\text{fine}}`$.
 Explicit names are the default. A page with one set of a kind may declare a short form once, such as $`N_\Omega \equiv N_{\Omega_x}`$ or $`T \equiv N_{\mathcal{T}_x}`$.
 
@@ -60,7 +60,8 @@ Use real time stamps ($`k`$ and $`t_k`$) whenever steps are irregular or observa
 | Word | Meaning | Write | Count |
 | --- | --- | --- | --- |
 | sample | one observed data pair | $`(\mathbf{x}_n, \mathbf{y}_n) \in \mathcal{D}`$ | $`N = \vert \mathcal{D} \vert`$ |
-| member | one draw from a distribution or model: ensemble member, Monte Carlo draw, deep-ensemble model $`\boldsymbol{\theta}^{(e)}`$ | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | $`N_{\mathcal{E}}`$ |
+| member | one run of a model: ensemble member, deep-ensemble model $`\boldsymbol{\theta}^{(e)}`$ | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | $`N_{\mathcal{E}} = \vert \mathcal{E} \vert`$ |
+| draw | one sample of a distribution (posterior draws, a bootstrap); many, cheap and read as a whole | a parenthesised superscript declared on its page | $`N_\text{draw}`$ |
 | batch | the samples used at optimiser iteration $`i`$ | $`\mathcal{D}^{(i)} \subset \mathcal{D}`$ | $`N_\text{batch}`$ |
 | tile | a piece of a partition of space; tiles cover $`\Omega_x`$ without overlap | $`\Omega_x^{(r)}`$ | $`N_\text{tile}`$ |
 | patch | a sub-region of space that may overlap others (training crop, local analysis domain) | $`\Omega_x^{(p)} \subset \Omega_x`$ | $`N_\text{patch}`$ |

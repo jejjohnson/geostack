@@ -84,13 +84,15 @@ Code comments carry the equation above the line that computes it (`style-python`
 | `\mid`, `\Vert` | ∣, ‖ | `\star`, `\dagger`, `\to`, `\mapsto` | ⋆, †, →, ↦ |
 | `\hat{x}`, `\bar{x}`, `\tilde{x}`, `\dot{x}` | x̂, x̄, x̃, ẋ | `\times`, `\infty` | ×, ∞ |
 
-- Subscripts: Unicode only for digits and the letters that exist (ₙ ₖ ₜ ₓ ₑ ᵢ ⱼ); otherwise ASCII, `Σ_ε`, `x_obs`, `μ_x`. Never ᵧ, which is a Greek gamma, not a y.
+- Subscripts: Unicode only for digits (x₀, t₁); every letter subscript is ASCII, `Σ_x`, `Σ_y`, `Σ_xy`, `x_obs`, so a family keeps one spelling (there is no subscript y). Never ᵧ, which is a Greek gamma, not a y.
+- Conditioning is ∣ (U+2223) in comments and docstrings too, never the ASCII pipe, which is the bar of |A|.
+- A size is `N_` then the set's own letter and its subscript, with no underscore between them: `N_Ωx`, `N_𝒮y`, `N_ℰ`.
 - No mathematical bold characters (𝐱, 𝚺): monospace fonts and terminals draw them unreliably.
 - Code identifiers stay ASCII and descriptive (`style-python`); the Unicode lives in comments and docstrings only.
 - ruff's RUF001–RUF003 flag ∣, ℝ, ℓ and ℍ (entropy) as confusable characters. Add them to `allowed-confusables` under `[tool.ruff.lint]` (gaussx does) rather than falling back to ASCII `|`.
 
 ```python
-# Λ_x|y = Hᵀ Λ_ε H + Λ_x
+# Λ_x∣y = Hᵀ Λ_ε H + Λ_x
 # → (D_x, D_x)
 posterior_precision = gauss_newton_term + prior_precision
 ```
@@ -104,4 +106,4 @@ posterior_precision = gauss_newton_term + prior_precision
 - An mkdocs site (`mkdocs` 1.6.1, `pymdownx` 10.21) with `arithmatex` kept all 12 expressions as maths and every table row at two cells.
 - GitHub itself was not posted to; its rules come from `gh-issue` and the MathJax check above.
 
-Approved for ensemble methods (gaussx `_inference`): ℰ the ensemble and |ℰ| its size, 𝒥 the cost, ζ multiplicative inflation, Λ_w, Σ_w and w̄ for ETKF weight space, H̃ observation anomalies, φ and ϑ latitude and longitude. All are in ruff `allowed-confusables` where gaussx uses them.
+Approved for ensemble methods (gaussx `_inference`): ℰ the ensemble and N_ℰ its size, 𝒥 the cost, c_infl multiplicative inflation, Λ_w, Σ_w and w̄ for ETKF weight space, H̃ observation anomalies, φ latitude and λ longitude. All are in ruff `allowed-confusables` where gaussx uses them.

@@ -11,10 +11,10 @@ The six-step cycle is the journey from research to production. It is the third o
 
 ## 1. The setting
 
-Let $`\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}`$ be the quantity we want (an emission rate, a model state), $f$ the physical forward model, $h$ the observation operator, $`\mathbf{y} \in \mathbb{R}^{D_y}`$ the observations and $`\boldsymbol{\varepsilon} \in \mathbb{R}^{D_y}`$ their error. In the cycle $`\boldsymbol{\theta}`$ stands for whatever is inferred, the state included.
+Let $`\mathbf{x} \in \mathbb{R}^{D_x}`$ be the state and $`\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}`$ the parameters, constant over the window, $f$ the physical forward model, $h$ the observation operator, $`\mathbf{y} \in \mathbb{R}^{D_y}`$ the observations and $`\boldsymbol{\varepsilon} \in \mathbb{R}^{D_y}`$ their error. What is inferred is $`\mathbf{x}`$, $`\boldsymbol{\theta}`$ or both, and the page says which: a plume's emission rate, constant over the window, is a $`\boldsymbol{\theta}`$; a sea-surface height map that evolves is an $`\mathbf{x}`$.
 
 ```math
-\mathbf{y} = h(f(\boldsymbol{\theta})) + \boldsymbol{\varepsilon}
+\mathbf{y} = h(f(\mathbf{x}; \boldsymbol{\theta})) + \boldsymbol{\varepsilon}
 ```
 
 ```math
@@ -25,21 +25,21 @@ Let $`\boldsymbol{\theta} \in \mathbb{R}^{D_\theta}`$ be the quantity we want (a
 
 | Step | What it is | Trained on | Reference it must reproduce | Lives in |
 |---|---|---|---|---|
-| 1 · Simple model | $f$ and $h$, which can be run forward to draw pairs $`(\boldsymbol{\theta}, \mathbf{y})`$ | nothing | — | GeoModels (somax, plumax, radtrax) |
-| 2 · Model-based inference | the posterior $`p(\boldsymbol{\theta} \mid \mathbf{y}) \propto p(\mathbf{y} \mid \boldsymbol{\theta}) p(\boldsymbol{\theta})`$ by a classical method | nothing | none of the other steps; it is the **oracle** for the steps after it | `pipekit-cycle.DACycle` with classical analysis steps (filterax, vardax, pyrox) |
-| 3 · Emulator | $`\hat{f}(\cdot; \boldsymbol{\theta}_\text{emu})`$, fitted to $f$ | step-1 simulations | step 1, the simulator | `pipekit-train.SimulationDataset`, registered in `pipekit-experiment.ModelRegistry` |
+| 1 · Simple model | $f$ and $h$, which can be run forward to draw pairs $`((\mathbf{x}, \boldsymbol{\theta}), \mathbf{y})`$ | nothing | — | GeoModels (somax, plumax, radtrax) |
+| 2 · Model-based inference | the posterior $`p(\mathbf{x}, \boldsymbol{\theta} \mid \mathbf{y}) \propto p(\mathbf{y} \mid \mathbf{x}, \boldsymbol{\theta}) p(\mathbf{x}, \boldsymbol{\theta})`$ by a classical method | nothing | none of the other steps; it is the **oracle** for the steps after it | `pipekit-cycle.DACycle` with classical analysis steps (filterax, vardax, pyrox) |
+| 3 · Emulator | $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}, \boldsymbol{\theta}_\text{emu})`$, fitted to $f$ (a hat, because a fitted function is an estimate) | step-1 simulations | step 1, the simulator | `pipekit-train.SimulationDataset`, registered in `pipekit-experiment.ModelRegistry` |
 | 4 · Emulator-based inference | step 2 with $`\hat{f}`$ in place of $f$ | nothing new | step 2, the oracle | `pipekit-cycle.DACycle` with `NeuralForward` |
-| 5 · Amortized inference | a conditional density $`q(\boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu})`$ that maps observations straight to an approximate posterior | step-1 simulations | step 2, the oracle | pipekit-train with gauss_flows or pyrox |
+| 5 · Amortized inference | a conditional density $`q(\mathbf{x}, \boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu})`$ that maps observations straight to an approximate posterior | step-1 simulations | step 2, the oracle | pipekit-train with gauss_flows or pyrox |
 | 6 · Improve | rerun, compare row by row, change one step | — | the step before | `pipekit-evaluate.Benchmark`, with lineage in pipekit-experiment |
 
 The emulator and the amortized map are fitted by
 
 ```math
-\boldsymbol{\theta}_\text{emu}^\star = \mathrm{argmin}_{\boldsymbol{\theta}_\text{emu}} \ \mathbb{E}_{\boldsymbol{\theta} \sim p(\boldsymbol{\theta})} \left[ \Vert f(\boldsymbol{\theta}) - \hat{f}(\boldsymbol{\theta}; \boldsymbol{\theta}_\text{emu}) \Vert_2^2 \right]
+\boldsymbol{\theta}_\text{emu}^\star = \mathrm{argmin}_{\boldsymbol{\theta}_\text{emu}} \ \mathbb{E}_{(\mathbf{x}, \boldsymbol{\theta}) \sim p(\mathbf{x}, \boldsymbol{\theta})} \left[ \Vert f(\mathbf{x}; \boldsymbol{\theta}) - \hat{f}(\mathbf{x}; \boldsymbol{\theta}, \boldsymbol{\theta}_\text{emu}) \Vert_2^2 \right]
 ```
 
 ```math
-\boldsymbol{\nu}^\star = \mathrm{argmin}_{\boldsymbol{\nu}} \ \mathbb{E}_{(\boldsymbol{\theta}, \mathbf{y}) \sim p(\boldsymbol{\theta}, \mathbf{y})} \left[ -\log q(\boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu}) \right]
+\boldsymbol{\nu}^\star = \mathrm{argmin}_{\boldsymbol{\nu}} \ \mathbb{E}_{(\mathbf{x}, \boldsymbol{\theta}, \mathbf{y}) \sim p(\mathbf{x}, \boldsymbol{\theta}, \mathbf{y})} \left[ -\log q(\mathbf{x}, \boldsymbol{\theta} \mid \mathbf{y}; \boldsymbol{\nu}) \right]
 ```
 
 Moving right, the cost of a query falls from hours to milliseconds, because the training cost is paid once, up front.
@@ -70,7 +70,7 @@ This is the rule that pipekit-evaluate's benchmark ladder ships, and the report 
 
 ## 5. The same six steps as distributions
 
-Read with functions, the cycle starts from a deterministic model. Read with distributions, that model is one special case. Here $`\mathbf{x}`$ is the state and $`\boldsymbol{\theta}`$ the physical parameters.
+Read with functions, the cycle starts from a deterministic model. Read with distributions, that model is one special case. As in §1, $`\mathbf{x}`$ is the state and $`\boldsymbol{\theta}`$ the physical parameters.
 
 | Step | As a distribution |
 |---|---|
