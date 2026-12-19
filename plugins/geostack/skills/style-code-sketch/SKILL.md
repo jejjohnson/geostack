@@ -18,8 +18,10 @@ This skill adds only what a sketch needs beyond real code: a sketch states its s
 The block opens with one comment naming every dimension and its size, if known:
 
 ```python
-# Shapes: N_Ωx = 1,600 grid cells; N_Ωy observed cells; N_Sy = 12 channels
+# Shapes: N_Ωx = 1,600 grid cells; N_Ωy observed cells; N_𝒮y = 12 channels
 ```
+
+A size is N_ then the set's own letter and its subscript, with no underscore between them (`N_Ωx`, `N_𝒮y`), so the header matches the maths N_{𝒮_y}.
 
 A dimension keeps its name in every block of a page; rename on collision.
 Header names are the maths sizes of `style-math` (`references/indices.md`), and each has a matching jaxtyping dim in the table of `style-python` §3.

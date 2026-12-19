@@ -14,7 +14,7 @@
 
 | Object | Write | Shape |
 | --- | --- | --- |
-| hyperparameters, components of $`\boldsymbol{\theta}`$ | kernel variance $`\sigma_k^2`$, noise variance $`\sigma_\varepsilon^2`$, lengthscale $`\ell`$ or $`\boldsymbol{\ell}`$ (ARD) | $`\mathbb{R}_{>0}`$, $`\mathbb{R}^{D_x}_{>0}`$ |
+| hyperparameters, named components of $`\boldsymbol{\theta}`$ (a value set by hand is a word-labelled constant instead) | kernel variance $`\sigma_k^2`$, noise variance $`\sigma_\varepsilon^2`$, lengthscale $`\ell`$ or $`\boldsymbol{\ell}`$ (ARD) | $`\mathbb{R}_{>0}`$, $`\mathbb{R}^{D_x}_{>0}`$ |
 | named kernels, composition | $`k_\text{RBF}`$, $`k_\text{Matérn-3/2}`$; $`k_1 + k_2`$, $`k_1 k_2`$ | — |
 | stationary, isotropic | $`k(\mathbf{x} - \mathbf{x}')`$, $`k(\Vert \mathbf{x} - \mathbf{x}' \Vert_2)`$ | — |
 | function values | $`\mathbf{f} = f(\mathbf{X})`$, $`\mathbf{f}_* = f(\mathbf{X}_*)`$ | $`\mathbb{R}^{N}`$, $`\mathbb{R}^{M}`$ |
@@ -23,7 +23,7 @@
 | inducing set | $`\mathcal{I}`$; $`\mathbf{X}_{\mathcal{I}}`$, $`\mathbf{f}_{\mathcal{I}}`$; $`\mathbf{K}_{\mathcal{I}\mathcal{I}}`$, $`\mathbf{K}_{X\mathcal{I}}`$ | $`\mathbb{R}^{N_{\mathcal{I}} \times D_x}`$, $`\mathbb{R}^{N_{\mathcal{I}}}`$ |
 | low-rank (Nyström) matrix | $`\mathbf{Q}_{XX} = \mathbf{K}_{X\mathcal{I}} \mathbf{K}_{\mathcal{I}\mathcal{I}}^{-1} \mathbf{K}_{\mathcal{I}X}`$ | $`\mathbb{R}^{N \times N}`$ |
 | variational distribution | $`q(\mathbf{f}_{\mathcal{I}}; \boldsymbol{\nu}) = \mathcal{N}(\boldsymbol{\mu}_{\mathcal{I}}, \boldsymbol{\Sigma}_{\mathcal{I}})`$, $`\boldsymbol{\nu} = (\mathbf{X}_{\mathcal{I}}, \boldsymbol{\mu}_{\mathcal{I}}, \mathbf{L}_{\mathcal{I}})`$ | — |
-| Cholesky factor | $`\mathbf{L}_{\mathbf{A}}`$, lower, $`\mathbf{L}_{\mathbf{A}} \mathbf{L}_{\mathbf{A}}^\top = \mathbf{A}`$; $`\mathbf{L}_{\mathcal{I}\mathcal{I}}`$ for $`\mathbf{K}_{\mathcal{I}\mathcal{I}}`$ | shape of $`\mathbf{A}`$ |
+| Cholesky factor | $`\mathbf{L}_{\mathbf{A}}`$, lower, $`\mathbf{L}_{\mathbf{A}} \mathbf{L}_{\mathbf{A}}^\top = \mathbf{A}`$; $`\mathbf{L}_{\mathcal{I}\mathcal{I}}`$ for $`\mathbf{K}_{\mathcal{I}\mathcal{I}}`$. Always subscripted by the matrix it factors: a bold $`\mathbf{L}`$ never stands bare, since an SDE's dispersion is $`\mathbf{L}_\text{c}`$ | shape of $`\mathbf{A}`$ |
 | whitened inducing values | $`\mathbf{f}_{\mathcal{I}} = \mathbf{L}_{\mathcal{I}\mathcal{I}} \mathbf{z}_{\mathcal{I}}`$, $`\mathbf{z}_{\mathcal{I}} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})`$ | $`\mathbb{R}^{N_{\mathcal{I}}}`$ |
 | per-point marginal | $`q(f_n) = \mathcal{N}(\mu_n, \sigma_n^2)`$ | scalars |
 

@@ -45,7 +45,7 @@ These rules hold for any distribution; extremes are one variant. Classic paramet
 | order statistics | $`y_{(1)} \le \ldots \le y_{(N)}`$ | $`\mathbb{R}`$ |
 | marginals, copula | $`F_d(y_d)`$; $`F(\mathbf{y}) = C(F_1(y_1), \ldots, F_D(y_D))`$ | $`C: [0, 1]^D \to [0, 1]`$ |
 | standard normal density, CDF | $`\mathcal{N}(y; 0, 1)`$, $`\Phi(y)`$ | $`\mathbb{R}_{>0}`$, $`[0, 1]`$ |
-| significance level | $`\alpha`$ | $`(0, 1)`$ |
+| significance level | $`\alpha`$; on a detection page, where $`\alpha`$ is the enhancement, the false-alarm probability $`P_\text{FA}`$ | $`(0, 1)`$ |
 
 - $`y'`$ is a dummy draw from the same distribution. The CDF is italic with arguments, so it is never read as the matrix $`\mathbf{F}`$.
 - Survival is never `\bar{F}`, which reads as a sample average; the standard normal density is never $`\phi`$, which is a basis function.
@@ -56,9 +56,9 @@ These rules hold for any distribution; extremes are one variant. Classic paramet
 | Object | Write | In general terms |
 | --- | --- | --- |
 | block maximum of block $`b`$ | $`y_{\text{max},b} = \max_{t \in \mathcal{T}_y^{(b)}} y_t`$, blocks $`\mathcal{T}_y^{(b)}`$ (`indices.md`), count $`N_\text{block}`$ | a draw from $`F = \mathrm{GEV}`$ |
-| GEV, GPD | $`\mathrm{GEV}(\mu, \sigma, \xi)`$, $`\mathrm{GPD}(\sigma_u, \xi)`$ | $`\boldsymbol{\theta} = (\mu, \sigma, \xi)`$ |
+| GEV, GPD | $`\mathrm{GEV}(\mu, \sigma, \xi)`$, $`\mathrm{GPD}(\sigma_\text{thr}, \xi)`$ | $`\boldsymbol{\theta} = (\mu, \sigma, \xi)`$ |
 | shape | $`\xi`$ (Coles) | Hosking's $`\kappa = -\xi`$ has the opposite sign; quote it only when citing |
-| threshold, exceedance rate | $`u`$, $`\rho_u`$ [yr⁻¹] | the intensity letter |
+| threshold, exceedance rate | $`y_\text{thr}`$ (a value of $`y`$, in its units), $`\rho_\text{thr}`$ [yr⁻¹] | the intensity letter; $`u`$ stays the exogenous input, which a model of forced extremes also needs |
 | return period, return level | $`R`$ [years], $`y_R = F^{-1}(1 - 1/R)`$ | a quantile at $`\tau = 1 - 1/R`$ |
 
 ```math
@@ -75,7 +75,7 @@ Here $`\hat{\boldsymbol{\theta}} = (\hat{\mu}, \hat{\sigma}, \hat{\xi})`$ are fi
 | Brownian motion | $`\mathbf{b}(t)`$ | $`\mathbb{R}^{D_b}`$ |
 | Itô SDE | $`\mathrm{d}\mathbf{x}(t) = f(\mathbf{x}(t), t) \mathrm{d}t + \mathbf{L}(\mathbf{x}(t), t) \mathrm{d}\mathbf{b}(t)`$ | $`\mathbf{L} \in \mathbb{R}^{D_x \times D_b}`$ |
 | Brownian increment | $`\Delta \mathbf{b}_k = \mathbf{b}(t_k) - \mathbf{b}(t_{k-1}) \sim \mathcal{N}(\mathbf{0}, \Delta t_k \mathbf{I}_{D_b})`$ | $`\mathbb{R}^{D_b}`$ |
-| Gaussian process | $`f \sim \mathcal{GP}(\mu, k)`$, kernel $`k(\mathbf{x}, \mathbf{x}')`$ | — |
+| Gaussian process | $`f \sim \mathcal{GP}(\mu, k)`$, mean function $`\mu`$ with $`\boldsymbol{\mu}_X = \mu(\mathbf{X})`$, kernel $`k(\mathbf{x}, \mathbf{x}')`$ | — |
 | score, learned score | $`\nabla_{\mathbf{x}} \log p_t(\mathbf{x})`$, $`g_\text{score}(\mathbf{x}, t; \boldsymbol{\theta})`$ | $`\mathbb{R}^{D_x}`$ |
 | point-process intensity | $`\rho(\mathbf{s}, t)`$ | $`\mathbb{R}_{\ge 0}`$ |
 
@@ -91,9 +91,9 @@ A linear time-invariant SDE carries a $`\text{c}`$ subscript (continuous time), 
 | Object | Write | Shape |
 | --- | --- | --- |
 | linear SDE | $`\mathrm{d}\mathbf{x}(t) = \mathbf{F}_\text{c} \mathbf{x}(t) \mathrm{d}t + \mathbf{L}_\text{c} \mathrm{d}\mathbf{b}(t)`$ | $`\mathbf{F}_\text{c} \in \mathbb{R}^{D_x \times D_x}`$, $`\mathbf{L}_\text{c} \in \mathbb{R}^{D_x \times D_b}`$ |
-| white-noise spectral density | $`\mathbf{Q}_\text{c}`$ | $`D_b{\times}D_b`$ |
-| diffusion covariance | $`\mathbf{B}_\text{c} = \mathbf{L}_\text{c} \mathbf{Q}_\text{c} \mathbf{L}_\text{c}^\top`$ | $`D_x{\times}D_x`$ |
-| stationary covariance | $`\boldsymbol{\Sigma}_{x,\infty}`$, solving $`\mathbf{F}_\text{c} \boldsymbol{\Sigma}_{x,\infty} + \boldsymbol{\Sigma}_{x,\infty} \mathbf{F}_\text{c}^\top + \mathbf{B}_\text{c} = \mathbf{0}`$ | $`D_x{\times}D_x`$ |
+| covariance rate of the Brownian motion | $`\boldsymbol{\Sigma}_b`$, with $`\mathbb{E}[\mathrm{d}\mathbf{b} \mathrm{d}\mathbf{b}^\top] = \boldsymbol{\Sigma}_b \mathrm{d}t`$ | $`D_b{\times}D_b`$ |
+| model-noise covariance in continuous time | $`\boldsymbol{\Sigma}_{\eta,\text{c}} = \mathbf{L}_\text{c} \boldsymbol{\Sigma}_b \mathbf{L}_\text{c}^\top`$, which discretises to $`\boldsymbol{\Sigma}_\eta = \int_0^{\Delta t} \exp(\mathbf{F}_\text{c} s) \boldsymbol{\Sigma}_{\eta,\text{c}} \exp(\mathbf{F}_\text{c}^\top s) \mathrm{d}s`$ | $`D_x{\times}D_x`$ |
+| stationary covariance | $`\boldsymbol{\Sigma}_{x,\infty}`$, solving $`\mathbf{F}_\text{c} \boldsymbol{\Sigma}_{x,\infty} + \boldsymbol{\Sigma}_{x,\infty} \mathbf{F}_\text{c}^\top + \boldsymbol{\Sigma}_{\eta,\text{c}} = \mathbf{0}`$ | $`D_x{\times}D_x`$ |
 | discretised transition, model noise | $`\mathbf{F}_t = \exp(\mathbf{F}_\text{c} \Delta t_t)`$, $`\boldsymbol{\Sigma}_{\eta,t} = \boldsymbol{\Sigma}_{x,\infty} - \mathbf{F}_t \boldsymbol{\Sigma}_{x,\infty} \mathbf{F}_t^\top`$ | $`D_x{\times}D_x`$ |
 | linearised drift | $`f(\mathbf{x}, t) \approx \mathbf{F}_{\text{c},t} \mathbf{x} + \mathbf{c}_t`$ | $`\mathbf{c}_t \in \mathbb{R}^{D_x}`$ |
 

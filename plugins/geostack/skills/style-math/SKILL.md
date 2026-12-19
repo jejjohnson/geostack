@@ -97,7 +97,7 @@ The standard state-space model:
 | exogenous input | known or optimised, varies over time or sample, never inferred | $`\mathbf{u}`$ |
 | covariate, forcing | an exogenous input that is given (to a statistical model; to the dynamics) | $`\mathbf{u}`$ |
 | control | an exogenous input that is optimised | $`\mathbf{u}`$ |
-| parameter | constant over time and sample | $`\boldsymbol{\theta}`$ |
+| parameter | constant over time and sample; hyperparameters are named components of θ, a page with a hierarchy names the level (σ_θ), and a value set by hand is a word-labelled constant (α_thr) | $`\boldsymbol{\theta}`$ |
 | variational or encoder parameter | parameters of an approximate posterior or encoder | $`\boldsymbol{\nu}`$ |
 | field | a variable as a function of space and time | $`x(\mathbf{s}, t)`$ |
 
@@ -144,8 +144,8 @@ Cost and loss are calligraphic, which keeps bold $`\mathbf{J}`$ free for Jacobia
 | covariance or precision | one parameterisation per page | $`\Vert \mathbf{r} \Vert^2_{\boldsymbol{\Sigma}_\varepsilon^{-1}}`$ or $`\Vert \mathbf{r} \Vert^2_{\boldsymbol{\Lambda}_\varepsilon}`$ | `linear-algebra.md` |
 | functions, linear maps, operators | $`f`$; $`\mathbf{F}`$; $`\mathcal{F}[x]`$ | $`\mathbf{H}_k = \mathbf{J}_h(\mathbf{x}_{k \mid k-1})`$ | `functions-and-calculus.md` |
 | derivatives | $`\nabla`$ names its variable; $`\Delta`$ is a difference; upright $`\mathrm{d}`$ | $`\nabla_{\boldsymbol{\theta}} \mathcal{L}`$, $`\int_\Omega x \mathrm{d}\mathbf{s}`$ | `functions-and-calculus.md` |
-| decorations | $`\boldsymbol{\mu}`$ distribution mean, bar sample average, hat estimate, tilde anomaly, prime second argument | $`\tilde{\mathbf{x}}^{(e)} = \mathbf{x}^{(e)} - \bar{\mathbf{x}}`$ | `functions-and-calculus.md` |
-| learned maps | word-labelled $`g`$; an operator with a role keeps its letter | $`g_\text{enc}`$, $`\mathcal{F}[x; \boldsymbol{\theta}]`$ | `functions-and-calculus.md` |
+| decorations | $`\boldsymbol{\mu}`$ distribution mean, bar sample average, hat estimate (a fitted function too: an emulator is $`\hat{f}`$), tilde anomaly, prime second argument | $`\tilde{\mathbf{x}}^{(e)} = \mathbf{x}^{(e)} - \bar{\mathbf{x}}`$ | `functions-and-calculus.md` |
+| learned maps | word-labelled $`g`$; an emulator is $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}_\text{emu})`$; an operator on fields with a role keeps its letter | $`g_\text{enc}`$, $`\mathcal{F}[x; \boldsymbol{\theta}]`$ | `functions-and-calculus.md` |
 | losses | $`\mathcal{L}`$ is minimised; a named loss carries its name | $`\mathcal{L}_\text{ELBO} = -\mathrm{ELBO}`$ | `optimisation.md` |
 | kernels | $`k`$ with two arguments; $`\mathbf{K}`$ subscripted by its inputs | $`\mathbf{K}_{X\mathcal{I}}`$ | `kernels.md` |
 | physics | classic symbols, declared in a symbol table, one meaning per page | $`u(\mathbf{s}, t)`$, $`p`$, $`\rho`$ | `geoscience.md` |
@@ -157,7 +157,8 @@ Cost and loss are calligraphic, which keeps bold $`\mathbf{J}`$ free for Jacobia
 | Word | Meaning | Write | Count |
 | --- | --- | --- | --- |
 | sample | one observed data pair | $`(\mathbf{x}_n, \mathbf{y}_n) \in \mathcal{D}`$ | $`N = \vert \mathcal{D} \vert`$ |
-| member | one draw from a distribution or model: ensemble member, Monte Carlo draw, deep-ensemble model $`\boldsymbol{\theta}^{(e)}`$ | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | $`N_{\mathcal{E}}`$ |
+| member | one run of a model: ensemble member, deep-ensemble model $`\boldsymbol{\theta}^{(e)}`$ | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | $`N_{\mathcal{E}}`$ |
+| draw | one sample of a distribution (posterior draws, a bootstrap) | a parenthesised superscript declared on its page | $`N_\text{draw}`$ |
 | batch | the samples used at optimiser iteration $`i`$ | $`\mathcal{D}^{(i)} \subset \mathcal{D}`$ | $`N_\text{batch}`$ |
 | tile | a piece of a partition of space; tiles cover $`\Omega_x`$ without overlap | $`\Omega_x^{(r)}`$ | $`N_\text{tile}`$ |
 | patch | a sub-region of space that may overlap others (training crop, local analysis domain) | $`\Omega_x^{(p)} \subset \Omega_x`$ | $`N_\text{patch}`$ |
@@ -187,6 +188,8 @@ Cost and loss are calligraphic, which keeps bold $`\mathbf{J}`$ free for Jacobia
 | Fourier transform | function to function on $`\mathcal{W}_s`$ | $`\mathfrak{F}[z](\boldsymbol{\kappa})`$, inverse $`\mathfrak{F}^{-1}`$ |
 
 ## 7. References
+
+The notation itself is also kept as data, one `symbol` entry per symbol, in jejjohnson/geoknowledge (`kb/general/symbols/`, `kb/domain/geoscience/`), with the decisions that settled the conflicts between the skills in its `docs/design/knowledge_base_notation.md`. Where this skill and those entries disagree, the entries win and this skill is out of date.
 
 | File | Covers |
 | --- | --- |

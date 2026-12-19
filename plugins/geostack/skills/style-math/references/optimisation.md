@@ -6,7 +6,7 @@ Builds on the cost $`\mathcal{J}(\mathbf{x}; \boldsymbol{\theta})`$ and loss $`\
 
 | Object | Write | Shape |
 | --- | --- | --- |
-| step size on parameters (learning rate), on the state | $`\gamma`$, $`\alpha`$; schedules $`\gamma^{(i)}`$ | $`\mathbb{R}_{>0}`$ |
+| step size on parameters (learning rate), on the state | $`\gamma_\theta`$, $`\gamma_x`$: one letter, the variable in the subscript; schedules $`\gamma_\theta^{(i)}`$ | $`\mathbb{R}_{>0}`$ |
 | regulariser and its weight | $`\mathcal{L}(\boldsymbol{\theta}) + \beta \mathcal{R}(\boldsymbol{\theta})`$ | $`\mathcal{R} \in \mathbb{R}`$, $`\beta \in \mathbb{R}_{\ge 0}`$ |
 | constraints | $`c_\text{eq}(\mathbf{x}) = \mathbf{0}`$, $`c_\text{ineq}(\mathbf{x}) \le \mathbf{0}`$ | $`c: \mathbb{R}^{D_x} \to \mathbb{R}^{D_c}`$ |
 | multiplier of a constraint | $`\mathbf{c}^\dagger`$ | $`\mathbb{R}^{D_c}`$ |
@@ -16,7 +16,7 @@ Builds on the cost $`\mathcal{J}(\mathbf{x}; \boldsymbol{\theta})`$ and loss $`\
 | mixed second derivative | $`\nabla^2_{\mathbf{x}\boldsymbol{\theta}} \mathcal{J}`$, rows $`\mathbf{x}`$, columns $`\boldsymbol{\theta}`$ | $`\mathbb{R}^{D_x \times D_\theta}`$ |
 
 - Problems are written with "s.t." in text: $`\min_{\mathbf{x}} \mathcal{J}(\mathbf{x}) \ \text{s.t.} \ c_\text{eq}(\mathbf{x}) = \mathbf{0}`$.
-- Never $`\eta`$ for a step size (model noise), $`\lambda`$ for a regularisation weight (wavelength), $`\mathcal{L}`$ for a Lagrangian (loss) or $`\epsilon`$ for a tolerance (write $`\mathrm{tol}`$).
+- Never $`\alpha`$ for a step size (significance level, enhancement), $`\eta`$ for a step size (model noise), $`\lambda`$ for a regularisation weight (wavelength), $`\mathcal{L}`$ for a Lagrangian (loss) or $`\epsilon`$ for a tolerance (write $`\mathrm{tol}`$).
 - Regression coefficients are parameters, so they are $`\boldsymbol{\theta}`$.
 - Implicit differentiation of $`\mathbf{x}^\star(\boldsymbol{\theta}) = \mathrm{argmin}_{\mathbf{x}} \mathcal{J}(\mathbf{x}; \boldsymbol{\theta})`$:
 
