@@ -2,6 +2,8 @@
 
 Physical quantities keep their classic symbols; methane retrieval is the geophysics rule applied to one domain.
 
+The symbols themselves (letter, shape, units, code name, what papers write, what never to write) are symbol entries in jejjohnson/geoknowledge, listed on the [Notation page](https://jejjohnson.github.io/geoknowledge/notation) under Geoscience and Methane; this file keeps only the rules for writing them. Where the two disagree, the entries win.
+
 ## Geophysical variables
 
 Physical quantities keep their classic textbook symbols, even where the letter has another role in this standard.
@@ -11,20 +13,7 @@ The collision is handled per page:
 - Every page that uses physics symbols opens with a symbol table giving each symbol, its meaning, shape and units.
 - Within one page a letter has one meaning. If a page needs both the physics and the standard meaning (pressure $`p`$ and a density $`p`$), the standard meaning gets a word label or is written out.
 
-| Quantity | Classic symbol | Shape, units | Collides with |
-| --- | --- | --- | --- |
-| velocity | $`\mathbf{v} = (u, v, w)`$ | $`\mathbb{R}^{D_s}`$, m s⁻¹ | inputs $`\mathbf{u}`$, variable index $`v`$ |
-| temperature, potential temperature | $`T`$, $`\theta`$ | $`\mathbb{R}_{>0}`$, K | count $`T`$, parameters $`\boldsymbol{\theta}`$; transmittance never takes $`T`$ (see below) |
-| pressure | $`p`$ | $`\mathbb{R}_{>0}`$, Pa | densities $`p`$ |
-| air density | $`\rho`$ | $`\mathbb{R}_{>0}`$, kg m⁻³ | intensity $`\rho`$ |
-| geopotential | $`\Phi`$ | $`\mathbb{R}`$, m² s⁻² | basis matrix $`\boldsymbol{\Phi}`$ |
-| sea-surface height, layer thickness | $`\eta`$, $`h`$ | $`\mathbb{R}`$, m | model noise $`\boldsymbol{\eta}`$, observation operator $`h`$ |
-| streamfunction, relative vorticity | $`\psi`$, $`\zeta = \nabla^2 \psi`$ | $`\mathbb{R}`$; m² s⁻¹, s⁻¹ | — ($`\zeta`$ has no other meaning; ensemble inflation is $`c_\text{infl}`$) |
-| potential vorticity, specific humidity | $`q`$ | $`\mathbb{R}`$; s⁻¹, kg kg⁻¹ | approximate density $`q`$ |
-| Coriolis parameter, β-plane | $`f = f_0 + \beta y`$ | $`\mathbb{R}`$, s⁻¹ | dynamics $`f`$, regularisation weight $`\beta`$ |
-| gravity | $`g`$ | $`\mathbb{R}_{>0}`$, m s⁻² | maps $`g_\text{enc}`$, $`g_\text{dec}`$ |
-| longitude, latitude | $`\lambda`$, $`\phi`$ (never $`\vartheta`$) on a page with no spectrum; $`s_\text{lon}`$, $`s_\text{lat}`$ on a page with one (N21) | degrees or radians | wavelength $`\lambda`$, basis functions $`\phi_d`$ |
-| Cartesian coordinates | $`(x, y, z)`$ | m | state, observations, latent |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - Inference objects never take physics letters: the state stays $`\mathbf{x}`$, covariances $`\boldsymbol{\Sigma}`$, parameters $`\boldsymbol{\theta}`$. A physics page that also does inference declares which letters are physics, and prefers $`\mathbf{s} = (s_1, s_2)`$ over $`(x, y)`$ for coordinates whenever $`\mathbf{x}`$ is the state.
 - A spherical-harmonic page that needs the physics angles says so and writes the colatitude as $`\pi/2 - \phi`$; code may name the coordinates `lon` and `lat`.
@@ -32,23 +21,9 @@ The collision is handled per page:
 
 ## Methane remote sensing
 
-Physical quantities keep their classic symbols, under the per-page rules of `geoscience.md`. Retrieval inference objects use this standard only; Rodgers' letters appear only in `crosswalks.md`, for reading papers.
+Physical quantities keep their classic symbols, under the per-page rules of `geoscience.md`. Retrieval inference objects use this standard only; Rodgers' letters appear only as what papers write, in each entry's crosswalk, for reading papers.
 
-| Physical quantity | Write | Shape, units |
-| --- | --- | --- |
-| column-averaged dry mole fraction | $`\mathrm{XCH_4}`$ | $`\mathbb{R}_{>0}`$, ppb |
-| volume mixing ratio, enhancement | $`\mathrm{VMR}`$, $`\Delta \mathrm{VMR}`$ | $`\mathbb{R}`$, ppb or ppm·m |
-| matched-filter enhancement | $`\alpha`$ | $`\mathbb{R}`$, ppm·m |
-| optical depth, increment | $`\tau = \int_0^{s_\text{end}} \beta_\text{ext} \mathrm{d}s`$, $`\Delta \tau`$ | $`\mathbb{R}_{\ge 0}`$ |
-| extinction coefficient | $`\beta_\text{ext}(\lambda, s)`$, splitting as $`\beta_\text{abs} + \beta_\text{sca}`$ | $`\mathbb{R}_{\ge 0}`$, m⁻¹ |
-| path length | $`s_\text{end}`$, the end point of the arc length $`s`$ | $`\mathbb{R}_{>0}`$, m |
-| transmittance | $`\exp(-\tau)`$, no letter; $`T_\text{tr}`$ only where a page tabulates it | $`[0, 1]`$ |
-| absorption cross-section | $`\sigma(\lambda)`$ | $`\mathbb{R}_{>0}`$, cm² molecule⁻¹ |
-| radiance | $`L(\lambda)`$ | $`\mathbb{R}_{\ge 0}`$, W m⁻² sr⁻¹ nm⁻¹ |
-| air-mass factor, integrated mass enhancement, angles | $`\mathrm{AMF}`$, $`\mathrm{IME}`$, $`\mathrm{SZA}`$, $`\mathrm{VZA}`$ | $`\mathbb{R}`$; –, kg, degrees |
-| unit absorption spectrum | $`\mathbf{a} = \partial \ln \mathbf{y} / \partial \alpha`$, negative | $`\mathbb{R}^{N_{\mathcal{S}_y}}`$, (ppm·m)⁻¹ |
-| column conversion factor | $`c_\text{col}`$, from $`p_s`$ and $`T_s`$ | $`\mathbb{R}_{>0}`$, kg m⁻² (ppm·m)⁻¹ |
-| emission rate, effective wind speed, plume length | $`Q = U_\text{eff} \mathrm{IME} / L_\text{plume}`$, $`U_\text{eff}`$, $`L_\text{plume} = \sqrt{A_\text{plume}}`$ | $`\mathbb{R}_{\ge 0}`$; kg s⁻¹ (reported in kg h⁻¹ or t h⁻¹), m s⁻¹, m |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - Each letter keeps one meaning across the retrieval: a bare $`L`$ is radiance (the plume length is $`L_\text{plume}`$), a bare $`\kappa`$ is the wavenumber (extinction is $`\beta_\text{ext}`$, the conversion factor $`c_\text{col}`$, a condition number $`\kappa(\mathbf{A})`$ with its argument), $`\ell`$ is a lengthscale (the path is $`s_\text{end}`$) and $`T`$ is temperature (transmittance is $`\exp(-\tau)`$). A detection page that tests at a level writes it $`P_\text{FA}`$, since $`\alpha`$ is the enhancement.
 - Acronyms and chemical formulas that name a quantity are upright: $`\mathrm{AMF}`$, $`\mathrm{CH_4}`$. Word subscripts stay `\text{}`: $`\mathrm{VMR}_\text{bg}`$.

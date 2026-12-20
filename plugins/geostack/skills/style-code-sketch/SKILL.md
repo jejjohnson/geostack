@@ -24,7 +24,7 @@ The block opens with one comment naming every dimension and its size, if known:
 A size is N_ then the set's own letter and its subscript, with no underscore between them (`N_Ωx`, `N_𝒮y`), so the header matches the maths N_{𝒮_y}.
 
 A dimension keeps its name in every block of a page; rename on collision.
-Header names are the maths sizes of `style-math` (`references/indices.md`), and each has a matching jaxtyping dim in the table of `style-python` §3.
+Header names are the maths sizes of `style-math` (the Indices, sets and sizes entries on geoknowledge's Notation page), and each has a matching jaxtyping dim in the table of `style-python` §3.
 
 ## 2. Above each line: marker, equation, shape
 

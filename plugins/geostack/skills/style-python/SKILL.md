@@ -38,7 +38,7 @@ from jaxtyping import Array, Bool, Float, PRNGKeyArray
 
 - Every array argument and return is annotated with jaxtyping and named dims: `Float[Array, "obs channel"]`.
 - Shapes live in types, never in comments. A sketch is the one place that writes a shape in a comment, above the line (`style-code-sketch` §2).
-- Dim names come from one vocabulary, shared with xarray dims. Each stands for one maths size, and the sizes themselves are defined in `style-math` (`references/indices.md`):
+- Dim names come from one vocabulary, shared with xarray dims. Each stands for one maths size, and the sizes themselves are symbol entries in geoknowledge (Notation page, Indices, sets and sizes; `style-math` step 0):
 
 | Dim | Maths size | Meaning |
 | --- | --- | --- |
