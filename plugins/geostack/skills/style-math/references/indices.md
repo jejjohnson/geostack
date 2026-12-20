@@ -2,6 +2,8 @@
 
 Every index is declared in the text where it first appears. Sizes, axes, index defaults, and the words for samples, members and pieces of sets.
 
+The symbols themselves (letter, shape, units, code name, what papers write, what never to write) are symbol entries in jejjohnson/geoknowledge, listed on the [Notation page](https://jejjohnson.github.io/geoknowledge/notation) under Indices, sets and sizes; this file keeps only the rules for writing them. Where the two disagree, the entries win.
+
 ## Indices and superscripts
 
 Every index is declared in the text where it first appears: its letter, its range and what it counts.
@@ -12,18 +14,7 @@ The set's own subscript names the variable that lives on it, which tells a state
 
 **Axes.** Every fundamental axis has a coordinate, a continuous domain, discrete sets, a count and an index.
 
-| Axis | Coordinate | Domain | Discrete sets | Count | Index |
-| --- | --- | --- | --- | --- | --- |
-| space | $`\mathbf{s} \in \mathbb{R}^{D_s}`$ | $`\Omega`$ | $`\Omega_x`$ (state grid or mesh), $`\Omega_y`$ (observation point cloud) | $`N_{\Omega_x}`$ | $`n`$ |
-| time | $`t \in \mathbb{R}`$ | $`\mathcal{T}`$ | $`\mathcal{T}_x`$ (model steps), $`\mathcal{T}_y`$ (observation times) | $`N_{\mathcal{T}_x}`$ | $`t`$ or $`k`$ |
-| spectral | wavelength $`\lambda \in \mathbb{R}_{>0}`$ | $`\mathcal{S}`$ | $`\mathcal{S}_y`$ (instrument channels) | $`N_{\mathcal{S}_y}`$ | $`c`$ |
-| vertical | a component of $`\mathbf{s}`$ ($`D_s = 3`$), or pressure $`p \in \mathbb{R}_{>0}`$ (`geoscience.md`) | part of $`\Omega`$, or $`\mathcal{P}`$ | $`\mathcal{P}_x`$ (model levels) | $`N_{\mathcal{P}_x}`$ | $`l`$ |
-| Fourier, space | wavenumber $`\boldsymbol{\kappa} \in \mathbb{R}^{D_s}`$ | $`\mathcal{W}_s`$ | $`\mathcal{W}_{s,x}`$ (wavenumbers resolved on $`\Omega_x`$) | $`N_{\mathcal{W}_{s,x}}`$ | $`n`$ |
-| Fourier, time | angular frequency $`\omega \in \mathbb{R}`$ | $`\mathcal{W}_t`$ | $`\mathcal{W}_{t,x}`$ | $`N_{\mathcal{W}_{t,x}}`$ | $`k`$ |
-| variables | — | — | $`\mathcal{V}_x`$ (e.g. CH₄, wind u, wind v) | $`N_{\mathcal{V}_x}`$ | $`v`$ |
-| ensemble | — | — | $`\mathcal{E}`$ (members, runs of a model) | $`N_{\mathcal{E}} = \vert \mathcal{E} \vert`$ | $`e`$ |
-| training data | — | — | $`\mathcal{D}`$ (independent pairs) | $`N`$ | $`n`$ |
-| test inputs | — | — | — | $`M`$ | $`m`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 A vector's size is the product over the axes it spans: $`D_x = N_{\Omega_x} N_{\mathcal{V}_x}`$; a hyperspectral observation has $`D_y = N_{\Omega_y} N_{\mathcal{S}_y}`$, with entries $`y_{n,c}`$.
 Stacked coordinates are $`\mathbf{S}_x \in \mathbb{R}^{N_{\Omega_x} \times D_s}`$.
@@ -34,14 +25,7 @@ Explicit names are the default. A page with one set of a kind may declare a shor
 
 **Index defaults.** They are chosen so they never collide.
 
-| Counts | Write | Declare as |
-| --- | --- | --- |
-| time step, regular spacing | $`\mathbf{x}_t`$ | "$`t`$ indexes the model time steps" |
-| time step, real time stamps | $`\mathbf{x}_k = \mathbf{x}(t_k)`$ | "$`t_k \in \mathcal{T}_x`$ is the $`k`$-th time stamp" |
-| parameter (outer) iteration | $`\boldsymbol{\theta}^{(i)}`$, $`i = 0, 1, \ldots`$ | "$`i`$ counts optimiser iterations" |
-| state (inner) iteration | $`\mathbf{x}^{(j)}`$, $`j = 0, 1, \ldots`$ | "$`j`$ counts inner solver iterations" |
-| ensemble member | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | |
-| sample, test sample, component | $`\mathbf{x}_n`$, $`\mathbf{x}_m`$, $`x_d`$ | |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 Use real time stamps ($`k`$ and $`t_k`$) whenever steps are irregular or observations fall on some steps only; integrals then read $`\int_{t_{k-1}}^{t_k} F(\mathbf{x}(t)) \mathrm{d}t`$ and sums $`\sum_{k: t_k \in \mathcal{T}_y}`$.
 
@@ -57,16 +41,7 @@ Use real time stamps ($`k`$ and $`t_k`$) whenever steps are irregular or observa
 
 **Vocabulary.** Use these words with these meanings, in prose and in code names.
 
-| Word | Meaning | Write | Count |
-| --- | --- | --- | --- |
-| sample | one observed data pair | $`(\mathbf{x}_n, \mathbf{y}_n) \in \mathcal{D}`$ | $`N = \vert \mathcal{D} \vert`$ |
-| member | one run of a model: ensemble member, deep-ensemble model $`\boldsymbol{\theta}^{(e)}`$ | $`\mathbf{x}^{(e)}`$, $`e \in \mathcal{E}`$ | $`N_{\mathcal{E}} = \vert \mathcal{E} \vert`$ |
-| draw | one sample of a distribution (posterior draws, a bootstrap); many, cheap and read as a whole | a parenthesised superscript declared on its page | $`N_\text{draw}`$ |
-| batch | the samples used at optimiser iteration $`i`$ | $`\mathcal{D}^{(i)} \subset \mathcal{D}`$ | $`N_\text{batch}`$ |
-| tile | a piece of a partition of space; tiles cover $`\Omega_x`$ without overlap | $`\Omega_x^{(r)}`$ | $`N_\text{tile}`$ |
-| patch | a sub-region of space that may overlap others (training crop, local analysis domain) | $`\Omega_x^{(p)} \subset \Omega_x`$ | $`N_\text{patch}`$ |
-| block | a piece of a partition of time (extremes blocks) | $`\mathcal{T}_y^{(b)}`$ | $`N_\text{block}`$ |
-| window | a time interval that may overlap others (assimilation window, sliding window) | $`\mathcal{T}_x^{(w)} \subset \mathcal{T}_x`$ | $`N_\text{window}`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - An element of a set takes a position subscript or a copy superscript: $`\mathbf{x}_n`$, $`\mathbf{x}^{(e)}`$.
 - A piece of a set is the set with a parenthesised superscript naming the piece; the letter says which kind ($`r`$ tile, $`p`$ patch, $`b`$ block, $`w`$ window). A variable restricted to a piece takes the same superscript, $`\mathbf{x}^{(p)} \in \mathbb{R}^{\vert \Omega_x^{(p)} \vert N_{\mathcal{V}_x}}`$; several stack as $`\mathbf{x}^{(e,p)}`$.

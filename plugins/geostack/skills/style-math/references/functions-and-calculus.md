@@ -2,20 +2,13 @@
 
 Functions versus linear maps versus operators, derivatives, integration, and neural operators.
 
+The symbols themselves (letter, shape, units, code name, what papers write, what never to write) are symbol entries in jejjohnson/geoknowledge, listed on the [Notation page](https://jejjohnson.github.io/geoknowledge/notation) under Functions and linear maps, Calculus and Neural operators; this file keeps only the rules for writing them. Where the two disagree, the entries win.
+
 ## Functions, operators and estimates
 
 **Functions and linear maps.**
 
-| Object | Write | Type or shape |
-| --- | --- | --- |
-| function of vectors, possibly nonlinear | $`f`$, $`h`$, $`g`$ (lowercase italic) | $`f: \mathbb{R}^{D_x} \times \mathbb{R}^{D_u} \to \mathbb{R}^{D_x}`$ |
-| linear map, stored or matrix-free | $`\mathbf{F}`$, $`\mathbf{H}`$ (bold capital) | $`\mathbb{R}^{D_x \times D_x}`$, $`\mathbb{R}^{D_y \times D_x}`$ |
-| linearisation at a named point | $`\mathbf{H}_k = \mathbf{J}_h(\mathbf{x}_{k \mid k-1})`$ | $`\mathbb{R}^{D_y \times D_x}`$ |
-| adjoint of a real linear map | $`\mathbf{H}^\top`$ | $`\mathbb{R}^{D_x \times D_y}`$ |
-| operator on a field (input is a function) | $`\mathcal{F}[x]`$, $`\mathcal{H}[x]`$ | discretises to $`f`$, $`h`$ |
-| encoder, decoder | $`\mathbf{z} = g_\text{enc}(\mathbf{x}; \boldsymbol{\nu})`$, $`\hat{\mathbf{x}} = g_\text{dec}(\mathbf{z}; \boldsymbol{\theta})`$ | $`\mathbb{R}^{D_x} \to \mathbb{R}^{D_z}`$, $`\mathbb{R}^{D_z} \to \mathbb{R}^{D_x}`$ |
-| change of geometry (sample, regrid, average over a footprint, aggregate in time, integrate over a band) | $`\Pi_{y \leftarrow x}`$ | $`\mathbb{R}^{D_y \times D_\text{phys}}`$; in space alone $`\mathbb{R}^{N_{\Omega y} \times N_{\Omega x}}`$ |
-| basis functions, basis (design) matrix, feature vector | $`\phi_d(\mathbf{s})`$, $`\boldsymbol{\Phi}`$, $`\boldsymbol{\phi}(\mathbf{x})`$ | $`\Omega \to \mathbb{R}`$, $`\mathbb{R}^{N_{\Omega_x} \times D_z}`$, $`\mathbb{R}^{D_z}`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - Pairs: dynamics $`f`$ and $`\mathbf{F}`$; observation $`h`$ and $`\mathbf{H}`$. The observation operator keeps $`h`$ and $`\mathbf{H}`$ because every alternative ($`g`$, $`\mathbf{A}`$, $`F`$, $`\mathbf{K}`$) collides with an agreed role.
 - A basis is the linear decoder: $`x(\mathbf{s}) = \sum_{d=1}^{D_z} z_d \phi_d(\mathbf{s})`$ discretises to $`\mathbf{x} = \boldsymbol{\Phi} \mathbf{z}`$ with $`[\boldsymbol{\Phi}]_{nd} = \phi_d(\mathbf{s}_n)`$, $`\mathbf{s}_n \in \Omega_x`$. The linear encoder is $`\boldsymbol{\Phi}^\top`$ for an orthonormal basis (EOFs, PCA) and $`\boldsymbol{\Phi}^{+}`$ otherwise. Kernel features fit the same pattern: $`k(\mathbf{x}, \mathbf{x}') \approx \boldsymbol{\phi}(\mathbf{x})^\top \boldsymbol{\phi}(\mathbf{x}')`$.
@@ -33,25 +26,11 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 
 **Estimates and decorations.**
 
-| Mark | Means | Example |
-| --- | --- | --- |
-| $`\boldsymbol{\mu}`$ | mean of a distribution | $`\boldsymbol{\mu}_x`$ |
-| bar | sample average | $`\bar{\mathbf{x}}_k = \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} \mathbf{x}^{(e)}_k`$ |
-| hat | estimate from data; the text names the estimator. A fitted function is one too, so an emulator of the simulator $`f`$ is $`\hat{f}`$ | $`\hat{\mathbf{x}}_{k \mid k}`$, $`\hat{\boldsymbol{\Sigma}}_{x,k}`$, $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}_\text{emu})`$ |
-| tilde | perturbation or anomaly | $`\tilde{\mathbf{x}}^{(e)}_k = \mathbf{x}^{(e)}_k - \bar{\mathbf{x}}_k`$ |
-| prime | a second argument only | $`k(\mathbf{x}, \mathbf{x}')`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 ## Differential operators
 
-| Object | Write | Shape |
-| --- | --- | --- |
-| gradient, always naming its variable | $`\nabla_{\boldsymbol{\theta}} \mathcal{L}`$, $`\nabla_{\mathbf{s}} x(\mathbf{s}, t)`$ | $`\mathbb{R}^{D_\theta}`$, $`\mathbb{R}^{D_s}`$ |
-| divergence, curl, Laplacian of $`\mathbf{v}(\mathbf{s}) \in \mathbb{R}^{D_s}`$ or $`x(\mathbf{s})`$ | $`\nabla_{\mathbf{s}} \cdot \mathbf{v}`$, $`\nabla_{\mathbf{s}} \times \mathbf{v}`$, $`\nabla^2_{\mathbf{s}} x`$ | $`\mathbb{R}`$, $`\mathbb{R}^3`$, $`\mathbb{R}`$ |
-| partial derivatives | $`\partial_t x`$, $`\partial_{s_d} x`$, or $`\frac{\partial x}{\partial t}`$ | shape of $`x`$ |
-| material derivative | $`\frac{\mathrm{D} x}{\mathrm{D} t} = \partial_t x + \mathbf{v} \cdot \nabla_{\mathbf{s}} x`$ | shape of $`x`$ |
-| functional derivative | $`\frac{\delta \mathcal{J}}{\delta x}(\mathbf{s})`$ | $`\mathbb{R}`$ per point |
-| linearised increment | $`\delta \mathbf{x}`$ | $`\mathbb{R}^{D_x}`$ |
-| adjoint variable or Lagrange multiplier of $`\mathbf{x}_k`$ | $`\mathbf{x}^\dagger_k`$ | $`\mathbb{R}^{D_x}`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - A field page may declare $`\nabla := \nabla_{\mathbf{s}}`$ once; bare $`\nabla`$, $`\nabla \cdot`$, $`\nabla \times`$ and $`\nabla^2`$ are then spatial.
 - $`\Delta`$ is always a difference or increment ($`\Delta t_k = t_k - t_{k-1}`$, $`\Delta \tau`$), never the Laplacian.
@@ -78,15 +57,7 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 
 **Vocabulary.**
 
-| Word | Maps | Write |
-| --- | --- | --- |
-| function | vector to vector | $`f(\mathbf{x})`$: lowercase italic, parentheses |
-| linear map | vector to vector, linearly | $`\mathbf{F} \mathbf{x}`$: bold capital, stored or matrix-free |
-| operator | function to function | $`\mathcal{F}[x]`$: calligraphic, square brackets |
-| functional | function to scalar | $`\mathcal{J}[x] \in \mathbb{R}`$; on vectors $`\mathcal{J}(\mathbf{x})`$ |
-| learned map, learned operator with no role | as above, with parameters | $`g_\text{label}(\mathbf{x}; \boldsymbol{\theta})`$, $`\mathcal{G}[u; \boldsymbol{\theta}]`$ |
-| kernel integral operator | function to function | $`\mathcal{K}[z](\mathbf{s}) = \int_\Omega k(\mathbf{s}, \mathbf{s}') z(\mathbf{s}') \mathrm{d}\mathbf{s}'`$ |
-| Fourier transform | function to function on $`\mathcal{W}_s`$ | $`\mathfrak{F}[z](\boldsymbol{\kappa})`$, inverse $`\mathfrak{F}^{-1}`$ |
+→ The symbols: [Notation page](https://jejjohnson.github.io/geoknowledge/notation), or `python -m geokb symbol <letter or words>`.
 
 - An emulator of a vector map $`f`$ is $`\hat{f}(\mathbf{x}; \boldsymbol{\theta}_\text{emu})`$, visibly apart from the simulator. An operator on fields with a role keeps the role letter and adds parameters: a learned dynamics operator is $`\mathcal{F}[x; \boldsymbol{\theta}]`$, a learned observation operator $`\mathcal{H}[x; \boldsymbol{\theta}]`$. $`\mathcal{G}`$ and $`g`$ are only for learned operators and maps with no role.
 - Function spaces are named after their variable: $`u \in \mathcal{U}`$, $`x \in \mathcal{X}`$, $`y \in \mathcal{Y}`$, $`z \in \mathcal{Z}`$. A neural operator is $`\mathcal{G}: \mathcal{U} \to \mathcal{X}`$, evaluated as $`\mathcal{G}[u; \boldsymbol{\theta}](\mathbf{s})`$ or on a grid as $`\mathcal{G}[u; \boldsymbol{\theta}](\mathbf{S}_x)`$.
