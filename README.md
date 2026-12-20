@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="https://jejjohnson.github.io/geostack/"><b>Docs</b></a> ·
+  <a href="https://jejjohnson.github.io/geostack/system-map"><b>System map</b></a> ·
   <a href="docs/overview.md"><b>Overview</b></a> ·
   <a href="docs/api/capabilities.md"><b>Capability indexes</b></a> ·
   <a href="docs/api/dependency_graph.md"><b>Dependency graph</b></a> ·
@@ -39,6 +40,11 @@ What the stack teaches and knows lives next door, in
 ([site](https://jejjohnson.github.io/geoknowledge/)): the five lenses, the
 courses, the applications and their campaigns, and the knowledge base, a
 grammar of geoscience problems whose entries link back to the code here.
+
+How the knowledge base, the bench ([geobench](https://github.com/jejjohnson/geobench)),
+this stack and the apps people use ([geoapps](https://github.com/jejjohnson/geoapps))
+fit together is on the [system map](https://jejjohnson.github.io/geostack/system-map),
+the entry page the four repositories share.
 
 <p align="center">
   <img alt="The stack in four layers between external foundations at the bottom and external orchestration and serving at the top: Core (maths and plumbing that know no geography) at the bottom, then GeoNumerics (numerics), GeoStack (data), GeoML (learning and inference) and GeoModels (physics) on top; imports point down" src="docs/images/overview/tier_stack.svg" width="100%">

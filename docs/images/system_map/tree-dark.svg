@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -28 1000 610" role="img" aria-label="Research proposes to geobench; geobench lets what passes into geoknowledge and sends failures back to research as gaps. geoknowledge gives GeoStack a spec and code sketch, GeoStack gives geobench code to run, and the entry links back to the code. Four uses (library, consulting, teaching, agents) read geoknowledge, and every question they cannot answer goes to research as a gap.">
+<style>
+text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #e4eaed; }
+.bx rect { stroke-width: 2; }
+.bx .t { font-size: 17px; font-weight: 600; }
+.bx .s { font-size: 12.5px; fill: #94a4ac; }
+.c-kb rect { fill: #19252d; stroke: #7ea2b9; } .c-kb .t { fill: #7ea2b9; }
+.c-bench rect { fill: #231d2e; stroke: #ae92d9; } .c-bench .t { fill: #ae92d9; }
+.c-stack rect { fill: #142d29; stroke: #55b9aa; } .c-stack .t { fill: #55b9aa; }
+.c-res rect { fill: #2f2618; stroke: #d79f50; } .c-res .t { fill: #d79f50; }
+.c-use rect { fill: #191f23; stroke: #a3b1b9; }
+.bx rect.nb { stroke-dasharray: 5 4; fill: none; }
+.ln { fill: none; stroke: #94a4ac; stroke-width: 1.7; }
+.ln.res { stroke: #d79f50; } .ln.flag { stroke: #e07a62; } .ln.bench { stroke: #ae92d9; }
+.ln.stack { stroke: #55b9aa; } .ln.kb { stroke: #7ea2b9; }
+.dash { stroke-dasharray: 6 5; }
+.lab { font-size: 12.5px; fill: #94a4ac; }
+.lab.res { fill: #d79f50; } .lab.flag { fill: #e07a62; } .lab.bench { fill: #ae92d9; }
+.lab.stack { fill: #55b9aa; } .lab.kb { fill: #7ea2b9; }
+.ah { fill: #94a4ac; } .ah.res { fill: #d79f50; } .ah.flag { fill: #e07a62; }
+.ah.bench { fill: #ae92d9; } .ah.stack { fill: #55b9aa; } .ah.kb { fill: #7ea2b9; }
+</style>
+<rect x="0" y="-28" width="1000" height="610" fill="#172026"/>
+<defs>
+<marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0L10,5L0,10z"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah res" d="M0,0L10,5L0,10z"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah flag" d="M0,0L10,5L0,10z"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah bench" d="M0,0L10,5L0,10z"/></marker>
+<marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah stack" d="M0,0L10,5L0,10z"/></marker>
+<marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah kb" d="M0,0L10,5L0,10z"/></marker>
+</defs>
+
+<!-- regression loop on the bench -->
+<path class="ln bench" d="M455,30 C455,-14 545,-14 545,28" marker-end="url(#a3)"/>
+<text class="lab bench" x="500" y="-14" text-anchor="middle">re-runs when a pin moves</text>
+
+<!-- top row boxes -->
+<g class="bx c-res"><rect x="30" y="30" width="230" height="90" rx="10"/><text class="t" x="145" y="62" text-anchor="middle">research</text><text class="s" x="145" y="84" text-anchor="middle">find gaps, extend</text><text class="s" x="145" y="102" text-anchor="middle">the one use that writes</text></g>
+<g class="bx c-bench"><rect x="385" y="30" width="230" height="90" rx="10"/><text class="t" x="500" y="62" text-anchor="middle">geobench</text><text class="s" x="500" y="84" text-anchor="middle">the gate: does it work</text><text class="s" x="500" y="102" text-anchor="middle">on a known truth?</text></g>
+<g class="bx c-stack"><rect x="740" y="30" width="230" height="90" rx="10"/><text class="t" x="855" y="62" text-anchor="middle">GeoStack</text><text class="s" x="855" y="84" text-anchor="middle">how: the libraries</text><text class="s" x="855" y="102" text-anchor="middle">that run each method</text></g>
+
+<!-- research to bench, bench back -->
+<line class="ln res" x1="262" y1="62" x2="381" y2="62" marker-end="url(#a1)"/>
+<text class="lab res" x="321" y="54" text-anchor="middle">proposes</text>
+<line class="ln flag dash" x1="383" y1="96" x2="264" y2="96" marker-end="url(#a2)"/>
+<text class="lab flag" x="323" y="114" text-anchor="middle">fails: still a gap</text>
+
+<!-- stack to bench -->
+<line class="ln stack" x1="738" y1="62" x2="619" y2="62" marker-end="url(#a4)"/>
+<text class="lab stack" x="678" y="54" text-anchor="middle">code to run</text>
+
+<!-- bench to kb -->
+<line class="ln bench" x1="500" y1="122" x2="500" y2="236" marker-end="url(#a3)"/>
+<text class="lab bench" x="510" y="172">passes: its metrics</text>
+<text class="lab bench" x="510" y="188">become evidence</text>
+
+<!-- kb box -->
+<g class="bx c-kb"><rect x="320" y="240" width="360" height="104" rx="12"/><text class="t" x="500" y="276" text-anchor="middle" style="font-size:21px">geoknowledge</text><text class="s" x="500" y="300" text-anchor="middle">what &amp; why: methods, notation, questions</text><text class="s" x="500" y="319" text-anchor="middle">the single source</text></g>
+
+<!-- kb to stack: spec, and link back -->
+<line class="ln kb" x1="660" y1="240" x2="826" y2="124" marker-end="url(#a5)"/>
+<text class="lab kb" x="742" y="168" text-anchor="end">spec + code sketch</text>
+<line class="ln stack dash" x1="872" y1="124" x2="684" y2="300" marker-end="url(#a4)"/>
+<text class="lab stack" x="800" y="246">entry links to</text>
+<text class="lab stack" x="800" y="262">file · name · line</text>
+
+<!-- read bus -->
+<line class="ln" x1="500" y1="346" x2="500" y2="400"/>
+<line class="ln" x1="128" y1="400" x2="872" y2="400"/>
+<line class="ln" x1="128" y1="400" x2="128" y2="466" marker-end="url(#a0)"/>
+<line class="ln" x1="374" y1="400" x2="374" y2="466" marker-end="url(#a0)"/>
+<line class="ln" x1="626" y1="400" x2="626" y2="466" marker-end="url(#a0)"/>
+<line class="ln" x1="872" y1="400" x2="872" y2="466" marker-end="url(#a0)"/>
+<text class="lab" x="512" y="388">read</text>
+
+<!-- uses -->
+<g class="bx c-use"><rect x="20" y="470" width="216" height="90" rx="10"/><text class="t" x="128" y="502" text-anchor="middle">my library</text><text class="s" x="128" y="524" text-anchor="middle">look a method up,</text><text class="s" x="128" y="542" text-anchor="middle">get it back</text></g>
+<g class="bx c-use"><rect x="266" y="470" width="216" height="90" rx="10"/><text class="t" x="374" y="502" text-anchor="middle">consulting</text><text class="s" x="374" y="524" text-anchor="middle">a client's question</text><text class="s" x="374" y="542" text-anchor="middle">turned into a plan</text></g>
+<g class="bx c-use"><rect x="518" y="470" width="216" height="90" rx="10"/><text class="t" x="626" y="502" text-anchor="middle">teaching</text><text class="s" x="626" y="524" text-anchor="middle">courses, and tutoring</text><text class="s" x="626" y="542" text-anchor="middle">a student's equation</text></g>
+<g class="bx c-use"><rect x="764" y="470" width="216" height="90" rx="10"/><text class="t" x="872" y="502" text-anchor="middle">agents</text><text class="s" x="872" y="524" text-anchor="middle">skills look letters</text><text class="s" x="872" y="542" text-anchor="middle">and methods up</text></g>
+
+<!-- gaps back to research -->
+<path class="ln res dash" d="M60,468 V124" marker-end="url(#a1)"/>
+<text class="lab res" x="72" y="300">every question</text>
+<text class="lab res" x="72" y="316">a use can't answer</text>
+<text class="lab res" x="72" y="332">is a gap</text>
+</svg>

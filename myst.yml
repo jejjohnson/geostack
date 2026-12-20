@@ -22,6 +22,7 @@ project:
     geoknowledge: https://jejjohnson.github.io/geoknowledge/
   toc:
     - file: docs/index.md
+    - file: docs/system_map.md
     - file: docs/overview.md
     - title: Examples
       children:
