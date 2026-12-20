@@ -23,7 +23,7 @@ The collision is handled per page:
 | potential vorticity, specific humidity | $`q`$ | $`\mathbb{R}`$; s⁻¹, kg kg⁻¹ | approximate density $`q`$ |
 | Coriolis parameter, β-plane | $`f = f_0 + \beta y`$ | $`\mathbb{R}`$, s⁻¹ | dynamics $`f`$, regularisation weight $`\beta`$ |
 | gravity | $`g`$ | $`\mathbb{R}_{>0}`$, m s⁻² | maps $`g_\text{enc}`$, $`g_\text{dec}`$ |
-| longitude, latitude | $`\lambda`$, $`\phi`$ (never $`\vartheta`$) | degrees or radians | wavelength $`\lambda`$, basis functions $`\phi_d`$ |
+| longitude, latitude | $`\lambda`$, $`\phi`$ (never $`\vartheta`$) on a page with no spectrum; $`s_\text{lon}`$, $`s_\text{lat}`$ on a page with one (N21) | degrees or radians | wavelength $`\lambda`$, basis functions $`\phi_d`$ |
 | Cartesian coordinates | $`(x, y, z)`$ | m | state, observations, latent |
 
 - Inference objects never take physics letters: the state stays $`\mathbf{x}`$, covariances $`\boldsymbol{\Sigma}`$, parameters $`\boldsymbol{\theta}`$. A physics page that also does inference declares which letters are physics, and prefers $`\mathbf{s} = (s_1, s_2)`$ over $`(x, y)`$ for coordinates whenever $`\mathbf{x}`$ is the state.

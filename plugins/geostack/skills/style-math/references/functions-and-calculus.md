@@ -14,12 +14,15 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 | adjoint of a real linear map | $`\mathbf{H}^\top`$ | $`\mathbb{R}^{D_x \times D_y}`$ |
 | operator on a field (input is a function) | $`\mathcal{F}[x]`$, $`\mathcal{H}[x]`$ | discretises to $`f`$, $`h`$ |
 | encoder, decoder | $`\mathbf{z} = g_\text{enc}(\mathbf{x}; \boldsymbol{\nu})`$, $`\hat{\mathbf{x}} = g_\text{dec}(\mathbf{z}; \boldsymbol{\theta})`$ | $`\mathbb{R}^{D_x} \to \mathbb{R}^{D_z}`$, $`\mathbb{R}^{D_z} \to \mathbb{R}^{D_x}`$ |
+| change of geometry (sample, regrid, average over a footprint, aggregate in time, integrate over a band) | $`\Pi_{y \leftarrow x}`$ | $`\mathbb{R}^{D_y \times D_\text{phys}}`$; in space alone $`\mathbb{R}^{N_{\Omega y} \times N_{\Omega x}}`$ |
 | basis functions, basis (design) matrix, feature vector | $`\phi_d(\mathbf{s})`$, $`\boldsymbol{\Phi}`$, $`\boldsymbol{\phi}(\mathbf{x})`$ | $`\Omega \to \mathbb{R}`$, $`\mathbb{R}^{N_{\Omega_x} \times D_z}`$, $`\mathbb{R}^{D_z}`$ |
 
 - Pairs: dynamics $`f`$ and $`\mathbf{F}`$; observation $`h`$ and $`\mathbf{H}`$. The observation operator keeps $`h`$ and $`\mathbf{H}`$ because every alternative ($`g`$, $`\mathbf{A}`$, $`F`$, $`\mathbf{K}`$) collides with an agreed role.
 - A basis is the linear decoder: $`x(\mathbf{s}) = \sum_{d=1}^{D_z} z_d \phi_d(\mathbf{s})`$ discretises to $`\mathbf{x} = \boldsymbol{\Phi} \mathbf{z}`$ with $`[\boldsymbol{\Phi}]_{nd} = \phi_d(\mathbf{s}_n)`$, $`\mathbf{s}_n \in \Omega_x`$. The linear encoder is $`\boldsymbol{\Phi}^\top`$ for an orthonormal basis (EOFs, PCA) and $`\boldsymbol{\Phi}^{+}`$ otherwise. Kernel features fit the same pattern: $`k(\mathbf{x}, \mathbf{x}') \approx \boldsymbol{\phi}(\mathbf{x})^\top \boldsymbol{\phi}(\mathbf{x}')`$.
 - Calligraphic letters cover sets, functionals ($`\mathcal{J}`$, $`\mathcal{L}`$), distributions ($`\mathcal{N}`$, $`\mathcal{GP}`$) and field operators, one role per letter. Field operators take square brackets.
 - Signatures use $`\to`$, rules $`\mapsto`$, composition $`\circ`$: $`h \circ f`$.
+- A change of geometry is $`\Pi_{y \leftarrow x}`$, read destination ← source, so a chain reads right to left like the composition it is: $`\Pi_{z \leftarrow y} \Pi_{y \leftarrow x}`$ (N22). It leaves the physics alone and is linear almost always, a sparse matrix of weights whose rows sum to one when it averages. Its adjoint $`\Pi_{y \leftarrow x}^\top`$ spreads a residual back onto the state grid; it is not $`\Pi_{x \leftarrow y}`$, the map back (downscaling). The arrow keeps it apart from Buckingham's groups $`\Pi_j`$.
+- An observation operator is physics, then geometry: $`h = \Pi_{y \leftarrow x} \circ h_\text{phys}`$, where $`h_\text{phys}`$ computes what the instrument would see in each state cell and model time (the radiance through each model column). Its Jacobian splits the same way, $`\mathbf{H} = \Pi_{y \leftarrow x} \mathbf{H}_\text{phys}`$, and the adjoint is $`\mathbf{H}_\text{phys}^\top \Pi_{y \leftarrow x}^\top`$. A page whose $`h`$ already holds the geometry writes $`h`$ alone.
 
 **Derivatives.**
 
@@ -64,6 +67,12 @@ Functions versus linear maps versus operators, derivatives, integration, and neu
 - Densities are with respect to Lebesgue measure. When a measure is needed, write $`\mathbb{P}(\mathrm{d}\mathbf{x})`$. For a continuous set, $`\vert \Omega \vert`$ is its measure (area, duration).
 - Quadrature: $`\int_\Omega x(\mathbf{s}) \mathrm{d}\mathbf{s} \approx \sum_{n=1}^{N_{\Omega_x}} w_n x(\mathbf{s}_n)`$ with weights $`\mathbf{w} \in \mathbb{R}^{N_{\Omega_x}}_{>0}`$. Monte Carlo: $`\mathbb{E}_{p(\mathbf{x})}[g(\mathbf{x})] \approx \frac{1}{N_{\mathcal{E}}} \sum_{e \in \mathcal{E}} g(\mathbf{x}^{(e)})`$, importance weights $`w^{(e)}`$.
 - Dynamics keep one letter with the discretisation in the subscript. Continuous: $`\dot{\mathbf{x}}(t) = f(\mathbf{x}(t), \mathbf{u}(t); \boldsymbol{\theta})`$. One step: $`\mathbf{x}_k = f_{\Delta t_k}(\mathbf{x}_{k-1}, \mathbf{u}_k; \boldsymbol{\theta})`$. Name the solver $`\mathrm{ODESolve}(f, \mathbf{x}_{k-1}, t_{k-1}, t_k; \boldsymbol{\theta})`$ when it matters.
+- Solvers are upright operators with one argument order, what to integrate, the start, from, to, then the parameters (N23):
+  - $`\mathrm{ODESolve}(f, \mathbf{x}_{t_0}, t_0, t_1; \boldsymbol{\theta})`$ solves $`\dot{\mathbf{x}} = f(\mathbf{x}, \mathbf{u}; \boldsymbol{\theta})`$; over one step it is $`f_{\Delta t_k}`$.
+  - $`\mathrm{PDESolve}(\mathcal{F}, x(\cdot, t_0), t_0, t_1; \boldsymbol{\theta})`$ solves $`\partial_t x = \mathcal{F}[x; \boldsymbol{\theta}]`$; discretised on $`\Omega_x`$ it is ODESolve on the state vector (the method of lines).
+  - $`\mathrm{SDESolve}(f, \mathbf{L}, \mathbf{x}_{t_0}, t_0, t_1; \boldsymbol{\theta})`$ draws one path of $`\mathrm{d}\mathbf{x} = f \mathrm{d}t + \mathbf{L} \mathrm{d}\mathbf{b}`$; the code takes a key; with $`\mathbf{L} = \mathbf{0}`$ it is ODESolve.
+
+  The scheme (Euler, RK4, Euler–Maruyama) is named in words or as a subscript, $`\mathrm{ODESolve}_\text{RK4}`$. The flow map takes no letter ($`\boldsymbol{\Phi}`$ is the basis matrix, $`\Phi`$ the normal CDF).
 
 ## Operators and neural operators
 
