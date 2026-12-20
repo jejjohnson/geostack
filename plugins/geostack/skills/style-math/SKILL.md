@@ -13,6 +13,7 @@ How a symbol becomes a variable name or a dim name in code is in `style-python` 
 
 ## How to use it
 
+0. Before picking a letter, look it up. The house notation is one `symbol` entry per symbol in jejjohnson/geoknowledge, and every letter is in one tab-separated line per symbol at <https://raw.githubusercontent.com/jejjohnson/geoknowledge/main/docs/design/notation.tsv> (columns `id, unicode, latex, name, topic, object, shape, units, code, meaning, papers, never, decided`). Fetch it and search the `unicode`, `latex` and `papers` columns for a letter, `name` and `meaning` for words. In a geoknowledge checkout, `python -m geokb symbol <letter or words>` does the same search, ranked: `a`, `Σ_x`, `kappa`, `B` (the letter papers use for Σ_x), `condition number`. The same entries are on the [Notation page](https://jejjohnson.github.io/geoknowledge/notation). Where this skill and the entries disagree, the entries win.
 1. Write with the macros, giving every symbol its shape.
 2. Check the file against the standard and the target renderer. The scripts are in this skill's `scripts/` folder; `<skill folder>` below is the base directory given when the skill loads. Each script declares its dependencies (cyclopts, loguru, pyyaml) inline, so `uv run` installs them; plain `python` works only where they are already installed:
 
