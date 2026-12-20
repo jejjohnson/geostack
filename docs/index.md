@@ -4,11 +4,17 @@ Welcome to the documentation for GeoStack.
 
 ## Overview
 
-GeoStack is a vertically integrated, JAX-native research software stack for geophysical modeling, inference and data assimilation. We suggest you start with the [GeoStack overview](overview.md), which covers the problem, the three organising axes, the package map and an end-to-end walkthrough. Its [reading list](overview.md#sec-reading) links every report, the GeoModels pages and the benchmarks gallery.
+GeoStack is a vertically integrated, JAX-native research software stack for geophysical modeling, inference and data assimilation. We suggest you start with the [system map](system_map.md), the entry page shared by geoknowledge, geobench, GeoStack and geoapps, then the [GeoStack overview](overview.md), which covers the problem, the three organising axes, the package map and an end-to-end walkthrough. Its [reading list](overview.md#sec-reading) links every report, the GeoModels pages and the benchmarks gallery.
 
 geostack has no package of its own. The scripts and notebooks here compose the libraries it builds on ([pipekit](https://github.com/jejjohnson/pipekit), [geotoolz](https://github.com/jejjohnson/geotoolz), which holds xrtoolz too, and [georeader](https://github.com/spaceml-org/georeader)), which are pinned as git submodules under `references/`. So any reusable code goes into those libraries.
 
 ::::{grid} 1 2 2 4
+
+:::{card} System map
+:link: system_map.md
+How geoknowledge, geobench, GeoStack and geoapps fit together: the whole
+tree, then each part zoomed in. The shared entry page of all four.
+:::
 
 :::{card} Overview
 :link: overview.md
