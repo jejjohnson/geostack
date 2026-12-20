@@ -73,8 +73,24 @@ Never use `\bm` (MathJax rejects it) or `\operatorname` (GitHub rejects it).
 | model noise | $`\boldsymbol{\eta}`$ | $`\mathbb{R}^{D_x}`$ | $`\boldsymbol{\eta} \sim \mathcal{N}(\mathbf{0}, \boldsymbol{\Sigma}_\eta)`$ |
 | coordinates | $`\mathbf{s}`$, $`t`$ | $`\mathbf{s} \in \Omega \subset \mathbb{R}^{D_s}`$, $`t \in \mathcal{T} \subset \mathbb{R}`$ | |
 | field | $`x(\mathbf{s}, t)`$ | $`\mathbb{R}`$ | the state as a function; a physical letter ($`\psi`$, $`T`$, $`q`$) is allowed when the physics matters |
+| hyperparameters | $`\sigma_\theta`$, $`\ell`$, $`\beta`$ | | named components of $`\boldsymbol{\theta}`$, no letter of their own |
+| constant | $`c_\text{infl}`$, $`g`$ | | neither fitted nor inferred; a hand-set value is word-labelled, a physical constant keeps its letter |
+| prediction | $`\hat{\mathbf{y}}_*`$, $`p(\mathbf{y}_* \mid \mathbf{x}_*, \mathcal{D})`$ | $`\mathbb{R}^{D_y}`$ | point prediction and posterior predictive at a new input |
 
-A capital letter is $`N`$ samples stacked as rows, $`\mathbf{X} \in \mathbb{R}^{N \times D_x}`$.
+**Coordinates** (N21). Position $`\mathbf{s}`$ with components $`s_\text{lon}`$, $`s_\text{lat}`$ and $`s_\text{alt}`$ (atmosphere) or $`s_\text{depth}`$ (ocean), never $`z`$; time $`t`$; wavelength $`\lambda`$; spectroscopic wavenumber $`\tilde{\nu}`$ (cm⁻¹); microwave frequency $`\nu_\text{freq}`$ (GHz); Fourier wavenumber $`\kappa`$ and angular frequency $`\omega`$. A page with a spectrum writes positions $`s_\text{lon}`$, $`s_\text{lat}`$ in the maths too, so $`\lambda`$ stays wavelength; only a page with no spectrum (geophysical fluid dynamics, spherical harmonics) keeps $`\lambda`$, $`\phi`$ for longitude and latitude (N1).
+
+**Geometries and fields** (N20). The general domains are $`\Omega`$ (space), $`\mathcal{T}`$ (time), $`\mathcal{S}`$ (spectrum) and $`\mathcal{P}`$ (vertical levels). Each role lives on its own part of them, and any role can be a field, written with its arguments only and declared with where it is known:
+
+| Field | Known on |
+| --- | --- |
+| state $`x(\mathbf{s}, t)`$ | $`\mathbf{s} \in \Omega_x`$, $`t \in \mathcal{T}_x`$; on levels $`p \in \mathcal{P}_x`$ |
+| input $`u(\mathbf{s}, t)`$ | $`\mathbf{s} \in \Omega_u`$, $`t \in \mathcal{T}_u`$ (forcing on a reanalysis grid) |
+| observable $`y(\mathbf{s}, t, \lambda)`$ | $`\mathbf{s} \in \Omega_y`$ (footprints), $`t \in \mathcal{T}_y`$, $`\lambda \in \mathcal{S}_y`$ (channels) |
+| latent $`z(\mathbf{s})`$ | $`\mathbf{s} \in \Omega_z`$ (a coarser grid, a U-Net bottleneck) |
+
+A vector is its field sampled on its geometry, $`\mathbf{x}_t = x(\mathbf{S}_x, t)`$, $`\mathbf{y}_t = y(\mathbf{S}_y, t)`$; a gridded state stacks its variables, $`\mathbf{x} = [\mathbf{x}_v]_{v \in \mathcal{V}_x}`$ with $`D_x = N_{\mathcal{V}x} N_{\Omega x}`$. Because the geometries differ, a map between roles changes the physics ($`f`$, $`h_\text{phys}`$) and the geometry ($`\Pi_{y \leftarrow x}`$), see `references/functions-and-calculus.md`.
+
+**Stacks** (N20). Every role stacks $`N`$ samples as rows under its capital: $`\mathbf{X} \in \mathbb{R}^{N \times D_x}`$, $`\mathbf{Y} \in \mathbb{R}^{N \times D_y}`$, $`\mathbf{U}`$, $`\mathbf{Z}`$, and draws of the parameters $`\boldsymbol{\Theta} \in \mathbb{R}^{N_\text{draw} \times D_\theta}`$. An ensemble of model runs is $`\mathbf{X}_{\mathcal{E}} \in \mathbb{R}^{N_{\mathcal{E}} \times D_x}`$, members as rows, with anomalies $`\tilde{\mathbf{X}}_{\mathcal{E}}`$ and sample covariance $`\tilde{\mathbf{X}}_{\mathcal{E}}^\top \tilde{\mathbf{X}}_{\mathcal{E}} / (N_{\mathcal{E}} - 1)`$; draws are not members. A state with its parameters appended is $`\mathbf{x}_\text{aug} = [\mathbf{x}; \boldsymbol{\theta}]`$.
 A range subscript is a run of time steps, $`\mathbf{x}_{1:T} \in \mathbb{R}^{T \times D_x}`$.
 
 The standard state-space model:
