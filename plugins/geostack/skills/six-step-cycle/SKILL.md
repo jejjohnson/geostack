@@ -141,6 +141,7 @@ Each learned density is trained by a KL divergence to the distribution it replac
 
 - **With `data-levels`:** the five transitions between levels crossed with steps 1 to 5 give a grid in which every cell is a concrete method and a benchmarkable artifact. The whole lifecycle is a nested set of six-step cycles.
 - **With `modeling-cycle`:** step 2 is its inner loop, and changing a model's structure at step 6 is its outer loop.
+- **With `three-stacks`:** step 3 is the level `model_emulator`, step 5 is `inference_amortized`, the oracle of step 2 keeps both solves at their richest rungs, "cheapen the inference" moves down the `inference_approximation` or `inference_solve` ladder, and step 6 is the evaluation stack. This skill says the route; `three-stacks` says which level a choice sits at.
 
 ## Checklist
 

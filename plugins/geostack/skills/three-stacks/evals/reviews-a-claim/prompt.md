@@ -1,0 +1,1 @@
+A student's abstract says: "We replace the shallow-water solver with a Fourier neural operator and the 4D-Var minimisation with a normalising-flow posterior, and our method beats 4D-Var by 30 % in RMSE. Truth fields were generated with the same Fourier neural operator." Review the claim using the three stacks and write the review to review.md.

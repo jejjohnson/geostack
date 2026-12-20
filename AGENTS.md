@@ -39,7 +39,7 @@ The stack's lenses, courses, applications and knowledge base live in their own r
 | `marimo_notebooks/` | marimo notebooks (`01_exploration.py`) |
 | `docs/`, `myst.yml`, `references.bib` | MyST documentation (notes, tutorials, API pages, capability indexes) and its bibliography |
 | `CITATION.cff` | How to cite the project |
-| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
+| `.claude-plugin/marketplace.json`, `plugins/geostack/`, `skill_tree/cards/` | The skill tree for projects that build on the stack: the generated marketplace of every library's plugin, geostack's root plugin (`role-ladder`, the three axes `data-levels`, `modeling-cycle` and `six-step-cycle`, `three-stacks`, the `repo-readme`, `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, the three `style-*` house styles, and the `review` skill with its seven reviewers in `plugins/geostack/agents/`), and the contract cards geostack holds for libraries that ship none |
 
 ### The layers
 
@@ -283,6 +283,7 @@ agent can read and follow them), and two read-only review checklists in
 | Plan, port, write or review a stack library's tutorial series of executed notebooks | `repo-tutorials`, in `plugins/geostack/skills/` |
 | Write or review a stack library's design docs, a boundary or a decision record | `repo-design-docs`, in `plugins/geostack/skills/` |
 | Place data, a method or a next step on the stack's three axes | `data-levels`, `modeling-cycle`, `six-step-cycle`, in `plugins/geostack/skills/` |
+| Place a method on the model, inference and evaluation stacks, explain it there, or check which level a claim is about | `three-stacks`, in `plugins/geostack/skills/` |
 | Write or review Python, maths notation or pseudocode in a stack library | `style-python`, `style-math`, `style-code-sketch`, in `plugins/geostack/skills/` |
 | Open or link GitHub issues | `link-gh-issues` (templates in `.github/ISSUE_TEMPLATE/`; `pixi run gh-labels`, `gh-sub`, `gh-block`, `gh-show`) |
 
@@ -294,7 +295,7 @@ geostack does publish one thing for other projects: the skill tree.
 `.claude-plugin/marketplace.json` lists every library's Claude Code plugin,
 each with the plugins of the libraries it builds on, and geostack's own
 plugin (`plugins/geostack/`: `role-ladder`, the three axes (`data-levels`,
-`modeling-cycle`, `six-step-cycle`), the `repo-readme`,
+`modeling-cycle`, `six-step-cycle`), the `three-stacks` skill, the `repo-readme`,
 `repo-docs-figures`, `repo-math-reference`, `repo-tutorials` and `repo-design-docs` standards, and the
 `style-python`, `style-math` and `style-code-sketch` house styles, and the
 `review` skill with its seven reviewers). It is generated
