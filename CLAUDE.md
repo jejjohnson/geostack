@@ -46,7 +46,8 @@ specific to Claude Code.
     kept in `plugins/geostack/skills/` so the
     geostack plugin installs them in every repository;
   - the stack's three organising axes: `data-levels`, `modeling-cycle` and
-    `six-step-cycle`, in the same place;
+    `six-step-cycle`, in the same place, and `three-stacks` for placing a
+    method on the model, inference and evaluation stacks;
   - the house styles for Python, maths notation and pseudocode:
     `style-python`, `style-math` and `style-code-sketch`, in the same place;
   - reviewing a change in any stack repository: `review`, in the same
