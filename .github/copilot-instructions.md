@@ -2,9 +2,10 @@
 
 Read [`AGENTS.md`](../AGENTS.md) at the repository root first: it is the
 single source of truth for every coding agent working here (the project
-layout, the tools and their rules, "reuse before you write", the contracts
-for upstream code, configs, the DVC pipeline, results, notebooks and docs,
-what enforces them, commands, the pre-commit checklist, git and PR rules).
+layout, the layers and boundaries, "reuse before you write", commands, the
+pre-commit checklist, git and PR rules, review guidelines). Its "Rules by
+path" table names the file in `.claude/rules/` to read before you change
+configs, the pipeline, notebooks, docs, tests or the submodules.
 
 The essentials, in case you only read this file:
 
@@ -18,8 +19,6 @@ The essentials, in case you only read this file:
 - `references/geostack/georeader` is spaceml-org's library, not ours: read
   it, never edit, commit or push in it, and never open issues or PRs on
   spaceml-org/georeader (`scripts/check_readonly_submodules.py` checks it).
-- Passages marked `<!-- template-example: … -->` in the agent files still
-  describe the template's example and are rewritten as real code lands.
 - Every setting lives in `configs/` (Hydra or hydra-zen), never as a
   literal in a script.
 - Data and results are DVC-managed, never committed to git; every
@@ -32,9 +31,10 @@ The essentials, in case you only read this file:
   Never `pip install` or `conda install` by hand.
 - Propose a test with every feature or fix (write it first, then make it
   pass), and a concrete change with every review suggestion.
-- Before committing, from the repo root: `pixi run check`
+- Run the tests of what you changed while you work, and once before the pull
+  request, from the repo root: `pixi run check`
   (lint, formatting, types and tests); `pixi run capabilities` after changing `UPSTREAM`.
-- Step-by-step recipes (adopt the template, add an experiment / dataset /
+- Step-by-step recipes (add an experiment / dataset /
   model / notebook, reproduce results, write them up; pre-PR check;
   review) are plain Markdown in `.claude/skills/<name>/SKILL.md`, and the
   two review checklists (`reuse-reviewer`, `reproducibility-reviewer`) in

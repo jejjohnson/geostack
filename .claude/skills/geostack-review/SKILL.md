@@ -1,6 +1,6 @@
 ---
 name: geostack-review
-description: Review a change or pull request in this research project against its own rules — CODE_REVIEW.md, the code-lives-upstream / config / pipeline / results / notebook / docs contracts in AGENTS.md, reuse of the upstream libraries instead of code in scripts and notebooks, and reproducibility. Use when asked to review a diff, branch or PR in this repo.
+description: Review a change or pull request in this research project against its own rules — CODE_REVIEW.md, the code-lives-upstream / config / pipeline / results / notebook / docs rules in AGENTS.md and .claude/rules/, reuse of the upstream libraries instead of code in scripts and notebooks, and reproducibility. Use when asked to review a diff, branch or PR in this repo.
 ---
 
 # Review a change
@@ -17,7 +17,8 @@ description: Review a change or pull request in this research project against it
    parallel with step 2: seeds, hard-coded settings, incomplete DVC stages,
    leakage between splits, metrics written where nothing reads them,
    paths, results that cannot be regenerated.
-4. **Contracts** — for each area touched, the rules in `AGENTS.md`:
+4. **Rules** — for each area touched, `AGENTS.md` and its file in
+   `.claude/rules/`:
    geostack has no package of its own, so code added under `src/` or a
    reusable function added to a script or a notebook is a finding (it goes
    upstream); every setting in `configs/`; stages declare deps / params / outs; numbers in the docs

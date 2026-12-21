@@ -5,16 +5,15 @@ description: Add a dataset to the research project — raw files tracked with DV
 
 # Add a dataset
 
-Read "Boundaries" and contracts 1, 3 and 4 in `AGENTS.md` first; this is
-the step-by-step.
+Read "Boundaries" in `AGENTS.md` and `.claude/rules/pipeline.md` first;
+this is the step-by-step.
 
 **Where this repo stands.** geostack has no package of its own (no `src/`),
-and until the first dataset lands it has no `configs/` directory, no
-preprocess script and no pipeline stage (`dvc.yaml` is `stages: {}`). So the
-first dataset creates them, and a reader is not written here: it is taken
-from an upstream library. Look before you assume a file exists
-(`ls configs scripts`, `cat dvc.yaml`), and say in your report what you had
-to create.
+so a reader is not written here: it is taken from an upstream library. The
+names below (`configs/data/`, `scripts/preprocess.py`, the `preprocess`
+stage) are the layout to follow, not files that are sure to exist. Look
+first (`ls -R configs scripts`, `cat dvc.yaml`): follow the stages and
+configs that are there, and say in your report what you had to create.
 
 ## 1. Make sure it does not exist yet
 
@@ -81,8 +80,7 @@ val_split: 0.15
 test_split: 0.15
 ```
 
-The entry config (`configs/<entry>.yaml`, created with the first dataset)
-holds the `defaults` list and the seed:
+The entry config (`configs/<entry>.yaml`) holds the `defaults` list and the seed:
 
 ```yaml
 defaults:

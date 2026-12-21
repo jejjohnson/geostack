@@ -5,7 +5,7 @@ description: Write up the research project's methods and results in the MyST doc
 
 # Write up the results
 
-Read contract 6 and "Documentation" in `AGENTS.md` first. The site is
+Read `.claude/rules/docs.md` first. The site is
 MyST Markdown built by `mystmd` from `myst.yml` at the repo root;
 `pages.yml` deploys `_build/html` on every push to `main`.
 
@@ -34,10 +34,10 @@ navigation.
   (`pixi run dvc metrics show`, `results/metrics/*.json`,
   `results/tables/`) of a committed `dvc.lock`, not from a one-off
   session; say which experiment / config produced it.
-- This repo has no stage, no `dvc.lock` and no metrics file until the
-  first experiment lands. A number someone gives you ("it reaches 12 ppb",
-  "I got 0.12 yesterday") is then not a result: do not write it into a
-  page as fact. Write the page around it, mark the number as to be
+- A number someone gives you ("it reaches 12 ppb", "I got 0.12
+  yesterday") is not a result unless a committed metrics file holds it
+  (`ls results/metrics`, and the stage that writes it in `dvc.yaml`): do not
+  write it into a page as fact. Write the page around it, mark the number as to be
   confirmed or leave it out, and say what has to exist first (the stage
   and its `cache: false` metrics file, the `add-experiment` skill).
 - Figures are made by a notebook (a notebook in `notebooks/` —

@@ -5,14 +5,15 @@ description: Add an experiment to the research project — a named Hydra config 
 
 # Add an experiment
 
-Read contracts 2 to 4 ("Configs", "The pipeline", "Results") in
-`AGENTS.md` first; this is the step-by-step.
+Read `.claude/rules/pipeline.md` (configs, stages, results) first; this is
+the step-by-step.
 
-**Where this repo stands.** geostack has no package of its own, and until
-the first experiment lands it has no `configs/` directory, no entry script
-and no pipeline stage (`dvc.yaml` is `stages: {}`); what exists today are
-notebooks run by hand. Look before you assume a file exists
-(`ls configs scripts`, `cat dvc.yaml`, the `[tasks]` in `pixi.toml`). A
+**Where this repo stands.** geostack has no package of its own. Some
+results come from stages in `dvc.yaml`, others from notebooks run by hand,
+and there may be no training script and no `configs/model/` or
+`configs/data/` group. Look before you assume a file exists
+(`ls -R configs scripts`, `cat dvc.yaml`, the `[tasks]` in `pixi.toml`), and
+follow the stages that are there. A
 setting can be overridden or swept only once it is a config key read by a
 script that a stage runs: if it is a literal in a notebook, say what has to
 exist first. Below, `<entry>` is the entry script and config of the
@@ -97,8 +98,8 @@ anything you will compare or report.
   `results/metrics/<step>_metrics.json`, plots as CSV / JSON in
   `results/figures/`, tables in `results/tables/`;
 - add a pixi task in `pixi.toml` (`[tasks]`) if people will run it by hand
-  (there is none for experiments yet), and write the whole changed
-  `pixi.toml`, not a note about it;
+  (check `pixi task list` first), and make the change in `pixi.toml`, not a
+  note about it;
 - it reads its inputs from what an earlier stage writes. If nothing in the
   repo produces an input yet, say so plainly: the stage cannot run until
   that stage exists.

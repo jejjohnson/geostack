@@ -5,22 +5,24 @@ description: Reproduce the research project's results from a commit — install 
 
 # Reproduce the results
 
-Read contracts 3 and 4 in `AGENTS.md` first. The pipeline is `dvc.yaml`;
+Read `.claude/rules/pipeline.md` first. The pipeline is `dvc.yaml`;
 `dvc.lock` records the hashes of every dependency, parameter and output of
 the last committed run, so a clean reproduction changes nothing.
 
-## 0. Is there anything to reproduce?
+## 0. What can be reproduced here?
 
-Read `dvc.yaml` and look for `dvc.lock` first. This repo starts with
-`stages: {}` and no `dvc.lock`: until the first stage lands there is no
-pipeline result, and the honest answer is that nothing can be reproduced.
-Then say, without claiming a match:
+Read `dvc.yaml` and `dvc.lock` first, and say which of these each result
+the user asked about is:
 
-- where the repo's figures and numbers come from today (notebooks run by
-  hand, their figures saved under `docs/images/`), and that those are not
-  reproducible through `dvc repro`;
-- the commands of steps 1 to 3 that apply once a stage exists;
-- what a matching reproduction will mean (step 3).
+- **a stage you can run**: its data is in the repo, or it needs none;
+- **a stage you cannot run here**, and why: a missing login (the comments in
+  `dvc.yaml` name the ones a stage needs), a submodule or environment that
+  is not installed, a DVC remote that is not configured;
+- **not a stage**: a figure under `docs/images/` from a notebook run by
+  hand, which `dvc repro` does not reproduce.
+
+Claim a match only for a stage you ran, and say what a match means (step 3).
+If you were asked not to write into the repo, run in a clone outside it.
 
 ## 1. Environment and data
 
