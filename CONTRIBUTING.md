@@ -1,6 +1,6 @@
 # Contributing
 
-This template uses a lightweight GitHub project scaffold so issues, PRs, and release waves stay consistent across research, implementation, and docs work.
+This repository uses a lightweight GitHub project scaffold so issues, PRs, and release waves stay consistent across research, implementation, and docs work.
 
 ## Development Setup
 
@@ -36,7 +36,7 @@ Each check runs only on what the PR touches, so a docs PR waits for lint and the
 
 ## Label Taxonomy
 
-This template uses a small label taxonomy for issue planning and PR routing.
+This repository uses a small label taxonomy for issue planning and PR routing.
 
 - `type:*` identifies the work item kind: `epic`, `feature`, `design`, `refactor`, `chore`, `docs`, `bug`, `research`; a docs or research issue also carries a kind label: `docs:fix`, `docs:tutorial`, `research:survey`, `research:experiment`
 - `area:*` identifies the repo surface: `engineering`, `testing`, `docs`, `data`, `models`, `experiments`, `code`

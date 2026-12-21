@@ -237,7 +237,7 @@ pixi task list              # every task
 geostack/
 ├── references/   # the twenty-two libraries, one folder per layer (git submodules)
 ├── scripts/      # entry points; no local package
-├── configs/      # Hydra configs (with the first experiment)
+├── configs/      # Hydra configs, the settings of every run
 ├── dvc.yaml      # the pipeline
 ├── data/         # DVC-managed: raw/, processed/, external/
 ├── results/      # DVC-managed: metrics/, figures/, tables/

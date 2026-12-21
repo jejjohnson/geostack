@@ -5,16 +5,16 @@ description: Add a model to the research project — found in an upstream librar
 
 # Add a model
 
-Read "Boundaries" and contracts 1 and 2 in `AGENTS.md` first; this is the
-step-by-step.
+Read "Boundaries" in `AGENTS.md` and `.claude/rules/pipeline.md` first;
+this is the step-by-step.
 
 **Where this repo stands.** geostack has no package of its own, so there is
 no models folder here and no class is written here. A model class is
 reusable code: it lives in the upstream library that owns the concept.
 What this repo holds for a model is a config option, the wiring in an
-entry script, and a test. Until the first training pipeline lands there is
-no `configs/` directory either: look before you assume a file exists
-(`ls configs scripts`), and say in your report what you had to create.
+entry script, and a test. There may be no training script and no
+`configs/model/` yet: look before you assume a file exists
+(`ls -R configs scripts`), and say in your report what you had to create.
 
 ## 1. Make sure it does not exist yet
 

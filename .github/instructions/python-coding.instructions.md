@@ -1,5 +1,5 @@
 ---
-applyTo: "src/**/*.py,tests/**/*.py,scripts/**/*.py"
+applyTo: "tests/**/*.py,scripts/**/*.py"
 ---
 
 # Python Coding Standards
@@ -21,9 +21,9 @@ applyTo: "src/**/*.py,tests/**/*.py,scripts/**/*.py"
 
 ## Where code goes
 
-- Reusable logic lives in the package under `src/`, takes plain arguments
-  (never a Hydra `DictConfig`) and has a test; `scripts/` read the config,
-  call the package and write outputs (see "Boundaries" in `/AGENTS.md`).
+- geostack has no package: reusable logic goes into the upstream library that
+  owns it, takes plain arguments (never a Hydra `DictConfig`) and has its test
+  there; `scripts/` read the config, call the libraries and write outputs (see "Boundaries" in `/AGENTS.md`).
 - Every setting a run depends on is a key in `configs/`, not a literal.
 - Seed once per run from the config; pass a `numpy.random.Generator` down
   rather than drawing from global state.

@@ -21,11 +21,14 @@ pixi install
 
 ## Running Experiments
 
-geostack has no experiments yet. Each one will be 1) a script in `scripts/` which composes the upstream libraries, 2) a Hydra config in `configs/` and 3) a stage in `dvc.yaml` (see the `add-experiment` skill). We run them with:
+Each experiment is 1) a script (or a notebook) which composes the upstream libraries, 2) a config in `configs/` and 3) a stage in `dvc.yaml` (see the `add-experiment` skill). We list the stages and run one with:
 
 ```bash
-pixi run dvc repro
+pixi run dvc stage list
+pixi run dvc repro sar_geocoding_prototype
 ```
+
+The comments in `dvc.yaml` say what a stage needs. For instance, `sar_terrain_correction_data` downloads its scene from ASF and needs an Earthdata login.
 
 ## Notebook Environments
 

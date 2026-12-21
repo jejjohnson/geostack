@@ -7,9 +7,10 @@ unseeded draw, a DVC stage that does not declare what it reads, a metric
 written somewhere the pipeline does not look, statistics leaking from the
 test split into training) or about **where code lives** (a loader or a
 training loop re-implemented in a script or a notebook instead of reused from
-the package), not style. Read "Boundaries", "Reuse before you write" and
-"The contracts" in [`AGENTS.md`](AGENTS.md) first; this file is the
-checklist and the report format.
+the library that owns it), not style. Read "Boundaries", "Reuse before you
+write" and "Review guidelines" in [`AGENTS.md`](AGENTS.md) first, and the file
+in `.claude/rules/` for each area the diff touches; this file is the checklist
+and the report format.
 
 ---
 
@@ -19,23 +20,16 @@ Use the following command to get the diff for review:
 
 ```bash
 BASE_BRANCH="$(git rev-parse --verify main >/dev/null 2>&1 && echo main || echo master)"
-git --no-pager diff --no-prefix --unified=100000 --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
+git --no-pager diff --no-prefix --minimal $(git merge-base --fork-point "$BASE_BRANCH")...HEAD
 ```
 
 If that fails (e.g. detached HEAD, shallow clone), fall back to:
 
 ```bash
-git --no-pager diff --no-prefix --unified=100000 --minimal "$BASE_BRANCH"...HEAD
+git --no-pager diff --no-prefix --minimal "$BASE_BRANCH"...HEAD
 ```
 
-### Reading the diff
-
-| Prefix | Meaning |
-|--------|---------|
-| `+` | Added line |
-| `-` | Removed line |
-| ` ` (space) | Unchanged context |
-| `@@` | Hunk header |
+Open the changed files where the hunks alone do not show enough context.
 
 ---
 
@@ -47,16 +41,15 @@ order, unused imports); review what they cannot see.
 ### 1. Reuse and where code lives
 
 - Every function, class or module the diff **adds** has been checked against
-  [`docs/api/capabilities.md`](docs/api/capabilities.md). A loader, model,
+  the four capability indexes (`docs/api/capabilities*.md`). A loader, model,
   training loop, seeding helper or metric re-implemented in a script or a
   notebook is a **High** finding, with the existing name to use.
-- Reusable logic is in the package (`src/<package>/`), with a test; scripts
-  only read the config, call the package and write outputs; notebooks
-  import from the package.
-- The package does not import Hydra, DVC, a script or a notebook, and does
-  not read a `DictConfig`; it takes plain arguments.
-- A new public name is in the regenerated capability index
-  (`pixi run capabilities`).
+- The diff adds no `src/`: geostack has no package, so reusable logic goes
+  into the upstream library that owns it, with its test there. Scripts only
+  read the config, call the libraries and write outputs; notebooks import
+  from the libraries.
+- A moved submodule comes with the regenerated capability indexes
+  (`pixi run capabilities`) and dependency graph.
 
 ### 2. Configs
 
@@ -84,9 +77,9 @@ order, unused imports); review what they cannot see.
 
 ### 4. Reproducibility and data hygiene
 
-- One seed per run, from the config (`seed_everything`, or an explicit
-  `np.random.default_rng(seed)` passed down); no unseeded draws, no
-  global-state RNG calls inside the package.
+- One seed per run, from the config, with an explicit
+  `np.random.default_rng(seed)` passed down; no unseeded draws and no
+  global-state RNG calls.
 - Splits are made once, before any fitting, from config fractions and the
   seed; normalisation statistics, vocabularies, imputers and feature
   selection are fitted on the training split only; nothing tuned on the
@@ -112,7 +105,7 @@ order, unused imports); review what they cannot see.
 
 ### 6. Tests
 
-- New package code has tests in `tests/` against a hand computation, a
+- New code in `scripts/` has tests in `tests/` against a hand computation, a
   closed form or a small fixture (`tmp_path` for files); no network, no
   real data, well under a second each.
 - Incidental randomness is seeded; a test on a random quantity bounds it by
@@ -124,9 +117,8 @@ order, unused imports); review what they cannot see.
   with `raise … from …`; guard clauses over deep nesting; Google-style
   docstrings with the formula for a scientific computation (Unicode, e.g.
   `σ² = Σ(xᵢ − μ)² / N`).
-- A new runtime dependency is in `pixi.toml` with `pixi.lock` regenerated
-  (and in `pyproject.toml`'s `dependencies` when the package imports it);
-  nothing is installed by hand.
+- A new runtime dependency is in `pixi.toml` with `pixi.lock`
+  regenerated; nothing is installed by hand.
 - No credentials, tokens or DVC remote secrets in the diff (they belong in
   `.env` or `.dvc/config.local`, both gitignored).
 
@@ -134,40 +126,23 @@ order, unused imports); review what they cannot see.
 
 ## Research-Specific Checks
 
-<!-- template-example: the examples use the example package (geostack); keep the patterns, rename the imports. -->
-
-The snippets below run as written from the repo root in the pixi
-environment, with `cfg` composed from `configs/`:
-
-```python
-from pathlib import Path
-
-from hydra import compose, initialize_config_dir
-
-
-with initialize_config_dir(
-    version_base=None, config_dir=str(Path("configs").resolve())
-):
-    cfg = compose(config_name="train", overrides=["training.epochs=3"])
-```
+The snippets show patterns, with `cfg` the config the script composed; the
+file names and keys in them are examples.
 
 ### Settings come from the config
 
 ```python
+import kernellib
 from hydra.utils import instantiate
-
-from geostack.models.baseline import BaselineModel
-from geostack.trainers.trainer import Trainer
 
 # ❌ Literals: a run cannot be reproduced or swept from the command line,
 #    and DVC's params tracking never sees them
-model = BaselineModel(hidden_size=128, num_layers=4)
-trainer = Trainer(model=model, lr=0.01, epochs=50)
+model = kernellib.KRR(kernel=kernellib.RBF(lengthscale=1.0), regularization=1e-3)
 
-# ✅ Every value from cfg; override with `training.lr=0.01 model=<name>`
-#    (each configs/model/<name>.yaml names its class in `_target_`)
+# ✅ Every value from cfg; override with `model=<name>` or
+#    `model.regularization=1e-2` (each configs/model/<name>.yaml names its
+#    class in `_target_`)
 model = instantiate({k: v for k, v in cfg.model.items() if k != "name"})
-trainer = Trainer(model=model, lr=cfg.training.lr, epochs=cfg.training.epochs)
 ```
 
 ### One seed, from the config
@@ -181,7 +156,7 @@ x = np.arange(10.0)
 idx = np.random.permutation(len(x))
 
 # ✅ The same split for the same config
-rng = np.random.default_rng(cfg.training.seed)
+rng = np.random.default_rng(cfg.seed)
 idx = rng.permutation(len(x))
 ```
 
@@ -290,7 +265,8 @@ Prefix each suggestion title with a type indicator:
 ## Review Tone
 
 - Be **constructive** and **specific**
-- **Acknowledge** good patterns and decisions (use 👍 liberally)
+- Name a good pattern (👍) when the author should keep doing it; a small,
+  correct change gets a short review, with no suggestion for the sake of one
 - Explain the *why* behind every suggestion
 - Offer **concrete alternatives**, not just criticism
 - Recognize that context matters — ask clarifying questions when needed

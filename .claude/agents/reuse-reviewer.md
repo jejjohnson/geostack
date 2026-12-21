@@ -1,6 +1,6 @@
 ---
 name: reuse-reviewer
-description: Read-only reviewer that checks a diff in this research project for re-implemented functionality — loaders, models, training loops, seeding, metrics, splits, path helpers or notebook conversion written in a script, a notebook or a second package module when an upstream library (the four capability indexes, docs/api/capabilities*.md), a script, a config or a tool (DVC, Hydra, jupytext) already provides it, or code that would make a lower layer depend on a higher one. Use proactively on any change that adds functions, classes, scripts, notebook cells or modules, before committing or during code review.
+description: Read-only reviewer that checks a diff in this research project for re-implemented functionality — loaders, models, training loops, seeding, metrics, splits, path helpers or notebook conversion written in a script or a notebook when an upstream library (the four capability indexes, docs/api/capabilities*.md), a script, a config or a tool (DVC, Hydra, jupytext) already provides it, or code that would make a lower layer depend on a higher one. Use proactively on any change that adds functions, classes, scripts, notebook cells or modules, before committing or during code review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -26,22 +26,19 @@ before you write" in `AGENTS.md`.
      `capabilities_numerics.md`, `capabilities_geoml.md`,
      `capabilities_geomodels.md`; and the submodules themselves
      (`references/<layer>/<library>`) for private helpers worth publishing;
-   - `scripts/` — entry points that may already do it
-     (`preprocess.py`, `train.py`, `train_zen.py`, `evaluate.py`,
-     `convert_notebooks.py`); <!-- template-example: the example's scripts. -->
+   - `scripts/` — entry points that may already do it;
    - `configs/` — a setting or group option that already expresses it;
    - `dvc.yaml` — a stage that already produces the output;
-   - a grep of `src/`, `scripts/`, `notebooks/` and `marimo_notebooks/`
+   - a grep of `scripts/`, `notebooks/` and `marimo_notebooks/`
      for the key operation.
 3. Also flag, wherever they appear in the diff:
    - a loader, model, training loop, metric, split or preprocessing
-     function defined in a script or a notebook → move it into the package
-     (with a test) and import it;
+     function defined in a script or a notebook, or any new `src/` → the
+     upstream library that owns the concept, with its test there;
    - the same computation in two places (two notebooks, a notebook and a
-     script, two package modules) → one function in the package;
-   - `random.seed` / `np.random.seed` / `torch.manual_seed` sequences →
-     the package's seeding helper (`seed_everything` in the example);
-     <!-- template-example: the example's helper. -->
+     script) → one function upstream;
+   - `random.seed` / `np.random.seed` global seeding → one
+     `np.random.default_rng(cfg.seed)`, passed down;
    - argument parsing, YAML loading or a hand-written config dataclass in
      a script → Hydra (`@hydra.main`, `configs/`) or hydra-zen `builds`;
    - a shell script or Makefile target that runs the steps in order → a

@@ -1,11 +1,12 @@
 ---
 name: pre-pr-check
-description: Run the research project's full pre-PR verification — tests, ruff lint and format on the whole repo, ty, the capability index, the DVC pipeline status for changed stages, the docs build, and the lockfiles — the way CI runs them. Use before committing, pushing or opening a pull request, and after any change to the package, configs, dvc.yaml, dependencies, notebooks or docs.
+description: Run the research project's full pre-PR verification — tests, ruff lint and format on the whole repo, ty, the capability index, the DVC pipeline status for changed stages, the docs build, and the lockfiles — the way CI runs them. Use before committing, pushing or opening a pull request, and after any change to scripts, configs, dvc.yaml, dependencies, notebooks or docs.
 ---
 
 # Pre-PR check
 
-Run from the repo root and fix what fails before committing. Report results
+Run from the repo root and fix what fails. While you fix it, re-run only what
+failed; don't repeat a check that passed on the same files. Report results
 honestly: what ran, what passed, what was skipped and why. When asked what
 to run for a change, list the "Always" checks first, in full, then the
 sections the change triggers, then "Before pushing"; say which sections do
@@ -64,9 +65,9 @@ pixi run dvc metrics diff         # what moved, for the PR description
 ```
 
 Commit `dvc.lock` (and `cache: false` metrics files) with the change; never
-commit data or outputs. (This repo has no stages and no `dvc.lock` yet, so
-these apply from the first stage on.) `dvc-check.yml` and `experiment-report.yml` run on
-the PR; `reproducibility.yml` reruns everything weekly. The
+commit data or outputs. A stage may need a login or an environment you do
+not have (the comments in `dvc.yaml` say so): then say it was not rerun.
+`dvc-check.yml` and `experiment-report.yml` run on the PR; `reproducibility.yml` reruns everything weekly. The
 `reproduce-results` skill lists the usual failures.
 
 ## When dependencies changed
