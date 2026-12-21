@@ -3,7 +3,9 @@
     "deny": [
       "Edit(/references/geostack/georeader/**)",
       "Bash(gh issue create *spaceml-org/georeader*)",
-      "Bash(gh pr create *spaceml-org/georeader*)"
+      "Bash(gh pr create *spaceml-org/georeader*)",
+      "Read(/.env)",
+      "Read(/.dvc/config.local)"
     ]
   },
   "hooks": {

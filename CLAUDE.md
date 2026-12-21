@@ -1,65 +1,9 @@
 # CLAUDE.md
 
-The rules for every agent live in `AGENTS.md`; this file adds only what is
-specific to Claude Code.
-
 @AGENTS.md
 
 ## Claude Code specifics
 
-- **Template.** Passages marked `<!-- template-example: … -->` in the agent files
-  still describe the template's example; rewrite them from real code as it
-  lands (the `adopt-template` skill).
-- **No local package.** Reusable code goes upstream, not into `src/`: to the
-  library that owns it, in the lowest layer that may hold it. The layers are
-  GeoStack (pipekit, geotoolz with xrtoolz, georeader), GeoNumerics (gaussx (a workspace: gaussx-sketch, -linalg, -infer),
-  functax, argminax, integrix, geophysix, gridax, spectraldiffx, radiomax, diagnostix, tracerax), GeoML (geonnax,
-  kernellib, filterax, vardax, gauss_flows, pyrox (a workspace: pyrox,
-  -gauss, -xtreme, -gp, -lgm, -nn, -ssm),
-  manipy, rbig) and GeoModels (plumax, radtrax, sesmax), under
-  `references/<layer>/`; edges between layers point down ("The layers" in
-  `AGENTS.md`).
-- **georeader is not ours.** It is spaceml-org's: read it, never write it,
-  commit or push in it, or open issues and PRs on its repository.
-  `.claude/settings.json` denies edits there and its PreToolUse hook
-  (`.claude/hooks/guard_readonly.py`) refuses shell writes and `gh` writes;
-  if one refuses, don't work round it, ask.
-- **Reuse first.** Search the capability indexes (`docs/api/capabilities.md`
-  for GeoStack, `capabilities_{numerics,geoml,geomodels}.md` for the others)
-  before writing a loader, a model, a training step or a helper in a script
-  or a notebook; the "Reuse before you write" table in `AGENTS.md` maps the
-  usual hand-rolled code to what already exists.
-- **One task runner.** `pixi run <task>` for everything: tests, lint, types,
-  docs, experiments and DVC (`pixi task list`). The layers above GeoStack have their own pixi environments (`pixi run -e geomodels …`).
-- **No conda-forge here?** `pixi lock` needs it. Push the branch and let
-  `pixi-lock.yml` commit `pixi.lock` and the indexes.
-- **Skills** in `.claude/skills/` load on their own when a task matches
-  their description (or run them as `/<name>`):
-  - adopting the template: `adopt-template`;
-  - research workflow: `add-experiment`, `add-dataset`, `add-model`,
-    `add-notebook`, `reproduce-results`, `write-up-results`;
-  - shipping: `pre-pr-check`, `geostack-review`, `squash-commit`;
-  - GitHub housekeeping: `link-gh-issues`;
-  - the README, docs figures, mathematical reference and tutorials of a
-    stack library: `repo-readme`, `repo-docs-figures`,
-    `repo-math-reference` and `repo-tutorials`, with `repo-design-docs` for its design docs,
-    kept in `plugins/geostack/skills/` so the
-    geostack plugin installs them in every repository;
-  - the stack's three organising axes: `data-levels`, `modeling-cycle` and
-    `six-step-cycle`, in the same place, and `three-stacks` for placing a
-    method on the model, inference and evaluation stacks;
-  - the house styles for Python, maths notation and pseudocode:
-    `style-python`, `style-math` and `style-code-sketch`, in the same place;
-  - reviewing a change in any stack repository: `review`, in the same
-    place, with its seven reviewers in `plugins/geostack/agents/`.
-- **Subagents** (`.claude/agents/`), both read-only, both used by
-  `geostack-review`; run them on any diff that adds code, configs
-  or pipeline stages, before committing:
-  - `reuse-reviewer`: does the diff re-implement something in the package
-    (`docs/api/capabilities.md`), a script, a config or a tool, or put
-    reusable code in a script or notebook?
-  - `reproducibility-reviewer`: seeds, hard-coded settings, incomplete DVC
-    stages, leakage between splits, metrics written where nothing reads
-    them, working-directory paths, results that cannot be regenerated.
-- **GitHub.** When the `gh` CLI is unavailable, use the GitHub MCP tools for
-  the same operations (PRs, issues, review threads, check runs).
+- **The geostack plugin is not loaded here by default.** Its skills (`review`, `role-ladder`, `data-levels`, `modeling-cycle`, `six-step-cycle`, `three-stacks`, the `repo-*` standards for a library's README, figures, maths reference, tutorials and design docs, and the `style-*` house styles) are in `plugins/geostack/skills/`, and its seven reviewers in `plugins/geostack/agents/`. When one fits the task and is not in your skill list, read its `SKILL.md` from there. To load them all from this checkout, start Claude Code with `claude --plugin-dir plugins/geostack`.
+- **Subagents.** Run `reuse-reviewer` and `reproducibility-reviewer` (`.claude/agents/`, both read-only) on a diff that adds code, configs or pipeline stages, once, before the pull request.
+- **georeader's guards** are a deny rule and a PreToolUse hook in `.claude/settings.json`. The hook reads Bash commands only: the rule in "Boundaries" also holds for the GitHub MCP tools.
