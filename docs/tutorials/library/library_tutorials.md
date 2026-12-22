@@ -78,14 +78,15 @@ A letter after a mark names where the source notebook lives, such as R for the r
 (library-tutorials-series)=
 ## The series of each library
 
-Each library numbers its own series from Part 0.
+Each library numbers its own series from Part 0, except pyrox, whose Gaussian-process chapters 1 to 21 keep the numbers of [its own contents](https://jejjohnson.github.io/pyrox/tutorials/).
+Pages here write those as `pyrox GP 6.1`, because pyrox's Bayesian-NN list also uses Parts 15 to 23.
 Where two subject lists gave a library parts with the same number, the merged numbers below win, and the subject pages already use them.
 A notebook is one executed story with one headline result, a figure or a check against a reference; variants of one object, API tours and set-up steps are sections of a notebook, not notebooks of their own, so a part rarely holds more than four.
 Part numbers are provisional until the order of work is decided; a library's `docs/notebooks/tutorials.md` takes its parts from here when its first chapter is written.
 
 | Library | Parts | Notebooks | From |
 | --- | --- | --- | --- |
-| pyrox | 0–24 | 70 | GP, BNN, Gaussianization |
+| pyrox | GP chapters 1–21, Parts 15–24 | 100 | GP, BNN, Gaussianization |
 | gauss_flows | 0–20 | 61 | Gaussianization |
 | geotoolz workspace | 8 series | 54 | data |
 | filterax | 0–12 | 40 | filtering DA |
@@ -112,7 +113,7 @@ Part numbers are provisional until the order of work is decided; a library's `do
 
 gauss_flows keeps the part and section codes of its curriculum page, whose Parts 0 to 8 are merged; a row that merges several sections lists all their codes, so its count is of rows, not codes.
 
-**pyrox.** Parts 0 to 14 are the GP list ([one Gaussian in four forms to applications](#tutorials-gp-pyrox)). Part 0 sets out the [four forms of the Gaussian](#tutorials-gp-four-forms) (moment, precision, spectral and state space), and Part 1 writes each form as a NumPyro program, in pyrox's three styles, and runs MAP and NUTS on it, because every later part, GP or Bayesian-NN, is written that way: the maths and the code are learnt together, as in the [scientific-ML course](#course-scientific-ml), whose [chapter 1](#course-scientific-ml-ch1) is probability as a modelling language. Parts 2 to 14 follow the four forms, then the approximations and the axes that cut across them. Parts 15 to 23 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 24 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
+**pyrox.** The Gaussian-process list has pyrox's own numbers, [chapters 1 to 21](#tutorials-gp-pyrox) in five parts. Chapters 1 to 7 set out the [four forms of the Gaussian](#tutorials-gp-four-forms) (moment, precision, spectral and state space) and condition exactly in each, chapters 8 to 11 approximate the solver, the model or the posterior, chapters 12 to 16 open the unknowns and the case of several functions, and chapters 17 to 21 check, decide and apply. [Chapter 13](#tutorials-gp-pyrox-13) writes each form as a NumPyro program and runs MAP and NUTS on it, which is how the Bayesian-NN parts write their models too; the [scientific-ML course](#course-scientific-ml) has probability as a modelling language in its [chapter 1](#course-scientific-ml-ch1). Parts 15 to 23 are the Bayesian-NN list ([Bayesian regression on features to Bayesian neural fields](#tutorials-bnn-pyrox)), and Part 24 is Flows in NumPyro from the [Gaussianization list](#tutorials-gauss-pyrox).
 
 **gaussx.** Parts 0 to 6 are the GP list: foundations, then the operators of each of the four forms (Parts 1 to 4), iterative solvers and inference mechanics. Part 7 is Bayesian linear models from the Bayesian-NN list, and Part 8 is Covariances for assimilation from the variational list. Parts 9 to 17 are new: sketching, sparse and intrinsic precisions, matrix functions and stochastic estimates, BayesCG, GP predictions at scale and state space beyond the filter on [the linear-algebra page](#tutorials-linalg), elliptic solves (Part 11) on [the PDE page](#tutorials-pde), and latent Gaussian models (Part 16) and linear retrievals (Part 17) on [the optimisation page](#tutorials-optim).
 
@@ -130,7 +131,7 @@ gauss_flows keeps the part and section codes of its curriculum page, whose Parts
 
 **geotoolz and xrtoolz.** [The data page](#tutorials-data) gives each package of the workspace a series, along the data levels from search and read to tile, operate, stitch and write, in a raster track (geotoolz) and an xarray track (xrtoolz).
 
-**diagnostix.** One Part 0 of probabilistic skill scores: 00 and 01 from the filter list (rank histograms, spread–skill, CRPS), 02 from the Gaussianization list (PIT and coverage for flows), 03 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox's Part 14.00 on scoring a GP is a candidate to join it.
+**diagnostix.** One Part 0 of probabilistic skill scores: 00 and 01 from the filter list (rank histograms, spread–skill, CRPS), 02 from the Gaussianization list (PIT and coverage for flows), 03 from the Bayesian-NN list (reliability diagrams and calibration error). pyrox GP 17.2 on scoring a GP is a candidate to join it.
 
 **pipekit.** Each of its seven packages has a series. pipekit-ops and pipekit-array open [the data page](#tutorials-data); pipekit-train, -evaluate, -experiment and -jax make up [the experiments page](#tutorials-exp); pipekit-cycle is on the two DA pages. pipekit-cycle Part 0 (protocols and adjoints) is the variational and filter lists, and Parts 1 to 3 are on the variational page; the filter list's cycle-composition section merges into 0.02, which the existing pipekit docs tutorials partly cover. pipekit-train Part 5 (variational models in a `TrainingLoop`) is the variational list; it was Part 0 before the list was drawn, so the series can start from a plain `TrainingLoop`.
 

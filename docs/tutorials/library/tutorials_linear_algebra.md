@@ -108,7 +108,7 @@ Part 2 covered the banded case and the SPDE precision; this part covers general 
 
 **Links out**
 - gaussx Part 2.00 Selected inversion and 2.01 The SPDE precision ([the GP page](#tutorials-gp-gaussx-2)): the banded case this part generalises.
-- pyrox Part 5.01 Areal GMRFs ([the GP page](#tutorials-gp-pyrox-5)): CAR, ICAR, Leroux and BYM2 as pyrox-lgm models.
+- pyrox GP 4.2 Areal GMRFs ([the GP page](#tutorials-gp-pyrox-4)): CAR, ICAR, Leroux and BYM2 as pyrox-lgm models.
 - kernellib Part 7.00 Graph Laplacians ([the GP page](#tutorials-gp-kernellib-7)): the graph whose Laplacian is a Besag structure matrix.
 - gaussx Part 16 ([the optimisation page](#tutorials-optim-gaussx-16)): the latent Gaussian models that put a likelihood on these fields.
 
@@ -133,7 +133,7 @@ A question about a whole path (the longest exceedance of a threshold, a maximum 
 
 **Links out**
 - gaussx Part 4 ([the GP page](#tutorials-gp-gaussx-4)): the filter, smoother and square-root steps this part builds on.
-- pyrox Part 7.00 Markov GPs: SDE kernels and Kalman filtering ([the GP page](#tutorials-gp-pyrox-7)): the SDE kernels as GP priors.
+- pyrox GP 6.1 Markov GPs: SDE kernels and Kalman filtering ([the GP page](#tutorials-gp-pyrox-6)): the SDE kernels as GP priors.
 - integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver built on 01.
 - filterax Part 4 Smoothers ([the filtering page](#tutorials-filter-filterax-4)): the ensemble smoothers, whose members are path draws like those of 00.
 
@@ -232,10 +232,10 @@ A GP prediction reuses one training solve for every test point, so what matters 
 | --- | --- | --- | --- | --- |
 | 00 | Prediction caches and LOVE's error bound, and predictive variances by probes | — | new, on `build_prediction_cache`, `PredictionCache`, `predict_mean`, `predict_variance`, `love_cache`, `love_residual`, `love_variance_error_bound`, `predictive_variance_spv`, `predictive_variance_sbpv`, `selected_inverse` | the cached solve, Lanczos order against the variance over-estimate, unbiased variances with an error per test point, against the exact sparse route |
 
-**Note on 00.** pyrox Part 3.01 teaches LOVE and leave-one-out as part of a GP model (port of G `love_crossval`); this notebook teaches the cache and the bound that says when the Lanczos order is too small.
+**Note on 00.** pyrox GP 8.3 teaches LOVE and pyrox GP 17.1 leave-one-out as part of a GP model (port of G `love_crossval`); this notebook teaches the cache and the bound that says when the Lanczos order is too small.
 
 **Links out**
-- pyrox Part 3.01 Anatomy of the predictive ([the GP page](#tutorials-gp-pyrox-3)): LOVE, `leave_one_out_cv` and calibration in a model.
+- pyrox GP 8.3 Predicting ([the GP page](#tutorials-gp-pyrox-8)), for LOVE in a model, and pyrox GP 17.1 ([the GP page](#tutorials-gp-pyrox-17)), for `leave_one_out_cv`.
 - gaussx Part 2.00 Selected inversion ([the GP page](#tutorials-gp-gaussx-2)): the exact route 00 is checked against.
 - gaussx Part 12.01 (below): the probe estimators these variances specialise.
 
@@ -243,8 +243,8 @@ A GP prediction reuses one training solve for every test point, so what matters 
 ## Owned elsewhere
 
 - **filterax**: the ensemble Kalman analyses of gaussx-infer (`ensemble_covariance`, `ensemble_cross_covariance`, `ensemble_kalman_gain`, `localized_kalman_gain`, `ledoit_wolf_shrinkage`, `enkf_analysis`, `etkf_analysis`, `etkf_transform`, `ensemble_rts_step`, `inflate_multiplicative`, `inflate_rtps`, `inflate_rtpp`, `eki_step`, `tikhonov_augment`, `discrepancy_step_size`) are taught through filterax's wrappers of the same names, in filterax [Parts 1 to 5](#tutorials-filter-filterax-1); G `ensemble_kalman` is ported to filterax Part 12.00.
-- **pyrox, as GP models**: LOVE and leave-one-out (`love_cache`, `love_variance`, `leave_one_out_cv`) in pyrox Part 3.01 (port G `love_crossval`); Kronecker GPs (`kronecker_mll`, `kronecker_posterior_predictive`) in pyrox Parts 4.00 and 4.01 (port G `gp_2d_grid`, G `structured_gp`); OILMM (`oilmm_project`, `oilmm_back_project`) in pyrox Part 2.01; uncertain inputs in pyrox Part 12.00 (port G `uncertainty_propagation`). All on [the GP page](#tutorials-gp-pyrox).
-- **pyrox, the SDE kernel algebra**: `SumSDE`, `ProductSDE`, `PeriodicSDE`, `QuasiPeriodicSDE`, `CosineSDE` and `ConstantSDE` in pyrox Part 7.00 Matérn and the SDE kernel zoo (exists P `ssm/markov_gp_sde_kernels`).
+- **pyrox, as GP models**: LOVE and leave-one-out (`love_cache`, `love_variance`, `leave_one_out_cv`) in pyrox GP 8.3 and 17.1 (port G `love_crossval`); Kronecker GPs (`kronecker_mll`, `kronecker_posterior_predictive`) in pyrox GP 3.3 and 3.4 (port G `gp_2d_grid`, G `structured_gp`); OILMM (`oilmm_project`, `oilmm_back_project`) in pyrox GP 15.2; uncertain inputs in pyrox GP 14.1 (port G `uncertainty_propagation`). All on [the GP page](#tutorials-gp-pyrox).
+- **pyrox, the SDE kernel algebra**: `SumSDE`, `ProductSDE`, `PeriodicSDE`, `QuasiPeriodicSDE`, `CosineSDE` and `ConstantSDE` in pyrox GP 6.1 Matérn and the SDE kernel zoo (exists P `ssm/markov_gp_sde_kernels`).
 - **pyrox-gauss**: the NumPyro distributions that moved out of gaussx.
 
 (tutorials-linalg-missing)=

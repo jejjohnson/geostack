@@ -343,9 +343,9 @@ Flow quality is read from likelihood, calibration and round-trip error. This par
 - gaussx Part 3.00 Toeplitz: the FFT view behind the Haar bijector in 12.B.
 - gaussx Part 0.01 Bayesian updates: the natural-parameter update that 17.E carries into latent space.
 - gaussx Part 4.00 Kalman filter and RTS smoother, and 4.03 Nonlinear filters: the filters that Part 17 wraps in a warp and compares against.
-- pyrox Part 9.01 Spherical-harmonic and Slepian inducing features: the GP side of 10.B.
-- pyrox Part 4.00 Kronecker GPs on grids: the Gaussian random field that 12.E Gaussianizes towards.
-- pyrox Part 7.00 Markov GPs with Kalman filtering and 7.02 Changepoints, streaming and latent temporal GPs: the GP counterparts of 11.D and 11.H.
+- pyrox GP 10.5 Spherical-harmonic and Slepian inducing features: the GP side of 10.B.
+- pyrox GP 3.3 Kronecker GPs on grids: the Gaussian random field that 12.E Gaussianizes towards.
+- pyrox GP 6.1 Markov GPs with Kalman filtering and pyrox GP 6.3 Changepoints, streaming and latent temporal GPs: the GP counterparts of 11.D and 11.H.
 - pyrox Part 24 (below, pyrox-flows): the NumPyro bridges that gauss_flows no longer carries.
 - rbig Part 1 Information-theoretic estimation: the RBIG-way estimators that 0.E and the `info_theory` module point to.
 - kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the independence and two-sample tools next to 0.E and Part 15.
@@ -408,7 +408,7 @@ rbig notebooks that have no master-list ID and are not scoped here: `01_marginal
 ## pyrox: normalizing flows in NumPyro (2 notebooks)
 
 pyrox-flows (`packages/pyrox-flows`, 0.0.1) holds the NumPyro bridges that left gauss_flows: `flow_to_numpyro`, `FlowGuide`, `NumpyroBase`.
-The GP list's pyrox series stops at Part 14 and the Bayesian-NN list takes Parts 15 to 23, so this is Part 24.
+The Bayesian-NN list takes pyrox Parts 15 to 23, so this is Part 24; pyrox's Gaussian-process chapters are numbered separately.
 
 (tutorials-gauss-pyrox-24)=
 ### Part 24 · Flows in NumPyro (pyrox-flows)
@@ -428,8 +428,8 @@ A Gaussianization flow becomes a NumPyro distribution, and through it a likeliho
 **Links out**
 - gauss_flows Part 4.A NLL training, and 5.A The coupling pattern: the flow that is being wrapped.
 - gauss_flows Part 7.A Three ways to condition a flow: the conditional flows that the bridges take as priors.
-- pyrox Part 8.02 Guide families: the other SVI guides that `FlowGuide` is compared with.
-- pyrox Part 1.00 Three ways to write the moment form, and 13.00 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
+- pyrox GP 10.3 Guide families: the other SVI guides that `FlowGuide` is compared with.
+- pyrox GP 13.1 Three ways to write the moment form, and pyrox GP 13.5 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
 
 (tutorials-gauss-kernellib)=
 ## kernellib: additions to Part 5 · Kernel statistics (2 notebooks)
@@ -477,12 +477,12 @@ A flow is checked by whether its predicted distribution is calibrated, which PIT
 
 **Note on 20.2.** The QQ side exists in gauss_flows 0.E; a PIT function by that name is not in `diagnostix.skill`.
 
-The GP list's pyrox Part 14.00 (scoring a GP's predictions) is a candidate to join this part.
+The GP list's pyrox GP 17.2 (scoring a GP's predictions) is a candidate to join this part.
 The other diagnostix lines of Part 0 are on other pages.
 
 **Links out**
 - gauss_flows Part 0.E Gaussianity diagnostics and 7.B Conditional density estimation (its calibration test): the flow-side checks.
-- pyrox Part 14.00 Scoring a GP's predictions: the same scores for a GP.
+- pyrox GP 17.2 Scoring a GP's predictions: the same scores for a GP.
 
 (tutorials-gauss-gaussx)=
 ## gaussx: no notebooks
