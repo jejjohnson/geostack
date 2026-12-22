@@ -8,6 +8,7 @@ so the list only shrinks.
 The workflows and scripts of the standard are copies of pypackage_template's.
 ``STANDARD`` is their digest there: a new version of the template is a new
 digest here, and the libraries that still carry the old one enter ``KNOWN``.
+While a version is tried in one library first, both digests pass.
 """
 
 from __future__ import annotations
@@ -36,7 +37,12 @@ SYNCED = (
     ".github/workflows/full-tests.yml",
     ".github/workflows/stack-top.yml",
 )
-STANDARD = "162eed311110551a152c27a9585e5bae5295fba65e60d70f388c6fcb38708ddd"
+STANDARD = {
+    "162eed311110551a152c27a9585e5bae5295fba65e60d70f388c6fcb38708ddd",
+    # with the proof tier, tried in gridax first (decision 7); when the files go to
+    # every library, the digest above goes
+    "5a0e3d473bd9b66a5eab350dc2d182497fdd04d65fbf420c78dc7bef3d9f2ccf",
+}
 
 TIERS = {"docs", "slow", "integration", "validation"}
 OTHER_TIER_NAMES = {"fast", "unit", "oracle", "statistical", "nightly"}
@@ -192,6 +198,8 @@ def _broken_rules(library: Path) -> Iterator[str]:
         markers = _marker_names(option) if "markers" in option else set()
         if not markers >= TIERS:
             yield "T1"
+        if (library / "tests/proofs").is_dir() and "proof" not in markers:
+            yield "T8"
         if markers & OTHER_TIER_NAMES:
             yield "T6"
         strict = option.get("strict_markers") or "--strict-markers" in option.get(
@@ -204,7 +212,7 @@ def _broken_rules(library: Path) -> Iterator[str]:
     for name in SYNCED:
         file = library / name
         digest.update(file.read_bytes() if file.is_file() else b"")
-    if digest.hexdigest() != STANDARD:
+    if digest.hexdigest() not in STANDARD:
         yield "C1"  # and with it T3, R1, R9, S1 to S4 and C3
     if (library / ".github/scripts/stack-position.sh").exists():
         yield "S2"

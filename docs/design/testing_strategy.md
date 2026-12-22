@@ -2,7 +2,7 @@
 title: "Testing strategy: one standard for every repository"
 subtitle: "Design · the tiers, the markers, what runs when, how stack packages are pinned, how the stack is tested together, and the check that keeps all 24 repositories the same"
 short_title: Testing strategy
-description: "The testing standard for geostack and the 23 libraries of the stack, as numbered rules. Five tiers with the same marker names everywhere; one table that says which tier runs on a pull request, on a merge, each night and each week; a change-class rule so a docs commit runs only docs tests; one rule for stacked pull requests; one way to pin stack packages; a nightly run in geostack that tests every library against the others' main; and a conformance test in geostack that fails when a repository drifts from the standard."
+description: "The testing standard for geostack and the 23 libraries of the stack, as numbered rules. Six tiers with the same marker names everywhere; one table that says which tier runs on a pull request, on a merge, each night and each week; a change-class rule so a docs commit runs only docs tests; one rule for stacked pull requests; one way to pin stack packages; a nightly run in geostack that tests every library against the others' main; and a conformance test in geostack that fails when a repository drifts from the standard."
 date: 2026-12-12
 keywords:
   - testing strategy
@@ -21,7 +21,7 @@ numbering:
   code: true
 ---
 
-12 Dec 2026 · agreed on 15 Dec 2026
+12 Dec 2026 · agreed on 15 Dec 2026 · the proof tier added on 22 Dec 2026
 
 - **Status:** agreed on 15 Dec 2026; the owner's decisions are at the end. geostack's own selection (#440) and geobench's split ([geobench#58](https://github.com/jejjohnson/geobench/pull/58)) are built; the rest follows the [rollout](#rollout).
 - **Scope:** geostack and the 23 libraries: its submodules, except georeader. geobench and geoknowledge use the libraries and are not libraries themselves: they follow the tiers and the table of R1, and they stay out of the nightly run and the conformance test. georeader belongs to spaceml-org and is out of scope.
@@ -40,7 +40,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 
 ## The tiers
 
-**T1. Five tiers, with these marker names in every repository.**
+**T1. Six tiers, with these marker names in every repository.**
 
 | Tier | Marker | What belongs in it |
 | --- | --- | --- |
@@ -49,13 +49,15 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Slow | `slow` | correct but over the unit budget: convergence, large sizes, long compiles |
 | Integration | `integration` | an end-to-end workflow, or two or more stack libraries used together |
 | Validation | `validation` | compares with a reference outside the repository: published numbers, data, another implementation |
+| Proof | `proof` | a claim about the code that Lean proves, through [noether](https://github.com/pmocz/noether) |
 
-- **T2. A test has exactly one tier.** An unmarked test is a unit test. `slow`, `integration` and `validation` never combine; a slow end-to-end test is `integration`.
+- **T2. A test has exactly one tier.** An unmarked test is a unit test. `slow`, `integration`, `validation` and `proof` never combine; a slow end-to-end test is `integration`.
 - **T3. The unit budget is 5 s, and it is enforced.** In CI, the template's pytest plugin `ci_tiers.py` times every unit test. The job summary lists each one over the budget, and a test fails only above 10 s, twice the budget, and only when the pull request changes its file. The margin is there for two reasons that gaussx showed. The same commit passed in one run and had three tests at 5.5 to 5.7 s in the next, on a slower runner. And JAX compiles a shared function for the first test that needs it, so moving one test out of the tier can push an untouched one over the budget. The plugin also fails a unit test that reads a docs file, because a docs pull request would skip that test. The number allows for JAX compilation, which a 1 s budget would not. A test over budget is made smaller or marked `slow`; the budget is not raised.
 - **T4. Unit tests are offline.** No network, no downloaded data, no file outside the test's temporary directory. A test that needs any of these is `validation`.
 - **T5. Markers are strict.** `--strict-markers` is in every `addopts`, so a misspelt marker fails collection.
 - **T6. Other markers describe a capability, never a tier.** `x64_only` in gaussx and `jax` or `xarray` in diagnostix say what a test needs, and they stay. Markers that name a tier under another word are renamed: `fast` in functax goes (unmarked is the unit tier), and `statistical` in rbig and `oracle` in diagnostix become `validation`.
 - **T7. A prototype is not a tier.** geostack's `prototype` tests rerun a design page's script. They never run in CI, and no library has them.
+- **T8. Proofs live in the library that owns the code,** in `tests/proofs/`, with the parts finished by hand in `lean/Noether/Proofs/`. A library without proofs registers no `proof` marker and runs no proof job. A proof holds for every value of the arrays but treats numbers as exact, so it never replaces the numerical test of the same property. Each group of claims has one that is false and must fail. noether is pinned to one version in a `proof` dependency group, so no other tier installs it. In CI, a proof that is skipped, because Lean is missing, fails.
 
 ## What runs when
 
@@ -65,8 +67,9 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | --- | --- | --- | --- |
 | Pull request | unit and docs, by change class | 3.12 | Ubuntu |
 | Pull request with the `ci:full` label, from its next push or re-run | adds slow and integration | 3.12 | Ubuntu |
+| Pull request that changes the proofs, or with the `ci:proof` label | adds the proofs | 3.12 | Ubuntu |
 | Merge to main | unit, docs, slow, integration | 3.12 | Ubuntu |
-| Weekly | everything, validation included | 3.12 and the newest | Ubuntu, and macOS where declared |
+| Weekly | everything, validation included | 3.12 and the newest; proofs on 3.12 | Ubuntu, and macOS where declared; proofs on Ubuntu |
 | Nightly, in geostack | unit, with the stack at heads | 3.12 | Ubuntu |
 
 **R2. The change class decides what a pull request runs.** The scope job sorts the changed paths into classes, and the classes are the same everywhere.
@@ -76,13 +79,14 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | Meta | `.github/` outside the test workflows, `LICENSE`, issue templates | lint only |
 | Docs | `docs/`, `*.md`, `notebooks/`, `plugins/`, `myst.yml` | `-m docs` |
 | Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
+| Proof | `tests/proofs/`, `lean/`, the `proof` dependency group | the proofs |
 | Everything | `pyproject.toml`, the lock file, `pixi.toml`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
 
 For `pyproject.toml` and the lock file, the content decides. A change that no test can see is docs: the package's own version, the `docs`, `lint` and `typecheck` groups, the developer tools, and the settings of ruff, ty and poe. The `__version__` line that a release writes in `__init__.py` is docs as well, as long as nothing else in the file changed. A release or a newer ruff therefore runs no unit test. The scripts that build the docs, and the tests of those scripts, are docs too.
 
 - **R3. In a workspace, the class is per package.** A change under `packages/<p>/` runs the tests of `<p>` and of the workspace packages that depend on it.
 - **R4. A repository whose tests read many kinds of path keeps a map.** geostack is the only one today: `tests/areas.py` maps each test file to the paths it reads, and a guard test fails when a test file has no entry.
-- **R5. A merge to main is not selected.** It runs all four tiers of R1. It is the gate that R2 cannot get wrong.
+- **R5. A merge to main is not selected.** It runs the four tiers that R1 lists for it. It is the gate that R2 cannot get wrong.
 - **R6. Lint, format and type checks run on every pull request,** whatever the class and whatever the base.
 - **R7. Coverage is measured once,** on the unit tier of the pull request. Each repository's `fail_under` only goes up.
 - **R8. The target for a pull request is ten minutes of waiting.** A unit tier that takes longer is split into shards, as plumax and gauss_flows do; it is not moved to a later event.
@@ -151,10 +155,10 @@ Nightly was chosen over a run on every merge by cost. From the pushes to main be
 | Thing | Name |
 | --- | --- |
 | Test workflow | `ci.yml`, named "Tests" |
-| Its jobs | `scope`, `unit`, `docs`, `extended` (slow and integration) |
+| Its jobs | `scope`, `unit`, `docs`, `extended` (slow and integration), `proof` |
 | Weekly workflow | `full-tests.yml` |
 | Stack rule | `stack-top.yml` |
-| Commands | `test` (unit), `test-docs`, `test-extended` and `test-all`, as `poe` tasks (B3) |
+| Commands | `test` (unit), `test-docs`, `test-extended` and `test-all`, as `poe` tasks (B3); `test-proofs` in a library that has proofs |
 
 - **C2. CI calls the same commands a developer does.** `uv run poe test` and the workflow both run `.github/scripts/ci.py run unit`; a workflow does not spell out its own pytest line.
 - **C3. The Python floor is read from `requires-python` in `pyproject.toml`.** No workflow lists versions of its own.
@@ -174,7 +178,7 @@ Agreed on 15 Dec 2026. These rules make every library install, lint, type-check 
 
 ## Enforcement
 
-- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, commands and workflows, and checks every rule here that a file can show: T1, T5, T6, V1, V4, S2, P1, P2, C1 and B1 to B6. T3, R1, R9, S1 to S4 and C3 are in the files that every repository copies from the template, so one digest of those files checks them all.
+- **E1. A conformance test in geostack.** `tests/test_ci_conformance.py` reads each submodule's `pyproject.toml`, commands and workflows, and checks every rule here that a file can show: T1, T5, T6, T8 (the marker), V1, V4, S2, P1, P2, C1 and B1 to B6. T3, R1, R9, S1 to S4 and C3 are in the files that every repository copies from the template, so one digest of those files checks them all. While the proof tier is tried in gridax (decision 7), the test accepts two digests: the files with the tier, and the files without it.
 - **E2. Its exceptions list only shrinks.** A repository that does not yet conform sits in a `KNOWN` list with its reason, as the dependency graph's does. The test reads each library at its submodule pin, so a library leaves the list when its submodule moves. The test fails on a new entry and on an entry that no longer applies.
 - **E3. The plugin `ci_tiers.py` enforces T3** in each repository, and strict markers enforce T5.
 - **E4. The nightly run reports P3** and files X3.
@@ -219,3 +223,7 @@ Made by the owner on 12 Dec 2026.
 4. **A broken edge is filed in geostack (X3).**
 5. **vardax commits its lock (P2).**
 6. **One Python on pull requests and merges, the newest weekly, and macOS weekly in vardax and gridax only (V1 to V4).**
+
+Made by the owner on 22 Dec 2026.
+
+7. **Proofs are a sixth tier (T8), tried in gridax first.** A claim that Lean proves is a test under its own marker, so it adds nothing to the time of the other tiers. The template and gridax get the tier. The other libraries keep the files they have until the owner has judged the pilot's run time and upkeep; then the files go to all of them, and the conformance test accepts one digest again.
