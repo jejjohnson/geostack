@@ -189,7 +189,7 @@ bucket: esmax_land.Bucket = esmax_land.Bucket(capacity=0.15, dt=3_600.0)
 w_next: Float[Array, "Ny Nx"] = bucket.step(w, precip, evap)
 
 # L3: driven by ERA5 forcing, read by value first
-forcing: Dataset["time lat lon"] = xrproducts.cds.open(
+forcing: Dataset["time lat lon"] = geoproducts.cds.open(
     "era5_single_levels", vars=["tp", "e"], region=iberia, year=2025
 )
 soil: GeoArray["time y x"] = esmax_land.simulate(w0_map, forcing, bucket)

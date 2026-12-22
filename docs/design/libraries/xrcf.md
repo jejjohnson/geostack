@@ -11,6 +11,10 @@ keywords:
 
 xrcf is the floor of the xarray side of GeoStack, as geoarray is of the GeoArray side: the CF variable registry, the conventions for names, attributes, coordinates and time, the CRS as a CF grid mapping, validation, the typed vocabulary of a request (BBox, TimeRange, levels), and subsetting by it. It computes nothing. It is a proposed package of the xrtoolz workspace (distribution `xrtoolz-cf`), at its tier 0, below both the readers and the operators. Status: proposed, at design-sketch depth.
 
+:::{note} Partly built elsewhere, 21 Dec 2026
+The registry, the request vocabulary, validation and subsetting became `geotoolz-contracts` (import `geocontracts`, [geotoolz#926](https://github.com/jejjohnson/geotoolz/issues/926)), which serves both lanes, and `xrproducts` folded into `geoproducts` ([products](../products.md)). Where this page says `xrproducts.types`, read `geocontracts`. What is left of this proposal is the CRS helpers of `xrops.geom`.
+:::
+
 ## At a glance
 
 |  |  |

@@ -20,6 +20,12 @@ numbering:
 
 ## Summary
 
+:::{note} Decided on 21 Dec 2026, in [geostack#158](https://github.com/jejjohnson/geostack/issues/158)
+One products package, as this page proposes, with one change: the shared types live in a package of their own, `geotoolz-contracts` (import `geocontracts`, [geotoolz#926](https://github.com/jejjohnson/geotoolz/issues/926)), and not in `geoproducts.types`. Where the text below says `geoproducts.types`, read `geocontracts`; `Request`, `Station` and `StationCollection` are exported from `geoproducts`.
+
+Built: the presets as data ([geotoolz#641](https://github.com/jejjohnson/geotoolz/issues/641)), the contracts package, and the move of `cmems`, `cds`, `aemet` and `local` into geoproducts ([geotoolz#956](https://github.com/jejjohnson/geotoolz/pull/956)). Still to build: a base install without geoarray, georeader and rasterio ([geotoolz#954](https://github.com/jejjohnson/geotoolz/issues/954)), and one bounding box, time window and credentials lookup in every reader ([geotoolz#955](https://github.com/jejjohnson/geotoolz/issues/955)).
+:::
+
 Today a provider's reader lives in geoproducts if it returns a `GeoArray` and in xrproducts if it returns xarray, so the same plumbing (requests, credentials, caching) is written twice, and a product's home depends on its carrier rather than on its provider. We propose one package that owns every provider, keeps the carrier at the very end of each read, and lets the caller cross lanes with the converters geoarray already has.
 
 - **PD-D1. One package.** `xrtoolz-products` folds into `geotoolz-products` (import `geoproducts`), with one subpackage per provider: `goes`, `himawari`, `carbonmapper`, `toy_sensor`, `cmems`, `cds`, `aemet` and `local`.
@@ -27,7 +33,7 @@ Today a provider's reader lives in geoproducts if it returns a `GeoArray` and in
 - **PD-D3. A carrier-free base.** The base install holds the request vocabulary, credentials and cache on NumPy and pandas only, and each provider's extra brings its carrier (geoarray, geocloud or xarray) and its client.
 - **PD-D4. One request vocabulary.** xrproducts' `BBox`, `TimeRange`, `Request`, `Station` and CF `Variable` registry become `geoproducts.types` and replace geoproducts' tuple bounding box and time helpers.
 
-This page answers PL-Q11 on [package layout](./package_layout.md). If it is decided, it supersedes PL-Q7 (geoproducts or xrproducts by what one read returns) and PL-E (the rename of `xrreader` to `xrproducts`), and the "products" row of the ownership table there has one name in both lanes.
+This page answers PL-Q11 on [package layout](./package_layout.md). It supersedes PL-Q7 (geoproducts or xrproducts by what one read returns) and PL-E (the rename of `xrreader` to `xrproducts`), and the "products" row of the ownership table there has one name in both lanes.
 
 ## The packages today
 
@@ -152,8 +158,8 @@ The steps assume [one workspace](#design-one-workspace) (PL-F) has landed, so ev
 
 | ID | Question | Recommended | Alternative | Status |
 | --- | --- | --- | --- | --- |
-| PD-Q1 | The merged package's name | keep `geotoolz-products` (import `geoproducts`), which already ships at 0.7.1 | a lane-neutral new name such as `products`, which renames every caller of both packages | open |
+| PD-Q1 | The merged package's name | keep `geotoolz-products` (import `geoproducts`), which already ships at 0.7.1 | a lane-neutral new name such as `products`, which renames every caller of both packages | built as recommended (geotoolz#956) |
 | PD-Q2 | What EMIT and GHGSat scenes return | `GeoSwath`, as one acquisition on 2-D coordinates, with `to_xarray()` for the labeled lane | keep the flat `xr.Dataset` they return today | open |
-| PD-Q3 | Where the CF `Variable` registry lives | `geoproducts.types`, beside the readers that use it | a floor package for the xarray lane (`xrcf` on the stack map) that xrops and geoproducts both import | open |
-| PD-Q4 | The cache variable and directory | `GEOPRODUCTS_CACHE` and `~/.cache/geoproducts/<provider>/…`, renamed in the release that merges the cache, with a changelog note | keep the xrproducts names for the merged cache | open |
+| PD-Q3 | Where the CF `Variable` registry lives | `geoproducts.types`, beside the readers that use it | a floor package for the xarray lane (`xrcf` on the stack map) that xrops and geoproducts both import | decided 21 Dec 2026: a floor package for both lanes, `geotoolz-contracts` (geotoolz#926) |
+| PD-Q4 | The cache variable and directory | `GEOPRODUCTS_CACHE` and `~/.cache/geoproducts/<provider>/…`, renamed in the release that merges the cache, with a changelog note | keep the xrproducts names for the merged cache | built as recommended (geotoolz#956) |
 | PD-Q5 | A carrier constructor in pipekit-ops' adapter protocol | not needed for this page: readers return a concrete carrier and convert through geoarray | add `build(data, dims, labels)` to `NamedArrayAdapter`, so a carrier-neutral reader could target any registered carrier | open |

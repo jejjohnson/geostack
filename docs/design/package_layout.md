@@ -29,7 +29,7 @@ We adopt geotoolz's split for xrtoolz: distributions by job, modules inside the 
 - **PL-B. Backend bridges stop being distributions.** `xreinx` and `xrsklearn` give way to one named-dims bridge each in pipekit-array (OP-O2, OP-O3), whereas `xrgrad` becomes `xrops.Gradient` over the geoops kernel (OP-O7).
 - **PL-C. One home for the xarray Operator base.** The `Operator` of `xrcore` (with its `DataTree` dispatch) folds into `xrops._src`, and its `Signature` is replaced by `pipekit_ops.Signature`, with no re-export (PL-Q5; [pipekit kernels](./pipekit_kernels.md)).
 - **PL-D. Matching family names.** geoops is organised by operation kind, whereas xrtoolz is organised by domain plus a `geo` grab-bag, so `xrops` takes the family names of geoops wherever the job is the same, keeps the state-physics families, and drops the empty `rs` and `ice` stubs.
-- **PL-E. Readers named as products.** `xrreader` (CMEMS, CDS, AEMET) is the xarray twin of `geoproducts`, so it becomes `xrtoolz-products` (import `xrproducts`).
+- **PL-E. Readers named as products.** `xrreader` (CMEMS, CDS, AEMET) is the xarray twin of `geoproducts`, so it becomes `xrtoolz-products` (import `xrproducts`). Superseded on 21 Dec 2026 by PL-Q11: it folds into `geotoolz-products` (import `geoproducts`), as [products](./products.md) describes.
 
 In the end state each repo has a code-free umbrella and the same job-shaped distributions, and `geoops` and `xrops` share family names where the job is the same.
 
@@ -41,7 +41,7 @@ We use one axis per level: distributions split by job, modules inside an ops pac
 | --- | --- | --- |
 | meta | `geotoolz` | `xrtoolz` (no code) |
 | transform | `geoops` (tier 1) | `xrops` (tier 2, new) |
-| products | `geoproducts` | `xrproducts` (was `xrreader`) |
+| products | `geoproducts` | `geoproducts` (PL-Q11; was `xrproducts`) |
 | carry | `geoarray` | xarray |
 | shared | `geocatalog` · `geocloud` · `geopatcher` | `geocatalog` · `geocloud` · `geopatcher` |
 
@@ -51,7 +51,7 @@ Each row is one job, and only the names on the right change. The shared row alre
 2. **geoops** holds every kernel operator, written once, and every per-item geometry operator. Its base install is slim, since rasterio, geopandas and shapely, scikit-image and georeader sit behind `[raster]`, `[vector]`, `[morph]` and `[sensors]`, and it has no `[xarray]` extra and never imports xrops or xarray.
 3. **xrops** holds xarray-native work (selection by value, many files, `Dataset` and `DataTree`), `xrops.lift` for geoops operators over cubes, and state physics (`atm`, `ocn`, `budgets`). It may import geoops and geoarray, and crossing lanes goes through the converters of geoarray ([labeled lane](./labeled_lane.md)).
 4. **Domain physics** on model states lives in `xrops`, whereas on observations it belongs to GeoModels (plumax, radtrax) and never to geoops ([stack levels](./stack_levels.md), SL-O1).
-5. **geoproducts** and **xrproducts** read provider data into the carrier of their lane and never transform it.
+5. **geoproducts** reads provider data into the carrier that its geometry needs, in either lane, and never transforms it.
 6. **Heavy backends** (JAX, einx, scikit-learn) are extras and never base dependencies.
 7. **Every package writes [the three levels](#design-levels)** the same way: primitives in `_src/array.py`, operators on carriers above them, and carrier code only where the carrier may be imported.
 
@@ -103,6 +103,10 @@ Every job has the same distribution shape in both repos, and every ops family ha
 6. **No shims.** Old import paths are removed outright, as geotoolz does (PL-Q5), so the release that moves a module updates every caller in the stack and nothing re-exports the old path.
 
 ## Boundary: geoproducts and xrproducts
+
+:::{note} Superseded on 21 Dec 2026
+PL-Q11 replaced this boundary: there is one package, `geoproducts`, with one subpackage per provider, and the geometry of a read picks its carrier ([products](./products.md)). The section is kept as the record of PL-Q7. Where it and the rest of this page say xrproducts, read `geoproducts.cmems`, `.cds`, `.aemet` or `.local`.
+:::
 
 The line is what one read returns: geoproducts reads one acquisition into a geoarray carrier, whereas xrproducts reads anything stacked over time, members or levels, or a station series, into xarray (PL-Q7). This follows the workload rule of [the crossover](#design-crossover), and it replaces the 21 Oct wording of observations versus states drawn at an L3 carrier switch.
 
@@ -258,15 +262,15 @@ Each question has a recommendation and its alternative, and we can flip any of t
 | --- | --- | --- | --- | --- |
 | PL-Q1 | Backend bridges: extras or distributions? | Retire `xreinx` and `xrsklearn` in favour of pipekit-array's shared bridges (OP-O2, OP-O3); `xrgrad` becomes `xrops.Gradient` (OP-O7) | Fold them into `xrops` behind extras (the 21 Oct recommendation), or split `geoops.einx` and `geoops.learn` out into distributions | superseded by OP-O2, OP-O3, OP-O7 |
 | PL-Q2 | Where the xarray Operator base lives | **Decided 29 Oct 2026:** `xrcore` folds into `xrops._src`, as geoops keeps its base; `Signature` is `pipekit_ops.Signature` | Keep `xrcore` if something outside xrtoolz needs the base without the ops | decided 29 Oct 2026 (`Signature` 21 Oct, GA-Q9) |
-| PL-Q3 | Reader name | **Decided 29 Oct 2026:** `xrtoolz-products` (import `xrproducts`), matching `geoproducts` | Keep `xrreader` | decided 29 Oct 2026 |
+| PL-Q3 | Reader name | **Decided 29 Oct 2026:** `xrtoolz-products` (import `xrproducts`), matching `geoproducts` | Keep `xrreader` | decided 29 Oct 2026; superseded 21 Dec 2026 by PL-Q11 |
 | PL-Q4 | How to split `xrtoolz.geo` | **Decided 29 Oct 2026:** geometry (crs, mosaic, rasterize, vectorize, footprint, subset) → `xrops.geom`; analysis (detrend, wavelets, extremes, regimes) into named families | Keep `geo` as the generic family and rename `geoops.geom` to match | decided 29 Oct 2026 |
 | PL-Q5 | Shim lifetime | **Decided 29 Oct 2026:** no shims; old import paths are removed outright in the release that moves them, and the stack's callers move in the same release, as in geotoolz | a one-release `DeprecationWarning` shim (the earlier recommendation), or shims through the whole 0.x series | decided 29 Oct 2026 |
 | PL-Q6 | Domain families | `xrops.atm`, `ocn`, `budgets` stay, because they act on model states; geoops stays domain-neutral | Move them to GeoModels packages next to their physics | decided 22 Oct 2026 (OP-O1), narrowed 21 Dec 2026 by PL-Q12: they stay as operators, without kernels; the split by discretisation is SL-O1 |
-| PL-Q7 | geoproducts versus xrproducts | **Decided 29 Oct 2026:** what one read returns: one acquisition → geoproducts; a cube or a station series → xrproducts | Strict provenance (observations versus model output), splitting each provider's reader across both | decided 29 Oct 2026 |
+| PL-Q7 | geoproducts versus xrproducts | **Decided 29 Oct 2026:** what one read returns: one acquisition → geoproducts; a cube or a station series → xrproducts | Strict provenance (observations versus model output), splitting each provider's reader across both | decided 29 Oct 2026; superseded 21 Dec 2026 by PL-Q11 |
 | PL-Q8 | Who assembles state cubes | **Decided 29 Oct 2026:** `load_states` stays in geocatalog, which already serves both lanes; xrproducts hands off rows | Move cube assembly into xrproducts and keep geocatalog index-only | decided 29 Oct 2026 |
 | PL-Q9 | Point carriers | CF DSG `Dataset` in the labeled lane, `GeoPoints` in the array lane | One table carrier for both lanes, or xvec for points | `GeoPoints` decided (geoarray page); DSG open |
 | PL-Q10 | One repository or two for the two lanes | **Decided 13 Nov 2026:** xrtoolz's three packages join the geotoolz workspace, with the xarray lane at package tier 2 ([one workspace](#design-one-workspace)) | Keep two repositories and pin xrtoolz's geotoolz sources to a tag | decided 13 Nov 2026 |
-| PL-Q11 | One products package for both lanes | geoproducts absorbs xrproducts, and each reader returns the carrier its geometry needs ([products](./products.md)) | Keep the two packages, split by what one read returns (PL-Q7) | open |
+| PL-Q11 | One products package for both lanes | geoproducts absorbs xrproducts, and each reader returns the carrier its geometry needs ([products](./products.md)) | Keep the two packages, split by what one read returns (PL-Q7) | decided 21 Dec 2026 (geostack #158) |
 | PL-Q12 | xrops as the xarray layer | kernels run through `KernelOp` and move to the libraries below, and xrops keeps the work that needs labels ([xrops layer](./xrops_layer.md)) | Keep state-domain kernels in xrops (OP-O1) | decided 21 Dec 2026 (geostack #159): new maths goes straight into the libraries, with no stage inside xrops |
 
 ## Gates, sequencing and risks

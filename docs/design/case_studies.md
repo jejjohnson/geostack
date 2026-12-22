@@ -264,10 +264,10 @@ This is a cycled assimilation: an eager outer loop over 7-day windows, a compile
 
 ```python
 # lazy, by value: the DUACS background and the along-track files for 2025
-bg_cube: DataArray["time lat lon"] = xrproducts.cmems.open(
+bg_cube: DataArray["time lat lon"] = geoproducts.cmems.open(
     "duacs_l4_sla", region=gulf_stream, year=2025
 )
-tracks: Dataset["obs"] = xrproducts.cmems.open(
+tracks: Dataset["obs"] = geoproducts.cmems.open(
     "l3_alongtrack_sla", region=gulf_stream, year=2025
 )
 
@@ -332,7 +332,7 @@ This case is lazy throughout and larger than memory. It uses L2 kernel operators
 
 ```python
 # lazy, daily 1993 to 2022, dask chunks of 30 days
-ts: Dataset["time depth lat lon"] = xrproducts.cmems.open(
+ts: Dataset["time depth lat lon"] = geoproducts.cmems.open(
     "glorys12_daily", vars=["thetao", "so"], region=north_atlantic
 )
 
@@ -481,11 +481,11 @@ The data are points with a time dim and a variable dim, handled eagerly with bui
 
 ```python
 # (8760, 2, 40): hourly, t2m and ws10, 40 stations; elevation in the z leaf; missing reports = fill
-stations: GeoPoints["time variable obs"] = xrproducts.aemet.stations(
+stations: GeoPoints["time variable obs"] = geoproducts.aemet.stations(
     region=valencia, year=2025, vars=["t2m", "ws10"]
 )
 # ERA5 on (time, lat, lon), lazy
-era5: Dataset["time lat lon"] = xrproducts.cds.open(
+era5: Dataset["time lat lon"] = geoproducts.cds.open(
     "era5_single_levels", vars=["t2m", "ws10"], region=valencia, year=2025
 )
 # the two variables stacked on one dim
@@ -792,7 +792,7 @@ This is the bottom left: their own model (kernellib / pyrox at L1) and their own
 
 ```python
 # in: surface points for one day
-raw: GeoPoints["obs"] = xrproducts.cmems.insitu("sst", region=med, date="2026-08-15")
+raw: GeoPoints["obs"] = geoproducts.cmems.insitu("sst", region=med, date="2026-08-15")
 # crossing with padding to N = 4 096 ← CS-F3
 obs: GeoPoints["obs"] = raw.to_jax(pad_to=4_096)
 # out: a 0.05° grid over the Mediterranean
