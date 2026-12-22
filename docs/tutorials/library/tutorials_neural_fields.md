@@ -134,7 +134,7 @@ Giving the basis functions parameters (frequencies, centres, widths) turns them 
 
 **Links out (functax)**
 - kernellib Part 1.00 Bochner's theorem and spectral densities, and Part 3.00 Random Fourier and orthogonal random features, for random features as a kernel.
-- pyrox Part 9.00 Random-feature GPs, for random features as a model with a prior on the coefficients.
+- pyrox GP 9.4 Random-feature GPs, for random features as a model with a prior on the coefficients.
 - gaussx Part 7.00 Bayesian linear regression as a linear-Gaussian update, for fitting the coefficients of Part 1 with uncertainty.
 - geonnax Part 0, where the basis is built by composition instead.
 
@@ -321,7 +321,7 @@ Most methods in practice combine the two tracks, and the expansion says how: a f
 - kernellib Part 0.01 Lengthscale heuristics, for choosing the encoding bandwidth from data.
 - kernellib Part 1.01 Kernels on the sphere (spherical harmonics, Slepian features), for the sphere encoders of Part 1.01.
 - kernellib Part 9.01 Curl-free, divergence-free and Helmholtz kernels, for the Gaussian-process view of Part 6.01.
-- pyrox Part 9.00 Random-feature GPs, for RFF as a model rather than an encoding.
+- pyrox GP 9.4 Random-feature GPs, for RFF as a model rather than an encoding.
 - gauss_flows `07_conditional/00_three_ways_to_condition`, which teaches the conditioners (`AffineModulation`, `HyperLinear`) that `ConditionedINR` takes.
 - pipekit-train (no numbered series yet), for the training loop every fitting notebook uses.
 - gridax and spectraldiffx (no numbered series yet), for derivatives on grids, which functax leaves to them.
@@ -390,9 +390,9 @@ The docstring of `SampledPath` cites Morrill et al., neural controlled different
 (tutorials-nf-elsewhere)=
 ## Owned elsewhere
 
-- **RFF as a positional encoding** [A.4] 🔁: pyrox Part 9.00 Random-feature GPs [GP 7.7, 7.8, 7.17] (exists P `random_fourier_features`, P `rff_as_neural_networks`), kernellib Part 3.00 Random Fourier and orthogonal random features [GP 7.11], and the Bayesian-NN master list [BNN A.8], on [the Bayesian-NN page](#tutorials-bnn). The neural-field reading of the same map is a link from geonnax Part 1.00, not a second tutorial.
-- **Slepian positional encodings** [E.1] 🔁: pyrox Part 9.01 Spherical-harmonic and Slepian inducing features [GP 7.18, 7.19] and kernellib Part 1.01 Kernels on the sphere [GP 7.19–7.21]. geonnax's `SlepianEncoder` and `HybridSphericalSlepianEncoder` are linked from geonnax Part 1.01.
-- **Spherical-harmonic INRs on S²** [E.2] 🔁: kernellib Part 1.01 [GP 7.19–7.21] and pyrox Part 9.01 [GP 7.18]. The master list cites GP 7.21 here and GP 7.18 in its summary table; both are covered by those two parts.
+- **RFF as a positional encoding** [A.4] 🔁: pyrox GP 9.4 Random-feature GPs [GP 7.7, 7.8, 7.17] (exists P `random_fourier_features`, P `rff_as_neural_networks`), kernellib Part 3.00 Random Fourier and orthogonal random features [GP 7.11], and the Bayesian-NN master list [BNN A.8], on [the Bayesian-NN page](#tutorials-bnn). The neural-field reading of the same map is a link from geonnax Part 1.00, not a second tutorial.
+- **Slepian positional encodings** [E.1] 🔁: pyrox GP 10.5 Spherical-harmonic and Slepian inducing features [GP 7.18, 7.19] and kernellib Part 1.01 Kernels on the sphere [GP 7.19–7.21]. geonnax's `SlepianEncoder` and `HybridSphericalSlepianEncoder` are linked from geonnax Part 1.01.
+- **Spherical-harmonic INRs on S²** [E.2] 🔁: kernellib Part 1.01 [GP 7.19–7.21] and pyrox GP 10.5 [GP 7.18]. The master list cites GP 7.21 here and GP 7.18 in its summary table; both are covered by those two parts.
 - **Neural SDE** [F.4] 🔁: not placed on [the Gaussianization page](#tutorials-gauss) either, and listed as missing there (`gauss_flows` has continuous-time flows but no SDE class was found).
 - **Research notebook** (case studies, Part H): H.1 SIREN on real images and signed-distance fields (the port of P `siren_inr` is geonnax Part 2.00; the extension stays), H.3 audio fitting, H.6 climate and SST reconstruction with INRs, H.7 spherical INRs for global atmospheric variables.
 - **pyrox-nn** has no tutorial from this list. Bayesian SIREN, Bayesian conditioning and the Bayesian Neural Field are Part G of the Bayesian-NN master list, taught as pyrox Part 23 · Bayesian neural fields on [the Bayesian-NN page](#tutorials-bnn).

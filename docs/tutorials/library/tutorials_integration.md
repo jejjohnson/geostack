@@ -271,7 +271,7 @@ Putting a Gaussian-process prior on the integrand turns quadrature into inferenc
 **Note on 01.** `kernel_expectations` takes a gaussx-infer integrator and calls `gaussx_infer.mean_expectation`; the cost and gradient expectations of GP 10.8 are gaussx-infer's (`cost_expectation`, `gradient_expectation`), so 01 covers only the kernel half of that ID.
 
 **Links out.**
-- pyrox Part 12 Uncertain inputs and latent variables, on [the GP page](#tutorials-gp-pyrox-12), for the GP-LVM that the Ψ-statistics serve.
+- pyrox GP chapter 14 Uncertain inputs and latent variables, on [the GP page](#tutorials-gp-pyrox-14), for the GP-LVM that the Ψ-statistics serve.
 - gaussx Part 6.00 Integrators, on [the GP page](#tutorials-gp-gaussx-6), for the integrators `kernel_expectations` takes.
 - kernellib Part 5.02 MMD and energy distance as sample-quality metrics, on [the Gaussianization page](#tutorials-gauss-kernellib-5), for the discrepancy that `rule_error` computes.
 
@@ -425,7 +425,7 @@ One synthetic scene uses every module: rules turn a spectrum and a column into a
 - **Gaussian expectations with a closed rule** (Gauss–Hermite, unscented, sigma points, Taylor), and the cost and gradient expectations of [GP 10.8]: gaussx-infer, taught in gaussx Part 6.00 on [the GP page](#tutorials-gp-gaussx-6). functax holds domain quadrature only.
 - **Particle filters** that use the resamplers and the effective sample size: filterax Part 10 on [the filter page](#tutorials-filter-filterax-10).
 - **4D-Var as a method**, with its `forward_adjoint` choices: vardax Part 5 on [the variational page](#tutorials-var-vardax-5).
-- **Uncertain-input GPs and the GP-LVM** that the Ψ-statistics serve: pyrox Part 12 on [the GP page](#tutorials-gp-pyrox-12).
+- **Uncertain-input GPs and the GP-LVM** that the Ψ-statistics serve: pyrox GP chapter 14 on [the GP page](#tutorials-gp-pyrox-14).
 - **Continuous-time flows** (FFJORD, the Hutchinson trace): gauss_flows `06_continuous_time`, on [the Gaussianization page](#tutorials-gauss).
 - **Stencils and right-hand sides** of ocean and atmosphere models, and derivatives of gridded fields: gridax, finitevolX and spectraldiffx, which have no numbered series yet.
 - **diffrax, optimistix and lineax** own `diffeqsolve`, the step-size controllers, the SDE solvers, the Newton solve and GMRES; they are not stack libraries and get no tutorials here.

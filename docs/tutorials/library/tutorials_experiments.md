@@ -170,7 +170,7 @@ The vardax training tasks run under a `TrainingLoop` with checkpoints and early 
 Its two notebooks are on [the variational page](#tutorials-var-pipekit-train-5), where the vardax tasks they run are taught; they are not counted here.
 
 **Links out (pipekit-train)**
-- pyrox Part 1, on [the GP page](#tutorials-gp-pyrox-1), for writing the NumPyro programs that Part 3 fits.
+- pyrox GP chapter 13, on [the GP page](#tutorials-gp-pyrox-13), for writing the NumPyro programs that Part 3 fits.
 - pyrox Part 18 The regression masterclass, on [the Bayesian-NN page](#tutorials-bnn-pyrox-18), for the Bayesian models themselves, of which Part 3's regression is the smallest.
 - vardax Part 13 Training with pipekit-train, on [the variational page](#tutorials-var-vardax-13), for the tasks that Part 5 runs.
 - geonnax Part 0, on [the fields page](#tutorials-nf-geonnax-0), for the networks that most training notebooks fit.

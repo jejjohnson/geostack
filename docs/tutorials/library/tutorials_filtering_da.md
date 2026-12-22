@@ -280,8 +280,8 @@ The standard benchmarks show where each filter wins on a chaotic system and on a
 - diagnostix Part 0 Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.03.
 - vardax Part 4.01 3DVar and Part 5.02 4D-Var against differentiable EnKF: 3D-Var as a Kalman update and 4D-Var against differentiable EnKF.
 - pipekit-cycle Part 0.02 Composing a cycle: the cycle that runs a filterax filter in Part 11.
-- pyrox Part 7.00 Markov GPs with Kalman filtering and Part 7.03 State-space models beyond GPs (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
-- pyrox Part 13.01 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
+- pyrox GP 6.1 Markov GPs with Kalman filtering and pyrox's example notebook `ssm/ssm_ensemble` (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
+- pyrox GP 13.4 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
 - integrix (no numbered series yet): `effective_sample_size` and the `resample_*` functions, the same quantities as `smc.ESSTrigger` and the resamplers in Part 10.
 - pipekit-train (no numbered series for this yet): the training loops that Part 8's learning patterns plug into.
 - geonnax (no numbered series for this yet): the encoders and MLP decoders used in Part 3.01, Part 8.02 and Part 10.03.
@@ -369,7 +369,7 @@ Ensemble forecasts are scored on reliability, sharpness and distribution, and th
 **Links out**
 - filterax Part 7.00 Ensemble spread, RMSE and innovation chi-squared and Part 7.01 The Desroziers diagnostic and degrees of freedom for signal: the filter-side diagnostics (innovations, Desroziers) that diagnostix does not hold.
 - filterax Part 8.03 Checkpointing, ROAD-EnKF and the training losses: the same scores used as training signals.
-- pyrox Part 14.00 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
+- pyrox GP 17.2 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
 
 (tutorials-filter-elsewhere)=
 ## Owned elsewhere

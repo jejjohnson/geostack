@@ -115,7 +115,7 @@ This part builds the operator from interpolation weights, conditions on it witho
 **Links out**
 - functax Part 0.01 Reading a field anywhere ([the fields page](#tutorials-nf-functax-0)): the interpolation plans and their adjoints.
 - vardax Part 1 Observation operators and Part 4 Optimal interpolation ([the variational DA page](#tutorials-var-vardax-1)): the operators and the analysis in a variational setting.
-- pyrox Part 4.01 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)): structured kernel interpolation as a GP model.
+- pyrox GP 9.1 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-9)): structured kernel interpolation as a GP model.
 - gaussx Part 7.00 Bayesian linear regression ([the Bayesian-NN page](#tutorials-bnn-gaussx-7)): `linear_gaussian_update`, the dense-operator form of the same update.
 
 (tutorials-optim-argminax-foundations)=
@@ -247,7 +247,7 @@ At a converged minimum the gradient vanishes for every $\vect{y}$ and $\gvect{\t
 
 **Links out**
 - [gaussx Part 0.03](#tutorials-gp-gaussx-0) Differentiating through a solve, for the implicit-function step of a linear solve.
-- [pyrox Part 1.02](#tutorials-gp-pyrox-1) MAP and NUTS over hyperparameters, for the sampler that Part 4.01 runs inside.
+- [pyrox GP 13.3](#tutorials-gp-pyrox-13) MAP and NUTS over hyperparameters, for the sampler that Part 4.01 runs inside.
 - [vardax Part 11.01](#tutorials-var-vardax-11) `assert_adjoint_calibrated`, a probe of ∂x*/∂y for a learned solver.
 
 **Part 5 · Adjoint variants (argminax), on another page.** A solver stopped after a fixed number of iterations, as in learned 4D-Var, is not at a stationary point, so the implicit adjoint of Part 4 does not apply; this part compares the implicit adjoint with a checkpointed unroll and shows `OneStep` and `KStep`, which differentiate the last iterate updates only, as the template for writing another adjoint.
@@ -274,8 +274,8 @@ A latent Gaussian field with a non-Gaussian likelihood (counts, presence, extrem
 **Links out**
 - [gaussx Part 2](#tutorials-gp-gaussx-2) Operators of the precision form, and [gaussx Part 6.01](#tutorials-gp-gaussx-6) Newton, GGN diagonals and EP from the cavity up, for one step's algebra.
 - [gaussx Part 16](#tutorials-optim-gaussx-16) Latent Gaussian models, the pieces beside this loop: the likelihoods, the Laplace model at a mode, Gaussian sites and the INLA designs.
-- [pyrox Part 5](#tutorials-gp-pyrox-5) The precision form, for GMRF and SPDE priors as models.
-- [pyrox Part 10.01, 10.02 and 10.03](#tutorials-gp-pyrox-10) Laplace, INLA and non-Gaussian Markov GPs, for the models that call these loops.
+- [pyrox GP chapter 4](#tutorials-gp-pyrox-4) The precision form, for GMRF and SPDE priors as models.
+- [pyrox GP 11.3 and 11.6](#tutorials-gp-pyrox-11) Laplace, INLA and non-Gaussian Markov GPs, for the models that call these loops.
 
 (tutorials-optim-gaussx-lgm)=
 ## gaussx: latent Gaussian models, the mechanics beside Part 6 (2 notebooks)
@@ -303,7 +303,7 @@ gaussx holds the pieces of its approximation (the likelihood objects, the Laplac
 
 **Links out**
 - [argminax Part 6.00](#tutorials-optim-argminax-6) Damped Newton to the mode of a GMRF model: `laplace_mode`, the Newton loop that 00 runs one step of.
-- pyrox Part 10.02 INLA and 10.01 Laplace ([the GP page](#tutorials-gp-pyrox-10)): the same approximations as pyrox-lgm models.
+- pyrox GP 11.6 INLA and 11.3 Laplace ([the GP page](#tutorials-gp-pyrox-11)): the same approximations as pyrox-lgm models.
 - gaussx Part 6.01 Newton, GGN diagonals and EP from the cavity up ([the GP page](#tutorials-gp-gaussx-6)): the curvature and the sites in their general form.
 
 (tutorials-optim-argminax-trained)=
@@ -366,7 +366,7 @@ When one run of a model takes minutes, has no gradient or returns a noisy number
 **Note on 00.** The guide's surrogate is pyrox-gp's `surrogate_fit`, since argminax holds no GP; the notebook uses it and links to pyrox for the GP itself.
 
 **Links out**
-- [pyrox Part 14.01](#tutorials-gp-pyrox-14) Bayesian optimisation: EI, UCB and Thompson sampling, for the GP surrogate and the acquisitions argminax does not have.
+- [pyrox GP 18.1](#tutorials-gp-pyrox-18) Bayesian optimisation: EI, UCB and Thompson sampling, for the GP surrogate and the acquisitions argminax does not have.
 
 (tutorials-optim-elsewhere)=
 ## Owned elsewhere
@@ -376,7 +376,7 @@ When one run of a model takes minutes, has no gradient or returns a noisy number
 - **filterax**: the ensemble Kalman analyses of gaussx-infer are taught through filterax's wrappers of the same names, in filterax [Parts 1 to 5](#tutorials-filter-filterax-1).
 - **integrix**: adjoints through time, the checkpointed backward sweeps of a forward run, are [integrix Part 14](#tutorials-var-integrix-14).
 - **pipekit-cycle**: the adjoint specs that `to_optimistix_adjoint` maps are [pipekit-cycle Part 0.01](#tutorials-var-pipekit-cycle-0).
-- **pyrox**: the GP and latent Gaussian models that call Part 6's loops ([pyrox Part 10](#tutorials-gp-pyrox-10)), the GP surrogate for Part 9 ([pyrox Part 14.01](#tutorials-gp-pyrox-14)), structured kernel interpolation as a GP model ([pyrox Part 4.01](#tutorials-gp-pyrox-4)) and last-layer Laplace ([pyrox Part 19](#tutorials-bnn-pyrox-19)).
+- **pyrox**: the GP and latent Gaussian models that call Part 6's loops ([pyrox GP chapter 11](#tutorials-gp-pyrox-11)), the GP surrogate for Part 9 ([pyrox GP 18.1](#tutorials-gp-pyrox-18)), structured kernel interpolation as a GP model ([pyrox GP 9.1](#tutorials-gp-pyrox-9)) and last-layer Laplace ([pyrox Part 19](#tutorials-bnn-pyrox-19)).
 - **vardax**: its observation operators and optimal interpolation ([vardax Parts 1 and 4](#tutorials-var-vardax-1)), its posterior covariances ([vardax Part 10](#tutorials-var-vardax-10)) and the `solver_adjoint` dispatch of a learned solver ([vardax Part 8.01](#tutorials-var-vardax-8)).
 - **functax**: the interpolation plans whose `Plan.to_gaussx()` feeds Part 17 are [functax Part 0](#tutorials-nf-functax-0) on the fields page.
 - **radtrax, plumax and the research notebook**: applied retrievals and assimilations, such as the methane single-overpass retrieval `[var 20.3]`, which the variational page keeps in the research notebook.

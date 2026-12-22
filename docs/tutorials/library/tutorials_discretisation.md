@@ -117,7 +117,7 @@ functax's geometry carries no CRS, so a reader reprojects first and then builds 
 
 **Note on 00.** The affine kernels live in `functax.geometry.affine`, which runs on NumPy alone; the notebook shows the same calls on NumPy and JAX arrays and the `MissingExtraError` a NumPy-only install raises for the rest of `functax.geometry`.
 
-**Links out.** kernellib Part 7.01 Mesh kernels from finite elements ([the GP page](#tutorials-gp-kernellib-7)) and pyrox Part 5.00 SPDE Matérn on a mesh ([the GP page](#tutorials-gp-pyrox-5)) use the mesh matrices of 01; geotoolz ([the data page](#tutorials-data)) owns the CRS, reprojection and the raster carriers that hold an `AffineGrid`.
+**Links out.** kernellib Part 7.01 Mesh kernels from finite elements ([the GP page](#tutorials-gp-kernellib-7)) and pyrox GP 9.2 SPDE Matérn on a mesh ([the GP page](#tutorials-gp-pyrox-9)) use the mesh matrices of 01; geotoolz ([the data page](#tutorials-data)) owns the CRS, reprojection and the raster carriers that hold an `AffineGrid`.
 
 (tutorials-disc-functax-4)=
 ### Part 4 · Interpolation plans: a read-out and its adjoint (functax.interp)
@@ -141,7 +141,7 @@ Its adjoint is written by hand and exact, which is what an observation operator 
 
 **Note on 00.** Part 0.01 on the fields page introduces plans from F `interpolation`; this part takes each piece in turn. `Cubic` and `BSpline` plans from an `AffineGrid` source raise `IndexError` (functax#178), so the notebook builds its raster as a `RectilinearGrid` and links the issue where it does.
 
-**Links out.** vardax Part 1 Observation operators ([the variational page](#tutorials-var-vardax-1)), where a plan is the H of every method and the adjoint test is 1.02; pipekit-cycle Part 0 Protocols and adjoints ([the variational page](#tutorials-var-pipekit-cycle-0)); pyrox Part 4.01 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-4)), which uses interpolation weights like those `plan.to_gaussx()` exports.
+**Links out.** vardax Part 1 Observation operators ([the variational page](#tutorials-var-vardax-1)), where a plan is the H of every method and the adjoint test is 1.02; pipekit-cycle Part 0 Protocols and adjoints ([the variational page](#tutorials-var-pipekit-cycle-0)); pyrox GP 9.1 KISS-GP on grids ([the GP page](#tutorials-gp-pyrox-9)), which uses interpolation weights like those `plan.to_gaussx()` exports.
 
 (tutorials-disc-functax-5)=
 ### Part 5 · Scattered data: gridding, kernels and kriging (functax.interp)
@@ -163,7 +163,7 @@ Binning turns out to be the adjoint of sampling, and kriging reads a plan as a G
 
 **Note on 00 and 01.** F `gridding`, which Part 0.01 restyles, has one section per scheme; these notebooks take each scheme as an operator, with its adjoint or its variance.
 
-**Links out.** kernellib Part 8 Geostatistics ([the GP page](#tutorials-gp-kernellib-8)), for variograms and the kernels kriging takes; vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same kernel solve is the BLUE; pyrox Part 3 exact GP regression ([the GP page](#tutorials-gp-pyrox-3)), for the model behind 01.
+**Links out.** kernellib Part 8 Geostatistics ([the GP page](#tutorials-gp-kernellib-8)), for variograms and the kernels kriging takes; vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same kernel solve is the BLUE; pyrox GP chapter 3 exact GP regression ([the GP page](#tutorials-gp-pyrox-3)), for the model behind 01.
 
 (tutorials-disc-functax-6)=
 ### Part 6 · Differentiate: derivative read-outs and derivatives of functions (functax.interp, functax.diffops)
@@ -253,7 +253,7 @@ The Galerkin projector is self-adjoint in the rule's inner product, the variatio
 
 **Note on 00.** The roughness L is the caller's lineax operator; F `methane` writes first differences by hand, and a library difference operator comes from gridax or finitevolX.
 
-**Links out.** vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same normal equations carry a prior covariance in place of $\lambda \mat{L}^\top \mat{L}$; pyrox Part 5 The precision form ([the GP page](#tutorials-gp-pyrox-5)), which reads $\lambda \mat{L}^\top \mat{L}$ as a GMRF precision; gaussx Part 5 Iterative solvers ([the GP page](#tutorials-gp-gaussx-5)).
+**Links out.** vardax Part 4 Optimal interpolation and 3DVar ([the variational page](#tutorials-var-vardax-4)), where the same normal equations carry a prior covariance in place of $\lambda \mat{L}^\top \mat{L}$; pyrox GP chapter 4 The precision form ([the GP page](#tutorials-gp-pyrox-4)), which reads $\lambda \mat{L}^\top \mat{L}$ as a GMRF precision; gaussx Part 5 Iterative solvers ([the GP page](#tutorials-gp-gaussx-5)).
 
 (tutorials-disc-functax-9)=
 ### Part 9 · Transform: between values and coefficients (functax.transform, functax.interp)
@@ -279,7 +279,7 @@ In the right basis many operators become diagonal, so smoothing and fractional L
 
 **Note on 01.** Part 1.02 on the fields page introduces the transforms as compression; this part treats them as operators, and the scattered-point case stays a least-squares fit, because no fast transform at scattered points exists. This is the idea geonnax's spectral operators learn: geonnax Part 7.00 starts from a filter as a multiplier and learns the multiplier.
 
-**Links out.** geonnax Part 7 Spectral operators ([the fields page](#tutorials-nf-geonnax-7)) and Part 8 Local and multiscale operators ([the fields page](#tutorials-nf-geonnax-8)); kernellib Part 1 The spectral view ([the GP page](#tutorials-gp-kernellib-1)), for Laplace eigenfunctions and kernels on the sphere; pyrox Part 6 The spectral form ([the GP page](#tutorials-gp-pyrox-6)); gaussx Part 3 Toeplitz and circulant ([the GP page](#tutorials-gp-gaussx-3)); spectraldiffx ([the PDE page](#tutorials-pde)) for spectral derivatives on grids.
+**Links out.** geonnax Part 7 Spectral operators ([the fields page](#tutorials-nf-geonnax-7)) and Part 8 Local and multiscale operators ([the fields page](#tutorials-nf-geonnax-8)); kernellib Part 1 The spectral view ([the GP page](#tutorials-gp-kernellib-1)), for Laplace eigenfunctions and kernels on the sphere; pyrox GP chapter 5 The spectral form ([the GP page](#tutorials-gp-pyrox-5)); gaussx Part 3 Toeplitz and circulant ([the GP page](#tutorials-gp-gaussx-3)); spectraldiffx ([the PDE page](#tutorials-pde)) for spectral derivatives on grids.
 
 (tutorials-disc-meet)=
 ## Where the tracks meet: the sphere and one overpass (4 notebooks)
@@ -304,7 +304,7 @@ Each point set comes with weights and an exactness degree, a kernel read through
 
 **Note on 00.** A `RadialKernel` measures Euclidean distance in the coordinates as given, so on unit vectors it is a chord-distance kernel; `Points(metric="chord")` makes the neighbour search agree.
 
-**Links out.** kernellib Part 1.01 Kernels on the sphere ([the GP page](#tutorials-gp-kernellib-1)) and Part 8.01 Great-circle and sphere kernels ([the GP page](#tutorials-gp-kernellib-8)); pyrox Part 9.01 Spherical-harmonic and Slepian inducing features ([the GP page](#tutorials-gp-pyrox-9)); geophysix (no numbered series yet), for the ellipsoid and Earth constants that functax takes as arguments.
+**Links out.** kernellib Part 1.01 Kernels on the sphere ([the GP page](#tutorials-gp-kernellib-1)) and Part 8.01 Great-circle and sphere kernels ([the GP page](#tutorials-gp-kernellib-8)); pyrox GP 10.5 Spherical-harmonic and Slepian inducing features ([the GP page](#tutorials-gp-pyrox-10)); geophysix (no numbered series yet), for the ellipsoid and Earth constants that functax takes as arguments.
 
 (tutorials-disc-functax-13)=
 ### Part 13 · One overpass, five operations: mapping methane (functax)
@@ -333,7 +333,7 @@ The capstone takes one methane overpass through the operations of the earlier pa
 - **Quadrature rules as data**: functax Part 7, on [the integration page](#tutorials-integ-functax-7); integrix sums a rule and owns scans and adaptive quadrature, from its Part 0 on [the integration page](#tutorials-integ-integrix-0).
 - **Derivatives of gridded fields** by finite differences, finite volumes or spectral methods: gridax, finitevolX and spectraldiffx, on [the PDE page](#tutorials-pde). functax differentiates its own interpolants and callables only.
 - **Kernels, spectral densities and variograms**: kernellib Parts 0, 1 and 8 on [the GP page](#tutorials-gp-kernellib); functax takes a kernel as a callable.
-- **Optimal interpolation, 3DVar and GP regression** with a prior covariance: vardax Part 4 on [the variational page](#tutorials-var-vardax-4) and pyrox Part 3 on [the GP page](#tutorials-gp-pyrox-3).
+- **Optimal interpolation, 3DVar and GP regression** with a prior covariance: vardax Part 4 on [the variational page](#tutorials-var-vardax-4) and pyrox GP chapter 3 on [the GP page](#tutorials-gp-pyrox-3).
 - **The CRS, reprojection and the carriers** (rasters, xarray): geotoolz, on [the data page](#tutorials-data); functax's geometry has no CRS.
 - **Earth constants and ellipsoids**: geophysix; functax takes the radius, the semi-major axis and the flattening as arguments.
 - **Learned operators and networks on functax's bases**: geonnax Parts 0 to 9 on [the fields page](#tutorials-nf-geonnax).
