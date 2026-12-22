@@ -216,6 +216,8 @@ Recommended: no, not wholesale. Almost every ocean and atmosphere function in xr
 | C. Move L1 to finitevolX | collocated kernels next to its C-grid diagnostics, xarray wrappers in somax | same user cost as B; GeoNumerics gains collocated-grid code |
 | **D. Split by discretisation** (recommended) | A, plus: model-consistent budget closure → somax.eval (via finitevolX C-grid stencils); WRF reader and SSH product composition → xrproducts; CH₄ column physics → radtrax | small; each piece goes to the package that owns its reason to change |
 
+**Update (21 Dec 2026):** the kernels that D keeps in xrops as L1 now live in diagnostix, gridax and geophysix ([geostack#159](https://github.com/jejjohnson/geostack/issues/159)), and xrops keeps the L2 operators. The rest of D stands. The "xrops L1" lines of the demo below read `diagnostix.columns.mixed_layer_depth` today.
+
 The rule behind D: **same physics on a different discretisation is not a duplicate; same physics on the same discretisation is.** Relative vorticity on a collocated reanalysis grid (xrops) and on a model's C-grid (finitevolX) are two primitives, each correct for its grid, whereas two TEOS-10 densities on the same grid would be a duplicate.
 
 What somax should own instead is diagnostics of its own states on its own grid (today's `somax.eval`), the run loop as an L3 `simulate`, and L2 operators that step a model on a `GeoArray` state.
@@ -279,7 +281,7 @@ None of these moves crosses the layer rule, as every “keep” is at or below e
 
 | ID | Question | Recommended | Alternative |
 | --- | --- | --- | --- |
-| SL-O1 | Ocean and atmosphere diagnostics | **Decided 29 Oct 2026:** D: stay in xrops as L1 + L2; model-consistent closure to somax; products to xrproducts | B: move all to somax, at the cost of a JAX install for every reanalysis user |
+| SL-O1 | Ocean and atmosphere diagnostics | **Decided 29 Oct 2026**, the L1 part superseded 21 Dec 2026 by [the xrops layer](./xrops_layer.md): the kernels live in the numerics libraries and xrops keeps L2. As decided, D: stay in xrops as L1 + L2; model-consistent closure to somax; products to xrproducts | B: move all to somax, at the cost of a JAX install for every reanalysis user |
 | SL-O2 | Where somax's carrier code lives | `somax[geo]` (GeoArray steps, `simulate`) and `somax[xarray]` (`io`) extras; in the workspace plan, `esmax-core[geo]` and `[xarray]` | in the base install |
 | SL-O3 | CH₄ column physics on xarray | L1 in radtrax; xarray operators behind `radtrax[xarray]` | keep an xrops copy for analysts, accepting one duplicate across layers |
 | SL-O4 | L3 runs in plumax (NUTS, 4D-Var, scenario grids) | a `plumax.runs` module per model, taking readable types | leave them next to the forward models |

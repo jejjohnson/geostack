@@ -2,7 +2,7 @@
 title: "xrops as the xarray layer"
 subtitle: "Design · kernels written once on plain arrays, run on DataArray through KernelOp, and xrops keeping only the work that needs labels"
 short_title: xrops layer
-description: "xrops stops holding array maths: duplicates of geoops and functax go, every remaining kernel is split into an array module and run through pipekit-array's KernelOp, and the kernels move down to gridax, diagnostix, geophysix, tracerax and functax as those libraries come to exist, leaving xrops with labels, CF, datasets, laziness and plots."
+description: "xrops stops holding array maths: duplicates of geoops and functax go, new formulas are written straight into gridax, diagnostix, geophysix, tracerax and functax, and the remaining kernels move there, leaving xrops with labels, CF, datasets, laziness and plots."
 date: 2026-11-12
 keywords:
   - xrops
@@ -21,14 +21,24 @@ numbering:
 
 ## Summary
 
+:::{important} Decided 21 Dec 2026
+New maths goes **straight into the numerics libraries** ([geostack#159](https://github.com/jejjohnson/geostack/issues/159)). A formula such as the mixed-layer depth is written once, on plain arrays, in diagnostix, gridax, geophysix, tracerax or functax. xrops adds the variable names, the coordinates, the units, the dask halos and the plots.
+
+- XR-D1, XR-D3 and XR-D4 stand.
+- **XR-D2 is dropped.** It was a stop on the way for as long as the libraries were empty, and they are not empty any more.
+- XR-Q1 to XR-Q4 stay open.
+
+The text below is the proposal of 12 Nov 2026. Where it differs from this box, the box wins.
+:::
+
 xarray runs array maths through `apply_ufunc`, so array maths does not need to be written in xarray. We propose that xrops keeps only the work that needs labels and runs every kernel it uses through pipekit-array's `KernelOp`, with the kernels written once on plain arrays in the lowest library that may hold them.
 
 - **XR-D1. Duplicates go first.** Where xrops and geoops (or functax) implement the same maths, xrops calls the lower copy and deletes its own.
-- **XR-D2. Kernels split out inside xrops.** Every family that holds array maths gets an `_src/array.py` with no xarray import, and its operators run those kernels through `KernelOp` instead of a hand-written `apply_ufunc` wrapper per module.
+- **XR-D2. Kernels split out inside xrops (dropped 21 Dec 2026).** Every family that holds array maths gets an `_src/array.py` with no xarray import, and its operators run those kernels through `KernelOp` instead of a hand-written `apply_ufunc` wrapper per module.
 - **XR-D3. Kernels move down when their library exists.** Once split, each array module moves to its home on the [stack layer map](./stack_layer_map.md): gridax, diagnostix, geophysix, tracerax or functax. xrops keeps the operator with the same name.
 - **XR-D4. xrops keeps the label work.** Climatologies and anomalies, resampling by time, CF attributes and units, `Dataset` and `DataTree` handling, dask halos, CRS handling and plotting stay in xrops, because none of them has a plain-array form.
 
-This page answers PL-Q12 on [package layout](./package_layout.md). If it is decided, it supersedes OP-O1 (state-domain kernels live in xrops) and the xrops-L1 part of SL-O1, and it narrows PL-Q6: the `atm`, `ocn` and `budgets` families stay in xrops as operators on `Dataset`, while their kernels move to diagnostix. It assumes nothing about [one workspace](#design-one-workspace) (PL-F), though every step is one PR instead of two if PL-F lands first.
+This page answers PL-Q12 on [package layout](./package_layout.md). Decided on 21 Dec 2026, it supersedes the state-domain half of OP-O1 (state-domain kernels live in xrops) and the xrops-L1 part of SL-O1, and it narrows PL-Q6: the `atm`, `ocn` and `budgets` families stay in xrops as operators on `Dataset`, while their kernels move to diagnostix. It assumes nothing about [one workspace](#design-one-workspace) (PL-F), though every step is one PR instead of two if PL-F lands first.
 
 ## What xrops holds today
 
@@ -80,7 +90,7 @@ The kernel conventions decide what fits.
 - **Fits:** pointwise and reduction kernels over named dims (metrics, scores, spectral indices, column conversions, wind speed, the equation of state); kernels with non-carrier parameters, passed as keywords; geometry that varies per pixel, such as latitude in `1/(R cos φ)`, passed as a positional input with the carrier's dims.
 - **Does not fit, and stays in xrops:** grouping and resampling by coordinate value; stencils that need halos across dask chunks, where xrops keeps its `map_overlap` planning and calls the stencil kernel inside it; work across several variables of a `Dataset`, where the operator picks the variables by name and calls one kernel per output.
 
-An operator in xrops then has three parts, as rule 7 on the package layout page and [the three levels](#design-levels) already require: the kernel (in xrops' `_src/array.py` for now, in a lower library later), a `KernelOp` that runs it, and the xarray work around it (picking variables, coordinates in, CF attributes out).
+An operator in xrops then has three parts, as rule 7 on the package layout page and [the three levels](#design-levels) already require: the kernel (in a numerics library), a `KernelOp` that runs it, and the xarray work around it (picking variables, coordinates in, CF attributes out).
 
 ## Where the kernels go
 
@@ -96,15 +106,17 @@ The homes come from each library's "Takes over" line on its design page and from
 | morphology and point binning | geoops' copies (see the duplicates) | the operators |
 | CF, CRS handling in `geom`, regionmask masks, `learn`, `inference`, `viz` | stays | all of it |
 
-When this page was written none of these libraries could take code. [gridax](https://github.com/jejjohnson/gridax), [geophysix](https://github.com/jejjohnson/geophysix) and [tracerax](https://github.com/jejjohnson/tracerax) now have a repository and code, and tracerax's trajectory analysis ([geostack#304](https://github.com/jejjohnson/geostack/issues/304)) is there for the Lagrangian views to wrap. The `diagnostix` repository was created on 9 Nov 2026; on 24 Nov 2026 it has its scaffold, its test harness and a backlog ([geostack#309](https://github.com/jejjohnson/geostack/issues/309)), and no public module yet. This is why XR-D2 comes before XR-D3: splitting each family's kernels into an array module inside xrops is useful on its own, because it removes the per-module wrappers and makes each kernel testable on NumPy and JAX. It also makes the later move a plain file move with no change to the operators.
+**Update (21 Dec 2026):** all five libraries have releases that xrops imports or can import. On geotoolz `main`, `ocn`, `atm` and `budgets` already take their maths from diagnostix, gridax and geophysix.
+
+What follows is the state of November, and the reason XR-D2 existed. When this page was written none of these libraries could take code. [gridax](https://github.com/jejjohnson/gridax), [geophysix](https://github.com/jejjohnson/geophysix) and [tracerax](https://github.com/jejjohnson/tracerax) now have a repository and code, and tracerax's trajectory analysis ([geostack#304](https://github.com/jejjohnson/geostack/issues/304)) is there for the Lagrangian views to wrap. The `diagnostix` repository was created on 9 Nov 2026; on 24 Nov 2026 it has its scaffold, its test harness and a backlog ([geostack#309](https://github.com/jejjohnson/geostack/issues/309)), and no public module yet. This is why XR-D2 comes before XR-D3: splitting each family's kernels into an array module inside xrops is useful on its own, because it removes the per-module wrappers and makes each kernel testable on NumPy and JAX. It also makes the later move a plain file move with no change to the operators.
 
 ## Stages
 
 Each stage is a set of issues on xrtoolz (or geotoolz, after PL-F) and lands family by family.
 
 1. **Remove the duplicates (XR-D1).** Start with the adaptive difference, which is confirmed. For each candidate in the duplicates table, compare the maths on the fixtures of both packages, keep the lower copy, and make xrops call it.
-2. **One kernel path (XR-D2).** xrops gets a `kernel_op` helper on pipekit-array's `KernelOp`, as geoops has `band_kernel`, and the per-module `apply_ufunc` wrappers go. Then each family in the table above, in order of kernel share (`wavelets`, `metrics`, `interpolate`, `ocn`, `transforms`, `atm`, `grad`, `budgets`), gets its `_src/array.py`, with labelled arithmetic rewritten as functions of arrays and dim arguments.
-3. **Move down (XR-D3).** As each target library is adopted and released, the matching array modules move there with their tests, and xrops imports them. geophysix's constants go first, because every other library uses them.
+2. **One kernel path (XR-D2; dropped 21 Dec 2026).** xrops gets a `kernel_op` helper on pipekit-array's `KernelOp`, as geoops has `band_kernel`, and the per-module `apply_ufunc` wrappers go. Then each family in the table above, in order of kernel share (`wavelets`, `metrics`, `interpolate`, `ocn`, `transforms`, `atm`, `grad`, `budgets`), gets its `_src/array.py`, with labelled arithmetic rewritten as functions of arrays and dim arguments.
+3. **Move down (XR-D3).** A new formula starts in its library, with its tests, and xrops wraps it after the release. For the kernels still in xrops: as each target library is adopted and released, the matching array modules move there with their tests, and xrops imports them. geophysix's constants go first, because every other library uses them.
 4. **What remains (XR-D4).** After stage 3, xrops holds operators, label work and plots. Its family names still match geoops' where the job is the same (gate D1 on the package layout page).
 
 ## Gates
@@ -112,8 +124,8 @@ Each stage is a set of issues on xrtoolz (or geotoolz, after PL-F) and lands fam
 | Gate | Passes when |
 | --- | --- |
 | X1 No duplicates | each row of the duplicates table is resolved, and a test asserts that xrops' adaptive difference is geoops' function |
-| X2 One kernel path | no xrops module outside its kernel helper calls `xr.apply_ufunc` on a kernel of its own |
-| X3 Array modules | every `_src/array.py` in xrops imports neither xarray nor xrops, checked by an import scan |
+| X2 One kernel path (dropped with XR-D2) | no xrops module outside its kernel helper calls `xr.apply_ufunc` on a kernel of its own |
+| X3 Array modules (dropped with XR-D2) | every `_src/array.py` in xrops imports neither xarray nor xrops, checked by an import scan |
 | X4 Every backend | `check_kernel_op` passes for each kernel on NumPy, on JAX and on a dask-backed `DataArray` |
 | X5 Same results | each moved operator matches its output from before the move on the existing fixtures, within float tolerance |
 | X6 Still lazy | an operator given a dask-backed `DataArray` returns a dask-backed result without computing |
@@ -123,7 +135,7 @@ Each stage is a set of issues on xrtoolz (or geotoolz, after PL-F) and lands fam
 
 - **Rewriting labelled arithmetic costs effort.** `ocn`, `atm` and `budgets` are short formulas in xarray broadcast style, and as kernels they need dim arguments and explicit inputs. The gain is that the same kernel runs on NumPy, JAX and dask; X5 holds the results fixed while they move.
 - **Speed.** One `apply_ufunc` per kernel can be slower than fused xarray arithmetic on small fields. We measure it on the existing benchmarks before stage 2 reaches `ocn`, and a family whose operators get measurably slower keeps its arithmetic form.
-- **The target libraries may change shape.** gridax, diagnostix, geophysix and tracerax are designs, and their APIs can change before they take code. Stage 2 keeps every kernel inside xrops until its home exists, so a change there moves a file, not an operator.
+- **The target libraries may change shape.** gridax, diagnostix, geophysix and tracerax are designs, and their APIs can change before they take code. xrops pins each library at a release tag, so a change there reaches xrops only when the tag moves. The price is a wait: an operator can use a new formula only after the library is released.
 
 ## Open questions
 

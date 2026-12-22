@@ -31,6 +31,7 @@ It sits between two others:
 This page adds no machinery of its own; where it needs some, the need goes to pipekit.
 
 **Decided 22 Oct 2026:** xrops sits one tier above geoops ([package tiers](#design-tiers)); this settles OP-O1, OP-O4 and OP-O7.
+**Superseded in part 21 Dec 2026** ([geostack#159](https://github.com/jejjohnson/geostack/issues/159)): state-domain kernels live in the numerics libraries (diagnostix, gridax, geophysix, tracerax, functax), and xrops wraps them ([xrops layer](./xrops_layer.md)). Where this page says that a state-domain kernel lives in xrops, read its operator.
 The levels (L1 primitive, L2 operator, L3 algorithm) are defined once, in [the three levels](#design-levels); this page places operations within them.
 Still open: the [case studies](./case_studies.md) findings CS-F1 to CS-F17.
 
@@ -655,7 +656,7 @@ Each step is a 0.X.0 bump. xrops now follows geoops instead of moving in paralle
 
 | ID | Question | Recommended | Alternative |
 | --- | --- | --- | --- |
-| OP-O1 | Where kernel operators live | **Decided 22 Oct 2026:** observation and sensor kernels in geoops; state-domain kernels (MLD, budgets) in xrops; xrops imports geoops kernels and never re-implements one | a third, neutral package of kernel operators |
+| OP-O1 | Where kernel operators live | **Decided 22 Oct 2026:** observation and sensor kernels in geoops; state-domain kernels (MLD, budgets) in xrops; xrops imports geoops kernels and never re-implements one. **State-domain half superseded 21 Dec 2026** by PL-Q12: those kernels live in the numerics libraries | a third, neutral package of kernel operators |
 | OP-O2 | Two einx bridges (`geoops.einx`, `xreinx`) | **Decided 29 Oct 2026:** one named-dims einx bridge, `pipekit_array.einx` behind an `[einx]` extra: `rearrange`, `reduce`, `einsum`, `repeat` and an `Einx` operator whose pattern tokens are dim names, on the data's own backend, rewrapped through each carrier's adapter. geoarray's adapter already returns a `GeoArray` when the output still ends in `y x` on the input's grid, so geoops's spatial-survival rule goes with `Einx`, `CHWtoHWC`, `HWCtoCHW` and `PerBandReduce`; geoops keeps `SpatialPool`, which changes the transform. xrops keeps only the Dataset helpers `pack_dataset` / `unpack_dataset` | keep both |
 | OP-O3 | Two scikit-learn bridges (`geoops.learn`, `xrsklearn`) | **Decided 29 Oct 2026:** `to_rows(x, sample_dims, feature_dims)` → `(rows, layout)` and `from_rows(rows, layout)` as dim-level functions in pipekit-array on any carrier, and one `Estimator(estimator, sample_dims=…, nan_policy=…)` operator behind a `[sklearn]` extra that satisfies `FittableTransformer` (`fit`, `transform`, `inverse_transform`, `predict`; fitted state on the host), with xrsklearn's NaN policies (`propagate`, `raise`, `mask_features`, `mask_samples`). xrops keeps the `Dataset` / `DataTree` layouts and the `.sklearn` accessor in a thin `xrops.learn` (PK-P5); geoops keeps its nodata-to-NaN step, the `Pixelwise*` presets with named dims instead of positional modes, and its joblib state | keep both |
 | OP-O4 | Lifting geometry over cubes | **Decided 22 Oct 2026:** `xrops.lift(op, dim=...)` in xrops; geoops has no `[xarray]` extra | `geoops.lift` behind `geoops[xarray]` (not taken) |
