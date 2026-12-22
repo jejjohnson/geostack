@@ -182,29 +182,29 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | --- | --- | --- |
 | PL-Q1 | The xarray bridges | superseded by OP-O2, OP-O3 and OP-O7 |
 | PL-Q2 | The xarray `Operator` base in `xrops._src` | decided 29 Oct 2026 (its `Signature` part with GA-Q9) |
-| PL-Q3 | The reader's name: `xrproducts` | decided 29 Oct 2026 |
+| PL-Q3 | The reader's name: `xrproducts` | decided 29 Oct 2026; **superseded** 21 Dec 2026 by PL-Q11 |
 | PL-Q4 | How to split `xrtoolz.geo` | decided 29 Oct 2026 |
 | PL-Q5 | No shims: old import paths are removed outright | decided 29 Oct 2026 |
 | PL-Q6 | State-physics families stay in xrops | decided 22 Oct 2026 (OP-O1), narrowed 21 Dec 2026 by PL-Q12: they stay as operators, without kernels |
-| PL-Q7 | geoproducts or xrproducts, by what one read returns | decided 29 Oct 2026 |
+| PL-Q7 | geoproducts or xrproducts, by what one read returns | decided 29 Oct 2026; **superseded** 21 Dec 2026 by PL-Q11 |
 | PL-Q8 | `load_states` stays in geocatalog | decided 29 Oct 2026 |
 | PL-Q9 | Points: a CF DSG `Dataset` on the labeled side, `GeoPoints` on the array side | `GeoPoints` decided; DSG open |
 | PL-Q10 | One workspace: xrtoolz's packages join geotoolz | decided 13 Nov 2026 |
-| PL-Q11 | One products package for both lanes (see PD) | open |
+| PL-Q11 | One products package for both lanes (see PD) | decided 21 Dec 2026 (geostack #158) |
 | PL-Q12 | xrops as the xarray layer (see XR): new maths goes straight into the numerics libraries | decided 21 Dec 2026 (geostack #159) |
 
 ## Products (PD)
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| PD-D1 | One package: xrproducts folds into geoproducts | open (PL-Q11) |
-| PD-D2 | The geometry of a read picks its carrier | open (PL-Q11) |
-| PD-D3 | A carrier-free base install | open (PL-Q11) |
-| PD-D4 | One request vocabulary in `geoproducts.types` | open (PL-Q11) |
-| PD-Q1 | The merged package's name | open |
+| PD-D1 | One package: xrproducts folds into geoproducts | decided 21 Dec 2026 (geostack #158); built in geotoolz #956 |
+| PD-D2 | The geometry of a read picks its carrier | decided 21 Dec 2026 (geostack #158) |
+| PD-D3 | A carrier-free base install | xarray is out of the base (geotoolz #956); geoarray, georeader and rasterio are still in it (geotoolz #954) |
+| PD-D4 | One request vocabulary, in `geocontracts` | decided 21 Dec 2026 (geostack #158, geotoolz #926); the archive readers use it, the others are geotoolz #955 |
+| PD-Q1 | The merged package's name: `geotoolz-products` (import `geoproducts`) | built as recommended (geotoolz #956) |
 | PD-Q2 | What EMIT and GHGSat scenes return | open |
-| PD-Q3 | Where the CF `Variable` registry lives | open |
-| PD-Q4 | The cache variable and directory | open |
+| PD-Q3 | Where the CF `Variable` registry lives: `geotoolz-contracts` (import `geocontracts`) | decided 21 Dec 2026 (geostack #158, geotoolz #926) |
+| PD-Q4 | The cache: `GEOPRODUCTS_CACHE` and `~/.cache/geoproducts` | built as recommended (geotoolz #956) |
 | PD-Q5 | A carrier constructor in the adapter protocol | open |
 
 ## xrops layer (XR)
