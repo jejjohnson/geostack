@@ -1,20 +1,20 @@
 ---
 title: "From archive to analysis-ready data: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Archive to analysis-ready data"
-description: "The tutorials that take data from an archive to an analysis-ready field, built on one idea, a pipeline of operators along the data levels L0 to L5: 68 notebooks from pipekit-ops and pipekit-array (the operator and arrays by dim name), a raster track (geotoolz-array, -ops, -patcher, -products, -catalog, -cloud) and an xarray track (xrtoolz-ops, xrtoolz-products), with the level transition each part teaches, what is owned elsewhere and what is missing."
+description: "The tutorials that take data from an archive to an analysis-ready field, built on one idea, a pipeline of operators along the data levels L0 to L5: 54 notebooks in a raster track (geotoolz-array, -ops, -patcher, -products, -catalog, -cloud) and an xarray track (xrtoolz-ops, xrtoolz-products), with the level transition each part teaches, what is owned elsewhere and what is missing."
 label: "tutorials-data"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "curriculum", "master list", "data levels", "pipekit", "geotoolz", "xrtoolz", "GeoArray", "operators", "named arrays", "raster", "xarray", "catalogue", "patching", "overlap-add", "satellite products", "cloud storage", "remote sensing"]
 ---
 
 +++ {"part": "abstract"}
 
-This page teaches how data gets from an archive to a field that is ready to analyse, and it is organised by the data levels L0 to L5: each transition (calibrate and geolocate, retrieve, grid, map, derive) is one composition of operators, and the page orders its parts so that a reader meets the operator first, the raster track next and the xarray track last.
-pipekit-ops and pipekit-array are the base: the operator and its composition, and arrays by dim name.
+This page teaches how data gets from an archive to a field that is ready to analyse, and it is organised by the data levels L0 to L5: each transition (calibrate and geolocate, retrieve, grid, map, derive) is one composition of operators, and the page has a raster track first and an xarray track after it.
+The base of both, the operator, its composition and arrays by dim name, is in pipekit chapters [1](#tutorials-exp-pipekit-1) to [5](#tutorials-exp-pipekit-5), on [the experiments page](#tutorials-exp).
 geotoolz and xrtoolz build every step of the path (find, fetch, read, tile, operate, stitch, write, score) on them.
-pipekit-ops owns 8 notebooks, pipekit-array 6, geotoolz-array 4, geotoolz-ops 15, geotoolz-patcher 9, geotoolz-products 5, geotoolz-catalog 4, geotoolz-cloud 1, xrtoolz-ops 14 and xrtoolz-products 2, 68 in all.
-Training, evaluation, the model registry and the JAX bridge of pipekit are on [the experiments page](#tutorials-exp), and the assimilation cycles of pipekit-cycle are on [the variational page](#tutorials-var-pipekit-cycle).
+geotoolz-array owns 4 notebooks, geotoolz-ops 15, geotoolz-patcher 9, geotoolz-products 5, geotoolz-catalog 4, geotoolz-cloud 1, xrtoolz-ops 14 and xrtoolz-products 2, 54 in all.
+These parts carry no level or role yet, because the map they come from is older than the tags.
 The retrievals, the formulas behind the operators and the applied case studies are owned elsewhere, and the features the docs list as proposed are listed as missing.
 
 +++
@@ -25,15 +25,13 @@ Neither workspace has a master list in the research notebook, so the IDs column 
 Status marks (port, new, exists, missing; `(part)` means a source covers only part of the row) are defined on [the map](#library-tutorials).
 The source codes on this page are by folder of each workspace's docs.
 For geotoolz they are A for `docs/array/`, O for `docs/operators/`, P for `docs/patcher/`, D for `docs/products/`, C for `docs/catalog/`, S for `docs/cloud/`, X for `docs/xarray/`, and R for the research notebook's `projects/geostack/notebooks/` at `c0eff9f`.
-For pipekit they are T for `docs/tutorials/`, Q for `docs/quickstart/`, and the Parts of pipekit-ops and pipekit-array also cite guide pages.
 G is the guide pages of either workspace (for pipekit `docs/guides/` and the top-level `concepts.md`, `core-tour.md`, `tour-array.md`, `patterns.md` and `guards.md`; for geotoolz `geostack.md`, `index.md`, `capabilities.md` and `agents.md`), and the row names the file.
 The R notebooks predate `GeoArray` and wrap scenes as georeader's `GeoTensor`, and they use names that have since been renamed or removed (`SpatialJitteredStride`, now `JitteredStride`, and `MaskFromSCL`), so every port from R is a rewrite on the current names.
 
 Ownership notes.
 
-- The pipekit workspace has seven packages and an umbrella: the `pipekit` distribution installs them and holds no code. Since 0.2.0 the core is `pipekit_ops`, so the `pipekit.Sequential` named on the variational and filtering pages is `pipekit_ops.Sequential`.
 - The geotoolz workspace has ten distributions and eight import names: geotoolz-array is `geoarray`, geotoolz-ops is `geoops`, geotoolz-patcher is `geopatcher`, geotoolz-products is `geoproducts`, geotoolz-catalog is `geocatalog`, geotoolz-cloud is `geocloud`, xrtoolz-ops is `xrops` and xrtoolz-products is `xrproducts`. The `geotoolz` and `xrtoolz` distributions are umbrellas that install a family and hold no code, so they have no series.
-- Every operator of `geoops` and `xrops` is a `pipekit_ops.Operator`, and `geoops` re-exports pipekit's composition (`Sequential`, `Graph`, `Branch`, `Fanout`, `Switch`, `Tap`, `Snapshot`, `ShapeTrace`). Composition, plumbing, maps, configuration and state are taught once, by pipekit-ops, and linked from the geotoolz series, never retaught.
+- Every operator of `geoops` and `xrops` is a `pipekit_ops.Operator`, and `geoops` re-exports pipekit's composition (`Sequential`, `Graph`, `Branch`, `Fanout`, `Switch`, `Tap`, `Snapshot`, `ShapeTrace`). Composition, plumbing, maps, configuration and state are taught once, in pipekit chapters [1](#tutorials-exp-pipekit-1) to [5](#tutorials-exp-pipekit-5), and linked from the geotoolz series, never retaught.
 - geotoolz owns the carrier, the reading and the engineering, not the formulas. Geometry and SAR physics come from radiomax, interpolation plans and filters from functax, skill scores, spectra and budgets from diagnostix, and grid operators from gridax; a tutorial here shows the operator and links the library that derives the formula.
 - The plume and matched-filter operators that once lived in `geoops` moved out: the matched filter and SBMP are `radtrax.geo`, and the plume operators are `plumax.geo`. They are not taught here.
 - pipekit owns the loops and the seams, not the algorithms; a pipekit tutorial uses a few lines of toy code in place of a filterax analysis step, a plumax forward model or a sampler.
@@ -95,9 +93,9 @@ Each package supplies the operators of one factor of {eq}`eq-data-pipeline`, so 
 
 | Step | What changes | Examples | Owner |
 | --- | --- | --- | --- |
-| A step is an operator | one `_apply`, any carrier | `Operator`, `Sequential`, `Graph`, `Map` | pipekit-ops Parts 0–3 |
-| A step carries state | (x, s) in, (x, s) out | `StatefulOperator`, `CarryState`, `EveryN`, `Stop` | pipekit-ops Part 4 |
-| The carrier has named dims | arrays by dim name, any backend | `DimArray`, `Reduce`, `KernelOp`, `Estimator` | pipekit-array Parts 0–3 |
+| A step is an operator | one `_apply`, any carrier | `Operator`, `Sequential`, `Graph`, `Map` | pipekit chapters [1](#tutorials-exp-pipekit-1), [2](#tutorials-exp-pipekit-2) and [4](#tutorials-exp-pipekit-4) |
+| A step carries state | (x, s) in, (x, s) out | `StatefulOperator`, `CarryState`, `EveryN`, `Stop` | [pipekit chapter 5](#tutorials-exp-pipekit-5) |
+| The carrier has named dims | arrays by dim name, any backend | `DimArray`, `Reduce`, `KernelOp`, `Estimator` | [pipekit chapter 3](#tutorials-exp-pipekit-3) |
 | Find | the rows that meet $g$ | `GeoSlice`, `query`, `from_stac_search`, `matchup` | geotoolz-catalog Parts 0–2 |
 | Fetch | bytes from any store | `get_obstore`, `CogSource`, `localize` | geotoolz-cloud Part 0 |
 | Read | a product onto a grid | `ProductReader`, `goes.Reader`, `sentinel1.read_grd` | geotoolz-products Parts 0–2 |
@@ -122,199 +120,24 @@ The carrier splits the geotoolz packages into two tracks, and the switch sits wh
 
 **Why the switch is at L2 to L3.** The data-levels convention puts a retrieved variable on the sensor's own grid, with gaps, at L2, and the gridding or gap filling that puts it on a regular grid at the step from L2 to L3. Up to L2 a scene is one image with one transform and one CRS, and the work is per pixel and per patch, which a `GeoArray` carries; from L3 a field is a cube with named time, depth and ensemble dims, which xarray carries. geotoolz-array Part 3 and xrtoolz-ops Part 10 are the crossings, and geotoolz-patcher Part 1.01, geotoolz-catalog Part 2.00 and xrtoolz-ops Part 4.00 are the other hybrids, each read after both tracks' foundations.
 
-**Which parts teach which transition.** The levels are those of the course hub's table of transitions ([the course hub's table of transitions](#tbl-course-hub-levels)), and the table below says where this page teaches each, from the kind of operation to the parts that carry it and the part of it that is owned elsewhere.
+**Which parts teach which transition.** The levels are those of the course hub's table of transitions ([the course hub's table of transitions](xref:geoknowledge#tbl-course-hub-levels)), and the table below says where this page teaches each, from the kind of operation to the parts that carry it and the part of it that is owned elsewhere.
 
 | Transition | Parts that teach it | Owned elsewhere |
 | --- | --- | --- |
 | L0 → L1, calibrate and geolocate | geotoolz-array Parts 0–1 (a scene's grid, a swath's own geolocation), geotoolz-ops Part 1 (counts to radiance, reflectance and brightness temperature) and Part 4 (sensor geometry before the scene is on a map), geotoolz-products Parts 0–2 (readers that calibrate) | the geometry and SAR physics, radiomax |
-| L1 → L2, retrieve | geotoolz-ops Part 2 (indices), Part 3 (quality flags and masks) and Part 8 (learning on pixels) | the inversions: linear retrievals in [gaussx Part 17](#tutorials-optim-gaussx-17) and nonlinear ones on [the optimisation page](#tutorials-optim), with the forward models in `radtrax.geo` and `plumax.geo` |
+| L1 → L2, retrieve | geotoolz-ops Part 2 (indices), Part 3 (quality flags and masks) and Part 8 (learning on pixels) | the inversions: linear retrievals in [gaussx chapter 12](#tutorials-linalg-gaussx-12) and nonlinear ones on [the optimisation page](#tutorials-optim), with the forward models in `radtrax.geo` and `plumax.geo` |
 | L2 → L3, grid | geotoolz-ops Part 4 (reproject, resample, mosaic) and Part 7 (composites over time), xrtoolz-ops Part 4.00 (gridding along-track data), the crossings geotoolz-array Part 3 and xrtoolz-ops Part 10 | the interpolation plans and conservative weights, functax |
 | L3 → L4, map | geotoolz-ops Part 6 (restoration, filling gaps), xrtoolz-ops Part 4 (gaps and regridding) | optimal interpolation and learned mapping, vardax |
 | L4 → L5, derive | xrtoolz-ops Part 2 (anomalies and extremes), Parts 5–7 (spectra, ocean and atmosphere, budgets), geotoolz-ops Part 9 (objects) | skill scores, spectra and budgets, diagnostix; extreme-value fits, xtremax |
-| Around every transition | pipekit-ops and pipekit-array Parts 0–5 (the operator), geotoolz-catalog and geotoolz-cloud (find and fetch, before L0 is a file in memory), geotoolz-patcher (scale), geotoolz-ops Part 10 (display), xrtoolz-ops Part 8 (scores) and Part 9, xrtoolz-products (gridded archives by name) | |
+| Around every transition | pipekit chapters [1](#tutorials-exp-pipekit-1) to [5](#tutorials-exp-pipekit-5) (the operator), geotoolz-catalog and geotoolz-cloud (find and fetch, before L0 is a file in memory), geotoolz-patcher (scale), geotoolz-ops Part 10 (display), xrtoolz-ops Part 8 (scores) and Part 9, xrtoolz-products (gridded archives by name) | |
 
 The table follows the part descriptions of the draft lists and the hub's wording; a part teaches the operators of a transition, not the science that justifies it.
 
-**Why the base comes first.** Every tutorial of the two tracks writes a pipeline with `|` and reads its content hash, so a reader who has written one operator, chained it, wired a graph and read the shapes before any data arrives (pipekit-ops Part 0) can follow any of them, and a reader who has met a cube by dim name (pipekit-array Part 0) meets a `GeoArray` as its georeferenced case.
+**Why the base comes first.** Every tutorial of the two tracks writes a pipeline with `|` and reads its content hash, so a reader who has written one operator, chained it, wired a graph and read the shapes before any data arrives ([pipekit chapter 1](#tutorials-exp-pipekit-1)) can follow any of them, and a reader who has met a cube by dim name ([pipekit chapter 3](#tutorials-exp-pipekit-3)) meets a `GeoArray` as its georeferenced case.
 
 **Why one series per package.** The docs have one folder per area, the subject pages and the issues name the packages (geotoolz-patcher, xrtoolz-ops), and each package changes one factor of {eq}`eq-data-pipeline`, so a series per package keeps each anchor where a reader looks for it. The geotoolz series read concept first: the carrier, the operator and the split–apply–combine before the ends of the path (reading, finding and storing), because a reader can write a pipeline on a synthetic `GeoArray` before touching a real archive.
 
-**Where the loops went.** pipekit-train, pipekit-evaluate, pipekit-experiment and pipekit-jax are on [the experiments page](#tutorials-exp), and pipekit-cycle Parts 1–3 on [the variational page](#tutorials-var-pipekit-cycle), because they are the stateful half of {eq}`eq-data-stateful` and answer a different question: how a model is fitted, scored and stored, not how data reaches it.
-
-
-(tutorials-data-pipekit-ops)=
-## pipekit-ops: operators and their composition (8 notebooks)
-
-(tutorials-data-pipekit-ops-0)=
-### Part 0 · An operator and its composition (pipekit-ops)
-
-A pipeline is built from one contract, so the part writes one step, chains steps, wires them into a graph and reads the shape of every step before any data arrives, all on toy carriers (a float, a list of scene records, an array).
-
-**Key equations**
-- One step: `_apply(self, carrier) -> carrier`, the map $o_k: \mathcal{X}_{k-1} \to \mathcal{X}_k$ of {eq}`eq-data-composition`
-- A chain: `o_1 | o_2 | o_3` is the `Sequential` $o_3 \circ o_2 \circ o_1$, and is itself an operator
-- A graph: calling an operator on an `Input` builds a `Node`, and `Graph(inputs=..., outputs=...)` returns a dict of named outputs
-- Shapes without data: $\sigma_K(\ldots \sigma_2(\sigma_1(\sigma_0)))$, with $\sigma_k$ the `compute_output_signature` of step $k$ and $\sigma_0$ the input `Signature`
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Writing a step and chaining steps | — | exists G `concepts.md`, G `core-tour.md` | `_apply`, `get_config`, a carrier the framework never inspects, `Sequential`, `pipe`, `compose`, `compose_left`, `juxt` |
-| 01 | Graphs, and shapes before data | — | exists T `anomaly-graph.md`, G `concepts.md`, Q `quickstart-ops.md` | `Graph`, `Input`, `Node`, `Fanout`, `Signature`, `compute_output_signature`, `AssertSignature`, `summary` |
-
-**Note on 00.** The toolz functions are there for readers who think in toolz; G `background/toolz.md` says why operators are classes, and the notebook links to it rather than repeating it.
-
-(tutorials-data-pipekit-ops-1)=
-### Part 1 · Plumbing, control, checks and observers (pipekit-ops)
-
-Most of a real pipeline is not the science step but what surrounds it: reshaping the dicts between steps, deciding, recovering from a failure, checking an input and looking at what flows, and each of these is an operator that round-trips, so none needs a `Lambda`.
-
-**Key equations**
-- Plumbing: `Get`, `Pick`, `Merge`, `Filter`, `GroupBy` and the rest each replace a `Lambda` with an operator whose config is JSON
-- A loop with a bound: `Until(op, pred, max_iter)` applies $x \leftarrow o(x)$ until $\mathrm{pred}(x)$ holds, at most $m$ times
-- A fallback chain: `Coalesce` returns the first source output $o_j(x)$ that satisfies `is_ok`, and `Try` runs the fallback on a caught exception
-- Checks: an `Assert*` operator raises `QCError` on failure, and `Quarantine` logs and returns a sentinel instead
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Plumbing and decisions inside a pipeline | — | exists (part) G `core-tour.md`, T `etl-regions.md`, T `anomaly-graph.md` | `Get`, `GetIn`, `Pick`, `Merge`, `Filter`, `GroupBy`, `SortBy`, `Branch`, `Switch`, `When`, `Try`, `Coalesce`, `Retry`, `Timeout`, `RateLimit`, `Until` |
-| 01 | Checks that fail loudly, and looking without changing the flow | — | exists (part) T `etl-regions.md`, G `core-tour.md` | `AssertThat`, `AssertShape`, `AssertDType`, `Quarantine`, `QCError`, `Tap`, `Snapshot`, `ShapeTrace`, `Profile`, `Histogram`, `Log` |
-
-(tutorials-data-pipekit-ops-2)=
-### Part 2 · Many inputs: maps, executors and caches (pipekit-ops)
-
-One operator over many items is a map, and the executor that runs it (threads, processes, an event loop, a Dask or Ray client) is chosen per deployment, not written into the operator; an expensive step called twice on the same input is a cache hit.
-
-**Key equations**
-- Map: $[o(x_1), \ldots, o(x_N)]$ in input order, on any executor, with a bounded window of items in flight
-- Fold: an associative $\oplus$ over chunks, $o(x_1) \oplus \ldots \oplus o(x_N)$, reduced in parallel through `Map`
-- Cache key: a hash of the input and of the inner pipeline, so a hit needs both to match
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Many inputs: maps, executors and caches | — | exists (part) T `etl-regions.md`, T `anomaly-graph.md` | `Map`, `ThreadMap`, `ProcessMap`, `AsyncMap`, `BatchedMap`, `executor_scope`, `MapError`, `Failed`, `Cache`, `Memoize`, `Store`, `MemoryStore`, `DirectoryStore`, `store_scope` |
-
-(tutorials-data-pipekit-ops-3)=
-### Part 3 · Configuration is data (pipekit-ops)
-
-Every operator records its class and arguments, so a pipeline is written as JSON, rebuilt from it and named by its hash, which is the key of a cache, an orchestrator task and a registered model; a pipeline from someone else is rebuilt from registered classes only.
-
-**Key equations**
-- Content hash: $h(p) = \mathrm{SHA256}(\mathrm{json}(s_p))$, with $s_p$ each step's class, module and arguments, nested operators as their own records
-- Round trip: `loads(dumps(p))` rebuilds $p$ with the same $h(p)$, and an operator holding a closure sets `forbid_in_yaml` and refuses the rebuild
-- Sandboxed load: `loads_sandboxed` builds only classes registered with `register`, and checks every class before building any
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Configuration as data: a pipeline as JSON, sandboxed and upgraded | — | exists G `concepts.md`, Q `quickstart-ops.md`, G `patterns.md` (pattern 9) | `dumps`, `loads`, `pipeline_hash`, `forbid_in_yaml`, `assert_round_trip`, `loads_sandboxed`, `register`, `allowed`, `from_state_sandboxed`, `upgrade_state` |
-
-**Note on 00.** `assert_round_trip` lives in `pipekit_ops.testing`, imported on its own; the notebook ends with it as the check a library runs on every operator it ships.
-
-(tutorials-data-pipekit-ops-4)=
-### Part 4 · State carried across calls (pipekit-ops)
-
-A step that remembers where it is takes and returns a carry state, which is what lets a run that stops resume where it stopped; the schedules and stop signals of the same module decide when a loop acts and when it ends, and every loop of the workspace (cycles, training, sweeps) reads them.
-
-**Key equations**
-- Stateful step: $(x_t, s_t) = o(x_{t-1}, s_{t-1})$, {eq}`eq-data-stateful`, with $s_t$ a `CarryState`
-- Schedules: `EveryN(n)` is due on every $n$-th call, `EveryInterval` when `key(x)` passes a multiple of an interval, and `AnyOf`, `AllOf` combine them
-- Early end: an operator that raises `Stop` ends the loop around it, and `Deadline` and `StopOnSignal` raise it after a time or a signal
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | State across calls: carry states, schedules and stops | — | new | `StatefulOperator`, `CarryState`, `EveryN`, `EveryInterval`, `EveryWallSeconds`, `AnyOf`, `AllOf`, `Deadline`, `StopOnSignal`, `Stop` |
-
-(tutorials-data-pipekit-ops-5)=
-### Part 5 · Carriers, backends and jit (pipekit-ops)
-
-pipekit-ops reaches a carrier's named dims and its array backend without importing its library, through an adapter registered once, and it can report, on request, every step that moves data between NumPy and JAX and every step that cannot run under `jax.jit`.
-
-**Key equations**
-- Adapter contract: a `NamedArrayAdapter` gives a carrier's dims, raw data, labels, `isel`, `rewrap` and `Signature`
-- Guard: `guard("warn")` gives a `BackendWarning` for each move between NumPy and JAX, naming the step, and `guard("raise")` a `BackendError` at the first
-- Jit report: `jit_report(p)` lists each step of $p$ in the order it runs and whether it runs under `jax.jit`
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Carriers, backends and the jit report | — | exists G `guards.md` + new | `NamedArrayAdapter`, `LabelledAdapter`, `register_adapter`, `register_lazy_adapter`, `get_adapter`, `signature_of`, `backend_of`, `to_backend`, `guard`, `report_move`, `jit_report`, `is_traced` |
-
-**Note on 00.** The two model protocols of the core, `Predictor` and `FittableTransformer`, close the notebook: they are how a pipeline accepts a scikit-learn-style model without importing its library, the same structural idea as the adapters.
-
-**Links out (pipekit-ops)**
-- pipekit-array Part 0 ([below](#tutorials-data-pipekit-array-0)), for operators on arrays by dim name, the most common carrier.
-- geotoolz-ops Part 0 ([below](#tutorials-data-geotoolz-ops-0)), for the geospatial operators (readers, patchers, band maths) written on this contract.
-
-(tutorials-data-pipekit-array)=
-## pipekit-array: arrays by dim name, on any backend (6 notebooks)
-
-(tutorials-data-pipekit-array-0)=
-### Part 0 · Arrays by dim name (pipekit-array)
-
-An Earth-observation cube has axes with meanings (time, band, row, column), and naming them makes a formula independent of their order; each dim function has an operator twin with a JSON config, so a formula on a cube is also a pipeline step, and the same chain runs on NumPy, JAX, xarray and under `jit`.
-
-**Key equations**
-- A formula by label: $v_{t,i,j} = (x_{t,\mathrm{B08},i,j} - x_{t,\mathrm{B04},i,j}) / (x_{t,\mathrm{B08},i,j} + x_{t,\mathrm{B04},i,j} + \epsilon)$, the NDVI, the same for any order of the dims
-- Reduce over named dims: $m_{t,b} = \frac{1}{Y X} \sum_{i} \sum_{j} x_{t,b,i,j}$
-- Coarsen by $K$: $s_{q,b,i,j} = \frac{1}{K} \sum_{k=0}^{K-1} x_{Kq+k,b,i,j}$, and a difference along a dim, $\Delta s_{q} = s_{q+1} - s_{q}$
-- Contraction over a named dim: `dot` gives $\sum_{d} a_{\ldots d} b_{\ldots d}$, the dim $d$ named rather than placed
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A cube by dim name: functions, windows and algebra | — | exists Q `quickstart-array.md`, G `tour-array.md` | `DimArray`, `isel`, `sel`, `reduce`, `transpose`, `rename`, a band by its label, `window`, `coarsen`, `diff`, `shift`, `roll`, `cumreduce`, `quantile`, `dot`, `where` |
-| 01 | The operator twins: one chain on NumPy, JAX, xarray and under `jit` | — | exists Q `quickstart-array.md` | `Coarsen`, `Diff`, `Reduce`, `from_xarray`, `summary` before data |
-
-**Note on 01.** `pipekit_array.Reduce` reduces over named dims and `pipekit_ops.Reduce` is a left fold over a list; the notebook imports both packages under their own names, as the quickstart does.
-
-(tutorials-data-pipekit-array-1)=
-### Part 1 · Formulas on plain arrays (pipekit-array)
-
-A formula library (geophysix, radiomax, diagnostix) has no dims to name but wants one function for every array library, so the `arrays` area finds the namespace of a call, puts numbers on the inputs' device and fills the gaps of the standard: indexed updates, loops, and safe versions of functions whose gradient is infinite somewhere.
-
-**Key equations**
-- Dispatch: `xp = array_namespace(x)`, then `xp.mean`, `xp.stack` and the rest, so the result stays on the input's backend
-- Scan: $(c_k, y_k) = f(c_{k-1}, r_k)$, as `jax.lax.scan` on JAX data and a Python loop elsewhere
-- Weighted mean with a validity mask: $\bar{r} = \sum_n m_n w_n r_n / \sum_n m_n w_n$
-- Safe square root: $\sqrt{0} = 0$ with a zero gradient where the plain function's gradient is infinite
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | One formula for every array library | — | exists G `tour-array.md` | `floating_inputs`, `like`, `set_at`, `add_at`, `scan`, `vmap`, `safe_sqrt`, `divide_or_nan`, `weighted_mean`, `Groups` |
-
-(tutorials-data-pipekit-array-2)=
-### Part 2 · Kernels, chunks and estimators (pipekit-array)
-
-A plain array function is wrapped once and runs on every carrier, a carrier too large for a device is cut into padded chunks along a dim so a jitted model compiles once, and a scikit-learn model sees a cube as a table of samples and gives it back as a cube.
-
-**Key equations**
-- Generalised-ufunc signature: `"(),()->()"` is element-wise and `"(c)->()"` consumes one core dim, with `core` mapping each letter to a carrier dim
-- Padded batches: $N$ items in batches of $B$ give $\lceil N / B \rceil$ batches, the last padded to $B$ with a mask of the real items
-- An estimator over named dims: each combination of the sample dims is a row $\vect{x} \in \mathbb{R}^{B}$, as in a PCA, $\vect{z} = \mat{W}^\top (\vect{x} - \gvect{\mu})$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Kernels along a dim and in padded chunks | — | exists Q `quickstart-array.md`, T `padded-batches.md` | `KernelSpec`, `KernelOp`, `elementwise`, `run_kernel`, `batch`, `Padded`, `ApplyAlong`, `BatchAlong`, `MapOver` |
-| 01 | A scikit-learn model over named dims | — | exists T `sklearn-named-dims.md` | `Estimator`, `to_rows`, `from_rows`, the five NaN policies |
-
-**Note on 01.** The einx bridge (`pipekit_array.bridges.einx`: `rearrange`, `reduce`, `einsum`, `repeat`, `Einx`) ends the notebook as the other way to write a table from a cube, by a pattern over dim names.
-
-(tutorials-data-pipekit-array-3)=
-### Part 3 · A library on pipekit-array (pipekit-array)
-
-A library built on pipekit-array has to know what happens when backends meet and what its own tests should check, so this part reads the join rules and then the test kit, whose checks are the numerical tests of any operator: an adjoint, a Taylor remainder, an oracle.
-
-**Key equations**
-- Dot-product test of an adjoint: $\langle \mat{H} \vect{x}, \vect{r} \rangle = \langle \vect{x}, \mat{G} \vect{r} \rangle$ on random $\vect{x}$ and $\vect{r}$, with $\mat{G}$ the claimed adjoint
-- Taylor test: $\Vert f(\vect{x} + \epsilon \vect{v}) - f(\vect{x}) - \epsilon \mat{J} \vect{v} \Vert$ falls as $\epsilon^2$ along a direction $\vect{v}$
-- Oracle check: $\vert a - e \vert \le \mathrm{atol} + \mathrm{rtol} \vert e \vert$ for the actual $a$ and the expected $e$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A library on pipekit-array: carriers, backends and the test kit | — | exists G `guides/carriers-and-backends.md`, G `guides/library-on-pipekit-array.md` | NumPy joins JAX, NaN as the caller's choice, dask stays lazy, PyTorch needs `compat`, `assert_backends_agree`, `assert_traces`, `check_kernel_op`, `check_adapter`, `assert_adjoint`, `assert_taylor`, `assert_matches_oracle` |
-
-**Links out (pipekit-array)**
-- pipekit-ops Part 5.00 (above), for the adapter a carrier of your own registers.
-- pipekit-jax Part 0.00 ([the experiments page](#tutorials-exp-pipekit-jax-0)), for `to_jax`, which turns a `KernelOp` holding arrays into one whose arrays are pytree leaves.
-- geotoolz-patcher Part 0 ([below](#tutorials-data-geotoolz-patcher-0)), for cutting a georeferenced scene into patches before Part 2.00.
-- gridax ([the PDE page](#tutorials-pde)), geophysix and radiomax (no numbered series yet), formula libraries built on the `arrays` area of Part 1.
+**Where the loops went.** Simulation, assimilation, training, scoring and storing are the other chapters of [pipekit's list](#tutorials-exp-pipekit), because they are the stateful half of {eq}`eq-data-stateful` and answer a different question: how a model is fitted, scored and stored, not how data reaches it.
 
 (tutorials-data-geotoolz-array)=
 ## geotoolz-array: values carried with their grid (4 notebooks)
@@ -374,9 +197,9 @@ Read it after xrtoolz-ops Part 0.
 | 00 | Crossings | — | exists (part) A `how-to/xarray.md` | `to_xarray`, `from_xarray`, `to_dataset`, `from_dataset`, `to_datatree`, `from_datatree`, `from_georeader`, `to_georeader`, `source_from_georeader`, `Grid.to_functax` |
 
 **Links out (geotoolz-array)**
-- pipekit-array Part 0 Arrays by dim name ([this page](#tutorials-data-pipekit-array-0)), for dims by name in general, of which a `GeoArray` is the georeferenced case.
-- pipekit-ops Part 5 Carriers, backends and jit ([this page](#tutorials-data-pipekit-ops-5)), for the adapters that let an operator accept a carrier.
-- functax Part 3 Geometry ([the discretisation page](#tutorials-disc-functax-3)), for the grids that `Grid.to_functax` returns.
+- [pipekit chapter 3](#tutorials-exp-pipekit-3) Arrays by dim name ([the experiments page](#tutorials-exp-pipekit-3)), for dims by name in general, of which a `GeoArray` is the georeferenced case.
+- [pipekit chapter 3](#tutorials-exp-pipekit-3) Carriers, backends and jit ([the experiments page](#tutorials-exp-pipekit-3)), for the adapters that let an operator accept a carrier.
+- [functax chapter 1](#tutorials-disc-functax-1) Geometry ([the discretisation page](#tutorials-disc-functax-1)), for the grids that `Grid.to_functax` returns.
 
 (tutorials-data-geotoolz-ops)=
 ## geotoolz-ops: operators on a scene (15 notebooks)
@@ -555,10 +378,10 @@ This part measures the reach that {eq}`eq-data-reach` needs and ends where geoto
 | 00 | How far does an operator look? | — | exists O `concepts.md` | `Coupling`, `reach_of`, `measure_coupling`, `measure_frames`, `assert_coupling`, `Measured` |
 
 **Links out (geotoolz-ops)**
-- pipekit-ops Parts 0 to 3 ([this page](#tutorials-data-pipekit-ops-0)), for `Sequential`, `Graph`, `Branch`, `Tap`, the JSON state and the hash that every notebook here uses without teaching.
-- pipekit-array Part 2 Kernels, chunks and estimators ([this page](#tutorials-data-pipekit-array-2)), for `Estimator`, the stack's one scikit-learn bridge, which `GeoArrayEstimator` wraps.
-- functax Part 4 Interpolation plans ([the discretisation page](#tutorials-disc-functax-4)) and Part 5 Scattered data ([the discretisation page](#tutorials-disc-functax-5)), for the plans behind `interp_at`, `coordinate_plan` and `GapFillIDW`.
-- functax Part 10 Filters ([the discretisation page](#tutorials-disc-functax-10)), for masked smoothing as normalised convolution.
+- pipekit chapters [1](#tutorials-exp-pipekit-1), [2](#tutorials-exp-pipekit-2) and [4](#tutorials-exp-pipekit-4) ([the experiments page](#tutorials-exp-pipekit-1)), for `Sequential`, `Graph`, `Branch`, `Tap`, the JSON state and the hash that every notebook here uses without teaching.
+- [pipekit chapter 3](#tutorials-exp-pipekit-3) Kernels, chunks and estimators ([the experiments page](#tutorials-exp-pipekit-3)), for `Estimator`, the stack's one scikit-learn bridge, which `GeoArrayEstimator` wraps.
+- [functax chapter 2](#tutorials-disc-functax-2) Interpolation plans ([the discretisation page](#tutorials-disc-functax-2)) and Part 5 Scattered data ([the discretisation page](#tutorials-disc-functax-3)), for the plans behind `interp_at`, `coordinate_plan` and `GapFillIDW`.
+- [functax chapter 8](#tutorials-disc-functax-8) Filters ([the discretisation page](#tutorials-disc-functax-8)), for masked smoothing as normalised convolution.
 - radiomax (no numbered series yet), for the Sun, Earth–Sun and SAR geometry that Parts 1 and 4.01 call; radtrax (`radtrax.geo`) and plumax (`plumax.geo`), for the matched filter, SBMP and plume operators that left `geoops`.
 
 (tutorials-data-geotoolz-patcher)=
@@ -655,13 +478,13 @@ Patches become batches for a vectorised model and datasets for a training loop, 
 | --- | --- | --- | --- | --- |
 | 00 | Patches for learning: batches and datasets | — | exists P `recipes/xarray-nd-patching.md`, O `patch_ops.md`; port R `patching/recipes/jax_vmap`, R `patching/recipes/torch_dataset` | `IndexedPatchView`, `batch_split`, `PatchBatch`, `unbatch`, `stack_patches`, `StratifiedSample`, `BalancedSampler`, `XarrayWindowDataset`, `BlockBatches` |
 
-**Note on 00.** R `patching/recipes/grain` belongs to pipekit-train Part 1, which teaches Grain as a data source; this notebook stops at the dataset object.
+**Note on 00.** R `patching/recipes/grain` belongs to [pipekit chapter 16](#tutorials-exp-pipekit-16), which teaches Grain as a data source; this notebook stops at the dataset object.
 
 **Links out (geotoolz-patcher)**
-- pipekit-ops Part 2 Maps, executors and caches ([this page](#tutorials-data-pipekit-ops-2)), for the executors behind `parallel_map` and for caching in general.
-- pipekit-array Part 2 Kernels, chunks and estimators ([this page](#tutorials-data-pipekit-array-2)), for padded batches of ragged inputs.
-- pipekit-train Part 1 Training data and its hash ([the experiments page](#tutorials-exp-pipekit-train-1)), for the training loop that consumes `XarrayWindowDataset`.
-- gauss_flows Part 12 ([the Gaussianisation page](#tutorials-gauss-gauss_flows-12)), whose patch-wise rows use this overlap-add.
+- [pipekit chapter 4](#tutorials-exp-pipekit-4) Maps, executors and caches ([the experiments page](#tutorials-exp-pipekit-4)), for the executors behind `parallel_map` and for caching in general.
+- [pipekit chapter 3](#tutorials-exp-pipekit-3) Kernels, chunks and estimators ([the experiments page](#tutorials-exp-pipekit-3)), for padded batches of ragged inputs.
+- [pipekit chapter 16](#tutorials-exp-pipekit-16) Training data and its hash ([the experiments page](#tutorials-exp-pipekit-16)), for the training loop that consumes `XarrayWindowDataset`.
+- [gauss_flows chapter 16](#tutorials-gauss-gauss_flows-16) ([the Gaussianization page](#tutorials-gauss-gauss_flows-16)), whose patch-wise rows use this overlap-add.
 
 (tutorials-data-geotoolz-products)=
 ## geotoolz-products: product readers (5 notebooks)
@@ -756,8 +579,8 @@ Notebook 00 is a hybrid: its model-state half loads model states as xarray.
 | 00 | Matchups, analyses, forecasts and ensembles | — | exists C `how-to/matchup.md`, C `how-to/model-states.md` | `matchup`, `Intersects`, `IouAtLeast`, `CentroidWithin`, `NearestInTime`, `WithinWindow`, `MatchupRow`, `build_state_catalog`, `build_xarray_catalog`, `load_xarray`, `forecasts`, `ensemble_at`, `latest_analysis`, `lead_window`, `load_states` |
 
 **Links out (geotoolz-catalog)**
-- pipekit-ops Part 3 Configuration is data ([this page](#tutorials-data-pipekit-ops-3)), for the hash that names a query and its pipeline.
-- pipekit-cycle Part 1 Assimilation cycles ([the variational page](#tutorials-var-pipekit-cycle-1)), for the cycle that reads the model states of 2.01.
+- [pipekit chapter 2](#tutorials-exp-pipekit-2) Configuration is data ([the experiments page](#tutorials-exp-pipekit-2)), for the hash that names a query and its pipeline.
+- [pipekit chapter 13](#tutorials-exp-pipekit-13) Assimilation cycles ([the experiments page](#tutorials-exp-pipekit-13)), for the cycle that reads the model states of 2.01.
 
 (tutorials-data-geotoolz-cloud)=
 ## geotoolz-cloud: one client pool for every store (1 notebooks)
@@ -776,7 +599,7 @@ S3, Google Cloud Storage, Azure and HTTP are one object-store API with credentia
 | 00 | One client pool for every store: keys, COGs and caches | — | exists S `concepts.md`, S `how-to/move-files.md`, S `how-to/credentials.md`, S `notebooks/geocloud_tour.ipynb`, S `how-to/read-cogs.md`, S `how-to/write-cogs.md`, S `how-to/cache.md`, S `how-to/fsspec.md`, S `how-to/hdf.md` | `get_obstore`, `object_key`, `mount`, `download`, `sync`, `sign`, `set_credentials`, `load_credentials`, `gdal_access`, `redact`, `CogSource`, `AsyncCogReader`, `read_from_window`, `read_from_bounds`, `write_cog`, `localize`, `LocalCache`, `filesystem`, `GeoCloudFileSystem`, `read_netcdf`, `read_hdf`, `PackedVariable` |
 
 **Links out (geotoolz-cloud)**
-- pipekit-ops Part 2 Maps, executors and caches ([this page](#tutorials-data-pipekit-ops-2)), for `Store` and caches of operator outputs, which `LocalCache` complements for files.
+- [pipekit chapter 4](#tutorials-exp-pipekit-4) Maps, executors and caches ([the experiments page](#tutorials-exp-pipekit-4)), for `Store` and caches of operator outputs, which `LocalCache` complements for files.
 
 (tutorials-data-xrtoolz-ops)=
 ## xrtoolz-ops: operators on xarray fields (14 notebooks)
@@ -938,12 +761,12 @@ The last hybrid: `lift` applies a `geoops` geometry operator (`Reproject`, `Resa
 | 00 | Lifting a geoops operator onto xarray | — | new | `lift`, `Lift`, `GeoArray.from_xarray`, `to_xarray` |
 
 **Links out (xrtoolz-ops)**
-- pipekit-ops Parts 0 and 5 ([this page](#tutorials-data-pipekit-ops-0), [Part 5](#tutorials-data-pipekit-ops-5)), for the operator that `xrops.Operator` extends and for backends.
-- pipekit-evaluate Part 0 A score is a tagged value ([the experiments page](#tutorials-exp-pipekit-evaluate-0)), for collecting the scores of Part 8 in a report.
-- diagnostix Part 0 ([the filtering page](#tutorials-filter-diagnostix-0)), for rank histograms, spread–skill and CRPS derived, which Part 8.01 calls.
-- functax Part 10 Filters ([the discretisation page](#tutorials-disc-functax-10)) and Part 11 Transfer between grids ([the discretisation page](#tutorials-disc-functax-11)), for the masked filters and the conservative weights behind Part 4.
-- vardax Part 4 Optimal interpolation ([the variational page](#tutorials-var-vardax-4)) and functax Part 5 ([the discretisation page](#tutorials-disc-functax-5)), for gridding along-track data by OI and kriging rather than binning.
-- geonnax Part 1 ([the fields page](#tutorials-nf-geonnax-1)), for the coordinate encodings that `FourierFeatures` and `CyclicalEncode` feed.
+- pipekit chapters [1](#tutorials-exp-pipekit-1) and [3](#tutorials-exp-pipekit-3) ([the experiments page](#tutorials-exp-pipekit-1), [pipekit chapter 3](#tutorials-exp-pipekit-3)), for the operator that `xrops.Operator` extends and for backends.
+- [pipekit chapter 11](#tutorials-exp-pipekit-11) A score is a tagged value ([the experiments page](#tutorials-exp-pipekit-11)), for collecting the scores of Part 8 in a report.
+- [diagnostix chapter 9](#tutorials-eval-diagnostix-9) ([the scoring page](#tutorials-eval-diagnostix-8)), for rank histograms, spread–skill and CRPS derived, which Part 8.01 calls.
+- [functax chapter 8](#tutorials-disc-functax-8) Filters ([the discretisation page](#tutorials-disc-functax-8)) and Part 11 Transfer between grids ([the discretisation page](#tutorials-disc-functax-9)), for the masked filters and the conservative weights behind Part 4.
+- [vardax chapter 4](#tutorials-var-vardax-4) Optimal interpolation ([the variational page](#tutorials-var-vardax-4)) and [functax chapter 3](#tutorials-disc-functax-3) ([the discretisation page](#tutorials-disc-functax-3)), for gridding along-track data by OI and kriging rather than binning.
+- geonnax chapters [2](#tutorials-nf-geonnax-2) and [6](#tutorials-nf-geonnax-6) ([the fields page](#tutorials-nf-geonnax-2)), for the coordinate encodings that `FourierFeatures` and `CyclicalEncode` feed.
 - xtremax and gridax (no numbered series yet), for fitting the extremes of Part 2.00 and for the staggered-grid operators behind the calculus of Part 3.
 
 (tutorials-data-xrtoolz-products)=
@@ -968,16 +791,34 @@ A request names a variable, a box and a time range; a registry maps the variable
 - geotoolz-catalog Part 2.00 (above), for model archives indexed as catalogues rather than requested by name.
 - radtrax and plumax (no numbered series yet), for retrieving and quantifying the methane that 02 only reads.
 
+(tutorials-data-others)=
+## Taught in the lists of other subjects
+
+These belong to this subject too, and each one is taught in the list of the library that owns it.
+
+| Topic | Chapters |
+| --- | --- |
+| An operator and its composition | [pipekit 1 · A step is an operator](#tutorials-exp-pipekit-1) |
+| Plumbing, control, checks and observers | [pipekit 1 · A step is an operator](#tutorials-exp-pipekit-1) |
+| Many inputs: maps, executors and caches | [pipekit 4 · One input, then a thousand](#tutorials-exp-pipekit-4) |
+| Configuration is data | [pipekit 2 · The same config, the same name](#tutorials-exp-pipekit-2) |
+| State carried across calls | [pipekit 5 · Loops that stop and resume](#tutorials-exp-pipekit-5) |
+| Carriers, backends and jit | [pipekit 3 · Arrays by dim name](#tutorials-exp-pipekit-3) |
+| Arrays by dim name | [pipekit 3 · Arrays by dim name](#tutorials-exp-pipekit-3) |
+| Formulas on plain arrays | [pipekit 3 · Arrays by dim name](#tutorials-exp-pipekit-3) |
+| Kernels, chunks and estimators | [pipekit 3 · Arrays by dim name](#tutorials-exp-pipekit-3) |
+| A library on pipekit-array | [pipekit 3 · Arrays by dim name](#tutorials-exp-pipekit-3) |
+
 (tutorials-data-elsewhere)=
 ## Owned elsewhere
 
 - **Training, evaluation, the registry and the JAX bridge** (pipekit-train, pipekit-evaluate, pipekit-experiment, pipekit-jax): on [the experiments page](#tutorials-exp). Training loops and Grain data sources are pipekit-train, and R `patching/recipes/grain` ports there.
-- **Assimilation cycles and adjoint specs** (pipekit-cycle): on [the variational page](#tutorials-var-pipekit-cycle).
+- **Assimilation cycles and adjoint specs** (pipekit-cycle): pipekit chapters [6](#tutorials-exp-pipekit-6), [13](#tutorials-exp-pipekit-13) and [14](#tutorials-exp-pipekit-14).
 - **Analysis algorithms** (EnKF, ETKF, OI, 3D-Var and 4D-Var) that plug into pipekit's cycles: filterax and vardax, on [the filtering page](#tutorials-filter) and [the variational page](#tutorials-var).
 - **Metrics and scores**: diagnostix and `xrops.metrics`. pipekit-evaluate wraps them in `MetricScorer` and collects them in a report.
 - **Formulas behind the operators**: radiomax (solar, geostationary and SAR geometry), functax (interpolation plans, filters, conservative weights), diagnostix (skill scores, spectra, budgets, columns) and gridax (grid operators).
 - **Retrievals and plume operators**: the matched filter and SBMP in `radtrax.geo`, the plume operators in `plumax.geo`.
-- **Extreme-value fits**: xtremax. **Optimal interpolation**: vardax Part 4, on [the variational page](#tutorials-var-vardax-4). **Kriging**: functax Part 5, on [the discretisation page](#tutorials-disc-functax-5).
+- **Extreme-value fits**: xtremax. **Optimal interpolation**: [vardax chapter 4](#tutorials-var-vardax-4). **Kriging**: [functax chapter 3](#tutorials-disc-functax-3).
 - **Window datasets of xarray cubes**: `XarrayWindowDataset` moved to geotoolz-patcher, as `geopatcher.integrations.train.XarrayWindowDataset`, and is taught there (Part 6.00).
 - **Applied case studies**: the CMEMS product tours (`cmems_oc_products`, `cmems_sss_products`, `cmems_sst_products`), GLORYS against DUACS, the Gulf Stream validations and R `07_deployment_shapes` go to the research notebook.
 - **Dropped**: X `notebooks/example_demo.ipynb` is a template leftover with no content of its own.

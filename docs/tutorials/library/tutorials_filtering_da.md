@@ -1,19 +1,19 @@
 ---
 title: "Filtering and data assimilation: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Filtering"
-description: "The tutorial map of the filtering master list: 86 sections placed in filterax, vardax, pipekit-cycle and diagnostix, with the notebook number each has in its library's series."
+description: "The tutorial map of the filtering master list: filterax's 40 notebooks, the chapters of vardax, pipekit and diagnostix that share the subject, what is owned elsewhere and what is missing."
 label: "tutorials-filter"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "filtering", "data assimilation", "filterax", "vardax", "pipekit-cycle", "diagnostix"]
 ---
 
 +++ {"part": "abstract"}
 
 This page maps the filtering master list onto the libraries that will teach it.
-filterax owns 40 notebooks, vardax 2, pipekit-cycle 1 and diagnostix 2.
-Several sections are owned elsewhere (gaussx and the research notebook), and nine groups of sections are missing.
-The ownership rule and the merged series of every library are on [the map](#library-tutorials).
+filterax has no contents page of its own yet, so its 40 notebooks keep the parts and numbers this page gave them, without a level or a role.
+[vardax's list](#tutorials-var-vardax) now teaches filters beside the variational methods, on filterax: its chapters 5 to 8 are the ensemble filters, 12 and 13 compare and mix the two families, and 17 is particles.
+The ownership rule and the series of every library are on [the map](#library-tutorials).
 
 +++
 
@@ -28,7 +28,7 @@ The master list marks every tutorial as a gap, but several now exist as code or 
 
 filterax's primitives (`kalman_gain`, `inflate_rtps`, `ledoit_wolf_shrinkage`, `ensemble_covariance`, and so on) are thin wrappers that import `gaussx_infer` and `gaussx_linalg`, which export functions of the same names.
 The filterax tutorials teach the filterax names, and each links to the gaussx part for the algebra underneath.
-The GP page already places the gaussx Kalman machinery (gaussx Part 4) and names filterax as owner of the ensemble Kalman filters [8.23, 8.24] and the existing G `ensemble_kalman` notebook; master-list items that repeat gaussx's parts sit under [owned elsewhere](#tutorials-filter-elsewhere).
+The gaussx Kalman machinery is in [gaussx chapter 13](#tutorials-linalg-gaussx-13), and the GP page names filterax as owner of the ensemble Kalman filters [8.23, 8.24] and the existing G `ensemble_kalman` notebook; master-list items that repeat gaussx's chapters sit under [owned elsewhere](#tutorials-filter-elsewhere).
 
 (tutorials-filter-filterax-0)=
 ### Part 0 · The filtering problem and the cycle (filterax)
@@ -269,112 +269,39 @@ The standard benchmarks show where each filter wins on a chaotic system and on a
 **Note on 02.** A toy PDE written in the notebook; no PDE library needed, unverified whether finitevolX should supply it.
 
 **Links out**
-- gaussx Part 0.02 Covariance updates and the Joseph form: the update every filter here uses, and why the symmetric form is not enough.
-- gaussx Part 0.01 Bayesian updates, sequential and batch: the conjugate update that Part 0 and Part 1 build on.
-- gaussx Part 0.01 Parameterisations: information against covariance form, for the filters that carry a precision.
-- gaussx Part 1.02 Woodbury: the solve behind the ensemble gain with a diagonal R.
-- gaussx Part 3.00 Toeplitz and Part 1.01 Kronecker sums: structured R in Part 1.01.
-- gaussx Part 6.00 Integrators: the unscented transform behind UKI and its sigma points.
-- gaussx Part 4.00 Kalman filter and RTS smoother, Part 4.02 Parallel and square-root filters, Part 4.03 Nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
-- kernellib Part 8.01 Great-circle and sphere kernels, tapering and localisation: the taper functions that filterax's localisation imports from `kernellib`.
-- diagnostix Part 0 Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.03.
-- vardax Part 4.01 3DVar and Part 5.02 4D-Var against differentiable EnKF: 3D-Var as a Kalman update and 4D-Var against differentiable EnKF.
-- pipekit-cycle Part 0.02 Composing a cycle: the cycle that runs a filterax filter in Part 11.
+- [gaussx chapter 1](#tutorials-linalg-gaussx-1) Covariance updates and the Joseph form: the update every filter here uses, and why the symmetric form is not enough.
+- [gaussx chapter 3](#tutorials-linalg-gaussx-3) Bayesian updates, sequential and batch: the conjugate update that Part 0 and Part 1 build on.
+- [gaussx chapter 3](#tutorials-linalg-gaussx-3) Parameterisations: information against covariance form, for the filters that carry a precision.
+- [gaussx chapter 5](#tutorials-linalg-gaussx-5) Woodbury: the solve behind the ensemble gain with a diagonal R.
+- gaussx chapters [5](#tutorials-linalg-gaussx-5) and [7](#tutorials-linalg-gaussx-7) Kronecker sums and Toeplitz operators: structured R in Part 1.01.
+- [gaussx chapter 12](#tutorials-linalg-gaussx-12) Integrators: the unscented transform behind UKI and its sigma points.
+- [gaussx chapter 13](#tutorials-linalg-gaussx-13) Kalman filter and RTS smoother, parallel and square-root filters, nonlinear filters and smoothers: the parametric references that the ensemble filters are checked against.
+- kernellib chapters [12](#tutorials-gp-kernellib-12) and [13](#tutorials-gp-kernellib-13) Great-circle and sphere kernels, tapering and localisation: the taper functions that filterax's localisation imports from `kernellib`.
+- [diagnostix chapter 9](#tutorials-eval-diagnostix-9) Probabilistic skill scores: rank histograms, spread–skill and CRPS, used with Part 7 and Part 8.03.
+- vardax chapters [4](#tutorials-var-vardax-4) and [12](#tutorials-var-vardax-12): 3D-Var as a Kalman update, and 4D-Var against the ensemble Kalman filter.
+- [pipekit chapter 13](#tutorials-exp-pipekit-13) Composing a cycle: the cycle that runs a filterax filter in Part 11.
 - pyrox GP 6.1 Markov GPs with Kalman filtering and pyrox's example notebook `ssm/ssm_ensemble` (the ensemble Kalman likelihood as a NumPyro factor): where a filter's likelihood goes into a probabilistic model.
 - pyrox GP 13.4 Ensemble primitives: the other, unrelated meaning of "ensemble" (MAP and VI ensembles), to keep apart from these.
-- integrix (no numbered series yet): `effective_sample_size` and the `resample_*` functions, the same quantities as `smc.ESSTrigger` and the resamplers in Part 10.
-- pipekit-train (no numbered series for this yet): the training loops that Part 8's learning patterns plug into.
-- geonnax (no numbered series for this yet): the encoders and MLP decoders used in Part 3.01, Part 8.02 and Part 10.03.
+- [integrix chapter 5](#tutorials-integ-integrix-5): `effective_sample_size` and the `resample_*` functions, the same quantities as `smc.ESSTrigger` and the resamplers in Part 10.
+- [pipekit chapter 16](#tutorials-exp-pipekit-16): the training loops that Part 8's learning patterns plug into.
+- geonnax chapters [1](#tutorials-nf-geonnax-1) and [2](#tutorials-nf-geonnax-2): the encoders and MLP decoders used in Part 3.01, Part 8.02 and Part 10.03.
 
-(tutorials-filter-vardax)=
-## vardax: variational data assimilation (2 notebooks)
+(tutorials-filter-others)=
+## Taught in the lists of other subjects
 
-These two come from the filter master list; the rest of vardax's series is on [the variational page](#tutorials-var).
+These belong to this subject too, and each one is taught in the list of the library that owns it.
 
-(tutorials-filter-vardax-4)=
-### Part 4 · Optimal interpolation and 3DVar (vardax)
-
-3D-Var minimises one quadratic cost, and with the background covariance set to the forecast covariance it returns the Kalman analysis.
-
-**Key equations**
-- 3D-Var cost: $J(\vect{x}) = \frac{1}{2} (\vect{x} - \vect{x}^b)^\top \mat{B}^{-1} (\vect{x} - \vect{x}^b) + \frac{1}{2} (\vect{y} - \mat{H}\vect{x})^\top \mat{R}^{-1} (\vect{y} - \mat{H}\vect{x})$
-- Kalman analysis: $\vect{x}^a = \vect{x}^f + \mat{K} (\vect{y} - \mat{H}\vect{x}^f)$, $\mat{K} = \mat{P}^f \mat{H}^\top (\mat{H} \mat{P}^f \mat{H}^\top + \mat{R})^{-1}$
-- Equivalence: the minimum of $J$ with $\mat{B} = \mat{P}^f$ equals the Kalman analysis mean
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 01 | 3D-Var and the Kalman filter: the same analysis with B = P^f | 0.7 | port R `assimilation/02_threedvar`, R `plume_simulation/notebooks/assimilation/00_3dvar_derivation.md` | same analysis with B = P^f |
-
-(tutorials-filter-vardax-5)=
-### Part 5 · Strong-constraint 4DVar (vardax)
-
-4D-Var fits an initial state to a window of observations through the model, and the filter comparison shows what each approach costs.
-
-**Key equations**
-- 4D-Var window: $J(\vect{x}_0) = \frac{1}{2} \Vert \vect{x}_0 - \vect{x}^b_0\Vert^2_{\mat{B}^{-1}} + \sum_t \frac{1}{2} \Vert \vect{y}_t - \mat{H}_t \mat{M}_{1:t} \vect{x}_0 \Vert^2_{\mat{R}_t^{-1}}$
-- Gradient: by the adjoint of $\mat{M}_{1:t}$ or by autodiff, as in Part 8 of filterax
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 02 | 4D-Var with adjoints, and how differentiable EnKF compares | 0.8 | port R `assimilation/03_strong_4dvar` | adjoint gradient; comparison with differentiable EnKF |
-
-**Note on 02.** The vardax `StrongFourDVar`; the comparison table is new.
-
-**Links out**
-- filterax Part 2.00 Stochastic EnKF and ETKF and Part 8.00 Why differentiable, and the eigh degeneracy of the deterministic filters: the ensemble side of the comparison.
-- gaussx Part 0.01 Bayesian updates: why the Kalman update and the 3D-Var minimum are the same number.
-- gaussx Part 4.00 Kalman filter and RTS smoother: the sequential form that 3D-Var reproduces.
-
-(tutorials-filter-pipekit-cycle)=
-## pipekit-cycle: assimilation cycles (1 notebook)
-
-(tutorials-filter-pipekit-cycle-0)=
-### Part 0 · Protocols and adjoints (pipekit-cycle)
-
-An assimilation cycle is a composition of analysis steps, and the cycle package supplies the sequential, graph and cycle forms.
-
-**Key equations**
-- Composition: sequential, graph and cycle composition of analysis steps
-- Cycle: forecast, analysis, inflate repeated over windows, with `EnsembleDACycle`, `CallableForward` and `EnsembleInflator` as the parts
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 02 | Sequential, graph and cycle composition of analysis steps | 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | sequential, graph, cycle composition |
-
-**Note on 02.** Written as docs tutorials, not notebooks; they use `EnsembleDACycle`, `CallableForward`, `EnsembleInflator`.
-
-**Links out**
-- filterax Part 3.01 Nonlinear observation operators and the ETKF loop end to end and Part 11.00 A filterax filter as a pipekit analysis step: the analysis step that the cycle runs.
-- filterax Part 5.00 EKI and its variants: the `IterativeProcess` family of the cycle package.
-- vardax Part 4.01 3DVar and Part 5.02 4D-Var against differentiable EnKF: `DACycle` and `SmootherCycle` as the variational counterparts.
-
-(tutorials-filter-diagnostix)=
-## diagnostix: ensemble skill scores (2 notebooks)
-
-(tutorials-filter-diagnostix-0)=
-### Part 0 · Probabilistic skill scores (diagnostix)
-
-Ensemble forecasts are scored on reliability, sharpness and distribution, and these scores are also used as losses.
-
-**Key equations**
-- Rank histogram: the rank of the observation within the ensemble is uniform for a reliable ensemble (Talagrand)
-- Spread–skill: $\sigma_t \approx \mathrm{RMSE}_t$ when the filter is calibrated
-- CRPS: $\int_{-\infty}^{\infty} (F(z) - \mathbf{1}\{y \le z\})^2 \mathrm{d}z$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Rank histograms, reliability and spread–skill | 7.2, 7.5 | new, on `rank_histogram`, `reliability`, `spread_skill` | rank histogram; reliability diagram; spread against error |
-| 01 | CRPS and calibration beyond Gaussianity | 7.6 | new, on `crps`, `crps_gaussian`, `coverage` | CRPS; coverage; non-Gaussian calibration |
-
-**Links out**
-- filterax Part 7.00 Ensemble spread, RMSE and innovation chi-squared and Part 7.01 The Desroziers diagnostic and degrees of freedom for signal: the filter-side diagnostics (innovations, Desroziers) that diagnostix does not hold.
-- filterax Part 8.03 Checkpointing, ROAD-EnKF and the training losses: the same scores used as training signals.
-- pyrox GP 17.2 Scoring a GP's predictions: the GP list's own use of these scores, a candidate to move here.
+| Topic | Chapters |
+| --- | --- |
+| Optimal interpolation and 3DVar | [vardax 4 · One answer, three routes, and their limit](#tutorials-var-vardax-4) |
+| Strong-constraint 4DVar | [vardax 12 · Filter or window](#tutorials-var-vardax-12) |
+| Protocols and adjoints | [pipekit 13 · Forecast, then analysis](#tutorials-exp-pipekit-13) |
+| Probabilistic skill scores | [diagnostix 8 · Proper scores](#tutorials-eval-diagnostix-8), [diagnostix 9 · Calibration](#tutorials-eval-diagnostix-9), [diagnostix 10 · Seeds and ensembles](#tutorials-eval-diagnostix-10) |
 
 (tutorials-filter-elsewhere)=
 ## Owned elsewhere
 
-- **gaussx** (placed by the GP list, not placed again): sequential Bayesian inference as natural-form addition [0.2] is gaussx Part 0.01; Kalman filter from scratch [0.3] is gaussx Part 4.00; Joseph-form update [0.4] is gaussx Part 0.02; information against covariance form [0.9] is gaussx Part 0.01; low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx Part 1.04.
+- **gaussx** (on [the linear-algebra page](#tutorials-linalg), not placed again): sequential Bayesian inference as natural-form addition [0.2] is [gaussx chapter 3](#tutorials-linalg-gaussx-3); Kalman filter from scratch [0.3] is [gaussx chapter 13](#tutorials-linalg-gaussx-13); Joseph-form update [0.4] is [gaussx chapter 1](#tutorials-linalg-gaussx-1); information against covariance form [0.9] is [gaussx chapter 3](#tutorials-linalg-gaussx-3); low-rank covariance as a structured operator [1.3] and diagonal R to a Woodbury gain [11.1] are gaussx chapters [2](#tutorials-linalg-gaussx-2) and [5](#tutorials-linalg-gaussx-5).
 - **Research notebook** (applied case studies): plume dispersion DA with a matched filter feeding an EnKF [12.4], TROPOMI/EMIT/GHGSat-style multi-instrument retrieval [12.5], inverse heat conduction by EKI [12.6], subsurface history matching with IES [12.7].
 
 (tutorials-filter-missing)=

@@ -1,695 +1,467 @@
 ---
 title: "Variational data assimilation: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Variational DA"
-description: "The tutorial map of the variational master list: 82 sections placed in vardax and the libraries it leans on, with the notebook number each has in its library's series."
+description: "Data assimilation, variational and ensemble: vardax's own list of 63 notebooks in 26 chapters, each with its level, its role and what you call in it, with the topics other libraries teach and what is missing."
 label: "tutorials-var"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "variational data assimilation", "4DVar", "vardax", "pipekit-cycle", "argminax", "integrix", "gaussx", "sesmax", "plumax", "pipekit-train"]
 ---
 
 +++ {"part": "abstract"}
 
-This page maps the variational master list onto the libraries that will teach it.
-vardax owns 31 notebooks, pipekit-cycle 8, argminax 1, sesmax 9, pipekit-train 1, integrix 1, gaussx 1 and plumax 1.
-Case studies and some GP-list parts are owned elsewhere, and four items are missing from vardax.
-The ownership rule and the merged series of every repo are on [the map](#library-tutorials).
+A model drifts and an instrument sees only part of the picture, and data assimilation puts the two together.
+This page lists vardax's 63 notebooks, which teach the variational methods and filterax's ensemble filters as one subject, from one measurement to applications in the ocean, the atmosphere and on land.
+Under it are the topics of the variational master list that other libraries teach, and four items that are missing.
 
 +++
 
-The master list is `research_notebook/projects/assimilation/docs/TUTORIAL_MASTER_LIST_VARIATIONAL.md` (IDs in brackets, 82 tutorials), and its IDs stay in brackets for tracing.
-Owners were checked against the capability indexes, `vardax/src/vardax/__init__.py` and each repo's `origin/main` on 8 December 2026.
-IDs quoted from the filtering list are prefixed `filter`, and that list's sections are on [the filter page](#tutorials-filter).
-
-Status marks (**port**, **new**, **exists**, **missing**; `(part)` means one notebook covers several tutorials or only part of this one) and source codes are defined on [the map](#library-tutorials); on this page R is the research notebook, V vardax docs and `tests/` a test file.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the master-list IDs, the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_variational_da.md).
 
 (tutorials-var-vardax)=
-## vardax: variational data assimilation (31 notebooks)
+## vardax: Correct the forecast (63 notebooks)
 
-The master list was written before several vardax changes.
-Names that no longer match the code are noted on the line: `somax` is now `sesmax-ocean`, the `pipekit_train.Loss` adapter is now a set of tasks, and `OneStepAdjoint` is a deprecated alias of `argminax.adjoint.OneStep`.
+These are vardax's own chapters and notebooks, with vardax's numbers, so 1.1 is the same notebook here and there.
+[vardax's page](https://jejjohnson.github.io/vardax/notebooks/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+★ marks its core path, and ⚒ a notebook that needs code we don't have yet.
 
-(tutorials-var-vardax-0)=
-### Part 0 · Foundations (vardax)
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Correct the forecast (63)        ★ = core path, ⚒ = needs new code
+                              ├── I · One moment (13): how do you mix a guess with a measurement?
+L2    noun                    │   ├── 1  The question
+L3  ○ noun phrase             │   │   ├── ★ 1.1  A forecast, some data, one best guess  [El Niño]
+L3  ○ adjective               │   │   ├──   1.2  Small errors grow: chaos, and the simplest fix, nudging  [eddies]
+L3  ○ verb                    │   │   └── ★ 1.3  A fair test: twin experiments and the inverse crime  [eddies]
+L2    noun                    │   ├── 2  What the instrument sees
+L3  ◐ noun         structure  │   │   ├── ★ 2.1  Where it looks: gaps, points, tracks and footprints  [shallow water]
+L3  ○ noun         structure  │   │   ├──   2.2  Which colours it adds up: spectral bands, after the physics  [methane spectrum]
+L3  ◐ noun         structure  │   │   └──   2.3  What someone already did to it: averaging kernels, mixing instruments  [methane column]
+L2    noun                    │   ├── 3  What you believed before
+L3  ○ noun                    │   │   ├── ★ 3.1  One observation, spread out: in space, and to what you can't see  [shallow water]
+L3  ◐ verb         primitive  │   │   ├──   3.2  How wrong is each? Both errors from forecast-minus-data  [QG]
+L3  ○ adjective               │   │   └──   3.3  Errors that come in groups: correlation, scale and thinning  [QG]
+L2    verb                    │   └── 4  One answer, three routes, and their limit
+L3  ○ adverb       model      │       ├── ★ 4.1  Solve for it: optimal interpolation  [QG]
+L3  ○ adverb       model      │       ├── ★ 4.2  Minimise for it: 3DVar, and instruments that aren't linear  [QG]
+L3  ○ adverb       strategy   │       ├── ★ 4.3  Carry it in members: the ensemble update  [QG]
+L3  ○ adjective               │       └──   4.4  When a Gaussian is the wrong shape: two answers, and limits  [boxes, plankton]
+                              ├── II · Step by step: the filter (7): what if data keep arriving?
+L2    verb                    │   ├── 5  The cycle
+L3  ◐ verb         strategy   │   │   └── ★ 5.1  Forecast, correct, repeat, checked against the exact Kalman filter  [El Niño]
+L2    adverb                  │   ├── 6  Move the members
+L3  ○ adverb       strategy   │   │   ├── ★ 6.1  Perturb the data or take a square root: EnKF, ETKF, ESTKF  [eddies]
+L3  ○ adverb       strategy   │   │   └──   6.2  One observation at a time: the serial EnSRF  [eddies]
+L2    adverb                  │   ├── 7  Keep it alive
+L3  ○ adverb       strategy   │   │   ├── ★ 7.1  Too sure of itself: inflation and model error  ⚒  [eddies]
+L3  ○ adverb       primitive  │   │   ├── ★ 7.2  Links that aren't there: localisation, and the balance it breaks  [QG, shallow water]
+L3  ○ adverb       strategy   │   │   └── ★ 7.3  A small problem at every grid point: LETKF  [QG]
+L2    verb                    │   └── 8  Look back
+L3  ○ verb         strategy   │       └──   8.1  Yesterday, given today: ensemble smoothers, and how far back to go  [eddies]
+                              ├── III · All at once: the window (8): what if you fit the whole trajectory?
+L2    verb                    │   ├── 9  One trajectory
+L3  ◐ verb         model      │   │   ├── ★ 9.1  Fit the start: strong-constraint 4DVar, from many starting points  [eddies]
+L3  ◐ adverb       strategy   │   │   ├── ★ 9.2  The gradient through time: adjoints, memory, and how to test one  [eddies, QG]
+L3  ◐ noun         model      │   │   └── ★ 9.3  The model is wrong too: weak-constraint 4DVar  [QG]
+L2    adverb                  │   ├── 10 Make it affordable
+L3  ○ adverb       model      │   │   ├──   10.1 Easier coordinates: the control-variable transform  [QG]
+L3  ○ adverb       model      │   │   ├── ★ 10.2 Linearise, solve, repeat: incremental 4DVar  [QG]
+L3  ○ noun         model      │   │   ├──   10.3 Fewer unknowns: reduced bases  [QG]
+L3  ○ noun         structure  │   │   └──   10.4 A field with no grid: neural-field 4DVar  [QG]
+L2    verb                    │   └── 11 Window after window
+L3  ◐ verb         setup      │       └──   11.1 Cycle it: forwards for a forecast, backwards for a record  [QG, shallow water]
+                              ├── IV · Where they meet (6): which one, or both?
+L2    verb                    │   ├── 12 Filter or window
+L3  ○ verb                    │   │   └── ★ 12.1 The same window, two ways: when they agree, and what each costs  [El Niño, eddies]
+L2    adverb                  │   ├── 13 Hybrids: take the best of both
+L3  ○ noun         model      │   │   ├── ★ 13.1 Mix the covariances: the ensemble's and the fixed one  [QG]
+L3  ○ adverb       model      │   │   ├──   13.2 A window without an adjoint: 4DEnVar  [QG]
+L3  ○ adverb       model      │   │   ├──   13.3 Hybrid 4DVar, and who supplies the ensemble  ⚒  [QG]
+L3  ○ adverb       strategy   │   │   └──   13.4 Gauss–Newton without an adjoint: the iterative ensemble smoother  [eddies]
+L2    verb                    │   └── 14 Choose
+L3  ○ verb                    │       └── ★ 14.1 Every method on one problem  [QG]
+                              ├── V · Can you trust it? (6): are the error bars honest?
+L2    verb                    │   ├── 15 How sure are you?
+L3  ◐ noun phrase  model      │   │   ├──   15.1 Error bars from a minimum: Laplace, Gauss–Newton, ensembles  [eddies]
+L3  ○ verb         primitive  │   │   ├──   15.2 When you know the truth: spread, rank histograms, CRPS  [QG]
+L3  ○ verb         primitive  │   │   ├── ★ 15.3 When you don't: innovations, and how likely the data were  [QG]
+L3  ○ verb         primitive  │   │   └──   15.4 Which observations helped?  [QG]
+L2    adjective               │   └── 16 Bad data
+L3  ○ adjective    structure  │       ├──   16.1 Outliers and quality control  [QG]
+L3  ○ adjective               │       └──   16.2 An instrument with a bias  ⚒  [QG]
+                              ├── VI · Not Gaussian (6): what if there are two likely answers?
+L2    noun phrase             │   └── 17 Particles
+L3  ○ verb         algorithm  │       ├──   17.1 Weight, then resample  [boxes]
+L3  ○ adverb       setup      │       ├──   17.2 Look before you move: guided and auxiliary filters  [boxes]
+L3  ◐ adverb       algorithm  │       ├──   17.3 Too many dimensions: the local particle filter  [QG]
+L3  ○ adverb                  │       ├──   17.4 Move the particles: transport  ⚒  [boxes]
+L3  ○ verb         primitive  │       ├──   17.5 Look back: particle smoothers  [boxes]
+L3  ○ verb         algorithm  │       └──   17.6 Fit the model too: particle MCMC  [boxes]
+                              ├── VII · The model has unknowns (6): what if the state isn't all you're missing?
+L2    noun                    │   ├── 18 Parameters
+L3  ◐ adjective               │   │   ├──   18.1 Can the data tell? Joint estimation and identifiability  [plankton]
+L3  ○ adverb       strategy   │   │   ├──   18.2 No gradient: ensemble Kalman inversion, and when to stop  [plankton]
+L3  ○ adverb       strategy   │   │   ├──   18.3 The family, and ES-MDA: which get the error bars right?  [plankton]
+L3  ◐ adverb       strategy   │   │   └──   18.4 Sample, don't collapse: EKS and tempered SMC  [plankton]
+L2    noun                    │   └── 19 Settings
+L3  ◐ verb         strategy   │       ├──   19.1 Learn the weights in the cost: bilevel  [QG]
+L3  ○ verb         algorithm  │       └──   19.2 Train through a filter  [eddies]
+                              ├── VIII · Learn the parts (8): which piece should a network replace?
+L2    noun                    │   ├── 20 The model
+L3  ◐ noun                    │   │   ├──   20.1 Missing physics: neural closures  [QG]
+L3  ○ noun         model      │   │   └──   20.2 A fast stand-in: for the model, or for the instrument  [QG, methane plume]
+L2    noun                    │   ├── 21 The prior
+L3  ◐ noun         strategy   │   │   ├──   21.1 States that look right: autoencoders and latent assimilation  [QG]
+L3  ○ noun                    │   │   └──   21.2 A generative prior: diffusion and scores  ⚒  [QG]
+L2    adverb                  │   ├── 22 The solver
+L3  ◐ adverb       model      │   │   ├──   22.1 Unroll it and train it: 4DVarNet  [QG]
+L3  ◐ adverb       algorithm  │   │   └──   22.2 Learn only the step: learned descent  [QG]
+L2    adverb                  │   └── 23 All of it
+L3  ◐ adverb       model      │       ├──   23.1 Skip the solver: amortised posteriors  [plankton]
+L3  ○ verb         primitive  │       └──   23.2 Test before you trust: gates for anything learned  [QG]
+                              └── IX · Put it to work (3): does it hold up on a real problem?
+L1    sentence                    ├── 24 Ocean
+L1  ○ sentence                    │   └──   24.1 Sea-level maps from satellite tracks  [QG, finer grid]
+L1    sentence                    ├── 25 Atmosphere
+L1  ○ sentence                    │   └──   25.1 One leak, several satellites: a methane rate over time  [methane plume]
+L1    sentence                    └── 26 Land
+L1  ○ sentence                        └──   26.1 Soil moisture between the rains  [soil bucket]
+```
+:::
 
-A prior and a likelihood give a posterior, the Gaussian case has a closed form, and the same answer is the minimiser of a cost, which is why vardax minimises.
+### Part I · One moment
 
-**Key equations**
-- Bayes: $p(\vect{x} \mid \vect{y}) \propto p(\vect{y} \mid \vect{x}) p(\vect{x})$
-- Gaussian closure: $p(\vect{x}) = \mathcal{N}(\vect{x}_b, \mat{B})$, $p(\vect{y} \mid \vect{x}) = \mathcal{N}(\mat{H}\vect{x}, \mat{R})$
-- Information form: $\gmat{\Lambda}^a = \mat{B}^{-1} + \mat{H}^\top \mat{R}^{-1} \mat{H}$, $\gvect{\eta}^a = \mat{B}^{-1} \vect{x}_b + \mat{H}^\top \mat{R}^{-1} \vect{y}$
-- Kalman gain and update: $\mat{K} = \mat{B} \mat{H}^\top (\mat{H} \mat{B} \mat{H}^\top + \mat{R})^{-1}$, $\vect{x}^a = \vect{x}_b + \mat{K}(\vect{y} - \mat{H} \vect{x}_b)$
-- 3DVar cost: $J(\vect{x}) = \frac{1}{2}\Vert \vect{x} - \vect{x}_b\Vert^2_{\mat{B}^{-1}} + \frac{1}{2}\Vert \vect{y} - \mat{H}\vect{x}\Vert^2_{\mat{R}^{-1}}$
-- Argmin equals the posterior mean in the linear-Gaussian case; minimising is needed for nonlinear H, structured B and large state dimension
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The variational reformulation and your first assimilation: BLUE in five lines with `OptimalInterpolation` | 0.4, 0.6 | new | cost against posterior, 3DVar reduces to BLUE for linear H, minimal 1-D toy, bridge to Part 4 |
+*How do you mix a guess with a measurement?*
 
 (tutorials-var-vardax-1)=
-### Part 1 · Observation operators (vardax)
+#### 1 · The question
 
-Every vardax method takes an `ObservationOperator`, and this part walks the shipped catalogue and the protocol, ending with a custom operator and its adjoint test.
+**Level 2 · noun.** The question: a forecast, some data, and what is true. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch1).
 
-**Key equations**
-- Masked identity: $H(\vect{x}) = \vect{m} \odot \vect{x}$, $\mat{H}' = \mathrm{diag}(\vect{m})$
-- Symmetric masking: $\vect{r} = \vect{m} \odot (\vect{y} - H(\vect{x}))$, masked on both sides, since $\vect{m} \odot \vect{y} - H(\vect{x})$ biases the analysis
-- Explicit linear operator: $\mat{H} \in \mathbb{R}^{N_y \times N_x}$ as a lineax operator, structured through gaussx (Toeplitz, block-diagonal)
-- Averaging kernel: $H(\vect{x}) = \mat{A}(\vect{h} \odot \vect{x} + (1 - \vect{h}) \odot \vect{x}_a)$, with a structured Jacobian from `linearize`
-- Several instruments: one $\mat{H}_i$ and $\mat{R}_i$ each, output a dict of arrays by instrument name
-- Adjoint test: $\langle \mat{H}' \delta\vect{x}, \vect{w} \rangle = \langle \delta\vect{x}, \mat{H}'^\top \vect{w} \rangle$ for random $\delta\vect{x}$ and $\vect{w}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | `MaskedIdentity` and `LinearObs`: dense, explicit and structured H | 1.1, 1.2 | exists V `15_observation_operators` (part) + new | dense state, sparse observations, symmetric masking, explicit H, structured H, computational dispatch |
-| 01 | `AveragingKernel` and `MultiInstrumentFusion`: footprints and heterogeneous instruments | 1.3, 1.4 | exists V `15_observation_operators` (part) | smoothing kernel plus prior (Rodgers), adjoint sanity check, `InstrumentRegistry`, `InstrumentSpec`, per-instrument R |
-| 02 | Writing a custom `ObservationOperator`, with an adjoint test | 1.5 | new, on V `tests/test_pipekit_protocols.py` | protocol conformance, adjoint test |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | A forecast, some data, one best guess | noun phrase | — | El Niño | Bayes with two numbers, the gain, error bars that shrink | new |
+| 1.2 | Small errors grow: chaos, and the simplest fix, nudging | adjective | — | eddies | doubling time, how far ahead you can see, nudging too little and too much | new |
+| 1.3 ★ | A fair test: twin experiments and the inverse crime | verb | — | eddies | truth, data and model; the same model twice; making the twin honest | new |
 
 (tutorials-var-vardax-2)=
-### Part 2 · Forward models and priors (vardax)
+#### 2 · What the instrument sees
 
-A forward model is a one-step map that a rollout composes, and a prior is either a covariance B or the forward model itself used as a regulariser.
+**Level 2 · noun.** What the instrument sees, as an operator on the model's state. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch2).
 
-**Key equations**
-- Lorenz-63: $\dot{x} = \sigma(y - x)$, $\dot{y} = x(\rho - z) - y$, $\dot{z} = xy - \beta z$
-- Lorenz-96: $\dot{x}_i = (x_{i+1} - x_{i-2}) x_{i-1} - x_i + F$
-- Rollout: $\vect{x}_{t+1} = M(\vect{x}_t)$, one RK4 step per call, composed with `lax.scan`
-- Diagonal B: $\mat{B} = \sigma_b^2 \mat{I}$, which a CG consumer needs wrapped in a tagged operator
-- Dynamical prior: $\varphi(\vect{x}) = M^{n}(\vect{x})$, the forward model applied $n$ times with a chosen adjoint
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Lorenz-63 and Lorenz-96 as forward models, with a diagonal B | 2.2, 3.1 | port R `src/assimilation/lorenz63.py`, `lorenz96.py` + new | RK4 step, `ForwardModel` interface, two-level system has no class (see Missing), σ_b² I, PSD tag for lineax CG |
-| 01 | Dynamical priors: the forward model as φ | 3.3 | exists V `09_param_estimation_L63` (part) | `DynamicalPrior`, gradient flow, forward adjoint choice |
-
-**Note on 00.** `Lorenz63`, `Lorenz96` and `simulate_lorenz*` exist in vardax; the two-level system has no class, see Missing.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | Where it looks: gaps, points, tracks and footprints | noun | `InterpObs` (structure) | shallow water | masks, interpolation, footprints, the gradient test | rework, observation operators |
+| 2.2 | Which colours it adds up: spectral bands, after the physics | noun | `CallableObs` (structure) | methane spectrum | response functions, saturated lines, averaging too early | new, on `CallableObs`, [radtrax](https://jejjohnson.github.io/radtrax/), [radiomax](https://jejjohnson.github.io/radiomax/) |
+| 2.3 | What someone already did to it: averaging kernels, mixing instruments | noun | `AveragingKernel` (structure) | methane column | the retrieval's own prior, what skipping the kernel costs, two sensors at once | rework, observation operators, on `AveragingKernel`, `MultiInstrumentFusion` |
 
 (tutorials-var-vardax-3)=
-### Part 3 · Autoencoder priors and latent assimilation (vardax)
+#### 3 · What you believed before
 
-An autoencoder trained on simulated states becomes a learned prior, and assimilating in its latent space turns an ill-posed problem into a better-posed one.
+**Level 2 · noun.** What you believed before, as a covariance. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch3).
 
-**Key equations**
-- Encode then decode: $\varphi_\theta(\vect{x}) = D_\theta(E_\theta(\vect{x}))$, with a bottleneck dimension far below $N_x$ that imposes a manifold prior
-- Reconstruction loss: $\mathcal{L}(\theta) = \mathbb{E}_{\vect{x}} \Vert \vect{x} - \varphi_\theta(\vect{x})\Vert^2$, pretrained on simulated trajectories
-- Latent posterior: $q(\vect{z} \mid \vect{y}) \propto p(\vect{y} \mid D(\vect{z})) p(\vect{z})$
-- Effective observation operator: $\mat{H} \circ D$, decode then observe
-- Observation encoder: a context vector $\vect{c} = c_\psi(\vect{y}, \vect{m})$, which maps observations rather than states
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | AE priors: architectures and pretraining on simulated trajectories | 4.1, 4.2 | exists V `07_prior_pretraining_L63` + new | bilinear, conv and MLP priors, bottleneck as manifold, reconstruction loss, simulation-based pretraining, `train_step` |
-| 01 | Latent-space DA and observation encoders for `AmortizedPosterior` | 4.3, 4.4 | new | decode then observe, conditioning of the latent problem, `IdentityObsEncoder`, `MLPObsEncoder`, bridge to Part 9 |
-
-**Note on 01.** V docs chapter `18_latent_da` and design page `latent_da.md` exist.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | One observation, spread out: in space, and to what you can't see | noun | — | shallow water | length scales, balance, gravity waves from a bad correction | new |
+| 3.2 | How wrong is each? Both errors from forecast-minus-data | verb | `desroziers_R_estimate` (primitive) | QG | innovations, Desroziers' estimates, likelihood | rework, cycled assimilation, on `desroziers_R_estimate` |
+| 3.3 | Errors that come in groups: correlation, scale and thinning | adjective | — | QG | correlated errors, what the grid can't see, thin, inflate or model | new |
 
 (tutorials-var-vardax-4)=
-### Part 4 · Optimal interpolation and 3DVar (vardax)
+#### 4 · One answer, three routes, and their limit
 
-OI is the closed-form linear-Gaussian update, 3DVar is the same problem as a cost that an optimiser can also solve when H is nonlinear.
+**Level 2 · verb.** Find the answer at one moment. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch4).
 
-**Key equations**
-- Posterior covariance: $\mat{P}^a = (\mat{I} - \mat{K}\mat{H})\mat{B}$, or in Joseph form
-- Observation-space solve: $(\mat{H}\mat{B}\mat{H}^\top + \mat{R}) \vect{w} = \vect{y} - \mat{H}\vect{x}_b$, then $\vect{x}^a = \vect{x}_b + \mat{B}\mat{H}^\top \vect{w}$, by CG or Woodbury
-- Matérn background covariance: $k_\nu(r) = \sigma^2 \frac{2^{1-\nu}}{\Gamma(\nu)} (\sqrt{2\nu} r / \ell)^\nu K_\nu(\sqrt{2\nu} r / \ell)$, which couples observed to unobserved cells through $\mat{B}$
-- 3DVar gradient: $\nabla J = \mat{B}^{-1}(\vect{x} - \vect{x}_b) - \mat{H}'^\top \mat{R}^{-1} (\vect{y} - H(\vect{x}))$, zero at the BLUE for linear H
-- Kalman as sequential 3DVar: the Kalman analysis is the 3DVar minimiser with $\mat{B} = \mat{P}^f$
-- Nonlinear H: a Gauss–Newton step $\delta\vect{x} = (\mat{B}^{-1} + \mat{H}'^\top \mat{R}^{-1} \mat{H}')^{-1} \nabla J$, with the minimiser chosen from BFGS, nonlinear CG or Gauss–Newton
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | Solve for it: optimal interpolation | adverb | `OptimalInterpolation` (model) | QG | the gain, operators instead of matrices, the analysis error | new, on `OptimalInterpolation` |
+| 4.2 ★ | Minimise for it: 3DVar, and instruments that aren't linear | adverb | `ThreeDVar` (model) | QG | the cost, its gradient, agreement with 4.1, a nonlinear instrument | new, on `ThreeDVar` |
+| 4.3 ★ | Carry it in members: the ensemble update | adverb | `ETKF` (strategy) | QG | anomalies, sampling noise, agreement as the ensemble grows | new, on `ETKF`, `StochasticEnKF` |
+| 4.4 | When a Gaussian is the wrong shape: two answers, and limits | adjective | — | boxes, plankton | two peaks, a mean nobody believes, logs and negative plankton | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | BLUE and `OptimalInterpolation`: the closed-form update derived, the API and a Matérn B | 5.1, 5.2, 5.3 | port R `01_optimal_interpolation` + new | Kalman update derivation, covariance ellipses, `lineax.CG` inner solve, `mask_aware` dispatch, observed to unobserved coupling, needs gaussx Part 8.00 |
-| 01 | 3DVar: the cost, `ThreeDVar` and a nonlinear H | 6.1, 6.2, 6.3, filter 0.7 | port R `02_threedvar` + new | cost against BLUE, Kalman as sequential 3DVar with B = Pᶠ, BFGS, nonlinear CG, Gauss–Newton via optimistix, `AveragingKernel`, when iterating pays off |
+### Part II · Step by step: the filter
+
+*What if data keep arriving?*
 
 (tutorials-var-vardax-5)=
-### Part 5 · Strong-constraint 4DVar (vardax)
+#### 5 · The cycle
 
-With a perfect model the control is the initial state, and the cost is minimised through the adjoint of a rollout.
+**Level 2 · verb.** Forecast, correct, repeat. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch5).
 
-**Key equations**
-- 4DVar cost: $J(\vect{x}_0) = \frac{1}{2}\Vert \vect{x}_0 - \vect{x}_b\Vert^2_{\mat{B}^{-1}} + \sum_t \frac{1}{2}\Vert \vect{y}_t - \mat{H}_t M_{1:t}(\vect{x}_0)\Vert^2_{\mat{R}_t^{-1}}$
-- Gradient by the adjoint: $\nabla J = \mat{B}^{-1}(\vect{x}_0 - \vect{x}_b) - \sum_t (\mat{H}_t \mat{M}_{1:t})^\top \mat{R}_t^{-1} \vect{d}_t$ with innovation $\vect{d}_t = \vect{y}_t - \mat{H}_t M_{1:t}(\vect{x}_0)$
-- Adjoint choice: checkpointed recursion, backsolve or forward mode, trading memory against time
-- Against the ensemble: the adjoint cost, memory and Jacobian needs of 4DVar set beside differentiable EnKF
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Strong-constraint 4DVar: the cost, `StrongFourDVar` on Lorenz-63 and the `forward_adjoint` choices | 7.1, 7.2, 7.3 | exists V `01_model_based_4dvar_L63` + new | perfect-model assumption, control x₀, long-window forecast, R `03_strong_4dvar` is the older version, recursive checkpoint, backsolve, forward mode, memory and time table |
-| 01 | Lorenz-96 with partial observations | 7.4 | port R `10_lorenz96_benchmark` | what dynamics buy, partial observations |
-| 02 | 4D-Var against differentiable EnKF | filter 0.8 | port R `assimilation/03_strong_4dvar` | cost, memory and Jacobian comparison table is new |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | Forecast, correct, repeat, checked against the exact Kalman filter | verb | `SquareRootKF` (strategy) | El Niño | the cycle, where the spread settles, ensemble against exact, a filter that stops listening | rework, [ensemble filtering](https://jejjohnson.github.io/sesmax/data-assimilation-etkf/) in sesmax, on `SquareRootKF`, `ETKF` |
 
 (tutorials-var-vardax-6)=
-### Part 6 · Weak-constraint 4DVar (vardax)
+#### 6 · Move the members
 
-Letting the model be wrong adds a model-error term and enlarges the control, which brings the imbalance failure modes that the strong form avoids.
+**Level 2 · adverb.** By moving the members, one way or another. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch6).
 
-**Key equations**
-- Imperfect model: $\vect{x}_t = M(\vect{x}_{t-1}) + \gvect{\eta}_t$, $\gvect{\eta}_t \sim \mathcal{N}(0, \mat{Q})$
-- Augmented control: $(\vect{x}_0, \gvect{\eta}_1, \dots, \gvect{\eta}_T) \in \mathbb{R}^{N + TN}$
-- Weak cost: $J = \frac{1}{2}\Vert \vect{x}_0 - \vect{x}_b\Vert^2_{\mat{B}^{-1}} + \frac{1}{2}\sum_t \Vert \gvect{\eta}_t\Vert^2_{\mat{Q}^{-1}} + \frac{1}{2}\sum_t \Vert \vect{y}_t - \mat{H}_t \vect{x}_t\Vert^2_{\mat{R}_t^{-1}}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Weak-constraint 4DVar: the model-error term, `WeakFourDVar` and where it stalls on long windows | 8.1, 8.2 | exists V `12_weak_constraint_4dvar_L63` (R `04_weak_4dvar`) + new | model-error term, three covariances compared, convergence pitfalls on long windows |
-| 01 | Imbalance failure modes | 8.3 | new | augmented control diverges, when to lower Q |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | Perturb the data or take a square root: EnKF, ETKF, ESTKF | adverb | `StochasticEnKF` (strategy) | eddies | extra sampling noise, the symmetric root, small ensembles | new, on `StochasticEnKF`, `ETKF`, `ESTKF` |
+| 6.2 | One observation at a time: the serial EnSRF | adverb | `EnSRF_Serial` (strategy) | eddies | scalar updates, order, whitening correlated errors | new, on `EnSRF_Serial` |
 
 (tutorials-var-vardax-7)=
-### Part 7 · Incremental 4DVar (vardax)
+#### 7 · Keep it alive
 
-Linearising the model and observation operator turns each outer step into a quadratic that conjugate gradients solves, and a square-root transform conditions it.
+**Level 2 · adverb.** With a filter that keeps listening. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch7).
 
-**Key equations**
-- Linearisation: $M$ and $H$ linearised at the outer iterate $\vect{x}_b^{(k)}$
-- Gauss–Newton Hessian: $\mat{J}''_{GN} = \mat{B}^{-1} + \sum_t (\mat{H}'_t \mat{M}'_t)^\top \mat{R}^{-1} (\mat{H}'_t \mat{M}'_t)$
-- Inner solve: $\mat{J}''_{GN} \delta\vect{x}^\star = -\nabla J$ by `lineax.CG`
-- Control-variable transform: $\gvect{\chi} = \mat{B}^{-1/2} \delta\vect{x}$, which makes the background term $\frac{1}{2}\Vert \gvect{\chi}\Vert^2$ and the Hessian $\mat{I} + \mat{B}^{\top/2} \mat{H}^\top \mat{R}^{-1} \mat{H} \mat{B}^{1/2}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Incremental 4DVar: Gauss–Newton outer, CG inner, and `IncrementalFourDVar` tuning | 9.1, 9.2 | port R `05_incremental_4dvar` + new | linearised quadratic, outer and inner loops, `IncrementalConfig`, n_outer, n_inner, cg_tol |
-| 01 | The control-variable transform χ = B^(−½) δx | 9.3 | new | `gaussx.sqrt(B)` preconditioning |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ ⚒ | Too sure of itself: inflation and model error | adverb | `MultiplicativeInflator` (strategy) | eddies | spread against error, multiplicative, relaxation, adaptive, real model noise | new, on `MultiplicativeInflator`, `RTPS`, `inflate_adaptive` |
+| 7.2 ★ | Links that aren't there: localisation, and the balance it breaks | adverb | `localize` (primitive) | QG, shallow water | sampling noise on a map, tapers, radius, what to localise | new, on `gaspari_cohn`, `localize` |
+| 7.3 ★ | A small problem at every grid point: LETKF | adverb | `LETKF` (strategy) | QG | local analyses, few members, smooth joins | new, on `LETKF` |
 
 (tutorials-var-vardax-8)=
-### Part 8 · FourDVarNet (vardax)
+#### 8 · Look back
 
-A learned solver unrolls a fixed number of descent steps in which a network modulates the gradient, and the whole thing trains end to end.
+**Level 2 · verb.** Look back, and correct yesterday. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch8).
 
-**Key equations**
-- Unrolled step: $\vect{x}^{(k+1)} = \vect{x}^{(k)} - \alpha \Phi_\phi(\nabla J(\vect{x}^{(k)}), \vect{x}^{(k)}, \vect{h}^{(k)})$
-- Modulator: $\Phi_\phi$ is a learned ConvLSTM with hidden state $\vect{h}^{(k)}$
-- Learned prior inside the cost: $\varphi_\theta$ in $J$
-- Adjoint of the solver: checkpoint, one-step or implicit differentiation of the $K$ steps
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8.1 | Yesterday, given today: ensemble smoothers, and how far back to go | verb | `EnKS` (strategy) | eddies | reused weights, lag, false links through time, the exact smoother | new, on `EnKS`, `FixedLagSmoother`, `EnsembleRTS` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | `FourDVarNet`: unrolled-iteration maths and the 1-D and 2-D networks | 10.1, 10.2 | exists V `02_unrolling_vs_fixedpoint_L63` (part), `03_4dvarnet_L63`, `04_4dvarnet_2d_demo` (R `06_fourdvarnet`) | K-step network, unrolling against fixed point, `FourDVarNet1D`, `FourDVarNet2D`, 1-D and 2-D walkthrough |
-| 01 | Training a FourDVarNet and the `solver_adjoint` dispatch | 10.3, 10.4 | exists V `05_end_to_end_L63`, `06_end_to_end_L96` (part) + new | simulation-based and reconstruction losses, `train_step`, `reconstruction_loss`, bridge to Part 13, recursive checkpoint, `OneStep`, implicit |
+### Part III · All at once: the window
+
+*What if you fit the whole trajectory?*
 
 (tutorials-var-vardax-9)=
-### Part 9 · Amortized posterior (vardax)
+#### 9 · One trajectory
 
-An amortized head maps observations straight to a posterior, and it wins when the same inversion is needed many times.
+**Level 2 · verb.** Fit one trajectory to a whole window. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch9).
 
-**Key equations**
-- Amortized posterior: $q_\phi(\vect{x} \mid \vect{y})$ trained on simulated pairs $(\vect{x}, \vect{y})$
-- Diagonal-Gaussian head: $q_\phi(\vect{x} \mid \vect{y}) = \mathcal{N}(\gvect{\mu}_\phi(\vect{y}), \mathrm{diag} \gvect{\sigma}_\phi^2(\vect{y}))$, trained by the negative log-likelihood $-\log q_\phi(\vect{x} \mid \vect{y})$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Amortized posterior: when amortization wins, and `RegressionHead` trained by NLL | 11.1, 11.2 | exists V `17_amortized_posterior_L63` (R `07_amortized_posterior`) + new | SBI framing, cost per query, diagonal-Gaussian head, `AmortizedPosterior`, `amortized_train_step` |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | Fit the start: strong-constraint 4DVar, from many starting points | verb | `StrongFourDVar` (model) | eddies | the cost along a window, wrong minima, many starts, growing the window | rework, model-based 4DVar, on `StrongFourDVar` |
+| 9.2 ★ | The gradient through time: adjoints, memory, and how to test one | adverb | `RecursiveCheckpointAdjoint` (strategy) | eddies, QG | reverse mode by hand, checkpoints, two tests, how far back a gradient means anything | rework, [gradient horizon](https://jejjohnson.github.io/sesmax/window-horizon-table/) in sesmax, on `RecursiveCheckpointAdjoint` |
+| 9.3 ★ | The model is wrong too: weak-constraint 4DVar | noun | `WeakFourDVar` (model) | QG | model error as an unknown, the dial between model and data, bias in the model | rework, weak-constraint 4DVar, on `WeakFourDVar` |
 
 (tutorials-var-vardax-10)=
-### Part 10 · Posterior uncertainty (vardax)
+#### 10 · Make it affordable
 
-The Hessian at the optimum, an ensemble of analyses or a serialised mark likelihood each turn a point estimate into a posterior that downstream models can use.
+**Level 2 · adverb.** With fewer runs of the model. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch10).
 
-**Key equations**
-- Laplace covariance: $\mat{P}^\star \approx (\mat{H}'^\top \mat{R}^{-1} \mat{H}' + \mat{B}^{-1})^{-1}$, returned as a lazy CG-backed inverse operator
-- Gauss–Newton reuse: the incremental Hessian of Part 7 is the posterior precision at the MAP
-- Ensemble covariance: $\mat{P}_e = (M - 1)^{-1} \sum_m (\vect{x}^{(m)} - \bar{\vect{x}})(\vect{x}^{(m)} - \bar{\vect{x}})^\top$ over $M$ analyses
-- Mark likelihood: a `Posterior` stored as a dict of mean and covariance for a population model
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | `LaplaceCovariance`, `GaussNewtonHessian` and `EnsembleCovariance`: three posterior covariances | 13.1, 13.2, 13.3 | exists V `14_posterior_uncertainty_L63` (part) | lazy inverse, Hessian at the MAP, Hessian from Part 7 as posterior covariance, sample covariance of perturbed analyses |
-| 01 | `GaussianMarkLikelihood`: a `Posterior` as a dict for downstream models | 13.4 | new | serialisation for population models |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.1 | Easier coordinates: the control-variable transform | adverb | `IncrementalFourDVar` (model) | QG | whitening the prior, the condition number, steps before and after | new, on `IncrementalFourDVar` |
+| 10.2 ★ | Linearise, solve, repeat: incremental 4DVar | adverb | `IncrementalFourDVar` (model) | QG | inner and outer loops, a coarse inner model, when it fails | new, on `IncrementalFourDVar` |
+| 10.3 | Fewer unknowns: reduced bases | noun | `ReducedBasisFourDVar` (model) | QG | patterns from a long run, waves, wavelets, what falls outside | new, on `ReducedBasisFourDVar`, `eof_basis` |
+| 10.4 | A field with no grid: neural-field 4DVar | noun | `NeuralFieldParameterization` (structure) | QG | coordinates in, state out; the equation as a penalty; point data | new, on `NeuralFieldParameterization`, [#88](https://github.com/jejjohnson/vardax/issues/88) |
 
 (tutorials-var-vardax-11)=
-### Part 11 · Validation gates (vardax)
+#### 11 · Window after window
 
-An amortized head is trusted only after it matches an oracle, its adjoint is calibrated and its ranks are uniform, which is the six-step cycle read as three tests.
+**Level 2 · verb.** Go from one window to the next. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch11).
 
-**Key equations**
-- Agreement with an oracle: a marginal z-score $z_i = (\mu_i^{\mathrm{amort}} - \mu_i^{\mathrm{oracle}}) / \sigma_i^{\mathrm{oracle}}$
-- Adjoint probe: a random-vector derivative check of $\partial \vect{x}^\star / \partial \vect{y}$, Hutchinson style
-- Simulation-based calibration: the rank of a prior draw among posterior samples is uniform (Talts et al. 2018)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11.1 | Cycle it: forwards for a forecast, backwards for a record | verb | `VarDACycle` (setup) | QG, shallow water | overlap, the covariance between windows, the shock at the start | rework, cycled assimilation, on `VarDACycle`, `VarSmootherCycle` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The six-step cycle and `assert_posterior_agreement` against an oracle | 14.1, 14.2 | exists V `17_amortized_posterior_L63` (part) + new | six-step cycle, oracle, marginal z-score, strong-4DVar oracle |
-| 01 | `assert_adjoint_calibrated` and `simulation_based_calibration` | 14.3, 14.4 | exists V `17_amortized_posterior_L63`, `14_posterior_uncertainty_L63` (part) | JVP probe of ∂x*/∂y, rank histograms (Talts 2018) |
+### Part IV · Where they meet
+
+*Which one, or both?*
 
 (tutorials-var-vardax-12)=
-### Part 12 · Cycles (vardax)
+#### 12 · Filter or window
 
-A cycle chains analysis windows, forecasting from one analysis to the next window, and a smoother revisits a window after the fact.
+**Level 2 · verb.** Compare the filter with the window. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch12).
 
-**Key equations**
-- Cycle: forecast, analysis, next window
-- Smoother: a windowed retrospective analysis over past observations
-- Observation source: observations loaded per cycle from a stream or catalogue
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | `VarDACycle`: chaining forecast and analysis windows, with `obs_source` | 15.1, 15.3 | exists V `16_cycled_assimilation_L63` | forecast then analyse, many windows, stream or catalogue, xarray and georeader recipes |
-| 01 | `VarSmootherCycle`: windowed retrospective analysis | 15.2 | new | retrospective windows |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | The same window, two ways: when they agree, and what each costs | verb | — | El Niño, eddies | one prior and one data set, agreement, two different ways to fail, cost | new |
 
 (tutorials-var-vardax-13)=
-### Part 13 · Training with pipekit-train (vardax)
+#### 13 · Hybrids: take the best of both
 
-A training step is a value-and-gradient of the loss followed by an optax update, and the pipekit-train tasks wrap that step for a loop.
+**Level 2 · adverb.** By mixing the two families. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch13).
 
-**Key equations**
-- Training step: $\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}(\theta)$ as an optax update, with the gradient from `eqx.filter_value_and_grad`
-- Losses: reconstruction, prior and amortized negative log-likelihood, one task each
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Training with pipekit-train: the `train_step` primitive and the `vardax.adapters.pipekit_train` tasks | 16.1, 16.2 | new | `filter_value_and_grad` and optax, `train_step`, `amortized_train_step`, `ReconTask`, `PriorTask`, `AmortizedNLLTask`, one task per loss |
-
-**Note on 00.** The master list's `VardaxReconLoss` is not a shipped name.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13.1 ★ | Mix the covariances: the ensemble's and the fixed one | noun | `OptimalInterpolation` (model) | QG | old knowledge and today's, the weight, small ensembles | new, on `OptimalInterpolation`, `ThreeDVar` |
+| 13.2 | A window without an adjoint: 4DEnVar | adverb | `OptimalInterpolation` (model) | QG | weights on members, localising in time, what is lost | new, on `OptimalInterpolation` |
+| 13.3 ⚒ | Hybrid 4DVar, and who supplies the ensemble | adverb | `IncrementalFourDVar` (model) | QG | the mixture inside a window, two systems side by side, recentring | new, on `IncrementalFourDVar`, `LETKF` |
+| 13.4 | Gauss–Newton without an adjoint: the iterative ensemble smoother | adverb | `IES` (strategy) | eddies | regression in place of a Jacobian, repeated steps, long windows | new, on `IES` |
 
 (tutorials-var-vardax-14)=
-### Part 14 · Performance and debugging (vardax)
+#### 14 · Choose
 
-Compiling, batching and memory decide what is affordable, and splitting the cost and reading the innovation say whether a window is healthy.
+**Level 2 · verb.** Choose a method, on one budget. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch14).
 
-**Key equations**
-- Cost split: $J = J_b + J_o$, a prior part and an observation part inspected separately
-- Innovation: $\vect{d} = \vect{y} - H(\vect{x}^\star)$, with masked and unmasked statistics
-- Tracing: what `eqx.filter_jit` traces and what stays static, with shape-stable batches
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14.1 ★ | Every method on one problem | verb | — | QG | one budget, tuning and test years, error, spread and cost | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Compiling and batching: `eqx.filter_jit`, `eqx.filter_vmap` and adjoint memory | 17.1, 17.2, 17.3 | new, on R `src/assimilation/benchmark.py` | static fields, shape stability, batching over problems and methods, `jax.profiler`, long L96 windows |
-| 01 | Diagnosing a window: `decomposed_loss`, residuals and failure modes | 18.1, 18.2, 18.3 | new | `obs_cost_1d`, `prior_cost`, sanity checks, innovation, masked against unmasked, weak divergence, Gauss–Newton NaN, untagged operators |
+### Part V · Can you trust it?
+
+*Are the error bars honest?*
 
 (tutorials-var-vardax-15)=
-### Part 15 · Extending vardax (vardax)
+#### 15 · How sure are you?
 
-A new method is an `AnalysisStep` that conforms to the protocol, and a test checks the conformance.
+**Level 2 · verb.** Check the error bars. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch15).
 
-**Key equations**
-- Protocol: `AnalysisStep.__call__(forecast, obs, *, obs_op, obs_err_cov) → analysis`
-- Conformance: an `isinstance` check against the runtime protocol, plus an adjoint test for any operator
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Writing your own `AnalysisStep`, and protocol-conformance tests | 19.1, 19.2 | port V `tests/test_pipekit_protocols.py` + new | `.as_analysis_step()`, Equinox module template, isinstance-check pattern |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 15.1 | Error bars from a minimum: Laplace, Gauss–Newton, ensembles | noun phrase | `LaplaceCovariance` (model) | eddies | curvature, what it can't see, error bars along the window | rework, posterior uncertainty, on `LaplaceCovariance`, `GaussNewtonHessian` |
+| 15.2 | When you know the truth: spread, rank histograms, CRPS | verb | `crps_ensemble` (primitive) | QG | spread against error, ranks, one score for both | new, on `rank_histogram`, `crps_ensemble` |
+| 15.3 ★ | When you don't: innovations, and how likely the data were | verb | `innovation_statistics` (primitive) | QG | the innovation test, likelihood, comparing models and settings | new, on `innovation_statistics`, `log_likelihood` |
+| 15.4 | Which observations helped? | verb | `dfs_from_gain` (primitive) | QG | information per observation, leaving a group out, where to look next | new, on `dfs_from_gain` |
 
 (tutorials-var-vardax-16)=
-### Part 16 · Benchmarks (vardax)
-
-One benchmark runs all seven methods on the Lorenz systems and reads each as an analysis followed by a forecast.
-
-**Key equations**
-- Concept: analysis then forecast, scored on the same data for every method
+#### 16 · Bad data
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Lorenz-63 and Lorenz-96 benchmarks across the seven methods | 20.1 | port R `08_benchmark_comparison`, `10_lorenz96_benchmark`, `12_lorenz96_2l_benchmark` | seven methods, L63, L96 one- and two-level |
-
-Already in vardax's docs with no master-list entry (not scoped here, for the owner to place): notebooks `08_classical_4dvar_vs_4dvarnet_L63`, `10_bilevel_opt_L63`, `11_gradient_learning_L63`, `13_neural_closure_L96`, and the library names `DualThreeDVar`, `ReducedBasisFourDVar`, `SpaceTimeFieldVar`, `learned_descent`, `optimal_estimation`, `bayes_cg_marginals`, which have chapters 21–24 or design pages but no tutorial in the master list.
+**Level 2 · adjective.** Wrong or biased: data that shouldn't be trusted as they are. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch16).
 
-**Links out**
-
-- pipekit-cycle Part 0.00 The cycle protocols: what `ForwardModel`, `ObservationOperator` and `AnalysisStep` are, needed from Part 0 on.
-- gaussx Part 0.01 Bayesian updates, sequential and batch: the update that Part 0 and OI specialise.
-- gaussx Part 0.01 Conditionals and the Schur complement: the Kalman gain in BLUE (Part 4.00).
-- gaussx Part 0.02 Covariance updates and the Joseph form: the posterior covariance of the analysis.
-- gaussx Part 1.00 Operators, tags and dispatch: why a diagonal B must be tagged (Part 2.00).
-- gaussx Part 1.02 Woodbury: the observation-space solve behind OI and the dual 3DVar.
-- gaussx Part 5.00 Solver strategies and preconditioned CG: the inner CG of incremental 4DVar (Part 7).
-- gaussx Part 8.00 Structured covariances for assimilation (new, below): Matérn and Kronecker B and its square root, for Parts 4.00 and 7.01.
-- gaussx Part 0.03 Differentiating through a solve: gradients through the inner solve (Parts 5.00 and 8.01).
-- vardax Part 4.00 3D-Var against Kalman [filter 0.7] and Part 5.00 4D-Var against differentiable EnKF [filter 0.8]: the contrast for Parts 4 and 5, with the filterax side on [the filter page](#tutorials-filter).
-- pipekit-cycle Part 0.00 The adjoint of a forward model (new, below): VJP against a hand-coded adjoint, for Part 5.00.
-- argminax Part 5.00 Adjoint variants of a minimiser (new, below): the background for Part 8.01.
-- pipekit-train Part 5.00 Training a vardax model in a `TrainingLoop` (new, below): the loop around Part 13.
-- diagnostix (existing docs, unnumbered): rank histograms and calibration scores behind Part 11.01; pyrox GP 17.2 Scoring a GP's predictions covers the same scores.
-- geonnax (existing docs, unnumbered): the ConvLSTM and encoder layers under `RecurrentRule` and the AE priors in Part 3.
-- gauss_flows (existing docs, unnumbered): the flow primitives the conditional-flow head would need (Part 9, Missing).
-- sesmax Part 17.00 (new, below) and plumax Part 0.00 (new, below): the models to assimilate into, for Parts 5 to 7 and Part 16.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16.1 | Outliers and quality control | adjective | `StudentTObs` (structure) | QG | the background check, robust errors, a check that rejects the truth | new, on `normalized_innovation`, `StudentTObs` |
+| 16.2 ⚒ | An instrument with a bias | adjective | — | QG | a bias in the state, anchors, telling it from model error | new |
 
-(tutorials-var-pipekit-cycle)=
-## pipekit-cycle: the cycle protocols (8 notebooks)
+### Part VI · Not Gaussian
 
-pipekit's existing `docs/tutorials/da-cycle.md` runs a forecast-only `Cycle` and an `EnsembleDACycle`; these tutorials sit beside it.
-Parts 1 to 3 come from pipekit's own list: assimilation cycles, the other shapes of a cycle, and the seams beyond the three protocols.
-Its numbers are those of the merged series on [the map](#library-tutorials).
+*What if there are two likely answers?*
 
-(tutorials-var-pipekit-cycle-0)=
-### Part 0 · Protocols and adjoints (pipekit-cycle)
-
-A cycle is built from three protocols, and the adjoint of a forward model can be a VJP, a hand-coded model or a chosen adjoint spec.
+(tutorials-var-vardax-17)=
+#### 17 · Particles
 
-**Key equations**
-- Forward model: `step(state, dt) → state`, with a `dt` property and a state signature; rollouts are one step under `lax.scan`
-- Observation operator: `__call__(state, mask=...) → obs`, `linearize(x)`
-- Analysis step: `__call__(forecast, obs, *, obs_op, obs_err_cov) → analysis`
-- Adjoint as a VJP: $\mat{M}'^\top \vect{w} = \mathrm{vjp}(M, \vect{x})(\vect{w})$, against a hand-coded adjoint model
-- Adjoint specs: direct, recursive checkpoint, backsolve, implicit, truncated
+**Level 2 · noun phrase.** An answer of any shape, held by weighted particles. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch17).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The cycle protocols and writing a `ForwardModel`: 1-D advection–diffusion | 0.5, 2.1, 2.6 | new | protocol family, conformance examples, one step, state signature, scan rollout, diffrax integration recipes |
-| 01 | What is an adjoint? VJP, hand-coded model and adjoint specs: direct, recursive-checkpoint, backsolve, implicit, truncated | 12.1, 12.2 | new | `TangentLinearModel`, `SupportsAdjoint`, `AdjointSpec` |
-| 02 | Composing a cycle in a `pipekit_ops.Sequential` pipeline | 15.4, filter 11.4 | exists (part) K `docs/tutorials/ensemble-da.md`, K `docs/tutorials/da-cycle.md` | `pipekit_ops.Sequential`, cycle as a step |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 17.1 | Weight, then resample | verb | `particle_filter` (algorithm) | boxes | weights, the effective number, when to resample, two peaks kept | new, on `particle_filter`, `bootstrap` |
+| 17.2 | Look before you move: guided and auxiliary filters | adverb | `guided` (setup) | boxes | proposals that see the data, an ensemble filter as a proposal | new, on `guided`, `auxiliary`, `EnKFProposal` |
+| 17.3 | Too many dimensions: the local particle filter | adverb | `localized_particle_filter` (algorithm) | QG | collapse on a map, local weights, joining the pieces | rework, [localised SMC](https://jejjohnson.github.io/filterax/notebooks/smc-lorenz96-localized/) in filterax, on `localized_particle_filter` |
+| 17.4 ⚒ | Move the particles: transport | adverb | — | boxes | optimal transport in place of resampling, what it keeps and what it costs | new |
+| 17.5 | Look back: particle smoothers | verb | `backward_sample` (primitive) | boxes | ancestors that run out, backward sampling, when did it switch off? | new, on `genealogy`, `backward_sample` |
+| 17.6 | Fit the model too: particle MCMC | verb | `pmmh` (algorithm) | boxes | a noisy likelihood that is still exact, tuning, Gibbs | new, on `pmmh`, `particle_gibbs` |
 
-**Links out**
+### Part VII · The model has unknowns
 
-- vardax Part 5.00 `forward_adjoint` choices: where the adjoint specs are used on a real cost.
-- vardax Part 12.00 `VarDACycle`: a cycle built from a variational method.
-- integrix (existing docs, unnumbered): `DiffraxForwardModel` and the steppers for Part 0.00.
-- filterax Part 3.00 The protocol family and plugging in a JAX dynamics model [filter 3.1, filter 3.2]: the ensemble counterpart, on [the filter page](#tutorials-filter).
+*What if the state isn't all you're missing?*
 
-(tutorials-var-pipekit-cycle-1)=
-### Part 1 · Assimilation cycles (pipekit-cycle)
+(tutorials-var-vardax-18)=
+#### 18 · Parameters
 
-The package is one equation applied once per cycle, the analysis of the forecast given the cycle's observations, and pipekit-cycle owns only the loop: it reads the observations on a clock, hands the forecast to the analysis and returns an advanced copy of the state, so a run can stop and resume.
+**Level 2 · noun.** The unknown numbers inside the model. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch18).
 
-**Key equations**
-- The cycle: $\vect{x}_{t \mid t} = a(f(\vect{x}_{t-1 \mid t-1}), \vect{y}_t; h, \gmat{\Sigma}_\varepsilon)$, with forward model $f$, observation operator $h$ and analysis $a$
-- The state-space model behind it: $\vect{x}_t = f(\vect{x}_{t-1}) + \gvect{\eta}_t$ and $\vect{y}_t = h(\vect{x}_t) + \gvect{\varepsilon}_t$, with $\gvect{\varepsilon}_t \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_\varepsilon)$
-- A perturbed-observation analysis (the notebook's own): $\vect{x}^{(e)} \leftarrow \vect{x}^{(e)} + \mat{G}(\vect{y}_t + \gvect{\varepsilon}^{(e)} - h(\vect{x}^{(e)}))$ with $\mat{G} = \gmat{\Sigma}_{xy} \gmat{\Sigma}_y^{-1}$
-- A composite observation operator: $h = h_k \circ \ldots \circ h_1$, with tangent linear $\mat{H} = \mat{H}_k \ldots \mat{H}_1$ by the chain rule
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 18.1 | Can the data tell? Joint estimation and identifiability | adjective | — | plankton | sensitivities, combinations that hide, which measurement to add | rework, parameter estimation |
+| 18.2 | No gradient: ensemble Kalman inversion, and when to stop | adverb | `EKI` (strategy) | plankton | derivative-free steps, staying in the ensemble's span, fitting the noise | new, on `EKI`, `TEKI`, `DataMisfitController` |
+| 18.3 | The family, and ES-MDA: which get the error bars right? | adverb | `UKI` (strategy) | plankton | inversion, sigma points, fresh noise on the data, spread against the exact one | new, on `EKI`, `UKI`, `ETKI` |
+| 18.4 | Sample, don't collapse: EKS and tempered SMC | adverb | `EKS` (strategy) | plankton | a sampler with no gradient, tempering, weights that stay alive | rework, [tempered SMC against EKI](https://jejjohnson.github.io/filterax/notebooks/smc-tempered-vs-eki/) in filterax, on `EKS`, `TemperedSMC` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The cycle as one equation: a `DACycle` around a linear analysis, and an ensemble cycle resumed on the state's clock | — | exists (part) Q `quickstart-cycle.md`, T `da-cycle.md`, T `ensemble-da.md` | `DACycle`, `DAState`, `obs_source`, forecast–analysis history, `EnsembleDACycle`, `obs_clock="state"`, `obs_err_source`, a run in two calls equal to one |
-| 01 | Observation and forward operators, and their tangent linears | — | new | `IdentityObs`, `LinearObs`, `CallableObs`, `CompositeObs`, `CompositeForward` |
+(tutorials-var-vardax-19)=
+#### 19 · Settings
 
-**Note on 00.** The analysis is a toy perturbed-observation EnKF written in the notebook and never imports pipekit-cycle, which is the point: it is an `AnalysisStep` because the protocol is structural. The real filters are filterax's.
+**Level 2 · noun.** The settings of the method itself. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch19).
 
-(tutorials-var-pipekit-cycle-2)=
-### Part 2 · Other shapes of a cycle (pipekit-cycle)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19.1 | Learn the weights in the cost: bilevel | verb | `ImplicitAdjoint` (strategy) | QG | the inner and outer problem, implicit gradients, training and test data | rework, bilevel optimisation, on `ImplicitAdjoint` |
+| 19.2 | Train through a filter | verb | `differentiable_assimilate` (algorithm) | eddies | likelihood as a loss, gradients that explode, cutting them short | new, on `differentiable_assimilate`, `TruncatedAdjoint` |
 
-Not every assimilation is one analysis per step: a smoother assimilates a window at once, an iterative method repeats a step until it converges, and back-and-forth nudging needs neither an adjoint nor an analysis step, so the part runs each shape on the same toy channel model.
+### Part VIII · Learn the parts
 
-**Key equations**
-- Windows: a window of $W$ steps, with `SmootherCycle` handing the window's observations and covariances to one analysis
-- Recurrence: $x \leftarrow o(x)$ until a condition operator holds, with the count in an `IterationState`
-- Back-and-forth nudging: $\vect{x} \leftarrow \vect{x} + \mat{K}(\vect{y}_t - h(\vect{x}))$ on a forward pass with $\Delta t$ and a backward pass with $-\Delta t$, repeated until successive backward initial states agree
-- Ensemble stepping: `EnsembleCycle` runs one `Cycle` on each of $N_{\mathcal{E}}$ member carriers
+*Which piece should a network replace?*
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Windows, smoothers, ensembles and iterating to convergence with `Recurrence` | — | new | `WindowedCycle`, `SmootherCycle`, `WindowState`, `EnsembleCycle`, `Recurrence`, `IterationState`, an early `Stop`; `IterativeProcess` and `StepScheduler` as seams only |
-| 01 | Back-and-forth nudging | — | exists (part) Q `quickstart-cycle.md` | `BFNCycle`, the gain as a function of the innovation, a model that takes a negative `dt` |
+(tutorials-var-vardax-20)=
+#### 20 · The model
 
-**Note on 00.** `IterativeProcess` and `StepScheduler` are protocols that no cycle drives yet; the notebook names them as the seam an ensemble Kalman inversion fills and leaves the loop to Missing.
+**Level 2 · noun.** The model, with a learned part. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch20).
 
-(tutorials-var-pipekit-cycle-3)=
-### Part 3 · The seams beyond the three (pipekit-cycle)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20.1 | Missing physics: neural closures | noun | — | QG | what a coarse grid drops, offline and online training, long-run stability | rework, neural closures |
+| 20.2 | A fast stand-in: for the model, or for the instrument | noun | `plumax.lagrangian.FootprintEmulator` (model) | QG, methane plume | values and slopes, states it has never seen, when it pays | new, on `FootprintEmulator` in [plumax](https://jejjohnson.github.io/plumax/) |
 
-Eleven more protocols name the pieces that ensemble and reduced-space methods share, so a library such as filterax or vardax can supply one without importing pipekit; the part writes a toy object for each family and checks it with `isinstance`, as Part 0 does for the three main seams.
+(tutorials-var-vardax-21)=
+#### 21 · The prior
 
-**Key equations**
-- Error subspace: $\mat{B} \approx \mat{L} \mat{L}^\top$, with a low-rank factor $\mat{L}$ that `propagate` steps with the model
-- Latent map: `encode(state)` and `decode(coords)`, with $\vect{x} \approx \mathrm{decode}(\mathrm{encode}(\vect{x}))$; a `ReducedOrderModel` adds `step(coords, dt)` in the latent space
-- Reduced basis: `operg(t, X, state)` maps a reduced control to a state increment, and `prior_inv(X)` gives its prior
-- Ensemble seams: `ObservationNoise` gives a covariance and samples, and `EnsembleInflator` and `CovarianceLocalizer` are applied by the analysis step itself
+**Level 2 · noun.** The prior, learned from past states. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch21).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The ensemble and reduced-space seams | — | new | `ObservationNoise`, `EnsembleInflator`, `CovarianceLocalizer`, `ErrorSubspace`, `ReducedBasis`, `ReducedOrderModel`, `LatentMap` |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 21.1 | States that look right: autoencoders and latent assimilation | noun | `LatentETKF` (strategy) | QG | the small space, latent 3DVar and filters, what it can't represent | rework, prior pre-training, on `LatentETKF` |
+| 21.2 ⚒ | A generative prior: diffusion and scores | noun | — | QG | learning a score, guidance by data, samples in place of one map | new |
 
-**Links out (pipekit-cycle)**
-- filterax Part 3 Forecast–analysis loops and Part 11 Integration, on [the filtering page](#tutorials-filter-filterax-3), for the analysis steps that the cycles of Part 1 run.
-- filterax Part 6 Localisation and inflation, on [the filtering page](#tutorials-filter-filterax-6), for what the seams of Part 3 do inside a real filter.
-- vardax Part 12 `VarDACycle`, on [the variational page](#tutorials-var-vardax-12), for a cycle built from a variational method, the counterpart of `SmootherCycle`.
-- integrix Part 0 Scans and checkpoints, on [the variational page](#tutorials-var-integrix-14), for the execution of the adjoint specs of Part 0.
-- pipekit-train Part 1.01 (below), for a trained emulator dropped into a cycle as a `NeuralForward`.
-- pipekit-jax Part 1 (below), for the same cycle under `jax.jit` as one `jax.lax.scan`.
+(tutorials-var-vardax-22)=
+#### 22 · The solver
 
-(tutorials-var-argminax)=
-## argminax: differentiating through a minimiser (1 notebook)
+**Level 2 · adverb.** By a solver that has learned how to walk. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch22).
 
-argminax has one docs notebook (`blr_walkthrough`); this one is Part 5 of [its series](#tutorials-optim), and Part 8 (Gaussian posteriors at and around a minimum) is on [the Bayesian-NN page](#tutorials-bnn).
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 22.1 | Unroll it and train it: 4DVarNet | adverb | `FourDVarNet2D` (model) | QG | steps as layers, gradients through the solver, a fair baseline | rework, notebooks 02 to 06 and 08, on `FourDVarNet2D` |
+| 22.2 | Learn only the step: learned descent | adverb | `learned_descent` (algorithm) | QG | your cost, a learned walk, speed against a guarantee | rework, learning the gradient update, on `learned_descent` |
 
-(tutorials-var-argminax-5)=
-### Part 5 · Adjoint variants (argminax)
+(tutorials-var-vardax-23)=
+#### 23 · All of it
 
-Differentiating through a minimiser can use the implicit function theorem or a checkpointed unroll, and a one-step adjoint is the template for writing another.
+**Level 2 · adverb.** In one pass, with no solver at all. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch23).
 
-**Key equations**
-- Implicit adjoint: $\frac{\partial \vect{x}^\star}{\partial \vect{y}} = -(\nabla^2_{\vect{x}\vect{x}} J)^{-1} \nabla^2_{\vect{x}\vect{y}} J$ at a stationary point
-- Recursive checkpoint: differentiate the unrolled solver steps, trading recomputation for memory
-- One-step adjoint: differentiate only the last solver step, as in the `OneStep` template
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 23.1 | Skip the solver: amortised posteriors | adverb | `AmortizedPosterior` (model) | plankton | simulated pairs, one pass, what happens off the training data | rework, amortized posterior, on `AmortizedPosterior` |
+| 23.2 | Test before you trust: gates for anything learned | verb | `simulation_based_calibration` (primitive) | QG | values, slopes, agreement, calibration, in that order | new, on `assert_adjoint_calibrated`, `assert_posterior_agreement`, `simulation_based_calibration` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Adjoint variants: `ImplicitAdjoint`, `RecursiveCheckpointAdjoint` and `OneStep` as the template | 12.3, 12.4 | new | `safe_implicit_adjoint`, `to_optimistix_adjoint`, `hypergradient`, `OneStep`, `KStep`, vardax's `OneStepAdjoint` is a deprecated alias of the first |
+### Part IX · Put it to work
 
-**Links out**
+*Does it hold up on a real problem?*
 
-- gaussx Part 0.03 Differentiating through a solve: the implicit-function step for linear solves.
-- vardax Part 8.01 `solver_adjoint` dispatch: the use of these adjoints on a learned solver.
-- pipekit-cycle Part 0.00 Adjoint specs: the sibling choice for the forward model rather than the solver.
+(tutorials-var-vardax-24)=
+#### 24 · Ocean
 
-(tutorials-var-integrix)=
-## integrix: steppers and scans (1 notebook)
+**Level 1 · sentence.** Sea-level maps from satellite tracks. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch24).
 
-integrix has one docs notebook (`theory_convergence`); this tutorial is Part 14 of [its series](#tutorials-integ).
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 24.1 | Sea-level maps from satellite tracks | sentence | — | QG, finer grid | tracks, held-back data, interpolation against physics against learning | new |
 
-(tutorials-var-integrix-14)=
-### Part 14 · Scans and checkpoints (integrix)
+(tutorials-var-vardax-25)=
+#### 25 · Atmosphere
 
-An unrolled loop, a `lax.scan` and a checkpointed scan trade compile time, memory and recomputation, and the choice sets the cost of a variational rollout.
+**Level 1 · sentence.** A methane rate over time, from several satellites. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch25).
 
-**Key equations**
-- Rollout: $\vect{x}_{t+1} = M(\vect{x}_t)$ unrolled, scanned or checkpointed
-- Memory trade: a checkpointed scan stores a few states and recomputes the rest on the backward pass
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25.1 | One leak, several satellites: a methane rate over time | sentence | — | methane plume | one operator per sensor, wind errors, biases, the total | new, with [plumax](https://jejjohnson.github.io/plumax/) |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Unrolled loops against `lax.scan`, and checkpointed scans | 17.4 | new | `integrix.adjoint.checkpointed_scan`, `scan_for`, `truncated_scan`, vardax's rollout already uses `checkpointed_scan` |
+(tutorials-var-vardax-26)=
+#### 26 · Land
 
-**Links out**
+**Level 1 · sentence.** Soil moisture between the rains. [The chapter in vardax](https://jejjohnson.github.io/vardax/notebooks/tutorials/#da-ch26).
 
-- vardax Part 8.00 Unrolled-iteration maths: the `n_solver_steps` choice this tutorial serves.
-- pipekit-cycle Part 0.00 Adjoint specs: the same memory trade-off at the cycle level.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26.1 | Soil moisture between the rains | sentence | — | soil bucket | surface to roots, uncertain rain, limits, a drainage rate | new |
 
-(tutorials-var-gaussx)=
-## gaussx: covariances for assimilation (1 notebook)
+(tutorials-var-others)=
+## Taught in the lists of other subjects
 
-(tutorials-var-gaussx-8)=
-### Part 8 · Covariances for assimilation (gaussx-linalg)
+These belong to this subject too, and each one is taught in the list of the library that owns it.
 
-A background covariance with structure, Matérn through a sparse SPDE precision or Kronecker in space and time, comes with a square root that preconditions the variational problem.
-
-Parts 0 to 6 are on [the GP page](#tutorials-gp) and Part 7 on [the Bayesian-NN page](#tutorials-bnn).
-
-**Key equations**
-- Matérn-ν covariance with length-scale ℓ: $k_\nu(r) = \sigma^2 \frac{2^{1-\nu}}{\Gamma(\nu)} (\sqrt{2\nu} r / \ell)^\nu K_\nu(\sqrt{2\nu} r / \ell)$, taken through the SPDE precision on a grid
-- Kronecker structure for space and time: $\mat{B} = \mat{B}_s \otimes \mat{B}_t$
-- Half operator for the control-variable transform: $\mat{B}^{1/2}$ with $\mat{B} = \mat{B}^{1/2} \mat{B}^{\top/2}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Structured B: Matérn through the SPDE precision, Kronecker space × time, and B^(½) | 3.2 | new | `spde_precision_grid`, `KroneckerSumSqrt`, `sqrt` |
-
-**Note on 00.** The master list names an unspecified G notebook, and `kronecker_eigen` is the nearest, unverified.
-
-**Links out**
-
-- gaussx Part 1.01 Kronecker eigendecompositions, and Part 3.00 Toeplitz: the factors under the structured B.
-- pyrox GP 9.2 SPDE Matérn on a mesh, as a GMRF: the same precision used as a GP prior.
-- kernellib Part 2.00 Kernel operators: the dense and implicit covariance the SPDE form replaces.
-- vardax Part 4.00 OI with a Matérn B, and Part 7.01 the control-variable transform: the users of this part.
-
-(tutorials-var-sesmax)=
-## sesmax: models to assimilate into (9 notebooks)
-
-sesmax-core provides `sesmax_core.da.VardaxForwardModel` and `WindowOperator`; sesmax-ocean the shallow-water and QG models.
-The master list calls them `somax`.
-Parts 13 to 16 and 19 come from sesmax's own list and teach estimation with its problem objects (a control, its prior and its observations), Part 17 is this list's, and the simulation parts (0 to 12 and 18) are on [the PDE page](#tutorials-pde).
-
-Every estimate in sesmax minimises one cost over a window, with $\vect{z}$ the control (an initial state, a parameter or a forcing) and $\vect{x}_t(\vect{z})$ the model state it produces at time $t$:
-
-$$
-\mathcal{J}(\vect{z}) = \frac{1}{2} \Vert \vect{z} - \gvect{\mu}_z \Vert^2_{\gmat{\Sigma}_z^{-1}} + \frac{1}{2} \sum_{t \le T} \Vert \vect{y}_t - h_t(\vect{x}_t(\vect{z})) \Vert^2_{\gmat{\Sigma}_\varepsilon^{-1}}
-$$ (eq-var-sesmax-window-cost)
-
-where $\gvect{\mu}_z$ and $\gmat{\Sigma}_z$ are the prior mean and covariance of the control, $h_t$ the observation operators and $\gmat{\Sigma}_\varepsilon \in \mathbb{R}^{D_y \times D_y}$ the observation error covariance.
-
-(tutorials-var-sesmax-13)=
-### Part 13 · A problem: one control, its prior and its observations (sesmax-experiment, sesmax-param, sesmax-ocean)
-
-Estimation of a state, a parameter or a forcing is one cost, [](#eq-var-sesmax-window-cost), over different unknowns, so the part builds the object that says what is known, what is unknown and how well: a window, the unknowns with their priors, read from the leaves that carry them, and observations at grid steps or at scattered places and times.
-
-**Key equations**
-- The whitened control: $\vect{z} = \gvect{\mu}_z + \gmat{\Sigma}_z^{1/2} \vect{w}$, so the prior term of $\mathcal{J}$ is $\frac{1}{2} \Vert \vect{w} \Vert^2$
-- A prior on a leaf: $\mathcal{N}(\mu, \sigma^2)$, a log-normal $\log z \sim \mathcal{N}(\log m, \sigma^2)$ for a positive leaf, or $\mathcal{N}(\gvect{\mu}, \mat{L} \mat{L}^\top)$ with a scale operator $\mat{L}$
-- A masked prior: one control per active cell of a field, zero on the others
-- The observation operator: $h = m \circ L \circ o$, an observable $o$ of the state, a read-out $L$ at the observed places and times, and a mask $m$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The cost of a window, its whitened control and priors on the leaves | — | exists (part) Q `sesmax-param` + new, from D `sesmax_experiment` (One control, Whitening, Simulate), on `Problem`, `Window`, `Observations`, `Gaussian`, `simulate`, `with_prior`, `WithPrior`, `lognormal`, `priors`, `path_name`, `MaskedGaussian`, `OperatorGaussian`, `ocean_priors` | unknowns by path, `"state"` and `"params.F"`, the trajectory at the prior mean; a leaf with a prior is estimated, one without is fixed; the defaults a problem reads |
-| 01 | Observations at places and times | — | new, from D `sesmax_experiment` (Read a field along a track), on `PointObservations`, `observation_operator`, `Observable`, `ocean_observables` | sea-surface height where an altimeter saw it, a read-out and its adjoint, NaN on land |
-
-**Note on 00.** `sesmax_param.priors` returns the prior of every leaf that carries one, by path, and `sesmax_experiment.priors` collects those of all the packages below for a model and a background; the notebook shows both and how an entry of `unknowns` replaces a default.
-
-**Links out.**
-- gaussx Part 8 Covariances for assimilation, on [the variational page](#tutorials-var-gaussx-8), for the operators an `OperatorGaussian` takes.
-- functax Part 4 Interpolation plans: a read-out and its adjoint, on [the functax page](#tutorials-disc-functax-4), for the $L$ of $h$.
-- vardax Part 1 Observation operators, on [the variational page](#tutorials-var-vardax-1), for observation operators as a library of their own.
-
-(tutorials-var-sesmax-14)=
-### Part 14 · Estimating a state (sesmax-core, sesmax-experiment)
-
-The same model goes to a variational method and to an ensemble filter through two small adapters that flatten its state; the part runs both on one Lorenz-96 window, takes each further, then hands the same problem to one verb with four methods, and finally estimates a state in a few modes.
-
-**Key equations**
-- Strong-constraint 4D-Var: $\hat{\vect{x}}_0 = \mathrm{argmin}_{\vect{x}_0} \mathcal{J}(\vect{x}_0)$, with $\vect{x}_t = \mathcal{M}(\vect{x}_{t-1})$ on flat vectors
-- An ensemble around a background: $\vect{x}_0^{(e)} = \gvect{\mu}_x + \sigma_x \gvect{\xi}^{(e)}$ for $e = 1, \ldots, N_E$
-- The ETKF analysis: each member moved towards $\vect{y}_t$ in the space of the ensemble, one analysis per step
-- A state in a basis: $\vect{x}_0 = \gvect{\mu}_x + \gmat{\Phi} \gvect{\omega}$ with $D_\omega \ll D_x$, and the prior term $\frac{1}{2} \gvect{\omega}^\top \gmat{\Sigma}_\omega^{-1} \gvect{\omega}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | One window, two methods, each taken further: 4D-Var with a structured background and the ETKF | — | exists Q root `README.md`, N `data_assimilation_4dvar` (part), N `data_assimilation_etkf` | `VardaxForwardModel`, `FilteraxDynamics`, `make_ensemble`, `state_to_vector`, RMSE 1.99, 0.17 and 0.23, a background covariance from gaussx-linalg, how reliable the analysis is, a filter that never sees the model's equations |
-| 01 | One verb, four methods, and a state in a few modes | — | new, from D `sesmax_experiment` (The methods, Compare methods on the same problem, Estimate a state in a few modes), on `estimate`, `Minimise`, `LeastSquares`, `Variational`, `Ensemble`, `Result`, `ControlMap`, `TransformedModel` | one problem, optimistix, vardax and filterax behind it, a result with its record, 20 modes of a long run, a latent ETKF on a Galerkin projection |
-
-**Note on 00.** The README prints `[1.99 0.17 0.23]`, the RMSE at the end of the window of the background, 4D-Var and the ETKF, with half of the variables never seen; the notebook reproduces it. Section 7 of N `data_assimilation_4dvar` (a forcing that changes in time) is Part 15.00.
-
-**Note on 01.** `Ensemble` runs `filterax.LatentETKF` on a problem whose one unknown is the state in a `ControlMap`, with the model in the latent coordinates as a `TransformedModel` (its docstring).
-
-**Links out.**
-- vardax Part 5 Strong-constraint 4DVar, on [the variational page](#tutorials-var-vardax-5), for 4D-Var as a method.
-- filterax Part 2 Sequential filters, on [the filtering page](#tutorials-filter-filterax-2), for the ETKF.
-- vardax Part 3 Autoencoder priors and latent assimilation, on [the variational page](#tutorials-var-vardax-3), for latent and reduced controls, of which `vardax.LinearParameterization` is the one a `ControlMap` takes.
-- argminax Part 1 Where is the minimum: solvers, on [the argminax page](#tutorials-optim-argminax-1), for minimisers of a cost such as 𝒥 (`Minimise` itself takes an optimistix minimiser, its docstring).
-- vardax Part 9 Amortized posterior, on [the variational page](#tutorials-var-vardax-9), for step 5 of the six-step cycle, trained on these simulations and scored against these estimates.
-
-(tutorials-var-sesmax-15)=
-### Part 15 · Estimating forcing and model error (sesmax-param, sesmax-core, sesmax-ocean)
-
-A cheap model is wrong, so its error is part of the problem: an unknown forcing is written as a few coefficients times fixed patterns in space and time, each with a prior, and inverted with the window, and a model error is the same form in tendency units, constant (a bias) or correlated in time.
-
-**Key equations**
-- A forcing in a basis: $u(\vect{s}, t) = \sum_a w_a b_a(t) \phi_a(\vect{s})$, with $w_a \sim \mathcal{N}(0, \sigma_a^2)$
-- A prior per mode from a spectrum: $\sigma_a^2 = S(\sqrt{\lambda_a})$, with $S$ a Matérn spectral density and $\lambda_a$ the eigenvalues of the box Laplacian
-- A divergence-free vector forcing: $\nabla \cdot \vect{g} = 0$ by construction of each atom
-- Model error: $\gvect{\eta}(\vect{s}, t) = \sum_c \sum_d \chi_c(t) A_{cd} \phi_d(\vect{s})$, in tendency units
-- Handed to vardax: $\chi_{kc} = \int \chi_c(t) \mathrm{d}t$ over step $k$, so $\mat{A}$ keeps its tendency units
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Which sources raised the sea surface? A forcing in a basis, spatial bases and gates in time | — | exists Q `sesmax-core`, N `data_assimilation_4dvar` (part) + new, on `BasisForcing`, `SpatialBasis`, `HatInTime`, `WindowOperator`, `control_filter`, `spatial_from_fourier`, `spatial_from_rbf`, `spatial_from_gabor`, `spatial_from_eof`, `spatial_from_wavelet`, `spatial_from_graph_laplacian`, `spatial_from_spherical_rbf`, `matern_spectral_density`, `TemporalBasis`, `ConstantInTime`, `FourierInTime`, `GaussianWindowsInTime`, `PiecewiseConstantInTime`, `tile_in_time`, `VectorBasisForcing`, `VectorSpatialBasis`, `spatial_from_divfree` | ocean presets `ssh_geostrophic`, `sst_frontal`, `sss_coastal`, a prior per mode, `geostrophic_currents`, `TransformedForcing` for a log-space forcing |
-| 01 | Model error: a bias, a coloured error and weak-constraint 4D-Var | — | new, from D `sesmax_param` (Estimate a model bias), on `ModelError`, `bias`, `coloured`, `to_vardax`, `Variational` | the same slot as a forcing, AR(1) in time, `vardax.WeakFourDVar` |
-
-**Note on 00.** The quickstart of the sesmax-core README inverts four Gaussian sources of a linear shallow-water model from 4 × 4 observed cells over 36 steps; the notebook runs it and then section 7 of N `data_assimilation_4dvar`, a forcing that changes in time.
-
-**Note on 01.** `Variational` returns the model errors of `WeakFourDVar` as `Result.estimate["model_error"]` and needs `model_err_cov_op` in its settings (its docstring).
-
-**Links out.**
-- functax Part 1 Fixed bases: fit the coefficients, on [the functax page](#tutorials-nf-functax-1), and Part 2 Parametrised bases, on [the functax page](#tutorials-nf-functax-2), for the radial, Gabor and Laplacian bases behind the builders.
-- vardax Part 6 Weak-constraint 4DVar, on [the variational page](#tutorials-var-vardax-6), for the method that takes `to_vardax`'s model error.
-- filterax Part 5 Ensemble Kalman processes, on [the filtering page](#tutorials-filter-filterax-5), for the ensemble route to the same coefficients through `Ensemble`.
-
-(tutorials-var-sesmax-16)=
-### Part 16 · Is the estimate any good? (sesmax-experiment)
-
-An estimate is judged twice: against a truth it was made from, in a twin experiment, and against its own statistics while it is computed, since a cost at its minimum should be about half the number of observations and the innovations should have the size the error model predicts.
-
-**Key equations**
-- A twin: $\vect{y} = h(\vect{x}(\vect{z}_{\mathrm{true}})) + \gvect{\varepsilon}$, then $\hat{\vect{z}}$, and its error $\Vert \hat{\vect{z}} - \vect{z}_{\mathrm{true}} \Vert$
-- The expected cost at the minimum: $\mathbb{E}[\mathcal{J}(\hat{\vect{z}})] \approx N_y / 2$ for $N_y$ observations
-- The innovation statistic: $\chi^2 = \bar{\vect{r}}^\top \hat{\gmat{\Sigma}}_y^{-1} \bar{\vect{r}}$, whose normalised value averages to 1 when the error model is right
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Is the estimate any good? A twin against a known truth, and a fit watched an iteration at a time | — | exists Q `sesmax-experiment` + new, from D `sesmax_experiment_run` (A fit, an iteration at a time), on `CostMonitor`, `InnovationMonitor`, `ExpectedCostMonitor`, `Iterate`, `FitCheckpointing` | `twin`, `TwinResult`, `Problem` with `"state"` and `"params.F"`, truth at F = 8 assimilated with F = 7, the cost and gradient norm per iteration, a fit that resumes, `misfit` on held-out observations |
-
-**Links out.**
-- filterax Part 7 Diagnostics of a filter, on [the filtering page](#tutorials-filter-filterax-7), for the innovation statistics of a filter.
-- vardax Part 11 Validation gates, on [the variational page](#tutorials-var-vardax-11), for the gates of a variational method.
-- diagnostix Part 0 Probabilistic skill scores, on [the filtering page](#tutorials-filter-diagnostix-0), for scoring an ensemble estimate.
-
-(tutorials-var-sesmax-17)=
-### Part 17 · Assimilation into ocean models (sesmax-core, sesmax-ocean)
-
-Shallow-water and quasi-geostrophic models are the classic oceanographic testbeds, and each becomes a `ForwardModel` that a variational method can drive.
-
-**Key equations**
-- Shallow water: $\partial_t h + \nabla \cdot (h \vect{v}) = 0$, $\partial_t \vect{v} + \vect{v} \cdot \nabla \vect{v} + g \nabla h = -f \hat{\vect{k}} \times \vect{v} + \nu \Delta \vect{v}$
-- Arakawa C-grid discretisation through finitevolX
-- QG potential vorticity: $q = \nabla^2 \psi + \beta y - F \psi$
-- Layered QG for ocean or atmosphere
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Ocean models as a `ForwardModel`: shallow water on the sphere with strong 4DVar, and quasi-geostrophic flow with incremental 4DVar | 2.3, 2.4 | new | `SphericalSWM`, `BarotropicQG`, `BaroclinicQG`, `SphericalQG`, pairs with Parts 5 and 7 of vardax |
-
-**Links out**
-
-- vardax Part 5.00 `StrongFourDVar` end to end, and Part 7.00 `IncrementalFourDVar`: the methods used.
-- pipekit-cycle Part 0.00 Writing a custom `ForwardModel`: the protocol the adapter fills.
-
-(tutorials-var-sesmax-19)=
-### Part 19 · Learning the cost: prior scales by bilevel (sesmax-experiment)
-
-The scales of [](#eq-var-sesmax-window-cost) (a prior standard deviation, an error variance) are themselves unknown, and they can be learnt through the estimate they produce: the inner problem estimates the state, the outer one scores it on held-out observations, and the gradient passes through the inner minimum by the implicit function theorem.
-
-**Key equations**
-- The bilevel problem: $\hat{\gvect{\nu}} = \mathrm{argmin}_{\gvect{\nu}} \mathcal{L}(\hat{\vect{z}}(\gvect{\nu}))$ with $\hat{\vect{z}}(\gvect{\nu}) = \mathrm{argmin}_{\vect{z}} \mathcal{J}(\vect{z}; \gvect{\nu})$
-- The implicit gradient: $\frac{\mathrm{d}\mathcal{L}}{\mathrm{d}\gvect{\nu}} = \partial_{\gvect{\nu}} \mathcal{L} - (\partial^2_{\vect{z} \gvect{\nu}} \mathcal{J})^\top (\partial^2_{\vect{z} \vect{z}} \mathcal{J})^{-1} \partial_{\vect{z}} \mathcal{L}$, one linear solve with the inner Hessian per outer step
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A prior scale learnt from held-out observations | — | new, from D `sesmax_experiment` (Learn a prior scale), on `bilevel`, `with_prior_std`, `misfit`, `BilevelResult` | a σ of one unknown replaced, Hessian-vector products, `diffrax.DirectAdjoint` in the window |
-
-**Note on 00.** `bilevel` needs forward mode through the window, so the problem takes `adjoint=diffrax.DirectAdjoint()`, and argminax raises a `ValidationError` before any solve with the default adjoint (its docstring); the notebook shows both.
-
-**Links out.**
-- argminax Part 4 How does it move: the implicit adjoint, on [the argminax page](#tutorials-optim-argminax-4), for `hypergradient`, which `bilevel` calls.
-
-(tutorials-var-plumax)=
-## plumax: a plume model to assimilate into (1 notebook)
-
-`plumax.solve_coupled` already runs a MAP and Laplace solve on vardax.
-
-(tutorials-var-plumax-0)=
-### Part 0 · Assimilation into plume models (plumax.gauss_puff)
-
-A Gaussian puff is the time-resolved form of a Gaussian plume, and a sum of puffs is a forward model for a methane release.
-
-**Key equations**
-- Gaussian plume: $C(x, y, z) = \frac{Q}{2\pi u \sigma_y \sigma_z} \exp(\dots)$
-- Gaussian puff: superposed instantaneous releases, which makes the plume time-resolved
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A Gaussian-puff dispersion model as a `ForwardModel` | 2.5 | new | `plumax.gauss_puff`, plumax has no `ForwardModel` adapter in the index, so `pipekit_cycle.CallableForward` is the likely route, unverified |
-
-**Links out**
-
-- vardax Part 1.01 `AveragingKernel`: the retrieval operator on the observation side.
-- vardax Part 9.00 `RegressionHead`: the amortized head the master list pairs with this model.
-- pipekit-cycle Part 0.00 Writing a custom `ForwardModel`.
-
-(tutorials-var-pipekit-train)=
-## pipekit-train: training a variational model (1 notebook)
-
-pipekit's `docs/notebooks/pipekit_train_quickstart` and `pipekit_train_cycle_handoff` exist; this one sits beside them, as Part 5 of the pipekit-train series on [the pipekit page](#tutorials-data).
-
-(tutorials-var-pipekit-train-5)=
-### Part 5 · Variational models in a TrainingLoop (pipekit-train)
-
-The vardax training tasks run under a `TrainingLoop` that adds checkpoints and early stopping, and a sweep varies the solver depth and width.
-
-**Key equations**
-- Loop: train step, validation, checkpoint, early stopping on a monitored metric
-- Sweep: a grid over $(n_{\mathrm{steps}}, d_{\mathrm{hidden}})$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | `TrainingLoop` for FourDVarNet, and a `HyperSweep` over solver steps and hidden width | 16.3, 16.4 | new, on `vardax.adapters.pipekit_train` | checkpoints, early stopping, grid sweep, that the vardax tasks run under `HyperSweep` is unverified |
-
-**Links out**
-
-- vardax Part 13.00 The pipekit-train tasks: the task that a loop runs.
-- vardax Part 8.01 Training a FourDVarNet: the loss and data the loop wraps.
-- pipekit-train existing notebook `pipekit_train_cycle_handoff`: the cycle side of the same hand-off.
+| Topic | Chapters |
+| --- | --- |
+| Training with pipekit-train | [vardax 22 · The solver](#tutorials-var-vardax-22), [pipekit 16 · A fit is an operator](#tutorials-exp-pipekit-16) |
+| Protocols and adjoints | [pipekit 6 · A simulation is a cycle](#tutorials-exp-pipekit-6), [pipekit 13 · Forecast, then analysis](#tutorials-exp-pipekit-13) |
+| Assimilation cycles | [pipekit 13 · Forecast, then analysis](#tutorials-exp-pipekit-13) |
+| Other shapes of a cycle | [pipekit 14 · A reanalysis production run](#tutorials-exp-pipekit-14) |
+| The seams beyond the three | [pipekit 13 · Forecast, then analysis](#tutorials-exp-pipekit-13) |
+| Adjoint variants | [argminax 10 · Differentiate the answer](#tutorials-optim-argminax-10) |
+| Scans and checkpoints | [integrix 14 · Gradients through time](#tutorials-integ-integrix-14) |
+| Covariances for assimilation | [gaussx 6 · It only knows its neighbours](#tutorials-linalg-gaussx-6) |
+| Assimilation into plume models | [plumax 33 · Invert the planet](#tutorials-methane-plumax-33) |
+| Variational models in a TrainingLoop | [pipekit 16 · A fit is an operator](#tutorials-exp-pipekit-16) |
 
 (tutorials-var-elsewhere)=
 ## Owned elsewhere
 
-- **gaussx (GP list)**: the Bayesian update in prior, likelihood and posterior form [0.1] is gaussx Part 0.01 (filter 0.2 duplicates it).
-- **gaussx (GP list)**: the Gaussian–Gaussian closure in covariance and information form [0.2] is gaussx Part 0.01 Parameterisations (filter 0.9 duplicates it).
-- **gaussx (GP list) and filterax**: the Kalman update derived from scratch [0.3] is gaussx Part 4.00 Kalman filter and RTS smoother, with [filter 0.3]. vardax keeps its own derivation of BLUE for OI (5.1).
+- **gaussx**: the Bayesian update in prior, likelihood and posterior form [0.1] is [gaussx chapter 3](#tutorials-linalg-gaussx-3) (filter 0.2 duplicates it).
+- **gaussx**: the Gaussian–Gaussian closure in covariance and information form [0.2] is [gaussx chapter 3](#tutorials-linalg-gaussx-3) Parameterisations (filter 0.9 duplicates it).
+- **gaussx and filterax**: the Kalman update derived from scratch [0.3] is [gaussx chapter 13](#tutorials-linalg-gaussx-13) Kalman filter and RTS smoother, with [filter 0.3]. vardax keeps its own derivation of BLUE for OI (5.1).
 - **research notebook**: SSH satellite interpolation with `FourDVarNet2D` [20.2], methane single-overpass retrieval [20.3] (the model side is plumax's `solve_coupled`), and multi-instrument fusion of TROPOMI, EMIT and GHGSat [20.4]. They are applied case studies.
 
 (tutorials-var-missing)=
@@ -699,4 +471,4 @@ Missing in vardax (reported, not written):
 - `ConditionalFlowHead` [11.3]: a stub that raises `NotImplementedError` until `gauss_flows` is a dependency.
 - `ScoreDiffusionHead` [11.4]: a stub that raises until a diffrax reverse-SDE pipeline lands.
 - A plugin or entry-point mechanism for third-party methods [19.3]: nothing in `src/` or `pyproject.toml` defines one, so the tutorial has nothing to teach.
-- A two-level Lorenz-96 class: the master list's 2.2 covers it, but vardax has only `Lorenz63` and `Lorenz96`; the two-level right-hand side is written by hand in V notebook `13_neural_closure_L96`. The tutorial 2.2 itself is scoped above.
+- A two-level Lorenz-96 class: the master list's 2.2 covers it, but vardax has only `Lorenz63` and `Lorenz96`; the two-level right-hand side is written by hand in V notebook `13_neural_closure_L96`.

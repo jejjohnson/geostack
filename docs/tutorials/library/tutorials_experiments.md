@@ -1,38 +1,30 @@
 ---
 title: "Running experiments: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Running experiments"
-description: "The experiment master list rebuilt around one loop, fit, score, store, with a fit as a stateful operator and the whole loop as a JAX pytree: 15 notebooks across pipekit-train, pipekit-evaluate, pipekit-experiment and pipekit-jax, with what is owned elsewhere and what is missing."
+description: "One loop, fit, score, store: pipekit's own list of 68 notebooks in 26 chapters, each with its level, its role and what you call in it, with what is owned elsewhere and what is missing."
 label: "tutorials-exp"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "experiments", "training loops", "hyperparameter sweeps", "benchmarks", "model registry", "content hash", "JAX", "scan", "pipekit-train", "pipekit-evaluate", "pipekit-experiment", "pipekit-jax"]
 ---
 
 +++ {"part": "abstract"}
 
 An experiment compares what a model predicts with a reference and decides what to run next, so every experiment is the same loop: fit a model, score it against the reference, and store it with its score.
-This page follows that loop and places each step in the pipekit package that owns it: a fit is a stateful operator, a score is a tagged value, a stored model is addressed by its hash, and the operators are JAX pytrees so the whole loop runs under `jit` and `scan`.
-pipekit-train owns 8 notebooks here (the loop, its data, its losses and sweeps, the Bayesian backends and the Keras and multi-device backends), pipekit-evaluate 2, pipekit-experiment 2 and pipekit-jax 3, 15 in all.
-pipekit-train Part 5 (two notebooks) is on [the variational page](#tutorials-var-pipekit-train-5), and the foundation, pipekit-ops and pipekit-array, is on [the data page](#tutorials-data).
-The algorithms the loops call, the metrics they collect and the probabilistic models they fit are owned elsewhere, and the features pipekit's own docs list as not built are listed as missing.
+This page shows that loop, and then lists pipekit's 68 notebooks, on simulations, analyses, reanalyses, training and learning as experiments that can be run again.
 
 +++
 
-The sources are the pipekit docs.
-pipekit `origin/main` at `974bcf6` (6 December 2026): the `__all__` of each package's `__init__.py` and of its areas, the class docstrings, the README, the quickstarts, the guides, the tutorials, the notebooks and the design pages.
-pipekit has no master list in the research notebook, so no row has a master-list ID; the IDs column is `—` throughout.
-
-Status marks (port, new, exists, missing; `(part)` means a source covers only part of the row) are defined on [the map](#library-tutorials).
-The source codes are by folder of pipekit's docs: T for `docs/tutorials/`, N for `docs/notebooks/`, Q for `docs/quickstart/`, and G for the guide pages (`docs/guides/` and the top-level `concepts.md`, `core-tour.md`, `tour-array.md`, `patterns.md`, `guards.md`).
-The design pages under `packages/<package>/docs/design/` are cited by their ADR numbers in the notes.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_experiments.md).
 
 Ownership notes.
 
 - The `pipekit` distribution is an umbrella that installs the seven packages and holds no code. Since 0.2.0 the core is `pipekit_ops`, so the `pipekit.Sequential` named on the variational and filtering pages is `pipekit_ops.Sequential`.
-- Before this page: pipekit-ops (the operator, the pipe, the state record and the hash, Parts 0 to 5) and pipekit-array (arrays by dim name, Parts 0 to 3) are on [the data page](#tutorials-data), and every notebook here assumes the operator and the state record of [pipekit-ops Parts 0 to 4](#tutorials-data-pipekit-ops-0).
 - pipekit owns the loops and the seams, not the algorithms. A model, a loss or a sampler is taught by the library that writes it, and a pipekit tutorial uses a few lines of toy code in its place.
 - The metrics that pipekit-evaluate tags and collects live in the carrier libraries (`xrops.metrics`, diagnostix), and the probabilistic models that pipekit-train fits through NumPyro and BlackJAX are taught by pyrox.
-- pipekit-cycle (assimilation cycles) is the other stateful loop of the workspace and is on [the variational page](#tutorials-var-pipekit-cycle); `ScanCycle` of pipekit-jax compiles its contract.
+- pipekit-cycle (assimilation cycles) is the other stateful loop of the workspace, in chapters [6](#tutorials-exp-pipekit-6), [13](#tutorials-exp-pipekit-13) and [14](#tutorials-exp-pipekit-14); `ScanCycle` of pipekit-jax compiles its contract.
 
 (tutorials-exp-frame)=
 ## One loop: fit, score, store
@@ -57,17 +49,17 @@ Each step of the curriculum changes one thing in this loop.
 
 | Step | What changes | Examples | Owner |
 | --- | --- | --- | --- |
-| A fit is an operator | the state is a model and an optimiser | `TrainingLoop`, `TrainingArtifact` | pipekit-train Part 0 |
-| Data has a hash | what the fit read is recorded | `ArrayDataset`, `CachedDataset`, `content_hash` | pipekit-train Part 1 |
-| Losses, callbacks, sweeps | what is minimised, and the loop around it | `MSE`, `EarlyStopping`, `HyperSweep` | pipekit-train Part 2 |
-| Bayesian backends | the objective is a model, not a loss | `NumpyroTask`, `BlackjaxTask` | pipekit-train Part 3 |
-| Other trainers and devices | the same config, another backend | `KerasTask`, `ShardingSpec` | pipekit-train Part 4 |
-| The output is scored | tagged values against a reference | `MetricScorer`, `evaluate`, `EvaluationReport` | pipekit-evaluate Part 0 |
-| Scored against a ladder | each rung against the one below | `Benchmark`, `Cell`, `rank` | pipekit-evaluate Part 1 |
-| The model is stored | a model under its hash | `LocalModelRegistry`, `tag` | pipekit-experiment Part 0 |
-| The run is recorded | config, metrics and files of a run | `ExperimentTracker`, `InferenceArtifact` | pipekit-experiment Part 1 |
-| The operator is a pytree | `jit` and `grad` through the loop | `JaxOperator`, `ScanCycle` | pipekit-jax Parts 0–1 |
-| A trained pytree is stored | weights by hash, skeleton in code | `JaxModelOp`, `from_registry` | pipekit-jax Part 2 |
+| A fit is an operator | the state is a model and an optimiser | `TrainingLoop`, `TrainingArtifact` | [pipekit chapter 16](#tutorials-exp-pipekit-16) |
+| Data has a hash | what the fit read is recorded | `ArrayDataset`, `CachedDataset`, `content_hash` | [pipekit chapter 16](#tutorials-exp-pipekit-16) |
+| Losses, callbacks, sweeps | what is minimised, and the loop around it | `MSE`, `EarlyStopping`, `HyperSweep` | [pipekit chapter 17](#tutorials-exp-pipekit-17) |
+| Bayesian backends | the objective is a model, not a loss | `NumpyroTask`, `BlackjaxTask` | [pipekit chapter 18](#tutorials-exp-pipekit-18) |
+| Other trainers and devices | the same config, another backend | `KerasTask`, `ShardingSpec` | [pipekit chapter 19](#tutorials-exp-pipekit-19) |
+| The output is scored | tagged values against a reference | `MetricScorer`, `evaluate`, `EvaluationReport` | [pipekit chapter 11](#tutorials-exp-pipekit-11) |
+| Scored against a ladder | each rung against the one below | `Benchmark`, `Cell`, `rank` | [pipekit chapter 12](#tutorials-exp-pipekit-12) |
+| The model is stored | a model under its hash | `LocalModelRegistry`, `tag` | [pipekit chapter 23](#tutorials-exp-pipekit-23) |
+| The run is recorded | config, metrics and files of a run | `ExperimentTracker`, `InferenceArtifact` | [pipekit chapter 24](#tutorials-exp-pipekit-24) |
+| The operator is a pytree | `jit` and `grad` through the loop | `JaxOperator`, `ScanCycle` | [pipekit chapter 7](#tutorials-exp-pipekit-7) |
+| A trained pytree is stored | weights by hash, skeleton in code | `JaxModelOp`, `from_registry` | [pipekit chapter 20](#tutorials-exp-pipekit-20) |
 
 The packages split along the stateful form, and pipekit-jax joins them.
 
@@ -85,228 +77,448 @@ The packages split along the stateful form, and pipekit-jax joins them.
 
 **The loop as one program.** pipekit-jax makes the operators pytrees, so a rollout of $n$ steps compiles to one `jax.lax.scan` and `jax.grad` goes through it, and a trained model travels as weights in the registry.
 
-(tutorials-exp-pipekit-train)=
-## pipekit-train: a fit as a stateful operator (8 notebooks)
+(tutorials-exp-pipekit)=
+## pipekit: Run it again (68 notebooks)
 
-(tutorials-exp-pipekit-train-0)=
-### Part 0 · A fit as an operator (pipekit-train)
+These are pipekit's own chapters and notebooks, with pipekit's numbers, so 1.1 is the same notebook here and there.
+[pipekit's page](https://jejjohnson.github.io/pipekit/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+★ marks its core path, and ⚒ a notebook that needs code we don't have yet.
 
-A training run minimises a loss over a dataset and returns two things, the trained model as an operator for the next pipeline and an artifact that pins what the run used; the part trains an MLP, then an emulator of a toy plume simulator, and reads the same simulations the other way round for an amortised posterior.
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Run it again (68)        ★ = core path, ⚒ = needs new code
 
-**Key equations**
-- Training: $\hat{\gvect{\theta}} = \mathrm{argmin}_{\gvect{\theta}} \mathcal{L}(\gvect{\theta}; \mathcal{D})$, with $\mathcal{L}(\gvect{\theta}; \mathcal{D}) = \frac{1}{N} \sum_{n=1}^{N} \ell(g(\vect{x}_n; \gvect{\theta}), \vect{y}_n)$
-- Mean squared error over a batch: $\mathcal{L}_{\mathrm{MSE}} = \frac{1}{N_{\mathrm{batch}} D_y} \sum_{n} \Vert g(\vect{x}_n; \gvect{\theta}) - \vect{y}_n \Vert_2^2$
-- Toy plume simulator: $y_d = Q / (u (1 + d))$ at distance $d$ downwind, for emission rate $Q$ and wind speed $u$
-- Loop contract: `TrainingLoop(...).run()` returns the trained operator and a `TrainingArtifact` with the dataset hash and the model hash
+                              I · One step                                                  pipekit-ops, pipekit-array
+L2    noun                      1  A step is an operator
+L3  ✓ noun         structure       1.1 ★ An operator: a function with a config, a name and a record
+L3  ◐ noun         structure       1.2 ★ Pipes, graphs and branches
+L3  ○ verb         structure       1.3   Seeing inside a pipeline: summaries, diagrams, taps and timings
+L2    adjective                 2  The same config, the same name
+L3  ○ noun         primitive       2.1 ★ The record and its hash
+L3  ○ adverb       strategy        2.2 ★ Cache by hash: a rerun reads instead of computing
+L3  ○ verb         primitive       2.3   Loading a pipeline you did not write: the sandbox
+L3  ○ verb         primitive       2.4   Your own operator: the round-trip and hash tests
+L2    adjective                 3  Arrays by dim name
+L3  ◐ adjective    structure       3.1 ★ Dims by name on NumPy, JAX and xarray
+L3  ○ adjective    structure       3.2   One kernel on every carrier
+L3  ◐ adverb       strategy        3.3   NumPy or JAX, and the guard that reports a move
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A fit as an operator: an MLP, an emulator and an amortised posterior | — | exists N `pipekit_train_quickstart`, T `train-emulator.md`, Q `quickstart-train.md` | `ArrayDataset`, `MSE`, `EquinoxModelOp`, `TrainingLoop`, the artifact, `SimulationDataset`, a seed per sample, `invert=True` for an amortised posterior |
+                              II · Many runs                                                pipekit-ops
+L2    verb                      4  One input, then a thousand
+L3  ◐ verb         structure       4.1 ★ Map over regions with a bounded window
+L3  ○ adverb       strategy        4.2 ★ Failures that do not stop the run
+L3  ○ verb         structure       4.3   Fold and Prefetch: forty years of files in one pass
+L2    verb                      5  Loops that stop and resume
+L3  ○ verb         structure       5.1 ★ Until, Stop and a run that resumes
+L3  ○ adverb       strategy        5.2   When a stage is due: schedules and their combinations
+L3  ○ adverb       strategy        5.3   Deadlines and signals: a job that is killed and picks up
 
-(tutorials-exp-pipekit-train-1)=
-### Part 1 · Training data and its hash (pipekit-train)
+                              III · Simulation                                              pipekit-cycle, pipekit-jax, sesmax-experiment
+L2    noun phrase               6  A simulation is a cycle
+L3  ○ noun phrase  model           6.1 ★ A model step as a forward model, a run as a cycle
+L3  ○ noun         model           6.2   Composite models and the history a run keeps
+L2    adverb                    7  The whole run under one jit
+L3  ○ adverb       model           7.1 ★ ScanCycle and Rollout: n steps in one scan
+L3  ○ adverb       strategy        7.2 ★ Gradients through a rollout: store, checkpoint or truncate
+L3  ○ noun         structure       7.3   JaxOperator and its contract check
+L2    noun phrase               8  Ensembles and perturbed parameters
+L3  ○ noun phrase  model           8.1 ★ An ensemble of initial states, looped and vmapped
+L3  ○ noun phrase  structure       8.2 ★ A perturbed-parameter ensemble: a grid, a map and a cache
+L2    adverb                    9  Long runs
+L3  ○ adverb       algorithm       9.1 ★ Years in chunks: monitors, checkpoints and a restart
+L3  ○ noun         structure       9.2   A scenario as a spec file, and the command line
 
-A dataset yields input–target pairs and has a content hash, so a run records exactly what it trained on, a simulation is cached by that hash instead of being run again, and splits never share a seed.
+                              IV · Analysis                                                 pipekit-ops, pipekit-array, pipekit-evaluate
+L2    noun                      10 An analysis is a graph
+L3  ◐ noun         structure       10.1 ★ Anomalies, a climatology and a trend as one pipeline
+L3  ✓ adverb       structure       10.2   Patches in padded batches, and a scikit-learn model over named dims
+L3  ✓ verb                         10.3   A trained model over a region, as a pipeline
+L2    verb                      11 Scores you can diff
+L3  ◐ verb         primitive       11.1 ★ Scorers, tags and the evaluation report
+L3  ○ verb         structure       11.2 ★ Two runs compared: filter, diff, rank and the report's hash
+L2    verb                      12 The benchmark ladder
+L3  ○ noun         model           12.1 ★ Tasks, rungs and the oracle: the benchmark cube
+L3  ○ noun         strategy        12.2   Which reference each rung is scored against
 
-**Key equations**
-- Seeds per split: sample $n$ of a split has seed $s_0 + o + n$, so training is $[0, \lfloor 8N/10 \rfloor)$, validation runs to $\lfloor 9N/10 \rfloor$ and test to $N$
-- Dataset contract: `__iter__`, `content_hash()` and `with_split(name)`, with the hash written into the artifact
-- Cache: `CachedDataset` writes the pairs to zarr under the source's hash, so the second run reads instead of simulating
+                              V · Reanalysis                                                pipekit-cycle
+L2    verb                      13 Forecast, then analysis
+L3  ◐ verb         model           13.1 ★ A DA cycle: forward model, observation operator, analysis step
+L3  ◐ adverb       model           13.2 ★ Ensembles, with inflation and localisation as protocols
+L3  ○ adverb       model           13.3   Windows: smoothers, sliding windows and back-and-forth nudging
+L2    noun phrase               14 A reanalysis production run
+L3  ○ noun phrase  model           14.1 ★ Thirty years in windows: cached, stored and restartable
+L3  ○ noun         primitive       14.2   What was assimilated: the provenance of a reanalysis
+L3  ○ verb         primitive       14.3   Two versions of a reanalysis: diff the pipelines, diff the scores
+L2    verb                      15 Observing-system experiments
+L3  ○ noun                         15.1 ★ A nature run, synthetic observations and a free run              ⚒
+L3  ○ verb                         15.2   Irregular observations aligned to windows                        ⚒
+L3  ○ verb                         15.3   Does a new buoy array help? The OSSE benchmark                   ⚒
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Datasets and their hashes: arrays, iterables and a cache | — | new | `ArrayDataset`, `IterableDataset`, `CachedDataset`, `content_hash`, `simulator_version` |
-| 01 | Simulations as training pairs, and feeding the loop from Grain | — | exists N `pipekit_train_cycle_handoff`, T `train-grain.md` | `SimulationDataset` over a `ForwardModel`, the emulator as a `NeuralForward`, an iterable of batches, resuming, worker processes |
+                              VI · Training                                                 pipekit-train
+L2    verb                      16 A fit is an operator
+L3  ✓ verb         strategy        16.1 ★ The training loop: an MLP, an emulator and the artifact
+L3  ○ noun         structure       16.2 ★ Datasets and their hashes: arrays, iterables, mixtures, a cache
+L3  ○ noun                         16.3   Splits that do not leak, by year and by region                   ⚒
+L3  ✓ adverb       strategy        16.4   Feeding the loop from Grain, and resuming mid-epoch
+L2    adverb                    17 Losses, callbacks and sweeps
+L3  ○ noun         structure       17.1 ★ Losses, callbacks and the run's history
+L3  ◐ verb         strategy        17.2 ★ A sweep over the learning rate and the width
+L2    noun phrase               18 Bayesian backends
+L3  ✓ noun phrase  strategy        18.1 ★ SVI and NUTS through the loop, with NumPyro
+L3  ✓ adverb       strategy        18.2   NUTS from BlackJAX on the same model
+L2    adverb                    19 Other trainers, more devices
+L3  ✓ adverb       strategy        19.1   One config on Keras
+L3  ○ adverb       strategy        19.2   A batch over a mesh of devices
 
-(tutorials-exp-pipekit-train-2)=
-### Part 2 · Losses, callbacks and sweeps (pipekit-train)
+                              VII · Learning                                                pipekit-train, pipekit-cycle
+L2    noun                      20 Simulate, train, swap in
+L3  ◐ noun         model           20.1 ★ An emulator trained on simulations replaces the model in the cycle
+L3  ◐ noun phrase  structure       20.2   The same simulations read backwards: an amortised posterior
+L2    verb                      21 Learning from the cycle
+L3  ○ verb         model           21.1 ★ The model's error, learned from thirty years of analysis increments
+L3  ○ verb         structure       21.2   Retraining as new years arrive: a growing dataset and a moving tag
+L2    verb                      22 The experiment that chooses its next run
+L3  ○ verb         model           22.1 ★ Fit, choose, simulate, refit: a loop of experiments
+L3  ○ adverb       model           22.2   Stopping when the answer stops changing
 
-The loss says what is minimised, the callbacks say what happens around each step (validation, early stopping, checkpoints, logging), and a sweep runs one loop per point of a search space and ranks them on a validation metric.
+                              VIII · Keep it                                                pipekit-experiment, pipekit-jax
+L2    verb                      23 Models stored under their hash
+L3  ◐ verb         structure       23.1 ★ Store, tag and load: the registry
+L3  ◐ noun         model           23.2 ★ Weights by hash, the skeleton in code
+L3  ✓ verb         structure       23.3   Train, register, forecast
+L2    noun                      24 The record of a run
+L3  ○ noun         structure       24.1 ★ Run, metrics, artifacts and provenance
+L3  ○ adverb       strategy        24.2   Writers and trackers: JSON lines, MLflow, a fan-out
+L3  ○ adjective    structure       24.3   Steps a crash cannot corrupt
+L2    adverb                    25 Outside orchestrators
+L3  ○ adverb       strategy        25.1   Configs from Hydra, steps in Metaflow
+L3  ○ noun         structure       25.2   Data versions with DVC, recorded in the run
 
-**Key equations**
-- Composite loss: $\mathcal{L} = \sum_j \lambda_j \mathcal{L}_j$, with each part reported
-- Negative log-likelihood of a distribution-shaped prediction: $\mathcal{L}_{\mathrm{NLL}} = -\frac{1}{N} \sum_n \log p(\vect{y}_n \mid g(\vect{x}_n; \gvect{\theta}))$, and $\mathrm{KL}(q \Vert p)$ analytic where the prediction has it and Monte Carlo otherwise
-- Early stopping: stop once `patience` evaluations in a row fail to improve the monitored metric by `min_delta`
-- Sweep: $\hat{\gvect{\lambda}} = \mathrm{argmin}_{\gvect{\lambda} \in \Lambda} \mathcal{L}_{\mathrm{val}}(\hat{\gvect{\theta}}(\gvect{\lambda}))$ over a grid $\Lambda$ of settings
+                              IX · Capstones
+L1    sentence                  26 Capstones
+L1  ○ sentence     primitive       26.1 ★ The basin end to end: simulate, reanalyse, train, score, store, rerun from one hash
+L1  ○ sentence     model           26.2   A gyre's perturbed-parameter ensemble, scored on the ladder
+L1  ○ sentence     structure       26.3 ★ An emulator benchmark: three rungs, two reanalyses, one report
+```
+:::
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Losses, objectives, callbacks and the run record | — | new | `MSE`, `NLL`, `KL`, `Composite`, `call_loss` with a fresh key per batch, `TrainTask`, `ValidationStep`, `EarlyStopping`, `Checkpoint`, `History`, `JSONLWriter`, `LogToExperiment` |
-| 01 | Sweeping the learning rate and the width | — | exists (part) Q `quickstart-train.md` | `HyperSweep`, `ParameterGrid`, `SweepResult`, `select_mode` |
+### Part I · One step
 
-(tutorials-exp-pipekit-train-3)=
-### Part 3 · Bayesian backends (pipekit-train)
+*What is one step of an experiment, and how do you know it is the same step next time?*
 
-The same loop fits a probabilistic model when the objective is a NumPyro model instead of a loss: SVI returns an approximate posterior, NUTS draws from the exact one, and BlackJAX samples the same model through NumPyro's log-density, so one Bayesian linear regression is fitted three ways.
+(tutorials-exp-pipekit-1)=
+#### 1 · A step is an operator
 
-**Key equations**
-- Posterior: $p(\gvect{\theta} \mid \mathcal{D}) \propto p(\gvect{\theta}) \prod_{n} p(\vect{y}_n \mid \vect{x}_n, \gvect{\theta})$
-- ELBO maximised by SVI: $\mathcal{L}_{\mathrm{ELBO}}(\gvect{\phi}) = \mathbb{E}_{q_{\gvect{\phi}}}[\log p(\mathcal{D}, \gvect{\theta}) - \log q_{\gvect{\phi}}(\gvect{\theta})]$
-- Posterior predictive: $p(\vect{y}_* \mid \vect{x}_*, \mathcal{D}) = \int p(\vect{y}_* \mid \vect{x}_*, \gvect{\theta}) p(\gvect{\theta} \mid \mathcal{D}) \mathrm{d}\gvect{\theta}$, whose mean the predictive operator returns
+**Level 2 · noun.** One step, and the pipeline it belongs to. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch1).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | SVI and NUTS through the loop, with NumPyro | — | exists N `pipekit_train_numpyro_svi`, N `pipekit_train_numpyro_mcmc` | `NumpyroTask`, `backend="numpyro-svi"`, `NumpyroPredictiveOp`, the ELBO curve, `backend="numpyro-mcmc"`, posterior draws, `predictive_draws` |
-| 01 | NUTS from another library, with BlackJAX | — | exists N `pipekit_train_blackjax` | `BlackjaxTask`, `BlackjaxPredictiveOp`, NumPyro as the log-density bridge |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | An operator: a function with a config, a name and a record | noun | `Operator` (structure) | sea temperature of one basin | `Operator`, `get_config`, `Lambda`, printing | exists, quickstart, tour |
+| 1.2 ★ | Pipes, graphs and branches | noun | `Graph` (structure) | sea temperature of one basin | `Sequential`, `Graph`, `Fanout`, `Switch`, `When` | rework, a bigger graph |
+| 1.3 | Seeing inside a pipeline | verb | `Profile` (structure) | sea temperature of one basin | `summary`, `plot`, `Tap`, `Snapshot`, `Profile`, `ShapeTrace` | new |
 
-(tutorials-exp-pipekit-train-4)=
-### Part 4 · Keras and many devices (pipekit-train)
+(tutorials-exp-pipekit-2)=
+#### 2 · The same config, the same name
 
-One optimiser config trains the same model under Equinox and under Keras 3's `compile` and `fit`, and the Equinox backend spreads a batch over a device mesh, so the part covers the two ways a run outgrows the reference backend on one device.
+**Level 2 · adjective.** Named by its config, so equal steps have equal names. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch2).
 
-**Key equations**
-- One config, two trainers: `optimizer_config` (for example `{"name": "adamw", "lr": 3e-4}`) is translated into the Keras optimiser optax would build
-- Data parallelism: `model_pspec = PartitionSpec()` replicates the model and `data_pspec = PartitionSpec("data")` splits each batch along its leading axis over the mesh
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | The record and its hash | noun | `pipeline_hash` (primitive) | sea temperature of one basin | `dumps`, `loads`, `pipeline_hash`, `fingerprints`, sorted JSON | new |
+| 2.2 ★ | Cache by hash: a rerun reads instead of computing | adverb | `Cache` (strategy) | sea temperature of one basin | `Cache`, `DirectoryStore`, `store_scope`, hits and misses | new |
+| 2.3 | Loading a pipeline you did not write: the sandbox | verb | `loads_sandboxed` (primitive) | sea temperature of one basin | `loads_sandboxed`, `register`, the allowlist | new |
+| 2.4 | Your own operator: the round-trip and hash tests | verb | `assert_round_trip` (primitive) | sea temperature of one basin | `assert_round_trip`, `assert_hash_sees`, `model_digest` | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | One config on Keras and on many devices | — | exists N `pipekit_train_keras` + new | `KerasTask`, `KerasModelOp`, `EquinoxLayer`, `ShardingSpec`, `shard_train_state`, a mesh of devices |
+(tutorials-exp-pipekit-3)=
+#### 3 · Arrays by dim name
 
-**Note on 00.** Multi-host training is in the docstring of `ShardingSpec` (ADR D12); whether the notebook can show it on one machine, rather than several local devices, is unverified.
+**Level 2 · adjective.** Labelled: a step that names its dims runs on any array. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch3).
 
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | Dims by name on NumPy, JAX and xarray | adjective | `DimArray` (structure) | sea temperature of one basin | `DimArray`, `Sel`, `Reduce`, `Coarsen`, `Window`, `from_xarray` | rework, tour |
+| 3.2 | One kernel on every carrier | adjective | `KernelOp` (structure) | sea temperature of one basin | `KernelSpec`, `KernelOp`, `elementwise`, the einx bridge | new |
+| 3.3 | NumPy or JAX, and the guard that reports a move | adverb | `guard` (strategy) | sea temperature of one basin | `guard`, `backend_of`, `to_backend`, `jit_report` | rework, guards |
 
-**Part 5 · Variational models in a TrainingLoop (pipekit-train).**
-The vardax training tasks run under a `TrainingLoop` with checkpoints and early stopping, and a sweep varies the solver depth and width.
-Its two notebooks are on [the variational page](#tutorials-var-pipekit-train-5), where the vardax tasks they run are taught; they are not counted here.
+### Part II · Many runs
 
-**Links out (pipekit-train)**
-- pyrox GP chapter 13, on [the GP page](#tutorials-gp-pyrox-13), for writing the NumPyro programs that Part 3 fits.
-- pyrox Part 18 The regression masterclass, on [the Bayesian-NN page](#tutorials-bnn-pyrox-18), for the Bayesian models themselves, of which Part 3's regression is the smallest.
-- vardax Part 13 Training with pipekit-train, on [the variational page](#tutorials-var-vardax-13), for the tasks that Part 5 runs.
-- geonnax Part 0, on [the fields page](#tutorials-nf-geonnax-0), for the networks that most training notebooks fit.
-- [pipekit-experiment Part 1](#tutorials-exp-pipekit-experiment-1), for the tracker that `LogToExperiment` forwards to and the artifact that `run()` returns.
-- [pipekit-jax Part 2](#tutorials-exp-pipekit-jax-2), for reloading a trained Equinox model from a registry, which `EquinoxModelOp` cannot do.
+*How do you run one step a thousand times, and keep going when some of them fail?*
 
+(tutorials-exp-pipekit-4)=
+#### 4 · One input, then a thousand
 
-(tutorials-exp-pipekit-evaluate)=
-## pipekit-evaluate: scores against a reference (2 notebooks)
+**Level 2 · verb.** Repeat the step over a thousand inputs. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch4).
 
-(tutorials-exp-pipekit-evaluate-0)=
-### Part 0 · A score is a tagged value (pipekit-evaluate)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | Map over regions with a bounded window | verb | `Map` (structure) | regions of the basin | `Map`, executors, `max_in_flight`, input order | rework, ETL over many regions |
+| 4.2 ★ | Failures that do not stop the run | adverb | `Retry` (strategy) | regions of the basin | `on_error="collect"`, `MapError`, `Retry`, `Timeout`, `Quarantine` | new |
+| 4.3 | Fold and Prefetch: forty years of files in one pass | verb | `Fold` (structure) | sea temperature of one basin | `Fold`, associativity, `Prefetch`, a running climatology | new |
 
-An evaluation is a set of values, each tagged with what was scored, what kind of failure the scorer can see and where in a model's life it may run, so a report can be filtered, compared with a baseline and hashed.
+(tutorials-exp-pipekit-5)=
+#### 5 · Loops that stop and resume
 
-**Key equations**
-- An evaluation: $\mathcal{R}(\hat{\vect{y}}, \vect{y}_{\mathrm{ref}}) = \{(k, m, s_{k,m}(\hat{\vect{y}}, \vect{y}_{\mathrm{ref}}), \tau_k) : k \in \mathcal{K}, m \in \mathcal{M}_k\}$, with tags $\tau_k = (u_k, \ell_k, \mathcal{S}_k)$ of unit, lens and stages
-- Scorer contract: a `name` and `__call__(prediction, reference)` that returns named floats
-- Report hash: a sha256 over the entries, the references and the config, independent of entry order and timestamp
+**Level 2 · verb.** Stop the loop, and pick it up again. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch5).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Scorers, tags and the evaluation report | — | exists Q `quickstart-evaluate.md` | `Scorer`, `MetricScorer`, `tags_of`, `ScorerTags`, `Unit`, `Lens`, `Stage`, `evaluate`, `EvaluationReport`, `ReportEntry`, `Estimate` and `from_estimate` |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | Until, Stop and a run that resumes | verb | `Until` (structure) | sea temperature of one basin | `Until`, `Stop(resumable=…, complete=…)`, resuming | new |
+| 5.2 | When a stage is due: schedules and their combinations | adverb | `EveryN` (strategy) | sea temperature of one basin | `EveryN`, `EveryInterval`, `EveryWallSeconds`, `AnyOf`, `AllOf` | new |
+| 5.3 | Deadlines and signals: a job that is killed and picks up | adverb | `Deadline` (strategy) | sea temperature of one basin | `Deadline`, `StopOnSignal`, `opened` | new |
 
-(tutorials-exp-pipekit-evaluate-1)=
-### Part 1 · The benchmark ladder (pipekit-evaluate)
+### Part III · Simulation
 
-A benchmark scores every method of a task in a cell of data level, inference rung and complexity step, and scores each rung against the simpler thing below it, so a fast amortised method is judged both against the slow oracle it reproduces and against the truth its user gets.
+*How do you run a model forward in time, fast, many times, and for years?*
 
-**Key equations**
-- A cell: $c = (L, r, j)$, a data level, an inference rung and a complexity step, labelled `"L4/r5/c0"`
-- A benchmark value: $v_{c,\rho,k,m} = s_{k,m}(q_c, \vect{y}_\rho)$, for the estimate $q_c$ of cell $c$ and the reference source $\rho$
-- The conjugate oracle of the worked example: $\sigma_{\mathrm{post}}^{-2} = \sigma_0^{-2} + N \sigma^{-2}$ and $\mu_{\mathrm{post}} = \sigma_{\mathrm{post}}^2 (\mu_0 \sigma_0^{-2} + \sigma^{-2} \sum_{n=1}^{N} y_n)$
+(tutorials-exp-pipekit-6)=
+#### 6 · A simulation is a cycle
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The benchmark ladder: cells, rungs, the complexity axis and ranking | — | exists Q `quickstart-evaluate.md` + new | `Task`, `Estimator`, `Benchmark`, `Cell`, `ReferenceRule`, `ReferenceSource`, `Axis`, `BenchmarkReport`, `to_report`, `rank`, `CovarianceEstimate` |
+**Level 2 · noun phrase.** A simulation, as a step and the state it threads through time. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch6).
 
-**Links out (pipekit-evaluate)**
-- diagnostix Part 0 Probabilistic skill scores, on [the filtering page](#tutorials-filter-diagnostix-0), for the ensemble scores a `MetricScorer` wraps.
-- filterax Part 12 Benchmarks, on [the filtering page](#tutorials-filter-filterax-12), for benchmarking filters on their own terms.
-- plumax Part 0, on [the variational page](#tutorials-var-plumax-0), for a plume model that a `Task` can take as its simulator.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | A model step as a forward model, a run as a cycle | noun phrase | `Cycle` (model) | Hasselmann's stochastic climate model | `ForwardModel`, `CallableForward`, `Cycle`, red noise | new |
+| 6.2 | Composite models and the history a run keeps | noun | `CompositeForward` (model) | Hasselmann's stochastic climate model | `CompositeForward`, `save_history`, `history_stride` | new |
 
-(tutorials-exp-pipekit-experiment)=
-## pipekit-experiment: a model stored under its hash (2 notebooks)
+(tutorials-exp-pipekit-7)=
+#### 7 · The whole run under one jit
 
-(tutorials-exp-pipekit-experiment-0)=
-### Part 0 · A model stored under its hash (pipekit-experiment)
+**Level 2 · adverb.** Compiled as one scan, with a price for the gradient. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch7).
 
-A stored model is the state of an operator and its weight bytes, addressed by their hash, so loading it re-hashes what was read and refuses anything that changed; a tag is the only mutable thing, so promotion and rollback move one tag.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | ScanCycle and Rollout: n steps in one scan | adverb | `ScanCycle` (model) | Hasselmann's stochastic climate model | `ScanCycle`, `Rollout`, `run` with a history, compile time | new |
+| 7.2 ★ | Gradients through a rollout: store, checkpoint or truncate | adverb | `RecursiveCheckpointAdjoint` (strategy) | Hasselmann's stochastic climate model | reverse mode, `checkpoint`, `truncate`, the five adjoint records | new |
+| 7.3 | JaxOperator and its contract check | noun | `JaxOperator` (structure) | Hasselmann's stochastic climate model | `JaxOperator`, pytree fields, `check_jax_operator`, `jit_report` | new |
 
-**Key equations**
-- Address: $h = \mathrm{SHA256}(\mathrm{json}(s) \Vert \mathrm{0x00} \Vert w)$, for the state record $s$, one zero byte and the weight bytes $w$
-- Verify on load: $\mathrm{SHA256}(\mathrm{json}(s') \Vert \mathrm{0x00} \Vert w') = h$ for what was read back, else `HashMismatchError`
-- Tags: `tag(hash, name, force=True)` moves a name; the stored models never change
+(tutorials-exp-pipekit-8)=
+#### 8 · Ensembles and perturbed parameters
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Store, load and verify, then promote by tag | — | exists Q `quickstart-experiment.md`, T `inference.md` (part), G `patterns.md` (pattern 8) | `LocalModelRegistry`, `store`, `load`, `load_weights`, `HashMismatchError`, `forbid_in_yaml`, `tag`, `resolve_tag`, `S3ModelRegistry`, `ModelRegistry` |
+**Level 2 · noun phrase.** Many simulations at once. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch8).
 
-(tutorials-exp-pipekit-experiment-1)=
-### Part 1 · Runs and their records (pipekit-experiment)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8.1 ★ | An ensemble of initial states, looped and vmapped | noun phrase | `EnsembleScanCycle` (model) | Hasselmann's stochastic climate model | `EnsembleCycle`, `EnsembleScanCycle`, spread against time | new |
+| 8.2 ★ | A perturbed-parameter ensemble: a grid, a map and a cache | noun phrase | `ParameterGrid` (structure) | Hasselmann's stochastic climate model | `ParameterGrid`, `Map`, `Cache`, a grid that grows | new |
 
-A run records its config, its metrics and its files, and the artifact of a training or inference run pins every model it used by hash; the bridges hand the same pipelines to DVC, Hydra and Metaflow without making any of them a dependency.
+(tutorials-exp-pipekit-9)=
+#### 9 · Long runs
 
-**Key equations**
-- Tracker contract: `start_run(name, config)`, `log_metrics(run, metrics, step)`, `log_artifact(run, path, name)`, `end_run(run, status)`, structural and runtime-checkable
-- Records: `TrainingArtifact` pins the dataset hash and the trained model hash, and `InferenceArtifact` pins every registry-resolved operator by hash
-- Hydra round trip: `to_yaml(op)` writes `_target_` YAML from `op.state`, and `from_yaml_sandboxed` builds only registered classes
+**Level 2 · adverb.** In chunks, for runs that take years. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch9).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Runs, their records and the bridges to DVC, Hydra and Metaflow | — | exists (part) Q `quickstart-experiment.md`, T `train-emulator.md` | `ExperimentTracker`, `Run`, `RunMetrics`, `RunArtifacts`, `TrainingArtifact`, `InferenceArtifact`, `provenance`, `StepStore`, `FanoutWriter`, `DVCDatasetVersioning`, `HydraConfigLoader`, `MetaflowStepAdapter` |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | Years in chunks: monitors, checkpoints and a restart | adverb | `sesmax_experiment.run.run_chunks` (algorithm) | a wind-driven gyre | `run_chunks`, monitors, schedules, `StepStore`, restart | new, with sesmax-experiment |
+| 9.2 | A scenario as a spec file, and the command line | noun | `sesmax_experiment.sim.RunSpec` (structure) | a wind-driven gyre | `RunSpec`, `ScenarioSpec`, YAML, the command line | new, with sesmax-experiment |
 
-**Note on 00.** No concrete tracker ships; the notebook writes an in-memory one, as the quickstart does, and that is the whole point of a structural protocol.
+### Part IV · Analysis
 
-**Links out (pipekit-experiment)**
-- pipekit-ops Part 3, on [the data page](#tutorials-data-pipekit-ops-3), for the state record and the hash the registry stores under.
-- [pipekit-train Part 2.00](#tutorials-exp-pipekit-train-2), for `Checkpoint(registry=...)` and `LogToExperiment`, the two callbacks that write here.
+*How do you turn forty years of maps into an answer that someone can check, and compare it with last year's?*
 
-(tutorials-exp-pipekit-jax)=
-## pipekit-jax: operators as JAX pytrees (3 notebooks)
+(tutorials-exp-pipekit-10)=
+#### 10 · An analysis is a graph
 
-(tutorials-exp-pipekit-jax-0)=
-### Part 0 · Operators that are pytrees (pipekit-jax)
+**Level 2 · noun.** An analysis, as a graph with shared nodes. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch10).
 
-A `JaxOperator` is both a pipekit operator and an Equinox module, so its config round-trips as JSON and its array fields are leaves that `jax.grad` reaches, even inside a `Sequential` or a `Graph`; `to_jax` does the same for a pipekit-array kernel that holds arrays.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10.1 ★ | Anomalies, a climatology and a trend as one pipeline | noun | `Graph` (structure) | sea temperature of one basin | `Graph`, `Input`, a node used twice | rework, a bigger graph |
+| 10.2 | Patches in padded batches, and a scikit-learn model over named dims | adverb | `BatchAlong` (structure) | sea temperature of one basin | `BatchAlong`, `Pad`, `Estimator`, `sample_dims` | exists, padded batches, scikit-learn |
+| 10.3 | A trained model over a region, as a pipeline | verb | — | sea temperature of one basin | a model operator inside a pipeline, reading and writing | exists, run inference |
 
-**Key equations**
-- An explicit diffusion step with a learnable leaf: $u_i \mapsto u_i + \kappa (u_{i+1} - 2 u_i + u_{i-1}) / \Delta x^2$, with $\Delta x$ static config and $\kappa$ a leaf
-- Gradient through a pipeline: for $p = o_2 \circ o_1$ with $o_k(\vect{x}) = a_k \vect{x}$ and $\mathcal{L} = \sum_i a_2 a_1 x_i$, $\partial \mathcal{L} / \partial a_1 = a_2 \sum_i x_i$
-- Kernel offset: for $\mathcal{L}(b) = \sum_{i=1}^{N} (x_i + b)$, $\partial \mathcal{L} / \partial b = N$ through a `JaxKernelOp`
+(tutorials-exp-pipekit-11)=
+#### 11 · Scores you can diff
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A `JaxOperator`: config as JSON, fields as leaves, gradients through a pipeline | — | exists Q `quickstart-jax.md`, T `pipekit-under-jit.md` | `JaxOperator`, static fields, `converter=jnp.asarray`, `check_jax_operator`, pytree registration on import, `to_jax`, `JaxKernelOp` |
+**Level 2 · verb.** Score a run, and compare it with another. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch11).
 
-(tutorials-exp-pipekit-jax-1)=
-### Part 1 · A rollout under one scan (pipekit-jax)
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11.1 ★ | Scorers, tags and the evaluation report | verb | `evaluate` (primitive) | sea temperature of one basin | `MetricScorer`, `Unit`, `Lens`, `Stage`, `evaluate`, `EvaluationReport` | rework, quickstart |
+| 11.2 ★ | Two runs compared: filter, diff, rank and the report's hash | verb | `EvaluationReport` (structure) | sea temperature of one basin | `filter`, `diff`, `rank`, `content_hash` | new |
 
-A Python loop of $n$ steps unrolls under `jit`, so compile time and memory grow with $n$; `ScanCycle` keeps the `(carrier, state)` contract of a pipekit-cycle `Cycle` and compiles to one `jax.lax.scan`, with checkpointing and truncation as switches.
+(tutorials-exp-pipekit-12)=
+#### 12 · The benchmark ladder
 
-**Key equations**
-- Scan cycle: $(\vect{c}_{t+1}, \vect{s}_{t+1}) = \mathrm{step}(\vect{c}_t, \vect{s}_t)$ for $t = 0, \ldots, n-1$, compiled once whatever $n$ is
-- Gradient of the decay test case: $\partial \mathcal{J} / \partial \lambda = -n \Delta t D_x (1 - \lambda \Delta t)^{n-1}$ for $\vect{x}_{t+1} = (1 - \lambda \Delta t) \vect{x}_t$ and $\mathcal{J} = \sum_i x_{n,i}$
-- Checkpointing: the carries stored for `grad` fall from $O(n)$ to $O(\sqrt{n})$ for one extra forward pass
-- Truncation to the last $m$ steps: for the linear decay, $m / n$ of the full gradient
+**Level 2 · verb.** Rank methods, each against the simplest truth it has. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch12).
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A rollout under one scan: `ScanCycle`, ensembles and trajectories | — | exists Q `quickstart-jax.md`, T `pipekit-under-jit.md` | `ScanCycle`, `run` and its history, `checkpoint=True`, `truncate=m`, `vmap` over members, `state_axis`, `save_every` |
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | Tasks, rungs and the oracle: the benchmark cube | noun | `Benchmark` (model) | Hasselmann's stochastic climate model | `Task`, `Estimator`, `Oracle`, `Benchmark`, levels and rungs | new |
+| 12.2 | Which reference each rung is scored against | noun | `ReferenceRule` (strategy) | Hasselmann's stochastic climate model | `ReferenceRule`, staged and complexity axes, further references | new |
 
-(tutorials-exp-pipekit-jax-2)=
-### Part 2 · A trained JAX model in the registry (pipekit-jax)
+### Part V · Reanalysis
 
-An Equinox module carries Python objects that JSON cannot rebuild, so a trained model travels as a skeleton built in code plus a signed weight blob from the registry, and the blob's header refuses a skeleton of another shape instead of loading weights by position into the wrong leaves.
+*How do you combine a model and decades of observations into one consistent record, and test an observing system before it is built?*
 
-**Key equations**
-- Round trip: `registry.store(op, weights=op.serialize_weights())`, then `skeleton.from_registry(registry, ref)` returns the skeleton holding the stored weights, byte for byte
-- Weight header: node types and each array leaf's key path, shape and dtype, compared by `with_weights` before any leaf is read
+(tutorials-exp-pipekit-13)=
+#### 13 · Forecast, then analysis
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Train, register, forecast | — | exists T `train-register-forecast.md` | `JaxModelOp`, `serialize_weights`, `with_weights`, `from_registry`, the model as a `NeuralForward` |
+**Level 2 · verb.** Forecast, then correct. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch13).
 
-**Links out (pipekit-jax)**
-- integrix Part 14 Scans and checkpoints, on [the variational page](#tutorials-var-integrix-14), for `truncated_scan` and the diffrax adjoints that interpret pipekit-cycle's specs.
-- argminax Part 5 Adjoint variants, on [the variational page](#tutorials-var-argminax-5), for the same memory trade-off inside a minimiser.
-- sesmax Part 17, on [the variational page](#tutorials-var-sesmax-17), for physical models that step in a `ScanCycle`.
-- pipekit-cycle [Part 0](#tutorials-var-pipekit-cycle-0) and [Part 1](#tutorials-var-pipekit-cycle-1), on the variational page, for the `ForwardModel` and the `Cycle` contract that `ScanCycle` keeps.
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 13.1 ★ | A DA cycle: forward model, observation operator, analysis step | verb | `DACycle` (model) | buoys and a satellite | `DACycle`, `LinearObs`, `AnalysisStep`, `DAState` | rework, run a DA cycle |
+| 13.2 ★ | Ensembles, with inflation and localisation as protocols | adverb | `EnsembleDACycle` (model) | buoys and a satellite | `EnsembleDACycle`, `EnsembleInflator`, `CovarianceLocalizer` | rework, ensemble DA |
+| 13.3 | Windows: smoothers, sliding windows and back-and-forth nudging | adverb | `SmootherCycle` (model) | buoys and a satellite | `SmootherCycle`, `WindowedCycle`, `BFNCycle`, a backward model | new |
+
+(tutorials-exp-pipekit-14)=
+#### 14 · A reanalysis production run
+
+**Level 2 · noun phrase.** Thirty years of analyses, from one frozen system. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch14).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 14.1 ★ | Thirty years in windows: cached, stored and restartable | noun phrase | `DACycle` (model) | buoys and a satellite | a cycle of windows, `Cache`, `StepStore`, `Deadline`, resume | new |
+| 14.2 | What was assimilated: the provenance of a reanalysis | noun | `provenance` (primitive) | buoys and a satellite | `provenance`, `Run`, `InferenceArtifact`, observation hashes | new |
+| 14.3 | Two versions of a reanalysis: diff the pipelines, diff the scores | verb | `fingerprints` (primitive) | buoys and a satellite | `fingerprints`, `dumps`, `EvaluationReport.diff` | new |
+
+(tutorials-exp-pipekit-15)=
+#### 15 · Observing-system experiments
+
+**Level 2 · verb.** Test an observing system where the truth is known. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch15).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 15.1 ★ | A nature run, synthetic observations and a free run | noun | — | buoys and a satellite | a nature run, an observing plan, a noise model, the free run | new ⚒ |
+| 15.2 | Irregular observations aligned to windows | verb | — | buoys and a satellite | windows of one shape, a validity mask, the analysis time | new ⚒ |
+| 15.3 | Does a new buoy array help? The OSSE benchmark | verb | — | buoys and a satellite | the impact of a system, a sweep of counts and noise, the free-run baseline | new ⚒ |
+
+### Part VI · Training
+
+*How do you fit a model so that the run records what it read, what it minimised and what it made?*
+
+(tutorials-exp-pipekit-16)=
+#### 16 · A fit is an operator
+
+**Level 2 · verb.** Fit a model, and record what it read. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch16).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 16.1 ★ | The training loop: an MLP, an emulator and the artifact | verb | `TrainingLoop` (strategy) | a plume from one source | `TrainingLoop`, `EquinoxModelOp`, `MSE`, `TrainingArtifact` | exists, MLP regression, train an emulator |
+| 16.2 ★ | Datasets and their hashes: arrays, iterables, mixtures, a cache | noun | `ArrayDataset` (structure) | sea temperature of one basin | `ArrayDataset`, `IterableDataset`, `MixtureDataset`, `CachedDataset`, `content_hash` | new |
+| 16.3 | Splits that do not leak, by year and by region | noun | — | sea temperature of one basin | blocked splits, a gap, statistics from training years only | new ⚒ |
+| 16.4 | Feeding the loop from Grain, and resuming mid-epoch | adverb | `TrainingLoop` (strategy) | sea temperature of one basin | an iterable of batches, `get_state`, `set_state`, workers | exists, Grain |
+
+(tutorials-exp-pipekit-17)=
+#### 17 · Losses, callbacks and sweeps
+
+**Level 2 · adverb.** With another loss, other callbacks or other settings. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch17).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 17.1 ★ | Losses, callbacks and the run's history | noun | `Composite` (structure) | sea temperature of one basin | `Composite`, `NLL`, `EarlyStopping`, `Checkpoint`, `History`, `JSONLWriter` | new |
+| 17.2 ★ | A sweep over the learning rate and the width | verb | `HyperSweep` (strategy) | sea temperature of one basin | `HyperSweep`, `ParameterGrid`, `select_metric`, the winner's optimism | rework, quickstart |
+
+(tutorials-exp-pipekit-18)=
+#### 18 · Bayesian backends
+
+**Level 2 · noun phrase.** A posterior in place of one fitted model. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch18).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 18.1 ★ | SVI and NUTS through the loop, with NumPyro | noun phrase | `NumpyroTask` (strategy) | Hasselmann's stochastic climate model | `NumpyroTask`, `numpyro-svi`, `numpyro-mcmc`, `NumpyroPredictiveOp` | exists, SVI, NUTS |
+| 18.2 | NUTS from BlackJAX on the same model | adverb | `BlackjaxTask` (strategy) | Hasselmann's stochastic climate model | `BlackjaxTask`, `BlackjaxPredictiveOp`, the log-density bridge | exists, BlackJAX |
+
+(tutorials-exp-pipekit-19)=
+#### 19 · Other trainers, more devices
+
+**Level 2 · adverb.** With another trainer, or on more devices. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch19).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 19.1 | One config on Keras | adverb | `KerasTask` (strategy) | a plume from one source | `KerasTask`, `KerasModelOp`, the shared optimiser config | exists, Keras |
+| 19.2 | A batch over a mesh of devices | adverb | `ShardingSpec` (strategy) | sea temperature of one basin | `ShardingSpec`, `shard_train_state`, a mesh | new |
+
+### Part VII · Learning
+
+*How does an experiment learn from what it has run, and choose what to run next?*
+
+(tutorials-exp-pipekit-20)=
+#### 20 · Simulate, train, swap in
+
+**Level 2 · noun.** The model, replaced by one trained on its own runs. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch20).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 20.1 ★ | An emulator trained on simulations replaces the model in the cycle | noun | `NeuralForward` (model) | Hasselmann's stochastic climate model | `SimulationDataset`, `CachedDataset`, `NeuralForward`, `DACycle` | rework, cycle handoff |
+| 20.2 | The same simulations read backwards: an amortised posterior | noun phrase | `SimulationDataset` (structure) | a plume from one source | `SimulationDataset(invert=True)`, an amortised posterior | rework, train an emulator |
+
+(tutorials-exp-pipekit-21)=
+#### 21 · Learning from the cycle
+
+**Level 2 · verb.** Learn from the corrections the cycle made. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch21).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 21.1 ★ | The model's error, learned from thirty years of analysis increments | verb | `DACycle` (model) | buoys and a satellite | increments as data, a learned correction, a corrected cycle | new |
+| 21.2 | Retraining as new years arrive: a growing dataset and a moving tag | verb | `LocalModelRegistry` (structure) | buoys and a satellite | a growing dataset, a model per hash, a tag that moves on held-out years | new |
+
+(tutorials-exp-pipekit-22)=
+#### 22 · The experiment that chooses its next run
+
+**Level 2 · verb.** Choose the next run from the runs so far. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch22).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 22.1 ★ | Fit, choose, simulate, refit: a loop of experiments | verb | `Recurrence` (model) | Hasselmann's stochastic climate model | `Recurrence`, a surrogate, expected improvement, `Cache` | new |
+| 22.2 | Stopping when the answer stops changing | adverb | `Recurrence` (model) | Hasselmann's stochastic climate model | a stopping condition, resuming and replaying a loop | new |
+
+### Part VIII · Keep it
+
+*What does a run leave behind, so that someone else can load its model, check its numbers and run it again?*
+
+(tutorials-exp-pipekit-23)=
+#### 23 · Models stored under their hash
+
+**Level 2 · verb.** Store a model under its hash. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch23).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 23.1 ★ | Store, tag and load: the registry | verb | `LocalModelRegistry` (structure) | sea temperature of one basin | `LocalModelRegistry`, `tag`, `HashMismatchError` | rework, quickstart |
+| 23.2 ★ | Weights by hash, the skeleton in code | noun | `JaxModelOp` (model) | sea temperature of one basin | `JaxModelOp`, `from_registry`, `tree_signature` | rework, quickstart |
+| 23.3 | Train, register, forecast | verb | `LocalModelRegistry` (structure) | sea temperature of one basin | a fit, a registry and a forecast in one pipeline | exists, train, register, forecast |
+
+(tutorials-exp-pipekit-24)=
+#### 24 · The record of a run
+
+**Level 2 · noun.** The record a run leaves behind. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch24).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 24.1 ★ | Run, metrics, artifacts and provenance | noun | `Run` (structure) | sea temperature of one basin | `Run`, `RunMetrics`, `RunArtifacts`, `provenance`, `reload_model` | new |
+| 24.2 | Writers and trackers: JSON lines, MLflow, a fan-out | adverb | `FanoutWriter` (strategy) | sea temperature of one basin | `JSONLWriter`, `MLflowTracker`, `FanoutWriter`, `LogToExperiment` | new |
+| 24.3 | Steps a crash cannot corrupt | adjective | `StepStore` (structure) | a wind-driven gyre | `StepStore`, `keep_last`, `keep_every`, partial files | new |
+
+(tutorials-exp-pipekit-25)=
+#### 25 · Outside orchestrators
+
+**Level 2 · adverb.** Through tools outside pipekit. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch25).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 25.1 | Configs from Hydra, steps in Metaflow | adverb | `HydraConfigLoader` (strategy) | sea temperature of one basin | `HydraConfigLoader`, `MetaflowStepAdapter`, the sandbox | new |
+| 25.2 | Data versions with DVC, recorded in the run | noun | `DVCDatasetVersioning` (structure) | sea temperature of one basin | `DVCDatasetVersioning`, `record_hash_in` | new |
+
+### Part IX · Capstones
+
+*Can the whole experiment be run again from one hash, and give the same answer?*
+
+(tutorials-exp-pipekit-26)=
+#### 26 · Capstones
+
+**Level 1 · sentence.** A whole experiment, rerun from one hash. [The chapter in pipekit](https://jejjohnson.github.io/pipekit/tutorials/#ra-ch26).
+
+| # | Tutorial | Role | You call | Runs on | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| 26.1 ★ | The basin end to end: simulate, reanalyse, train, score, store, rerun from one hash | sentence | `pipeline_hash` (primitive) | sea temperature of one basin | the whole loop, a rerun, report hashes compared | new |
+| 26.2 | A gyre's perturbed-parameter ensemble, scored on the ladder | sentence | `Benchmark` (model) | a wind-driven gyre | chunked members, `Cache`, `Benchmark` | new |
+| 26.3 ★ | An emulator benchmark: three rungs, two reanalyses, one report | sentence | `EvaluationReport` (structure) | sea temperature of one basin | rungs, two references, `rank` | new |
+
 (tutorials-exp-elsewhere)=
 ## Owned elsewhere
 
-- **The foundation**: pipekit-ops (operators, plumbing, maps, configuration as data, state across calls, carriers) and pipekit-array (arrays by dim name), on [the data page](#tutorials-data).
-- **Variational models in a loop**: pipekit-train Part 5 and vardax's tasks, on [the variational page](#tutorials-var-pipekit-train-5) and [vardax Part 13](#tutorials-var-vardax-13).
-- **Assimilation cycles**: pipekit-cycle, on [the variational page](#tutorials-var-pipekit-cycle). Its analysis algorithms (EnKF, ETKF, OI, 3D-Var and 4D-Var) are filterax's and vardax's, on [the filtering page](#tutorials-filter) and [the variational page](#tutorials-var).
+- **Variational models in a loop**: vardax's tasks, in [vardax chapter 22](#tutorials-var-vardax-22), run in the loop of [pipekit chapter 16](#tutorials-exp-pipekit-16).
+- **The analysis inside an assimilation cycle**: the cycle is pipekit's ([chapter 13](#tutorials-exp-pipekit-13)), and its analysis algorithms (EnKF, ETKF, OI, 3D-Var and 4D-Var) are filterax's and vardax's, on [the filtering page](#tutorials-filter) and [the variational page](#tutorials-var).
 - **Adjoint execution**: integrix (`to_diffrax_adjoint`, `truncated_scan`, `DiffraxForwardModel`) and argminax (`to_optimistix_adjoint`). pipekit-jax implements truncation inside `ScanCycle`, nothing more.
 - **Metrics and scores**: diagnostix and `xrops.metrics`. pipekit-evaluate wraps them in `MetricScorer` and collects them in a report.
 - **Probabilistic models** fitted by the Bayesian backends: pyrox, on [the GP page](#tutorials-gp) and [the Bayesian-NN page](#tutorials-bnn).
