@@ -94,3 +94,7 @@
 	path = references/geoml/rbig
 	url = https://github.com/jejjohnson/rbig.git
 	branch = main
+[submodule "references/numerics/meshax"]
+	path = references/numerics/meshax
+	url = https://github.com/jejjohnson/meshax.git
+	branch = main

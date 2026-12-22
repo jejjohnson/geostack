@@ -1162,7 +1162,15 @@ LAYERS = {
     "GeoNumerics": (
         "Earth physics, grids, spectral methods, radiometry, diagnostics and particles",
         NUMERICS,
-        ["geophysix", "spectraldiffx", "gridax", "radiomax", "diagnostix", "tracerax"],
+        [
+            "geophysix",
+            "spectraldiffx",
+            "gridax",
+            "meshax",
+            "radiomax",
+            "diagnostix",
+            "tracerax",
+        ],
     ),
     "Core": (
         "Maths and plumbing that know no geography",
@@ -1436,7 +1444,7 @@ DG_LAYERS = [
         1.0,
         [
             [("tracerax", 0.36), ("diagnostix", 0.6)],
-            [("gridax", 0.5), ("radiomax", 0.7)],
+            [("meshax", 0.3), ("gridax", 0.5), ("radiomax", 0.7)],
             [("spectraldiffx", 0.2), ("geophysix", 0.62)],
         ],
     ),

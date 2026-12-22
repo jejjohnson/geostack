@@ -87,6 +87,7 @@ flowchart TB
     diagnostix["diagnostix"]
     tracerax["tracerax"]
     gridax["gridax"]
+    meshax["meshax"]
     radiomax["radiomax"]
     geophysix["geophysix"]
     spectraldiffx["spectraldiffx"]
@@ -121,6 +122,9 @@ flowchart TB
   kernellib --> gaussx
   kernellib --> geophysix
   manipy --> kernellib
+  meshax -.-> functax
+  meshax -.-> gaussx
+  meshax --> geophysix
   plumax --> diagnostix
   plumax --> kernellib
   plumax -.-> pyrox
@@ -155,7 +159,7 @@ flowchart TB
 ```
 :::
 
-24 repositories, 56 packages and 92 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+25 repositories, 57 packages and 96 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -237,7 +241,7 @@ is the rule's name in [](#tbl-dg-violations).
 | GeoStack | 1 | geotoolz | operators on arrays and geoarray carriers |
 | GeoStack | 0 | georeader | readers |
 | GeoNumerics | 2 | diagnostix, tracerax | Lagrangian particles, and diagnostics of fields |
-| GeoNumerics | 1 | gridax, radiomax | grids and finite volume, and observation geometry and radiometry |
+| GeoNumerics | 1 | gridax, meshax, radiomax | grids, meshes and finite volume, and observation geometry and radiometry |
 | GeoNumerics | 0 | geophysix, spectraldiffx | physical facts about the Earth, and spectral methods |
 | Core | 1 | argminax, integrix, gauss_flows (gauss-flows-maps) | optimisation and integration |
 | Core | 0 | functax, gaussx, pipekit | pipelines, linear algebra, Gaussians and function approximation |
@@ -394,6 +398,10 @@ gauss-flows-models's guarded gaussx import (the transform filters) stays undecla
 | gridax | integrix | extra | `gridax → integrix` |
 | gridax | pipekit | base | `gridax → pipekit-array` |
 | gridax | spectraldiffx | extra | `gridax → spectraldiffx` |
+| meshax | functax | extra | `meshax → functax` |
+| meshax | gaussx | extra | `meshax → gaussx-linalg` |
+| meshax | geophysix | base | `meshax → geophysix` |
+| meshax | pipekit | base | `meshax → pipekit-array` |
 | radiomax | geophysix | base | `radiomax → geophysix` |
 | radiomax | pipekit | base | `radiomax → pipekit-array` |
 | spectraldiffx | functax | base | `spectraldiffx → functax` |

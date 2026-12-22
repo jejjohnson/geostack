@@ -1,8 +1,8 @@
 ---
 title: "Testing strategy: one standard for every repository"
-subtitle: "Design · the tiers, the markers, what runs when, how stack packages are pinned, how the stack is tested together, and the check that keeps all 24 repositories the same"
+subtitle: "Design · the tiers, the markers, what runs when, how stack packages are pinned, how the stack is tested together, and the check that keeps all 25 repositories the same"
 short_title: Testing strategy
-description: "The testing standard for geostack and the 23 libraries of the stack, as numbered rules. Six tiers with the same marker names everywhere; one table that says which tier runs on a pull request, on a merge, each night and each week; a change-class rule so a docs commit runs only docs tests; one rule for stacked pull requests; one way to pin stack packages; a nightly run in geostack that tests every library against the others' main; and a conformance test in geostack that fails when a repository drifts from the standard."
+description: "The testing standard for geostack and the 24 libraries of the stack, as numbered rules. Six tiers with the same marker names everywhere; one table that says which tier runs on a pull request, on a merge, each night and each week; a change-class rule so a docs commit runs only docs tests; one rule for stacked pull requests; one way to pin stack packages; a nightly run in geostack that tests every library against the others' main; and a conformance test in geostack that fails when a repository drifts from the standard."
 date: 2026-12-12
 keywords:
   - testing strategy
@@ -24,7 +24,7 @@ numbering:
 12 Dec 2026 · agreed on 15 Dec 2026 · the proof tier added on 22 Dec 2026
 
 - **Status:** agreed on 15 Dec 2026; the owner's decisions are at the end. geostack's own selection (#440) and geobench's split ([geobench#58](https://github.com/jejjohnson/geobench/pull/58)) are built; the rest follows the [rollout](#rollout).
-- **Scope:** geostack and the 23 libraries: its submodules, except georeader. geobench and geoknowledge use the libraries and are not libraries themselves: they follow the tiers and the table of R1, and they stay out of the nightly run and the conformance test. georeader belongs to spaceml-org and is out of scope.
+- **Scope:** geostack and the 24 libraries: its submodules, except georeader. geobench and geoknowledge use the libraries and are not libraries themselves: they follow the tiers and the table of R1, and they stay out of the nightly run and the conformance test. georeader belongs to spaceml-org and is out of scope.
 - **Related:** [geostack#439](https://github.com/jejjohnson/geostack/pull/439) and [geostack#440](https://github.com/jejjohnson/geostack/pull/440) (geostack's own tiers and selection), [geostack#310](https://github.com/jejjohnson/geostack/issues/310) (diagnostix as a submodule), vardax's [`stack-top.yml`](https://github.com/jejjohnson/vardax/blob/main/.github/workflows/stack-top.yml).
 
 ## The strategy

@@ -18,7 +18,7 @@ This is the shared entry page of four repositories. geoknowledge says **what** a
 |---|---|---|
 | [geoknowledge](https://github.com/jejjohnson/geoknowledge) | the what and the why: methods, notation, questions, courses | [its site](https://jejjohnson.github.io/geoknowledge/) |
 | [geobench](https://github.com/jejjohnson/geobench) | the gate: does a method work on a known truth? | [its README](https://github.com/jejjohnson/geobench#readme) |
-| [geostack](https://github.com/jejjohnson/geostack) | the how: twenty-two libraries in four layers | the [overview](overview.md) |
+| [geostack](https://github.com/jejjohnson/geostack) | the how: twenty-four libraries in four layers | the [overview](overview.md) |
 | [geoapps](https://github.com/jejjohnson/geoapps) | the apps people use: review detections, watch sites, attribute sources | [its README](https://github.com/jejjohnson/geoapps#readme) |
 
 (system-map-tree)=
@@ -61,7 +61,7 @@ Worlds with a known truth (a plume of known rate, a random sea-surface field), s
 :::
 
 :::{card} GeoStack · how it is done
-Twenty-two JAX libraries in four layers over a Core, where imports only point down. A method is written once, in the library that owns its concept, then wrapped so it composes with the others into a pipeline.
+Twenty-four JAX libraries in four layers over a Core, where imports only point down. A method is written once, in the library that owns its concept, then wrapped so it composes with the others into a pipeline.
 :::
 
 :::{card} The chicken and the egg
@@ -147,7 +147,7 @@ As the gate it has two jobs. **Admission** is partial: a method with a scenario 
 (system-map-geostack)=
 ## Zoom 3 · How GeoStack works
 
-GeoStack is not a package. It is a set of rules for where code lives and how pieces connect, applied to twenty-two libraries; this repository holds no package, pins every library as a submodule, holds the design and runs the experiments.
+GeoStack is not a package. It is a set of rules for where code lives and how pieces connect, applied to twenty-four libraries; this repository holds no package, pins every library as a submodule, holds the design and runs the experiments.
 
 1. **One concept, one home.** Structured linear algebra lives in gaussx and nowhere else, kernels in kernellib, discretisations in gridax and spectraldiffx; a model composes them ([ownership rules](overview.md#sec-ownership)).
 2. **Imports point down.** A library imports the layers below it, never above; `tests/test_dependency_graph.py` checks it, with a list of known violations that only shrinks.
@@ -160,7 +160,7 @@ GeoStack is not a package. It is a set of rules for where code lives and how pie
 | GeoModels | physics you simulate or invert | plumax, radtrax, sesmax |
 | GeoML | learning and inference | pyrox, kernellib, filterax, vardax, gauss_flows, geonnax |
 | GeoStack | data in and out, on two carriers (GeoTensor for observations, xarray for states) | pipekit, geotoolz, georeader |
-| GeoNumerics | structured numerics with no geography | gridax, spectraldiffx, geophysix, radiomax, diagnostix, tracerax |
+| GeoNumerics | structured numerics with no geography | gridax, meshax, spectraldiffx, geophysix, radiomax, diagnostix, tracerax |
 | Core | maths and plumbing every layer may use | gaussx, functax, argminax, integrix, pipekit's `Operator` |
 
 Every method is written three times over, each wrapping the one before, and the maths lives only in the innermost ring:

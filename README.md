@@ -28,7 +28,7 @@
 
 GeoStack takes Earth observations from raw telemetry to derived products:
 retrieval, gap-filling, data assimilation and extremes, with physics and
-machine learning in the same differentiable pipelines. It is twenty-two
+machine learning in the same differentiable pipelines. It is twenty-four
 libraries in four layers. This repository is their umbrella: the design,
 the experiments and the write-up. It has no package of its own; thin
 scripts and notebooks compose the libraries, Hydra configs hold every
@@ -99,6 +99,7 @@ walks a running example through each row, from detector counts to heatwave retur
 | | [georeader](https://github.com/spaceml-org/georeader) | Raster reading and the GeoTensor carrier (third-party, read-only here) |
 | **GeoNumerics** · structured numerics | [gaussx](https://github.com/jejjohnson/gaussx) | Structured linear algebra and Gaussian primitives on lineax |
 | | [gridax](https://github.com/jejjohnson/gridax) | Structured grids, land and ocean masks, and the finite-volume operators on them |
+| | [meshax](https://github.com/jejjohnson/meshax) | Triangle meshes of a sea or a sphere, and the finite-volume operators on them |
 | | [spectraldiffx](https://github.com/jejjohnson/spectraldiffx) | Pseudospectral differentiation, filters and PDE solvers |
 | | [geophysix](https://github.com/jejjohnson/geophysix) | Physical constants, the Earth's shape, its air and its sea water |
 | | [radiomax](https://github.com/jejjohnson/radiomax) | Observation geometry and radiometry |
@@ -141,7 +142,7 @@ run on both:
   <img alt="The repositories in five layer bands, with edges pointing down from each repository to those it depends on or imports" src="docs/images/overview/dependency_graph.svg" width="100%">
 </p>
 
-24 repositories, 56 packages and 92 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
+25 repositories, 57 packages and 96 dependencies between repositories, from each submodule's `pyproject.toml` and imports. Solid arrows are base dependencies or imports, dashed ones extras; an arrow a longer path implies is not drawn. Dev, docs and tutorial dependency groups are not library dependencies and are left out.
 
 <!-- dependency-graph:end -->
 
@@ -235,7 +236,7 @@ pixi task list              # every task
 
 ```
 geostack/
-├── references/   # the twenty-two libraries, one folder per layer (git submodules)
+├── references/   # the twenty-four libraries, one folder per layer (git submodules)
 ├── scripts/      # entry points; no local package
 ├── configs/      # Hydra configs, the settings of every run
 ├── dvc.yaml      # the pipeline

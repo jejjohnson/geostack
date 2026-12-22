@@ -966,7 +966,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
     { id: "pyrox-flows",   layer: "core",     tier: 0, today: "geoml",     ws: "pyrox", x: 0, y: 0, why: "pyrox-flows: NumPyro bridges for gauss_flows' flows (a distribution as a flow's base, a flow as a distribution, a flow-based SVI guide); a placeholder at 0.0.1" },
     { id: "manipy",        layer: "core",     tier: 1, today: "geoml",  x: 520, y: 560, why: "manifold alignment, dimensionality reduction and hyperspectral workflows on kernellib" },
     { id: "geophysix", layer: "numerics", tier: 0, today: "numerics", x: 330, y: 668, why: "constants, ellipsoid and sphere metrics, Coriolis, geodesics, thermodynamics, equations of state, column units" },
-    { id: "meshax", layer: "numerics", tier: 1, today: "outside", x: 640, y: 616, why: "triangle meshes of a sea or a sphere and conservative finite-volume operators on them, in one package on the array API as gridax is; its own repo, not yet a geostack submodule" },
+    { id: "meshax", layer: "numerics", tier: 1, today: "numerics", x: 640, y: 616, why: "triangle meshes of a sea or a sphere and conservative finite-volume operators on them, in one package on the array API as gridax is" },
     { id: "spectraldiffx", layer: "numerics", tier: 1, today: "numerics", x: 300, y: 616, why: "spectral and spherical-harmonic discretisations" },
     { id: "diagnostix", layer: "numerics", tier: 3, today: "outside", x: 300, y: 512, why: "diagnostics of geophysical fields on any array library: kinematics, columns, budgets, climatologies and anomalies, spectra, EOFs, skill scores; its own repo, not yet a geostack submodule" },
     { id: "radiomax", layer: "numerics", tier: 1, today: "numerics", x: 470, y: 616, why: "observation geometry, radiometry, empirical retrievals, SAR and altimetry corrections" },
@@ -1062,7 +1062,7 @@ header, .lead, .sub, .caption, footer, .rule, .obj, ol.decide, .notes { max-widt
 
   // [importer, imported]: stack-to-stack dependencies today: base dependencies, extras and
   // imports (lazy and guarded too), from scripts/dependency_graph.py over the submodules at
-  // geostack 4291b35 (14 December 2026); diagnostix from its repo at 52938bc, meshax from its repo at v0.1.0. gaussx's three
+  // geostack 4291b35 (14 December 2026); diagnostix from its repo at 52938bc, meshax at v0.1.0. gaussx's three
   // packages and gauss_flows' two are drawn as one node each; sesmax-experiment and
   // sesmax-testing (the run harness and test helpers) are left out
   const EDGES = [

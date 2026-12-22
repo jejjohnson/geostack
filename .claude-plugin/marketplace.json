@@ -101,6 +101,19 @@
       ]
     },
     {
+      "name": "meshax",
+      "source": {
+        "source": "git-subdir",
+        "url": "jejjohnson/meshax",
+        "path": "plugins/meshax"
+      },
+      "description": "Triangle meshes and finite-volume operators on meshax (coasts, dual cells, transport, the cotangent Laplacian, Helmholtz solves) instead of hand-written edge tables and flux loops.",
+      "dependencies": [
+        "functax",
+        "gaussx"
+      ]
+    },
+    {
       "name": "pyrox",
       "source": {
         "source": "git-subdir",

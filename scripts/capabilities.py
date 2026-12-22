@@ -103,6 +103,7 @@ UPSTREAM_BLURB: dict[str, str] = {
     "gaussx-linalg": "Structured linear operators, solves and strategies on lineax.",
     "gaussx-infer": "Gaussian inference: densities, GPs, state space, ensembles.",
     "gridax": "Structured grids, masks and the finite-volume operators on them.",
+    "meshax": "Triangle meshes and the finite-volume operators on them.",
     "spectraldiffx": "Pseudospectral differentiation, filters and PDE solvers.",
     "functax": "Function approximation: bases, quadrature rules, interpolation.",
     "argminax": "Optimisation with uncertainty at the minimum: solvers, curvature.",
@@ -157,6 +158,7 @@ NUMERICS: dict[str, list[str]] = {
             )
         ),
     ],
+    "meshax": ["meshax", "meshax.build", "meshax.solvers"],
     "spectraldiffx": ["spectraldiffx"],
     # functax, argminax and integrix export only their errors at the top
     # level, so their public submodules are listed
@@ -475,7 +477,35 @@ _NN_LAYER = (
     "pyrox_nn's layer is a PyroxModule around geonnax's layer of the same name,"
     " with priors on its weights"
 )
+_MESH_TWIN = (
+    "meshax's on a triangle mesh beside gridax's on a C-grid: the same operation,"
+    " named alike because the two libraries are twins"
+)
 ALLOWED_SHARED_NAMES: dict[str, str] = {
+    "Centred": _MESH_TWIN,
+    "Dirichlet": _MESH_TWIN,
+    "Outflow": _MESH_TWIN,
+    "Upwind": _MESH_TWIN,
+    "Wall": _MESH_TWIN,
+    "advect": _MESH_TWIN,
+    "area_mean": _MESH_TWIN,
+    "area_sum": _MESH_TWIN,
+    "curl": (
+        "meshax's on a triangle mesh, gridax's on a C-grid and kernellib's on a kernel"
+    ),
+    "diffuse": _MESH_TWIN,
+    "helmholtz_operator": _MESH_TWIN,
+    "LeastSquares": (
+        "meshax's rule for a gradient at a vertex beside sesmax_experiment.problem's"
+        " least-squares method"
+    ),
+    "GeometryError": (
+        "functax, meshax and sesmax_ocean each raise their own GeometryError, a"
+        " subclass of the library's base error"
+    ),
+    "icosphere": (
+        "meshax's wraps the arrays of functax.geometry's icosphere in a TriMesh"
+    ),
     "effective_sample_size": (
         "diagnostix.skill's of a correlated series beside integrix.expect's of"
         " importance weights"
@@ -616,7 +646,7 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
         " catch one library's failures without the others'."
     ),
     "MissingExtraError": (
-        "functax and argminax each raise their own MissingExtraError, naming"
+        "functax, argminax and meshax each raise their own MissingExtraError, naming"
         " the extra of that library to install."
     ),
     "GaussianRegressionHead": (
@@ -716,7 +746,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         "SphericalHarmonicTransform": "spherical harmonics, geonnax and spectraldiffx",
         "Wendland": _FX_KERNELS,
         "combine": "gridax's on fields beside pipekit_array's on named carriers",
-        "curl": "gridax's on a C-grid beside kernellib's on a kernel",
         "funk_hecke_coefficients": (
             "pyrox-gp's deprecated copy forwards to kernellib's; it goes when pyrox"
             " removes it"
@@ -742,7 +771,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
             "pyrox_lgm's Gaussian likelihood beside sesmax_param.priors'"
             " diagonal Gaussian prior of a leaf (sesmax#433)"
         ),
-        "GeometryError": _SESMAX_ERRORS,
         "InstrumentSpec": _PORTED,
         "ModelOp": "geoops' ModelOp beside sesmax_core.operators' ModelOp",
         "PosteriorCovariance": (

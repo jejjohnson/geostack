@@ -15,7 +15,7 @@ geostack also publishes a Claude Code plugin for every repository of the stack (
 | Layer | `references/…` | Libraries | pixi environment | Capability index |
 |---|---|---|---|---|
 | GeoStack | `geostack/` | pipekit, geotoolz (holds xrtoolz too), georeader | every environment (`default`) | [`capabilities.md`](docs/api/capabilities.md) |
-| GeoNumerics | `numerics/` | gaussx, functax, argminax, integrix, geophysix, spectraldiffx, gridax, radiomax, diagnostix, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
+| GeoNumerics | `numerics/` | gaussx, functax, argminax, integrix, geophysix, spectraldiffx, gridax, meshax, radiomax, diagnostix, tracerax | `numerics` | [`capabilities_numerics.md`](docs/api/capabilities_numerics.md) |
 | GeoML | `geoml/` | geonnax, kernellib, filterax, vardax, gauss_flows, pyrox, manipy, rbig | `geoml` | [`capabilities_geoml.md`](docs/api/capabilities_geoml.md) |
 | GeoModels | `geomodels/` | plumax, radtrax, sesmax | `geomodels` | [`capabilities_geomodels.md`](docs/api/capabilities_geomodels.md) |
 
