@@ -579,6 +579,7 @@ geotoolz and xrtoolz share the same pipekit operator algebra, and only the carri
 | `gaussx` | Structured linear algebra, Gaussian primitives, exponential family; wraps lineax and matfree |
 | `spectraldiffx` | Pseudospectral differentiation, filters, PDE solvers |
 | `gridax` | Structured grids, land and ocean masks, and the finite-volume operators on them |
+| `meshax` | Triangle meshes of a sea or a sphere, and the finite-volume operators on them |
 
 This layer is pure math with no domain knowledge, and all of it is `eqx.Module`-based, jittable and JAX-traceable. See the [gaussx example](#ex-gaussx).
 :::

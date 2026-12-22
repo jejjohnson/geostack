@@ -83,6 +83,7 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | plumax | 7 | 4 | 0 | 1 | 0 | 0 | 1 | 1 |
 | pyrox-nn | 7 | 6 | 1 | 0 | 0 | 0 | 0 | 0 |
 | spectraldiffx | 7 | 7 | 0 | 0 | 0 | 0 | 0 | 0 |
+| meshax | 6 | 2 | 4 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-core | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | manipy-jax | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-ocean | 3 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -311,6 +312,7 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | plumax | Structures and primitives | Gaussians (1); Quadrature (1); Inference and ensembles (1) |
 | pyrox-nn | Structures and primitives | Strategies (1) |
 | spectraldiffx | Structures and primitives |  |
+| meshax | Strategies (subclasses `AbstractSolveStrategy`) | Structures and primitives (2) |
 | sesmax-core | Strategies |  |
 | manipy-jax | Structures and primitives |  |
 | sesmax-ocean | Strategies |  |

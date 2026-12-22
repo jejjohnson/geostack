@@ -78,6 +78,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | pyrox-lgm | 5 | 3 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-array | 3 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-core | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 |
+| meshax | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | radtrax | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
 | xrtoolz-ops | 1 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- shelf:uses:end -->
@@ -106,6 +107,7 @@ The five small modules share one skill: each is a few functions, and a task that
 | pyrox-lgm | Geometry | Interp (2) |
 | geotoolz-array | Geometry |  |
 | sesmax-core | Interp |  |
+| meshax | none | Geometry (1) |
 | radtrax | none | Basis (1) |
 | xrtoolz-ops | none | Errors (1) |
 <!-- shelf:cards:end -->

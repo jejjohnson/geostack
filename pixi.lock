@@ -3256,6 +3256,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -3723,6 +3724,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -4259,6 +4261,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -4735,6 +4738,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -7387,6 +7391,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -7835,6 +7840,7 @@ environments:
       - pypi: ./references/numerics/geophysix
       - pypi: ./references/numerics/gridax/packages/gridax
       - pypi: ./references/numerics/integrix
+      - pypi: ./references/numerics/meshax
       - pypi: ./references/numerics/radiomax
       - pypi: ./references/numerics/spectraldiffx
       - pypi: ./references/numerics/tracerax
@@ -37730,6 +37736,23 @@ packages:
   - diffrax>=0.7.2,<0.8
   - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.15
   - gaussx-infer @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
+  requires_python: '>=3.12'
+- pypi: ./references/numerics/meshax
+  name: meshax
+  requires_dist:
+  - numpy>=2.0
+  - einx>=0.4.3
+  - jaxtyping>=0.3
+  - geophysix @ git+https://github.com/jejjohnson/geophysix@v0.0.14
+  - pipekit-ops @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-ops
+  - pipekit-array[numpy,compat] @ git+https://github.com/jejjohnson/pipekit@pipekit-ops-v0.4.2#subdirectory=packages/pipekit-array
+  - jax>=0.10 ; extra == 'jax'
+  - jaxlib>=0.10 ; extra == 'jax'
+  - equinox>=0.13.8 ; extra == 'jax'
+  - lineax>=0.1.1 ; extra == 'jax'
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg ; extra == 'jax'
+  - functax[jax] @ git+https://github.com/jejjohnson/functax@v0.0.18 ; extra == 'jax'
+  - scipy>=1.14 ; extra == 'scipy'
   requires_python: '>=3.12'
 - pypi: ./references/numerics/radiomax
   name: radiomax

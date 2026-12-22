@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.1, gaussx-infer 0.11.1, gridax 0.4.6, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.2, integrix 0.0.18, geophysix 0.0.13, radiomax 0.0.18, diagnostix 0.0.13, tracerax 0.2.1.
+Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.1, gaussx-infer 0.11.1, gridax 0.4.6, meshax 0.1.0, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.2, integrix 0.0.18, geophysix 0.0.13, radiomax 0.0.18, diagnostix 0.0.13, tracerax 0.2.1.
 
 ## Upstream: `gaussx-sketch`
 
@@ -323,7 +323,7 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `ensemble_kalman_gain` | function | Kalman gain from an ensemble and its image in observation space. |
 | `ensemble_rts_step` | function | One backward step of the ensemble Rauch-Tung-Striebel smoother. |
 | `ep_tilted_moments` | function | Moments of the scalar EP tilted distribution, elementwise over a batch. |
-| `etkf_analysis` | function | ETKF analysis ensemble, without forming the (\|ℰ\|, \|ℰ\|) transform. |
+| `etkf_analysis` | function | ETKF analysis ensemble, without forming the (N_ℰ, N_ℰ) transform. |
 | `etkf_transform` | function | Ensemble Transform Kalman Filter (ETKF) analysis weights. |
 | `expectation_to_mean_chol` | function | Mean μ and Cholesky factor of Σ from the expectation parameters. |
 | `expectation_to_natural` | function | Natural parameters (Λ μ, −½ Λ) from the expectation parameters. |
@@ -790,6 +790,86 @@ Structured grids, masks and the finite-volume operators on them.
 | `staggered_average` | function | The staggered average (point-value interpolation) of ``h`` along ``axis``. |
 | `staggered_difference` | function | The staggered first difference of ``h`` along ``axis``, no metric applied. |
 | `weno_stencils` | function | The full stencil of WENO of ``order`` and its sub-stencils, as offsets. |
+
+## Upstream: `meshax`
+
+Triangle meshes and the finite-volume operators on them.
+
+### `meshax`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BarthJespersen` | class | The strict limiter: φ = min(1, Δ_max / Δ). |
+| `BoundaryError` | class | A boundary condition names an unknown tag, or does not fit the operator. |
+| `Centred` | class | The mean of the two sides: x̂_e = ½ (x_minus + x_plus). |
+| `Dirichlet` | class | A known value outside: the flow carries it in, and the inside value out. |
+| `DualRule` | class | Where the centre of a cell is, and how its area is shared by its vertices. |
+| `EdgeCondition` | class | The condition on the boundary edges of one tag. |
+| `GeometryError` | class | A size or an angle of the mesh rules out what was asked of it. |
+| `GradientRule` | class | How the gradient vector of a control volume is found from its neighbours. |
+| `GreenGauss` | class | The gradient from the values on the faces, by the divergence theorem. |
+| `LeastSquares` | class | The gradient that fits the neighbours best, the near ones counting more. |
+| `Limiter` | class | How far a gradient may take a face value away from the volume's own. |
+| `MedianDual` | class | Centroids, and a third of each cell to each of its vertices. |
+| `MeshError` | class | The triangles do not form a valid mesh, or a table has the wrong shape. |
+| `MeshGeometry` | class | The metric of a mesh: every size an operator divides or multiplies by. |
+| `MeshQuality` | class | A report on the shape of a mesh, from `quality`. |
+| `MeshaxError` | class | Base class for every exception raised by ``meshax``. |
+| `MissingExtraError` | class | A name needs an optional dependency that is not installed. |
+| `Muscl` | class | The upwind value, moved to the face along a limited gradient. |
+| `Outflow` | class | The flow carries the value inside, in both directions: no gradient. |
+| `Reconstruction` | class | Which value of the field a face carries. |
+| `SolverError` | class | An elliptic problem has no unique solution, or a solver cannot take it. |
+| `TriMesh` | class | A triangle mesh as data: where the vertices are and what touches what. |
+| `Unlimited` | class | No limit: second order everywhere, with overshoots at a front. |
+| `Upwind` | class | The value on the side the flow comes from. |
+| `Venkatakrishnan` | class | A smooth limiter, which behaves better under automatic differentiation. |
+| `VoronoiDual` | class | Circumcentres, and to each vertex the points of the cell nearest to it. |
+| `Wall` | class | Nothing crosses: the coast, and the condition of a tag that has none. |
+| `advect` | function | The rate of change of a field that a current carries, −∇·(v x). |
+| `area_flux_from_streamfunction` | function | The area flux of a non-divergent current through every edge. |
+| `area_mean` | function | The area-weighted mean of a field, ∑ w x / ∑ w. |
+| `area_sum` | function | The integral of a field over the mesh, ∑ w x. |
+| `boundary_loops` | function | The closed walks round the boundary, one per coastline. |
+| `cell_centroids` | function | The mean of the three corners of each cell, s_c = (1/3) ∑_{v∈c} s_v. |
+| `cell_gradient` | function | The gradient vector in every cell of a field at the vertices. |
+| `clean` | function | The largest basin of a mesh, without vertices that pinch it. |
+| `courant_number` | function | The part of a control volume that the flow replaces in one time step. |
+| `curl` | function | The circulation round every control volume, per unit area. |
+| `diffuse` | function | The rate of change of a field that diffuses, ∇·(κ ∇x). |
+| `divergence` | function | The net outflow from every control volume, per unit area. |
+| `dual_flux_from_streamfunction` | function | The area flux of a non-divergent current through every dual face. |
+| `from_triangles` | function | A mesh from its vertices and triangles, with every table derived. |
+| `gradient` | function | The derivative of a field across every face, between two control volumes. |
+| `icosphere` | function | The subdivided icosahedron on a sphere, from `functax.geometry.icosphere`. |
+| `laplacian` | function | The Laplacian of a field, with no gradient across the boundary. |
+| `plane_geometry` | function | The metric of a mesh on the plane. |
+| `quality` | function | The angles, signs and sizes that say if a mesh suits a model. |
+| `reconstruct` | function | The value of a field on every face, as a scheme sees it. |
+| `select_cells` | function | The part of a mesh made of some of its cells, such as those in the sea. |
+| `sphere_geometry` | function | The metric of a mesh on a sphere. |
+| `stiffness_apply` | function | The stiffness matrix times a vertex field, without building the matrix. |
+| `tag_edges` | function | The mesh with some of its boundary edges given another tag. |
+
+### `meshax.build`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Graded` | class | A spacing that is fine near the coast and coarse away from it. |
+| `lattice` | function | The points of nested equilateral lattices that follow a spacing. |
+| `smooth` | function | The mesh with every interior vertex moved towards the middle of its neighbours. |
+| `triangulate` | function | The Delaunay triangulation of points on the plane, from SciPy. |
+
+### `meshax.solvers`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `EllipticOperator` | class | The matrix G + W k² on the vertices whose value is not given. |
+| `HostLU` | class | An exact solve on the CPU, by SciPy's sparse LU behind a callback. |
+| `helmholtz_operator` | function | The operator −∇² + k² in its weak form, with the conditions of the tags. |
+| `solve_helmholtz` | function | Solve (G + W k²) ψ = b, with ψ given on the Dirichlet tags. |
+| `solve_poisson` | function | Solve G ψ = b, with ψ given on the Dirichlet tags. |
+| `stiffness_operator` | function | The operator −∇² in its weak form, with the conditions of the tags. |
 
 ## Upstream: `spectraldiffx`
 

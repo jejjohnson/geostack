@@ -566,7 +566,7 @@ Referee: sesmax-ocean QG and shallow-water twins. Readers: CMEMS in xrtoolz-prod
 - The repos were decided on 14 December 2026 (gaussx, functax, pipekit, inferax, pyrox, geonumerix, geotoolz, geomodels, geobench) and the layer map shows them; the libraries are all still separate repos today.
 - GeoBench has no repo yet; its preliminary code is in pipekit (pipekit-evaluate, pipekit-experiment).
 - geoapps was last touched on 8 October: four packages at 0.0.1, before the six apps were decided.
-- xrcf is designed but has no code. meshax is not a geostack submodule yet.
+- xrcf is designed but has no code.
 - somax and the standalone geocatalog are superseded but neither is archived; geonumerix is an empty template.
 - gaussx is four packages and gauss_flows two, each drawn as one node on the layer map.
 - There is no visualisation library: plotting lives in geoops.viz and diagnostix.

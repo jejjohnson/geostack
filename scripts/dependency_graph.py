@@ -64,6 +64,7 @@ TIERS: dict[str, dict[str, int]] = {
         "geophysix": 0,
         "spectraldiffx": 0,
         "gridax": 1,
+        "meshax": 1,
         "radiomax": 1,
         "diagnostix": 2,
         "tracerax": 2,
@@ -107,7 +108,7 @@ TIER_ROLES = {
     ),
     "numerics": (
         "physical facts about the Earth, and spectral methods",
-        "grids and finite volume, and observation geometry and radiometry",
+        "grids, meshes and finite volume, and observation geometry and radiometry",
         "Lagrangian particles, and diagnostics of fields",
     ),
     "geostack": (

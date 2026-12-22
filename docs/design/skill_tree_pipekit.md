@@ -73,6 +73,7 @@ pipekit is seven packages with seven different jobs, and nine packages in the st
 | geophysix | 6 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0 |
 | geotoolz-patcher | 6 | 2 | 0 | 0 | 1 | 0 | 0 | 3 | 0 | 0 |
 | sesmax-testing | 6 | 0 | 0 | 0 | 5 | 0 | 1 | 0 | 0 | 0 |
+| meshax | 5 | 0 | 0 | 0 | 5 | 0 | 0 | 0 | 0 | 0 |
 | tracerax | 5 | 1 | 0 | 0 | 4 | 0 | 0 | 0 | 0 | 0 |
 | sesmax-core | 4 | 2 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 |
 | radtrax | 3 | 1 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -142,6 +143,7 @@ That is two structures, one primitive, two strategies, one model, four steps, te
 | geophysix | Named arrays |  |
 | geotoolz-patcher | Operators and composition (subclasses `Operator`); Training (subclasses `TrainingDataset`) | Named arrays (1) |
 | sesmax-testing | Named arrays; JAX bridge (subclasses `JaxOperator`) |  |
+| meshax | Named arrays |  |
 | tracerax | Named arrays | Operators and composition (1) |
 | sesmax-core | Operators and composition (subclasses `Operator`); JAX bridge (subclasses `JaxOperator`) |  |
 | radtrax | Operators and composition (subclasses `Operator`) | Recipes as data (2) |
