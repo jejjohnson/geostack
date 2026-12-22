@@ -2,7 +2,7 @@
 title: Dependency graph
 subtitle: How the stack's repositories depend on one another, and the rules that keep the graph acyclic
 short_title: Dependency graph
-description: The dependency graph between the twenty-one repositories geostack builds on, read from each submodule's pyproject.toml and imports, with the rules every repository follows so the graph stays acyclic, and the places it breaks them today.
+description: The dependency graph between the repositories geostack builds on, read from each submodule's pyproject.toml and imports, with the rules every repository follows so the graph stays acyclic, and the places it breaks them today.
 keywords:
   - dependency graph
   - circular dependencies
@@ -17,7 +17,7 @@ numbering:
 
 +++ {"part": "abstract"}
 
-geostack builds on twenty-one repositories in four layers. This page draws how
+geostack builds on repositories in four layers. This page draws how
 they depend on one another, from what each library declares (base
 dependencies and extras) and what its code actually imports (including
 lazy, `try`-guarded and type-checking-only imports). It then states eight
