@@ -54,11 +54,15 @@ Every part and notebook on this page carries a level and a role, and a notebook 
 Level 1 is the whole of it, level 2 opens one piece, and level 3 opens one piece of that.
 The levels cross the libraries: pyrox holds levels 1 to 3, and gaussx and kernellib start at level 3, because each of their parts opens something a pyrox notebook takes as given.
 
-**The role is the job a piece does for the entry above it**, in the grammar of the role ladder: a noun is what the method acts on, a verb is what is done, an adverb is how, a noun phrase holds the answer, and a sentence is the whole method.
+**The role is the job a piece does for the entry above it**, in the grammar of the role ladder: a noun is what the method acts on, an adjective is a property of that noun, a verb is what is done, an adverb is how, a noun phrase holds the answer, and a sentence is the whole method.
 It is relative, so the spectral form is an adverb in pyrox (how the Gaussian is stored), whereas the circulant matrix behind it is a noun in gaussx.
 
+An adjective is an assumption that makes a method cheap or valid.
+The covariance of sea-surface height on a full grid is the noun, and "separable in space and time" is the adjective that lets pyrox 4.00 solve it with two small eigendecompositions.
+We use it only where the property is what the notebook teaches.
+
 Some entries do not fit, and we left them that way.
-**Mixed** marks an entry that bundles several roles, such as pyrox 3.02, which pairs uneven noise (a noun) with batching (an adverb).
+**Mixed** marks an entry that bundles several roles, such as pyrox 3.02, which pairs uneven noise (an adjective) with batching (an adverb), and gaussx 1.00, which pairs operators (nouns) with their tags (adjectives).
 kernellib Parts 4, 5, 6 and 10 have no level here: kernel ridge, kernel statistics, embeddings and density estimation are methods of their own, each with its own level 1.
 
 **What you call is the main object you import, and its rung on the same ladder.**
@@ -77,6 +81,7 @@ gaussx 2.00 is a noun (a block-tridiagonal precision), but what you import is `s
 | setup | builds a structure or a model's state once, beside the ladder | none |
 
 No notebook is a recipe yet, because each one calls the pieces directly.
+An adjective has no rung, because you import the object that has the property, not the property itself.
 A dash means that the row names no code yet, or that its source is not in these libraries.
 
 The numbers are this page's own, from 8 December.
@@ -104,7 +109,7 @@ L3  ◐ verb         primitive  │   │   ├── 3.01  Predictive checks an
 L3  ○ mixed                   │   │   ├── 3.02  Heteroscedastic noise and batch GPs with vmap
 L3  ◐ mixed        strategy   │   │   └── 3.03  Solvers at scale, derivative observations and operator observations
 L2    adverb                  │   ├── 4  The moment form with structure: grids and Kronecker
-L3  ◐ noun         structure  │   │   ├── 4.00  Kronecker GPs on grids and their marginal likelihood
+L3  ◐ adjective    structure  │   │   ├── 4.00  Kronecker GPs on grids and their marginal likelihood
 L3  ◐ noun         structure  │   │   └── 4.01  Kronecker plus low rank, additive space-time and KISS-GP
 L2    adverb                  │   ├── 5  The precision form: GMRFs and SPDEs
 L3  ◐ verb         model      │   │   ├── 5.00  A GP in precision form: conditioning by addition, and the SPDE Matérn on a mesh
@@ -171,7 +176,7 @@ L4  ○ verb                    │   │   ├── 8.00  Variograms, fitted a
 L4  ✓ noun         structure  │   │   └── 8.01  Great-circle and sphere kernels, anisotropy, tapering and localisation
 L3    noun                    │   ├── 9  Derivatives and vector fields
 L4  ○ noun                    │   │   ├── 9.00  Derivative kernels and sensitivity
-L4  ○ noun                    │   │   └── 9.01  Curl-free, divergence-free and Helmholtz kernels
+L4  ○ adjective               │   │   └── 9.01  Curl-free, divergence-free and Helmholtz kernels
                               │   └── 10 Density
     ○                         │       └── 10.00  Kernel density estimation
                               └── gaussx: the Gaussian and its four forms as linear algebra (21)
@@ -181,7 +186,7 @@ L4  ◐ verb         model          │   ├── 0.01  Parameterisations, Bay
 L4  ◐ verb                        │   ├── 0.02  Sampling structured Gaussians and covariance updates
 L4  ◐ verb         primitive      │   └── 0.03  Numerics: Cholesky, differentiating a solve, jitter and stable distances
 L3    noun                        ├── 1  Operators of the moment form: dense, Kronecker and low rank
-L4  ◐ noun         structure      │   ├── 1.00  Operators, tags and lazy algebra
+L4  ◐ mixed        structure      │   ├── 1.00  Operators, tags and lazy algebra
 L4  ◐ noun         structure      │   ├── 1.01  Kronecker sums and eigendecompositions
 L4  ◐ noun         setup          │   ├── 1.02  Woodbury and masked operators
 L4  ◐ noun                        │   └── 1.03  Matrix-free operators and randomised linear algebra
@@ -302,7 +307,7 @@ The maths and the code are learnt together from here on, and the Bayesian-NN par
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kronecker GPs on grids and their marginal likelihood | noun | `Kronecker` (structure) | 4.1, 4.5 | port G `gp_2d_grid` | K_x ⊗ K_t, Roth's lemma, Kronecker marginal likelihood |
+| 00 | Kronecker GPs on grids and their marginal likelihood | adjective | `Kronecker` (structure) | 4.1, 4.5 | port G `gp_2d_grid` | K_x ⊗ K_t, Roth's lemma, Kronecker marginal likelihood |
 | 01 | Kronecker plus low rank, additive space-time and KISS-GP | noun | `Kronecker` (structure) | 4.2, 4.3, 4.4, 4.6 | port G `structured_gp` + new | Kronecker + low rank, sums of Kroneckers, trend + seasonal; interpolation weights onto a grid, structured matvec; P explainer `averaging_kernel_kiss_gp` exists |
 
 (tutorials-gp-pyrox-5)=
@@ -630,7 +635,7 @@ kernellib holds the moment form's object, the kernel, and the first bridge, from
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
 | 00 | Derivative kernels and sensitivity | noun | — | — | new | cross-covariances of f and ∇f, sensitivity |
-| 01 | Curl-free, divergence-free and Helmholtz kernels | noun | — | 2.15 | new | curl-free, divergence-free, Helmholtz decomposition |
+| 01 | Curl-free, divergence-free and Helmholtz kernels | adjective | — | 2.15 | new | curl-free, divergence-free, Helmholtz decomposition |
 
 (tutorials-gp-kernellib-10)=
 ### Part 10 · Density
@@ -681,7 +686,7 @@ gaussx teaches the Gaussian itself, then the operators of each form in the same 
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Operators, tags and lazy algebra | noun | `Kronecker` (structure) | 1.1, 1.2 | port G `operator_zoo`, G `basics`, R `lazy_algebra` | tags, isinstance dispatch, bring-your-own operator; Sum, Scaled, Product operators |
+| 00 | Operators, tags and lazy algebra | mixed | `Kronecker` (structure) | 1.1, 1.2 | port G `operator_zoo`, G `basics`, R `lazy_algebra` | tags, isinstance dispatch, bring-your-own operator; Sum, Scaled, Product operators |
 | 01 | Kronecker sums and eigendecompositions | noun | `Kronecker` (structure) | 1.3, 1.8 | port R, G `kronecker_eigen` | additive against superposed structure; Q_A ⊗ Q_B, Λ_A ⊗ Λ_B |
 | 02 | Woodbury and masked operators | noun | `low_rank_plus_diag` (setup) | 1.9, 1.6 | port G `woodbury_solve`, R `masked_operator` | SMW identity, determinant lemma, the low-rank form; missing data on structured grids |
 | 03 | Matrix-free operators and randomised linear algebra | noun | — | 1.13, 1.20 | port R `implicit_kernel` + new, on gaussx-sketch | nested vmap matvec, cross-kernel operator; randomised range finders, sketching |
