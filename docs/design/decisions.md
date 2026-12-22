@@ -155,7 +155,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| OP-O1 | Observation and sensor kernels in geoops; state-domain kernels (MLD, budgets) in xrops, which never re-implements a geoops kernel | decided 22 Oct 2026 |
+| OP-O1 | Observation and sensor kernels in geoops; state-domain kernels (MLD, budgets) in xrops, which never re-implements a geoops kernel | decided 22 Oct 2026; its state-domain half **superseded** 21 Dec 2026 by PL-Q12: those kernels live in the numerics libraries |
 | OP-O2 | One named-dims einx bridge in pipekit-array `[einx]`; geoops keeps only `SpatialPool` | decided 29 Oct 2026 |
 | OP-O3 | `to_rows` / `from_rows` plus one scikit-learn `Estimator` in pipekit-array `[sklearn]` | decided 29 Oct 2026 |
 | OP-O4 | Lifting is `xrops.lift(op, dim=...)`; geoops has no `[xarray]` extra | decided 22 Oct 2026 |
@@ -185,13 +185,13 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | PL-Q3 | The reader's name: `xrproducts` | decided 29 Oct 2026 |
 | PL-Q4 | How to split `xrtoolz.geo` | decided 29 Oct 2026 |
 | PL-Q5 | No shims: old import paths are removed outright | decided 29 Oct 2026 |
-| PL-Q6 | State-physics families stay in xrops | decided 22 Oct 2026 (OP-O1) |
+| PL-Q6 | State-physics families stay in xrops | decided 22 Oct 2026 (OP-O1), narrowed 21 Dec 2026 by PL-Q12: they stay as operators, without kernels |
 | PL-Q7 | geoproducts or xrproducts, by what one read returns | decided 29 Oct 2026 |
 | PL-Q8 | `load_states` stays in geocatalog | decided 29 Oct 2026 |
 | PL-Q9 | Points: a CF DSG `Dataset` on the labeled side, `GeoPoints` on the array side | `GeoPoints` decided; DSG open |
 | PL-Q10 | One workspace: xrtoolz's packages join geotoolz | decided 13 Nov 2026 |
 | PL-Q11 | One products package for both lanes (see PD) | open |
-| PL-Q12 | xrops as the xarray layer (see XR) | open |
+| PL-Q12 | xrops as the xarray layer (see XR): new maths goes straight into the numerics libraries | decided 21 Dec 2026 (geostack #159) |
 
 ## Products (PD)
 
@@ -211,10 +211,10 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| XR-D1 | Duplicates of geoops and functax go first | open (PL-Q12) |
-| XR-D2 | Kernels split into array modules inside xrops, run through `KernelOp` | open (PL-Q12) |
-| XR-D3 | Kernels move down when their library exists | open (PL-Q12) |
-| XR-D4 | xrops keeps the work that needs labels | open (PL-Q12) |
+| XR-D1 | Duplicates of geoops and functax go first | decided 21 Dec 2026 (geostack #159) |
+| XR-D2 | Kernels split into array modules inside xrops, run through `KernelOp` | dropped 21 Dec 2026 (geostack #159): the libraries exist, so there is no stage inside xrops |
+| XR-D3 | Kernels live in the numerics library that owns them | decided 21 Dec 2026 (geostack #159) |
+| XR-D4 | xrops keeps the work that needs labels | decided 21 Dec 2026 (geostack #159) |
 | XR-Q1 | An xrops operator only when it adds label work | open |
 | XR-Q2 | The morphology backend | open |
 | XR-Q3 | Where the spherical metric lives | open |
@@ -224,7 +224,7 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 
 | ID | Decision or question | Status |
 | --- | --- | --- |
-| SL-O1 | Ocean and atmosphere diagnostics: option D (xrops L1 and L2; model closure to esmax; products to xrproducts) | decided 29 Oct 2026 |
+| SL-O1 | Ocean and atmosphere diagnostics: option D (xrops L1 and L2; model closure to esmax; products to xrproducts) | decided 29 Oct 2026; the xrops L1 part **superseded** 21 Dec 2026 by PL-Q12 |
 | SL-O2 | Carrier code behind `[geo]` and `[xarray]` extras (`esmax-core[geo]`) | open |
 | SL-O3 | CH₄ column physics: L1 in radtrax, xarray operators behind `radtrax[xarray]` | open |
 | SL-O4 | A `plumax.runs` module per model for L3 runs | open |
