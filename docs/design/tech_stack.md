@@ -19,7 +19,7 @@ Every library in the stack, read from its repository today: its layer, the repo 
 (design-tech-stack-glance)=
 ## The stack at a glance
 
-Six layers. The rule is that a library imports only from its own layer or the ones above it on this page; three Core libraries break it today (see the loose ends). Twenty-three libraries have code; GeoBench and meshax are planned. Tap a chip for its card.
+Six layers. The rule is that a library imports only from its own layer or the ones above it on this page; three Core libraries break it today (see the loose ends). Twenty-four libraries have code, meshax since 22 December 2026; GeoBench is planned. Tap a chip for its card.
 
 (fig-design-tech-stack-layers)=
 ::::{div}
@@ -31,7 +31,7 @@ Six layers. The rule is that a library imports only from its own layer or the on
 <div class="gs-ts-down">↓ used by</div>
 <div class="gs-ts-layer gs-co-inv"><span class="gs-ts-lname">Core</span><span class="gs-ts-lsub">maths and plumbing that know no geography</span><div class="gs-ts-chips"><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-gaussx">gaussx <span class="gs-ts-ver">0.11</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-functax">functax <span class="gs-ts-ver">0.0.18</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-integrix">integrix <span class="gs-ts-ver">0.0.18</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-kernellib">kernellib <span class="gs-ts-ver">0.0.24</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-geonnax">geonnax <span class="gs-ts-ver">0.2</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-pipekit">pipekit <span class="gs-ts-ver">0.3</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-argminax">argminax <span class="gs-ts-ver">0.1.2</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-filterax">filterax <span class="gs-ts-ver">0.0.10</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-vardax">vardax <span class="gs-ts-ver">0.5.1</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-gauss_flows">gauss_flows <span class="gs-ts-ver">0.3</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-manipy">manipy <span class="gs-ts-ver">0.1.1</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-pyrox">pyrox <span class="gs-ts-ver">0.3</span></a></div></div>
 <div class="gs-ts-down">↓ used by</div>
-<div class="gs-ts-layer gs-co-dif"><span class="gs-ts-lname">GeoNumerics</span><span class="gs-ts-lsub">geophysical maths on plain arrays</span><div class="gs-ts-chips"><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-geophysix">geophysix <span class="gs-ts-ver">0.0.13</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-gridax">gridax <span class="gs-ts-ver">0.4.6</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-spectraldiffx">spectraldiffx <span class="gs-ts-ver">0.1.3</span></a><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-diagnostix">diagnostix <span class="gs-ts-ver">0.0.13</span></a><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-radiomax">radiomax <span class="gs-ts-ver">0.0.17</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-tracerax">tracerax <span class="gs-ts-ver">0.2.1</span></a><a class="gs-ts-chip gs-ts-s-planned" href="#design-tech-stack-lib-meshax">meshax</a></div></div>
+<div class="gs-ts-layer gs-co-dif"><span class="gs-ts-lname">GeoNumerics</span><span class="gs-ts-lsub">geophysical maths on plain arrays</span><div class="gs-ts-chips"><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-geophysix">geophysix <span class="gs-ts-ver">0.0.13</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-gridax">gridax <span class="gs-ts-ver">0.4.6</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-spectraldiffx">spectraldiffx <span class="gs-ts-ver">0.1.3</span></a><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-diagnostix">diagnostix <span class="gs-ts-ver">0.0.13</span></a><a class="gs-ts-chip gs-ts-s-early" href="#design-tech-stack-lib-radiomax">radiomax <span class="gs-ts-ver">0.0.17</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-tracerax">tracerax <span class="gs-ts-ver">0.2.1</span></a><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-meshax">meshax <span class="gs-ts-ver">0.1</span></a></div></div>
 <div class="gs-ts-down">↓ used by</div>
 <div class="gs-ts-layer gs-co-comp"><span class="gs-ts-lname">GeoStack</span><span class="gs-ts-lsub">the geotoolz repo: carriers, real data, operators on both lanes</span><div class="gs-ts-chips"><a class="gs-ts-chip gs-ts-s-released" href="#design-tech-stack-lib-geotoolz">geotoolz <span class="gs-ts-ver">0.14</span></a></div></div>
 <div class="gs-ts-down">↓ used by</div>
@@ -60,7 +60,7 @@ Today every library is its own repository, most of them uv workspaces with sever
 | **pipekit** | Core · orchestrate | [pipekit](#design-tech-stack-lib-pipekit) 0.3 | already one repo |
 | **inferax** | Core · fit | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [manipy](#design-tech-stack-lib-manipy) 0.1.1 | the one new repo in Core; inherits optimistix |
 | **pyrox** | Core · fit | [pyrox](#design-tech-stack-lib-pyrox) 0.3 | already one repo |
-| **geonumerix** | GeoNumerics · physics | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax) | geogrids and geofields folded into one; named after its layer, since geophysix, its base, is a small part of it |
+| **geonumerix** | GeoNumerics · physics | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax) 0.1 | geogrids and geofields folded into one; named after its layer, since geophysix, its base, is a small part of it |
 | **geotoolz** | GeoStack · data | [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 | already one repo, xrtoolz inside |
 | **geomodels** | GeoModels · assemble | [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
 | **geobench** | GeoBench | [GeoBench](#design-tech-stack-lib-geobench) | no repo yet |
@@ -366,15 +366,15 @@ Courses
 (design-tech-stack-lib-meshax)=
 #### meshax
 
-*planned, no code* · planned repo: geonumerix
+*released, active* · v0.1.0 · last commit 2026-12-22 · 4k lines · planned repo: geonumerix · [GitHub](https://github.com/jejjohnson/meshax) · [docs](https://jejjohnson.github.io/meshax)
 
-unstructured meshes and their operators, the mesh twin of gridax
+triangle meshes of a sea or a sphere and conservative finite-volume operators on them, the mesh twin of gridax
 
 Packages
-: `meshax (placeholder)`
+: `meshax`
 
 Imports
-: nothing else in the stack
+: [functax](#design-tech-stack-lib-functax) [gaussx](#design-tech-stack-lib-gaussx) [geophysix](#design-tech-stack-lib-geophysix) [pipekit](#design-tech-stack-lib-pipekit)
 
 Courses
 : [Numerical methods](xref:geoknowledge#course-numerical-methods)
@@ -493,7 +493,7 @@ Where each course meets real code. A course does not depend on a library; these 
 | [Maths for Earth Scientists](xref:geoknowledge#course-maths) | [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 | no library of its own: the maths course reaches the stack through functax, integrix and the models. |
 | [Geospatial foundations](xref:geoknowledge#course-geospatial) | [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
 | [Operators](xref:geoknowledge#course-operators) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [radiomax](#design-tech-stack-lib-radiomax) 0.0.17, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3 |  |
-| [Numerical methods](xref:geoknowledge#course-numerical-methods) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax), [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
+| [Numerical methods](xref:geoknowledge#course-numerical-methods) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [integrix](#design-tech-stack-lib-integrix) 0.0.18, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [spectraldiffx](#design-tech-stack-lib-spectraldiffx) 0.1.3, [tracerax](#design-tech-stack-lib-tracerax) 0.2.1, [meshax](#design-tech-stack-lib-meshax) 0.1, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core) |  |
 | [Mathematical modelling](xref:geoknowledge#course-modelling) | [argminax](#design-tech-stack-lib-argminax) 0.1.2, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [geophysix](#design-tech-stack-lib-geophysix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [radtrax](#design-tech-stack-lib-radtrax) 0.2.3, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
 | [Scientific ML](xref:geoknowledge#course-scientific-ml) | [gaussx](#design-tech-stack-lib-gaussx) 0.11, [functax](#design-tech-stack-lib-functax) 0.0.18, [kernellib](#design-tech-stack-lib-kernellib) 0.0.24, [geonnax](#design-tech-stack-lib-geonnax) 0.2, [pipekit](#design-tech-stack-lib-pipekit) 0.3, [argminax](#design-tech-stack-lib-argminax) 0.1.2, [filterax](#design-tech-stack-lib-filterax) 0.0.10, [vardax](#design-tech-stack-lib-vardax) 0.5.1, [gauss_flows](#design-tech-stack-lib-gauss_flows) 0.3, [manipy](#design-tech-stack-lib-manipy) 0.1.1, [pyrox](#design-tech-stack-lib-pyrox) 0.3, [diagnostix](#design-tech-stack-lib-diagnostix) 0.0.13, [plumax](#design-tech-stack-lib-plumax) 0.7.1, [sesmax](#design-tech-stack-lib-sesmax) 0.3.1 (core), [GeoBench](#design-tech-stack-lib-geobench) |  |
 | [Data structures](xref:geoknowledge#course-data-structures) | [pipekit](#design-tech-stack-lib-pipekit) 0.3, [gridax](#design-tech-stack-lib-gridax) 0.4.6, [geotoolz](#design-tech-stack-lib-geotoolz) 0.14 |  |
@@ -566,7 +566,7 @@ Referee: sesmax-ocean QG and shallow-water twins. Readers: CMEMS in xrtoolz-prod
 - The repos were decided on 14 December 2026 (gaussx, functax, pipekit, inferax, pyrox, geonumerix, geotoolz, geomodels, geobench) and the layer map shows them; the libraries are all still separate repos today.
 - GeoBench has no repo yet; its preliminary code is in pipekit (pipekit-evaluate, pipekit-experiment).
 - geoapps was last touched on 8 October: four packages at 0.0.1, before the six apps were decided.
-- meshax and xrcf are designed but have no code.
+- xrcf is designed but has no code. meshax is not a geostack submodule yet.
 - somax and the standalone geocatalog are superseded but neither is archived; geonumerix is an empty template.
 - gaussx is four packages and gauss_flows two, each drawn as one node on the layer map.
 - There is no visualisation library: plotting lives in geoops.viz and diagnostix.
