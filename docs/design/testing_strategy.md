@@ -57,7 +57,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 - **T5. Markers are strict.** `--strict-markers` is in every `addopts`, so a misspelt marker fails collection.
 - **T6. Other markers describe a capability, never a tier.** `x64_only` in gaussx and `jax` or `xarray` in diagnostix say what a test needs, and they stay. Markers that name a tier under another word are renamed: `fast` in functax goes (unmarked is the unit tier), and `statistical` in rbig and `oracle` in diagnostix become `validation`.
 - **T7. A prototype is not a tier.** geostack's `prototype` tests rerun a design page's script. They never run in CI, and no library has them.
-- **T8. Proofs live in the library that owns the code,** in `tests/proofs/`, with the parts finished by hand in `lean/Noether/Proofs/`. A library without proofs registers no `proof` marker and runs no proof job. A proof holds for every value of the arrays but treats numbers as exact, so it never replaces the numerical test of the same property. Each group of claims has one that is false and must fail. noether is pinned to one version in a `proof` dependency group, so no other tier installs it. In CI, a proof that is skipped, because Lean is missing, fails.
+- **T8. Proofs live in the library that owns the code,** in `tests/proofs/`, with the parts finished by hand in `lean/Noether/Proofs/`. A library without proofs registers no `proof` marker and runs no proof job. A proof holds for every value of the arrays but treats numbers as exact, so it never replaces the numerical test of the same property. Each group of claims has one that is false and must fail. noether is pinned to one version in a `proof` dependency group, so no other tier installs it. A pull request proves only what it changed: CI traces every claim before and after the change, in seconds and without Lean, and compares the Lean statements. So a shared helper reaches every claim above it, and a refactoring that computes the same reaches none. A new version of noether proves them all. In CI, a proof that is skipped, because Lean is missing, fails.
 
 ## What runs when
 
@@ -67,7 +67,7 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | --- | --- | --- | --- |
 | Pull request | unit and docs, by change class | 3.12 | Ubuntu |
 | Pull request with the `ci:full` label, from its next push or re-run | adds slow and integration | 3.12 | Ubuntu |
-| Pull request that changes the proofs, or with the `ci:proof` label | adds the proofs | 3.12 | Ubuntu |
+| Pull request that changes the source, the proofs or the dependencies | adds the proofs whose statement changed (T8); with the `ci:proof` label, all of them | 3.12 | Ubuntu |
 | Merge to main | unit, docs, slow, integration | 3.12 | Ubuntu |
 | Weekly | everything, validation included | 3.12 and the newest; proofs on 3.12 | Ubuntu, and macOS where declared; proofs on Ubuntu |
 | Nightly, in geostack | unit, with the stack at heads | 3.12 | Ubuntu |
@@ -78,8 +78,8 @@ The standard lives in pypackage_template and is synced from there. A test in geo
 | --- | --- | --- |
 | Meta | `.github/` outside the test workflows, `LICENSE`, issue templates | lint only |
 | Docs | `docs/`, `*.md`, `notebooks/`, `plugins/`, `myst.yml` | `-m docs` |
-| Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package |
-| Proof | `tests/proofs/`, `lean/`, the `proof` dependency group | the proofs |
+| Source | `src/`, `packages/<p>/`, `tests/` | unit and docs of the package, and the proofs that changed |
+| Proof | `tests/proofs/`, `lean/`, the `proof` dependency group | the proofs that changed |
 | Everything | `pyproject.toml`, the lock file, `pixi.toml`, `conftest.py`, the test workflows, and any path no other class names | every unit and docs test |
 
 For `pyproject.toml` and the lock file, the content decides. A change that no test can see is docs: the package's own version, the `docs`, `lint` and `typecheck` groups, the developer tools, and the settings of ruff, ty and poe. The `__version__` line that a release writes in `__init__.py` is docs as well, as long as nothing else in the file changed. A release or a newer ruff therefore runs no unit test. The scripts that build the docs, and the tests of those scripts, are docs too.

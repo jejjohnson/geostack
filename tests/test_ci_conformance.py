@@ -41,7 +41,7 @@ STANDARD = {
     "162eed311110551a152c27a9585e5bae5295fba65e60d70f388c6fcb38708ddd",
     # with the proof tier, tried in gridax first (decision 7); when the files go to
     # every library, the digest above goes
-    "5a0e3d473bd9b66a5eab350dc2d182497fdd04d65fbf420c78dc7bef3d9f2ccf",
+    "4942cd925202e9a81c032d039f61b185e2a5e9f939226f00dc7893200c0643f1",
 }
 
 TIERS = {"docs", "slow", "integration", "validation"}
