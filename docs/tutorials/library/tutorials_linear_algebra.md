@@ -1,43 +1,30 @@
 ---
 title: "Numerical linear algebra: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Linear algebra"
-description: "The numerical linear algebra of the stack rebuilt around one Gaussian log-density whose two costly terms are a solve and a log-determinant: 11 gaussx notebooks on sparse and intrinsic precisions, state space beyond the filter, sketching, spectra and stochastic estimates, BayesCG and GP predictions at scale, with what is owned elsewhere and what is missing."
+description: "The numerical linear algebra of the stack around one Gaussian log-density, whose two costly terms are a solve and a log-determinant: gaussx's own list of 48 notebooks in 17 chapters, each with its level, its role and what you call in it."
 label: "tutorials-linalg"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "linear algebra", "gaussx", "sparse Cholesky", "GMRF", "sketching", "randomised SVD", "Lanczos", "Hutch++", "BayesCG", "state space"]
 ---
 
 +++ {"part": "abstract"}
 
 Almost everything numerical in the stack comes down to one Gaussian log-density, whose two costly terms are a solve and a log-determinant with one covariance.
-This page follows that density through two tracks, the exact track that keeps the covariance as an operator whose structure gives a cheap solve, and the products-only track that sees it through matrix-vector products, by random sketches, Lanczos and probe estimates and a probabilistic solver.
-gaussx owns all 11 notebooks, in six parts: sparse and intrinsic precisions (2), state space beyond the filter (2), sketching and randomised factorisations (3), spectra, matrix functions and stochastic estimates (2), BayesCG (1) and GP predictions at scale (1).
-The foundations (gaussx Parts 0 to 5) are on the Gaussian-process page, and the elliptic solves, the latent Gaussian models and the retrievals are on the PDE and optimisation pages.
-Four items are owned elsewhere and four are missing.
+This page follows that density through two tracks: the exact track keeps the covariance as an operator whose structure gives a cheap solve, and the products-only track sees it through matrix-vector products.
+Then it lists gaussx's 48 notebooks, from the matrix inside a Gaussian to three geoscience applications.
 
 +++
 
-The parts were checked against gaussx's `origin/main` at `3936379` (5 December 2026), its three package `__init__.py` exports, its README, `docs/vision.md`, `docs/architecture.md`, `docs/design/unified-solvers.md`, its 23 notebooks under `docs/notebooks/`, and the R-INLA fixtures under `scripts/golden/inla/`.
-Every gaussx name on this page is exported by `gaussx_sketch`, `gaussx_linalg` or `gaussx_infer`, and so by the thin `gaussx` that re-exports all three.
-
-Status marks (port, new, exists, missing) are defined on [the map](#library-tutorials).
-The source codes are G for the gaussx docs notebooks and P for the pyrox docs.
-IDs quoted from a subject list carry that list's name, such as `GP 1.20`; the new rows have no ID, because no master list names them.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_linear_algebra.md).
 
 Ownership notes.
 
-- gaussx is three packages in a chain: gaussx-sketch (random sketches and randomised factorisations) imports neither of the others, gaussx-linalg (operators, primitives, solver strategies, preconditioners, sparse Cholesky) imports gaussx-sketch, and gaussx-infer (Gaussians, GP and state-space recipes, quadrature, ensembles, Laplace) imports gaussx-linalg. Each part names the packages it teaches.
-- The NumPyro distributions (`MultivariateNormal`, `MultivariateNormalPrecision`, `MarkovGaussian`, the `LGSSM` family) moved to pyrox-gauss; `gaussx` raises an error that says so, and no part teaches them.
-- filterax's ensemble primitives are thin wrappers of gaussx-infer's functions of the same names, so the ensemble Kalman analyses are taught in filterax and listed under [Owned elsewhere](#tutorials-linalg-elsewhere); the algebra they rest on (low rank and Woodbury) is gaussx Part 1 on the GP page.
-- Several GP recipes of gaussx-infer are taught as models in pyrox, one rung up (LOVE and leave-one-out, Kronecker GPs, OILMM, uncertain inputs); this page adds only what pyrox does not teach, the prediction caches and the stochastic predictive variances (Part 14).
-
-(tutorials-linalg-before)=
-## Before this page
-
-The foundations are not repeated here.
-gaussx Parts 0 to 5 are the "before this page" of every part below: [Part 0](#tutorials-gp-gaussx-0) the Gaussian and its conditioning, [Part 1](#tutorials-gp-gaussx-1) the dense, Kronecker and low-rank operators, [Part 2](#tutorials-gp-gaussx-2) the banded and SPDE precisions, [Part 3](#tutorials-gp-gaussx-3) Toeplitz and circulant operators, [Part 4](#tutorials-gp-gaussx-4) the Kalman machinery and [Part 5](#tutorials-gp-gaussx-5) iterative solvers and stochastic log-determinants, all on the Gaussian-process page.
-The parts that sit on the other pages and continue this one are [Part 6](#tutorials-gp-gaussx-6) inference mechanics, [Part 7](#tutorials-bnn-gaussx-7) Bayesian linear models, [Part 8](#tutorials-var-gaussx-8) covariances for assimilation, [Part 11](#tutorials-pde-gaussx-11) elliptic solves on grids (the PDE page), and [Part 16](#tutorials-optim-gaussx-16) latent Gaussian models and [Part 17](#tutorials-optim-gaussx-17) observation operators and linear retrievals (the optimisation page).
+- gaussx is three packages in a chain: gaussx-sketch (random sketches and randomised factorisations) imports neither of the others, gaussx-linalg (operators, primitives, solver strategies, preconditioners, sparse Cholesky) imports gaussx-sketch, and gaussx-infer (Gaussians, GP and state-space recipes, quadrature, ensembles, Laplace) imports gaussx-linalg.
+- The NumPyro distributions (`MultivariateNormal`, `MultivariateNormalPrecision`, `MarkovGaussian`, the `LGSSM` family) moved to pyrox-gauss; `gaussx` raises an error that says so, and no chapter teaches them.
+- filterax's ensemble primitives are thin wrappers of gaussx-infer's functions of the same names, so the ensemble Kalman analyses are taught in filterax and listed under [Owned elsewhere](#tutorials-linalg-elsewhere); the algebra they rest on (low rank and Woodbury) is gaussx chapters [2](#tutorials-linalg-gaussx-2) and [5](#tutorials-linalg-gaussx-5).
 
 (tutorials-linalg-frame)=
 ## One density, two costly terms
@@ -55,12 +42,12 @@ Each step of this page changes one thing about how $\gmat{\Sigma}$ is known.
 
 | Step | What changes | Examples | Owner |
 | --- | --- | --- | --- |
-| Structure, exactly | Σ is an operator whose type gives its solve and log-det | general sparse, intrinsic and constrained precisions | gaussx Part 10 |
-| Structure in time | Σ is a Markov chain unrolled | path draws, interpolation, exact discretisation | gaussx Part 15 |
-| Products, compressed | a random low-rank stand-in for Σ | sketches, range finder, Nyström, CUR | gaussx Part 9 |
-| Products only | Σ is seen through v ↦ Σv | eigenpairs, f(A)v, traces and diagonals with error bars | gaussx Part 12 |
-| The solver's own error | the solve returns a Gaussian | BayesCG | gaussx Part 13 |
-| A recipe at scale | what is built on the density | prediction caches, stochastic predictive variances | gaussx Part 14 |
+| Structure, exactly | Σ is an operator whose type gives its solve and log-det | general sparse, intrinsic and constrained precisions | [gaussx chapter 6](#tutorials-linalg-gaussx-6) |
+| Structure in time | Σ is a Markov chain unrolled | path draws, interpolation, exact discretisation | [gaussx chapter 13](#tutorials-linalg-gaussx-13) |
+| Products, compressed | a random low-rank stand-in for Σ | sketches, range finder, Nyström, CUR | gaussx chapters [10](#tutorials-linalg-gaussx-10) and [11](#tutorials-linalg-gaussx-11) |
+| Products only | Σ is seen through v ↦ Σv | eigenpairs, f(A)v, traces and diagonals with error bars | [gaussx chapter 9](#tutorials-linalg-gaussx-9) |
+| The solver's own error | the solve returns a Gaussian | BayesCG | [gaussx chapter 8](#tutorials-linalg-gaussx-8) |
+| A recipe at scale | what is built on the density | prediction caches, stochastic predictive variances | [gaussx chapter 9](#tutorials-linalg-gaussx-9) |
 
 After the foundations the page splits into two tracks that answer different questions, and most real problems use both.
 
@@ -72,172 +59,300 @@ After the foundations the page splits into two tracks that answer different ques
 | Package | gaussx-linalg operators and primitives | gaussx-linalg strategies, gaussx-sketch |
 | Typical geoscience job | a GP on a regular grid, a Markov chain in time, a GMRF on a mesh | EOFs of a long record, a Hessian's leading modes, a posterior variance map |
 
-The exact track here is Parts 10 and 15; the products-only track is Parts 9, 12 and 13; Part 14 takes either.
-The parts are taught in that order, exact first, and each builds only on the parts before it and on gaussx Parts 0 to 5: sketching (Part 9) needs Parts 0 and 1, sparse and intrinsic precisions (Part 10) need Part 2, and state space beyond the filter (Part 15) needs Part 4.
-Part numbers are the library's own, so the order on the page is not the numeric order.
+The exact track here is gaussx chapters [6](#tutorials-linalg-gaussx-6) and [13](#tutorials-linalg-gaussx-13); the products-only track is gaussx chapters [8](#tutorials-linalg-gaussx-8) to [11](#tutorials-linalg-gaussx-11); [gaussx chapter 9](#tutorials-linalg-gaussx-9) takes either.
+The parts are taught in that order, exact first, and each builds only on the parts before it and on gaussx chapters [2](#tutorials-linalg-gaussx-2), [3](#tutorials-linalg-gaussx-3), [5](#tutorials-linalg-gaussx-5) to [9](#tutorials-linalg-gaussx-9) and [13](#tutorials-linalg-gaussx-13): sketching (gaussx chapters [10](#tutorials-linalg-gaussx-10) and [11](#tutorials-linalg-gaussx-11)) needs gaussx chapters [2](#tutorials-linalg-gaussx-2), [3](#tutorials-linalg-gaussx-3) and [5](#tutorials-linalg-gaussx-5), sparse and intrinsic precisions ([gaussx chapter 6](#tutorials-linalg-gaussx-6)) need [gaussx chapter 6](#tutorials-linalg-gaussx-6), and state space beyond the filter ([gaussx chapter 13](#tutorials-linalg-gaussx-13)) needs [gaussx chapter 13](#tutorials-linalg-gaussx-13).
 
 **Why the two tracks meet.** A preconditioner is the exact track serving the matrix-free one: a Nyström factor from a sketch, a pivoted Cholesky, a fast diagonalisation of a nearby operator or a V-cycle stands in for $\gmat{\Sigma}^{-1}$ inside CG. A structured operator is the matrix-free track's best friend for the same reason: its matvec is cheap, so an iterative solve on a sum of structured pieces costs little even when the sum itself has no exact path.
 
 **Geoscience reading.** A background covariance in data assimilation is the same object as a GP prior, a streamfunction inversion is the same solve as the posterior mean of an SPDE field, and a satellite retrieval's averaging kernel is the same Schur complement as a GP's posterior covariance, which is why one library serves all three.
 
 (tutorials-linalg-gaussx)=
-## gaussx: exact structure, then products only (11 notebooks)
+## gaussx: Linear algebra tutorials (48 notebooks)
 
-(tutorials-linalg-gaussx-10)=
-### Part 10 · Sparse and intrinsic precisions (gaussx-linalg, gaussx-infer)
+These are gaussx's own chapters and notebooks, with gaussx's numbers, so 1.1 is the same notebook here and there.
+[gaussx's page](https://jejjohnson.github.io/gaussx/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
 
-A precision built from neighbours (a random walk in time, adjacent regions, a mesh) is sparse and often singular, so it needs a sparse Cholesky that is analysed once and refactored under `jit`, a pseudo-determinant over the part of the space where the field is proper, and constraints that pin down its null space.
-Part 2 covered the banded case and the SPDE precision; this part covers general sparsity and the intrinsic fields of disease mapping and small-area statistics.
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Gaussians and their matrices (48)
+                              ├── I · One Gaussian, five questions (11): what do you need from a covariance?
+L1    sentence                │   ├── 1  The matrix inside
+L2  ◐ verb         primitive  │   │   ├── 1.1  One log-density, and where the time goes
+L2  ○ noun         primitive  │   │   └── 1.2  Five questions, and why none of them is "invert it"
+L2    noun                    │   ├── 2  A matrix is something you multiply by: lineax
+L3  ◐ noun         setup      │   │   ├── 2.1  An operator, not an array: diagonals, blocks, Jacobians, functions
+L3  ◐ adjective    primitive  │   │   ├── 2.2  Say what you know: tags, and one solve that picks the algorithm
+L3  ◐ verb         primitive  │   │   ├── 2.3  Differentiate the answer, not the algorithm
+L3  ○ noun                    │   │   └── 2.4  Write your own operator, and what gaussx adds
+L2    verb                    │   ├── 3  The Gaussian as algebra
+L3  ◐ verb         primitive  │   │   ├── 3.1  Marginalise and condition: the Schur complement
+L3  ✓ verb         model      │   │   ├── 3.2  Fuse evidence: natural parameters simply add
+L3  ◐ verb         primitive  │   │   └── 3.3  What did you learn? Entropy, KL, degrees of freedom
+L2    adverb                  │   └── 4  On a real computer
+L3  ○ adverb       primitive  │       ├── 4.1  When Cholesky fails: conditioning and jitter
+L3  ○ adverb       primitive  │       └── 4.2  Half the digits: what float32 breaks, and how to keep it
+                              ├── II · Exact (11): what does the matrix know about itself?
+L2    adjective               │   ├── 5  It is made of small pieces
+L3  ✓ noun         structure  │   │   ├── 5.1  Products: Kronecker
+L3  ○ noun         structure  │   │   ├── 5.2  Sums of products: noise, grid Laplacians, two terms at once
+L3  ✓ noun         setup      │   │   └── 5.3  Simple plus a few directions: Woodbury
+L2    adjective               │   ├── 6  It only knows its neighbours
+L3  ○ noun         structure  │   │   ├── 6.1  A chain: tridiagonal and block-tridiagonal
+L3  ○ verb         primitive  │   │   ├── 6.2  Any graph: sparse Cholesky, analyse once and factor often
+L3  ○ verb         primitive  │   │   ├── 6.3  Variances without the inverse: selected inversion
+L3  ○ adjective    model      │   │   ├── 6.4  Singular on purpose: grounding, and counting trees
+L3  ○ verb         primitive  │   │   └── 6.5  Fix part of the answer: known values and constraints
+L2    adjective               │   └── 7  It is the same everywhere
+L3  ○ noun         structure  │       ├── 7.1  Toeplitz and circulant: solve and draw by FFT
+L3  ○ verb         structure  │       ├── 7.2  Diagonalise once, then take any function of it
+L3  ○ noun         structure  │       └── 7.3  Almost regular: masks, holes and interpolation
+                              ├── III · Products only: the black box (9): what if all you can do is multiply?
+L2    adverb                  │   ├── 8  Solve
+L3  ◐ adverb       strategy   │   │   ├── 8.1  Conjugate gradients: how many steps, and many right-hand sides at once
+L3  ◐ adverb       strategy   │   │   ├── 8.2  Preconditioners: solve an easier problem first
+L3  ○ adverb       strategy   │   │   ├── 8.3  Not positive, not square: MINRES and LSMR
+L3  ○ adverb       strategy   │   │   ├── 8.4  Coarse to fine: multigrid
+L3  ○ adverb       strategy   │   │   └── 8.5  How wrong is the answer? BayesCG
+L2    adverb                  │   └── 9  The other four questions
+L3  ○ verb         primitive  │       ├── 9.1  Traces and diagonals from random probes, with error bars
+L3  ◐ adverb       strategy   │       ├── 9.2  BBMM: solve, log-determinant and gradient from one run of CG
+L3  ○ verb         primitive  │       ├── 9.3  Draws without a square root
+L3  ○ verb         primitive  │       └── 9.4  A few eigenvectors: the directions that matter
+                              ├── IV · Sketches (5): what if it is too big to keep?
+L2    adverb                  │   ├── 10 Shrink the problem
+L3  ○ noun         structure  │   │   ├── 10.1 A random matrix that keeps lengths
+L3  ○ adverb       strategy   │   │   └── 10.2 Tall least squares: sketch and solve, or sketch and precondition
+L2    noun                    │   └── 11 Shrink the matrix
+L3  ○ verb         primitive  │       ├── 11.1 Randomised SVD: the patterns in a long record
+L3  ○ noun         primitive  │       ├── 11.2 Nyström and pivoted Cholesky: a covariance from a few columns
+L3  ○ verb         primitive  │       └── 11.3 Keep real columns: which stations tell you the rest?
+                              ├── V · Move it (9): where does the covariance go next?
+L2    verb                    │   ├── 12 Through a function
+L3  ✓ adverb       strategy   │   │   ├── 12.1 Forward: linearise, sigma points, quadrature, Monte Carlo
+L3  ○ verb         setup      │   │   └── 12.2 Backward: Gauss–Newton, and the posterior it leaves
+L2    verb                    │   ├── 13 Through time
+L3  ✓ verb         algorithm  │   │   ├── 13.1 Push, fuse, repeat: the Kalman filter and smoother
+L3  ◐ noun         structure  │   │   ├── 13.2 The whole chain as one sparse matrix
+L3  ○ adverb       primitive  │   │   ├── 13.3 Keep it positive: square-root filters
+L3  ✓ adverb       algorithm  │   │   ├── 13.4 All times at once: the parallel filter
+L3  ○ adverb       algorithm  │   │   ├── 13.5 When the gain settles: the steady state, by doubling
+L3  ○ verb         primitive  │   │   └── 13.6 Between observations: discretise, interpolate, draw paths
+L2    noun                    │   └── 14 From samples
+L3  ◐ noun         setup      │       └── 14.1 A covariance from a few members: low rank and shrinkage
+                              └── VI · Put it to work (3)
+L1  ○ sentence     model          ├── 15 Land:       15.1 Filling the gaps in a gridded record
+L1  ○ sentence     algorithm      ├── 16 Atmosphere: 16.1 An analysis with a million unknowns
+L1  ○ sentence     primitive      └── 17 Ocean:      17.1 Patterns in a record too big for memory
+```
+:::
 
-**Key equations**
-- Sparse Cholesky with a fill-reducing permutation: $\mat{P}\gmat{\Lambda}\mat{P}^\top = \mat{L}\mat{L}^\top$, with the pattern of $\mat{L}$ fixed by the pattern of $\gmat{\Lambda}$
-- Random-walk structure matrices: $\mat{R}_1 = \mat{D}_1^\top \mat{W} \mat{D}_1$ and $\mat{R}_2 = \mat{D}_2^\top \mat{D}_2$ for first and second differences $\mat{D}_1$, $\mat{D}_2$
-- Intrinsic density: $\log p(\vect{x}) = \frac{N - k}{2} \log \tau + \frac{1}{2} \log \mathrm{pdet}(\mat{R}) - \frac{N - k}{2} \log 2\pi - \frac{\tau}{2} \vect{x}^\top \mat{R} \vect{x}$ with $k = \dim \ker \mat{R}$
-- Generalised variance: $s = \exp(\frac{1}{N} \sum_i \log [\mat{R}^{+}]_{ii})$, so that $s \mat{R}$ has generalised variance one
-- Conditioning by kriging: $\vect{x} \mapsto \vect{x} - \mat{W}_c \mat{S}_c^{-1} (\mat{A}_c \vect{x} - \vect{e})$ with $\mat{W}_c = \gmat{\Lambda}^{-1} \mat{A}_c^\top$ and $\mat{S}_c = \mat{A}_c \mat{W}_c$
-- BYM2: $\vect{b} = \frac{1}{\sqrt{\tau}} (\sqrt{1 - \phi} \vect{v} + \sqrt{\phi} \vect{u}^\star)$, with $\vect{v}$ unstructured and $\vect{u}^\star$ a scaled Besag field
+### Part I · One Gaussian, five questions
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Sparse Cholesky: analyse once, factor under jit | — | new, on `SparsityPattern`, `SparseOperator`, `symbolic_cholesky`, `sparse_cholesky`, `SparseCholeskySolver` | fill-in, RCM and AMD orderings, solve, log-det and diag(Λ⁻¹) through one factor |
-| 01 | Intrinsic fields, hard constraints and the BYM2 model | — | new, on `iid_precision`, `ar1_precision`, `rw1_structure`, `rw2_structure`, `besag_structure`, `generalized_variance_scale`, `pseudo_logdet`, `IntrinsicGMRF`, `ConstrainedGMRF`, `bym2_precision`, `BYM2GMRF` | rank deficiency, scaling to unit generalised variance, an improper density, sum-to-zero by kriging, structured and unstructured area effects |
+*What do you need from a covariance?*
 
-**Note on 00.** `symbolic_cholesky` runs once on the host and is cached per pattern; the numeric factorisation runs under `jit`, `grad` and `vmap`, and `"amd"` ordering or the `"cholmod"` backend need `scikit-sparse` (its docstring).
+(tutorials-linalg-gaussx-1)=
+#### 1 · The matrix inside
 
-**Note on 01.** The checks are the R-INLA fixtures `scripts/golden/inla/scotland_bym2.json` and `scotland_scale.json`, which the gaussx tests already compare against.
+**Level 1 · sentence.** The whole question on one Gaussian: what you ask of its matrix, and what each answer costs. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch1).
 
-**Links out**
-- gaussx Part 2.00 Selected inversion and 2.01 The SPDE precision ([the GP page](#tutorials-gp-gaussx-2)): the banded case this part generalises.
-- pyrox GP 4.2 Areal GMRFs ([the GP page](#tutorials-gp-pyrox-4)): CAR, ICAR, Leroux and BYM2 as pyrox-lgm models.
-- kernellib Part 7.00 Graph Laplacians ([the GP page](#tutorials-gp-kernellib-7)): the graph whose Laplacian is a Besag structure matrix.
-- gaussx Part 16 ([the optimisation page](#tutorials-optim-gaussx-16)): the latent Gaussian models that put a likelihood on these fields.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | One log-density, and where the time goes | verb | `gaussian_log_prob` (primitive) | a joint score against one score per town, the solve and the log-determinant, time and memory against $N$ | exists in part, quickstart, sugar operations + new |
+| 1.2 | Five questions, and why none of them is "invert it" | noun | `solve` (primitive) | solve, log-determinant, square root, diagonal and eigenvectors, each with and without the inverse | new, on `solve`, `logdet`, `cholesky`, `diag_inv`, `eig` |
 
-(tutorials-linalg-gaussx-15)=
-### Part 15 · State space beyond the filter: path draws, interpolation and discretisation (gaussx-infer)
+(tutorials-linalg-gaussx-2)=
+#### 2 · A matrix is something you multiply by
 
-The filter and smoother of Part 4 give marginals at the observation times.
-A question about a whole path (the longest exceedance of a threshold, a maximum over a window) needs joint draws, an answer between or before the observation times needs interpolation or a fixed-point smoother, irregular sampling needs an exact discretisation at every step, and an ODE filter needs an integrated Wiener prior.
+**Level 2 · noun.** The operator, which is what every later chapter acts on. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch2).
 
-**Key equations**
-- Forward filtering, backward sampling: $\vect{x}_T \sim \mathcal{N}(\gvect{\mu}_{T \mid T}, \gmat{\Sigma}_{T \mid T})$, then $\vect{x}_t \mid \vect{x}_{t+1} \sim \mathcal{N}(\gvect{\mu}_{t \mid t} + \mat{G}_t (\vect{x}_{t+1} - \gvect{\mu}_{t+1 \mid t}), \gmat{\Sigma}_{t \mid t} - \mat{G}_t \gmat{\Sigma}_{t+1 \mid t} \mat{G}_t^\top)$
-- Fixed-point smoothing: $p(\vect{x}_s \mid \vect{y}_{1:t})$ for one save time $s$, refreshed as $t$ grows
-- Matrix-fraction discretisation: $\exp(\mat{M} \Delta t) = \begin{bmatrix} \mat{F}_t & \mat{C} \\ \mat{0} & \mat{D} \end{bmatrix}$ for $\mat{M} = \begin{bmatrix} \mat{F}_c & \mat{B}_c \\ \mat{0} & -\mat{F}_c^\top \end{bmatrix}$, so $\gmat{\Sigma}_{\eta,t} = \mat{C}\mat{D}^{-1}$
-- Integrated Wiener prior: $\mathrm{d}x^{(q)}(t) = \sigma \mathrm{d}w(t)$ on the state $[x, \dot{x}, \ldots, x^{(q)}]$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | An operator, not an array: diagonals, blocks, Jacobians, functions | noun | `as_linear_operator` (setup) | one interface for a table, a rule and a derivative, lazy sums and products, memory against a dense array | exists in part, basics, operator zoo + new, on `as_linear_operator`, `BlockDiag` |
+| 2.2 | Say what you know: tags, and one solve that picks the algorithm | adjective | `linear_solve` (primitive) | a tag as a promise, what a false one does, the solver as an argument | exists in part, solver strategies + new, on `linear_solve`, `AutoSolver`, `LineaxSolver` |
+| 2.3 | Differentiate the answer, not the algorithm | verb | `logdet` (primitive) | implicit gradients, the log-determinant and its inverse, repeated eigenvalues, memory against unrolling | exists in part, differentiating through solve + new, on `logdet`, `matrix_function` |
+| 2.4 | Write your own operator, and what gaussx adds | noun | — | the methods lineax asks for, telling it which properties hold, checking against a dense copy, where a fast path goes | new, on `lineax.AbstractLinearOperator` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Joint path draws, interpolation and fixed-point smoothing | — | new, on `rts_sample`, `rts_interpolate`, `conditional_interpolate`, `fixed_point_init`, `fixed_point_step`, `FixedPointState` | path statistics such as an exceedance length, the draws' moments against `rts_smoother`, a marginal at an unobserved time, an initial state refined as data arrive |
-| 01 | Exact discretisation of a linear SDE, and integrated Wiener priors | — | new, on `discretize_mfd`, `discretize_mfd_sequence`, `SDEParams`, `MaternSDE`, `IntegratedWienerSDE`, `preconditioned_transition` | one matrix exponential per step, an undamped oscillator where the stationary route fails, the q-times integrated Wiener process, a step-independent preconditioned transition |
+(tutorials-linalg-gaussx-3)=
+#### 3 · The Gaussian as algebra
 
-**Note on 01.** `discretize_mfd` needs no stationary covariance, so it is defined for every $\mat{F}_c$, including one with an eigenvalue pair $\pm i\omega$ where the Lyapunov route of `SDEKernel.discretise` has no unique solution (its docstring); the check is `sde_autocovariance` on a stationary kernel.
+**Level 2 · verb.** What you do with Gaussians: condition, fuse and compare. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch3).
 
-**Links out**
-- gaussx Part 4 ([the GP page](#tutorials-gp-gaussx-4)): the filter, smoother and square-root steps this part builds on.
-- pyrox GP 6.1 Markov GPs: SDE kernels and Kalman filtering ([the GP page](#tutorials-gp-pyrox-6)): the SDE kernels as GP priors.
-- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver built on 01.
-- filterax Part 4 Smoothers ([the filtering page](#tutorials-filter-filterax-4)): the ensemble smoothers, whose members are path draws like those of 00.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 3.1 | Marginalise and condition: the Schur complement | verb | `conditional` (primitive) | blocks of a joint Gaussian, prediction as conditioning, cheap and expensive directions in each form | exists in part, conditional distributions + new, on `conditional`, `condition_linear`, `schur_complement` |
+| 3.2 | Fuse evidence: natural parameters simply add | verb | `GaussianExpFam` (model) | one observation at a time against all at once, the same answer in any order, moments against natural parameters | exists, Bayesian updates, exponential family |
+| 3.3 | What did you learn? Entropy, KL, degrees of freedom | verb | `gaussian_kl` (primitive) | entropy before and after, the averaging kernel of a satellite retrieval, where to put the next instrument | exists in part, sugar operations + new, on `gaussian_kl`, `information_diagnostics` |
+
+(tutorials-linalg-gaussx-4)=
+#### 4 · On a real computer
+
+**Level 2 · adverb.** How exactly any of it is carried out, in the digits a computer has. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch4).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 4.1 | When Cholesky fails: conditioning and jitter | adverb | `safe_cholesky` (primitive) | smooth kernels and close points, where the negative pivot comes from, jitter against noise, what it costs the fit | new, on `safe_cholesky`, `add_jitter`, `symmetrize` |
+| 4.2 | Half the digits: what float32 breaks, and how to keep it | adverb | `stable_squared_distances` (primitive) | distances, log-determinants and subtractions in float32, reachable tolerances, mixed precision | new, on `stable_squared_distances`, `joseph_update`, `linear_solve_with_info` |
+
+### Part II · Exact
+
+*What does the matrix know about itself?*
+
+(tutorials-linalg-gaussx-5)=
+#### 5 · It is made of small pieces
+
+**Level 2 · adjective.** A property of the matrix: it splits into small factors, or is something simple plus a few directions. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch5).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 5.1 | Products: Kronecker | noun | `Kronecker` (structure) | rows then columns, factors of factors, eigenvectors per axis, what one missing cell does | exists, Kronecker eigendecomposition |
+| 5.2 | Sums of products: noise, grid Laplacians, two terms at once | noun | `KroneckerSum` (structure) | noise on a grid, a heat equation on a map, whitening by one term and diagonalising the other, why a third term is harder | new, on `KroneckerSum`, `SumOfKroneckers`, `is_eigen_reducible` |
+| 5.3 | Simple plus a few directions: Woodbury | noun | `low_rank_plus_diag` (setup) | a small matrix that does the work, few observations against few unknowns, when the formula loses digits | exists, Woodbury solve |
+
+(tutorials-linalg-gaussx-6)=
+#### 6 · It only knows its neighbours
+
+**Level 2 · adjective.** A property of the precision: it is sparse, because each unknown is linked only to its neighbours. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch6).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 6.1 | A chain: tridiagonal and block-tridiagonal | noun | `BlockTriDiag` (structure) | a random walk as a matrix, the factor as a loop in time, the Thomas algorithm, blocks for a state with several parts | new, on `BlockTriDiag`, `tridiagonal_solve`, `rw1_structure` |
+| 6.2 | Any graph: sparse Cholesky, analyse once and factor often | verb | `sparse_cholesky` (primitive) | fill-in, good and bad orderings, one symbolic step for many parameter values, gradients | new, on `SparseOperator`, `symbolic_cholesky`, `sparse_cholesky` |
+| 6.3 | Variances without the inverse: selected inversion | verb | `selected_inverse` (primitive) | error bars on a whole map, one sweep against $N$ solves, the same sweep as a gradient | new, on `diag_inv`, `selected_inverse`, `SparseCholeskyFactor` |
+| 6.4 | Singular on purpose: grounding, and counting trees | adjective | `IntrinsicGMRF` (model) | a field with a free level, pinning one node per island, the pseudo-determinant and the number of spanning trees | new, on `pseudo_logdet`, `besag_structure`, `IntrinsicGMRF` |
+| 6.5 | Fix part of the answer: known values and constraints | verb | `solve_with_known_values` (primitive) | a coastline with given values, a mask that can change inside a compiled function, a sum that must be zero | new, on `solve_with_known_values`, `CapacitanceSolver`, `ConstrainedGMRF` |
+
+(tutorials-linalg-gaussx-7)=
+#### 7 · It is the same everywhere
+
+**Level 2 · adjective.** A property of the matrix: it is stationary, the same from every point. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch7).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 7.1 | Toeplitz and circulant: solve and draw by FFT | noun | `Toeplitz` (structure) | a circle against a line, embedding one in the other, exact draws, a circulant preconditioner | new, on `circulant`, `Toeplitz`, `toeplitz_sample` |
+| 7.2 | Diagonalise once, then take any function of it | verb | `DiagonalizedOperator` (structure) | roots, inverses and heat flow from one eigenbasis, fractional powers, boundary conditions as a choice of wave | new, on `DiagonalizedOperator`, `SpectralFunction`, `spde_precision_grid` |
+| 7.3 | Almost regular: masks, holes and interpolation | noun | `MaskedOperator` (structure) | a land mask, an orbit between the grid lines, what stays exact and what becomes iterative | new, on `MaskedOperator`, `InterpolatedOperator`, `create_grid` |
+
+### Part III · Products only: the black box
+
+*What if all you can do is multiply?*
+
+(tutorials-linalg-gaussx-8)=
+#### 8 · Solve
+
+**Level 2 · adverb.** How a solve is done when you can only multiply. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch8).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 8.1 | Conjugate gradients: how many steps, and many right-hand sides at once | adverb | `CGSolver` (strategy) | a bowl and its directions, clusters of eigenvalues, tolerances, blocks of vectors on a graphics card | exists in part, solver comparison + new, on `CGSolver`, `linear_solve_with_info` |
+| 8.2 | Preconditioners: solve an easier problem first | adverb | `NystromPreconditioner` (strategy) | diagonal, partial Cholesky and Nyström, noise that differs per point, the cost of building one against the steps it saves | exists in part, solver strategies + new, on `PartialCholeskyPreconditioner`, `NystromPreconditioner` |
+| 8.3 | Not positive, not square: MINRES and LSMR | adverb | `MINRESSolver` (strategy) | a constrained problem with a negative side, a tall regression, damping as a prior | new, on `MINRESSolver`, `LSMRSolver` |
+| 8.4 | Coarse to fine: multigrid | adverb | `MultigridSolver` (strategy) | rough and smooth errors, a hierarchy of grids, steps that stop growing with the grid, as a preconditioner | new, on `MultigridSolver`, `galerkin_levels` |
+| 8.5 | How wrong is the answer? BayesCG | adverb | `BayesCGSolver` (strategy) | a prior over the solution, the posterior after a few steps, whether its error bars can be trusted | new, on `bayes_cg`, `BayesCGSolver` |
 
 (tutorials-linalg-gaussx-9)=
-### Part 9 · Sketching and randomised factorisations (gaussx-sketch, gaussx-linalg)
+#### 9 · The other four questions
 
-A sketch is a short random matrix that keeps the geometry of a subspace, so a tall least-squares problem or a large low-rank matrix can be handled through the small product $\mat{S}\mat{A}$ or $\mat{A}\gmat{\Omega}$ instead of $\mat{A}$ itself.
-gaussx-sketch builds the sketches and every factorisation from products or single columns, which is how a covariance that is never stored, such as the sample covariance of a long satellite record, gets a low-rank stand-in, and how Part 5's Nyström preconditioner is made.
+**Level 2 · adverb.** How the other four questions are answered when you can only multiply. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch9).
 
-**Key equations**
-- Subspace embedding: $(1 - \varepsilon) \Vert \mat{A}\vect{x} \Vert_2 \le \Vert \mat{S}\mat{A}\vect{x} \Vert_2 \le (1 + \varepsilon) \Vert \mat{A}\vect{x} \Vert_2$ for every $\vect{x}$, with $\mat{S} \in \mathbb{R}^{d \times M}$
-- Subsampled randomised Hadamard transform: $\mat{S} = \sqrt{M_2 / d} \mat{R} (\mat{H} / \sqrt{M_2}) \mat{D} \mat{P}$, applied to an $M \times N$ matrix in $O(M N \log M)$
-- Sketch-and-solve: $\hat{\vect{x}} = \arg\min_{\vect{x}} \Vert \mat{S}(\mat{A}\vect{x} - \vect{b}) \Vert_2^2$, with $\Vert \mat{A}\hat{\vect{x}} - \vect{b} \Vert_2 \le \frac{1 + \varepsilon}{1 - \varepsilon} \Vert \mat{A}\vect{x}^\star - \vect{b} \Vert_2$
-- Range finder and QB: $\mat{Q} = \mathrm{orth}((\mat{A}\mat{A}^\top)^q \mat{A}\gmat{\Omega})$ with $\gmat{\Omega} \in \mathbb{R}^{N \times (k + p)}$, then $\mat{A} \approx \mat{Q}\mat{B}$ with $\mat{B} = \mat{Q}^\top \mat{A}$
-- Nyström: $\hat{\mat{A}} = (\mat{A}\gmat{\Omega}) (\gmat{\Omega}^\top \mat{A}\gmat{\Omega})^{+} (\mat{A}\gmat{\Omega})^\top$, with $\mat{0} \preceq \hat{\mat{A}} \preceq \mat{A}$
-- Randomly pivoted Cholesky: $\mathbb{E} \mathrm{tr}(\mat{A} - \mat{L}_k \mat{L}_k^\top) \le (1 + \varepsilon) \mathrm{tr}(\mat{A} - \mat{A}_r)$ from the diagonal and $k$ columns, with $\mat{A}_r$ the best rank-$r$ approximation
-- Interpolative and CUR decompositions: $\mat{A} \approx \mat{A}_{:,J} \mat{X}$ and $\mat{A} \approx \mat{C}\mat{U}\mat{R}$ with $\mat{C} = \mat{A}_{:,J}$, $\mat{R} = \mat{A}_{I,:}$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 9.1 | Traces and diagonals from random probes, with error bars | verb | `trace_with_info` (primitive) | random signs against Gaussians, the standard error, probing until it is small enough, Hutch++ | new, on `trace_with_info`, `diag_with_info`, `trace_and_diag` |
+| 9.2 | BBMM: solve, log-determinant and gradient from one run of CG | adverb | `BBMMSolver` (strategy) | the steps of a solve as a Lanczos matrix, a preconditioner for both terms, a control variate for the gradient, when sharing pays | exists in part, solver strategies + new, on `inv_quad_logdet`, `BBMMSolver`, `SLQLogdet` |
+| 9.3 | Draws without a square root | verb | `sqrt_matmul` (primitive) | Lanczos, a contour integral, perturb and solve, which one suits a covariance and which a precision | new, on `matrix_function`, `sqrt_matmul`, `GaussianMRF` |
+| 9.4 | A few eigenvectors: the directions that matter | verb | `eig_with_info` (primitive) | Lanczos and its residuals, repeated eigenvalues on a square map, starting again after a breakdown, a second matrix in the problem | new, on `eig_with_info`, `eigh_generalized` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Sketching matrices and tall least squares: sketch-and-solve and sketch-and-precondition | — | new, on `GaussianSketch`, `OrthonormalSketch`, `SRHTSketch`, `hadamard_transform`, `SparseSignSketch`, `RowSamplingSketch`, `sketch_and_solve`, `SketchAndPrecondLSMR`, `LSMRSolver` | distortion against sketch size, cost of applying S, flattening the leverage, a residual within a factor, an O(ε) solution, a sketch as a preconditioner |
-| 01 | The range finder, QB and the randomised SVD: EOFs of a long record | — | new, on `range_finder`, `qb`, `randomized_svd`, `randomized_eigh` | oversampling, power iterations, error against the dense SVD |
-| 02 | Nyström, pivoted Cholesky, and interpolative and CUR decompositions | — | new, on `nystrom_factors`, `randomized_nystrom`, `rp_cholesky`, `column_id`, `ColumnID`, `cur`, `CUR` | one pass of products against k columns, the trace error, landmarks, a low rank made of chosen stations or time steps |
+### Part IV · Sketches
 
-**Note on 00.** The tall problem is a long series fitted with many regressors (a trend, seasonal harmonics and covariates), where $M \gg N$; `sketch_and_solve` is a function with an $O(\varepsilon)$ solution, and `SketchAndPrecondLSMR` uses it as a warm start and solves to tolerance (its docstring).
+*What if it is too big to keep?*
 
-**Note on 02.** The pivots of `rp_cholesky` make $\mat{L}_k \mat{L}_k^\top$ the column Nyström approximation on those columns, so they double as inducing points; `randomized_nystrom` returns the same approximation as a gaussx-linalg operator.
+(tutorials-linalg-gaussx-10)=
+#### 10 · Shrink the problem
 
-**Links out**
-- gaussx Part 1.03 Randomised linear algebra ([the GP page](#tutorials-gp-gaussx-1)): the overview this part expands.
-- gaussx Part 5.00 Preconditioned CG and BBMM ([the GP page](#tutorials-gp-gaussx-5)): the Nyström and pivoted-Cholesky preconditioners built from 02.
-- kernellib Part 3.01 Nyström and landmark selection ([the GP page](#tutorials-gp-kernellib-3)): the kernel-side reading of 02.
-- functax Part 1.01 Bases from data ([the fields page](#tutorials-nf-functax-1)): `eof_basis`, the EOFs that 01 computes at scale.
+**Level 2 · adverb.** How a large problem is solved through a small random copy of it. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch10).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 10.1 | A random matrix that keeps lengths | noun | `GaussianSketch` (structure) | how many rows, Gaussian, sparse and Hadamard sketches, why picking rows at random can fail | new, on `GaussianSketch`, `SparseSignSketch`, `SRHTSketch`, `RowSamplingSketch` |
+| 10.2 | Tall least squares: sketch and solve, or sketch and precondition | adverb | `SketchAndPrecondLSMR` (strategy) | a quick answer and its error, a few steps to full accuracy, a trend fitted at every station | new, on `sketch_and_solve`, `SketchAndPrecondLSMR` |
+
+(tutorials-linalg-gaussx-11)=
+#### 11 · Shrink the matrix
+
+**Level 2 · noun.** A smaller matrix that stands in for the one you have. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch11).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 11.1 | Randomised SVD: the patterns in a long record | verb | `randomized_svd` (primitive) | a few extra columns, power iterations when the patterns fade slowly, passes over the data, error against rank | new, on `range_finder`, `randomized_svd`, `randomized_eigh` |
+| 11.2 | Nyström and pivoted Cholesky: a covariance from a few columns | noun | `randomized_nystrom` (primitive) | random mixtures against chosen columns, the error as a covariance itself, adding the diagonal back | new, on `randomized_nystrom`, `rp_cholesky` |
+| 11.3 | Keep real columns: which stations tell you the rest? | verb | `column_id` (primitive) | a network thinned to its useful members, weights to rebuild the others, columns and rows together | new, on `column_id`, `cur` |
+
+### Part V · Move it
+
+*Where does the covariance go next?*
 
 (tutorials-linalg-gaussx-12)=
-### Part 12 · Spectra, matrix functions and stochastic estimates (gaussx-linalg)
+#### 12 · Through a function
 
-Beyond the solve and the log-determinant, a model needs eigenpairs (the modes of a basin, the leading directions of a Hessian), functions of an operator (a diffusion operator as a covariance, a square root for sampling), and diagonals and traces (posterior variance maps, the degrees of freedom of a smoother).
-With products only, each is a Lanczos or probe estimate, and gaussx returns the estimate's error with it.
+**Level 2 · verb.** Push a Gaussian through a function, and pull an observation back. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch12).
 
-**Key equations**
-- Generalised eigenproblem: $\mat{A}\vect{v} = \gamma \mat{B}\vect{v}$ with $\mat{Q}^\top \mat{B}\mat{Q} = \mat{I}$
-- A function of a matrix by Lanczos: $f(\mat{A})\vect{v} \approx \Vert \vect{v} \Vert_2 \mat{V}_m f(\mat{T}_m) \vect{e}_1$ after $m$ steps
-- A function in a factored eigenbasis: $f(\mat{A}) = \mat{W}^{-1} \mathrm{diag}(f(\gvect{\gamma})) \mat{W}$
-- Hutch++: $\mathrm{tr}(\mat{A}) \approx \mathrm{tr}(\mat{Q}^\top \mat{A}\mat{Q}) + \frac{1}{m} \sum_i \vect{z}_i^\top (\mat{I} - \mat{Q}\mat{Q}^\top) \mat{A} (\mat{I} - \mat{Q}\mat{Q}^\top) \vect{z}_i$
-- Diagonal estimators: $\mathrm{diag}(\mat{A}) \approx \frac{1}{m} \sum_i \vect{z}_i \odot \mat{A}\vect{z}_i$, and $\mathrm{diag}(\mat{A}^{-1})$ with one solve per probe
-- Standard error of a probe mean: $s / \sqrt{m}$ for the sample standard deviation $s$ of the $m$ probe terms
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Eigenpairs, spectral bounds and functions of an operator | — | new, on `eig`, `eig_with_info`, `EigInfo`, `eigvals`, `eigh_generalized`, `estimate_spectral_bounds`, `matrix_function`, `KrylovFunction`, `SpectralFunction` | smallest and largest pairs by Lanczos, a generalised problem, how the iteration ended, a diffusion operator exp(−tL) as a covariance against a dense eigendecomposition |
-| 01 | Traces and diagonals with error bars, and posterior variance maps | — | new, on `trace`, `trace_with_info`, `diag`, `diag_with_info`, `trace_and_diag`, `EstimateInfo`, `KeyedSolver`, `diag_inv`, `diag_inv_with_info`, `diag_inv_structured`, `gauss_newton_operator` | Hutchinson, Hutch++ and XTrace, a standard error per estimate, a fixed key, the diagonal of an inverse exact from structure and estimated from probes, an analysis-error map |
-
-**Note on 00.** `matrix_function` dispatches on structure: a diagonal or block-diagonal operator gives f of its entries or blocks, an operator with a factored eigenbasis (`KroneckerSum`, `Kronecker`, `DiagonalizedOperator`) gives a `SpectralFunction`, and any other symmetric operator a `KrylovFunction` (its docstring).
-
-**Note on 01.** `trace` takes `algorithm="hutchinson"`, `"hutchpp"` or `"xtrace"`; the notebook compares their errors at an equal number of products.
-
-**Links out**
-- gaussx Part 0.03 Cholesky, log-determinant and trace, Part 5.01 MINRES, stochastic log-determinants and matrix roots ([the GP page](#tutorials-gp-gaussx-5)): the estimates and the square root this part continues.
-- kernellib Part 6.01 Laplacian eigenmaps ([the GP page](#tutorials-gp-kernellib-6)): a generalised eigenproblem as an embedding.
-- vardax Part 10 Posterior uncertainty ([the variational DA page](#tutorials-var-vardax-10)): the analysis-error variances that 01 computes.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 12.1 | Forward: linearise, sigma points, quadrature, Monte Carlo | adverb | `TaylorIntegrator` (strategy) | one curve and four rules, points against dimension, skewed outputs | exists, uncertainty propagation |
+| 12.2 | Backward: Gauss–Newton, and the posterior it leaves | verb | `gauss_newton_operator` (setup) | Jacobian products both ways, conjugate gradients inside a Newton step, the curvature that was dropped, error bars by probing | new, on `gauss_newton_operator`, `hessian_operator`, `diag_inv_with_info` |
 
 (tutorials-linalg-gaussx-13)=
-### Part 13 · Probabilistic linear solvers: BayesCG (gaussx-infer)
+#### 13 · Through time
 
-A solve stopped after a few iterations is not wrong but uncertain, and BayesCG says how uncertain: it treats the solution as a Gaussian and each search direction as a noiseless linear observation of it, which is the conditioning of Part 0 applied to the solver.
+**Level 2 · verb.** Push and fuse a Gaussian again and again along a chain. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch13).
 
-**Key equations**
-- Prior and observations: $\vect{x} \sim \mathcal{N}(\vect{0}, \gmat{\Sigma}_0)$, observed through $\vect{s}_j^\top \mat{A}\vect{x} = \vect{s}_j^\top \vect{b}$ for $j = 1, \ldots, m$
-- Posterior covariance: $\gmat{\Sigma}_m = \gmat{\Sigma}_0 - \gmat{\Sigma}_0 \mat{A}\mat{S}_m \gmat{\Lambda}_m^{-1} \mat{S}_m^\top \mat{A}\gmat{\Sigma}_0$ with $\gmat{\Lambda}_m = \mat{S}_m^\top \mat{A}\gmat{\Sigma}_0 \mat{A}\mat{S}_m$
-- Krylov prior: $\gmat{\Sigma}_0 \mat{A} = \mat{I}$, so the mean is the CG iterate and $\gmat{\Sigma}_m \approx \sum_{i=m+1}^{m+\delta} \alpha_i^2 \vect{s}_i \vect{s}_i^\top$ over $\delta$ further steps
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | BayesCG: a Gaussian over the solution of a capped solve | — | new, on `bayes_cg`, `BayesCGSolver`, `condition_linear` | the given and the Krylov prior, coverage of the true error, BayesCG as the solver of `gaussian_log_prob` |
-
-**Note on 00.** `BayesCGSolver` is a solver strategy whose `solve` returns the posterior mean and whose log-determinant is SLQ, so it can be passed as `solver=` wherever gaussx takes one; it does not raise when it runs out of steps, because the unconverged iterate is the point (its docstring).
-
-**Links out**
-- gaussx Part 0.01 Conditionals and the Schur complement ([the GP page](#tutorials-gp-gaussx-0)): the update BayesCG applies one direction at a time.
-- vardax Part 10 Posterior uncertainty ([the variational DA page](#tutorials-var-vardax-10)): `LaplaceCovariance` with a `BayesCGSolver`, and `bayes_cg_marginals`.
-- integrix (no numbered series yet): `ODEFilter`, the probabilistic ODE solver on the prior of [Part 15.01](#tutorials-linalg-gaussx-15).
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 13.1 | Push, fuse, repeat: the Kalman filter and smoother | verb | `kalman_filter` (algorithm) | predict and update as two rules from chapter 3, missing observations, the likelihood on the way | exists, Kalman filter |
+| 13.2 | The whole chain as one sparse matrix | noun | `BlockTriDiag` (structure) | the precision of a whole path, the filter as a block Cholesky, the smoother as the way back | exists in part, parallel Kalman filter + new, on `spingp_posterior`, `ssm_to_naturals`, `BlockTriDiag` |
+| 13.3 | Keep it positive: square-root filters | adverb | `sqrt_kalman_update` (primitive) | where a covariance turns negative, stacking factors and one QR, float32 over a long record | new, on `sqrt_kalman_predict`, `sqrt_kalman_update`, `sqrt_rts_step` |
+| 13.4 | All times at once: the parallel filter | adverb | `parallel_kalman_filter` (algorithm) | an associative rule, a tree instead of a chain, total work against waiting time | exists, parallel Kalman filter |
+| 13.5 | When the gain settles: the steady state, by doubling | adverb | `infinite_horizon_filter` (algorithm) | a gain that stops changing, reaching it in a few doublings, filtering with a constant gain, gradients through a fixed point | new, on `dare`, `infinite_horizon_filter` |
+| 13.6 | Between observations: discretise, interpolate, draw paths | verb | `rts_interpolate` (primitive) | uneven time steps, a stiff equation, the state at any time, whole paths and not only error bars | new, on `discretize_mfd`, `rts_interpolate`, `rts_sample` |
 
 (tutorials-linalg-gaussx-14)=
-### Part 14 · GP predictions at scale: caches and stochastic variances (gaussx-infer)
+#### 14 · From samples
 
-A GP prediction reuses one training solve for every test point, so what matters at scale is the cache: the solve once, the mean as a product, and the variance as one quadratic form per test point, made cheap by a Lanczos cache or estimated with probes when even that is too much.
+**Level 2 · noun.** A covariance that comes from a few samples. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch14).
 
-**Key equations**
-- Cached mean: $\gvect{\alpha} = \gmat{\Sigma}_y^{-1} \vect{y}$ and $\mu_* = \vect{k}_{X*}^\top \gvect{\alpha}$
-- Predictive variance: $\sigma_*^2 = k_{**} - \vect{k}_{X*}^\top \gmat{\Sigma}_y^{-1} \vect{k}_{X*}$
-- LOVE: $\gmat{\Sigma}_y^{-1} \approx \mat{Q} \mathrm{diag}(\gvect{\theta})^{-1} \mat{Q}^\top$ from $k$ Lanczos steps
-- Stochastic predictive variance: $\mathrm{diag}(\mat{C}^\top \mat{M}\mat{C}) \approx \frac{1}{\ell} \sum_i \vect{z}^{(i)} \odot \mat{C}^\top \mat{M}\mat{C}\vect{z}^{(i)}$ with Rademacher $\vect{z}^{(i)}$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 14.1 | A covariance from a few members: low rank and shrinkage | noun | `ensemble_covariance` (setup) | rank and null space, accidental links, the best amount of shrinking, a solve that never forms the matrix | exists in part, ensemble Kalman filter + new, on `ensemble_covariance`, `ledoit_wolf_shrinkage` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Prediction caches and LOVE's error bound, and predictive variances by probes | — | new, on `build_prediction_cache`, `PredictionCache`, `predict_mean`, `predict_variance`, `love_cache`, `love_residual`, `love_variance_error_bound`, `predictive_variance_spv`, `predictive_variance_sbpv`, `selected_inverse` | the cached solve, Lanczos order against the variance over-estimate, unbiased variances with an error per test point, against the exact sparse route |
+### Part VI · Put it to work
 
-**Note on 00.** pyrox GP 8.3 teaches LOVE and pyrox GP 17.1 leave-one-out as part of a GP model (port of G `love_crossval`); this notebook teaches the cache and the bound that says when the Lanczos order is too small.
+*Which of the five questions does your problem ask?*
 
-**Links out**
-- pyrox GP 8.3 Predicting ([the GP page](#tutorials-gp-pyrox-8)), for LOVE in a model, and pyrox GP 17.1 ([the GP page](#tutorials-gp-pyrox-17)), for `leave_one_out_cv`.
-- gaussx Part 2.00 Selected inversion ([the GP page](#tutorials-gp-gaussx-2)): the exact route 00 is checked against.
-- gaussx Part 12.01 (below): the probe estimators these variances specialise.
+(tutorials-linalg-gaussx-15)=
+#### 15 · Land
+
+**Level 1 · sentence.** The whole method on one land record, with the structure in the precision. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch15).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 15.1 | Filling the gaps in a gridded record | sentence | `GaussianMRF` (model) | a precision from a grid, clouds as missing rows, exact gradients, an error bar per cell, a check on hidden cells | new, on `spde_precision`, `sparse_cholesky`, `GaussianMRF` |
+
+(tutorials-linalg-gaussx-16)=
+#### 16 · Atmosphere
+
+**Level 1 · sentence.** The whole method on one atmospheric analysis, with only products. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch16).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 16.1 | An analysis with a million unknowns | sentence | `linear_gaussian_update` (algorithm) | a covariance as a smoother, a solve among the observations, steps with and without a preconditioner, draws of the analysis | new, on `linear_gaussian_update`, `CGSolver`, `Kronecker` |
+
+(tutorials-linalg-gaussx-17)=
+#### 17 · Ocean
+
+**Level 1 · sentence.** The whole method on one ocean record, with a random summary of it. [The chapter in gaussx](https://jejjohnson.github.io/gaussx/tutorials/#gx-ch17).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 17.1 | Patterns in a record too big for memory | sentence | `randomized_svd` (primitive) | an operator over files, passes over the data, variance explained, real stations that stand for the rest | new, on `as_linear_operator`, `randomized_svd`, `column_id` |
 
 (tutorials-linalg-elsewhere)=
 ## Owned elsewhere
@@ -250,9 +365,9 @@ A GP prediction reuses one training solve for every test point, so what matters 
 (tutorials-linalg-missing)=
 ## Missing
 
-Reported, not written; nothing exported by the three packages at `3936379` implements these.
+Reported, not written; nothing exported by the three packages at `3936379` implements these, and [gaussx's build list](https://jejjohnson.github.io/gaussx/tutorials/) is newer.
 
 - Hierarchical-matrix operators (HODLR or H-matrices) for kernel matrices of scattered points in two and three dimensions, the exact-track route for irregular station networks.
 - A fill-reducing ordering sparser than RCM without `scikit-sparse`: AMD needs CHOLMOD, and nested dissection, which the `symbolic_cholesky` docstring names as much sparser on 2-D meshes, is not offered.
 - A Vecchia or nearest-neighbour precision for irregular points, already listed as missing on [the GP page](#tutorials-gp-missing); the `_predictive_variance` module docstring names a Vecchia precision as a case for `selected_inverse`, but gaussx does not build one.
-- Algebraic multigrid is listed on [the PDE page](#tutorials-pde-gaussx-11) with the elliptic solves, where `galerkin_levels` needs the caller's prolongations.
+- Algebraic multigrid from an operator alone: `galerkin_levels` needs the caller's prolongations, so it is listed on [the PDE page](#tutorials-pde-missing) with the elliptic solves.

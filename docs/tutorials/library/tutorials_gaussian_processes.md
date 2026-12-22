@@ -1,25 +1,26 @@
 ---
 title: "Gaussian processes: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Gaussian processes"
-description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): 111 notebooks owned by pyrox, kernellib and gaussx, with the sections owned elsewhere and the features still missing."
+description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): pyrox's own list of 70 notebooks on GP models and kernellib's of 71 on kernels, each with its level, its role and what you call in it, with the topics other libraries teach and the features still missing."
 label: "tutorials-gp"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "four forms", "state space", "GMRF", "spectral"]
 ---
 
 +++ {"part": "abstract"}
 
-This page maps the Gaussian-process tutorial master list onto the libraries that will teach it, ordered around one idea: a Gaussian process is one Gaussian measure that can be written in four forms (moment, precision, spectral and state space).
-pyrox owns 70 notebooks on GP models, listed under the chapter numbers of its own contents, gaussx owns 21 on the Gaussian and each form's linear algebra, and kernellib owns 20 on kernels, the spectral view and kernel methods.
-Approximations are grouped by the form they rescue when a bridge between forms breaks, and likelihoods, sampling and probabilistic programming come after the forms because they are orthogonal to them.
-Other sections belong to pyrox-gauss, integrix, filterax, pyrox-xtreme, the research notebook and the Bayesian linear models list, and eight features are missing and reported, not written.
+A Gaussian process is one Gaussian measure that can be written in four forms: moment, precision, spectral and state space.
+This page sets out the four forms and the bridges between them, and then lists the two series that teach GPs: pyrox's 70 notebooks on GP models and kernellib's 71 on kernels and what can be built from them.
+The linear algebra of each form is in [gaussx's list](#tutorials-linalg-gaussx), on the linear-algebra page.
+Under the lists are the topics that other libraries teach, and the features that are missing.
 
 +++
 
-The master list is `research_notebook/projects/gaussian_processes/TUTORIAL_MASTER_LIST.md`, and its owners were checked against the stack's capability indexes and each repo's `origin/main` on 8 December 2026.
-The status marks (port, new, exists, missing) and the source codes (R research notebook, G gaussx docs, P pyrox docs, K kernellib docs) are defined on [the map](#library-tutorials).
-Rows with `—` in the IDs column are tutorials the four-form order needs that the master list does not name.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_gaussian_processes.md).
+The master list is `research_notebook/projects/gaussian_processes/TUTORIAL_MASTER_LIST.md`, and the numbers in brackets are its IDs.
 
 (tutorials-gp-four-forms)=
 ## One Gaussian, four forms
@@ -48,26 +49,26 @@ The four forms describe the prior and a Gaussian posterior; likelihoods, hyperpa
 (tutorials-gp-levels)=
 ## Levels and roles
 
-Every part and notebook on this page carries a level and a role, and a notebook also says what you call in it, so the three libraries can be read as one method opened a piece at a time.
+Every chapter and notebook in the libraries' lists carries a level and a role, and a notebook also says what you call in it.
+The examples here are from the GP lists, and the tags mean the same on every page of [the map](#library-tutorials).
 
 **The level is how deep you have opened the method.**
 Level 1 is the whole of it, level 2 opens one piece, and level 3 opens one piece of that.
-The levels cross the libraries: pyrox holds levels 1 to 3, and gaussx and kernellib start at level 3, because each of their parts opens something a pyrox notebook takes as given.
+Each library counts from its own method, so level 1 in gaussx is a linear-algebra problem solved from end to end, although a GP in pyrox takes that whole solve as one step.
 
 **The role is the job a piece does for the entry above it**, in the grammar of the role ladder: a noun is what the method acts on, an adjective is a property of that noun, a verb is what is done, an adverb is how, a noun phrase holds the answer, and a sentence is the whole method.
-It is relative, so the spectral form is an adverb in pyrox (how the Gaussian is stored), whereas the circulant matrix behind it is a noun in gaussx.
+It is relative, so the spectral form is an adverb in pyrox (how the Gaussian is stored), whereas in gaussx, "stationary" is what a covariance is like ([chapter 7](#tutorials-linalg-gaussx-7)).
 
 An adjective is an assumption that makes a method cheap or valid.
 The covariance of sea-surface height on a full grid is the noun, and "separable in space and time" is the adjective that lets pyrox 3.3 solve it with two small eigendecompositions.
 We use it only where the property is what the notebook teaches.
 
 Some entries do not fit, and we left them that way.
-**Mixed** marks an entry that bundles several roles, such as pyrox 10.1, which compares a changed prior (a noun) with an approximate posterior (a noun phrase), and gaussx 1.00, which pairs operators (nouns) with their tags (adjectives).
-kernellib Parts 4, 5, 6 and 10 have no level here: kernel ridge, kernel statistics, embeddings and density estimation are methods of their own, each with its own level 1.
+**Mixed** marks an entry that bundles several roles, such as pyrox 10.1, which compares a changed prior (a noun) with an approximate posterior (a noun phrase).
 
 **What you call is the main object you import, and its rung on the same ladder.**
-The two can differ because a role looks up at the part above it, whereas a rung stays with the object wherever it is used.
-gaussx 2.00 is a noun (a block-tridiagonal precision), but what you import is `selected_inverse`, a primitive.
+The two can differ because a role looks up at the chapter above it, whereas a rung stays with the object wherever it is used.
+[gaussx 7.2](#tutorials-linalg-gaussx-7) is a verb (diagonalise once), but what you import is `DiagonalizedOperator`, a structure.
 
 | Rung | What it is | Same word as |
 | --- | --- | --- |
@@ -82,178 +83,114 @@ gaussx 2.00 is a noun (a block-tridiagonal precision), but what you import is `s
 
 No notebook is a recipe yet, because each one calls the pieces directly.
 An adjective has no rung, because you import the object that has the property, not the property itself.
-A dash means that the row names no code yet, or that its source is not in these libraries.
+A dash means that the row names no code yet, or is a comparison.
 
-The pyrox numbers are the chapters 1 to 21 of [pyrox's own contents](https://jejjohnson.github.io/pyrox/tutorials/), published on 16 December, which carry the same tags.
-The kernellib and gaussx numbers are still this page's own, from 8 December, although [kernellib](https://jejjohnson.github.io/kernellib/tutorials/) has since published its contents with other chapter numbers.
-
-The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists or has to be ported, ○ it is still to be written.
+The columns on the left are the level, the status, the role and the rung of what you call: ✓ a notebook covers it today, ◐ part of it exists here or in a sister library, ○ it is still to be written.
+This tree is pyrox's; every other list has its own tree, folded under its title.
 
 ```text
-L1    sentence                Gaussian processes (111)
-L1    sentence                ├── pyrox: Gaussian processes (70)
-                              │   ├── I · One Gaussian, four forms (19): which form is cheap?
-                              │   │   ├── START HERE
-L1    sentence                │   │   │   ├── 1  One process, four forms
-L2  ○ verb         model      │   │   │   │   ├── 1.1  One Matérn process, written four ways
-L2  ○ adverb                  │   │   │   │   └── 1.2  What each form makes cheap
-L2    noun                    │   │   │   └── 2  From a kernel to a prior  (building kernels: the kernellib series)
-L3  ◐ noun                    │   │   │       └── 2.1  Draws, hyperparameters as random variables, and checking the prior
-                              │   │   ├── THE FOUR FORMS, EXACTLY
-L2    adverb                  │   │   │   ├── 3  Moment
-L3  ✓ verb         model      │   │   │   │   ├── 3.1  The dense solve: posterior and evidence
-L3  ◐ noun         model      │   │   │   │   ├── 3.2  Linear observations: derivatives, boundaries, footprints
-L3  ◐ adjective    structure  │   │   │   │   ├── 3.3  Composed: Kronecker on a full grid
-L3  ◐ noun         structure  │   │   │   │   └── 3.4  Composed: sums, trend + season + space
-L2    adverb                  │   │   │   ├── 4  Precision
-L3  ○ verb         model      │   │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
-L3  ○ noun         structure  │   │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
-L3  ○ noun         structure  │   │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
-L2    adverb                  │   │   │   ├── 5  Spectral
-L3  ○ verb         setup      │   │   │   │   ├── 5.1  The periodic grid: solve by FFT
-L3  ✓ noun         structure  │   │   │   │   ├── 5.2  Spectral mixtures, fitted to data
-L3  ○ noun         setup      │   │   │   │   └── 5.3  Composed: 2-D grids, products, sums  ★
-L2    adverb                  │   │   │   └── 6  State space
-L3  ◐ verb         model      │   │   │       ├── 6.1  Matérn as an SDE: Kalman filter and streaming
-L3  ✓ verb         model      │   │   │       ├── 6.2  Training through the filter
-L3  ○ noun                    │   │   │       ├── 6.3  Composed: space–time, changepoints  ⚒
-L3  ✓ noun         model      │   │   │       └── 6.4  Composed: many sites, shared and local
-                              │   │   └── ACROSS THE FORMS
-L2    mixed                   │   │       └── 7  What the forms share
-L3  ○ noun         structure  │   │           ├── 7.1  One graph, two ways: sparse precision and eigenvectors
-L3  ○ verb         algorithm  │   │           └── 7.2  Matheron's rule: condition a sample, not a covariance
-                              │   ├── II · One posterior, three approximations (26): what do you give up when no form is cheap?
-                              │   │   ├── APPROXIMATE THE SOLVER
-L2    adverb                  │   │   │   └── 8  Products instead of factors
-L3  ◐ verb         strategy   │   │   │       ├── 8.1  Preconditioned CG: mean and evidence
-L3  ✓ verb         model      │   │   │       ├── 8.2  Pathwise samples: one solve per draw
-L3  ◐ verb         setup      │   │   │       ├── 8.3  Predicting: caches and stochastic variances
-L3  ○ noun                    │   │   │       ├── 8.4  A grid with holes: latent Kronecker  ★ ⚒
-L3  ○ adverb                  │   │   │       ├── 8.5  Beyond CG: stochastic dual descent  ★ ⚒
-L3  ○ adverb       strategy   │   │   │       └── 8.6  Stopping early: the solver's error as uncertainty  ★ ⚒
-                              │   │   ├── APPROXIMATE THE MODEL
-L2    noun                    │   │   │   └── 9  A simpler prior
-L3  ◐ noun         setup      │   │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
-L3  ◐ noun         structure  │   │   │       ├── 9.2  Precision: SPDE on a mesh
-L3  ○ noun                    │   │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
-L3  ◐ noun         structure  │   │   │       ├── 9.4  Spectral: random features, Hilbert space
-L3  ◐ noun         structure  │   │   │       ├── 9.5  State space: truncated harmonics, RBF  ★ ⚒
-L3  ○ mixed                   │   │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★ ⚒
-L3  ○ noun                    │   │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
-                              │   │   └── APPROXIMATE THE POSTERIOR
-L2    noun phrase             │   │       ├── 10 Because there is too much data
-L3  ○ mixed                   │   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
-L3  ◐ verb         model      │   │       │   ├── 10.2 SVGP and mini-batches
-L3  ○ noun phrase             │   │       │   ├── 10.3 Guide families and inter-domain features
-L3  ◐ verb         algorithm  │   │       │   ├── 10.4 SVGP as linear algebra
-L3  ◐ noun         structure  │   │       │   ├── 10.5 Variational Fourier and spherical harmonics
-L3  ✓ noun phrase  model      │   │       │   ├── 10.6 Sparse Markov GPs
-L3  ○ verb         model      │   │       │   └── 10.7 Decoupled samples: Matheron with inducing points
-L2    noun phrase             │   │       └── 11 Because the likelihood isn't Gaussian
-L3  ◐ noun         structure  │   │           ├── 11.1 The zoo: classes, counts, limits, monotone, positive
-L3  ○ noun phrase  model      │   │           ├── 11.2 Gaussian sites, and expectations under a Gaussian
-L3  ✓ adverb       strategy   │   │           ├── 11.3 From Newton to Laplace, and its relatives
-L3  ✓ adverb       strategy   │   │           ├── 11.4 Expectation propagation
-L3  ◐ adverb       algorithm  │   │           ├── 11.5 Variational inference
-L3  ✓ adverb       algorithm  │   │           └── 11.6 Sites in the fast forms: INLA and Markov GPs
-                              │   ├── III · One model, every unknown (11): what else don't you know?
-L2    noun                    │   │   ├── 12 The prior: m and k
-L3  ○ noun                    │   │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
-L3  ◐ noun                    │   │   │   └── 12.2 Kernel: let a network find the inputs
-L2    noun                    │   │   ├── 13 The hyperparameters: θ
-L3  ◐ adverb       model      │   │   │   ├── 13.1 Moment form: marginal, centred, non-centred
-L3  ○ adverb       model      │   │   │   ├── 13.2 Priors in the other three forms
-L3  ○ adverb                  │   │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
-L3  ✓ adverb       algorithm  │   │   │   ├── 13.4 Ensembles of fits
-L3  ○ noun                    │   │   │   └── 13.5 Groups: hierarchical GPs
-L2    noun                    │   │   └── 14 The data: x and y
-L3  ◐ verb         algorithm  │   │       ├── 14.1 Predicting at uncertain inputs
-L3  ○ noun         algorithm  │   │       ├── 14.2 GP-LVM: when no input is known
-L3  ○ adjective    structure  │   │       ├── 14.3 Uneven noise: a heteroscedastic GP
-L3  ○ noun         model      │   │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
-                              │   ├── IV · Many functions, one covariance (5): what if there is more than one function?
-L2    noun                    │   │   ├── 15 Vectors of GPs
-L3  ○ adverb                  │   │   │   ├── 15.1 Side by side: many GPs at once
-L3  ◐ noun         structure  │   │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators  ⚒
-L3  ○ adjective    structure  │   │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★ ⚒
-L2    noun                    │   │   └── 16 Stacked
-L3  ◐ noun         model      │   │       ├── 16.1 The layers: inducing points or random features  ★ ⚒
-L3  ○ verb                    │   │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
-                              │   └── V · Put it to work (9): can you trust it, and what will you do with it?
-L2    verb                    │       ├── 17 Check
-L3  ◐ verb         primitive  │       │   ├── 17.1 Evidence, leave-one-out, and why they disagree
-L3  ○ verb                    │       │   └── 17.2 Scores: CRPS, coverage, rank histograms
-L2    verb                    │       ├── 18 Decide
-L3  ○ verb                    │       │   ├── 18.1 Bayesian optimisation and emulators
-L3  ○ verb                    │       │   └── 18.2 Sensor placement: where to measure next
-                              │       └── CAPSTONES: the same four decisions, different answers
-L1  ○ sentence     structure  │           ├── 19 Ocean:    19.1 A sea-surface-height map from satellite tracks  ★
-L1  ○ sentence                │           ├── 20 Extremes: 20.1 Return levels in space and time  (pyrox-xtreme)  ★
-L1    sentence                │           └── 21 Methane: one chain, three questions  (plumax)
-L1  ○ sentence                │               ├── 21.1 Retrieval: how much gas is in each pixel?  ★
-L1  ○ sentence                │               ├── 21.2 Emission: how fast is the source leaking?  ★
-L1  ○ sentence     model      │               └── 21.3 Persistency: is it on, and when will it be on again?  ★ ⚒
-                              ├── kernellib: kernels and kernel methods (20)
-L3    noun                    │   ├── 0  Kernels as functions
-L4  ◐ noun         structure  │   │   ├── 0.00  Kernels in JAX: the catalogue and composition
-L4  ○ noun         primitive  │   │   └── 0.01  Non-stationary kernels and lengthscale heuristics
-L3    adverb                  │   ├── 1  The spectral view: from kernel to spectrum
-L4  ○ adverb                  │   │   ├── 1.00  Bochner, Wiener–Khinchin and the periodogram
-L4  ○ adverb                  │   │   └── 1.01  Mercer, Karhunen–Loève and kernels on the sphere
-L3    noun                    │   ├── 2  Kernel matrices and operators
-L4  ✓ noun         structure  │   │   └── 2.00  Kernel operators: implicit, batched and mixed-precision matvecs
-L3    noun                    │   ├── 3  Feature maps
-L4  ○ noun                    │   │   ├── 3.00  Random Fourier, orthogonal and FastFood features
-L4  ✓ noun         setup      │   │   └── 3.01  Nyström and landmark selection
-                              │   ├── 4  Kernel regression at scale
-    ◐              model      │   │   ├── 4.00  Kernel ridge regression at scale: Falkon and EigenPro
-    ✓              model      │   │   └── 4.01  scikit-learn workflows
-                              │   ├── 5  Kernel statistics
-    ○                         │   │   ├── 5.00  HSIC, MMD and permutation tests
-    ✓              primitive  │   │   └── 5.01  Distance covariance, CKA and dependence penalties
-                              │   ├── 6  Embeddings
-    ○                         │   │   ├── 6.00  Kernel PCA
-    ✓              model      │   │   └── 6.01  Laplacian and Schrödinger eigenmaps, locality-preserving projections
-L3    noun                    │   ├── 7  Graphs and meshes
-L4  ○ noun                    │   │   ├── 7.00  Building graphs and graph kernels
-L4  ✓ noun         setup      │   │   └── 7.01  Mesh kernels from finite elements
-L3    noun                    │   ├── 8  Geostatistics
-L4  ○ verb                    │   │   ├── 8.00  Variograms, fitted and empirical
-L4  ✓ noun         structure  │   │   └── 8.01  Great-circle and sphere kernels, anisotropy, tapering and localisation
-L3    noun                    │   ├── 9  Derivatives and vector fields
-L4  ○ noun                    │   │   ├── 9.00  Derivative kernels and sensitivity
-L4  ○ adjective               │   │   └── 9.01  Curl-free, divergence-free and Helmholtz kernels
-                              │   └── 10 Density
-    ○                         │       └── 10.00  Kernel density estimation
-                              └── gaussx: the Gaussian and its four forms as linear algebra (21)
-L3    verb                        ├── 0  Gaussian foundations: moment and precision
-L4  ◐ verb                        │   ├── 0.00  The multivariate Gaussian: density, sampling, conditioning, quadratic forms and KL
-L4  ◐ verb         model          │   ├── 0.01  Parameterisations, Bayesian updates and the Schur complement
-L4  ◐ verb                        │   ├── 0.02  Sampling structured Gaussians and covariance updates
-L4  ◐ verb         primitive      │   └── 0.03  Numerics: Cholesky, differentiating a solve, jitter and stable distances
-L3    noun                        ├── 1  Operators of the moment form: dense, Kronecker and low rank
-L4  ◐ mixed        structure      │   ├── 1.00  Operators, tags and lazy algebra
-L4  ◐ noun         structure      │   ├── 1.01  Kronecker sums and eigendecompositions
-L4  ◐ noun         setup          │   ├── 1.02  Woodbury and masked operators
-L4  ◐ noun                        │   └── 1.03  Matrix-free operators and randomised linear algebra
-L3    noun                        ├── 2  Operators of the precision form: banded and sparse
-L4  ◐ noun         primitive      │   ├── 2.00  Block-tridiagonal precisions, the UDL decomposition and selected inversion
-L4  ○ noun         setup          │   └── 2.01  The SPDE precision of a Matérn field on grids and meshes
-L3    noun                        ├── 3  Operators of the spectral form: Toeplitz and circulant
-L4  ◐ noun         setup          │   └── 3.00  Toeplitz and circulant operators: the FFT diagonalisation and circulant embedding
-L3    verb                        ├── 4  The state-space form: Kalman machinery
-L4  ◐ verb         algorithm      │   ├── 4.00  Kalman filter, RTS smoother and state-space parameterisations
-L4  ○ verb                        │   ├── 4.01  SDE autocovariance, process noise and the discrete Lyapunov solve
-L4  ◐ adverb       algorithm      │   ├── 4.02  Parallel and square-root filters, and Kalman smoothing as banded Cholesky
-L4  ○ adverb                      │   └── 4.03  Nonlinear filters and steady state
-L3    adverb                      ├── 5  When no form is cheap: iterative solvers and stochastic log-determinants
-L4  ◐ adverb       strategy       │   ├── 5.00  Solver strategies and preconditioned CG
-L4  ○ adverb                      │   └── 5.01  MINRES, stochastic log-determinants and matrix roots
-L3    verb                        └── 6  Inference mechanics
-L4  ○ verb                            ├── 6.00  Integrators and statistical linear regression
-L4  ◐ adverb       model              ├── 6.01  Newton, GGN diagonals and EP from the cavity up
-L4  ◐ adverb       primitive          ├── 6.02  Natural-gradient VI and SVGP as linear algebra
-L4  ○ verb                            └── 6.03  Matheron's rule and joint conditional sampling
+L1    sentence                Gaussian processes (70)
+                              ├── I · One Gaussian, four forms (19): which form is cheap?
+                              │   ├── START HERE
+L1    sentence                │   │   ├── 1  One process, four forms
+L2  ○ verb         model      │   │   │   ├── 1.1  One Matérn process, written four ways
+L2  ○ adverb                  │   │   │   └── 1.2  What each form makes cheap
+L2    noun                    │   │   └── 2  From a kernel to a prior  (building kernels: the kernellib series)
+L3  ◐ noun                    │   │       └── 2.1  Draws, hyperparameters as random variables, and checking the prior
+                              │   ├── THE FOUR FORMS, EXACTLY
+L2    adverb                  │   │   ├── 3  Moment
+L3  ✓ verb         model      │   │   │   ├── 3.1  The dense solve: posterior and evidence
+L3  ◐ noun         model      │   │   │   ├── 3.2  Linear observations: derivatives, boundaries, footprints
+L3  ◐ adjective    structure  │   │   │   ├── 3.3  Composed: Kronecker on a full grid
+L3  ◐ noun         structure  │   │   │   └── 3.4  Composed: sums, trend + season + space
+L2    adverb                  │   │   ├── 4  Precision
+L3  ○ verb         model      │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
+L3  ○ noun         structure  │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
+L3  ○ noun         structure  │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
+L2    adverb                  │   │   ├── 5  Spectral
+L3  ○ verb         setup      │   │   │   ├── 5.1  The periodic grid: solve by FFT
+L3  ✓ noun         structure  │   │   │   ├── 5.2  Spectral mixtures, fitted to data
+L3  ○ noun         setup      │   │   │   └── 5.3  Composed: 2-D grids, products, sums  ★
+L2    adverb                  │   │   └── 6  State space
+L3  ◐ verb         model      │   │       ├── 6.1  Matérn as an SDE: Kalman filter and streaming
+L3  ✓ verb         model      │   │       ├── 6.2  Training through the filter
+L3  ○ noun                    │   │       ├── 6.3  Composed: space–time, changepoints  ⚒
+L3  ✓ noun         model      │   │       └── 6.4  Composed: many sites, shared and local
+                              │   └── ACROSS THE FORMS
+L2    mixed                   │       └── 7  What the forms share
+L3  ○ noun         structure  │           ├── 7.1  One graph, two ways: sparse precision and eigenvectors
+L3  ○ verb         algorithm  │           └── 7.2  Matheron's rule: condition a sample, not a covariance
+                              ├── II · One posterior, three approximations (26): what do you give up when no form is cheap?
+                              │   ├── APPROXIMATE THE SOLVER
+L2    adverb                  │   │   └── 8  Products instead of factors
+L3  ◐ verb         strategy   │   │       ├── 8.1  Preconditioned CG: mean and evidence
+L3  ✓ verb         model      │   │       ├── 8.2  Pathwise samples: one solve per draw
+L3  ◐ verb         setup      │   │       ├── 8.3  Predicting: caches and stochastic variances
+L3  ○ noun                    │   │       ├── 8.4  A grid with holes: latent Kronecker  ★ ⚒
+L3  ○ adverb                  │   │       ├── 8.5  Beyond CG: stochastic dual descent  ★ ⚒
+L3  ○ adverb       strategy   │   │       └── 8.6  Stopping early: the solver's error as uncertainty  ★ ⚒
+                              │   ├── APPROXIMATE THE MODEL
+L2    noun                    │   │   └── 9  A simpler prior
+L3  ◐ noun         setup      │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
+L3  ◐ noun         structure  │   │       ├── 9.2  Precision: SPDE on a mesh
+L3  ○ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
+L3  ◐ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
+L3  ◐ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★ ⚒
+L3  ○ mixed                   │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★ ⚒
+L3  ○ noun                    │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
+                              │   └── APPROXIMATE THE POSTERIOR
+L2    noun phrase             │       ├── 10 Because there is too much data
+L3  ○ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
+L3  ◐ verb         model      │       │   ├── 10.2 SVGP and mini-batches
+L3  ○ noun phrase             │       │   ├── 10.3 Guide families and inter-domain features
+L3  ◐ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
+L3  ◐ noun         structure  │       │   ├── 10.5 Variational Fourier and spherical harmonics
+L3  ✓ noun phrase  model      │       │   ├── 10.6 Sparse Markov GPs
+L3  ○ verb         model      │       │   └── 10.7 Decoupled samples: Matheron with inducing points
+L2    noun phrase             │       └── 11 Because the likelihood isn't Gaussian
+L3  ◐ noun         structure  │           ├── 11.1 The zoo: classes, counts, limits, monotone, positive
+L3  ○ noun phrase  model      │           ├── 11.2 Gaussian sites, and expectations under a Gaussian
+L3  ✓ adverb       strategy   │           ├── 11.3 From Newton to Laplace, and its relatives
+L3  ✓ adverb       strategy   │           ├── 11.4 Expectation propagation
+L3  ◐ adverb       algorithm  │           ├── 11.5 Variational inference
+L3  ✓ adverb       algorithm  │           └── 11.6 Sites in the fast forms: INLA and Markov GPs
+                              ├── III · One model, every unknown (11): what else don't you know?
+L2    noun                    │   ├── 12 The prior: m and k
+L3  ○ noun                    │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
+L3  ◐ noun                    │   │   └── 12.2 Kernel: let a network find the inputs
+L2    noun                    │   ├── 13 The hyperparameters: θ
+L3  ◐ adverb       model      │   │   ├── 13.1 Moment form: marginal, centred, non-centred
+L3  ○ adverb       model      │   │   ├── 13.2 Priors in the other three forms
+L3  ○ adverb                  │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
+L3  ✓ adverb       algorithm  │   │   ├── 13.4 Ensembles of fits
+L3  ○ noun                    │   │   └── 13.5 Groups: hierarchical GPs
+L2    noun                    │   └── 14 The data: x and y
+L3  ◐ verb         algorithm  │       ├── 14.1 Predicting at uncertain inputs
+L3  ○ noun         algorithm  │       ├── 14.2 GP-LVM: when no input is known
+L3  ○ adjective    structure  │       ├── 14.3 Uneven noise: a heteroscedastic GP
+L3  ○ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
+                              ├── IV · Many functions, one covariance (5): what if there is more than one function?
+L2    noun                    │   ├── 15 Vectors of GPs
+L3  ○ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
+L3  ◐ noun         structure  │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators  ⚒
+L3  ○ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★ ⚒
+L2    noun                    │   └── 16 Stacked
+L3  ◐ noun         model      │       ├── 16.1 The layers: inducing points or random features  ★ ⚒
+L3  ○ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
+                              └── V · Put it to work (9): can you trust it, and what will you do with it?
+L2    verb                        ├── 17 Check
+L3  ◐ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
+L3  ○ verb                        │   └── 17.2 Scores: CRPS, coverage, rank histograms
+L2    verb                        ├── 18 Decide
+L3  ○ verb                        │   ├── 18.1 Bayesian optimisation and emulators
+L3  ○ verb                        │   └── 18.2 Sensor placement: where to measure next
+                                  └── CAPSTONES: the same four decisions, different answers
+L1  ○ sentence     structure          ├── 19 Ocean:    19.1 A sea-surface-height map from satellite tracks  ★
+L1  ○ sentence                        ├── 20 Extremes: 20.1 Return levels in space and time  (pyrox-xtreme)  ★
+L1    sentence                        └── 21 Methane: one chain, three questions  (plumax)
+L1  ○ sentence                            ├── 21.1 Retrieval: how much gas is in each pixel?  ★
+L1  ○ sentence                            ├── 21.2 Emission: how fast is the source leaking?  ★
+L1  ○ sentence     model                  └── 21.3 Persistency: is it on, and when will it be on again?  ★ ⚒
 ```
 
 (tutorials-gp-pyrox)=
@@ -665,300 +602,398 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 | 21.3 ★ ⚒ | Persistency: is it on, and when will it be on again? | sentence | `OnOffRateSource` (model) | 14.14 | new, in plumax, on `OnOffRateSource` | on–off behaviour, a Cox process, overpasses that could not have seen it |
 
 (tutorials-gp-kernellib)=
-## kernellib: kernels and kernel methods (20 notebooks)
+## kernellib: Kernel tutorials (71 notebooks)
 
-kernellib holds the moment form's object, the kernel, and the first bridge, from a stationary kernel to its spectral density; its later parts are kernel methods in their own right.
+These are kernellib's own chapters and notebooks, with kernellib's numbers, so 1.1 is the same notebook here and there.
+[kernellib's page](https://jejjohnson.github.io/kernellib/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+⚒ marks a notebook that needs code we don't have yet.
 
-(tutorials-gp-kernellib-0)=
-### Part 0 · Kernels as functions
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Kernels (71)
+                              ├── I · What is a kernel? (11)
+L1    sentence                │   ├── 1  One kernel, four readings
+L2  ○ noun         structure  │   │   ├── 1.1  One kernel, read four ways: similarity, features, covariance, penalty
+L2  ○ verb         model      │   │   └── 1.2  One matrix, four verbs: average, solve, decompose, differentiate
+L2    noun                    │   ├── 2  Build one
+L3  ◐ noun         structure  │   │   ├── 2.1  Base kernels: smoothness, length, variance
+L3  ○ verb         structure  │   │   ├── 2.2  Work on the function: add, multiply, scale, mix
+L3  ○ verb         structure  │   │   ├── 2.3  Work on the input: scale, ARD, tilt, coordinates, warp
+L3  ○ verb         structure  │   │   ├── 2.4  Work on the basis: any features, and the full kernel they equal
+L3  ○ verb         structure  │   │   ├── 2.5  Work on the spectrum: pick the frequencies, get the kernel
+L3  ○ verb         structure  │   │   └── 2.6  Work on the output: many outputs, one kernel
+L2    adjective               │   └── 3  Before you use it
+L3  ○ adjective    structure  │       ├── 3.1  Is it valid? Rules, traps, and writing your own
+L3  ○ adjective               │       ├── 3.2  How much does it hold? Eigenvalues and effective rank
+L3  ○ adjective    primitive  │       └── 3.3  How far does it reach? Choosing a lengthscale without a likelihood
+                              ├── II · Kernelise a model (22): what if a straight line isn't enough?
+L2    verb                    │   ├── 4  The recipe
+L3  ○ adverb       model      │   │   ├── 4.1  Two spaces, one answer: a weight per feature, or a weight per sample
+L3  ○ adverb       structure  │   │   └── 4.2  Two ways to kernelise anything: swap the inputs, or the dot product
+L2    verb                    │   ├── 5  Predict
+L3  ◐ noun phrase  model      │   │   ├── 5.1  Linear regression → kernel ridge
+L3  ○ noun phrase  model      │   │   ├── 5.2  Bayesian linear regression → Gaussian process
+L3  ○ noun phrase             │   │   ├── 5.3  Linear classifier → kernel classifier  ⚒
+L3  ◐ noun phrase             │   │   ├── 5.4  Local average → kernel smoothing
+L3  ◐ noun phrase             │   │   ├── 5.5  Kernel smoothing → attention
+L3  ○ noun         structure  │   │   └── 5.6  One output → many: when does sharing help?
+L2    verb                    │   ├── 6  Find the structure
+L3  ✓ noun phrase  model      │   │   ├── 6.1  PCA → kernel PCA, and the way back
+L3  ○ noun phrase             │   │   ├── 6.2  CCA → kernel CCA: what do two fields share?  ⚒
+L3  ◐ noun phrase  model      │   │   └── 6.3  Manifold learning: kernel PCA with a kernel built from neighbours
+L2    verb                    │   ├── 7  Groups and anomalies
+L3  ○ verb                    │   │   ├── 7.1  k-means → kernel k-means and spectral clustering  ⚒
+L3  ○ verb                    │   │   ├── 7.2  A boundary → anomaly detection: what looks unusual?  ⚒
+L3  ○ verb         model      │   │   └── 7.3  A difference → anomalous change detection: which change is unusual?
+L2    verb                    │   ├── 8  Dependence: measure it, remove it, seek it
+L3  ✓ verb         primitive  │   │   ├── 8.1  Correlation → HSIC: are two variables related?
+L3  ◐ verb         model      │   │   ├── 8.2  Remove it from a regression: one more term in the solve
+L3  ◐ verb         model      │   │   ├── 8.3  Remove it from a representation, or seek it: steered kernel PCA
+L3  ◐ verb         primitive  │   │   └── 8.4  Remove it from any model: the penalty inside a training loop
+L2    verb                    │   └── 9  Don't know the kernel? Learn it
+L3  ◐ noun         model      │       ├── 9.1  Don't know the lengths? Learn them: gradients through a fit
+L3  ○ noun         structure  │       ├── 9.2  Don't know the frequencies? Learn them: spectral mixtures
+L3  ○ noun         structure  │       ├── 9.3  Don't know the inputs? Learn them: a network inside the kernel
+L3  ○ noun         structure  │       └── 9.4  Is a network already a kernel? Arc-cosine and the NTK  ⚒
+                              ├── III · Compare and explain (8): what does the data say?
+L2    verb                    │   ├── 10 Average
+L3  ○ verb         model      │   │   ├── 10.1 Where is the data? Density and bandwidth
+L3  ✓ verb         primitive  │   │   ├── 10.2 Are two samples the same? MMD and energy distance
+L3  ○ noun         primitive  │   │   ├── 10.3 When each data point is a whole distribution  ⚒
+L3  ○ verb         primitive  │   │   ├── 10.4 Can you trust the p-value? Permutations, power, sample size
+L3  ✓ verb         primitive  │   │   └── 10.5 How alike are two models? CKA and Taylor diagrams
+L2    verb                    │   └── 11 Differentiate
+L3  ✓ noun         structure  │       ├── 11.1 The kernel: learning from values and slopes
+L3  ◐ noun         primitive  │       ├── 11.2 The fit: gradients, curvature, which input matters
+L3  ◐ noun         primitive  │       └── 11.3 The statistic: which points drive it, and moving them
+                              ├── IV · Kernels for the Earth (13): where does your data live?
+L2    noun                    │   ├── 12 Space and time
+L3  ✓ verb         primitive  │   │   ├── 12.1 Variograms: how fast do neighbours stop agreeing?
+L3  ○ adjective    structure  │   │   ├── 12.2 When the scale changes from place to place: ℓ(x)
+L3  ◐ adjective    structure  │   │   ├── 12.3 Space and time together: non-separable, moving fields
+L3  ○ noun                    │   │   ├── 12.4 Thin plates: kernels that need a trend  ⚒
+L3  ○ verb         primitive  │   │   └── 12.5 Too few samples: tapering away agreement by chance
+L2    noun                    │   ├── 13 On the sphere
+L3  ✓ noun         structure  │   │   ├── 13.1 Distance on a globe, and the trap in it
+L3  ◐ noun         structure  │   │   └── 13.2 Kernels by their spectrum: harmonics, heat, Matérn, regions
+L2    noun                    │   ├── 14 Networks and surfaces
+L3  ✓ noun         setup      │   │   ├── 14.1 Who is my neighbour? Building the graph
+L3  ✓ noun         setup      │   │   ├── 14.2 One Laplacian, many kernels: heat, Matérn, random walk
+L3  ✓ verb         setup      │   │   ├── 14.3 A few labels, a whole map: spreading labels over a graph
+L3  ◐ noun         structure  │   │   ├── 14.4 Coastlines and surfaces: kernels on a mesh
+L3  ○ noun         structure  │   │   └── 14.5 Rivers: upstream, downstream
+L2    adjective               │   └── 15 Currents and winds
+L3  ○ adjective    structure  │       └── 15.1 Curl-free, divergence-free, and splitting a flow in two  ⚒
+                              ├── V · Too much data (13): what do you give up when the matrix won't fit?
+L2    adverb                  │   ├── 16 Nothing: same kernel, never stored
+L3  ✓ adverb       structure  │   │   ├── 16.1 Products in batches, at two precisions
+L3  ○ adverb                  │   │   └── 16.2 Far away, in bulk: fast multipole  ⚒
+L2    noun                    │   ├── 17 The kernel: a simpler one
+L3  ◐ adjective    structure  │   │   ├── 17.1 Put in zeros: tapers and compact support
+L3  ○ noun         model      │   │   ├── 17.2 Cut it into patches: split, solve, blend
+L3  ◐ noun         structure  │   │   ├── 17.3 Few features: random, orthogonal, fixed
+L3  ◐ noun         structure  │   │   ├── 17.4 Features beyond flat space: spheres, graphs, meshes, flows
+L3  ✓ noun         setup      │   │   ├── 17.5 Few points: Nyström and choosing landmarks
+L3  ○ noun         structure  │   │   └── 17.6 What did it miss? Low rank plus neighbours
+L2    adverb                  │   └── 18 The exact solution: one solve, or many steps
+L3  ○ adverb       model      │       ├── 18.1 One solve: Cholesky, and every ridge from one decomposition
+L3  ✓ adverb       model      │       ├── 18.2 A few clever steps: conjugate gradients, preconditioners, Falkon
+L3  ○ adverb                  │       ├── 18.3 Many simple steps: gradient descent, where stopping early is a ridge
+L3  ◐ adverb       model      │       ├── 18.4 Small batches: SGD, EigenPro and dual descent  ⚒
+L3  ◐ adverb       model      │       └── 18.5 The other verbs at scale: averages and eigenvectors
+                              └── VI · Put it to work (4)
+L1  ○ sentence     primitive      ├── 19 Climate:    19.1 Which models agree with the record, and did it shift?
+L1  ✓ sentence     model          ├── 20 Land:       20.1 A land-cover map from a handful of labels
+L1  ◐ sentence     structure      ├── 21 Atmosphere: 21.1 A global map from 100,000 satellite soundings
+L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the loan? A fair model on census data
+```
+:::
 
-**Level 3 · noun.** A kernel is a positive-definite function, and these notebooks cover the catalogue, how kernels compose, and how to set their lengthscales.
+### Part I · What is a kernel?
 
-**Key equations**
-- RBF: $k(\vect{x}, \vect{x}\prime) = \sigma^2 \exp(-\frac{1}{2\ell^2} {\Vert \vect{x} - \vect{x}\prime \Vert}^2)$
-- Matérn: $k_\nu(r) = \sigma^2 \frac{2^{1-\nu}}{\Gamma(\nu)} (\sqrt{2\nu} r/\ell)^\nu K_\nu(\sqrt{2\nu} r/\ell)$
-- Periodic: $k(x, x\prime) = \sigma^2 \exp(-2 \sin^2(\pi |x - x\prime| / p) / \ell^2)$
-- Polynomial: $k(\vect{x}, \vect{x}\prime) = (\sigma^2 \vect{x}^\top \vect{x}\prime + c)^d$
-- Median heuristic: $\ell = \mathrm{median}_{i < j} \Vert \vect{x}_i - \vect{x}_j \Vert$
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kernels in JAX: the catalogue and composition | noun | `RBF` (structure) | 2.1, maths side, 2.2, 2.13 | exists K `kernels_and_jax` + new | kernels as JAX functions, vmap Gram matrices; RBF, Matérn, periodic, linear, polynomial, positive definiteness; sum, product, scale, warp, active dims as pytrees |
-| 01 | Non-stationary kernels and lengthscale heuristics | noun | `estimate_lengthscale` (primitive) | 2.4 | new, on `estimate_lengthscale`, `lengthscale_grid` | Gibbs, Paciorek–Schervish, input-dependent ℓ; median heuristic, grid search over ℓ |
+*What are you choosing when you choose one?*
 
 (tutorials-gp-kernellib-1)=
-### Part 1 · The spectral view: from kernel to spectrum
+#### 1 · One kernel, four readings
 
-**Level 3 · adverb.** Stationary kernels are Fourier transforms of positive measures, the bridge from the moment form to the spectral form, and each notebook reads a kernel by its spectrum or its eigenfunctions.
+**Level 1 · sentence.** A few numbers and one kernel matrix, from data to answer. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch1).
 
-**Key equations**
-- Bochner: $k(\tau) = \int e^{i \omega^\top \tau} S(\omega) \mathrm{d}\omega$ with $S \ge 0$ a finite measure
-- Wiener–Khinchin: covariance and spectral density are a Fourier pair, with a Toeplitz–circulant duality on a grid
-- Mercer: $k(\vect{x}, \vect{x}\prime) = \sum_j \lambda_j \phi_j(\vect{x}) \phi_j(\vect{x}\prime)$
-- Karhunen–Loève: $f(\vect{x}) = \sum_j \sqrt{\lambda_j} \xi_j \phi_j(\vect{x})$, $\xi_j \sim \mathcal{N}(0, 1)$
-- Spherical zonal kernel: $k(\vect{x}, \vect{x}\prime) = \sum_\ell a_\ell P_\ell(\vect{x}^\top \vect{x}\prime)$, diagonal in $\ell$ by Funk–Hecke
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Bochner, Wiener–Khinchin and the periodogram | adverb | — | 7.1, 7.2, 7.4 | new | k(τ) from S(ω), positive measures, rational spectra; covariance–spectrum pair, periodogram, aliasing |
-| 01 | Mercer, Karhunen–Loève and kernels on the sphere | adverb | — | 7.3, 7.13, 7.19–7.21 | new | eigenpairs, Laplace eigenfunctions, periodic Fourier basis; Y_ℓm, Funk–Hecke, Slepian concentration |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | One kernel, read four ways: similarity, features, covariance, penalty | noun | `RBF` (structure) | one prediction computed four ways, agreement to rounding error, what each reading makes obvious | new, on `RBF`, `FeatureKernel`, `KRR` |
+| 1.2 | One matrix, four verbs: average, solve, decompose, differentiate | verb | `KRR` (model) | one kernel matrix and four short methods, the map of the series | new, on `KernelDensity`, `KRR`, `KernelPCA`, `sensitivity` |
 
 (tutorials-gp-kernellib-2)=
-### Part 2 · Kernel matrices and operators
+#### 2 · Build one
 
-**Level 3 · noun.** Large kernel matrices are never formed, and a matvec is computed by mapping the kernel over blocks of rows.
+**Level 2 · noun.** The kernel, and the ways to build a new one from a few base kernels. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch2).
 
-**Key equations**
-- Matrix-free matvec: $\vect{y} = \mat{K}(\mat{X}, \mat{X}\prime) \vect{v}$ by nested vmap over rows, never forming $\mat{K}$
-- Cross-kernel matvec: $\vect{y} = \mat{K}(\mat{X}, \mat{Z}) \vect{v}$, for prediction without an $N \times M$ allocation
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kernel operators: implicit, batched and mixed-precision matvecs | noun | `ImplicitKernelOperator` (structure) | — | exists K `matrix_free_gp` | implicit, batched and mixed-precision matvecs |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | Base kernels: smoothness, length, variance | noun | `Matern` (structure) | RBF, Matérn, rational quadratic, periodic, linear and polynomial, read from their curves, draws and fits | moves here, with a draft notebook |
+| 2.2 | Work on the function: add, multiply, scale, mix | verb | `Sum` (structure) | sums for "and", products for "while", an amplitude $a(\vect{x})$; why the result stays valid | moves here, on `Sum`, `Product`, `Scaled`, `Modulated` |
+| 2.3 | Work on the input: scale, ARD, tilt, coordinates, warp | verb | `Warped` (structure) | choosing columns, a Cholesky tilt, cyclic time, longitude and latitude in 3-D, log axes; what each map keeps or breaks | moves here, on `ActiveDims`, `Stretch`, `LinearTransform`, `Periodised`, `Warped` |
+| 2.4 | Work on the basis: any features, and the full kernel they equal | verb | `FeatureKernel` (structure) | features plus weights, finite rank, cosines that sum to the periodic kernel, sines on a box; projecting a kernel onto any basis, which representations are one-to-one | moves here, on `FeatureKernel`, `PeriodicFeatures`, `LaplaceEigenfunctionFeatures`, `functax.basis` |
+| 2.5 | Work on the spectrum: pick the frequencies, get the kernel | verb | `RandomFourierFeatures` (structure) | one spike, a few spikes, one bump, bumps anywhere, heavy tails; random draws from a spectrum; weights on pairs of frequencies | new, on `Cosine`, `RBF`, `RandomFourierFeatures` |
+| 2.6 | Work on the output: many outputs, one kernel | verb | `Product` (structure) | the output's number as an input, shared patterns, coarse and fine versions | new, on `FeatureKernel`, `ActiveDims`, `Product` |
 
 (tutorials-gp-kernellib-3)=
-### Part 3 · Feature maps
+#### 3 · Before you use it
 
-**Level 3 · noun.** A kernel matrix is approximated by an explicit feature map, either random from the spectral density or built from landmark points; both are the low-rank form behind pyrox chapters [9](#tutorials-gp-pyrox-9) and [10](#tutorials-gp-pyrox-10).
+**Level 2 · adjective.** Valid, low-rank, far-reaching: what a kernel is like before you use it. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch3).
 
-**Key equations**
-- Random Fourier features: $\phi(\vect{x}) = \sqrt{2/D} \cos(\mat{W}\vect{x} + \vect{b})$, $k(\vect{x}, \vect{x}\prime) \approx \phi(\vect{x})^\top \phi(\vect{x}\prime)$
-- Orthogonal random features: frequency directions drawn orthogonal, for variance reduction
-- FastFood: $\mat{W} = \mat{S}\mat{H}\mat{G}\gmat{\Pi}\mat{H}\mat{B}$, a structured frequency matrix with $O(D \log d)$ matvec
-- Nyström: $\mat{K} \approx \mat{K}_{XZ} \mat{K}_{ZZ}^{-1} \mat{K}_{ZX}$, a rank-$m$ approximation
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 3.1 | Is it valid? Rules, traps, and writing your own | adjective | `AbstractPointwiseKernel` (structure) | a negative eigenvalue as a counterexample; traps: an RBF of great-circle distance, `Tanh`, a cosine of distance in 2-D; the three base classes | new, on `AbstractKernel`, `AbstractPointwiseKernel`, `AbstractStationaryKernel` ([kernellib#81](https://github.com/jejjohnson/kernellib/issues/81)) |
+| 3.2 | How much does it hold? Eigenvalues and effective rank | adjective | — | smoothness sets how fast eigenvalues fall, more data against more patterns, what can be compressed | new |
+| 3.3 | How far does it reach? Choosing a lengthscale without a likelihood | adjective | `estimate_lengthscale` (primitive) | median and other rules of thumb, a length per column, a grid scored by alignment, when the rules fail | new, on `estimate_lengthscale`, `lengthscale_grid`, `kernel_alignment` ([kernellib#85](https://github.com/jejjohnson/kernellib/issues/85)) |
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Random Fourier, orthogonal and FastFood features | noun | — | 7.11, 7.10 | new | RFF, orthogonal features, variance reduction; S H G Π H B, O(D log d) matvec |
-| 01 | Nyström and landmark selection | noun | `nystrom_operator` (setup) | 7.9 | exists K `kernel_approximations` (dups G `kernel_approximations`, P `kernel_approximation`) | landmark selection, rank-m approximation |
+### Part II · Kernelise a model
+
+*What if a straight line isn't enough?*
 
 (tutorials-gp-kernellib-4)=
-### Part 4 · Kernel regression at scale
+#### 4 · The recipe
 
-**Its own method, not a piece of a GP.** Kernel ridge regression is the same solve as GP regression, and the notebooks scale it with Nyström and spectral preconditioning.
+**Level 2 · verb.** Kernelise a linear model by writing it with similarities alone. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch4).
 
-**Key equations**
-- Kernel ridge regression: $\gvect{\alpha} = (\mat{K}_{XX} + \lambda \mat{I})^{-1} \vect{y}$, $\hat{f}(\vect{x}) = \sum_i \alpha_i k(\vect{x}, \vect{x}_i)$
-- Falkon: Newton iteration on the Nyström-reduced system, in $O(N\sqrt{N} \log(1/\epsilon))$
-- EigenPro: SGD with the eigen-spectrum preconditioner $\Lambda^{-1}$
-- Preconditioned CG: solve $\mat{M}^{-1} \mat{A} \vect{x} = \mat{M}^{-1} \vect{b}$ with $\mat{M} \approx \mat{A}$
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kernel ridge regression at scale: Falkon and EigenPro | — | `KRR` (model) | 3.1, 5.17, 5.16 | exists K `regression_at_scale` (part) + port G `kernel_regression` | ridge, dual coefficients, GP hello world; Nyström preconditioner, solve recipe; eigen-spectrum preconditioned SGD |
-| 01 | scikit-learn workflows | — | `KernelRidge` (model) | — | exists K `sklearn_workflows` | estimator API, pipelines, cross-validation |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 4.1 | Two spaces, one answer: a weight per feature, or a weight per sample | adverb | `KRR` (model) | primal and dual ridge, the bridge between them, timing both as $N$ and $D$ change, reading $\gvect{\alpha}$ | new, on `KRR`, `Linear` |
+| 4.2 | Two ways to kernelise anything: swap the inputs, or the dot product | adverb | `FeatureKernel` (structure) | the kernel trick and its representer theorem, explicit features, one algorithm done both ways, what resists | new, on `Polynomial`, `FeatureKernel`, `RandomFourierFeatures` |
 
 (tutorials-gp-kernellib-5)=
-### Part 5 · Kernel statistics
+#### 5 · Predict
 
-**Its own method, not a piece of a GP.** Kernels give distances and dependence measures between distributions and between representations, all from Gram matrices.
+**Level 2 · verb.** Predict, as a weighted sum of the training targets. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch5).
 
-**Key equations**
-- Centred kernel: $\tilde{\mat{K}} = \mat{H}\mat{K}\mat{H}$, $\mat{H} = \mat{I} - \frac{1}{N} \vect{1}\vect{1}^\top$
-- HSIC: $\frac{1}{N^2} \mathrm{tr}(\mat{K}_x \mat{H} \mat{K}_y \mat{H})$
-- MMD²: $\mathbb{E}[k(x, x\prime)] + \mathbb{E}[k(y, y\prime)] - 2 \mathbb{E}[k(x, y)]$
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | HSIC, MMD and permutation tests | — | — | 2.11, 2.12 | new | centring, HSIC, MMD², permutation independence and two-sample tests |
-| 01 | Distance covariance, CKA and dependence penalties | — | `cka` (primitive) | — | exists K `similarity_measures`, K `representation_similarity`, K `dependence_penalties` | distance covariance, energy distance, CKA, representation similarity, HSIC-style penalties in training |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 5.1 | Linear regression → kernel ridge | noun phrase | `KRR` (model) | the dual solve, lengthscale against ridge, leave-one-out error from one solve, extrapolation falling back to zero | port, gaussx `kernel_regression` + new, on `KRR` |
+| 5.2 | Bayesian linear regression → Gaussian process | noun phrase | `KRR` (model) | one mean under two names, error bars, the evidence, where to go next | new, on `KRR` |
+| 5.3 ⚒ | Linear classifier → kernel classifier | noun phrase | — | least squares on labels, the squared hinge, support vectors, one class against the rest | new ([kernellib#275](https://github.com/jejjohnson/kernellib/issues/275)) |
+| 5.4 | Local average → kernel smoothing | noun phrase | — | averaging against solving, edges and clusters, the bandwidth, a local line in place of a local average | exists in part, as a guide, kernels to attention + new |
+| 5.5 | Kernel smoothing → attention | noun phrase | — | softmax as a normalised kernel, learned queries and keys, several heads as several lengthscales, why the kernel need not be valid, efficient attention as an approximate kernel | exists as a guide, kernels to attention + new |
+| 5.6 | One output → many: when does sharing help? | noun | `Product` (structure) | separate against shared fits, the same places against different places, noise that differs between outputs | new, on the kernels of [2.6](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch2) |
 
 (tutorials-gp-kernellib-6)=
-### Part 6 · Embeddings
+#### 6 · Find the structure
 
-**Its own method, not a piece of a GP.** The eigenvectors of a centred kernel or a graph Laplacian give low-dimensional coordinates.
+**Level 2 · verb.** Decompose the matrix, and read the structure off its leading eigenvectors. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch6).
 
-**Key equations**
-- Kernel PCA: eigenpairs of the centred Gram matrix, $\tilde{\mat{K}} \vect{v} = \lambda \vect{v}$
-- Laplacian eigenmaps: smallest eigenpairs of $\mat{L}\vect{v} = \lambda \mat{D}\vect{v}$
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kernel PCA | — | — | 2.11 | new | centred Gram eigenpairs, projections |
-| 01 | Laplacian and Schrödinger eigenmaps, locality-preserving projections | — | `LaplacianEigenmaps` (model) | — | exists K `graph_embeddings`, K `spatial_spectral_eigenmaps` | smallest eigenpairs, Schrödinger terms, locality-preserving projections |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 6.1 | PCA → kernel PCA, and the way back | noun phrase | `KernelPCA` (model) | centring, components, new samples, pre-images and denoising, choosing the number of components | exists, kernel PCA and eigenmaps, pre-images |
+| 6.2 ⚒ | CCA → kernel CCA: what do two fields share? | noun phrase | — | shared modes of two data sets, why perfect correlation is a warning, the penalty, linear CCA as the special case | new |
+| 6.3 | Manifold learning: kernel PCA with a kernel built from neighbours | noun phrase | `LaplacianEigenmaps` (model) | a neighbour graph, eigenmaps, locality-preserving projections for new samples, the graph as a kernel | exists, kernel PCA and eigenmaps + new, on `commute_time_kernel` |
 
 (tutorials-gp-kernellib-7)=
-### Part 7 · Graphs and meshes
+#### 7 · Groups and anomalies
 
-**Level 3 · noun.** Kernels on graphs and meshes replace Euclidean distance by the graph Laplacian; the mesh matrices here are the same ones the SPDE precision is built from.
+**Level 2 · verb.** Group samples, and flag the ones that fit no group. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch7).
 
-**Key equations**
-- Graph Laplacian: $\mat{L} = \mat{D} - \mat{A}$
-- Heat kernel: $k(u, v) = [\exp(-t \mat{L})]_{uv}$
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Building graphs and graph kernels | noun | — | 2.16, kernel side | new | k-NN, radius, Gabriel, Delaunay graphs; heat, Matérn, diffusion, random-walk kernels |
-| 01 | Mesh kernels from finite elements | noun | `laplacian_eigpairs` (setup) | — | exists K `graphs_and_spatial` | finite-element mass and stiffness matrices |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 7.1 ⚒ | k-means → kernel k-means and spectral clustering | verb | — | distances to a mean that is never formed, restarts, the relaxation, choosing the number of groups | new ([manipy#45](https://github.com/jejjohnson/manipy/issues/45) for spectral clustering) |
+| 7.2 ⚒ | A boundary → anomaly detection: what looks unusual? | verb | — | a one-class boundary from normal samples only, the share allowed outside, boundary against density | new |
+| 7.3 | A difference → anomalous change detection: which change is unusual? | verb | `KRR` (model) | change everywhere against change in one place, ordinary values in an unusual pair, scoring the pair against predicting one image from the other, planted changes as the truth | new, on `KRR`, `to_operator` |
 
 (tutorials-gp-kernellib-8)=
-### Part 8 · Geostatistics
+#### 8 · Dependence: measure it, remove it, seek it
 
-**Level 3 · noun.** Geostatistical practice describes spatial dependence by a variogram, and its kernels respect the sphere and anisotropy.
+**Level 2 · verb.** Measure dependence, then remove it or seek it. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch8).
 
-**Key equations**
-- Variogram: $\gamma(\vect{h}) = \frac{1}{2} \mathbb{E}[(Z(\vect{x} + \vect{h}) - Z(\vect{x}))^2]$
-- Geodesic RBF: $k(\vect{x}, \vect{x}\prime) = \sigma^2 \exp(-d_g(\vect{x}, \vect{x}\prime)^2 / 2\ell^2)$ with $d_g$ the geodesic distance
-
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Variograms, fitted and empirical | verb | — | — | new | empirical and fitted variograms |
-| 01 | Great-circle and sphere kernels, anisotropy, tapering and localisation | noun | `GreatCircleExponential` (structure) | — | exists K `geo_kernels` | great-circle distance, anisotropy, tapering, localisation |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 8.1 | Correlation → HSIC: are two variables related? | verb | `hsic` (primitive) | dependence without correlation, centring, which kernel sees what, distance correlation as a special case | exists, similarity measures, kernel approximations |
+| 8.2 | Remove it from a regression: one more term in the solve | verb | `KRR` (model) | the curve of accuracy against dependence, choosing $\mu$ on held-out data, averages made equal and spreads left alone | exists, dependence penalties + port, keras-fairkl `fair_kernel_ridge`, `tutorial_fair_krr_part2` |
+| 8.3 | Remove it from a representation, or seek it: steered kernel PCA | verb | `KernelPCA` (model) | one eigenproblem and the sign of one number, supervised maps, what a classifier can still recover | exists, dependence penalties + port, keras-fairkl `fair_kernel_pca`, `fair_pca` |
+| 8.4 | Remove it from any model: the penalty inside a training loop | verb | `cka` (primitive) | HSIC against CKA as a penalty, the two losses competing, batches and their bias | exists, dependence penalties + port, keras-fairkl `fair_model_wrapper`, `hsic_vs_cka` |
 
 (tutorials-gp-kernellib-9)=
-### Part 9 · Derivatives and vector fields
+#### 9 · Don't know the kernel? Learn it
 
-**Level 3 · noun.** Differentiating a kernel gives priors over derivatives and over vector fields with a built-in constraint.
+**Level 2 · verb.** Learn the kernel from data, one unknown at a time. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch9).
 
-**Key equations**
-- Derivative kernel: $\mathrm{cov}(\partial f / \partial x_i, f(\vect{x}\prime)) = \partial k(\vect{x}, \vect{x}\prime) / \partial x_i$
-- Operator-valued kernel: $\mat{K}(\vect{x}, \vect{x}\prime)$ takes values in $\mathcal{L}(\mathcal{Y}, \mathcal{Y})$, for function-valued outputs
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 9.1 | Don't know the lengths? Learn them: gradients through a fit | noun | `KRR` (model) | a held-out error as a function of the dials, gradients through the solve, one length per input, many starts at once, rules of thumb as the first guess | exists in part, kernels and JAX + new, on `KRR` |
+| 9.2 | Don't know the frequencies? Learn them: spectral mixtures | noun | `Cosine` (structure) | starting values from a periodogram, weights over several kernels as the warm-up, extrapolating a cycle, many local optima | new, on `KRR`, `RBF`, `Cosine` |
+| 9.3 | Don't know the inputs? Learn them: a network inside the kernel | noun | `Warped` (structure) | learned features, held-out error against training error, how far distances get distorted | new, on `Warped`, `KRR` |
+| 9.4 ⚒ | Is a network already a kernel? Arc-cosine and the NTK | noun | `FeatureKernel` (structure) | random ReLU features and their limit, gradients as features, the kernel's drift during training against width | new, on `FeatureKernel` |
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Derivative kernels and sensitivity | noun | — | — | new | cross-covariances of f and ∇f, sensitivity |
-| 01 | Curl-free, divergence-free and Helmholtz kernels | adjective | — | 2.15 | new | curl-free, divergence-free, Helmholtz decomposition |
+### Part III · Compare and explain
+
+*What does the data say?*
 
 (tutorials-gp-kernellib-10)=
-### Part 10 · Density
+#### 10 · Average
 
-**Its own method, not a piece of a GP.** A kernel also defines a density estimate that smooths the data.
+**Level 2 · verb.** Average the kernel, to compare one sample with another. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch10).
 
-**Key equations**
-- Kernel density estimate: $\hat{p}(\vect{x}) = \frac{1}{N h^d} \sum_i k((\vect{x} - \vect{x}_i)/h)$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 10.1 | Where is the data? Density and bandwidth | verb | `KernelDensity` (model) | a bump on every sample, too wide against too narrow, choosing the bandwidth, why high dimensions hurt | new, on `KernelDensity` |
+| 10.2 | Are two samples the same? MMD and energy distance | verb | `mmd_squared` (primitive) | within against between, what a kernel can and can't see, the energy distance, before against after as change detection | exists, similarity measures, kernel approximations |
+| 10.3 ⚒ | When each data point is a whole distribution | noun | `mmd_squared` (primitive) | histograms, ensembles and pixels in a footprint as inputs, regression on distributions, a Wasserstein trap | new, on `mmd_squared` |
+| 10.4 | Can you trust the p-value? Permutations, power, sample size | verb | `permutation_test` (primitive) | two samples and two variables, false alarms at the right rate, power against sample size and bandwidth, samples that are not independent | new, on `permutation_test` ([kernellib#86](https://github.com/jejjohnson/kernellib/issues/86)) |
+| 10.5 | How alike are two models? CKA and Taylor diagrams | verb | `cka` (primitive) | comparing layers of a network, invariances, bias in small samples, a score added up over batches, a Taylor diagram with kernels | exists, representation similarity, similarity measures |
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kernel density estimation | — | — | — | new | bandwidth, kernel choice, density on a grid |
+(tutorials-gp-kernellib-11)=
+#### 11 · Differentiate
 
-(tutorials-gp-gaussx)=
-## gaussx: the Gaussian and its four forms as linear algebra (21 notebooks)
+**Level 2 · verb.** Differentiate a kernel result, to explain it. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch11).
 
-gaussx teaches the Gaussian itself, then the operators of each form in the same order as pyrox (moment, precision, spectral, state space), then the solvers for when no form is cheap and the inference mechanics built on top.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 11.1 | The kernel: learning from values and slopes | noun | `DerivativeIndexed` (structure) | a joint kernel for a function and its derivatives, how many slopes replace how many values | exists, kernels and JAX |
+| 11.2 | The fit: gradients, curvature, which input matters | noun | `gradient` (primitive) | gradient, Hessian and Laplacian of a fit, sensitivity per input and per sample, sensitivities on correlated inputs | exists in part, kernels and JAX + new, on `gradient`, `hessian`, `sensitivity` |
+| 11.3 | The statistic: which points drive it, and moving them | noun | `point_sensitivity` (primitive) | gradients of HSIC, moving samples towards or away from dependence, climbing a density | exists in part, kernels and JAX + new, on `point_sensitivity`, `KernelDensity` |
 
-(tutorials-gp-gaussx-0)=
-### Part 0 · Gaussian foundations: moment and precision (gaussx-infer, gaussx-linalg)
+### Part IV · Kernels for the Earth
 
-**Level 3 · verb.** Everything in the stack rests on the multivariate Gaussian, and its two parameterisations are dual: marginalising is a slice of Σ, conditioning a slice of Λ, and fusing evidence an addition of precisions.
+*Where does your data live?*
 
-**Key equations**
-- Density: $\mathcal{N}(\vect{x}; \mu, \Sigma) = (2\pi)^{-d/2} |\Sigma|^{-1/2} \exp(-\frac{1}{2} (\vect{x} - \mu)^\top \Sigma^{-1} (\vect{x} - \mu))$
-- Reparameterised sample: $\vect{x} = \mu + \mat{L}\varepsilon$, $\mat{L}\mat{L}^\top = \Sigma$, $\varepsilon \sim \mathcal{N}(\vect{0}, \mat{I})$
-- KL: $\mathrm{KL}(p \Vert q) = \frac{1}{2} [\mathrm{tr}(\Sigma_q^{-1} \Sigma_p) + \Delta\mu^\top \Sigma_q^{-1} \Delta\mu - d + \log \frac{|\Sigma_q|}{|\Sigma_p|}]$
-- Natural parameters: $\eta_1 = \Sigma^{-1}\mu$, $\eta_2 = -\frac{1}{2}\Sigma^{-1}$
-- Schur conditional: $\mu_{a \mid b} = \mu_a + \Sigma_{ab} \Sigma_{bb}^{-1} (\vect{x}_b - \mu_b)$, $\Sigma_{a \mid b} = \Sigma_{aa} - \Sigma_{ab} \Sigma_{bb}^{-1} \Sigma_{ba}$
-- Joseph form: $\mat{P}^+ = (\mat{I} - \mat{K}\mat{H}) \mat{P} (\mat{I} - \mat{K}\mat{H})^\top + \mat{K}\mat{R}\mat{K}^\top$
+(tutorials-gp-kernellib-12)=
+#### 12 · Space and time
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | The multivariate Gaussian: density, sampling, conditioning, quadratic forms and KL | verb | — | 0.1, 0.3 | port R `multivariate_gaussian`, R `gaussian_quantities` | density, three sampling routes, marginals, Schur conditioning; quadratic form, entropy, KL, expected log-likelihood |
-| 01 | Parameterisations, Bayesian updates and the Schur complement | verb | `GaussianExpFam` (model) | 0.4, 0.6, 0.7 | port R `natural_parameters`, G `exponential_family`, R/G `bayesian_updates`, R/G `conditional_distributions`, G `sugar_ops` | moment against precision duality, damped update; precisions add, sequential equals batch; Schur complement, conditional variance, cov_transform |
-| 02 | Sampling structured Gaussians and covariance updates | verb | — | 0.8, 0.5 | port R `structured_sampling`, R `joseph_form_update` | root dispatch on Diagonal, Kronecker, BlockDiag; four equivalent updates, float32 stress, PSD preservation |
-| 03 | Numerics: Cholesky, differentiating a solve, jitter and stable distances | verb | `solve` (primitive) | 0.9, 0.10, 0.11, 0.12 | port R `cholesky_logdet_trace`, R/G `differentiating_solve`, R `numerical_stability`, R `stable_rbf_distances` | logdet A = 2 Σ log L_ii, trace, Hutchinson; implicit-function JVP, Jacobi's formula; jitter doubling, condition number; mixed precision, catastrophic cancellation |
+**Level 2 · noun.** The kernel over space and time. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch12).
 
-(tutorials-gp-gaussx-1)=
-### Part 1 · Operators of the moment form: dense, Kronecker and low rank (gaussx-linalg, gaussx-sketch)
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 12.1 | Variograms: how fast do neighbours stop agreeing? | verb | `empirical_variogram` (primitive) | binning pairs, nugget, sill and range, the classic models, direction and the ellipse, from a variogram to a map (kriging) | exists, kernels on the Earth |
+| 12.2 | When the scale changes from place to place: $\ell(x)$ | adjective | `Gibbs` (structure) | a length that depends on the input, a local ellipse, why the square root in front is needed | moves here, on `Gibbs`, `PaciorekSchervish` |
+| 12.3 | Space and time together: non-separable, moving fields | adjective | `Gneiting` (structure) | separable against not, a plume carried by the wind, an uncertain velocity | moves here; exists in part, kernels on the Earth, on `Gneiting`, `Advected`, `RandomAdvectionRBF` |
+| 12.4 ⚒ | Thin plates: kernels that need a trend | noun | — | conditionally valid kernels, the trend and its condition, universal kriging | new ([kernellib#288](https://github.com/jejjohnson/kernellib/issues/288)) |
+| 12.5 | Too few samples: tapering away agreement by chance | verb | `localization_matrix` (primitive) | chance correlations against ensemble size, why cutting at a distance fails and fading to zero works, a taper too short against too long, tapers on a globe | new, on `gaspari_cohn`, `localization_matrix`, `GreatCircleWendland` |
 
-**Level 3 · noun.** Structure in a covariance, Kronecker, low rank or masked, is kept as an operator so that solves, determinants and roots stay cheap.
+(tutorials-gp-kernellib-13)=
+#### 13 · On the sphere
 
-**Key equations**
-- Kronecker: Roth's lemma $(\mat{A} \otimes \mat{B}) \mathrm{vec}(\mat{X}) = \mathrm{vec}(\mat{B}\mat{X}\mat{A}^\top)$, and $\mat{A} \oplus \mat{B} = \mat{A} \otimes \mat{I} + \mat{I} \otimes \mat{B}$
-- Kronecker eigendecomposition: $\mat{A} \otimes \mat{B} = (\mat{Q}_A \otimes \mat{Q}_B)(\Lambda_A \otimes \Lambda_B)(\mat{Q}_A \otimes \mat{Q}_B)^\top$
-- Woodbury: $(\mat{A} + \mat{U}\mat{C}\mat{V})^{-1} = \mat{A}^{-1} - \mat{A}^{-1} \mat{U} (\mat{C}^{-1} + \mat{V}\mat{A}^{-1}\mat{U})^{-1} \mat{V}\mat{A}^{-1}$, and $|\mat{A} + \mat{U}\mat{C}\mat{V}| = |\mat{C}^{-1} + \mat{V}\mat{A}^{-1}\mat{U}| |\mat{C}| |\mat{A}|$
+**Level 2 · noun.** The kernel on a globe. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch13).
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Operators, tags and lazy algebra | mixed | `Kronecker` (structure) | 1.1, 1.2 | port G `operator_zoo`, G `basics`, R `lazy_algebra` | tags, isinstance dispatch, bring-your-own operator; Sum, Scaled, Product operators |
-| 01 | Kronecker sums and eigendecompositions | noun | `Kronecker` (structure) | 1.3, 1.8 | port R, G `kronecker_eigen` | additive against superposed structure; Q_A ⊗ Q_B, Λ_A ⊗ Λ_B |
-| 02 | Woodbury and masked operators | noun | `low_rank_plus_diag` (setup) | 1.9, 1.6 | port G `woodbury_solve`, R `masked_operator` | SMW identity, determinant lemma, the low-rank form; missing data on structured grids |
-| 03 | Matrix-free operators and randomised linear algebra | noun | — | 1.13, 1.20 | port R `implicit_kernel` + new, on gaussx-sketch | nested vmap matvec, cross-kernel operator; randomised range finders, sketching |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 13.1 | Distance on a globe, and the trap in it | noun | `Chordal` (structure) | the dateline and the poles, a negative eigenvalue, straight-line and great-circle families, a scale that depends on latitude | moves here; exists, kernels on the Earth, with the guide, on `Chordal`, `LatitudeScaled`, `JunStein` |
+| 13.2 | Kernels by their spectrum: harmonics, heat, Matérn, regions | noun | `SphereMatern` (structure) | from a spectrum to a kernel and back (Funk–Hecke), how many degrees are enough, functions concentrated on a region (Slepian) | exists in part, kernels on the Earth + new, on `SphereMatern`, `SphereHeat`, `funk_hecke_coefficients`, `SlepianFeatures` |
 
-(tutorials-gp-gaussx-2)=
-### Part 2 · Operators of the precision form: banded and sparse (gaussx-linalg)
+(tutorials-gp-kernellib-14)=
+#### 14 · Networks and surfaces
 
-**Level 3 · noun.** A precision with local structure is banded or sparse, so it factorises cheaply, and the marginal variances it hides come back by selected inversion.
+**Level 2 · noun.** The kernel on a graph, a mesh or a river. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch14).
 
-**Key equations**
-- Block-tridiagonal factorisation: $\gmat{\Lambda} = \mat{U} \mat{D} \mat{U}^\top$ with $\mat{U}$ upper block-bidiagonal
-- Selected inversion: the band of $\gmat{\Sigma} = \gmat{\Lambda}^{-1}$, including $\mathrm{diag}(\gmat{\Lambda}^{-1})$, without the dense inverse
-- SPDE precision: $\gmat{\Lambda}_\alpha = \tau^2 \mat{K} (\tilde{\mat{C}}^{-1} \mat{K})^{\alpha - 1}$ with $\mat{K} = \kappa^2 \tilde{\mat{C}} + \mat{G}$, and $\kappa = \sqrt{2\nu}/\ell$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 14.1 | Who is my neighbour? Building the graph | noun | `knn_graph` (setup) | nearest neighbours, radius, grid, Delaunay and Gabriel graphs, edge weights, connected pieces | exists, graphs and spatial models |
+| 14.2 | One Laplacian, many kernels: heat, Matérn, random walk | noun | `laplacian_eigpairs` (setup) | functions of one spectrum, what normalising the Laplacian does, keeping only the smooth eigenvectors | moves here; exists, graphs and spatial models |
+| 14.3 | A few labels, a whole map: spreading labels over a graph | verb | `laplacian_penalty` (setup) | Laplacian-regularised least squares, graph kernels for classification, how few labels are enough | exists, LapRLS, graph kernels |
+| 14.4 | Coastlines and surfaces: kernels on a mesh | noun | `MeshMatern` (structure) | finite elements in one page, a peninsula, interpolating from the corners | moves here; exists in part, kernels on the Earth, on `MeshMatern` |
+| 14.5 | Rivers: upstream, downstream | noun | `TailUp` (structure) | distance along the stream, flow-connected sites, the two constructions and their mixture | moves here, on `RootedTree`, `TailUp`, `TailDown` |
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Block-tridiagonal precisions, the UDL decomposition and selected inversion | noun | `selected_inverse` (primitive) | 1.5, 1.11 | port R `block_tridiag` + new, on `selected_inverse` | Markov precision, UDL of Λ; diag(Λ⁻¹) without the dense inverse |
-| 01 | The SPDE precision of a Matérn field on grids and meshes | noun | `spde_precision` (setup) | — | new, on `spde_precision`, `spde_precision_grid`, `matern_spde_params` | Matérn parameters to (κ, τ, α), sparse precision |
+(tutorials-gp-kernellib-15)=
+#### 15 · Currents and winds
 
-(tutorials-gp-gaussx-3)=
-### Part 3 · Operators of the spectral form: Toeplitz and circulant (gaussx-linalg)
+**Level 2 · adjective.** Curl-free or divergence-free, in every draw and every fit. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch15).
 
-**Level 3 · noun.** A stationary covariance on a regular grid is Toeplitz, and embedding it in a circulant lets the FFT do matvecs and draws in O(N log N).
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 15.1 ⚒ | Curl-free, divergence-free, and splitting a flow in two | adjective | `Helmholtz` (structure) | kernels from a potential and a streamfunction, checking the divergence of a fit, splitting a flow, winds on a globe | new, on `CurlFree`, `DivergenceFree`, `Helmholtz` |
 
-**Key equations**
-- Toeplitz: $T_{ij} = t_{i - j}$, with matvec $\mathrm{IFFT}(\hat{\vect{t}} \odot \mathrm{FFT}(\vect{v}))$ after circulant embedding
-- Circulant: $\mat{C} = \mathcal{F}^{-1} \mathrm{diag}(\gvect{\gamma}) \mathcal{F}$, so $\mat{C}^{-1} = \mathcal{F}^{-1} \mathrm{diag}(1/\gvect{\gamma}) \mathcal{F}$ and $\log|\mat{C}| = \sum_k \log \gamma_k$
-- Circulant embedding: a draw from $\mathcal{N}(\vect{0}, \mat{T})$ is the first $N$ entries of a draw from a nonnegative-definite circulant of size at least $2N - 2$
+### Part V · Too much data
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Toeplitz and circulant operators: the FFT diagonalisation and circulant embedding | noun | `circulant_from_symbol` (setup) | 1.4 | port R `toeplitz` + new, on `circulant`, `circulant_from_symbol`, `toeplitz_sample` | T_ij = t_{i−j}, FFT matvec; exact on a periodic grid, exact draws by embedding |
+*What do you give up when the matrix won't fit?*
 
-(tutorials-gp-gaussx-4)=
-### Part 4 · The state-space form: Kalman machinery (gaussx-infer)
+(tutorials-gp-kernellib-16)=
+#### 16 · Same kernel, never stored
 
-**Level 3 · verb.** State-space models make temporal inference linear in time, and the bridge to the precision form shows the Kalman smoother as a banded Cholesky factorisation.
+**Level 2 · adverb.** By products alone, with the same kernel and nothing stored. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch16).
 
-**Key equations**
-- State-space model: $\vect{x}_{k+1} = \mat{A}_k \vect{x}_k + \vect{w}_k$, $\vect{y}_k = \mat{H}_k \vect{x}_k + \vect{v}_k$, $\vect{w}_k \sim \mathcal{N}(\vect{0}, \mat{Q}_k)$, $\vect{v}_k \sim \mathcal{N}(\vect{0}, \mat{R}_k)$
-- Kalman predict: $\bar{\vect{x}} = \mat{A}\vect{x}$, $\bar{\mat{P}} = \mat{A}\mat{P}\mat{A}^\top + \mat{Q}$
-- RTS smoother gain: $\mat{G}_k = \mat{P}_k \mat{A}_k^\top \bar{\mat{P}}_{k+1}^{-1}$
-- Discrete Lyapunov: $\mat{P}_\infty = \mat{A}\mat{P}_\infty\mat{A}^\top + \mat{Q}$
-- Banded joint precision: unrolling the chain gives a block-tridiagonal $\gmat{\Lambda}_{1:T}$ with diagonal blocks $\mat{Q}_{k-1}^{-1} + \mat{A}_k^\top \mat{Q}_k^{-1} \mat{A}_k$ and off-diagonal blocks $-\mat{A}_k^\top \mat{Q}_k^{-1}$
-- Parallel scan: an associative operator on $(\mat{A}_k, \vect{b}_k)$ pairs, $O(\log N)$ depth
-- Unscented transform: $2d + 1$ sigma points $\mu \pm [\sqrt{(d + \kappa) \Sigma}]_i$ propagated through $f$
-- DARE: $\mat{P} = \mat{A}\mat{P}\mat{A}^\top + \mat{Q} - \mat{A}\mat{P}\mat{H}^\top (\mat{H}\mat{P}\mat{H}^\top + \mat{R})^{-1} \mat{H}\mat{P}\mat{A}^\top$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 16.1 | Products in batches, at two precisions | adverb | `ImplicitKernelOperator` (structure) | implicit operators, block size, mixed precision, a solve by conjugate gradients | exists, matrix-free GP regression |
+| 16.2 ⚒ | Far away, in bulk: fast multipole | adverb | — | near against far, a tree of cells, accuracy against the number of interpolation points, when it loses | new ([kernellib#290](https://github.com/jejjohnson/kernellib/issues/290), if the benchmark in [kernellib#287](https://github.com/jejjohnson/kernellib/issues/287) favours it) |
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Kalman filter, RTS smoother and state-space parameterisations | verb | `kalman_filter` (algorithm) | 8.1, 8.2, 8.3 | port G `kalman_filter` + new | predict, update, RTS smoother; pairwise marginals, sites, parameterisations |
-| 01 | SDE autocovariance, process noise and the discrete Lyapunov solve | verb | — | 8.4, 8.5, 8.8, 1.10, 1.12 | new | LTI SDE autocovariance, process noise, linearised SDEs; A P Aᵀ lazily, stationary covariance of an LTI system |
-| 02 | Parallel and square-root filters, and Kalman smoothing as banded Cholesky | adverb | `parallel_kalman_filter` (algorithm) | 8.14, 8.15, 8.17, 8.16 | port G `parallel_kalman` + new, on `udl_from_ssm_params`, `spingp_posterior` | parallel scan, square-root, mean-field filters; the state-space to precision bridge, filter equals factorisation |
-| 03 | Nonlinear filters and steady state | adverb | — | 8.18–8.22, 8.25–8.27 | new | EKF, UKF, CKF, sigma points; infinite-horizon filter, DARE, K_∞ |
+(tutorials-gp-kernellib-17)=
+#### 17 · A simpler kernel
 
-(tutorials-gp-gaussx-5)=
-### Part 5 · When no form is cheap: iterative solvers and stochastic log-determinants (gaussx-linalg)
+**Level 2 · noun.** A simpler kernel, with the error it leaves behind. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch17).
 
-**Level 3 · adverb.** Without exploitable structure the covariance is used only through matvecs, and Krylov solvers with randomised trace estimates replace the factorisation.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 17.1 | Put in zeros: tapers and compact support | adjective | `Tapered` (structure) | Wendland tapers, sparse Cholesky, the taper's range as the dial, accuracy against the share of zeros | exists in part, kernels on the Earth + new, on `Tapered`, `tapered_operator` |
+| 17.2 | Cut it into patches: split, solve, blend | noun | `KRR` (model) | a margin around each patch, seams and how blending hides them, one fit batched over patches of different sizes, a lengthscale per patch, the margin against the global solve | new, on `KRR` and geopatcher (in geotoolz) |
+| 17.3 | Few features: random, orthogonal, fixed | noun | `RandomFourierFeatures` (structure) | random against orthogonal draws, FastFood, sines on a box, accuracy per feature as the dimension grows, back to the primal | exists in part, kernel approximations + new ([kernellib#84](https://github.com/jejjohnson/kernellib/issues/84)) |
+| 17.4 | Features beyond flat space: spheres, graphs, meshes, flows | noun | `SphericalHarmonicFeatures` (structure) | one recipe for every domain, how many functions a scale needs, products for space and time, features that keep a flow divergence-free | exists in part, kernels on the Earth, graphs and spatial models + new, on the features below |
+| 17.5 | Few points: Nyström and choosing landmarks | noun | `nystrom_operator` (setup) | uniform, leverage and pivoted choices, landmarks against features | exists, kernel approximations |
+| 17.6 | What did it miss? Low rank plus neighbours | noun | `Residual` (structure) | the residual as a kernel, tapering it, large scales by landmarks and small ones by zeros | new, on `nystrom_kernel`, `Residual`, `Tapered` |
 
-**Key equations**
-- Preconditioned CG: solve $\mat{M}^{-1} \mat{A}\vect{x} = \mat{M}^{-1}\vect{b}$ with $\mat{M} \approx \mat{A}$
-- Hutchinson trace: $\mathrm{tr}(\mat{A}) \approx \frac{1}{m} \sum_{i=1}^m \vect{z}_i^\top \mat{A} \vect{z}_i$, $\vect{z}_i$ Rademacher, and stochastic Lanczos quadrature for $\log|\mat{A}|$
+(tutorials-gp-kernellib-18)=
+#### 18 · One solve, or many steps
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Solver strategies and preconditioned CG | adverb | `CGSolver` (strategy) | 1.14, 1.18, 1.15, 1.16 | port G `solver_strategies`, G `solver_comparison` + new | dense, CG, Lanczos, AutoSolver, ComposedSolver; Nyström or pivoted-Cholesky preconditioner, batched matvecs |
-| 01 | MINRES, stochastic log-determinants and matrix roots | adverb | — | 1.17, 1.19, 1.23, 1.21, 1.22 | new | indefinite symmetric systems, rectangular least squares; SLQ, joint inverse-quadratic and log-det; contour-integral roots, inverse roots |
+**Level 2 · adverb.** In one solve or in many steps, and when to stop. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch18).
 
-(tutorials-gp-gaussx-6)=
-### Part 6 · Inference mechanics (gaussx-infer)
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 18.1 | One solve: Cholesky, and every ridge from one decomposition | adverb | `KRR` (model) | cost and memory of a dense solve, a whole ridge path, leave-one-out error along it, when the matrix stops fitting | new, on `KRR` |
+| 18.2 | A few clever steps: conjugate gradients, preconditioners, Falkon | adverb | `Falkon` (model) | why plain steps stall, Nyström and pivoted preconditioners, landmarks and iterations, accuracy against time | exists, regression at scale, matrix-free GP regression |
+| 18.3 | Many simple steps: gradient descent, where stopping early is a ridge | adverb | — | strong directions first, the filter of a step count against the filter of a ridge, a safe step size, held-out error per step | new |
+| 18.4 ⚒ | Small batches: SGD, EigenPro and dual descent | adverb | `EigenPro` (model) | noise from batches, epochs and damped directions, step size against batch size, the same problem in primal and dual | exists in part, regression at scale + new |
+| 18.5 | The other verbs at scale: averages and eigenvectors | adverb | `CKAAccumulator` (model) | a statistic added up over batches, pairs sampled in linear time, randomised eigenvectors, what each one loses | exists in part, representation similarity + new, on `CKAAccumulator`, `mmd_squared`, `KernelPCA`, `laplacian_eigpairs` |
 
-**Level 3 · verb.** Non-Gaussian and sparse GP inference is built from a handful of Gaussian operations: integrate, linearise, take a Newton or natural step, and condition.
+### Part VI · Put it to work
 
-**Key equations**
-- Gauss–Hermite: $\int g(z) \mathcal{N}(z; \mu, \sigma^2) \mathrm{d}z \approx \sum_i w_i g(\mu + \sqrt{2}\sigma \xi_i)$
-- Statistical linear regression: moment matching of $\mathbb{E}[g(\vect{x})]$ and $\mathrm{Var}[g(\vect{x})]$ for $\vect{x} \sim \mathcal{N}(\mu, \Sigma)$, with Taylor-1 $g(\vect{x}) \approx g(\mu) + \nabla g(\mu)(\vect{x} - \mu)$
-- Gauss–Newton: $\mat{H} \approx \mat{J}^\top \mat{R} \mat{J}$
-- EP: cavity $q^{-i}(f_i) \propto q(f_i)/t_i(f_i)$ and a moment-matched site
-- Natural-gradient VI: $\tilde{\nabla} \mathcal{L} = \mat{F}^{-1} \nabla \mathcal{L}$, with site update $\eta^{(t+1)} = (1 - \rho) \eta^{(t)} + \rho \hat{\eta}_{\mathrm{tilted}}$
-- Matheron's rule: $f \mid \vect{y} \stackrel{d}{=} f + \mat{K}_* (\mat{K}_{XX} + \sigma^2 \mat{I})^{-1} (\vect{y} - f(\mat{X}) - \varepsilon)$
+*Which choices fit your problem?*
 
-| # | Tutorial | Role | You call | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- | --- | --- |
-| 00 | Integrators and statistical linear regression | verb | — | 6.2–6.4, 6.5, 10.1, 10.2 | new | Gauss–Hermite, Monte Carlo, unscented, Taylor, cubature; SLR, moment matching, uncertain inputs |
-| 01 | Newton, GGN diagonals and EP from the cavity up | adverb | `GaussianSites` (model) | 6.11–6.13, 6.18 | port G `expectation_propagation` + new | Newton, GGN, Hutchinson Hessian diagonal; cavity, tilted, site update |
-| 02 | Natural-gradient VI and SVGP as linear algebra | adverb | `damped_natural_update` (primitive) | 6.15, 5.6, 5.8 | port G `natural_gradient_vi`, G `sparse_variational_gp`, G `whitened_svgp` | Fisher preconditioning, CVI sites; whitening, collapsed bound, Q_XX |
-| 03 | Matheron's rule and joint conditional sampling | verb | — | 9.4, 9.5 | new | prior draw plus update, shared Cholesky |
+(tutorials-gp-kernellib-19)=
+#### 19 · Climate
 
-gaussx Parts 7 (Bayesian linear models) and 8 (covariances for assimilation) come from other master lists and are on [the Bayesian-NN page](#tutorials-bnn) and [the variational DA page](#tutorials-var).
+**Level 1 · sentence.** Which climate models agree with the record, and did the climate shift? [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch19).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 19.1 | Which models agree with the record, and did it shift? | sentence | `mmd_squared` (primitive) | ranking models, a Taylor diagram, a shift in the tails, shuffling blocks, which days drive the result | new, on `cka`, `taylor_statistics`, `mmd_squared`, `permutation_test` |
+
+(tutorials-gp-kernellib-20)=
+#### 20 · Land
+
+**Level 1 · sentence.** A land-cover map from a handful of labels. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch20).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 20.1 | A land-cover map from a handful of labels | sentence | `SchrodingerEigenmaps` (model) | a spatial and spectral graph, the weight between the two, clustering the embedding, a few labels | exists, spatial-spectral eigenmaps |
+
+(tutorials-gp-kernellib-21)=
+#### 21 · Atmosphere
+
+**Level 1 · sentence.** A global map from 100,000 satellite soundings. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch21).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 21.1 | A global map from 100,000 satellite soundings | sentence | `Tapered` (structure) | variogram, a valid kernel, harmonics against tapers and patches, a held-out orbit | exists in part, kernels on the Earth + new |
+
+(tutorials-gp-kernellib-22)=
+#### 22 · Society
+
+**Level 1 · sentence.** A fair loan model, with the trade-off drawn. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch22).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 22.1 | Who gets the loan? A fair model on census data | sentence | `KRR` (model) | why deleting the column fails, three definitions, the trade-off on held-out people, rates per group | exists in part, dependence penalties + port, keras-fairkl `fair_adult_census`, `tutorial_fair_krr_part1` + new, on the three definitions |
+
+(tutorials-gp-others)=
+## Taught in the lists of other subjects
+
+These belong to this subject too, and each one is taught in the list of the library that owns it.
+
+| Topic | Chapters |
+| --- | --- |
+| Gaussian foundations: moment and precision | [gaussx 3 · The Gaussian as algebra](#tutorials-linalg-gaussx-3) |
+| Operators of the moment form: dense, Kronecker and low rank | [gaussx 2 · A matrix is something you multiply by](#tutorials-linalg-gaussx-2), [gaussx 5 · It is made of small pieces](#tutorials-linalg-gaussx-5) |
+| Operators of the precision form: banded and sparse | [gaussx 6 · It only knows its neighbours](#tutorials-linalg-gaussx-6) |
+| Operators of the spectral form: Toeplitz and circulant | [gaussx 7 · It is the same everywhere](#tutorials-linalg-gaussx-7) |
+| The state-space form: Kalman machinery | [gaussx 13 · Through time](#tutorials-linalg-gaussx-13) |
+| When no form is cheap: iterative solvers and stochastic log-determinants | [gaussx 8 · Solve](#tutorials-linalg-gaussx-8), [gaussx 9 · The other four questions](#tutorials-linalg-gaussx-9) |
+| Inference mechanics | [gaussx 12 · Through a function](#tutorials-linalg-gaussx-12) |
 
 (tutorials-gp-elsewhere)=
 ## Owned elsewhere (listed, not scoped)

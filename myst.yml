@@ -207,10 +207,13 @@ project:
             - file: docs/tutorials/library/tutorials_bayesian_nns.md
             - file: docs/tutorials/library/tutorials_neural_fields.md
             - file: docs/tutorials/library/tutorials_gaussianization.md
+            - file: docs/tutorials/library/tutorials_extremes.md
             - file: docs/tutorials/library/tutorials_filtering_da.md
             - file: docs/tutorials/library/tutorials_variational_da.md
+            - file: docs/tutorials/library/tutorials_methane.md
             - file: docs/tutorials/library/tutorials_eo_data.md
             - file: docs/tutorials/library/tutorials_experiments.md
+            - file: docs/tutorials/library/tutorials_evaluation.md
     - title: API Reference
       children:
         - file: docs/api/dependency_graph.md

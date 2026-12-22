@@ -1,47 +1,34 @@
 ---
 title: "PDEs and simulation: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "PDEs and simulation"
-description: "The PDE curriculum built around the method of lines, one PDE discretised in space into a tendency and stepped in time: 56 notebooks across gridax, spectraldiffx, gaussx, integrix and sesmax, in a track of local stencils on a grid and a track of global modes that meet in the elliptic solves, then models built on both and a learned closure, with what is owned elsewhere and what is missing."
+description: "One PDE discretised in space into a tendency and stepped in time: gridax's own list of 39 notebooks on boxes, triangles and waves, sesmax's of 47 on models, each with its level, its role and what you call in it, and 9 spectraldiffx notebooks."
 label: "tutorials-pde"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "PDEs", "method of lines", "Arakawa C-grid", "finite differences", "finite volumes", "advection", "spectral methods", "elliptic solvers", "time stepping", "ocean models", "quasi-geostrophy", "gridax", "spectraldiffx", "gaussx", "integrix", "sesmax"]
 ---
 
 +++ {"part": "abstract"}
 
 A PDE $\partial_t u = \mathcal{F}(u)$ is simulated by discretising its right-hand side in space into a tendency of finitely many unknowns and stepping that tendency in time, which is the method of lines.
-This page follows that route and places each step in the library that owns it.
-Space is discretised in two tracks: by local stencils on a grid, which gridax owns with 16 notebooks (the C-grid and its masks, finite differences and finite volumes, boundary conditions, the terms of a rotating model, diagnostics, elliptic operators on the C-grid and models assembled by hand), and by global modes, which spectraldiffx owns with 9 (Fourier, Chebyshev and spherical-harmonic derivatives, dealiasing and filters, fast elliptic solves and pseudospectral models).
-The tracks meet in the elliptic solves, where gaussx owns 2 notebooks on the solver algebra, and integrix owns 3 on stepping stiff, fast and advective terms.
-sesmax owns 26 notebooks of models built on both tracks, from a tendency as a sum of terms to layered ocean models, long runs and the checks that the code keeps its equations, with a closure learnt from trajectories as the hybrid.
-That is 56 notebooks; the gridax and spectraldiffx rows are new to the map, and the rest are taken from the gaussx, integrix and sesmax lists.
+This page follows that route and lists the notebooks of the libraries that own it.
+gridax's 39 put one sea in a computer three ways (boxes, triangles and waves), and sesmax's 47 build models of the ocean and the atmosphere on them.
+spectraldiffx has no contents page of its own yet, so its 9 notebooks keep the parts and numbers this page gave them.
 
 +++
 
-The sources are the libraries' `origin/main`, read on 8 December 2026.
-gridax at `9d18742` (6 December 2026, gridax 0.4.6): the repository `jejjohnson/gridax`, which was finitevolX, a uv workspace with the package under `packages/gridax`; the `__all__` of `gridax` and of its public modules (`stencils`, `schemes`, `advection`, `advection.kernels`, `fields`, `analysis`, `solvers`, `pipekit`, `pipekit.testing`), the README, the docs pages and the nine docs notebooks.
-spectraldiffx at `defdb73` (6 December 2026, version 0.1.3): the `__all__` of `spectraldiffx`, the README, the theory and guide pages and the fourteen notebooks.
-sesmax at `5eb38fd` (6 December 2026; sesmax-core 0.3.1, the other packages 0.0.0): the README of the workspace and of each package, the `__all__` of every public module of the six packages, the five guide pages, the thirteen design pages and the 31 docs notebooks.
-gaussx at `3936379` (5 December 2026): its three package exports and `docs/design/unified-solvers.md`.
-integrix at `9617237` (6 December 2026, version 0.0.18): the public names of `integrix.march` and the chapter `07_marches` of its mathematical reference.
-No master list covers PDEs, so no row has a master-list ID.
-
-Status marks (port, new, exists, missing; `(part)` means a source covers only part of the row) are defined on [the map](#library-tutorials).
-The source codes are X for the gridax docs notebooks (`docs/notebooks/`) and Y for its docs pages (`docs/*.md`); S for the spectraldiffx notebooks (`notebooks/`) and Z for its theory and guide pages (`docs/theory/`, `docs/*.md`); N for the sesmax docs notebooks (`docs/notebooks/`), G for its guide pages (`docs/guide/`), D for its design pages (`docs/design/`) and Q for the quickstarts of its READMEs; and T for the integrix mathematical reference (`docs/theory/`).
-A new row drawn from a theory, design or guide page names the page and its section; the page derives the result, and the notebook runs it at a small size.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_pdes.md).
 
 Ownership notes.
 
 - gridax owns the grid a model steps on: the Arakawa C-grids (Cartesian, spherical and stretched, one to three dimensions, with one ghost ring), the masks derived from one T-point mask, the stencil coefficients and the raw stencils, one canonical function per operation (`difference`, `divergence`, `advect`, `diffuse`, `coriolis`, `kinetic_energy` and the rest) and `GridOps`, which binds them to a grid and a mask, the boundary conditions, the diagnostics and reductions, the C-grid elliptic operators of `gridax.solvers` and the pipekit operators of `gridax.pipekit`.
-- gridax ships no time stepper of its own. `gridax.pipekit.ExplicitStep` takes its schemes from integrix (`euler_step`, `heun_step`, `rk3_ssp_step`, `rk4_step`; its module docstring), its docs page on time integration says the schemes live in `integrix.march`, and its notebooks step with `integrix.march`.
 - spectraldiffx owns the spectral grids, derivatives, filters and solvers in Fourier, Chebyshev and spherical-harmonic bases, the DST, DCT and FFT transforms with the eigenvalues of the discrete Laplacian, the rectangular Poisson and Helmholtz solvers, and the capacitance solver; `gridax.solvers` re-exports the rectangular solvers, the transforms and the capacitance solver. It ships no stepper either: its notebooks call diffrax or write their own Runge–Kutta loop.
 - Spectra of a field for analysis (isotropic, energy and enstrophy spectra, spectral fluxes) are not spectraldiffx's but `diagnostix.spectra`'s, by the scope statement of spectraldiffx's README.
-- gaussx-linalg owns the solver algebra under both tracks (Part 11): the front door for a raw stencil, fast diagonalisation, multigrid, the capacitance correction and known values.
-- integrix owns time stepping. Its Parts 7 and 8 (one step as a rule, steppers and the run loop) are ODE stepping and sit on [the integration page](#tutorials-integ-integrix-7); Parts 9 and 10 (stiff and fast terms, advection along the flow and forcing read as a path) are here.
+- gaussx-linalg owns the solver algebra under both tracks ([gaussx chapter 8](#tutorials-linalg-gaussx-8)): the front door for a raw stencil, fast diagonalisation, multigrid, the capacitance correction and known values.
+- integrix owns time stepping, and all of its list is on [the integration page](#tutorials-integ): chapters [8](#tutorials-integ-integrix-8) to [10](#tutorials-integ-integrix-10) step ODEs, and chapters [11](#tutorials-integ-integrix-11) and [12](#tutorials-integ-integrix-12) (stiff and fast terms, advection along the flow) step PDEs.
 - sesmax owns the models and their contract and no method: the C-grid stencils, masks and ghost fills it calls are gridax's, the elliptic solvers behind `sesmax_core.gfd` are gaussx-linalg's and spectraldiffx's (through `gridax.solvers`), and `stable_step`, `imex_solver` and `imex_stepsize_controller` are integrix's, re-exported by `sesmax_core.solvers` (its module docstring). The constrained leaves (`Reparametrised`) are gauss_flows_maps', and `ModelStep` is a pipekit-jax `JaxOperator`.
-- The sesmax notebook `cgrid_and_boundaries` imports only gridax, so it is gridax's: it is ported into gridax Parts 0.00 and 4.00.
-- sesmax's estimation track (Parts 13 to 17) and its Part 19 (prior scales by bilevel) are on [the variational page](#tutorials-var); this page holds its foundations, its simulation track and Part 18, the learned closure.
 - functax differentiates its own interpolants and callables and maps values to coefficients; gridax and spectraldiffx differentiate fields on grids. functax also exports a `SphericalHarmonicTransform` and a `ChebyshevTransform1D`, as maps between values and coefficients; the spectraldiffx classes of the same names are the ones its derivatives and solvers use.
 
 (tutorials-pde-frame)=
@@ -60,18 +47,18 @@ Each step of the curriculum changes one thing in [](#eq-pde-method-of-lines).
 
 | Step | What changes | Examples | Owner |
 | --- | --- | --- | --- |
-| Where the unknowns live | the points of u: staggering, ghost ring, mask | Arakawa C-grid, `Mask2D`, `CField` | gridax Parts 0–1 |
-| Stencils | F_h as weighted sums of neighbours | Taylor weights, the Laplacian, the Arakawa Jacobian | gridax Part 2 |
-| Fluxes | F_h as a difference of face fluxes | upwind, TVD, WENO, advection at a coast | gridax Part 3 |
-| Boundaries | the ghost ring filled by a rule | Dirichlet, periodic, slip walls, sponges | gridax Part 4 |
-| The terms of a model | diffusion, rotation and momentum in F_h | `diffuse`, `coriolis`, `advect_momentum` | gridax Part 5 |
-| Diagnostics | integrals and invariants of u | energy, enstrophy, PV, `area_sum` | gridax Part 6 |
+| Where the unknowns live | the points of u: staggering, ghost ring, mask | Arakawa C-grid, `Mask2D`, `CField` | [gridax chapter 2](#tutorials-pde-gridax-2) |
+| Stencils | F_h as weighted sums of neighbours | Taylor weights, the Laplacian, the Arakawa Jacobian | [gridax chapter 3](#tutorials-pde-gridax-3) |
+| Fluxes | F_h as a difference of face fluxes | upwind, TVD, WENO, advection at a coast | [gridax chapter 7](#tutorials-pde-gridax-7) |
+| Boundaries | the ghost ring filled by a rule | Dirichlet, periodic, slip walls, sponges | [gridax chapter 2](#tutorials-pde-gridax-2) |
+| The terms of a model | diffusion, rotation and momentum in F_h | `diffuse`, `coriolis`, `advect_momentum` | [gridax chapter 7](#tutorials-pde-gridax-7) |
+| Diagnostics | integrals and invariants of u | energy, enstrophy, PV, `area_sum` | [gridax chapter 3](#tutorials-pde-gridax-3) |
 | Global modes | F_h as multipliers on coefficients | Fourier, dealiasing, Chebyshev, spherical harmonics | spectraldiffx Parts 0–3 |
-| Elliptic solves | an unknown with no time derivative | DST, DCT and FFT solves, capacitance, multigrid | spectraldiffx Part 4, gaussx Part 11, gridax Part 7 |
-| Stepping | Φ for stiff, fast and advective terms | IMEX, split-explicit, semi-Lagrangian | integrix Parts 9–10 |
-| A model by hand | a whole F_h written and stepped | shallow water, 1.5-layer QG, KdV, Navier–Stokes | gridax Parts 8–9, spectraldiffx Part 5 |
-| A model as terms | F_h as a sum of terms, run long and checked | `Model`, `Sum`, `BarotropicQG`, `run_chunks`, `checks_for` | sesmax Parts 0–12 |
-| Learning a closure | one term of F_h learnt from trajectories | `rollout_loss`, `NeuralTendency`, `LearnedViscosity` | sesmax Part 18 |
+| Elliptic solves | an unknown with no time derivative | DST, DCT and FFT solves, capacitance, multigrid | spectraldiffx Part 4, [gaussx chapter 8](#tutorials-linalg-gaussx-8), [gridax chapter 9](#tutorials-pde-gridax-9) |
+| Stepping | Φ for stiff, fast and advective terms | IMEX, split-explicit, semi-Lagrangian | integrix chapters [11](#tutorials-integ-integrix-11) and [12](#tutorials-integ-integrix-12) |
+| A model by hand | a whole F_h written and stepped | shallow water, 1.5-layer QG, KdV, Navier–Stokes | sesmax chapters [5](#tutorials-pde-sesmax-5) and [6](#tutorials-pde-sesmax-6) and [pipekit chapter 6](#tutorials-exp-pipekit-6), spectraldiffx Part 5 |
+| A model as terms | F_h as a sum of terms, run long and checked | `Model`, `Sum`, `BarotropicQG`, `run_chunks`, `checks_for` | sesmax chapters [1](#tutorials-pde-sesmax-1) and [3](#tutorials-pde-sesmax-3) to [13](#tutorials-pde-sesmax-13) and [vardax chapter 1](#tutorials-var-vardax-1) |
+| Learning a closure | one term of F_h learnt from trajectories | `rollout_loss`, `NeuralTendency`, `LearnedViscosity` | [sesmax chapter 14](#tutorials-pde-sesmax-14) |
 
 Space is discretised in two tracks that answer the question differently, and the models use both.
 
@@ -85,175 +72,564 @@ Space is discretised in two tracks that answer the question differently, and the
 | An elliptic solve | iterative, multigrid or capacitance | a division by eigenvalues |
 | Typical geoscience job | an ocean basin with a coastline | turbulence in a periodic box, a global atmosphere |
 
-The stencil track (gridax Parts 0 to 6) builds the tendency from neighbours: where each variable sits, the weights of a difference, the fluxes through faces, the rules for the ghost ring and the terms of a rotating model, then the integrals that say what a run did.
+The stencil track (gridax chapters [2](#tutorials-pde-gridax-2), [3](#tutorials-pde-gridax-3) and [7](#tutorials-pde-gridax-7)) builds the tendency from neighbours: where each variable sits, the weights of a difference, the fluxes through faces, the rules for the ghost ring and the terms of a rotating model, then the integrals that say what a run did.
 The mode track (spectraldiffx Parts 0 to 3) builds it from global modes: a derivative is a multiplier, aliasing is removed before a product, and walls and the sphere change the modes.
-The tracks meet in the elliptic solves, where a rectangle is diagonalised by a transform (spectraldiffx Part 4), the solver algebra is gaussx's (Part 11) and a masked C-grid hands its operator to that algebra (gridax Part 7).
-Stepping comes next (integrix Parts 9 and 10), then simulation: models written by hand from each track (gridax Parts 8 and 9, spectraldiffx Part 5) and models as sums of terms (sesmax Parts 0 to 12).
-The hybrid (sesmax Part 18) learns a term of $\vect{F}_h$ from trajectories.
+The tracks meet in the elliptic solves, where a rectangle is diagonalised by a transform (spectraldiffx Part 4), the solver algebra is gaussx's ([chapter 8](#tutorials-linalg-gaussx-8)) and a masked C-grid hands its operator to that algebra ([gridax chapter 9](#tutorials-pde-gridax-9)).
+Stepping comes next (integrix chapters [11](#tutorials-integ-integrix-11) and [12](#tutorials-integ-integrix-12)), then simulation: models written by hand from each track (sesmax chapters [5](#tutorials-pde-sesmax-5) and [6](#tutorials-pde-sesmax-6) and [pipekit chapter 6](#tutorials-exp-pipekit-6), spectraldiffx Part 5) and models as sums of terms (sesmax chapters [1](#tutorials-pde-sesmax-1) and [3](#tutorials-pde-sesmax-3) to [13](#tutorials-pde-sesmax-13) and [vardax chapter 1](#tutorials-var-vardax-1)).
+The hybrid ([sesmax chapter 14](#tutorials-pde-sesmax-14)) learns a term of $\vect{F}_h$ from trajectories.
 
 **Why the method of lines.** Writing the tendency first separates two questions that each have their own errors: the spatial error of $\vect{F}_h$, set by the stencil or the number of modes, and the temporal error and stability of $\Phi_{\Delta t}$, set by the stepper and the step. The same tendency can then be stepped by any scheme, checked on its own (conservation, order, adjoint), and differentiated through by the same autodiff.
 
-**The course and its running example.** The [numerical-methods course](#course-numerical-methods) has the same arc: chapters 10 and 11 (points and fields on a geometry) are gridax Parts 0 and 1, chapters 12 and 13 (finite differences and finite volumes) are gridax Parts 2 and 3, chapter 14 (spectral methods) is spectraldiffx Parts 0 to 3, chapters 20 and 21 (steppers, splitting and semi-Lagrangian) are integrix Parts 7 to 10, chapter 23 (elliptic and implicit solves) is the elliptic section, and chapter 24 (verification) is sesmax Part 12. Its running example, a quasi-geostrophic model of the Gulf Stream, appears here three times: built from stencils (gridax Part 8.00), as a model class in a double gyre (sesmax Part 6.01) and with layers (sesmax Part 7.00), which is the capstone; sesmax Part 12 checks it, and sesmax Part 17 runs it backwards on [the variational page](#tutorials-var-sesmax-17).
-
-(tutorials-pde-before)=
-## Before this page
-
-The PDE series assume a few parts of other pages and do not repeat them.
-
-- **A field and its derivatives.** functax Part 0.01 Differentiating and integrating a field, on [the fields page](#tutorials-nf-functax-0), and functax Part 6 Differentiate, on [the discretisation page](#tutorials-disc-functax-6), for derivatives of interpolants and functions off a grid; functax Part 9 Transform, on [the discretisation page](#tutorials-disc-functax-9), for transforms as maps between values and coefficients.
-- **One step as a rule.** integrix Part 7 An ODE is an integral and Part 8 Steppers and the run loop, on [the integration page](#tutorials-integ-integrix-7), for the explicit steppers, their order and their stability limits, with which every model here is stepped.
-- **Solvers and precisions.** gaussx Part 2.01 The SPDE precision and Part 5 When no form is cheap: iterative solvers, on [the GP page](#tutorials-gp-gaussx-5), for the strategies the elliptic solves plug into.
-- **Learned operators and physics penalties.** geonnax Parts 7 and 8, on [the fields page](#tutorials-nf-geonnax-7), learn the operator that this page discretises, and vardax Part 17, on [the fields page](#tutorials-nf-vardax-17), fits a continuous field to a PDE residual instead of stepping it.
+**The course and its running example.** The [numerical-methods course](xref:geoknowledge#course-numerical-methods) has the same arc: chapters 10 and 11 (points and fields on a geometry) are [gridax chapter 2](#tutorials-pde-gridax-2), chapters 12 and 13 (finite differences and finite volumes) are gridax chapters [3](#tutorials-pde-gridax-3) and [7](#tutorials-pde-gridax-7), chapter 14 (spectral methods) is spectraldiffx Parts 0 to 3, chapters 20 and 21 (steppers, splitting and semi-Lagrangian) are integrix chapters [8](#tutorials-integ-integrix-8) to [12](#tutorials-integ-integrix-12), chapter 23 (elliptic and implicit solves) is the elliptic section, and chapter 24 (verification) is [sesmax chapter 10](#tutorials-pde-sesmax-10). Its running example, a quasi-geostrophic model of the Gulf Stream, appears here in two places: built from stencils and as a model class in a double gyre (sesmax chapters [5](#tutorials-pde-sesmax-5) and [6](#tutorials-pde-sesmax-6)) and with layers (sesmax chapters [7](#tutorials-pde-sesmax-7) and [8](#tutorials-pde-sesmax-8)), which is the capstone; [sesmax chapter 10](#tutorials-pde-sesmax-10) checks it, and [vardax chapter 24](#tutorials-var-vardax-24) runs it backwards on [the variational page](#tutorials-var-vardax-24).
 
 (tutorials-pde-gridax)=
-## Track A · Local stencils on a grid: gridax (12 notebooks)
+## gridax: Boxes, triangles and waves (39 notebooks)
 
-gridax Parts 7 to 9 (elliptic operators on the C-grid, a model from the stencils, operators in a pipeline) come later on this page, in the elliptic and simulation sections.
+These are gridax's own chapters and notebooks, with gridax's numbers, so 1.1 is the same notebook here and there.
+[gridax's page](https://jejjohnson.github.io/gridax/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+★ marks its core path, and ⚒ a notebook that needs code we don't have yet.
 
-(tutorials-pde-gridax-0)=
-### Part 0 · The C-grid: where the unknowns live (gridax)
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Boxes, triangles and waves (39)        ★ = core path, ⚒ = needs new code
+                              ├── I · One equation, three ways to write it down (3): what does a computer keep of a smooth sea?
+L1    sentence                │   └── 1  The same sea three times
+L2  ○ noun         primitive  │       ├── ★ 1.1  A sea becomes a list of numbers: box averages, corner values, wave heights  [island sea · all three]
+L2  ○ adverb                  │       ├── ★ 1.2  One warm patch, carried three ways  [warm eddy · all three]
+L2  ○ verb                    │       └── ★ 1.3  How wrong is it, and how fast does it get better? Error, order, and a made-up answer to check against  [warm eddy · all three]
+                              ├── II · Boxes (6): where does each number live?
+L2    noun                    │   ├── 2  Boxes and walls
+L3  ○ noun         structure  │   │   ├── ★ 2.1  What comes in, minus what goes out: the budget of one box  [river plume · boxes]
+L3  ◐ adjective    structure  │   │   ├── ★ 2.2  Why the current sits on the walls: staggering, and the pattern a plain grid can't see  [lake · boxes]
+L3  ◐ noun         structure  │   │   ├── ★ 2.3  Land, sea and the line between: one mask and a ring of ghost boxes  [island sea · boxes]
+L3  ○ adjective    structure  │   │   └──   2.4  Round planets, uneven boxes: spheres, stretched levels, layers  [globe · stretched boxes]
+L2    verb                    │   └── 3  Reading the neighbours
+L3  ◐ verb         primitive  │       ├── ★ 3.1  A slope from a few boxes: weights, order, and waves that run slow on a grid  [ocean swell · boxes]
+L3  ○ verb         primitive  │       └── ★ 3.2  Spin and squeeze: vorticity, divergence, and sums that cancel to the last digit  [ocean eddies · boxes]
+                              ├── III · Triangles (7): what if the boxes followed the coast?
+L2    noun                    │   ├── 4  From a coast to a mesh
+L3  ◐ noun         strategy   │   │   ├── ★ 4.1  A coast is not a staircase: points that crowd at the shore, and the triangles between them  [island sea · triangles]
+L3  ◐ verb         primitive  │   │   ├── ★ 4.2  Cut out the land: puddles, pinched corners, and a name for every open edge  [river plume · triangles]
+L3  ○ adjective    primitive  │   │   └── ★ 4.3  Is this mesh any good? Thin triangles, small ones, and the step they force  [island sea · triangles]
+L2    noun                    │   └── 5  What touches what
+L3  ○ noun         structure  │       ├── ★ 5.1  Who shares this edge, and which way does it point? The budget of one triangle  [river plume · triangles]
+L3  ○ noun         strategy   │       ├── ★ 5.2  Corner or middle? Two homes for a field, and the cell each one owns  [island sea · triangles]
+L3  ○ adverb       strategy   │       ├──   5.3  A slope with no rows or columns: two recipes, and where each goes wrong  [temperature front · triangles]
+L3  ○ noun         setup      │       └──   5.4  No poles, no seams: a globe made of triangles  [globe · triangles]
+                              ├── IV · Waves (3): what if every number covers the whole domain?
+L2    noun                    │   └── 6  Spectral methods
+L3  ◐ verb         structure  │       ├── ★ 6.1  A slope is a multiplication: Fourier, and the false waves a product makes  [solitons inside the sea · waves]
+L3  ○ noun         structure  │       ├──   6.2  Crowd the points at the wall: Chebyshev  [wind on the sea surface · waves]
+L3  ○ noun                    │       └──   6.3  All the way round, poles included: spherical harmonics  ⚒  [planetary waves · waves]
+                              ├── V · Move it, mix it (6): what carries a thing from cell to cell?
+L2    verb                    │   ├── 7  Through the walls of a box
+L3  ◐ adverb       strategy   │   │   ├── ★ 7.1  Smear or wiggle: the choice every transport scheme makes  [ash cloud · boxes]
+L3  ◐ adverb       strategy   │   │   ├── ★ 7.2  Sharp edges that stay sharp: limiters and WENO, in two dimensions  [ash cloud · boxes]
+L3  ◐ adjective    primitive  │   │   ├──   7.3  Up against the coast, and up through the water: narrower stencils, vertical fluxes  [river plume · boxes]
+L3  ◐ verb         primitive  │   │   └── ★ 7.4  Smooth only what the grid can't hold: diffusion, fourth-order diffusion, stress  [temperature front · boxes]
+L2    verb                    │   └── 8  Through the edges of a triangle
+L3  ◐ adverb       strategy   │       ├── ★ 8.1  Upwind when there is no row: MUSCL, and limiters that look all the way round  [island sea · triangles]
+L3  ○ verb         primitive  │       └──   8.2  Mixing across crooked edges: when two neighbours are enough, and when they lie  [temperature front · triangles]
+                              ├── VI · The answer everyone must agree on (7): what if one cell depends on all of them?
+L2    verb                    │   ├── 9  Elliptic solves on boxes
+L3  ◐ verb         strategy   │   │   ├── ★ 9.1  One eddy is felt everywhere: from spin to flow, and how far the pull reaches  [ocean eddies · boxes]
+L3  ◐ adverb       strategy   │   │   ├── ★ 9.2  Turn a solve into a division: sines, cosines, and the wall each one fits  [double gyre · boxes]
+L3  ◐ adverb       setup      │   │   ├── ★ 9.3  A coastline breaks the trick, and a small matrix mends it: capacitance  [island sea · boxes]
+L3  ◐ adverb       setup      │   │   ├──   9.4  Or guess and improve: conjugate gradients and multigrid, with the easy solve as a helper  [island sea · boxes]
+L3  ◐ adjective    strategy   │   │   └──   9.5  Water you can't squeeze: the pressure that keeps it so, and flow through a strait  [strait · boxes]
+L2    verb                    │   └── 10 Elliptic solves on triangles
+L3  ◐ noun         primitive  │       ├── ★ 10.1 The coast comes for free: the cotangent Laplacian, and the finite elements hiding in it  [island sea · triangles]
+L3  ◐ adverb       strategy   │       └──   10.2 Factor once or guess every time: two solvers, and a gradient for the price of one more solve  [island sea · triangles]
+                              └── VII · Which one? (7): how do you choose, and how do you defend it?
+L2    verb                        ├── 11 Side by side
+L3  ○ verb         primitive      │   ├── ★ 11.1 An eddy meets an island, three times: staircase, triangles, mended waves, and error against cost  [island sea · all three]
+L3  ○ verb                        │   ├──   11.2 Fine here, coarse there: what the smallest cell costs everybody else  [strait · stretched boxes, triangles]
+L3  ○ verb         primitive      │   ├── ★ 11.3 A field or a cloud of particles? The same release, carried both ways  [ash cloud · boxes, particles]
+L3  ○ verb         primitive      │   ├──   11.4 Does the gradient survive? Limiters, solves and masks under a backward run  [ash cloud · boxes, triangles]
+L3  ○ verb                        │   └──   11.5 From boxes to triangles and back, without losing a gram  ⚒  [river plume · boxes, triangles]
+L1    sentence                    └── 12 On a real coast
+L1  ○ sentence     primitive          ├──   12.1 Your own coast: from a shoreline to a choice you would defend  [Mediterranean 📍 · boxes, triangles]
+L1  ○ sentence                        └──   12.2 A tsunami on triangles: one mesh from the open ocean to the harbour  ⚒  [tsunami · triangles]
+```
+:::
 
-A model on a structured grid spends much of its code on bookkeeping, so gridax holds it as data: the part places each variable on its point of an Arakawa C-grid (tracers at the cell centres, velocities on the faces, vorticity at the corners), frames the interior with one ghost ring, and moves fields between points.
+### Part I · One equation, three ways to write it down
 
-**Key equations**
-- The finite-volume form gridax computes: $\frac{\mathrm{d}\bar{q}_{j,i}}{\mathrm{d}t} = -\frac{F^x_{j,i+1/2} - F^x_{j,i-1/2}}{\Delta x} - \frac{F^y_{j+1/2,i} - F^y_{j-1/2,i}}{\Delta y}$
-- Same-index staggering: $\bar{q}_{j,i}$ at T, $u_{j,i+1/2}$ at U, $v_{j+1/2,i}$ at V and $\zeta_{j+1/2,i+1/2}$ at X, each in an array of shape $(N_y, N_x)$ that includes the ghost ring
-- Why stagger: on a colocated grid the centred difference of $q_i = (-1)^i$ is zero, so a checkerboard is invisible to the gradient
-- A move between points: $\bar{h}_{j,i+1/2} = \frac{1}{2}(h_{j,i} + h_{j,i+1})$, from T to U
-- The metric on the sphere: $\Delta x = R \cos\varphi \Delta\lambda$ and $\Delta y = R \Delta\varphi$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The C-grid in one example: tracer, points and the ghost ring | — | exists + port, Y `quickstart`, Y `cgrid_discretization`, N `cgrid_and_boundaries` (part), on `CartesianCGrid2D.from_interior`, `Mask2D.from_mask`, `GridOps`, `advect`, `area_sum`, `ArakawaCGrid2D` | a closed basin with an island, a total kept to the last bit, T, U, V and X points, `spacing`, the colocated checkerboard |
-| 01 | Located fields, moves between points, and spherical, stretched and layered grids | — | exists, Y `fields`, Y `interpolation`, Y `multilayer_vs_3d` (part), on `CField`, `combine`, `interpolate`, `stagger`, `collocate`, `SphericalCGrid2D`, `StretchedCGrid2D`, `CartesianCGrid3D` | a field that knows its point, `StaggerMismatchError`, A-grid against C-grid, the metric on the sphere, irregular axes, layers by `jax.vmap` against a 3-D grid |
-
-**Note on 00.** N `cgrid_and_boundaries` is a sesmax docs notebook that imports only gridax; its sections on the four positions and on the ghost ring go to 00, and its sections on boundary rules and periodic channels to Part 4.00.
-
-**Note on 01.** A stretched grid takes only the moves, the first-order vector calculus and the reductions (the module docstring of `StretchedCGrid2D`), and a `CurvilinearGrid2D` has a uniform metric (its docstring).
-
-**Links out.**
-- functax Part 3 Geometry: where the samples live, on [the discretisation page](#tutorials-disc-functax-3), for point sets and coordinates off a grid.
+*What does a computer keep of a smooth sea?*
 
 (tutorials-pde-gridax-1)=
-### Part 1 · Masks: land, sea and the coast (gridax)
+#### 1 · The same sea three times
 
-A coastline is one boolean array at the cell centres, and the mask of every other point follows from it; the part derives the staggered masks, then counts how far a stencil can reach from each cell before it meets land, which is what keeps a wide stencil safe at the coast.
+**Level 1 · sentence.** One equation, solved three ways on the same sea. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch1).
 
-**Key equations**
-- Face masks from the T mask: a face is wet when both its cells are, $m^U_{j,i+1/2} = m^T_{j,i} m^T_{j,i+1}$; a strict corner needs all four cells and a lenient one any of them
-- A mask from bathymetry: $m^T_{j,i} = 1$ where the depth exceeds a minimum, $d_{j,i} > d_{\min}$
-- Stencil capability: $c^{x+}_{j,i}$, the number of consecutive wet cells from $(j, i)$ in the $+x$ direction, itself included, before land or the edge, and $c^{x-}$, $c^{y+}$, $c^{y-}$ alike
-- A sponge ramp: a weight that rises linearly from 0 at every wall to 1 in the interior over a width of $n$ cells
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | A sea becomes a list of numbers: box averages, corner values, wave heights | noun | `area_mean` (primitive) | island sea | all three | averages, values, coefficients, what each one loses | new |
+| 1.2 ★ | One warm patch, carried three ways | adverb | — | warm eddy | all three | one equation, three short codes, the same picture | new |
+| 1.3 ★ | How wrong is it, and how fast does it get better? Error, order, and a made-up answer to check against | verb | — | warm eddy | all three | norms, order, manufactured solutions | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Masks from one T-point mask, and how far a stencil reaches | — | exists + new, X `demo_masks`, Y `masks`, on `Mask2D.from_mask`, `Mask2D.from_bathymetry`, `Mask2D.from_dimensions`, `StencilCapability2D`, `count_contiguous`, `CoastGhosts`, `dilate_mask`, `make_sponge` | wet T, U, V and X points, `mask.wet(at="U")`, land and coast classes, contiguous wet cells per direction, the dry side of a coast, a ramp to the walls |
+### Part II · Boxes
+
+*Where does each number live?*
 
 (tutorials-pde-gridax-2)=
-### Part 2 · Finite differences: stencils from Taylor series (gridax)
+#### 2 · Boxes and walls
 
-A derivative on a grid is a weighted sum of neighbouring values whose weights make it exact on polynomials, so the part derives the weights first, then applies them as raw stencils, as canonical operators that add the metric, and as the Arakawa Jacobian, whose weights are chosen to keep energy and enstrophy.
+**Level 2 · noun.** The boxes, and the walls between them. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch2).
 
-**Key equations**
-- Taylor conditions for the weights $c_k$ at offsets $s_k$: $\sum_{k=1}^{K} c_k \mu_m(s_k) = n! \delta_{mn}$ for $m = 0, \ldots, K - 1$, with $\mu_m(s) = s^m$ for point values and the average of $x^m$ over the unit cell centred on $s$ for cell averages
-- Fourth-order staggered first derivative: $\partial_x h_{i+1/2} \approx (h_{i-1} - 27 h_i + 27 h_{i+1} - h_{i+2}) / (24 \Delta x)$
-- Divergence at T and vorticity at X: $\delta_x u / \Delta x + \delta_y v / \Delta y$ and $\zeta = \delta_x v / \Delta x - \delta_y u / \Delta y$
-- Five-point Laplacian: $(h_{j,i+1} - 2 h_{j,i} + h_{j,i-1}) / \Delta x^2 + (h_{j+1,i} - 2 h_{j,i} + h_{j-1,i}) / \Delta y^2$
-- Arakawa Jacobian: $J = (J^{++} + J^{+\times} + J^{\times+}) / 3$, with $\sum_{j,i} \psi J(\psi, q) = 0$ and $\sum_{j,i} q J(\psi, q) = 0$ in a periodic box
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Stencils from Taylor series: weights, raw stencils and canonical differences | — | exists + new, Y `stencils`, Y `difference`, from Y `stencils` (The derivative stack), on `difference_offsets`, `difference_coeffs`, `nonuniform_coeffs`, `diff_x_fwd_2d`, `avg_xfwd_yfwd_2d`, `staggered_difference`, `staggered_average`, `difference` | exact rational weights, point values against cell averages, collocated against staggered, index arithmetic first then the metric, forward and backward, fourth and sixth order |
-| 01 | Vector calculus on the C-grid and the Arakawa Jacobian | — | exists + new, Y `spatial_operators`, on `gradient`, `divergence`, `curl`, `grad_perp`, `laplacian`, `arakawa_jacobian` | divergence at T, vorticity at X, velocities from a streamfunction, three Jacobians averaged, Σ ψ J = 0 and Σ q J = 0 |
-
-**Note on 01.** This is the build step of the course's chapter 12 (finite differences), with the library function in place of the hand-written one.
-
-**Links out.**
-- functax Part 6 Differentiate, on [the discretisation page](#tutorials-disc-functax-6), for derivatives of interpolants and functions off a grid.
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | What comes in, minus what goes out: the budget of one box | noun | `CartesianCGrid2D` (structure) | river plume | boxes | cell means, fluxes through walls, a total that closes | new |
+| 2.2 ★ | Why the current sits on the walls: staggering, and the pattern a plain grid can't see | adjective | `CartesianCGrid2D` (structure) | lake | boxes | collocated and staggered grids, the checkerboard, the four kinds of points | rework, [sesmax, the C-grid and boundaries](https://jejjohnson.github.io/sesmax/cgrid-and-boundaries/) |
+| 2.3 ★ | Land, sea and the line between: one mask and a ring of ghost boxes | noun | `Mask2D` (structure) | island sea | boxes | one mask for centres, walls and corners, ghost boxes, dry boxes | rework, gridax, masks |
+| 2.4 | Round planets, uneven boxes: spheres, stretched levels, layers | adjective | `SphericalCGrid2D` (structure) | globe | stretched boxes | widths and areas, longitude and latitude, stretched levels, moving layers | new |
 
 (tutorials-pde-gridax-3)=
-### Part 3 · Finite volumes: fluxes, limiters and WENO (gridax)
+#### 3 · Reading the neighbours
 
-In flux form a cell changes only by what crosses its faces, so the total is kept by construction and the whole question is the value of the tracer on a face; the part goes from first-order upwinding, which smears, through limiters to WENO, in one and two dimensions and next to land.
+**Level 2 · verb.** Take a slope from the neighbours. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch3).
 
-**Key equations**
-- Flux form: $\frac{\mathrm{d}\bar{q}_i}{\mathrm{d}t} = -(F_{i+1/2} - F_{i-1/2}) / \Delta x$, with $F_{i+1/2} = u_{i+1/2} q_{i+1/2}$
-- Upwind face value: $q_{i+1/2} = \bar{q}_i$ when $u_{i+1/2} > 0$ and $\bar{q}_{i+1}$ otherwise, first order and diffusive
-- A limited face value: $q_{i+1/2} = \bar{q}_i + \frac{1}{2} \phi(r_i) (\bar{q}_{i+1} - \bar{q}_i)$ with $r_i = (\bar{q}_i - \bar{q}_{i-1}) / (\bar{q}_{i+1} - \bar{q}_i)$, and minmod $\phi(r) = \max(0, \min(1, r))$
-- WENO: $q_{i+1/2} = \sum_k \omega_k q^{(k)}_{i+1/2}$ over candidate stencils, with $\omega_k \propto d_k / (\epsilon + \beta_k)^2$ from the optimal weights $d_k$ and the smoothness indicators $\beta_k$
-- Rusanov flux: $F_{i+1/2} = \frac{1}{2} a (q_L + q_R) - \frac{1}{2} \vert a \vert (q_R - q_L)$
-- A smooth absolute value: $\vert x \vert \approx \sqrt{x^2 + \epsilon^2}$, with a nonzero gradient at the origin
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | A slope from a few boxes: weights, order, and waves that run slow on a grid | verb | `difference` (primitive) | ocean swell | boxes | weights from a Taylor series, order, waves that run late | rework, [spectraldiffx, grid against waves](https://jejjohnson.github.io/spectraldiffx/ps-vs-fd2-eigenvalues/) |
+| 3.2 ★ | Spin and squeeze: vorticity, divergence, and sums that cancel to the last digit | verb | `curl` (primitive) | ocean eddies | boxes | curl, divergence, identities that hold to rounding | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Flux form, upwinding, limiters and WENO in one dimension | — | exists (part), X `advection_1d_schemes`, Y `advection`, Y `schemes`, on `advect`, `reconstruct`, `Upwind`, `upwind_flux`, `TVD`, `WENO`, `minmod`, `van_leer`, `superbee`, `mc`, `weno_stencils`, `optimal_weights`, `smoothness_matrix` | a square wave, conservation by construction, numerical diffusion, monotone face values, nonlinear weights from linear parts |
-| 01 | Two dimensions: a cosine bell in solid-body rotation | — | exists, X `advection_2d_rotation` | one revolution, peak erosion and shape for each scheme |
-| 02 | Advection next to land, and nonlinear and vertical fluxes | — | exists + new, X `advection_2d_masked`, on `Adaptive`, `Mask2D`, `rusanov_flux`, `advect_vertical`, `diffuse_vertical`, `smooth_abs`, `smooth_max`, `smooth_clamp` | each face falls back to the widest stencil that fits, local Lax–Friedrichs, transport between levels, surrogates for `jax.grad` |
+### Part III · Triangles
 
-**Note on 00.** X `advection_1d_schemes` compares upwind, TVD and WENO on one square wave. The three advection notebooks step with integrix's `rk3_ssp_step` (their imports).
-
-**Links out.**
-- integrix Part 7.01 Stability: the step a scheme survives, on [the integration page](#tutorials-integ-integrix-7), for the CFL limit of each scheme.
-- integrix Part 10.00 Semi-Lagrangian advection, [below](#tutorials-pde-integrix-10), for advection along the flow instead of across the grid.
+*What if the boxes followed the coast?*
 
 (tutorials-pde-gridax-4)=
-### Part 4 · Boundary conditions: rules for the ghost ring (gridax)
+#### 4 · From a coast to a mesh
 
-A stencil next to a wall reads the ghost ring, so a boundary condition is a rule that fills it, chosen so that the condition holds on the face; the part fills the ghosts for one condition at a time, then composes them per face into channels, closed basins and walls for a vector.
+**Level 2 · noun.** The mesh, cut to fit the coast. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch4).
 
-**Key equations**
-- Dirichlet at a cell-centred wall: $\phi_{-k} = 2 g - \phi_k$, so the mean across the face is $g$
-- Robin: $a \phi + b \partial_n \phi = c$ on the wall, which is Dirichlet for $b = 0$ and Neumann for $a = 0$
-- Periodic: the ghosts on one side copy the interior cells next to the other side
-- Slip: the tangential wall value is $a$ times the interior one, with $a = 1$ free slip and $a = 0$ no slip
-- Sponge: $\phi_{-k} = (1 - w) \phi_k + w b$, which relaxes the ghosts towards a background $b$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Boundary conditions as rules for the ghosts, and walls for a vector | — | port + exists + new, N `cgrid_and_boundaries` (part), Y `boundary_conditions`, on `BC`, `fill_ghosts`, `Dirichlet`, `Neumann`, `Periodic`, `Reflective`, `Outflow`, `Wall`, `Slip`, `Robin`, `Extrapolation`, `Sponge`, `BC.wall_normal`, `BC.wall_tangential` | one rule per face, periodic boxes and channels, `interior` and `embed`, normal and tangential components, free against no slip, an open boundary relaxed |
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | A coast is not a staircase: points that crowd at the shore, and the triangles between them | noun | `meshax.build.Graded` (strategy) | island sea | triangles | a spacing that follows the coast, nested points, Delaunay triangles | rework, [meshax, quickstart](https://jejjohnson.github.io/meshax/quickstart/) |
+| 4.2 ★ | Cut out the land: puddles, pinched corners, and a name for every open edge | verb | `meshax.clean` (primitive) | river plume | triangles | keeping the sea, cleaning, coastlines, tags for open edges | rework, [meshax, quickstart](https://jejjohnson.github.io/meshax/quickstart/) |
+| 4.3 ★ | Is this mesh any good? Thin triangles, small ones, and the step they force | adjective | `meshax.quality` (primitive) | island sea | triangles | angles, smoothing, the Courant number of the worst triangle | new |
 
 (tutorials-pde-gridax-5)=
-### Part 5 · The terms of a rotating model: diffusion, Coriolis and momentum (gridax)
+#### 5 · What touches what
 
-The right-hand side of an ocean or atmosphere model is a sum of a few terms, and on the C-grid each has a form that keeps a budget: diffusion as a divergence of fluxes that vanish through dry faces, Coriolis in a form that does no work, and momentum advection in vector-invariant form.
+**Level 2 · noun.** The tables that say which triangle touches which. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch5).
 
-**Key equations**
-- Diffusion in flux form: $\partial_t q = \nabla \cdot (\kappa \nabla q)$, with no flux through a dry face, and biharmonic diffusion $-\kappa_4 \nabla^2 (\nabla^2 q)$
-- Viscous stress: $\nabla \cdot (2 \nu \mat{E})$ from the tension $D_T = \delta_x u - \delta_y v$ at T and the shear $D_S = \delta_x v + \delta_y u$ at X, which removes energy for $\nu \ge 0$
-- Coriolis in the energy-conserving form of Sadourny (1975): $(+f v, -f u)$ with $f$ at the corners, so $\sum u \partial_t u + \sum v \partial_t v = 0$ for any $f$
-- Vector-invariant momentum advection: $\partial_t u = \zeta \bar{v} - \delta_x K$ and $\partial_t v = -\zeta \bar{u} - \delta_y K$, with $\zeta$ at X and $K = \frac{1}{2}(\bar{u}^2 + \bar{v}^2)$ at T
-- Vortex force: $(+q V, -q U)$ with $q = (\zeta + f) / h$ and the mass fluxes $U = h u$, $V = h v$
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | Who shares this edge, and which way does it point? The budget of one triangle | noun | `meshax.TriMesh` (structure) | river plume | triangles | tables of neighbours, signs, a total that closes, open edges | new |
+| 5.2 ★ | Corner or middle? Two homes for a field, and the cell each one owns | noun | `meshax.MedianDual` (strategy) | island sea | triangles | the dual cell, a flux that matches its home, what each home is good for | new |
+| 5.3 | A slope with no rows or columns: two recipes, and where each goes wrong | adverb | `meshax.LeastSquares` (strategy) | temperature front | triangles | a slope from the edges, a slope from a fit, the worst triangle against the average | new |
+| 5.4 | No poles, no seams: a globe made of triangles | noun | `meshax.icosphere` (setup) | globe | triangles | the icosphere, areas on a sphere, no small cells at the poles | new |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Diffusion: harmonic, biharmonic and the viscous stress | — | exists (part), Y `spatial_operators`, on `diffuse`, `diffusive_fluxes`, `biharmonic`, `stress_divergence`, `biharmonic_stress_divergence` | masked fluxes, scale-selective damping, a stress with no trace |
-| 01 | Coriolis that does no work, and momentum advection in vector-invariant form | — | new, on `coriolis`, `advect_momentum`, `vortex_force`, `pv_flux`, `vorticity_flux_upwind`, `bernoulli_potential` | f at the corners, the four-point mean, energy kept to rounding, the energy, enstrophy and Arakawa–Lamb forms |
+### Part IV · Waves
 
-**Links out.**
-- sesmax Part 9.01 Parameterizations, hyperviscosity and Smagorinsky, [below](#tutorials-pde-sesmax-9), for these terms as parameterizations that a model swaps.
+*What if every number covers the whole domain?*
 
 (tutorials-pde-gridax-6)=
-### Part 6 · Diagnostics: integrals, energy and vorticity (gridax)
+#### 6 · Spectral methods
 
-A run is read through a few integrals over the wet cells (a tracer total, the kinetic energy, the enstrophy) and a few fields (potential vorticity, strain, the Okubo–Weiss parameter); the part computes them on Cartesian and spherical grids, so that a budget that should close can be seen to close.
+**Level 2 · noun.** The waves, where a slope is a multiplication. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch6).
 
-**Key equations**
-- An area integral over the wet cells: $\sum_{j,i} m_{j,i} A_{j,i} q_{j,i}$, with $A_{j,i}$ the cell areas and $m_{j,i}$ the mask
-- Kinetic energy at T: $K = \frac{1}{2}(\bar{u}^2 + \bar{v}^2)$, and enstrophy $Z = \frac{1}{2} \zeta^2$
-- Available potential energy $\frac{1}{2} g' (h - H)^2$ and potential enstrophy $\frac{1}{2} q^2 h$
-- Quasi-geostrophic potential vorticity: $q = \nabla^2 \psi / f_0 + \beta (y - y_0) / f_0$, with a stretching term for a stack of layers
-- Okubo–Weiss: $W = S_n^2 + S_s^2 - \omega^2$, negative in the cores of vortices
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | A slope is a multiplication: Fourier, and the false waves a product makes | verb | `spectraldiffx.SpectralDerivative2D` (structure) | solitons inside the sea | waves | derivatives by multiplying, false waves, the two-thirds rule | rework, [spectraldiffx, solitons](https://jejjohnson.github.io/spectraldiffx/kdv/), [spectraldiffx, products](https://jejjohnson.github.io/spectraldiffx/pseudospectral-part2/) |
+| 6.2 | Crowd the points at the wall: Chebyshev | noun | `spectraldiffx.ChebyshevGrid1D` (structure) | wind on the sea surface | waves | points at the wall, boundary layers, solves with walls | new |
+| 6.3 | All the way round, poles included: spherical harmonics | noun | — | planetary waves | waves | harmonics, planetary waves, no trouble at the pole | new ⚒ |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Integrals over the wet cells, energy, enstrophy, potential vorticity and eddies | — | new, on `area_sum`, `area_mean`, `area_weights`, `masked_mean`, `masked_moments`, `volume_sum`, `kinetic_energy`, `enstrophy`, `available_potential_energy`, `potential_enstrophy`, `qg_potential_vorticity`, `sw_potential_vorticity`, `okubo_weiss` | a tracer budget closed to rounding, statistics that skip land, the invariants of a run, eddies picked out, `streamfn_to_ssh` and `geostrophic_velocity` |
+### Part V · Move it, mix it
 
-**Note on the part.** Spectra of these quantities belong to `diagnostix.spectra`, and the checks that a model keeps them (conservation, translation, convergence) are sesmax Part 12, [below](#tutorials-pde-sesmax-12).
+*What carries a thing from cell to cell?*
+
+(tutorials-pde-gridax-7)=
+#### 7 · Through the walls of a box
+
+**Level 2 · verb.** Move and mix a field through the walls of a box. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch7).
+
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | Smear or wiggle: the choice every transport scheme makes | adverb | `Upwind` (strategy) | ash cloud | boxes | upwind, centred, false mixing, over- and undershoots | rework, gridax, 1-D schemes, [sesmax, step 2](https://jejjohnson.github.io/sesmax/step02-nonlinear-convection-1d/), [sesmax, step 5](https://jejjohnson.github.io/sesmax/step05-linear-convection-2d/) |
+| 7.2 ★ | Sharp edges that stay sharp: limiters and WENO, in two dimensions | adverb | `WENO` (strategy) | ash cloud | boxes | limiters, WENO, one turn of a cloud | rework, gridax, rotation, [sesmax, step 6](https://jejjohnson.github.io/sesmax/step06-nonlinear-convection-2d/) |
+| 7.3 | Up against the coast, and up through the water: narrower stencils, vertical fluxes | adjective | `advect_vertical` (primitive) | river plume | boxes | stencils beside land, vertical carrying, mixing up and down | rework, gridax, with a coast |
+| 7.4 ★ | Smooth only what the grid can't hold: diffusion, fourth-order diffusion, stress | verb | `diffuse` (primitive) | temperature front | boxes | second and fourth order, noise at the size of a box, stress | rework, [sesmax, step 7](https://jejjohnson.github.io/sesmax/step07-diffusion-2d/) |
+
+(tutorials-pde-gridax-8)=
+#### 8 · Through the edges of a triangle
+
+**Level 2 · verb.** Move and mix a field through the edges of a triangle. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch8).
+
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 8.1 ★ | Upwind when there is no row: MUSCL, and limiters that look all the way round | adverb | `meshax.Muscl` (strategy) | island sea | triangles | upwind, a limited slope, bounds, the longest step | rework, [meshax, quickstart](https://jejjohnson.github.io/meshax/quickstart/) |
+| 8.2 | Mixing across crooked edges: when two neighbours are enough, and when they lie | verb | `meshax.diffuse` (primitive) | temperature front | triangles | right angles, Voronoi cells, the sign of a cotangent | new |
+
+### Part VI · The answer everyone must agree on
+
+*What if one cell depends on all of them?*
+
+(tutorials-pde-gridax-9)=
+#### 9 · Elliptic solves on boxes
+
+**Level 2 · verb.** Solve for the field that every box must agree on. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch9).
+
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | One eddy is felt everywhere: from spin to flow, and how far the pull reaches | verb | `DirichletHelmholtzSolver2D` (strategy) | ocean eddies | boxes | vorticity to streamfunction, screening, the reach of one eddy | rework, [sesmax, streamfunction](https://jejjohnson.github.io/sesmax/streamfunction-inversion/), [sesmax, screening](https://jejjohnson.github.io/sesmax/helmholtz-screening/), [sesmax, step 9](https://jejjohnson.github.io/sesmax/step09-laplace-2d/), [sesmax, step 11](https://jejjohnson.github.io/sesmax/step11-helmholtz-2d/) |
+| 9.2 ★ | Turn a solve into a division: sines, cosines, and the wall each one fits | adverb | `DirichletHelmholtzSolver2D` (strategy) | double gyre | boxes | eigenfunctions of a box, sine and cosine transforms, which wall needs which | rework, [sesmax, step 10](https://jejjohnson.github.io/sesmax/step10-poisson-2d/), [spectraldiffx, elliptic solvers](https://jejjohnson.github.io/spectraldiffx/demo-elliptic-solvers/), [spectraldiffx, walls and waves](https://jejjohnson.github.io/spectraldiffx/eigenfunction-gallery/), [spectraldiffx, mixed walls](https://jejjohnson.github.io/spectraldiffx/mixed-bc-solvers/) |
+| 9.3 ★ | A coastline breaks the trick, and a small matrix mends it: capacitance | adverb | `build_capacitance_solver` (setup) | island sea | boxes | a correction on the coast, a small matrix made once | rework, [spectraldiffx, capacitance](https://jejjohnson.github.io/spectraldiffx/demo-capacitance/) |
+| 9.4 | Or guess and improve: conjugate gradients and multigrid, with the easy solve as a helper | adverb | `make_spectral_preconditioner` (setup) | island sea | boxes | conjugate gradients, multigrid, a good helper | rework, [sesmax, inversion methods](https://jejjohnson.github.io/sesmax/inversion-methods/), [spectraldiffx, comparison](https://jejjohnson.github.io/spectraldiffx/solver-comparison/) |
+| 9.5 | Water you can't squeeze: the pressure that keeps it so, and flow through a strait | adjective | `MixedBCHelmholtzSolver2D` (strategy) | strait | boxes | projection, a pressure with the right walls, water through a gap | rework, [sesmax, pressure Poisson](https://jejjohnson.github.io/sesmax/pressure-poisson/), [sesmax, uneven walls](https://jejjohnson.github.io/sesmax/inhomogeneous-bcs-tutorial/), [sesmax, step 12](https://jejjohnson.github.io/sesmax/step12-cavity-flow/), [sesmax, step 13](https://jejjohnson.github.io/sesmax/step13-channel-flow/) |
+
+(tutorials-pde-gridax-10)=
+#### 10 · Elliptic solves on triangles
+
+**Level 2 · verb.** Solve for the field that every triangle must agree on. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch10).
+
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 10.1 ★ | The coast comes for free: the cotangent Laplacian, and the finite elements hiding in it | noun | `meshax.solvers.solve_helmholtz` (primitive) | island sea | triangles | weights from angles, given values on a coast, the value on an island | rework, [meshax, quasi-geostrophy](https://jejjohnson.github.io/meshax/quasi-geostrophic/) |
+| 10.2 | Factor once or guess every time: two solvers, and a gradient for the price of one more solve | adverb | `meshax.HostLU` (strategy) | island sea | triangles | a stored factor, conjugate gradients, the adjoint of a solve | rework, [meshax, quasi-geostrophy](https://jejjohnson.github.io/meshax/quasi-geostrophic/) |
+
+### Part VII · Which one?
+
+*How do you choose, and how do you defend it?*
+
+(tutorials-pde-gridax-11)=
+#### 11 · Side by side
+
+**Level 2 · verb.** Compare the methods, at equal cost. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch11).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11.1 ★ | An eddy meets an island, three times: staircase, triangles, mended waves, and error against cost | verb | `advect` (primitive) | island sea | basin with an island | boxes, triangles, waves | one reference, three methods, error against cost | new |
+| 11.2 | Fine here, coarse there: what the smallest cell costs everybody else | verb | — | strait | open box | stretched boxes, triangles | detail in one place, the step it forces on all | new |
+| 11.3 ★ | A field or a cloud of particles? The same release, carried both ways | verb | `advect` (primitive) | ash cloud | periodic box | boxes, particles | false mixing against sampling noise, sharp edges, far tails | new |
+| 11.4 | Does the gradient survive? Limiters, solves and masks under a backward run | verb | `advect` (primitive) | ash cloud | periodic box | boxes, triangles | kinks in a limiter, smooth limiters, a gradient test | new |
+| 11.5 | From boxes to triangles and back, without losing a gram | verb | — | river plume | open box | boxes, triangles | shared areas, a total that is kept, wet parts of a box | new ⚒ |
+
+(tutorials-pde-gridax-12)=
+#### 12 · On a real coast
+
+**Level 1 · sentence.** A real coast, from its shoreline to a choice you would defend. [The chapter in gridax](https://jejjohnson.github.io/gridax/tutorials/#btw-ch12).
+
+| # | Tutorial | Role | You call | Scenario | Method | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 12.1 | Your own coast: from a shoreline to a choice you would defend | sentence | `distance_to_coast` (primitive) | Mediterranean 📍 | boxes, triangles | straits, connected basins, a one-page defence | new |
+| 12.2 | A tsunami on triangles: one mesh from the open ocean to the harbour | sentence | — | tsunami | triangles | triangles that follow the wave, a lake at rest, an arrival height | new ⚒ |
+
+(tutorials-pde-sesmax)=
+## sesmax: A planet in boxes (47 notebooks)
+
+These are sesmax's own chapters and notebooks, with sesmax's numbers, so 1.1 is the same notebook here and there.
+[sesmax's page](https://jejjohnson.github.io/sesmax/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+★ marks its core path, and ⚒ a notebook that needs code we don't have yet.
+
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                A planet in boxes (47)        ★ = core path, ⚒ = needs new code
+                              ├── I · The anatomy of a PDE (8): what is every simulation made of?
+L1    sentence                │   ├── 1  The slope
+L2  ○ sentence                │   │   ├── ★ 1.1  The whole animal: a state, a slope, a start, an edge, a step  [warm eddy · periodic box]
+L2  ◐ noun         structure  │   │   ├── ★ 1.2  Cut it by physics: run each term alone, and see how far each one reaches  [warm eddy · periodic box]
+L2  ○ noun         structure  │   │   ├── ★ 1.3  Cut it by what we know: resolved, approximated, given, missing  [double gyre · closed basin]
+L2  ○ adjective               │   │   └── ★ 1.4  Which term wins? A few numbers that say what a run is  [double gyre · closed basin]
+L2    noun                    │   ├── 2  The start and the edge
+L3  ○ noun         setup      │   │   ├── ★ 2.1  Where does it begin? Balanced, random and spun-up starts, and how long a model remembers  [ocean jet · channel]
+L3  ◐ noun         structure  │   │   └── ★ 2.2  What happens at the edge? How many conditions each term wants, and letting waves leave  [ocean swell · open box]
+L2    adverb                  │   └── 3  The step
+L3  ◐ adverb       primitive  │       ├── ★ 3.1  From a slope to a step: what a scheme does, and which term sets its limit  [warm eddy · periodic box]
+L3  ○ adverb       setup      │       └── ★ 3.2  Cut it by speed: fast terms, slow terms, and a scheme for each  [lake waves · closed basin]
+                              ├── II · Where the numbers live (3): how much must you know about the grid?
+L2    noun                    │   └── 4  Just enough grid
+L3  ○ noun                    │       ├── ★ 4.1  Boxes, triangles or waves? What each is good at, and what this series uses  [island sea · basin with an island]
+L3  ◐ noun         structure  │       ├── ★ 4.2  The sea in boxes: walls, corners, a coast, and fluxes that cancel  [island sea · basin with an island]
+L3  ◐ verb         primitive  │       └── ★ 4.3  From spin to flow in one line: the solve inside every balanced model  [ocean eddies · periodic box]
+                              ├── III · Water on a turning planet (13): which motions do you keep?
+L2    noun                    │   ├── 5  Shallow water
+L3  ◐ noun         structure  │   │   ├── ★ 5.1  A wave crosses an ocean: gravity waves, a seabed, and the step they force  [tsunami · open box]
+L3  ◐ verb         model      │   │   ├── ★ 5.2  Drop a bump of water and spin it: adjustment, and the radius that decides who wins  [warm eddy · periodic box]
+L3  ◐ adjective    model      │   │   ├── ★ 5.3  Steep and swirling: potential vorticity, and what each scheme keeps  [ocean jet · channel]
+L3  ○ noun         model      │   │   ├──   5.4  How El Niño travels: waves trapped at the equator  [equatorial ocean · closed basin]
+L3  ○ noun                    │   │   └──   5.5  The Moon pulls on a bay: tides  ⚒  [tidal bay · open box]
+L2    adjective               │   ├── 6  Quasi-geostrophy
+L3  ◐ adjective    structure  │   │   ├── ★ 6.1  Small eddies merge, thin threads tear: turbulence, with waves and then with boxes  [ocean eddies · periodic box]
+L3  ◐ adjective    primitive  │   │   ├── ★ 6.2  Leave the fast waves out: one equation, one solve, longer steps  [ocean eddies · periodic box]
+L3  ◐ noun         model      │   │   └── ★ 6.3  Why the Gulf Stream hugs the west  [double gyre · closed basin]
+L2    adjective               │   ├── 7  Layers
+L3  ○ noun         structure  │   │   ├── ★ 7.1  Stack the layers: vertical modes, one radius each  [double gyre · closed basin]
+L3  ○ verb         primitive  │   │   ├── ★ 7.2  Where eddies get their energy: an unstable jet, and a budget for every scale  [ocean jet · channel]
+L3  ○ adjective    model      │   │   └──   7.3  Layers that move freely: the fast surface wave, what balance threw away, and layers that vanish  ⚒  [ocean jet · channel]
+L2    noun                    │   └── 8  The sphere
+L3  ○ noun         model      │       ├──   8.1  A jet around the planet: shallow water on a band of latitudes  [mid-latitude jet · band of latitudes]
+L3  ○ noun                    │       └──   8.2  The whole planet, poles included: the same jet in harmonics  ⚒  [mid-latitude jet · whole globe]
+                              ├── IV · A model you can take apart (2): how do you change one thing and nothing else?
+L2    noun phrase             │   └── 9  Small parts that add up
+L3  ◐ noun phrase  model      │       ├── ★ 9.1  Write your own model: every part of the anatomy as an object, then swap one  [lake · closed basin]
+L3  ○ noun         structure  │       └── ★ 9.2  Wind, seasons and everything that comes from outside  [double gyre · closed basin]
+                              ├── V · Can you trust it? (6): is the code right, is the run right, will it last?
+L2    verb                    │   ├── 10 Checks
+L3  ○ verb         primitive  │   │   ├── ★ 10.1 Catch the bug before the run: budgets, symmetry, walls, order, adjoints  [lake · closed basin]
+L3  ○ verb         primitive  │   │   └── ★ 10.2 Looks right, is wrong: a current too thin for the grid, and an energy that won't add up  [double gyre · closed basin]
+L2    verb                    │   └── 11 Long runs
+L3  ○ verb         algorithm  │       ├── ★ 11.1 Ten years in chunks: watch it, stop it, pick it up again  [double gyre · closed basin]
+L3  ○ noun                    │       ├──   11.2 A run from a file, and a basin with a real coast and seabed  ⚒  [Mediterranean 📍 · real coast]
+L3  ◐ noun         primitive  │       ├──   11.3 Sixty-four oceans at once: random starts that know the coast, who survives, what the average hides  [ocean eddies · closed basin]
+L3  ○ adverb                  │       └──   11.4 Why is it slow? Stencils, their gradients, and cutting the sea into pieces  ⚒  [ocean eddies · periodic box]
+                              ├── VI · What the model leaves out (9): what stands in for the rest?
+L2    noun                    │   ├── 12 Many scales
+L3  ○ noun         primitive  │   │   ├── ★ 12.1 Keep, drop, stand in: the exact term a coarse sea is missing  [ocean eddies · periodic box]
+L3  ○ adverb                  │   │   ├── ★ 12.2 Two clocks: drop the fast part, average it, or let it shake the slow one  [weather over the sea · one point]
+L3  ○ noun                    │   │   └──   12.3 A few patterns instead of a million boxes: reduced models, and what they lose  [ocean eddies · periodic box]
+L2    noun                    │   ├── 13 Stand-ins
+L3  ○ noun         structure  │   │   ├── ★ 13.1 Too small for the grid: friction laws, and what they must never create  [ocean eddies · periodic box]
+L3  ○ noun         structure  │   │   ├── ★ 13.2 Not in the equations at all: missing physics, and how to tell it from a coarse grid  [double gyre · closed basin]
+L3  ○ noun                    │   │   └──   13.3 Eddies slide along the layers, and spend energy doing it  ⚒  [ocean jet · channel]
+L2    verb                    │   └── 14 Learn it
+L3  ◐ verb         primitive  │       ├── ★ 14.1 Which drag made this flow? Gradients through a model, and how far back they hold  [ocean eddies · periodic box]
+L3  ○ verb         structure  │       ├── ★ 14.2 Learn the missing term, let it run, and race it against the fine model  [ocean eddies · periodic box]
+L3  ○ verb                    │       └──   14.3 Match the climate, not the weather  ⚒  [ocean eddies · periodic box]
+                              ├── VII · The rest of the planet (3): what else is a sum of terms?
+L2    noun                    │   └── 15 Air, ice and sea
+L3  ○ noun         structure  │       ├──   15.1 A planet's temperature in one equation, and how it freezes over  [energy balance · one point]
+L3  ○ noun                    │       ├──   15.2 Storms on a jet: a two-layer atmosphere  ⚒  [mid-latitude jet · channel]
+L3  ○ adjective               │       └──   15.3 A slab of sea, a skin of ice, the air above: coupling that loses nothing  ⚒  [polar sea · one point]
+                              └── VIII · Put it to work (3): does it hold up on a real problem?
+L1    sentence                    ├── 16 Ocean
+L1  ○ sentence     model          │   └──   16.1 A Gulf Stream from scratch: from an empty grid to a run you would defend  [double gyre · closed basin]
+L1    sentence                    ├── 17 Atmosphere
+L1  ○ sentence     model          │   └──   17.1 Ash over a continent: where a jet takes an eruption  [ash cloud, mid-latitude jet · band of latitudes]
+L1    sentence                    └── 18 Coast
+L1  ○ sentence                        └──   18.1 How high at the harbour? A tsunami, and the gradient that finds its source  [tsunami · open box]
+```
+:::
+
+### Part I · The anatomy of a PDE
+
+*What is every simulation made of?*
+
+(tutorials-pde-sesmax-1)=
+#### 1 · The slope
+
+**Level 1 · sentence.** One whole run, then the same run cut into its terms. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch1).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1.1 ★ | The whole animal: a state, a slope, a start, an edge, a step | sentence | — | warm eddy | periodic box | state, slope, start, edge, step; an experiment as a map from the control to a run | new |
+| 1.2 ★ | Cut it by physics: run each term alone, and see how far each one reaches | noun | `Term` (structure) | warm eddy | periodic box | operators one by one, slopes that add, runs that do not | rework, composable models, step 4, step 8 |
+| 1.3 ★ | Cut it by what we know: resolved, approximated, given, missing | noun | `Covariates` (structure) | double gyre | closed basin | resolved, approximated, given, missing; covariates and controls | new |
+| 1.4 ★ | Which term wins? A few numbers that say what a run is | adjective | — | double gyre | closed basin | sizes and speeds, ratios of terms, a forecast of the run before the run | new |
+
+(tutorials-pde-sesmax-2)=
+#### 2 · The start and the edge
+
+**Level 2 · noun.** Where the run begins, and what happens at its edge. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch2).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2.1 ★ | Where does it begin? Balanced, random and spun-up starts, and how long a model remembers | noun | `geostrophic_balance` (setup) | ocean jet | channel | balance, random starts, spin-up, how long a start is remembered | new |
+| 2.2 ★ | What happens at the edge? How many conditions each term wants, and letting waves leave | noun | `gridax.BC` (structure) | ocean swell | open box | conditions per term, walls, open edges, sponges | rework, the C-grid and boundaries, [gridax, boundary conditions](https://jejjohnson.github.io/gridax/boundary-conditions/) |
+
+(tutorials-pde-sesmax-3)=
+#### 3 · The step
+
+**Level 2 · adverb.** By a step that the grid and the fastest term choose. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch3).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 3.1 ★ | From a slope to a step: what a scheme does, and which term sets its limit | adverb | `stable_step` (primitive) | warm eddy | periodic box | a step as a map, the limit of each term, halving the boxes | rework, step 1, step 3 |
+| 3.2 ★ | Cut it by speed: fast terms, slow terms, and a scheme for each | adverb | `implicit` (setup) | lake waves | closed basin | fast and slow terms, implicit and explicit, small steps inside large ones | new |
+
+### Part II · Where the numbers live
+
+*How much must you know about the grid?*
+
+(tutorials-pde-sesmax-4)=
+#### 4 · Just enough grid
+
+**Level 2 · noun.** The grid, with heat in the boxes and currents on the walls. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch4).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4.1 ★ | Boxes, triangles or waves? What each is good at, and what this series uses | noun | — | island sea | basin with an island | three ways to cut a sea, a domain and the methods that fit it | new |
+| 4.2 ★ | The sea in boxes: walls, corners, a coast, and fluxes that cancel | noun | `gridax.CartesianCGrid2D` (structure) | island sea | basin with an island | the staggered grid, one mask, a total that closes | rework, the C-grid and boundaries |
+| 4.3 ★ | From spin to flow in one line: the solve inside every balanced model | verb | `streamfunction_from_vorticity` (primitive) | ocean eddies | periodic box | vorticity to streamfunction, screening, the reach of one eddy | rework, streamfunction, screening |
+
+### Part III · Water on a turning planet
+
+*Which motions do you keep?*
+
+(tutorials-pde-sesmax-5)=
+#### 5 · Shallow water
+
+**Level 2 · noun.** A thin layer of water on a turning planet. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch5).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 5.1 ★ | A wave crosses an ocean: gravity waves, a seabed, and the step they force | noun | `gridax.GridOps` (structure) | tsunami | open box | long waves, a sloping seabed, arrival times | rework, step 14, step 15, [gridax, linear shallow water](https://jejjohnson.github.io/gridax/swm-linear/) |
+| 5.2 ★ | Drop a bump of water and spin it: adjustment, and the radius that decides who wins | verb | `NonlinearShallowWater2D` (model) | warm eddy | periodic box | adjustment, the deformation radius, what stays and what leaves | rework, step 16 |
+| 5.3 ★ | Steep and swirling: potential vorticity, and what each scheme keeps | adjective | `NonlinearShallowWater2D` (model) | ocean jet | channel | potential vorticity, schemes that keep energy or enstrophy | rework, step 17, [gridax, shallow water](https://jejjohnson.github.io/gridax/shallow-water/) |
+| 5.4 | How El Niño travels: waves trapped at the equator | noun | `NonlinearShallowWater2D` (model) | equatorial ocean | closed basin | Kelvin and Rossby waves, a changing sign of the turning | new |
+| 5.5 | The Moon pulls on a bay: tides | noun | — | tidal bay | open box | tidal forcing, resonance in a bay, exact periods | new ⚒ |
+
+(tutorials-pde-sesmax-6)=
+#### 6 · Quasi-geostrophy
+
+**Level 2 · adjective.** Balanced, so that the fast waves drop out. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch6).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 6.1 ★ | Small eddies merge, thin threads tear: turbulence, with waves and then with boxes | adjective | `spectraldiffx.FourierGrid2D` (structure) | ocean eddies | periodic box | energy to large scales, enstrophy to small ones, waves against boxes | rework, [spectraldiffx, turbulence](https://jejjohnson.github.io/spectraldiffx/navier-stokes-2d/) |
+| 6.2 ★ | Leave the fast waves out: one equation, one solve, longer steps | adjective | `gridax.arakawa_jacobian` (primitive) | ocean eddies | periodic box | balance, carrying potential vorticity, the Arakawa Jacobian | rework, [spectraldiffx, quasi-geostrophy](https://jejjohnson.github.io/spectraldiffx/qg-model/), [gridax, one layer and a half](https://jejjohnson.github.io/gridax/qg-1p5-layer/) |
+| 6.3 ★ | Why the Gulf Stream hugs the west | noun | `BarotropicQG` (model) | double gyre | closed basin | wind, the return flow, friction and the width of a current | rework, step 18 |
+
+(tutorials-pde-sesmax-7)=
+#### 7 · Layers
+
+**Level 2 · adjective.** Stratified: seas stacked on seas. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch7).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7.1 ★ | Stack the layers: vertical modes, one radius each | noun | `StratificationProfile` (structure) | double gyre | closed basin | coupling matrix, modes, one radius per mode | new |
+| 7.2 ★ | Where eddies get their energy: an unstable jet, and a budget for every scale | verb | `spectral_energy_budget` (primitive) | ocean jet | channel | a tilted jet, growth rates, energy from scale to scale | new |
+| 7.3 | Layers that move freely: the fast surface wave, what balance threw away, and layers that vanish | adjective | `MultilayerShallowWater2D` (model) | ocean jet | channel | free layers, the surface wave, layers with no water | new ⚒ |
+
+(tutorials-pde-sesmax-8)=
+#### 8 · The sphere
+
+**Level 2 · noun.** The sea on a globe. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch8).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 8.1 | A jet around the planet: shallow water on a band of latitudes | noun | `SphericalSWM` (model) | mid-latitude jet | band of latitudes | metric terms, a steady test flow, a jet that buckles | new |
+| 8.2 | The whole planet, poles included: the same jet in harmonics | noun | — | mid-latitude jet | whole globe | harmonics, no trouble at the pole, waves against boxes | new ⚒ |
+
+### Part IV · A model you can take apart
+
+*How do you change one thing and nothing else?*
+
+(tutorials-pde-sesmax-9)=
+#### 9 · Small parts that add up
+
+**Level 2 · noun phrase.** The model as an object you can take apart. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch9).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9.1 ★ | Write your own model: every part of the anatomy as an object, then swap one | noun phrase | `TermModel` (model) | lake | closed basin | terms, states, parameters, swapping one piece | rework, composable models, [gridax, operators](https://jejjohnson.github.io/gridax/pipekit-composition/) |
+| 9.2 ★ | Wind, seasons and everything that comes from outside | noun | `InterpolatedForcing` (structure) | double gyre | closed basin | wind stress, seasons, records read between their times | new |
+
+### Part V · Can you trust it?
+
+*Is the code right, is the run right, and will it last?*
+
+(tutorials-pde-sesmax-10)=
+#### 10 · Checks
+
+**Level 2 · verb.** Check the model before you believe it. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch10).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 10.1 ★ | Catch the bug before the run: budgets, symmetry, walls, order, adjoints | verb | `check_all` (primitive) | lake | closed basin | planted bugs, five checks, what each one misses | new |
+| 10.2 ★ | Looks right, is wrong: a current too thin for the grid, and an energy that won't add up | verb | `check_munk_width` (primitive) | double gyre | closed basin | a current against a box, a wrong energy, runs that pass by eye | new |
+
+(tutorials-pde-sesmax-11)=
+#### 11 · Long runs
+
+**Level 2 · verb.** Run it for years, and for many oceans at once. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch11).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 11.1 ★ | Ten years in chunks: watch it, stop it, pick it up again | verb | `run_chunks` (algorithm) | double gyre | closed basin | chunks, monitors, checkpoints, a restart without a jump | new |
+| 11.2 | A run from a file, and a basin with a real coast and seabed | noun | — | Mediterranean 📍 | real coast | a run as a file, a real coast, a real seabed | new ⚒ |
+| 11.3 | Sixty-four oceans at once: random starts that know the coast, who survives, what the average hides | noun | `survival_fraction` (primitive) | ocean eddies | closed basin | random fields that stop at the coast, survivors, averages | rework, [gridax, random fields](https://jejjohnson.github.io/gridax/spde-prior/) |
+| 11.4 | Why is it slow? Stencils, their gradients, and cutting the sea into pieces | adverb | — | ocean eddies | periodic box | memory traffic, the cost of a gradient, edges sent between devices | new ⚒ |
+
+### Part VI · What the model leaves out
+
+*What stands in for the rest?*
+
+(tutorials-pde-sesmax-12)=
+#### 12 · Many scales
+
+**Level 2 · noun.** The exact term that a coarse sea is missing. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch12).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 12.1 ★ | Keep, drop, stand in: the exact term a coarse sea is missing | noun | `residual` (primitive) | ocean eddies | periodic box | averaging over blocks, the exact missing term, what a coarse sea still holds | new |
+| 12.2 ★ | Two clocks: drop the fast part, average it, or let it shake the slow one | adverb | — | weather over the sea | one point | separate clocks, averaging, noise in place of weather | new |
+| 12.3 | A few patterns instead of a million boxes: reduced models, and what they lose | noun | — | ocean eddies | periodic box | patterns from data, projection, drift outside the data | new |
+
+(tutorials-pde-sesmax-13)=
+#### 13 · Stand-ins
+
+**Level 2 · noun.** A stand-in for what the grid can't see. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch13).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 13.1 ★ | Too small for the grid: friction laws, and what they must never create | noun | `Smagorinsky` (structure) | ocean eddies | periodic box | eddy viscosity, higher orders, momentum and energy rules | new |
+| 13.2 ★ | Not in the equations at all: missing physics, and how to tell it from a coarse grid | noun | `ModelError` (structure) | double gyre | closed basin | error against box size, model error, a bias that stays | new |
+| 13.3 | Eddies slide along the layers, and spend energy doing it | noun | — | ocean jet | channel | flattening layers, the energy it releases, when to switch it off | new ⚒ |
+
+(tutorials-pde-sesmax-14)=
+#### 14 · Learn it
+
+**Level 2 · verb.** Learn the missing term from data, inside the model. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch14).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 14.1 ★ | Which drag made this flow? Gradients through a model, and how far back they hold | verb | `rollout` (primitive) | ocean eddies | periodic box | a gradient through a run, Taylor test, the horizon | rework, choosing a window |
+| 14.2 ★ | Learn the missing term, let it run, and race it against the fine model | verb | `NeuralTendency` (structure) | ocean eddies | periodic box | training on slopes and on runs, stability, a race | new |
+| 14.3 | Match the climate, not the weather | verb | — | ocean eddies | periodic box | averages as data, an ensemble in place of a gradient | new ⚒ |
+
+### Part VII · The rest of the planet
+
+*What else is a sum of terms?*
+
+(tutorials-pde-sesmax-15)=
+#### 15 · Air, ice and sea
+
+**Level 2 · noun.** The rest of the planet: air, ice and their exchange. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch15).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 15.1 | A planet's temperature in one equation, and how it freezes over | noun | `Model` (structure) | energy balance | one point | ice and sunlight, two climates, no easy way back | new |
+| 15.2 | Storms on a jet: a two-layer atmosphere | noun | — | mid-latitude jet | channel | heating that tilts, storms that flatten, storm tracks | new ⚒ |
+| 15.3 | A slab of sea, a skin of ice, the air above: coupling that loses nothing | adjective | — | polar sea | one point | ice growth, heat through a skin, fair exchange | new ⚒ |
+
+### Part VIII · Put it to work
+
+*Does it hold up on a real problem?*
+
+(tutorials-pde-sesmax-16)=
+#### 16 · Ocean
+
+**Level 1 · sentence.** A Gulf Stream from an empty grid. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch16).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 16.1 | A Gulf Stream from scratch: from an empty grid to a run you would defend | sentence | `BaroclinicQG` (model) | double gyre | closed basin | resolution from widths and radii, spin-up, a defended result | new |
+
+(tutorials-pde-sesmax-17)=
+#### 17 · Atmosphere
+
+**Level 1 · sentence.** Ash from an eruption, carried by a jet. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch17).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 17.1 | Ash over a continent: where a jet takes an eruption | sentence | `SphericalSWM` (model) | ash cloud, mid-latitude jet | band of latitudes | carrying on a globe, a thin ribbon, the chance of passing a limit | new |
+
+(tutorials-pde-sesmax-18)=
+#### 18 · Coast
+
+**Level 1 · sentence.** A tsunami, and the gradient that finds its source. [The chapter in sesmax](https://jejjohnson.github.io/sesmax/tutorials/#pib-ch18).
+
+| # | Tutorial | Role | You call | Scenario | Domain | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 18.1 | How high at the harbour? A tsunami, and the gradient that finds its source | sentence | — | tsunami | open box | height against box size, one backward run, gauges | new |
 
 (tutorials-pde-spectraldiffx)=
-## Track B · Global modes: spectraldiffx (4 notebooks)
+## spectraldiffx: global modes (4 notebooks)
 
-spectraldiffx Parts 4 (fast elliptic solves) and 5 (pseudospectral PDEs) come later on this page, in the elliptic and simulation sections.
+spectraldiffx has no contents page of its own yet, so these parts keep the numbers this page gave them and carry no level or role.
+Parts 4 (fast elliptic solves) and 5 (pseudospectral PDEs) come later on this page, in the elliptic and simulation sections.
 
 (tutorials-pde-spectraldiffx-0)=
 ### Part 0 · A derivative is a multiplication (spectraldiffx)
@@ -272,8 +648,8 @@ In a periodic box a smooth field is a sum of Fourier modes, and each mode is dif
 | 00 | Differentiating in Fourier space, in one dimension and in two and three | — | exists, S `demo_1d`, S `demo_2d`, on `FourierGrid1D.from_N_L`, `SpectralDerivative1D`, `FourierGrid2D`, `SpectralDerivative2D`, `SpectralDerivative3D` | ik as a multiplier, spectral against algebraic convergence, `inverse_laplacian`, `velocity_from_streamfunction`, `project_vector` |
 
 **Links out.**
-- functax Part 9 Transform: between values and coefficients, on [the discretisation page](#tutorials-disc-functax-9), for transforms as maps with adjoints.
-- geonnax Part 7.00 Operators in a basis, on [the fields page](#tutorials-nf-geonnax-7), where the multiplier is learnt instead of fixed.
+- [functax chapter 7](#tutorials-disc-functax-7) Transform: between values and coefficients, on [the discretisation page](#tutorials-disc-functax-7), for transforms as maps with adjoints.
+- geonnax chapters [9](#tutorials-nf-geonnax-9), [10](#tutorials-nf-geonnax-10) and [12](#tutorials-nf-geonnax-12) Operators in a basis, on [the fields page](#tutorials-nf-geonnax-9), where the multiplier is learnt instead of fixed.
 
 (tutorials-pde-spectraldiffx-1)=
 ### Part 1 · Aliasing, dealiasing and filters (spectraldiffx)
@@ -308,7 +684,7 @@ A box with walls is not periodic, and a Fourier series of it rings at the edges;
 | 00 | Chebyshev: nodes, derivatives, boundary-value problems and two dimensions | — | new, from Z `chebyshev` (The Chebyshev Helmholtz solver), on `ChebyshevGrid1D`, `ChebyshevTransform1D`, `ChebyshevDerivative1D`, `chebyshev_derivative_coeffs`, `clenshaw_curtis_weights`, `ChebyshevHelmholtzSolver1D`, `ChebyshevPoissonSolver2D`, `ChebyshevDerivative2D`, `ChebyshevFilter1D`, `cheb_dealias_product` | clustering at the walls, the recurrence, integrals by `chebyshev_integral_coeffs`, boundary elimination, tensor products, a dealiased product |
 
 **Links out.**
-- functax Part 7 Integrate: quadrature rules as data, on [the integration page](#tutorials-integ-functax-7), for Clenshaw–Curtis as a rule.
+- [functax chapter 10](#tutorials-disc-functax-10) Integrate: quadrature rules as data, on [the discretisation page](#tutorials-disc-functax-10), for Clenshaw–Curtis as a rule.
 
 (tutorials-pde-spectraldiffx-3)=
 ### Part 3 · The sphere: spherical harmonics (spectraldiffx)
@@ -328,17 +704,17 @@ On the sphere the modes are spherical harmonics, the eigenfunctions of the Lapla
 **Note on the part.** spectraldiffx has no docs notebook on Chebyshev or spherical methods, so Parts 2 and 3 are new.
 
 **Links out.**
-- functax Part 12 The sphere, on [the discretisation page](#tutorials-disc-functax-12), for rules and point sets on the sphere.
-- functax Part 1.01 Fields on the sphere, on [the fields page](#tutorials-nf-functax-1), for spherical harmonics as a fixed basis.
+- [functax chapter 11](#tutorials-disc-functax-11) The sphere, on [the discretisation page](#tutorials-disc-functax-11), for rules and point sets on the sphere.
+- [functax chapter 5](#tutorials-disc-functax-5) Fields on the sphere, on [the discretisation page](#tutorials-disc-functax-5), for spherical harmonics as a fixed basis.
 
 (tutorials-pde-elliptic)=
-## Where the tracks meet: elliptic solves (7 notebooks)
+## spectraldiffx: elliptic solves (3 notebooks)
 
 A streamfunction recovered from vorticity, a pressure that keeps a flow divergence-free and the inversion of potential vorticity are elliptic solves, $(\nabla^2 - \lambda) \psi = f$, taken inside the tendency at every evaluation.
-Four libraries hold one solve at four rungs: spectraldiffx the transforms that diagonalise it in a rectangle (Part 4), gaussx-linalg the solver algebra (Part 11), gridax the operator of a masked C-grid handed to that algebra (Part 7), and sesmax the functions a model calls (Part 5, [below](#tutorials-pde-sesmax-5)).
-The section follows that order, from the exact fast solve to the iterative and corrected ones.
+Four libraries hold one solve at four rungs: spectraldiffx the transforms that diagonalise it in a rectangle (Part 4), gaussx-linalg the solver algebra ([gaussx chapter 8](#tutorials-linalg-gaussx-8)), gridax the operator of a masked C-grid handed to that algebra ([gridax chapter 9](#tutorials-pde-gridax-9)), and sesmax the functions a model calls ([sesmax chapter 4](#tutorials-pde-sesmax-4)).
+This section is the first of the four.
 
-**Note on two solvers of each kind.** gaussx-linalg exports a `CapacitanceSolver` and a `MultigridSolver`, and so do spectraldiffx (`CapacitanceSolver`, re-exported by `gridax.solvers`) and gridax (`MultigridSolver`); the course's chapter 23 says the duplicates should move to gaussx. Until they do, spectraldiffx Part 4.02 teaches its capacitance solver, gaussx Part 11 its own and the algebra, and gridax Part 7.00 its multigrid.
+**Note on two solvers of each kind.** gaussx-linalg exports a `CapacitanceSolver` and a `MultigridSolver`, and so do spectraldiffx (`CapacitanceSolver`, re-exported by `gridax.solvers`) and gridax (`MultigridSolver`); the course's chapter 23 says the duplicates should move to gaussx. Until they do, spectraldiffx Part 4.02 teaches its capacitance solver, [gaussx chapter 8](#tutorials-linalg-gaussx-8) its own and the algebra, and [gridax chapter 9](#tutorials-pde-gridax-9) its multigrid.
 
 (tutorials-pde-spectraldiffx-4)=
 ### Part 4 · Fast elliptic solves: transforms that diagonalise the Laplacian (spectraldiffx)
@@ -361,146 +737,13 @@ In a rectangle the five-point Laplacian is diagonalised by a sine, cosine or Fou
 **Note on 01.** S `inhomogeneous_bcs` imports eigenvalue functions from `spectraldiffx._src`; the rewrite uses the public names.
 
 **Links out.**
-- gaussx Part 3 Operators of the spectral form: Toeplitz and circulant, on [the GP page](#tutorials-gp-gaussx-3), for the circulant reading of the periodic solve.
-- gaussx Part 11.00 Fast diagonalisation, [below](#tutorials-pde-gaussx-11), for the same solve written as a Kronecker sum.
-
-(tutorials-pde-gaussx-11)=
-### Part 11 · Elliptic solves on grids: Poisson and Helmholtz (gaussx-linalg)
-
-Inverting a streamfunction from vorticity, or a pressure from a divergence, is a Poisson or Helmholtz solve on a grid, and it is the same solve as the posterior mean of a field with an SPDE precision.
-gaussx holds the solvers a grid library calls (a front door for a raw stencil, fast diagonalisation, multigrid, and a capacitance correction for a coastline), and gridax and spectraldiffx supply the stencils and transforms.
-
-**Key equations**
-- Helmholtz on a grid: $(\nabla^2 - \lambda) \psi = q$, discretised as $(\mat{L}_x \oplus \mat{L}_y - \lambda \mat{I}) \gvect{\psi} = \vect{q}$
-- Fast diagonalisation: $\mat{L}_x \oplus \mat{L}_y = (\mat{Q}_x \otimes \mat{Q}_y)(\gmat{\Gamma}_x \oplus \gmat{\Gamma}_y)(\mat{Q}_x \otimes \mat{Q}_y)^\top$, so a solve is two changes of basis and a division
-- Jacobi preconditioner: $\mat{M}^{-1} = \mathrm{diag}(1 / \vert \mathrm{diag}(\mat{A}) \vert)$
-- Galerkin coarse operators: $\mat{A}_{\ell+1} = c \mat{P}_\ell^\top \mat{A}_\ell \mat{P}_\ell$, with one V-cycle as $\mat{M}^{-1} \approx \mat{A}^{-1}$
-- Capacitance correction: $\vect{x} = \vect{u} - \mat{A}_0^{-1} \sum_k \alpha_k \vect{e}_{b_k}$ with $\vect{u} = \mat{A}_0^{-1} \vect{f}$, $\gvect{\alpha} = \mat{C}^{-1} \vect{u}_b$ and $C_{kl} = [\mat{A}_0^{-1} \vect{e}_{b_l}]_{b_k}$
-- Known values: $\tilde{\vect{g}} = \vect{g}$ on the known set, and the lifted right-hand side $\vect{b} - \mat{A}\tilde{\vect{g}}$ on the rest
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Poisson from a raw stencil, and fast diagonalisation as a Kronecker sum | — | new, on `as_linear_operator`, `linear_solve`, `linear_solve_with_info`, `SolveInfo`, `JacobiPreconditioner`, `KroneckerSum`, `kronecker_sum_solve`, `tridiagonal_solve`, `DiagonalizedOperator`, `as_diagonalized` | a matvec as an operator, the sign of a negative-definite Laplacian, iterations and residual, an exact solve from each axis's eigenpairs |
-| 01 | Multigrid, coastlines and boundary values | — | new, on `galerkin_levels`, `MultigridLevel`, `WeightedJacobi`, `MultigridPreconditioner`, `MultigridSolver`, `CapacitanceSolver`, `lift_known_values`, `solve_with_known_values`, `OperatorPreconditioner` | CG iterations against grid size, with and without the V-cycle, a rectangular fast solve corrected at land points, Dirichlet values lifted |
-
-**Note on 01.** `galerkin_levels` materialises the coarse operators from the caller's prolongations, for small or moderate hierarchies; a grid library with stencils builds its own `MultigridLevel`s (its docstring).
-
-**Note on 01.** With a singular base operator (periodic or Neumann Poisson) `CapacitanceSolver` takes the null vector and solves a bordered system, which the notebook shows on a closed basin.
-
-**Links out**
-- gaussx Part 5.00 Solver strategies and preconditioned CG ([the GP page](#tutorials-gp-gaussx-5)): the strategies these solvers plug into.
-- gaussx Part 2.01 The SPDE precision ([the GP page](#tutorials-gp-gaussx-2)): the same elliptic operator read as a precision.
-- gridax Part 7, [below](#tutorials-pde-gridax-7), and spectraldiffx Part 4, [above](#tutorials-pde-spectraldiffx-4): `gridax.solvers` builds `helmholtz_operator` as a gaussx operator, and spectraldiffx holds the DCT and DST solvers used as base solves.
-- sesmax Part 5 Elliptic inversions, [below](#tutorials-pde-sesmax-5): ocean models whose streamfunction inversion is this solve.
-
-(tutorials-pde-gridax-7)=
-### Part 7 · Elliptic operators on the C-grid (gridax)
-
-Where the rectangular fast solve of spectraldiffx does not fit (a coastline, a Neumann wall on T points), gridax hands gaussx the Helmholtz operator of the C-grid with its mask, a spectral preconditioner and a multigrid hierarchy built from the grid; the same operator, read as a precision, is a prior on the model's own grid.
-
-**Key equations**
-- The Helmholtz operator of the grid: $(\nabla_h^2 - \lambda) \psi$ by the five-point stencil, zero on dry points, as an operator that gaussx's CG can solve
-- A spectral preconditioner: $\mat{M}^{-1}$ the fast rectangular solve of the unmasked operator, so CG only corrects for the coast
-- The null space: with Neumann walls the Laplacian maps a constant on each wet component to zero, so the right-hand side and the solution are projected to zero mean there
-- A V-cycle: smooth, restrict the residual to a coarser C-grid, solve there, prolong the correction and smooth again
-- An SPDE prior: $\mat{Q} = \tau^2 (\kappa^2 - \nabla_h^2)^{\alpha}$ and $\mat{B} = \mat{Q}^{-1}$, with $\kappa$ an inverse correlation length and $\alpha$ the smoothness order
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The Helmholtz operator of a masked C-grid, a preconditioner and multigrid | — | exists + new, Y `multigrid_solver_usage`, Y `multigrid_solver`, from Y `elliptic_solvers` (Iterative Solver), Y `solver_comparison`, on `helmholtz_operator`, `masked_helmholtz_operator`, `masked_laplacian`, `masked_neumann_laplacian`, `make_spectral_preconditioner`, `build_multigrid_solver`, `MultigridSolver`, `multigrid_levels` | CG from gaussx, `wet_components`, `project_zero_mean`, a V-cycle as a solver and as a preconditioner, a gradient through the solve |
-| 01 | An SPDE prior on the model's grid | — | exists, X `spde_prior`, on `helmholtz_operator`, `masked_helmholtz_operator` with gaussx-linalg | a Matérn precision, its log-determinant and square root, correlations that follow the coast |
-
-**Note on the part.** Known boundary values (`SolveDomain`, `KnownValueLifting`, `coast_ring`, `boundary_ring`) are taught where a model uses them, in sesmax Part 5.01 [below](#tutorials-pde-sesmax-5), whose N `inhomogeneous_bcs_tutorial` imports `gridax.solvers`, with their algebra in gaussx Part 11.01 above; the capacitance solver of `gridax.solvers` is spectraldiffx's, Part 4.02 above.
-
-**Links out.**
-- gaussx Part 2.01 The SPDE precision, on [the GP page](#tutorials-gp-gaussx-2), and gaussx Part 8 Covariances for assimilation, on [the variational page](#tutorials-var-gaussx-8), for 01 read as a prior and as a background covariance.
-
-(tutorials-pde-integrix)=
-## Stepping in time: integrix (3 notebooks)
-
-These two are Parts 9 and 10 of integrix's series; its Parts 7 and 8 (one step as a rule, its order and stability, and the steppers with the run loop) come first and are on [the integration page](#tutorials-integ-integrix-7).
-Neither gridax nor spectraldiffx ships a stepper of its own: gridax's notebooks and `gridax.pipekit.ExplicitStep` use `integrix.march`, and spectraldiffx's notebooks use diffrax or a Runge–Kutta loop of their own.
-
-(tutorials-pde-integrix-9)=
-### Part 9 · Stiff and fast terms (integrix)
-
-Diffusion and fast gravity waves force a step far smaller than the slow dynamics need; an IMEX scheme treats the stiff term implicitly with a matrix-free Newton solve, and a split-explicit scheme subcycles the fast mode inside each slow step.
-
-**Key equations**
-- A split right-hand side: $\dot{\vect{x}} = f_E(\vect{x}) + f_I(\vect{x})$, explicit and implicit
-- IMEX-SSP2(2,2,2): $\vect{Y}_1 = \vect{x}_k + \gamma h f_I(\vect{Y}_1)$, $\vect{Y}_2 = \vect{x}_k + h f_E(\vect{Y}_1) + (1 - 2\gamma) h f_I(\vect{Y}_1) + \gamma h f_I(\vect{Y}_2)$, $\vect{x}_{k+1} = \vect{x}_k + \frac{h}{2} \sum_{i=1}^{2} (f_E(\vect{Y}_i) + f_I(\vect{Y}_i))$
-- Implicit stage by Newton: $(\mat{I} - \gamma h \mat{J}_I) \gvect{\delta} = -\vect{r}$, solved by GMRES with Jacobian–vector products, so $\mat{J}_I$ is never formed
-- Split-explicit: $M$ fast substeps of $h / M$ for the barotropic mode inside one slow step $h$ of the baroclinic one
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | IMEX: explicit advection, implicit diffusion, matrix-free stages and adaptive steps | — | new, on `IMEX_SSP2`, `imex_ssp2_step`, `imex_solver`, `imex_stepsize_controller` | stiffness, a step set by advection alone, second order in the coupled split, Newton–GMRES on a large field, a PID controller |
-| 01 | Split-explicit: fast barotropic, slow baroclinic | — | new, on `SplitExplicitRKSolver`, `SplitExplicitTerms`, `split_explicit_step` | subcycling, the time-mean of the fast mode, neutral stability of the substeps |
-
-**Note on 00.** `imex_solver` is a `KenCarp3` diffrax solver whose implicit stage is matrix-free (its index entry), so its second half is diffrax's scheme with integrix's solve.
-
-**Links out.**
-- sesmax Part 1.01 Stiff terms in the implicit stage, [below](#tutorials-pde-sesmax-1), and sesmax Part 17 Assimilation into ocean models, on [the variational page](#tutorials-var-sesmax-17), for ocean models built on these steppers.
-
-(tutorials-pde-integrix-10)=
-### Part 10 · Along the flow and through samples (integrix)
-
-Advection can be integrated along the flow instead of across the grid, which removes the CFL limit, and a forcing known only at samples (a reanalysis wind every six hours) must be read as a path between them; both are integrals along a trajectory.
-
-**Key equations**
-- Departure points by the midpoint rule: $\vect{s}_d = \vect{s} - \Delta t \vect{u}(t + \Delta t / 2, (\vect{s} + \vect{s}_d) / 2)$, solved by fixed-point iteration
-- A semi-Lagrangian step: $x^{k+1}(\vect{s}) = x^k(\vect{s}_d)$, the old field read at the departure points
-- A sampled forcing as a path: $\hat{u}(t) = (1 - \tau) u_j + \tau u_{j+1}$ for $t = t_j + \tau (t_{j+1} - t_j)$, for a linear fit
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Along the flow and through samples: semi-Lagrangian advection and sampled forcing | — | new, from T `07_marches`, on `departure_points`, `semi_lagrangian_step`, `SemiLagrangianSolver`, `SemiLagrangianTerm`, `SampledPath` | characteristics, a CFL above one, interpolation as the source of error, a functax fit read as a diffrax path, exact integrals of the interpolant |
-
-**Links out.**
-- functax Part 0.01 Reading a field anywhere: interpolation plans and their adjoints, on [the fields page](#tutorials-nf-functax-0), for the read at the departure points and the fit of the samples.
+- [gaussx chapter 7](#tutorials-linalg-gaussx-7) Operators of the spectral form: Toeplitz and circulant, on [the linear-algebra page](#tutorials-linalg-gaussx-7), for the circulant reading of the periodic solve.
+- [gaussx chapter 8](#tutorials-linalg-gaussx-8) Fast diagonalisation, [the linear-algebra page](#tutorials-linalg-gaussx-8), for the same solve written as a Kronecker sum.
 
 (tutorials-pde-models)=
-## Simulation I: a model by hand from each track (4 notebooks)
+## spectraldiffx: a model by hand (2 notebooks)
 
-With a tendency from one track and a stepper from integrix or diffrax, a model is a few lines; these parts write whole models by hand, before sesmax writes them as sums of terms.
-
-(tutorials-pde-gridax-8)=
-### Part 8 · A model from the stencils: shallow water and quasi-geostrophy (gridax)
-
-With the operators of Parts 2 to 7 the tendency of a model is a few lines, and stepping it with integrix gives a model by hand; the part builds shallow water and 1.5-layer quasi-geostrophy in a closed basin under a double-gyre wind, which is the running example of the numerical-methods course built from its stencils.
-
-**Key equations**
-- Linear shallow water: $\partial_t \eta = -H \nabla \cdot \vect{u} + \nu \nabla^2 \eta$ and $\partial_t u = -g \partial_x \eta + f v - r u + \nu \nabla^2 u + F_x$, with $v$ alike
-- Nonlinear shallow water: the continuity equation with the full depth, $\partial_t \eta = -\nabla \cdot ((H + \eta) \vect{u})$, and momentum advection added
-- 1.5-layer quasi-geostrophy: the potential-vorticity anomaly $q_a = \nabla^2 \psi - \psi / L_d^2$ advected, and $(\nabla^2 - 1 / L_d^2) \psi = q_a$ inverted at every step, with $L_d$ set by the reduced gravity $g'$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Shallow water and the 1.5-layer QG double gyre from the stencils | — | exists, X `swm_linear`, X `shallow_water`, X `qg_1p5_layer`, on `GridOps`, `interior`, `embed`, `solve_helmholtz_dst` | the tendency term by term, a double gyre on a β-plane, integrix's `heun_step`, PV anomaly advected with `Upwind`, one DST inversion per step, western intensification |
-
-**Note on 00.** X `shallow_water` adds the nonlinear terms to the model of X `swm_linear`, and both belong to the one notebook with X `qg_1p5_layer`. The physics of the double gyre (geostrophic adjustment, western boundary layers) is sesmax Part 6, which runs the same models as classes; this part stays with how the tendency is written.
-
-**Links out.**
-- integrix Part 8 Steppers and the run loop, on [the integration page](#tutorials-integ-integrix-8), for `heun_step` and the other steppers.
-- sesmax Part 6 Rotating flows, [below](#tutorials-pde-sesmax-6), for the same flows as model classes.
-
-(tutorials-pde-gridax-9)=
-### Part 9 · Operators in a pipeline (gridax)
-
-Every canonical function has a twin in `gridax.pipekit`, an operator with a saved configuration and leaves that `jax.grad` reaches, for what goes around a model: diagnostics over a trajectory, ghost fills, and one explicit step that a rollout repeats.
-
-**Key equations**
-- An explicit step as an operator: $s \mapsto s + \Delta t \Phi(s)$ for $\partial_t s = F(s)$, with $\Phi$ the increment of Euler, Heun, SSP-RK3 or RK4 from integrix
-- A rollout: $s_{k+1} = \mathrm{step}(s_k)$ for $k = 0, \ldots, N - 1$, under one scan
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Composing gridax with pipekit | — | exists X `pipekit_composition`, on `gridax.pipekit` (`Difference`, `Coriolis`, `FillGhosts`, `KineticEnergy`, `TotalEnergy`, `LinComb`, `ExplicitStep`) | an operator graph as a tendency, a rollout, a configuration as JSON, `check_operator` |
-
-**Note on 00.** `ExplicitStep` adds no arithmetic: its `SCHEMES` are integrix's step functions (its module docstring), and it is the only stepper gridax ships.
-
-**Links out.**
-- pipekit-jax Part 1 A rollout under one scan, on [the experiments page](#tutorials-exp-pipekit-jax-1), and pipekit-ops Part 3 Configuration is data, on [the data page](#tutorials-data-pipekit-ops-3).
+With a tendency from global modes and a stepper from integrix or diffrax, a model is a few lines; this part writes whole models by hand, where sesmax writes them as sums of terms.
 
 (tutorials-pde-spectraldiffx-5)=
 ### Part 5 · Pseudospectral PDEs: solitons, Navier–Stokes and quasi-geostrophic turbulence (spectraldiffx)
@@ -521,344 +764,31 @@ With derivatives, dealiased products and an inversion, a periodic PDE is a tende
 **Note on the part.** spectraldiffx ships no stepper: S `demo_qg` writes an RK4 loop, and S `kdv`, `pseudospectral_part2`, `navier_stokes_2d` and `qg_model` call diffrax. S `kdv`, `navier_stokes_2d` and `qg_model` are also command-line scripts (`scripts/`), and the notebooks keep only the model.
 
 **Links out.**
-- integrix Part 9 Stiff and fast terms, [above](#tutorials-pde-integrix-9), for an implicit stage on the stiff dispersive and viscous terms.
-
-(tutorials-pde-sesmax)=
-## Simulation II: sesmax, a model as a sum of terms (24 notebooks)
-
-sesmax writes the tendency of [](#eq-pde-method-of-lines) as one right-hand side split by who chooses its form,
-
-$$
-\frac{\mathrm{d}\vect{x}}{\mathrm{d}t} = f(\vect{x}, t; \gvect{\theta}_f) + p(\vect{x}; \gvect{\theta}) + u(t; \vect{w}) + \gvect{\eta}(t)
-$$ (eq-pde-one-tendency)
-
-where $\vect{x} \in \mathbb{R}^{D_x}$ is the state (a pytree of fields on a grid, or a ring of variables), $f$ is the resolved dynamics (advection, pressure, Coriolis) with physical parameters $\gvect{\theta}_f$, $p$ a parameterization that reads the state with parameters $\gvect{\theta}$, $u$ a forcing that does not read it with coefficients $\vect{w}$, and $\gvect{\eta}(t)$ the model error.
-Each part is a `Term`, so the tendency is a `Sum` of terms and `jax.grad` reaches every coefficient.
-sesmax calls the state $\vect{x}$, the $\vect{u}$ of [](#eq-pde-method-of-lines), and keeps $u$ for the forcing.
-Parts 0 to 2 are the foundations (a model, its terms and its runs, 6 notebooks), and Parts 3 to 12 the simulation track (18 notebooks), from toy PDEs to layered ocean models on the sphere, the terms of $p$ and $u$ with known values, long runs and the checks that the code keeps its equations.
-The estimation track that makes some leaves unknown (Parts 13 to 17) and Part 19 are on [the variational page](#tutorials-var).
-
-(tutorials-pde-sesmax-0)=
-### Part 0 · A model is a state, a tendency and a step (sesmax-core, sesmax-testing)
-
-Before any grid, a model is a vector field on a pytree with a step that integrates it; the part writes the smallest model there is, runs Lorenz-63 as the first real one, and shows how a parameter is kept physical, frozen or open to an optimiser.
-
-**Key equations**
-- A model is a vector field: $\frac{\mathrm{d}\vect{x}}{\mathrm{d}t} = f(\vect{x}, t; \gvect{\theta})$, with boundary conditions applied before every evaluation
-- One step as an integral: $\vect{x}_{k+1} = \mathcal{M}(\vect{x}_k) = \vect{x}_k + \int_{t_k}^{t_k + \Delta t} f(\vect{x}(t), t; \gvect{\theta}) \mathrm{d}t$
-- Lorenz-63: $\dot{x} = \sigma (y - x)$, $\dot{y} = x (\rho - z) - y$, $\dot{z} = x y - \beta z$
-- Sensitive dependence: $\delta(t) \sim \delta_0 e^{\lambda t}$, with $\lambda$ the leading Lyapunov exponent
-- A positive leaf: $\theta = \log(1 + e^{\varrho})$, and one in an interval $\theta = a + (b - a) \mathrm{sigmoid}(\varrho)$, with $\varrho$ the stored value an optimiser moves
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A model in ten lines, and Lorenz-63: the first simulation and its gradient | — | new + exists, N `lorenz63_simulation`, G `chaos_and_predictability`, from D `sesmax_core` (A model in ten lines), on `Model`, `State`, `Params`, `PhysConsts`, `Diagnostics`, `Lorenz63`, `L63State`, `L63Params`, `diagnose` | `vector_field`, `apply_boundary_conditions`, `integrate` against `step`, dx/dt = −r x, gradients by three adjoints, a Lyapunov exponent |
-| 01 | Parameters that stay physical, stay put or stay trainable | — | new, from D `sesmax_core` (Constrained parameters), on `as_parameter`, `frozen`, `trainable_mask` | softplus and interval leaves, a leaf no gradient reaches, a mask for an optimiser |
-
-**Note on 00.** The notebook calls itself the first sesmax simulation; its sections on ensembles under `jax.vmap` and on the Lyapunov exponent lead into Part 4.
-
-**Note on 01.** The constrained leaves are built with `gauss_flows_maps.reparam`'s `Reparametrised`, which `Model` unwraps on every call so that gradients reach the stored value (the `Model` docstring); the notebook uses it and names gauss_flows_maps as its owner.
-
-**Links out.**
-- integrix Part 7 An ODE is an integral: one step as a rule, on [the integration page](#tutorials-integ-integrix-7), for the step as quadrature.
-
-(tutorials-pde-sesmax-1)=
-### Part 1 · A tendency is a sum of terms (sesmax-core, sesmax-testing)
-
-The four parts of [](#eq-pde-one-tendency) are only useful if they can be swapped one at a time, so a right-hand side is a tree of terms: added, scaled, composed, and tagged for the implicit stage when one of them is stiff.
-
-**Key equations**
-- A sum of terms: $f(\vect{x}, t) = \sum_{j} c_j f_j(\vect{x}, t; \gvect{\theta}_j)$, by `Sum` and `Scaled`
-- Composition: $(f_1 \circ f_2)(\vect{x}) = f_1(f_2(\vect{x}))$, by `Compose`
-- A tendency of named fields: the field's tendency where a term writes, zero on every other field of the state
-- An IMEX split: $f = f_E + f_I$, with $f_I$ tagged implicit and advanced by the implicit stage of the solver
-- Linear shallow water as four terms: gravity wave, Coriolis $(f v, -f u)$, lateral diffusion and linear drag
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A model as a sum of terms | — | new, from D `sesmax_core` (A model as a sum of terms), on `Term`, `TermFn`, `Sum`, `Scaled`, `Compose`, `TermModel`, `tendency_of` | f = 1 − 2 · 0.5 x, a term swapped without touching the model |
-| 01 | Shallow water and Burgers from their terms, and stiff terms in the implicit stage | — | exists (part), N `composable_models` | `LinearSWM2DTermModel`, `LinearSWMGravityWave`, `LinearSWMCoriolis`, `LinearSWMDiffusion`, `LinearSWMDrag`, `Burgers2DTermModel`, a gradient through the term tree, `implicit`, `explicit`, `partition`, `build_diffrax_terms`, `imex_solver`, `imex_stepsize_controller` |
-
-**Note on 00.** The helpers for located fields (`each`, `values`, `placed`, `map_fields`, `is_field`) are what a term on a C-grid uses to keep each field at its point; the notebook introduces them beside `tendency_of`, and Part 9 uses them for forcings.
-
-**Note on 01.** N `composable_models` covers four questions; its sections 1, 2 and 8 are 01, and sections 3 to 7 (the model as a pipekit operator) are Part 2.01.
-
-**Links out.**
-- integrix Part 9 Stiff and fast terms, [above](#tutorials-pde-integrix-9), for the IMEX scheme and its matrix-free implicit stage.
-
-(tutorials-pde-sesmax-2)=
-### Part 2 · Running a model (sesmax-core)
-
-A model can be run as one diffrax solve, a step at a time, a scan of steps or an operator inside someone else's loop; the part shows which to use when, finds the largest step that survives, and makes a run fail at the first NaN instead of at the end.
-
-**Key equations**
-- One solve: $\vect{x}(t_1) = \vect{x}(t_0) + \int_{t_0}^{t_1} f(\vect{x}, t; \gvect{\theta}) \mathrm{d}t$, saved where asked
-- A rollout: $\vect{x}_k = \mathcal{M}^k(\vect{x}_0)$ for $k = 1, \ldots, T$ in one `jax.lax.scan`, saved every `save_every` steps
-- A corrected solve: $\frac{\mathrm{d}\vect{y}}{\mathrm{d}t} = P(f(t, B(\vect{y})))$, with $B$ the boundary fill and $P$ a projection of the tendency, at every stage
-- One step as an operator: $(t, \vect{x}) \mapsto (t + \Delta t, \mathcal{M}(\vect{x}))$
-- A guard: $x$ returned unchanged, or an error raised inside `jit` when $x$ is not finite, not positive or above a ceiling
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Four ways to run a model, the step a scheme survives, and guards that fail fast | — | new, on `Model.integrate`, `Model.step`, `rollout`, `solve_pde`, `Model.as_forward_model`, `stable_step`, `guard_finite`, `guard_positive`, `guard_ceiling` | a solution with a time axis against a bare state, one scan, one compile for many parameter values, the advective and diffusive limits, a NaN caught inside `jit` |
-| 01 | A model as a pipekit operator: a step in a cycle and a pipeline | — | exists (part), N `composable_models` | `ModelOp`, `ModelStep`, `Burgers2DOp`, a `Cycle` that drives it, a config that round-trips as JSON |
-
-**Note on 00.** `as_forward_model` returns integrix's `DiffraxForwardModel` and refuses a model whose terms are an IMEX split or an SDE (its docstring); 00 shows the refusal. `stable_step` is integrix's; the notebook applies it to a sesmax model and links out for where the limits come from.
-
-**Links out.**
-- integrix Part 7.01 Stability: the step a scheme survives, on [the integration page](#tutorials-integ-integrix-7), and Part 8 Steppers and the run loop, on [the integration page](#tutorials-integ-integrix-8).
-- pipekit-cycle Part 0.00 What a `ForwardModel` is, on [the variational page](#tutorials-var-pipekit-cycle-0), and Part 1 Assimilation cycles, on [the variational page](#tutorials-var-pipekit-cycle-1), for the protocol `ModelOp` fills.
-- pipekit-jax Part 1 A rollout under one scan, on [the experiments page](#tutorials-exp-pipekit-jax-1), for `ModelStep` as a `JaxOperator`.
-- pipekit-ops Part 3 Configuration is data, on [the data page](#tutorials-data-pipekit-ops-3), for the JSON round trip.
-- pipekit-train Part 1.01 From a forward model to training pairs, on [the experiments page](#tutorials-exp-pipekit-train-1), for an emulator trained on these runs (step 3 of the six-step cycle).
-
-(tutorials-pde-sesmax-3)=
-### Part 3 · Steps to Navier–Stokes (sesmax-testing)
-
-Each process of a fluid model brings its own numerical lesson, so the part takes them one at a time on toy models, in one and two dimensions together: advection limits the step by the speed, diffusion by the square of the spacing, Burgers by both, an elliptic equation has no step at all, and Navier–Stokes combines them.
-
-**Key equations**
-- Linear convection: $\partial_t u + c \partial_x u = 0$, stable for $c \Delta t / \Delta x$ of order one
-- Diffusion: $\partial_t u = \nu \partial_x^2 u$, stable for $\nu \Delta t / \Delta x^2 \le 1/2$
-- Burgers: $\partial_t u + u \partial_x u = \nu \partial_x^2 u$, with a front resolved when the grid Péclet number $\mathrm{Pe}_\Delta = U \Delta x / \nu$ is below about 2
-- Poisson and Helmholtz: $\nabla^2 \phi = f$ and $(\nabla^2 - \lambda) \phi = f$
-- Vorticity and streamfunction: $\partial_t \omega + u \partial_x \omega + v \partial_y \omega = \nu \nabla^2 \omega$, with $\nabla^2 \psi = -\omega$, $u = \partial_y \psi$ and $v = -\partial_x \psi$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Convection in 1D and 2D: linear and nonlinear | — | exists, N `step01_linear_convection_1d`, N `step05_linear_convection_2d`, N `step02_nonlinear_convection_1d`, N `step06_nonlinear_convection_2d` | `LinearConvection1D`, `LinearConvection2D`, `NonlinearConvection1D`, `NonlinearConvection2D`, the CFL number, numerical diffusion of upwinding, steepening into a shock |
-| 01 | Diffusion and Burgers in 1D and 2D | — | exists, N `step03_diffusion_1d`, N `step07_diffusion_2d`, N `step04_burgers_1d`, N `step08_burgers_2d` | `Diffusion1D`, `Diffusion2D`, `Burgers1D`, `Burgers2D`, the parabolic limit, the grid Péclet number |
-| 02 | Elliptic equations and Navier–Stokes: a cavity, a channel and Taylor–Green vortices | — | exists, N `step09_laplace_2d`, `step10_poisson_2d`, `step11_helmholtz_2d`, N `step12_cavity_flow`, N `step13_channel_flow` | `PoissonSolver2D`, `LaplaceSolver2D`, `HelmholtzSolver2D`, a solve with no time step, `IncompressibleNS2D`, `NSVorticityState`, three problems and their walls |
-
-**Note on the part.** The thirteen step notebooks become three, each in both dimensions, built on the six groups that the guide G `steps_to_navier_stokes` already makes. N `step12_cavity_flow` imports from `sesmax_testing._src`; the rewrite uses the public names only.
-
-**Links out.**
-- gridax Parts 0 and 4, [above](#tutorials-pde-gridax-0), for the C-grid, the ghost ring and the boundary rules, which docs notebook N `cgrid_and_boundaries` teaches with gridax alone and which move there, and gridax Part 3, [above](#tutorials-pde-gridax-3), for the advection schemes (`gridax.schemes.Upwind` in step 13).
-
-(tutorials-pde-sesmax-4)=
-### Part 4 · Chaos and predictability (sesmax-testing)
-
-A perfectly known model still loses its forecast, because small differences grow; the Lorenz rings show it in many variables and in two time scales, and the same growth sets how long a window can be before its gradient stops being trustworthy.
-
-**Key equations**
-- Lorenz-96: $\dot{x}_i = (x_{i+1} - x_{i-2}) x_{i-1} - x_i + F$ on a ring of $D_x$ variables, chaotic at $F = 8$
-- Two-tier Lorenz-96: $\dot{X}_k = X_{k-1} (X_{k+1} - X_{k-2}) - X_k + F - \frac{h c}{b} \sum_j Y_{j,k}$, each slow $X_k$ driving $J$ fast $Y_{j,k}$
-- The horizon of the gradient: $t_\epsilon = \max \lbrace t : \vert \nabla \mathcal{L}_t^\top \vect{v} - d_\epsilon(t) \vert / \vert \nabla \mathcal{L}_t^\top \vect{v} \vert \le \tau \rbrace$, with $d_\epsilon$ a central difference of size $\epsilon$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Lorenz-96: chaos on a ring, and the two-tier model | — | exists, N `lorenz96_simulation`, N `lorenz96t_simulation` | `Lorenz96`, `L96State.init_state`, forcing regimes, ensemble spread, `Lorenz96t`, `L96TState`, `lorenz96_two_tier`, the energy of each tier, coupling strength |
-| 01 | How long a window can be: the horizon of the gradient | — | exists, N `window_horizon_table`, G `choosing_a_window` | `horizon`, `Case`, `rollout`, the gradient against central differences window by window |
-
-**Note on 01.** G `choosing_a_window` tabulates the gradient on Lorenz-96 growing from 5.7e+01 at a window of 1 to 1.1e+10 at a window of 12; the notebook reproduces the table, and Part 12.00 tests the gradient of one window.
-
-**Links out.**
-- vardax Part 2 Forward models and priors, on [the variational page](#tutorials-var-vardax-2), for vardax's own Lorenz models as forward models.
-
-(tutorials-pde-sesmax-5)=
-### Part 5 · Elliptic inversions (sesmax-core)
-
-A balanced flow is recovered from its vorticity, and a pressure from a divergence, by an elliptic solve at every step; the part places each unknown on the C-grid, compares the four methods on four geometries, and handles a coastline and known boundary values.
-
-**Key equations**
-- Streamfunction: $(\nabla^2 - \lambda) \psi = \zeta$ at X points, with $\lambda = 0$ for Poisson
-- Pressure of a projection: $\nabla^2 p = \nabla \cdot \vect{u}$ at T points
-- Potential-vorticity inversion per layer or mode: $(\nabla^2 - \lambda_k) \psi_k = q_k$, with $\lambda_k = 1 / R_{d,k}^2$
-- The walls as transforms: DST for $\psi = 0$, DCT for $\partial_n \psi = 0$, FFT for a periodic box
-- A known value on the boundary: the lifted right-hand side $\vect{b} - \mat{A} \tilde{\vect{g}}$, with $\tilde{\vect{g}}$ the known values extended by zero
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | One inversion, four methods, four geometries; streamfunction and pressure | — | exists, N `inversion_methods`, G `elliptic_inversions`, N `streamfunction_inversion`, N `pressure_poisson` | `streamfunction_from_vorticity`, `pressure_from_divergence`, `method=` spectral, CG, capacitance and multigrid, a mask, where each unknown lives, the `bc` choices |
-| 01 | Potential-vorticity inversion, Helmholtz screening and known boundary values | — | exists, N `helmholtz_screening`, N `inhomogeneous_bcs_tutorial` | `pv_inversion`, λ = 1/R², screening of the far field, a throughflow on the walls, sparse interior values pinned like the coast |
-
-**Links out.**
-- gaussx Part 11 Elliptic solves on grids: Poisson and Helmholtz, [above](#tutorials-pde-gaussx-11), for the solvers (fast diagonalisation, multigrid, capacitance, known values) under these functions.
-- gridax Part 7, [above](#tutorials-pde-gridax-7), for `gridax.solvers`, and spectraldiffx Part 4, [above](#tutorials-pde-spectraldiffx-4), for the DST and DCT transforms.
-
-(tutorials-pde-sesmax-6)=
-### Part 6 · Rotating flows: shallow water and quasi-geostrophy (sesmax-testing, sesmax-ocean)
-
-Rotation changes what a fluid does with a disturbance: it adjusts to balance instead of spreading as waves, and a wind over a basin on a β-plane spins up two gyres with a current on the western wall; the part runs the same double gyre with gravity waves (shallow water) and without them (quasi-geostrophy).
-
-**Key equations**
-- Shallow water: $\partial_t h + \nabla \cdot (h \vect{u}) = 0$ and $\partial_t \vect{u} + (\vect{u} \cdot \nabla) \vect{u} + f \hat{\vect{z}} \times \vect{u} = -g \nabla h$
-- Gravity-wave speed and deformation radius: $c = \sqrt{g H_0}$ and $L_d = \sqrt{g H_0} / f$
-- Barotropic QG: $\partial_t q + J(\psi, q + \beta y) = \tau_0 F(y) - \kappa \nabla^2 \psi + \nu \nabla^2 q$, with $\nabla^2 \psi = q$
-- Western boundary layers: $\delta_M = (\nu / \beta)^{1/3}$ (Munk) and $\delta_S = \kappa / \beta$ (Stommel), whichever is wider, resolved by the grid
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Gravity waves and geostrophic adjustment | — | exists, N `step14_gravity_waves_1d`, N `step15_shallow_water_1d`, N `step16_geostrophic_adjustment`, G `rotating_flows` | `LinearShallowWater1D`, `NonlinearShallowWater1D`, `gravity_wave_1d`, `inertial_oscillation_1d`, steepening, `LinearShallowWater2D`, `geostrophic_adjustment_2d`, a step in height adjusting over L_d |
-| 01 | The double gyre, with and without gravity waves | — | exists, N `step17_shallow_water_2d`, N `step18_barotropic_qg`, Q `sesmax-ocean` | `NonlinearShallowWater2D`, `NonlinearSW2DState`, `check_munk_width`, `BarotropicQG`, `BarotropicQGState`, `qg_balance_residual`, one Poisson solve per step |
-
-**Note on 01.** The design page of sesmax-ocean runs the gyre with $\delta_M = 31.5$ km on 15.6 km cells (A double gyre, from rest); the notebook uses the same regime, and Part 8.00 writes it again by its dimensionless numbers.
-
-(tutorials-pde-sesmax-7)=
-### Part 7 · The ocean models: layers, projections and the sphere (sesmax-ocean, sesmax-core)
-
-Seven ocean models share one contract and differ in what they keep: the part adds the vertical (layers and their modes), quasi-geostrophy written as a projection of shallow water, and the sphere, and ends with the budgets and metrics that say what a run did without a truth to compare with.
-
-**Key equations**
-- Vertical modes: the coupling matrix $\mat{A} \in \mathbb{R}^{N_l \times N_l}$ of the layers, diagonalised through $\mat{D}^{1/2} \mat{A} \mat{D}^{-1/2}$, with deformation radii $R_m = 1 / (f_0 \sqrt{\lambda_m})$
-- Layered QG: the potential vorticity $q_k$ of each layer advected by its own streamfunction $\psi_k$, which the modal inversion of Part 5.01 recovers from all the layers
-- QG as a projection: $\mathcal{P} = \mathcal{G} (\mathcal{Q} \mathcal{G})^{-1} \mathcal{Q}$, idempotent, with $\mathcal{Q}$ the potential vorticity $\nabla \times \vect{u} - f_0 \eta / H$ of a shallow-water state and $\mathcal{G}$ the geostrophic state of a pressure
-- A spectral energy budget: the change of energy per ring of wavenumbers as a sum of transfers, forcing and dissipation, with its residual
-- Reference-free metrics: $E = \frac{1}{2} \int (u^2 + v^2) \mathrm{d}A$, $Z = \frac{1}{2} \int \zeta^2 \mathrm{d}A$ and $\sqrt{\langle (\nabla \cdot \vect{u})^2 \rangle}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Layers, vertical modes and baroclinic instability, and QG as a projection of shallow water | — | new, from D `sesmax_ocean` (Layered quasi-geostrophy, Quasi-geostrophy as a projection), on `StratificationProfile`, `decompose_vertical_modes`, `layer_to_mode`, `mode_to_layer`, `BaroclinicQG`, `MultilayerShallowWater2D`, `ReparameterizedQG` | Rossby radii, `check_static_stability`, `check_deformation_radius`, a `zonal_jet` that breaks, fronts and large thickness changes, one operator between two models |
-| 01 | On the sphere, and reading a run without a truth | — | new, from D `sesmax_ocean` (On the sphere), on `SphericalQG`, `SphericalSWM`, `spectral_energy_budget`, `EnergyBudget`, `compute_eval_metrics` | the full Coriolis parameter on a band, walls at the poles, `check_equatorial_deformation_radius`, `kinetic_energy`, `total_enstrophy`, `rms_divergence`, `geostrophic_imbalance` |
-
-**Note on 00.** The initial conditions of the ocean models (`at_rest`, `gaussian_blob`, `step_function`, `zonal_jet`, `random_vorticity`, `uniform_westerly`, `geostrophic_balance`, `add_random_noise`, and the bottoms `flat` and `gaussian_mountain`) are introduced where they are first needed, in 00, rather than in a notebook of their own. `barotropic_filter` and `multilayer` (which lifts a horizontal operator to many layers) are the vertical pieces of `sesmax_core.vertical` that the multilayer shallow-water model uses; the notebook names them, and `build_coupling_matrix` and `burger_to_g_prime` build the stratification of 00.
-
-**Links out.**
-- functax Part 12 The sphere, on [the discretisation page](#tutorials-disc-functax-12), for rules and point sets on the sphere.
-
-(tutorials-pde-sesmax-8)=
-### Part 8 · Scales and coordinates (sesmax-core)
-
-The same ocean can be written in metres and seconds or in its dimensionless numbers, and the same model can be run in standardised or reduced coordinates; the part rescales a model without changing its trajectory, and then encodes it into fewer coordinates and measures what the truncation loses.
-
-**Key equations**
-- Dimensionless numbers: $\mathrm{Ro} = U / (f_0 L)$, with the advective, inertial, planetary and diffusive sets of scales
-- A rescaled model: $\frac{\mathrm{d}\tilde{\vect{x}}}{\mathrm{d}\tilde{t}} = \tau \gvect{\sigma}^{-1} \odot f(\gvect{\mu} + \gvect{\sigma} \odot \tilde{\vect{x}}, \tau \tilde{t}; \gvect{\theta})$
-- A per-leaf affine map: $\tilde{\vect{x}} = (\vect{x} - \gvect{\mu}) / \gvect{\sigma}$, from scales or from samples
-- A model in other coordinates: $\frac{\mathrm{d}\vect{z}}{\mathrm{d}t} = \mat{J}_{\mathrm{enc}}(\vect{x}) f(\vect{x})$ with $\vect{x} = g_{\mathrm{dec}}(\vect{z})$, exact for an invertible pair and a truncation otherwise
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | One regime in two sets of units, standardised states and other coordinates | — | new, from D `sesmax_ocean` (The same regime, by its numbers), D `sesmax_core` (A model in other coordinates) and D `sesmax_multiscale` (Face 3), on `Scales`, `ScaledModel`, `StateAffine`, `TransformedModel` | `Scales.advective`, `rossby`, `dt_from_cfl`, `ScaledModel.from_scales`, `ScaledModel.standardised`, `StateAffine.from_samples`, an invertible map that changes nothing, a basis from a long run, `truncation_residual` |
-
-**Note on 00.** The scale metadata that travels with a stored run (`scales_attrs`, `transform_attrs`, `apply_scale_metadata`) is shown with the run on disk in Part 11.00. A `TransformedModel` in the coordinates of a basis is also how the estimation track runs a filter in a few modes (Part 14.01).
-
-(tutorials-pde-sesmax-9)=
-### Part 9 · Forcing and parameterizations: the terms ours to choose (sesmax-param, sesmax-core, sesmax-ocean)
-
-The two middle terms of [](#eq-pde-one-tendency) are the ones whose form is ours: a forcing that does not read the state (a wind, a field known in time) and a parameterization that does (drag, relaxation, diffusion, a closure); the part adds each to a model as a term with a known value, so that a law can be swapped and the rest kept.
-
-**Key equations**
-- Wind stress as a momentum tendency of the top layer: $\partial_t \vect{u} = \gvect{\tau} / (\rho_0 \Delta z_{\mathrm{top}})$, and its curl as a vorticity tendency
-- A forcing known at samples: $u(t)$ read between $(t_k, u_k)$ as a path
-- Linear and quadratic drag: $\partial_t \vect{u} = -r \vect{u}$ and $\partial_t \vect{u} = -C_d \Vert \vect{u} \Vert \vect{u} / h$
-- Rayleigh relaxation: $\partial_t q = -r (q - q_{\mathrm{ref}})$
-- Diffusion of growing order: $\nabla \cdot (\kappa \nabla q)$, $-\kappa_4 \nabla^4 q$ and $(-1)^{n+1} \nu_n \nabla^{2n} q$
-- Smagorinsky: $\nabla \cdot (2 \nu_S \mat{E})$ with $\nu_S = (C_S \Delta)^2 \Vert \mat{S} \Vert$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Known forcing: wind, fields in time and covariates | — | new, on `ForcingTerm`, `add_to`, `add_vector_to`, `ConstantForcing`, `InterpolatedForcing`, `NoForcing`, `Covariates`, `WindStress2D`, `WindCurl2D`, `SeasonalWindForcing` | a field lifted into a tendency, a forcing read between samples, known fields kept out of the gradient |
-| 01 | Parameterizations: drag, relaxation, diffusion, hyperviscosity and Smagorinsky | — | new, from D `sesmax_param` (Swap the law, keep the rest), on `Parameterization`, `LinearDrag`, `QuadraticDrag`, `RayleighRelaxation`, `BottomDrag`, `VorticityDrag`, `HarmonicDiffusion`, `BiharmonicDiffusion`, `Hyperviscosity`, `Smagorinsky`, `LateralViscosity` | a term that reads the state, one term replaced in a `Sum`, scale-selective damping, a closure that depends on the strain |
-
-**Note on 00.** `wind_stress_tendency` converts a dynamic stress in N m⁻² (not the kinematic stress $\gvect{\tau} / \rho_0$) into the acceleration of the top layer (its docstring); 00 shows the difference.
-
-**Note on the part.** The priors these leaves can carry (`with_prior`, `lognormal`) are Part 13.00, and the learned parameterizations (`NeuralTendency`, `LearnedViscosity`) are Part 18.
-
-**Links out.**
-- integrix Part 10.00 Forcing known at samples, [above](#tutorials-pde-integrix-10), for the path behind `InterpolatedForcing`.
-- gridax Part 5, [above](#tutorials-pde-gridax-5), for the diffusion stencils these terms call.
-
-(tutorials-pde-sesmax-10)=
-### Part 10 · Long runs in chunks (sesmax-experiment)
-
-A run of months is cut into chunks, and between chunks the host looks at the state: a monitor can record a number, stop the run for good or stop it so that it resumes, and the same loop runs an ensemble of members and carries the time means of any quantity.
-
-**Key equations**
-- A timeline: the chunk edges $\lbrace t_k \rbrace = \lbrace t_0 + j \tau_c \rbrace \cup \lbrace t_0 + j \tau_s \rbrace \cup \lbrace t_N \rbrace$, with $\tau_c$ the chunk length and $\tau_s$ the snapshot interval
-- One chunk: $\vect{x}_k = \Psi_h^n(\vect{x}_{k-1})$ with $n = \lceil (t_k - t_{k-1}) / \Delta t - \epsilon \rceil$ steps of the stepper $\Psi_h$
-- A steady state: $\vert E_k - E_{k-1} \vert / \vert E_k \vert < \mathrm{rtol}$ for `patience` chunks in a row
-- A mean carried by the solve: $\partial_t a = g(\vect{x})$, and $\bar{g} = a(t_b) / (t_b - t_a)$ over a window
-- A survival fraction: the share of $B$ members whose state is still healthy at each chunk edge
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | A run in chunks, watched by monitors, stopped and resumed | — | new, from D `sesmax_experiment_run` (Run in chunks and watch, Stop and take the rest), on `run_chunks`, `Timeline`, `ChunkFrame`, `ChunkedRun`, `default_monitors`, `SteadyStateMonitor`, `WatchdogMonitor`, `SignalMonitor`, `RunStopped`, `SimulationCheckpointer` | `NonFiniteMonitor`, `ConservationDriftMonitor`, `EnergyGrowthMonitor`, `TendencyMonitor`, `SpectralTailMonitor`, `ThroughputMonitor`, `every_chunks`, `every_sim_seconds`, a resumable stop whose rest equals the uninterrupted run, a monitor of one's own on `BaseMonitor` |
-| 01 | Means and ensembles over a run | — | new, on `Accumulated`, `AccumulatedState`, `survival_fraction`, `Survival`, `is_finite` | time means in the solve, `run_chunks` with `members=` and a device mesh, a guard under `vmap` |
-
-**Note on 01.** Under `vmap` a guard ends every member at once, so `survival_fraction` asks for `EQX_ON_ERROR=nan` (its docstring); the notebook shows the difference.
-
-**Links out.**
-- pipekit-ops Part 4 State carried across calls, on [the data page](#tutorials-data-pipekit-ops-4), for the schedules (`AnyOf`, `AllOf`) that combine when a stage is due.
-
-(tutorials-pde-sesmax-11)=
-### Part 11 · Runs from a file (sesmax-experiment, sesmax-ocean, sesmax-core)
-
-A run that others should repeat is a YAML file: a scenario says what is simulated, a model block how, and a timestepping block for how long; the part runs one from the command line's functions, continues it, reads its snapshots back as one dataset, and shows how a package of models registers what it offers.
-
-**Key equations**
-- A run spec: scenario $\times$ model $\times$ timestepping $\times$ output, one file whose hash names the run
-- The step against its limit: $\Delta t \le C \Delta x / c$ for a wave speed $c$, checked before the run
-- A run continued: the snapshots of a run and of the runs it continues, opened as one time axis
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Runs from a file: a double gyre from YAML, snapshots on disk, scenarios and basins | — | exists + new, Q `sesmax-ocean` (part), from D `sesmax_experiment_run` (A run from a file, stopped and continued), on `RunSpec`, `load_yaml`, `simulate`, `spinup`, `restart`, `open_run`, `get_scenario`, `build_scenario`, `compatible_models`, `check_compatible`, `build_ocean_run`, `Component`, `find_model`, `components` | `CheckpointStore`, `check_cfl`, `check_bounded_metric`, `snapshots_to_dataset`, `save_dataset`, `load_dataset`, which models go with a scenario, an entry-point registry, `Basin`, `placeholder_bundle`, `bundle_covariates` |
-
-**Note on 00.** The run writes its snapshots through `sesmax_core.io` (`save_dataset` in the runner), so the core's I/O functions (`state_to_dataset`, `dataset_to_state`, `append_to_dataset`) are taught here, where a run produces them. The configs in `packages/sesmax-ocean/configs/` (such as `doublegyre_bt_qg.yaml`) are the files the notebook runs, at a smaller size. A real basin needs the `[data]` extra and a bundle on disk; the notebook uses `placeholder_bundle`, which has the layout of a real one.
-
-(tutorials-pde-sesmax-12)=
-### Part 12 · Is the code right? (sesmax-testing)
-
-Before a model is used as a prior, its code has to keep its own equations: an invariant that the tendency conserves, a shift that commutes with it, a fixed point of its boundary fill, an order of convergence, a stored run it still reproduces, and an adjoint and a gradient that agree with their definitions.
-
-**Key equations**
-- Conservation of an invariant $\mathcal{C}$: $\rho = \vert \sum_i g_i f_i \vert / \sum_i \vert g_i f_i \vert$ with $\vect{g} = \nabla \mathcal{C}$
-- Translation: $\max \vert f(\mat{S} \vect{x}) - \mat{S} f(\vect{x}) \vert / \max \vert f(\vect{x}) \vert$, with $\mat{S}$ a periodic roll
-- Order of convergence: $p = \log_2 (e(\Delta) / e(\Delta / 2))$, against a fine run or an exact solution
-- The dot-product test: $\vert \langle \mat{M} \vect{v}, \vect{w} \rangle - \langle \vect{v}, \mat{M}^\top \vect{w} \rangle \vert / \vert \langle \mat{M} \vect{v}, \vect{w} \rangle \vert$, with $\mat{M}$ the tangent-linear model over a window
-- The Taylor test: the slope of $\log r(\varepsilon)$ over a sweep of $\varepsilon$, with $r$ the remainder of the first-order expansion
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | Is the code right? Checks while writing a model, the adjoint and the gradient | — | exists + new, Q `sesmax-testing` (part), from D `sesmax_testing` (Check one model while writing it, Gradient, Adjoint), on `Case`, `checks_for`, `check_all`, `Report`, `adjoint`, `gradient` | `conservation`, `translation`, `boundary`, `contract`, `convergence`, `reference`, `store_reference`, `run_id`, the dot-product test through a window, a Taylor slope of 2, a gradient that fails past the horizon of Part 4.01 |
-
-**Note on 00.** The checks are the ones the design page says found defects in the move of the ocean models from somax (conservation and translation); the notebook runs them on a toy and on `NonlinearShallowWater2D` in a periodic box.
-
-**Links out.**
-- pipekit-array Part 3.00 The test kit of a library on pipekit-array, on [the data page](#tutorials-data-pipekit-array-3), for `assert_adjoint` and `assert_matches_oracle`, on which `adjoint` and `reference` are built (the design page of sesmax-testing).
-
-(tutorials-pde-hybrids)=
-## Hybrids: learning a closure (2 notebooks)
-
-When a model's misfit has a pattern, the form of a term of $\vect{F}_h$ is wrong, and a better one can be learnt from trajectories through the stepper; this is the one hybrid of simulation and learning on this page, and the other hybrids of the stack (operators learnt from data, fields fitted to a PDE residual) are on [the fields page](#tutorials-nf-geonnax-7).
-
-(tutorials-pde-sesmax-18)=
-### Part 18 · Learning a closure from trajectories (sesmax-core, sesmax-param, sesmax-testing)
-
-When estimation leaves a misfit with a pattern, the form of $p$ is wrong, and a better one can be learnt: a loss over a reference trajectory reaches every leaf of the model, the residual of a coarse model against a fine one is the tendency a closure must supply, and a network can supply it.
-
-**Key equations**
-- A rollout loss: $\mathcal{L}(\gvect{\theta}) = \frac{1}{T} \sum_{t \le T} \ell(\vect{x}_t(\gvect{\theta}), \vect{x}_t^{\mathrm{ref}})$, with $\ell$ the mean squared error over the fields
-- The subgrid residual: $s(\vect{x}) = R f(\vect{x}) - f_c(R \vect{x})$, with $R$ the map from the fine state to the coarse one and $f_c$ the coarse tendency
-- A learned tendency: $p(\vect{x}; \gvect{\theta}) = g(\vect{x}; \gvect{\theta})$, a network of the named fields
-- A learned eddy viscosity: $\nabla \cdot (2 \nu \mat{E})$ with $\nu = \mathrm{softplus}(g(u, v; \gvect{\theta}))$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 00 | The gradient of a trajectory with respect to the physics | — | new, from D `sesmax_core` (The gradient of a trajectory with respect to a parameter) and D `sesmax_ocean` (The gradient of a trajectory with respect to the physics), on `rollout_loss`, `state_mse`, `ModelStep`, `trainable_mask` | dℒ/dF = −0.0247 at F = 7 on Lorenz-96, a wrong viscosity in the double gyre, checkpointed rollouts |
-| 01 | A closure from a coarse model's residual: polynomial, neural and learned viscosity | — | new, from D `sesmax_multiscale` (Face 1), on `residual`, `lorenz96_two_tier`, `NeuralTendency`, `LearnedViscosity`, `Smagorinsky`, `OperatorTerm` | one-tier against two-tier Lorenz-96, a polynomial closure, then a network, ν ≥ 0 by construction, a learned closure trained through a rollout against Smagorinsky |
-
-**Note on 00.** The design page of sesmax-core measures dℒ/dF = −0.0247 at F = 7 on a window of 20 steps of 0.01 (its example section); the notebook reproduces it before the ocean case.
-
-**Note on 01.** The design page of sesmax-multiscale says no closure there was learnt by a network; 01 fits the polynomial closure it measured and then puts a `NeuralTendency` in its place, which is new.
-
-**Links out.**
-- geonnax Part 0 Composed bases: a network as a basis, on [the fields page](#tutorials-nf-geonnax-0), for the network inside `NeuralTendency`.
-- integrix Part 15 Neural differential equations, on [the fields page](#tutorials-nf-integrix-15), for a network as the whole vector field.
-- pipekit-train Part 0 A fit as an operator, on [the experiments page](#tutorials-exp-pipekit-train-0), for training a closure in a `TrainingLoop`.
+- [integrix chapter 11](#tutorials-integ-integrix-11) Stiff and fast terms, [the integration page](#tutorials-integ-integrix-11), for an implicit stage on the stiff dispersive and viscous terms.
+
+(tutorials-pde-others)=
+## Taught in the lists of other subjects
+
+These belong to this subject too, and each one is taught in the list of the library that owns it.
+
+| Topic | Chapters |
+| --- | --- |
+| Elliptic solves on grids: Poisson and Helmholtz | [gaussx 8 · Solve](#tutorials-linalg-gaussx-8) |
+| Stiff and fast terms | [integrix 11 · Stiff problems](#tutorials-integ-integrix-11) |
+| Along the flow and through samples | [integrix 12 · Go with the flow](#tutorials-integ-integrix-12) |
+| Operators in a pipeline | [pipekit 6 · A simulation is a cycle](#tutorials-exp-pipekit-6) |
+| Chaos and predictability | [vardax 1 · The question](#tutorials-var-vardax-1), [sesmax 12 · Many scales](#tutorials-pde-sesmax-12) |
 
 (tutorials-pde-elsewhere)=
 ## Owned elsewhere
 
-- **ODE time stepping** (one step as a rule, order and stability, explicit Runge–Kutta, Adams–Bashforth, leapfrog, `DiffraxForwardModel`): integrix Parts 7 and 8, on [the integration page](#tutorials-integ-integrix-7).
+- **ODE time stepping** (one step as a rule, order and stability, explicit Runge–Kutta, Adams–Bashforth, leapfrog, `DiffraxForwardModel`): integrix chapters [8](#tutorials-integ-integrix-8) to [10](#tutorials-integ-integrix-10), on [the integration page](#tutorials-integ-integrix-8).
 - **diffrax, optimistix and lineax** own `diffeqsolve`, the step-size controllers, the Newton solve and GMRES of the implicit stages; they are not stack libraries and get no tutorials.
-- **Derivatives of interpolants and functions, and transforms as maps with adjoints**: functax Parts 6 and 9, on [the discretisation page](#tutorials-disc-functax-6).
-- **Spectra of a field** (isotropic, energy and enstrophy spectra, spectral fluxes): `diagnostix.spectra`, by the scope statement of spectraldiffx's README; diagnostix's series has no part on them yet.
-- **Learned operators and physics penalties**: geonnax Parts 7 to 9 and vardax Part 17, on [the fields page](#tutorials-nf).
-- **Estimation with these models** (states, forcings, parameters and model error over a window, and prior scales by bilevel): sesmax Parts 13 to 17 and 19, with vardax, filterax and argminax as the methods, on [the variational page](#tutorials-var).
-- **Constrained leaves** (`Reparametrised`, used by sesmax Part 0.01): gauss_flows_maps.
-- **Cycles, operators and training loops** (sesmax Parts 2.01, 10 and 18, gridax Part 9): pipekit-cycle on [the variational page](#tutorials-var-pipekit-cycle-0), pipekit-ops on [the data page](#tutorials-data), and pipekit-jax and pipekit-train on [the experiments page](#tutorials-exp), where an emulator of a sesmax model (step 3 of the six-step cycle) is trained as a `NeuralForward`.
+- **Derivatives of interpolants and functions, and transforms as maps with adjoints**: functax chapters [4](#tutorials-disc-functax-4) and [7](#tutorials-disc-functax-7), on [the discretisation page](#tutorials-disc-functax-4).
+- **Spectra of a field** (isotropic, energy and enstrophy spectra, spectral fluxes): `diagnostix.spectra`, by the scope statement of spectraldiffx's README; they are [diagnostix chapter 5](#tutorials-eval-diagnostix-5).
+- **Learned operators and physics penalties**: geonnax chapters [7](#tutorials-nf-geonnax-7) to [14](#tutorials-nf-geonnax-14), on [the fields page](#tutorials-nf), and [vardax chapter 10](#tutorials-var-vardax-10).
+- **Estimation with these models** (states, forcings, parameters and model error over a window, and prior scales by bilevel): vardax chapters [1](#tutorials-var-vardax-1), [3](#tutorials-var-vardax-3), [9](#tutorials-var-vardax-9), [10](#tutorials-var-vardax-10), [15](#tutorials-var-vardax-15), [18](#tutorials-var-vardax-18), [19](#tutorials-var-vardax-19) and [24](#tutorials-var-vardax-24), with vardax, filterax and argminax as the methods, on [the variational page](#tutorials-var).
+- **Cycles, operators and training loops** (sesmax chapters [3](#tutorials-pde-sesmax-3), [11](#tutorials-pde-sesmax-11) and [14](#tutorials-pde-sesmax-14), [pipekit chapter 6](#tutorials-exp-pipekit-6)): [pipekit's list](#tutorials-exp-pipekit), where an emulator of a sesmax model (step 3 of the six-step cycle) is trained as a `NeuralForward`.
 - **Benchmarks that say whether a model is good** (against data and other methods, such as sea-surface height against DUACS): geobench, by the sesmax workspace design page; sesmax-testing only says whether the code is right.
 - **vardax's own Lorenz-63 and Lorenz-96**: vardax, which cannot import sesmax-testing.
 
@@ -867,13 +797,13 @@ When estimation leaves a misfit with a pattern, the form of $p$ is wrong, and a 
 
 Reported, not written.
 
-- Algebraic multigrid: gaussx's `galerkin_levels` needs the caller's prolongations, so a hierarchy cannot be built from an operator alone (gaussx Part 11).
-- Exponential integrators for a stiff linear part, which the pseudospectral models of spectraldiffx Part 5 would use; IMEX (integrix Part 9) is the only stiff route.
-- A biharmonic diffusivity in `stable_step` (open as integrix#113), for the hyperdiffusion of the ocean models whose step sesmax Part 2.00 finds.
+- Algebraic multigrid: gaussx's `galerkin_levels` needs the caller's prolongations, so a hierarchy cannot be built from an operator alone ([gaussx chapter 8](#tutorials-linalg-gaussx-8)).
+- Exponential integrators for a stiff linear part, which the pseudospectral models of spectraldiffx Part 5 would use; IMEX is the only stiff route in the code, and [integrix chapter 11](#tutorials-integ-integrix-11) now plans the notebook.
+- A biharmonic diffusivity in `stable_step` (open as integrix#113), for the hyperdiffusion of the ocean models whose step [sesmax chapter 3](#tutorials-pde-sesmax-3) finds.
 - Grids with a general curvilinear metric, unstructured meshes and finite elements: `CurvilinearGrid2D` has a uniform metric (its docstring), and the course's chapters 10, 11 and 15 list the mesh level as a gap, with finite elements out of scope until a solid-earth or ice model joins GeoModels.
 - Probabilistic stencils, which the course's chapter 12 lists as proposed.
 - The other components and the coupler: `sesmax-atmos`, `sesmax-land`, `sesmax-ice` and `sesmax-couple` have design pages but no package, so the series stops at the ocean.
 - Observations that are statistics of a run, and a climate fitted to them (M4 and M5 of the sesmax multiscale design page); `Accumulated` carries the means, but no observation or problem takes them.
 - The splits of the sesmax scaling design page beyond running members over devices: many windows as one problem (S7), a grid in patches with halos (S2 to S5), and the splits of the parameters and of the model.
-- A coarse-graining pair on the C-grid for the residual of sesmax Part 18.01 (M3, proposed in gridax), so `residual` is shown on Lorenz-96 only.
+- A coarse-graining pair on the C-grid for the residual of [sesmax chapter 14](#tutorials-pde-sesmax-14) (M3, proposed in gridax), so `residual` is shown on Lorenz-96 only.
 - Benchmarks of the steppers for each configuration (NW-5 of the sesmax numerics wishlist, sesmax#107).

@@ -1,358 +1,442 @@
 ---
 title: "Gaussianization: the tutorial map"
-subtitle: "GeoStack · library tutorials · 8 December 2026"
+subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Gaussianization"
-description: "The Gaussianization master list placed in the libraries that teach it: gauss_flows on its own curriculum, plus 6 rbig, 2 pyrox-flows, 2 kernellib and 1 diagnostix notebooks, with what is owned elsewhere and what is missing."
+description: "Gaussianization flows: gauss_flows' own list of 80 notebooks in 23 chapters, each with its level, its role and what you call in it, plus 6 rbig and 2 pyrox-flows notebooks, with what is owned elsewhere and what is missing."
 label: "tutorials-gauss"
-date: "2026-12-08"
+date: "2026-12-22"
 keywords: ["tutorials", "gaussianization", "gauss_flows", "rbig", "pyrox-flows", "kernellib", "diagnostix"]
 ---
 
 +++ {"part": "abstract"}
 
-This page maps the Gaussianization master list onto the libraries that will teach it.
-gauss_flows owns most of the sections and keeps its own curriculum numbering, rbig owns 6 notebooks, pyrox-flows 2 (pyrox Part 24), kernellib 2 and diagnostix 1.
-gaussx owns none, and its Gaussian and Kalman tutorials are linked out from the sections below.
-The fairness and geoscience case studies and one Keras repo are owned elsewhere, and eight groups of features are missing, so their tutorials are reported and not written.
+This page lists the tutorials on turning data into a Gaussian and back.
+gauss_flows has 80 notebooks, from the change of variables to applications on the Earth and in society.
+rbig and pyrox-flows have no contents page of their own for this subject yet, so their 6 and 2 notebooks keep the parts and numbers this page gave them.
 
 +++
 
-The master list is `research_notebook/projects/gaussianization/TUTORIAL_MASTER_LIST.md`, with IDs in brackets.
-Owners were checked against the capability indexes and each repo's `origin/main` on 8 December 2026.
-
-Status marks (port, new, exists, missing) and the source codes are defined on [the map](#library-tutorials); here F is a gauss_flows flat notebook on main, K the research notebook `gauss_keras`, B the rbig docs and R the research notebook elsewhere.
-IDs quoted from another list carry that list's prefix, such as `[GAUSS 20.2]`.
-Which master IDs a merged notebook covers follows the curriculum page and the notebook's own headings (read for Parts 0 to 8); where a sub-ID was not checked against the notebook body it is marked `(unverified)`.
+Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+[Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
+The list this page had before, with the master-list IDs, the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_gaussianization.md).
 
 (tutorials-gauss-gauss_flows)=
-## gauss_flows: Gaussianization flows (series Parts 0 to 20, as on the curriculum page)
+## gauss_flows: Make it Gaussian (80 notebooks)
 
-gauss_flows already has a numbered series, the curriculum page `docs/notebooks/tutorials.md` on origin/main (Parts 0 to 20, Parts 0 to 8 merged), so its part, section and notebook numbers are kept.
-A line starts with the page's section code (for example `3.D`), a merged notebook is named by its path under `docs/notebooks/`, and planned sections have no notebook yet.
+These are gauss_flows's own chapters and notebooks, with gauss_flows's numbers, so 1.1 is the same notebook here and there.
+[gauss_flows's page](https://jejjohnson.github.io/gauss_flows/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
+⚒ marks a notebook that needs code we don't have yet.
 
-Packages: gauss-flows-maps (bijections, surjections, conditioning, sphere) and gauss-flows-models (flows, filters, distributions, inference, info_theory).
+:::{dropdown} The contents as a tree
+```text
+L1    sentence                Make it Gaussian (80)
+                              ├── I · One idea: change the variable (15): how do you make one thing Gaussian?
+L2    verb                    │   ├── 1  Change of variables
+L3  ✓ verb         structure  │   │   ├── 1.1  Stretch the line, keep the probability
+L3  ✓ adjective    primitive  │   │   ├── 1.2  Which way is cheap? Density against samples
+L3  ✓ noun         algorithm  │   │   ├── 1.3  Why a Gaussian at the end? Destroying a density
+L3  ✓ verb                    │   │   └── 1.4  Is it Gaussian yet?
+L2    noun                    │   ├── 2  One variable: the CDF
+L3  ✓ noun         structure  │   │   ├── 2.1  Ranks to normal scores: ECDF and histograms
+L3  ✓ noun         structure  │   │   ├── 2.2  Smooth it: KDE and mixtures
+L3  ✓ noun         structure  │   │   ├── 2.3  Bend it: monotone splines
+L3  ✓ adjective    structure  │   │   ├── 2.4  Learn it: a trainable mixture CDF
+L3  ✓ verb         primitive  │   │   ├── 2.5  Going back: inverting a CDF
+L3  ✓ adjective    structure  │   │   └── 2.6  Edges, tails, counts and floating point
+L2    noun                    │   └── 3  Many variables: the mixing
+L3  ○ noun phrase  model      │       ├── 3.1  One pass only: the Gaussian copula, and what it misses
+L3  ✓ noun                    │       ├── 3.2  The rotation zoo: PCA, ICA, random
+L3  ✓ adjective    structure  │       ├── 3.3  Rotations you can train, and where to start them
+L3  ✓ noun         structure  │       ├── 3.4  Almost rotations: 1×1 convolution, LU, ActNorm
+L3  ○ noun         structure  │       └── 3.5  No rotation: radial Gaussianization and divisive normalisation
+                              ├── II · Fit it layer by layer: RBIG (4): how far can you get without training?
+L2    adverb                  │   └── 4  The loop
+L3  ✓ verb         algorithm  │       ├── 4.1  Marginal, rotate, repeat
+L3  ✓ verb         algorithm  │       ├── 4.2  When to stop
+L3  ✓ noun         algorithm  │       ├── 4.3  Which rotation?
+L3  ◐ adverb                  │       └── 4.4  Look for the worst direction: sliced Gaussianization
+                              ├── III · Train it end to end (12): what does training buy?
+L2    adverb                  │   ├── 5  Parametric flows
+L3  ✓ verb         primitive  │   │   ├── 5.1  Maximum likelihood for a stack of layers
+L3  ✓ adverb       algorithm  │   │   ├── 5.2  RBIG as the warm start
+L3  ✓ verb         primitive  │   │   └── 5.3  Open it up: what each layer did
+L2    adjective               │   ├── 6  Let one variable steer another
+L3  ○ adjective    setup      │   │   ├── 6.1  One at a time: triangular maps and autoregressive flows
+L3  ✓ adjective    structure  │   │   ├── 6.2  Half at a time: coupling
+L3  ✓ noun         structure  │   │   ├── 6.3  The transformer menu: affine, spline, mixture, sigmoid
+L3  ✓ noun         structure  │   │   ├── 6.4  Conditioners and masks
+L3  ✓ adjective    setup      │   │   ├── 6.5  Diagonal or coupling? When they are the same flow
+L3  ✓ adjective    setup      │   │   └── 6.6  Depth, gradients and residual maps
+L2    adjective               │   └── 7  Conditional flows
+L3  ✓ adverb       structure  │       ├── 7.1  Three ways to condition
+L3  ✓ adjective    structure  │       ├── 7.2  Conditional densities
+L3  ✓ noun phrase  structure  │       └── 7.3  One flow for every observation: amortised posteriors
+                              ├── IV · Make it continuous (7): what if there were infinitely many layers?
+L2    adjective               │   ├── 8  Follow an ODE
+L3  ✓ adjective    structure  │   │   ├── 8.1  Infinitely many layers: FFJORD
+L3  ✓ adverb       structure  │   │   ├── 8.2  Guess the trace: Hutchinson's estimator
+L3  ✓ adjective    structure  │   │   ├── 8.3  The linear case: the matrix exponential
+L3  ○ adverb       structure  │   │   ├── 8.4  Skip the solver: neural flows
+L3  ✓ noun phrase  structure  │   │   └── 8.5  Latent ODEs
+L2    adverb                  │   └── 9  Add noise until it is Gaussian
+L3  ○ adverb       structure  │       ├── 9.1  Diffusion, and the flow hidden inside it
+L3  ○ adverb       structure  │       └── 9.2  Flow matching: learn the path without simulating it
+                              ├── V · Drop the invertibility (12): what if the map can't be undone?
+L2    noun                    │   ├── 10 Fewer dimensions
+L3  ✓ noun         model      │   │   ├── 10.1 One rule for every layer: the SurVAE family
+L3  ✓ noun         structure  │   │   ├── 10.2 Drop coordinates, keep an exact density: slicing
+L3  ○ noun                    │   │   ├── 10.3 Data on a thin surface: the rectangular change of variables
+L3  ○ noun                    │   │   ├── 10.4 Injective flows: learn the surface and the density
+L3  ◐ adjective               │   │   └── 10.5 Lossy RBIG: drop what is already Gaussian
+L2    noun                    │   ├── 11 More dimensions
+L3  ✓ noun         structure  │   │   ├── 11.1 Give a coordinate a partner: augment and dequantise
+L3  ✓ noun         structure  │   │   ├── 11.2 Random both ways: the VAE as a layer
+L3  ○ noun                    │   │   └── 11.3 Many maps at once: indexed and stochastic flows
+L2    adjective               │   └── 12 Learn the inverse
+L3  ○ adjective               │       ├── 12.1 Invertible, but with no formula: residual flows
+L3  ○ adjective               │       ├── 12.2 Any network: free-form flows
+L3  ○ verb                    │       ├── 12.3 Can you trust it? Round trips and true likelihoods
+L3  ○ adjective               │       └── 12.4 A narrow middle: free-form flows with fewer dimensions
+                              ├── VI · Data as they come (13): what if it isn't a clean table?
+L2    noun                    │   ├── 13 Circles and spheres
+L3  ◐ noun         structure  │   │   ├── 13.1 Angles: the circle and the torus
+L3  ◐ noun         structure  │   │   ├── 13.2 The globe: flows on the sphere
+L3  ○ adjective               │   │   └── 13.3 Any surface you can project onto: free-form again
+L2    noun                    │   ├── 14 Time series
+L3  ○ noun         algorithm  │   │   ├── 14.1 What must be Gaussian? Each value, or the whole window
+L3  ○ verb         model      │   │   └── 14.2 Forecast in the Gaussian space
+L2    noun                    │   ├── 15 Events in time
+L3  ○ noun                    │   │   ├── 15.1 Make it Poisson: the time to the next event
+L3  ○ noun                    │   │   └── 15.2 Between events: a state that flows and jumps, and where the next one lands
+L2    noun                    │   ├── 16 Images and fields
+L3  ◐ noun         structure  │   │   ├── 16.1 Rotations for images: DCT, wavelets, channels
+L3  ○ noun         algorithm  │   │   ├── 16.2 Patches: a prior from a handful of images
+L3  ○ adjective    structure  │   │   ├── 16.3 Coarse to fine: a multiscale flow
+L3  ○ noun                    │   │   └── 16.4 Space-time cubes
+L2    adjective               │   └── 17 Data with holes
+L3  ○ adjective    setup      │       ├── 17.1 Learn from incomplete rows
+L3  ○ verb         setup      │       └── 17.2 Fill the holes, many ways
+                              ├── VII · Now use it (13): what can you do once it is Gaussian?
+L2    verb                    │   ├── 18 Measure information
+L3  ◐ verb         primitive  │   │   ├── 18.1 Entropy and total correlation: add up what each layer removed
+L3  ◐ verb                    │   │   ├── 18.2 Mutual information, where correlation sees nothing
+L3  ◐ verb         primitive  │   │   ├── 18.3 How different are two datasets? KL and JSD
+L3  ○ verb                    │   │   ├── 18.4 More than two: conditional information, synergy, redundancy
+L3  ○ verb                    │   │   ├── 18.5 How wrong is the estimate? Bias, variance, sample size
+L3  ◐ verb                    │   │   └── 18.6 Dependence as a loss: a frozen flow as the penalty
+L2    verb                    │   ├── 19 Use the density
+L3  ◐ verb                    │   │   ├── 19.1 Anomaly detection
+L3  ○ verb         algorithm  │   │   ├── 19.2 When likelihood lies: out-of-distribution and typicality
+L3  ◐ verb                    │   │   └── 19.3 Everyday jobs with a fitted RBIG: classify, cluster, select, reduce
+L2    adverb                  │   ├── 20 Work in the Gaussian space
+L3  ○ adverb       setup      │   │   ├── 20.1 A Kalman filter for non-Gaussian data
+L3  ○ noun                    │   │   └── 20.2 A flow as the prior of a Bayesian model
+L2    verb                    │   └── 21 Simulation-based inference
+L3  ○ verb         structure  │       ├── 21.1 From a simulator to a posterior: learn the posterior or the likelihood
+L3  ○ verb                    │       └── 21.2 Can you trust it? Calibration, and a simulator that is wrong
+                              └── VIII · Put it to work (4)
+L1    sentence                    ├── 22 Earth
+L1  ○ sentence     algorithm      │   ├── 22.1 Bias correction: from quantile mapping to a joint map
+L1  ○ sentence                    │   ├── 22.2 Information in Earth data cubes
+L1  ○ sentence     setup          │   └── 22.3 Rain: zeros, skew and extremes
+L1    sentence                    └── 23 Society
+L1  ◐ sentence                        └── 23.1 Fair predictions on census data
+```
+:::
 
-(tutorials-gauss-gauss_flows-0)=
-### Part 0 · Foundations (gauss_flows)
+### Part I · One idea: change the variable
 
-Gaussianization is a change of variables, and the standard Gaussian is the target because every primitive on it is trivial. This part is merged.
-
-**Key equations**
-- Change of variables: $p_X(\vect{x}) = p_Z(T(\vect{x})) |\det \mat{J}_T(\vect{x})|$ with $T$ a $C^1$ diffeomorphism
-- Log-density: $\log p_X(\vect{x}) = \log p_Z(T(\vect{x})) + \log |\det \mat{J}_T(\vect{x})|$
-- Composition: $T = T_K \circ \ldots \circ T_1$ gives $\log |\det \mat{J}_T(\vect{x})| = \sum_{k=1}^{K} \log |\det \mat{J}_{T_k}(\vect{x}_{k-1})|$
-- Density destructor: an invertible $T$ with $T_\# p_X = \mathcal{N}(\vect{0}, \mat{I})$, sampled through $T^{-1}(\vect{z})$ with $\vect{z} \sim \mathcal{N}(\vect{0}, \mat{I})$
-- Why a standard Gaussian: the maximum-entropy law for fixed mean and covariance, $\mathcal{N}(\vect{0}, \mat{I}) = \prod_i \mathcal{N}(0, 1)$, score $\nabla \log \mathcal{N}(\vect{z}; \vect{0}, \mat{I}) = -\vect{z}$
-- Negentropy: $J(p) = H(\mathcal{N}(\vect{0}, \gmat{\Sigma}_p)) - H(p) \geq 0$, with skewness $\gamma_1$ and excess kurtosis $\gamma_2$ both 0 under a Gaussian
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 0.A | Change of variables from scratch | 0.1 | exists `00_foundations/00_change_of_variables` | density transform, Jacobian, 1-D to d-D, both directions |
-| 0.A | Composition and the additive log-determinant | 0.2 | exists `00_foundations/01_composition_logdet` | composition of bijectors, additive log-determinant, free rotations |
-| 0.A | Forward against inverse | 0.3 | exists `00_foundations/02_forward_vs_inverse` | forward against inverse parameterisation, density estimation against generation |
-| 0.B | Why a standard Gaussian | 0.4 | exists `00_foundations/03_why_standard_gaussian` | max entropy, separability, trivial sampler, score and prox |
-| 0.C | Density destructors | 0.5, 0.6 | exists `00_foundations/04_density_destructors` | density destructor, flow and Gaussianization unified |
-| 0.D | Numerical mechanics of bijectors | 0.7, 0.8, 0.9 | exists `00_foundations/05_numerical_mechanics` | jitter, mixed precision, tail expansions |
-| 0.E | Gaussianity diagnostics | 0.10, 0.11, 0.12 | exists `00_foundations/06_gaussianity_diagnostics` | QQ plots, skewness and kurtosis before and after; energy distance is there; Henze–Zirkler is not, unverified |
+*How do you make one thing Gaussian?*
 
 (tutorials-gauss-gauss_flows-1)=
-### Part 1 · Marginal transforms (gauss_flows)
+#### 1 · Change of variables
 
-Every Gaussianization starts from one-dimensional monotone CDF estimators, $z_i = \Phi^{-1}(F_i(x_i))$, and this part builds and inverts them. This part is merged.
+**Level 2 · verb.** Change the variable, and keep the probability. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch1).
 
-**Key equations**
-- Empirical CDF: $\hat{F}_n(x) = \frac{1}{n} \sum_{i=1}^{n} \mathbf{1}\{x_i \leq x\}$, with $\sup_x |\hat{F}_n(x) - F(x)| \to 0$ almost surely
-- Kernel density estimate: $\hat{f}_h(x) = \frac{1}{nh} \sum_i K\left(\frac{x - x_i}{h}\right)$
-- Mixture CDF: $F_\theta(x) = \sum_k \pi_k \Phi(x; \mu_k, \sigma_k^2)$, $z = \Phi^{-1}(F_\theta(x))$, $\log |\det| = \log f_\theta(x) - \log \phi(z)$
-- Rational-quadratic spline: $F(x) = \frac{\alpha y^2 + \beta y + \gamma}{a y^2 + b y + c}$ with exact inverse, log-det from the knot-interval derivatives
-- Inversion: bisection in $O(\log(1/\epsilon))$ steps, Newton with quadratic convergence near the root, hybrid bracket then refine
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 1.A | ECDF and histograms | 1.1, 1.2, 1.3 | exists `01_marginal_transforms/00_ecdf_histograms` | rank to uniform to normal, ECDF, histogram CDF |
-| 1.B | KDE and Gaussian-mixture CDFs | 1.4, 1.5, 1.6 | exists `01_marginal_transforms/01_kde_mixture_cdf` | KDE CDF, bandwidth, Gaussianization of one coordinate |
-| 1.C | Monotone-spline CDFs | 1.7, 1.8 | exists `01_marginal_transforms/02_spline_cdf` | monotone cubic Hermite (PCHIP), Fritsch–Carlson slopes |
-| 1.D | The mixture CDF as a learnable bijection | 1.9 | exists `01_marginal_transforms/03_learnable_mixture_cdf` | mixture-CDF layer, maximum likelihood with optax |
-| 1.E | Inversion strategies | 1.10, 1.11, 1.12 | exists `01_marginal_transforms/04_inversion_strategies` | bisection, Newton, hybrid inversion, implicit-function gradient, batched root-find |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 1.1 | Stretch the line, keep the probability | verb | `MixtureGaussianCDF` (structure) | the formula on a line and in many dimensions, logs, why log-determinants add | exists, change of variables, composition |
+| 1.2 | Which way is cheap? Density against samples | adjective | `monotone_inverse` (primitive) | an easy direction and a hard one, the round trip, which one training needs | exists, forward and inverse |
+| 1.3 | Why a Gaussian at the end? Destroying a density | noun | `fit_rbig` (algorithm) | maximum entropy, independent coordinates, removing structure step by step | exists, why a standard Gaussian, density destructors |
+| 1.4 | Is it Gaussian yet? | verb | — | QQ-plots, skewness and kurtosis, negentropy, the energy distance | exists, diagnostics |
 
 (tutorials-gauss-gauss_flows-2)=
-### Part 2 · Rotations (gauss_flows)
+#### 2 · One variable: the CDF
 
-Rotations are the between-coordinate half of Gaussianization, mixing information so the next marginal pass has something to do. This part is merged.
+**Level 2 · noun.** The one-variable map, which straightens each axis. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch2).
 
-**Key equations**
-- PCA: $\mat{W} = \mat{Q}^\top$ with $\mat{Q}$ from the eigendecomposition of $\mathrm{Cov}(\vect{x})$; random orthogonal: $\mat{Q} \sim \mathrm{Haar}(O(d))$ by QR of a Gaussian matrix
-- Householder reflection: $\mat{H} = \mat{I} - 2 \vect{v} \vect{v}^\top / \Vert \vect{v} \Vert^2$, product $\mat{Q} = \mat{H}_1 \mat{H}_2 \ldots \mat{H}_K$ exactly orthogonal
-- Cayley parameterisation: $\mat{Q} = (\mat{I} - \mat{A})(\mat{I} + \mat{A})^{-1}$ with $\mat{A}$ skew-symmetric
-- Invertible 1×1 convolution: $\vect{z}_{ij} = \mat{W} \vect{x}_{ij}$, $\mat{W} = \mat{P} \mat{L} (\mat{U} + \mathrm{diag}(\vect{s}))$, $\log |\det \mat{W}| = \sum \log |s|$
-- ActNorm: $\vect{z} = \vect{s} \odot \vect{x} + \vect{b}$ initialised from data to zero mean and unit variance, $\log |\det| = \sum \log |s|$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 2.A | The rotation zoo | 2.1, 2.2 | exists `02_rotations/00_rotation_zoo` | PCA, ICA, random and Picard rotations, why rotation matters |
-| 2.B | Householder products and trainable orthogonals | 2.3, 2.4 | exists `02_rotations/01_householder_orthogonal` | Householder products, Cayley parameterisation, log-det zero |
-| 2.C | Fixed rotations and PCA warm starts | 2.5, 2.6 | exists `02_rotations/02_fixed_pca_warmstart` | fixed PCA rotation, Householder warm start from a target Q |
-| 2.D, 2.E | The invertible 1×1 convolution and ActNorm | 2.7, 2.8 | exists `02_rotations/03_conv1x1_actnorm` | per-pixel orthogonal mixer, LU parameterisation, log-det from the diagonal, data-dependent affine initialisation, log-det Σ log of s |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | Ranks to normal scores: ECDF and histograms | noun | `HistogramCDF` (structure) | rank, uniform, normal; how fast the estimate improves; the edges | exists, ECDF and histograms |
+| 2.2 | Smooth it: KDE and mixtures | noun | `MixtureGaussianCDF` (structure) | bandwidth, number of components, held-out scores | exists, KDE and mixture CDFs |
+| 2.3 | Bend it: monotone splines | noun | `RQSplineMarginal` (structure) | never going down, knots and slopes, a formula for the inverse | exists, spline CDFs |
+| 2.4 | Learn it: a trainable mixture CDF | adjective | `MixtureGaussianCDF` (structure) | maximum likelihood, parameters without constraints | exists, learnable mixture CDF |
+| 2.5 | Going back: inverting a CDF | verb | `monotone_inverse` (primitive) | bisection, Newton, a safe mix of both, gradients of the answer | exists, inversion strategies |
+| 2.6 | Edges, tails, counts and floating point | adjective | `MixtureLogisticCDF` (structure) | values beyond the data, saturated CDFs, ties and integers, what the round trip loses | exists, numerical mechanics, boundaries and support |
 
 (tutorials-gauss-gauss_flows-3)=
-### Part 3 · Iterative Gaussianization (RBIG) (gauss_flows)
+#### 3 · Many variables: the mixing
 
-RBIG alternates the marginal CDFs of Part 1 with a rotation of Part 2 until the joint reaches a standard Gaussian. This part is merged.
+**Level 2 · noun.** The mixing, which turns the axes. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch3).
 
-**Key equations**
-- Iteration: $\vect{x}^{(k+1)} = \mat{Q}_k T_k(\vect{x}^{(k)})$ with $T_k$ per-coordinate Gaussianization and $\mat{Q}_k$ a rotation
-- Convergence: $\mathrm{KL}(p_k \Vert \mathcal{N}(\vect{0}, \mat{I})) \to 0$ for generic $\mat{Q}_k$
-- Monotone information reduction: $J(p_{k+1}) < J(p_k)$, stop when $|J(p_k) - J(p_{k+1})| < \tau$ or at a fixed depth $K$
-- Warm start: fit each block greedily, then fine-tune the whole flow by NLL
-- Boundaries: clip $u \in [\epsilon, 1 - \epsilon]$ before $\Phi^{-1}$, extend tails by a GPD, dequantise discrete data with uniform noise
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 3.1 | One pass only: the Gaussian copula, and what it misses | noun phrase | `StructuredGaussian` (model) | normal scores and one correlation matrix, links without correlation, joint extremes | new, on `HistogramCDF`, `StructuredGaussian` |
+| 3.2 | The rotation zoo: PCA, ICA, random | noun | — | what each looks for, why margins alone stall | exists, the rotation zoo |
+| 3.3 | Rotations you can train, and where to start them | adjective | `HouseholderRotation` (structure) | Householder reflections, the Cayley map, frozen frames and warm starts | exists, trainable orthogonals, warm starts |
+| 3.4 | Almost rotations: 1×1 convolution, LU, ActNorm | noun | `Invertible1x1Conv` (structure) | mixing channels, a cheap determinant, scales learned from the first batch | exists, 1×1 convolution and ActNorm |
+| 3.5 | No rotation: radial Gaussianization and divisive normalisation | noun | `GeneralizedDivisiveNormalization1D` (structure) | distance from the centre, each value divided by its neighbourhood, images against tangled data | new, on `GeneralizedDivisiveNormalization1D` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 3.A | The canonical RBIG loop | 3.1, 3.2 | exists `03_iterative_rbig/00_rbig_loop` | marginal then rotate loop, two-moons morph |
-| 3.B | Convergence and stopping | 3.3, 3.4 | exists `03_iterative_rbig/01_convergence_stopping` | negentropy and total correlation as stopping signals, fixed K against early stop |
-| 3.C | Rotation choices, with ICA and Picard | 3.5, 3.6 | exists `03_iterative_rbig/02_rotation_choices` | rotation families compared, Picard as fast ICA |
-| 3.D | RBIG as a warm start for a diagonal flow | 3.7 | exists `04_parametric_flows/01_rbig_as_warm_start` | greedy fit seeds a trainable flow, equal-budget optimum; flat `03_rbig_warmstart` is the older version |
-| 3.D | RBIG warm start for coupling flows | 3.8 | exists `05_coupling/05_coupling_warm_start` | warm start for coupling flows, zero-kernel contract |
-| 3.E | Boundaries, support extension and discrete data | 3.9, 3.10 | exists `03_iterative_rbig/03_boundary_support` | tail clipping, support extension, dequantisation with uniform noise |
+### Part II · Fit it layer by layer: RBIG
+
+*How far can you get without training?*
 
 (tutorials-gauss-gauss_flows-4)=
-### Part 4 · Parametric Gaussianization flows (gauss_flows)
+#### 4 · The loop
 
-A parametric flow stacks rotation and marginal blocks into one differentiable graph and trains it by maximum likelihood. This part is merged, with two flat notebooks.
+**Level 2 · adverb.** Layer by layer, with nothing trained. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch4).
 
-**Key equations**
-- Loss: $\mathcal{L}(\theta) = -\frac{1}{n} \sum_i [\log p_Z(T_\theta(\vect{x}_i)) + \log |\det \mat{J}_{T_\theta}(\vect{x}_i)|]$
-- Gaussian base: $-\log p_Z(\vect{z}) = \frac{1}{2} \Vert \vect{z} \Vert^2 + \frac{d}{2} \log 2\pi$
-- Diagonal flow: an independent one-dimensional CDF per coordinate; coupling flow: a bijector on one half conditioned on the other
-- Layer trajectory: $(\vect{x}, T_1(\vect{x}), T_2 T_1(\vect{x}), \dots)$, inspected per layer by QQ, skew and negentropy
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 4.1 | Marginal, rotate, repeat | verb | `fit_rbig` (algorithm) | one layer, the stack, running it backwards, the density | exists, the RBIG loop |
+| 4.2 | When to stop | verb | `fit_rbig` (algorithm) | dependence removed per layer, the noise floor, a stopping rule | exists, convergence and stopping |
+| 4.3 | Which rotation? | noun | `fit_rbig` (algorithm) | PCA, ICA and random on three datasets, time against layers | exists, rotation choices |
+| 4.4 | Look for the worst direction: sliced Gaussianization | adverb | — | a search over directions, high dimensions with few samples, sample quality | port, rbig [core demo](https://jejjohnson.github.io/rbig/sliced-gaussianization/), [convergence](https://jejjohnson.github.io/rbig/sig-vs-rbig-convergence/), [density](https://jejjohnson.github.io/rbig/gis-density-estimation/), [samples](https://jejjohnson.github.io/rbig/sig-sampling-quality/) |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 4.A | NLL training of a Gaussianization flow | 4.1, 4.3, 4.5 | exists `04_parametric_flows/00_nll_training` | NLL training on two moons, base term plus log-det, factory walkthrough |
-| 4.A | Gaussianization flow on two moons, FlowJax variant | 4.2 | exists, flat F `01_gaussianization_flow_2d` | two moons with FlowJax; on main, not linked from the page |
-| 4.B | Diagonal against coupling flows | 4.4, 4.6 | exists `05_coupling/04_diagonal_vs_coupling` | parameter-fair comparison, coupling more efficient, factory walkthrough; filed under Part 5 by the page |
-| 4.D | Layer-wise inspection | 4.7 | exists `04_parametric_flows/02_layerwise_inspection` | per-layer pushforward, rotation and marginal push-pull |
+### Part III · Train it end to end
+
+*What does training buy?*
 
 (tutorials-gauss-gauss_flows-5)=
-### Part 5 · Coupling-based Gaussianization (gauss_flows)
+#### 5 · Parametric flows
 
-Coupling splits the coordinates and lets a conditioner on one half set the bijector on the other, so the log-determinant is free. This part is merged.
+**Level 2 · adverb.** All layers at once, by maximum likelihood. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch5).
 
-**Key equations**
-- Split and forward: $\vect{x} = (\vect{x}_A, \vect{x}_B)$, $\vect{z}_A = \vect{x}_A$, $\vect{z}_B = T_{\theta(\vect{x}_A)}(\vect{x}_B)$
-- Triangular log-det: $\sum_i \log \partial_{x_{B,i}} T_{\theta(\vect{x}_A)}(x_{B,i})$, and inverse $\vect{x}_B = T^{-1}_{\theta(\vect{z}_A)}(\vect{z}_B)$
-- Conditioner: $\theta = c_\phi(\vect{x}_A)$, $c_\phi: \mathbb{R}^{|A|} \to \mathbb{R}^{n_{\mathrm{params}}(B)}$
-- Mixture-CDF coupling: $T(\vect{x}_B; \theta) = \Phi^{-1}(\sum_k \pi_k(\theta) \Phi(\vect{x}_B; \mu_k(\theta), \sigma_k(\theta)))$
-- Residual map: $T(\vect{x}) = \vect{x} + g_\theta(\vect{x})$ with a Lipschitz $g_\theta$
-- Zero-kernel equivalence: a constant conditioner collapses the coupling to a diagonal-marginal flow
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 5.A | The coupling pattern | 5.1, 5.3 | exists `05_coupling/00_coupling_pattern` | split, condition, transform, triangular Jacobian |
-| 5.A | Coupling flow on two moons, FlowJax variant | 5.2 | exists, flat F `02_coupling_flow_2d` | two moons with FlowJax; on main, not linked from the page |
-| 5.B | The transformer menu for couplings | 5.4, 5.5, 5.6, 5.7 | exists `05_coupling/01_bijector_menu` | affine, mixture-CDF, deep-sigmoid and spline couplings |
-| 5.C | Conditioner architectures: size and log-scale bounds | 5.8, 5.9, 5.16 | exists `05_coupling/02_conditioner_architectures` | conditioner width and depth, log-scale bounds |
-| 5.C | The three-pattern conditional flow | 5.17 | exists `07_conditional/00_three_ways_to_condition` | three ways to condition a coupling flow; also flat F `08_conditional_flow_three_ways` |
-| 5.D | Mask design and stacking | 5.18, 5.19 | exists `05_coupling/03_mask_design` | checkerboard, channel and learned masks, stacking |
-| 5.F | Coupling and diagonal equivalence | 5.20 | exists `05_coupling/06_coupling_diagonal_equivalence` | zero-kernel equivalence at init, training breaks it; flat F `04_coupling_equivalence` is the older version |
-| 5.G | Depth, gradients and residual maps | 5.21, 5.22 | exists `05_coupling/07_depth_residual_stability` | depth, gradient pathology, residual maps, stability |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 5.1 | Maximum likelihood for a stack of layers | verb | `negative_log_likelihood` (primitive) | the two terms of the loss, early stopping, trained against greedy | exists, NLL training |
+| 5.2 | RBIG as the warm start | adverb | `fit_rbig` (algorithm) | what is handed over, the same budget, learning rates, diagonal and coupling flows | exists, warm start, for coupling flows |
+| 5.3 | Open it up: what each layer did | verb | `negative_log_likelihood` (primitive) | block by block, training rows against held-out rows | exists, layer-wise inspection |
 
 (tutorials-gauss-gauss_flows-6)=
-### Part 6 · Continuous-time Gaussianization (gauss_flows)
+#### 6 · Let one variable steer another
 
-A continuous-time Gaussianization is a flow ODE whose pushforward at the end time is a standard Gaussian, the infinite-depth limit of coupling. This part is merged.
+**Level 2 · adjective.** Triangular: some variables steer the map of the others. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch6).
 
-**Key equations**
-- Flow ODE: $\dot{\vect{x}} = v_\theta(\vect{x}, t)$ with $\partial_t \log p_t(\vect{x}) = -\mathrm{tr}(\nabla_{\vect{x}} v_\theta(\vect{x}, t))$
-- Log-det as a line integral: $\log |\det \mat{J}_T(\vect{x})| = -\int_0^{t_1} \mathrm{tr}(\nabla_{\vect{x}} v_\theta(\vect{x}_t, t)) \mathrm{d}t$
-- Hutchinson estimate: $\mathrm{tr}(\mat{A}) \approx \mathbb{E}_{\vect{z} \sim \mathrm{Rademacher}}[\vect{z}^\top \mat{A} \vect{z}]$, with $\mathrm{Var} = 2 \Vert \mat{A} \Vert_F^2 - 2 \sum_i A_{ii}^2$
-- Linear neural flow: $\dot{\vect{x}} = \mat{A} \vect{x}$ gives $\vect{x}(t_1) = \exp(\mat{A} t_1) \vect{x}(0)$ with $\log |\det| = t_1 \mathrm{tr}(\mat{A})$
-- Latent ODE: encode, integrate in latent space, decode
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 6.A | FFJORD on two moons | 6.1 | exists `06_continuous_time/00_ffjord_two_moons` | flow ODE, instantaneous change of variables, log-det as an integral; flat F `05_ffjord_2d` is the older version |
-| 6.B | Hutchinson's trace estimator | 6.2 | exists `06_continuous_time/01_hutchinson_trace` | Rademacher trace estimator, variance |
-| 6.C | The matrix-exponential flow | 6.3 | exists `06_continuous_time/02_matrix_exponential_flow` | linear neural flow, closed-form log-det from tr(A); flat F `06_matrix_exponential_neural_flow` is the older version |
-| 6.D, 11.E | Latent ODEs and the Gaussian they ask for, also for irregular series | 6.4, 11.7 | exists `06_continuous_time/03_latent_ode_gaussianization` | encode, latent ODE, decode, Gaussian latent state, irregular series |
-
-**Note on 11.7.** Spirals observed at irregular times; the page's 11.E has no separate link yet.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 6.1 | One at a time: triangular maps and autoregressive flows | adjective | `flowjax.flows.masked_autoregressive_flow` (setup) | the chain rule as a flow, conditional CDFs, fast to score or fast to sample | new, on flowjax's `masked_autoregressive_flow` |
+| 6.2 | Half at a time: coupling | adjective | `AffineCoupling` (structure) | the triangular Jacobian, the inverse that skips the network | exists, the coupling pattern |
+| 6.3 | The transformer menu: affine, spline, mixture, sigmoid | noun | `RQSplineCoupling` (structure) | what one layer can bend, cost, accuracy of the inverse | exists, the transformer menu |
+| 6.4 | Conditioners and masks | noun | `MixtureGaussianCDFCoupling` (structure) | width and depth, bounded scales, who steers whom | exists, conditioners, masks |
+| 6.5 | Diagonal or coupling? When they are the same flow | adjective | `coupling_gaussianization_flow` (setup) | likelihood per parameter, a conditioner that starts at zero, where they part | exists, diagonal against coupling, equivalence |
+| 6.6 | Depth, gradients and residual maps | adjective | `coupling_gaussianization_flow` (setup) | what depth buys, gradients at the start, small steps | exists, depth and residual maps |
 
 (tutorials-gauss-gauss_flows-7)=
-### Part 7 · Conditional Gaussianization (gauss_flows)
+#### 7 · Conditional flows
 
-Making every parameter of the flow depend on a context $y$ gives a tractable conditional density $p(x \mid y)$. This part is merged.
+**Level 2 · adjective.** Conditional: another map for every context. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch7).
 
-**Key equations**
-- Conditional marginal: $z_i = \Phi^{-1}(F_{\theta(\vect{y})}(x_i))$; conditional coupling: parameters depend on $\vect{x}_A$ and $\vect{y}$
-- Conditional density: $\log p(\vect{x} \mid \vect{y}) = \log p_Z(T_\theta(\vect{x} \mid \vect{y})) + \log |\det \mat{J}_{T_\theta}(\vect{x} \mid \vect{y})|$
-- Inverse problem: $\vect{y} = \mat{A} \vect{x} + \gvect{\eta}$ with the flow as posterior $p(\vect{x} \mid \vect{y})$, trained once and sampled for any $\vect{y}$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 7.1 | Three ways to condition | adverb | `Conditioner` (structure) | in the base, in the coupling, around a layer | exists, three ways to condition |
+| 7.2 | Conditional densities | adjective | `RQSplineCoupling` (structure) | a shape that changes with the context, calibration per slice | exists, conditional density |
+| 7.3 | One flow for every observation: amortised posteriors | noun phrase | `RQSplineCoupling` (structure) | an exact case to check against, several modes, the price of sharing one network | exists, amortised posterior |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 7.A | Three ways to condition a flow | 7.1, 7.4 | exists `07_conditional/00_three_ways_to_condition` | conditional marginals, couplings and rotations |
-| 7.B | Conditional density estimation | 7.2, 7.3 | exists `07_conditional/01_conditional_density` | conditional log-density, calibration test |
-| 7.D | A conditional flow as an amortised posterior | 7.5 | exists `07_conditional/02_amortised_posterior` | amortised posterior for y = Ax + η |
+### Part IV · Make it continuous
+
+*What if there were infinitely many layers?*
 
 (tutorials-gauss-gauss_flows-8)=
-### Part 8 · SurVAE: surjections and stochastic transforms (gauss_flows)
+#### 8 · Follow an ODE
 
-SurVAE generalises bijections to surjections and stochastic transforms while keeping a tractable density bound. This part is merged.
+**Level 2 · adjective.** Continuous: many tiny layers, or one differential equation. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch8).
 
-**Key equations**
-- Bijection: a Jacobian determinant in both directions; surjection: deterministic forward, stochastic inverse with an ELBO term $\log q(\vect{x} \mid \vect{z})$
-- Slicing: $\vect{z} = \vect{x}_A$, drop $\vect{x}_B$; augmentation: $\vect{z} = (\vect{x}, \vect{u})$ with $\vect{u} \sim q(\vect{u} \mid \vect{x})$
-- Dequantisation: integer $x \to x + u$ with $u \sim \mathrm{Uniform}[0, 1)$
-- ELBO: $\log p(\vect{x}) \geq \mathbb{E}_{q(\vect{z} \mid \vect{x})}[\log p(\vect{z}) + \log p(\vect{x} \mid \vect{z})] + H[q(\vect{z} \mid \vect{x})]$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 8.A | The bijection, surjection and stochastic taxonomy | 8.1, 8.2 | exists `08_survae/00_survae_taxonomy` | bijection, surjection, stochastic transform, ELBO term; the formal bound of 8.2 is its section 5 |
-| 8.B | Slicing and augmentation surjections | 8.3, 8.4 | exists `08_survae/01_slicing_and_augmentation` | slicing, augmentation, dequantisation; dequantisation of 8.3 may sit in 3.E instead, unverified |
-| 8.C | Stochastic transforms and the ELBO | 8.5 | exists `08_survae/02_stochastic_transforms` | ELBO, VAE as a one-step stochastic flow |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 8.1 | Infinitely many layers: FFJORD | adjective | `FFJORD` (structure) | a vector field, the density along the path, solver accuracy | exists, FFJORD |
+| 8.2 | Guess the trace: Hutchinson's estimator | adverb | `FFJORD` (structure) | random probes, their variance, fixed probes while training | exists, Hutchinson's trace |
+| 8.3 | The linear case: the matrix exponential | adjective | `MatrixExponential` (structure) | a closed form, any time after training, the ceiling of an affine map | exists, matrix exponential |
+| 8.4 | Skip the solver: neural flows | adverb | `ContinuousAffineCoupling` (structure) | a map that starts as the identity, any time in one pass, stopping and starting again | new, on `ContinuousAffineCoupling`, `MatrixExponential` |
+| 8.5 | Latent ODEs | noun phrase | `DiffeqMLP` (structure) | irregular times, a code and its prior, closing the gap with a flow | exists, latent ODEs |
 
 (tutorials-gauss-gauss_flows-9)=
-### Part 9 · Relaxed bijectivity and non-invertible flows (gauss_flows)
+#### 9 · Add noise until it is Gaussian
 
-Relaxing strict invertibility trades exactness for reach, and this part covers the lift and when the trade is worth it. This part is planned.
+**Level 2 · adverb.** By adding noise until the data are Gaussian. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch9).
 
-**Key equations**
-- Augmented flow: lift $\vect{x} \to (\vect{x}, \vect{u})$ with $\vect{u} \sim q$, Gaussianize the joint, recover the marginal by a stochastic inverse
-- Which downstream uses survive: density, sampling, score and prox when the map is no longer a bijection
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 9.1 | Diffusion, and the flow hidden inside it | adverb | `FFJORD` (structure) | a known score in one dimension, the probability-flow ODE, a likelihood from it | new, on `FFJORD`, `DiffeqMLP` |
+| 9.2 | Flow matching: learn the path without simulating it | adverb | `DiffeqMLP` (structure) | a regression on velocities, crossing paths and why they average out, steps against quality | new, on `DiffeqMLP` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 9.B, 9.H | Augmented Gaussianization through an auxiliary lift, and when non-invertibility helps | 9.2, 9.11 | new, on `Augment`, `SurVAEFlow` and the surjection and flow names | lift x to (x, u), Gaussianize the joint, stochastic inverse, which downstream uses survive |
+### Part V · Drop the invertibility
+
+*What if the map can't be undone?*
 
 (tutorials-gauss-gauss_flows-10)=
-### Part 10 · Non-Euclidean Gaussianization (gauss_flows)
+#### 10 · Fewer dimensions
 
-When the data lives on a circle or a sphere, Gaussianization needs a periodic or charted base. This part is planned, with two flat notebooks.
+**Level 2 · noun.** A map that loses dimensions, and what it costs. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch10).
 
-**Key equations**
-- Circle: the von Mises CDF as periodic Gaussianization in one dimension
-- Torus: $(S^1)^d$, one circular flow per axis plus an orthogonal mixer
-- Sphere: a Lambert or stereographic chart for $S^2$, Euclidean Gaussianization in the chart
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 10.A | Circular Gaussianization on the torus | 10.1 | port F `torus_circular_flow` (on `CircularRQSplineCoupling`, `PeriodicShift`, `PeriodicWrap`) | von Mises CDF, circular spline coupling, periodic maps |
-| 10.B | Spherical Gaussianization | 10.2 | port F `07_global_flow_sphere` (on `gauss_flows_maps.sphere`, `VonMisesFisher`) | sphere charts, von Mises–Fisher base |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 10.1 | One rule for every layer: the SurVAE family | noun | `SurVAEFlow` (model) | bijection, surjection, random; the absolute value and sorting | exists, the SurVAE taxonomy |
+| 10.2 | Drop coordinates, keep an exact density: slicing | noun | `Slice` (structure) | a model for what was dropped, the price of a poor one | exists, slicing, first half |
+| 10.3 | Data on a thin surface: the rectangular change of variables | noun | — | length, area and volume, the term that doesn't add up, a circle checked by hand | new |
+| 10.4 ⚒ | Injective flows: learn the surface and the density | noun | — | projection error first, density second, noise around the surface | new, on `InjectiveFlow` |
+| 10.5 | Lossy RBIG: drop what is already Gaussian | adjective | — | structure against variance, what a reconstruction loses | port, rbig [reducer](https://jejjohnson.github.io/rbig/negentropy-reduction/), [dimension-reducing rotations](https://jejjohnson.github.io/rbig/dimensionality-reduction/) |
 
 (tutorials-gauss-gauss_flows-11)=
-### Part 11 · Time-series Gaussianization (gauss_flows)
+#### 11 · More dimensions
 
-A series is Gaussianized one timestep at a time, then modelled by a linear process in the latent space. This part is planned.
+**Level 2 · noun.** A map that gains dimensions, and the bound you pay with. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch11).
 
-**Key equations**
-- Per-timestep marginal: independent $F_t$ for a stationary series, a sliding-window CDF otherwise
-- AR(p) in latent space: $z_t = \sum_{k=1}^{p} \phi_k z_{t-k} + \epsilon_t$, with closed-form likelihood and forecast
-- Dyadic time-squeeze: $T \to T/2$ with channel doubling, Haar in time
-- Anomaly score: $-\log p(x_t \mid x_{<t})$ from the conditional model
-- Changepoint: drift of the running mean of $\Vert \vect{z}_t \Vert^2$ in Gaussianized space
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 11.A, 11.G | Per-timestep marginals and the dyadic time-squeeze | 11.1, 11.9 | new, on the marginal bijections and `HaarWavelet` | per-timestep CDF, stationarity, dyadic time-squeeze, Haar in time |
-| 11.D | AR(p) on a Gaussianized series, with closed-form forecasting | 11.6 | new, on `LinearGaussianSSM` and `normalizing_kalman_filter` | Gaussianize, fit AR(p) in latent space, closed-form likelihood and forecast |
-| 11.H | Anomaly and changepoint detection in the Gaussianized AR model | 11.10, 11.11 | new, on 11.6 | anomaly score negative log conditional density of x_t, drift of the running mean of ‖z_t‖² |
-
-**Note on 11.9.** The 1-D Haar acts on the last axis; a time-squeeze through `Squeeze` is unverified.
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 11.1 | Give a coordinate a partner: augment and dequantise | noun | `Augment` (structure) | a partner for coupling, importance weights that close the gap, decimals for counts | exists, augmentation and dequantisation, second half |
+| 11.2 | Random both ways: the VAE as a layer | noun | `VAE` (structure) | an encoder and a decoder, a gap in closed form, stacked layers | exists, stochastic transforms |
+| 11.3 ⚒ | Many maps at once: indexed and stochastic flows | noun | — | shapes one map can't reach, a random index, steps on a known energy | new, on `IndexedBijection`, `LangevinStep` |
 
 (tutorials-gauss-gauss_flows-12)=
-### Part 12 · Spatial and image Gaussianization (gauss_flows)
+#### 12 · Learn the inverse
 
-Images and fields add locality and translation symmetry, and multiscale rearrangements carry the Gaussianization to scale. This part is planned.
+**Level 2 · adjective.** Free-form: any network, with a learned inverse. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch12).
 
-**Key equations**
-- Squeeze: $(H, W, C) \to (H/2, W/2, 4C)$, a locality-preserving rearrangement
-- Haar wavelet: orthogonal multiresolution analysis of averages and differences, a Part 2 mixer applied across image structure
-- Patch flow: train on $p \times p$ patches, tile over the image, assume stationarity
-- Spatial random field: treat a field $f(\vect{s})$ on a grid as one observation and Gaussianize towards a Gaussian-process-like latent
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 12.1 ⚒ | Invertible, but with no formula: residual flows | adjective | — | a bounded slope, an inverse by repetition, a series for the determinant | new, on `IResBlock` |
+| 12.2 ⚒ | Any network: free-form flows | adjective | — | two networks and one loss, what the probe estimates, the weight of the round trip | new, on `free_form_loss`, `FreeFormFlow` |
+| 12.3 ⚒ | Can you trust it? Round trips and true likelihoods | verb | — | a loss that isn't a likelihood, the full Jacobian on a few points, a score that lies | new, on `FreeFormFlow` |
+| 12.4 ⚒ | A narrow middle: free-form flows with fewer dimensions | adjective | — | an autoencoder with a density, choosing the width | new, on `InjectiveFlow`, `free_form_loss` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 12.A, 12.B | Squeeze, the invertible 1×1 convolution and the Haar wavelet in image flows | 12.1, 12.2, 12.3 | new, on `Squeeze`, `Invertible1x1Conv` and `HaarWavelet` | (H, W, C) to (H/2, W/2, 4C), per-pixel channel mixing, averages and differences, orthogonal multiresolution |
-| 12.C | Patch-based Gaussianization flow, with stationarity diagnostics and overlap-add inference | 12.4, 12.5 | new, a flow on flattened patches, with geotoolz-patcher for the tiling and its overlap-add recipe | flow on p × p patches, tiling, stationarity, receptive field, overlap-add aggregation |
-| 12.E | Spatial random-field Gaussianization | 12.8 | new, on `GMRFBase` over a gaussx Gaussian field | field on a grid as one observation, Gaussian-process-like latent |
+### Part VI · Data as they come
+
+*What if it isn't a clean table?*
+
+(tutorials-gauss-gauss_flows-13)=
+#### 13 · Circles and spheres
+
+**Level 2 · noun.** Data on circles, spheres and other surfaces. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch13).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 13.1 | Angles: the circle and the torus | noun | `CircularRQSplineCoupling` (structure) | periodic splines, shifts and wraps, wind direction with time of day | port, torus |
+| 13.2 | The globe: flows on the sphere | noun | `RQSplineCoupling` (structure) | a chart and its blind spot, density per area, von Mises–Fisher | port, flow on the sphere |
+| 13.3 ⚒ | Any surface you can project onto: free-form again | adjective | — | a projection instead of a chart, probes along the surface, sphere and torus with one class | new, on `free_form_loss` |
+
+(tutorials-gauss-gauss_flows-14)=
+#### 14 · Time series
+
+**Level 2 · noun.** Data in time. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch14).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 14.1 | What must be Gaussian? Each value, or the whole window | noun | `fit_rbig` (algorithm) | margins, windows as vectors, a test that shuffles time | new, on `fit_rbig` |
+| 14.2 | Forecast in the Gaussian space | verb | `LinearGaussianSSM` (model) | a warped linear model, a flow on the past, full forecasts and their scores | new, on `RQSplineMarginal`, `Conditioner`, `LinearGaussianSSM` |
 
 (tutorials-gauss-gauss_flows-15)=
-### Part 15 · Fair learning with frozen Gaussianization flows (gauss_flows)
+#### 15 · Events in time
 
-A flow pretrained and frozen on a dataset becomes a differentiable independence loss for any predictor. This part is planned; the Gaussianized losses themselves are missing.
+**Level 2 · noun.** Data that are events. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch15).
 
-**Key equations**
-- Frozen flow: pretrain $T_\theta$ so that $T_\theta(\vect{x}) \sim \mathcal{N}(\vect{0}, \mat{I})$, then freeze the weights
-- Proxy: zero covariance of $(T(\vect{x}), q)$ implies independence only if the joint is Gaussian, which marginal Gaussianization alone does not guarantee
-- G-XCOV: $\Vert \mathrm{Cov}(T(\vect{x}), q)\Vert_F^2$; G-HSIC: kernel HSIC computed on $T(\vect{x})$ in place of $\vect{x}$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 15.A | Why Gaussianization makes independence easy | 15.1 | new | independence by zero covariance, joint Gaussian caveat |
-| 15.C | The pretrain-and-freeze workflow, with diagnostics of a frozen flow | 15.2, 15.6 | port K `05_fair_gauss_pretrain`, on `fit_gaussianization_flow` | pretrain a flow, freeze it, use as a loss, NLL curve, QQ, skew and kurtosis, invertibility |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 15.1 ⚒ | Make it Poisson: the time to the next event | noun | — | a clock from the running rate, waits learned with a flow, the wait that never ended | new, on xtremax's `ExponentialHawkes`, `RenewalProcess`, pyrox's `flow_to_numpyro` |
+| 15.2 ⚒ | Between events: a state that flows and jumps, and where the next one lands | noun | — | a memory with a clock, aftershocks in time and space, no solver and no grid | new, on `GRUFlow`, `ContinuousAffineCoupling`, xtremax's `SpatioTemporalHawkes` |
 
 (tutorials-gauss-gauss_flows-16)=
-### Part 16 · Plug-and-play priors with Gaussianization (gauss_flows)
+#### 16 · Images and fields
 
-In the Gaussianized latent space the prior's proximal operator is closed form, so plug-and-play schemes need no inner solver. This part is planned; the solvers are missing.
+**Level 2 · noun.** Data that are images and fields. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch16).
 
-**Key equations**
-- Gaussianized prior: $\log p_R(\vect{x}) = \log \mathcal{N}(T(\vect{x}); \vect{0}, \mat{I}) + \log |\det \mat{J}_T(\vect{x})|$
-- Score: $\nabla \log p_R(\vect{x}) = -\mat{J}_T(\vect{x})^\top T(\vect{x}) + \nabla \log |\det \mat{J}_T(\vect{x})|$
-- Latent prox: $\mathrm{prox}_{\Vert \vect{z} \Vert^2 / (2\tau)}(\vect{z}) = \vect{z} / (1 + 1/\tau)$, with pull-back $\vect{x}_+ = T^{-1}(\vect{z}_+ / (1 + 1/\tau))$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 16.B | The closed-form prox and the score of a Gaussianization prior | 16.2, 16.3 | new, on a flow's forward and inverse, its log-density and `jax.grad` | latent-space prox z/(1 + 1/τ), pull-back update, score of a Gaussianized prior, log-density gradient |
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 16.1 | Rotations for images: DCT, wavelets, channels | noun | `HaarWavelet` (structure) | orthogonal and fast, what each makes independent | port, rbig [image rotations](https://jejjohnson.github.io/rbig/image-rotations/) + new, on `HaarWavelet`, `Orthogonal1x1Conv` |
+| 16.2 | Patches: a prior from a handful of images | noun | `fit_rbig` (algorithm) | cut, Gaussianize, merge; deblur, sharpen and fill; what patches can't know | new, on `fit_rbig`, `coupling_gaussianization_flow` |
+| 16.3 | Coarse to fine: a multiscale flow | adjective | `Squeeze` (structure) | squeeze and split, small steps, samples at every scale | new, on `Squeeze`, `ActNorm`, `Invertible1x1Conv` |
+| 16.4 | Space-time cubes | noun | — | which piece is one sample, neighbours in space against neighbours in time | new, on rbig's `XarrayRBIG` |
 
 (tutorials-gauss-gauss_flows-17)=
-### Part 17 · Filtering and data assimilation (gauss_flows)
+#### 17 · Data with holes
 
-Gaussianize the state, the observation or a quantity of interest, run a closed-form Kalman recursion in latent space, then invert. This part is planned.
+**Level 2 · adjective.** Data with holes. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch17).
 
-**Key equations**
-- Latent model: $\vect{z}_{t+1} = \mat{A} \vect{z}_t + \vect{w}_t$, $\tilde{\vect{y}}_t = \mat{H} \vect{z}_t + \vect{v}_t$ with $\vect{z}_t = T(\vect{x}_t)$
-- Estimate and density: $\hat{\vect{x}}_{t \mid t} = T^{-1}(\hat{\vect{z}}_{t \mid t})$, $\log p(\vect{x}_t \mid \vect{y}_{1:t}) = \log \mathcal{N}(T(\vect{x}_t); \hat{\vect{z}}_{t \mid t}, \mat{P}_{t \mid t}) + \log |\det \mat{J}_T(\vect{x}_t)|$
-- Ensemble analysis: $\vect{z}^a = \vect{z}^f + \mat{P}_e^z \mat{H}^\top (\mat{H} \mat{P}_e^z \mat{H}^\top + \mat{R})^{-1} (\tilde{\vect{y}} - \mat{H} \vect{z}^f)$
-- Observation Gaussianization: $\tilde{\vect{y}}_t = T_y(\vect{y}_t)$ makes a Poisson, Bernoulli or heavy-tailed likelihood Gaussian
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 17.1 | Learn from incomplete rows | adjective | `coupling_gaussianization_flow` (setup) | deleted rows and filled means, guess and refit, gaps for a reason | new, on `coupling_gaussianization_flow`, `negative_log_likelihood` |
+| 17.2 | Fill the holes, many ways | verb | `coupling_gaussianization_flow` (setup) | sampling what is missing given what is there, moves in the Gaussian space, one best guess against many | new, on `coupling_gaussianization_flow` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 17.A, 17.E | The normalizing Kalman filter in closed form, with sequential updates in latent space | 17.1, 17.8 | new, on `normalizing_kalman_filter` | Kalman in z-space, invert, posterior log-density, sequential Bayes in latent space |
-| 17.B, 17.D | Observation and quantity-of-interest Gaussianization for non-Gaussian likelihoods | 17.3, 17.4, 17.5, 17.7 | new, on the per-timestep observation warp of `normalizing_kalman_filter` and `TransformFilter` | observation warp T_y, linearised observation operator, quantity-of-interest warp, trivially invertible, state, observation or QoI decision recap, Poisson, Bernoulli or heavy-tailed likelihood made Gaussian |
-| 17.C | The Gaussianized ensemble Kalman filter | 17.6 | new, on `ConjugateTransformFilter` and `rbig_conjugate_filter` | EnKF analysis in z-space, push back by T⁻¹ |
-| 17.F | Gaussianized filter against the EKF, the UKF and the particle filter | 17.9 | new, a benchmark across gauss_flows, gaussx-infer and filterax | benchmark against EKF, UKF and particle filter |
+### Part VII · Now use it
+
+*What can you do once it is Gaussian?*
+
+(tutorials-gauss-gauss_flows-18)=
+#### 18 · Measure information
+
+**Level 2 · verb.** Measure how much the variables share. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch18).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 18.1 | Entropy and total correlation: add up what each layer removed | verb | `total_correlation_reduction` (primitive) | one-variable entropies, the sum over layers, three estimators against the truth | port, information theory, rbig [measures](https://jejjohnson.github.io/rbig/information-theory/) |
+| 18.2 | Mutual information, where correlation sees nothing | verb | — | curves, circles and groups of variables, units | port, rbig [one dimension](https://jejjohnson.github.io/rbig/dependence-1d/), [two dimensions](https://jejjohnson.github.io/rbig/dependence-2d/) |
+| 18.3 | How different are two datasets? KL and JSD | verb | `kl_divergence_reduction` (primitive) | a map fitted on one and applied to the other, a symmetric version | port, information theory, rbig [market data](https://jejjohnson.github.io/rbig/real-world-it/) |
+| 18.4 | More than two: conditional information, synergy, redundancy | verb | — | a common cause, a pair that only works together, the sign of the answer | new, on rbig's `estimate_cmi`, `estimate_interaction_information`, `estimate_o_information` |
+| 18.5 | How wrong is the estimate? Bias, variance, sample size | verb | — | a known truth, dimension against sample size, shuffling as a zero | new, on rbig's `estimate_tc`, `estimate_mi` |
+| 18.6 | Dependence as a loss: a frozen flow as the penalty | verb | — | fit the map once, freeze it, gradients through a measure, against HSIC | port, rbig [fairness](https://jejjohnson.github.io/rbig/fairness-transform/) + new |
+
+(tutorials-gauss-gauss_flows-19)=
+#### 19 · Use the density
+
+**Level 2 · verb.** Use the density: flag, score, classify. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch19).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 19.1 | Anomaly detection | verb | — | a threshold from false alarms, what a copula or a covariance would miss | port, rbig [outlier detection](https://jejjohnson.github.io/rbig/outlier-detection/) |
+| 19.2 | When likelihood lies: out-of-distribution and typicality | verb | `fit_gaussianization_flow` (algorithm) | the empty middle of a Gaussian, simple images that score high, a ratio to a background model | new, on `fit_gaussianization_flow` |
+| 19.3 | Everyday jobs with a fitted RBIG: classify, cluster, select, reduce | verb | — | one map and several scikit-learn estimators, where each beats the linear version | port, rbig [classifier](https://jejjohnson.github.io/rbig/bayes-classifier/), [clusters](https://jejjohnson.github.io/rbig/gaussianize-then-cluster/), [features](https://jejjohnson.github.io/rbig/mi-feature-selection/), [residuals](https://jejjohnson.github.io/rbig/residual-diagnostics/) |
 
 (tutorials-gauss-gauss_flows-20)=
-### Part 20 · Metrics, calibration and diagnostics (gauss_flows)
+#### 20 · Work in the Gaussian space
 
-Flow quality is read from likelihood, calibration and round-trip error. This part is planned.
+**Level 2 · adverb.** In the Gaussian space, with the algorithm unchanged. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch20).
 
-**Key equations**
-- Negative log-likelihood: $-\frac{1}{n} \sum_i \log p_X(\vect{x}_i)$; bits per dimension: $\mathrm{NLL} / (d \log 2)$
-- Round-trip error: $\Vert T^{-1}(T(\vect{x})) - \vect{x} \Vert_\infty < \tau$
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 20.1 | A Kalman filter for non-Gaussian data | adverb | `normalizing_kalman_filter` (setup) | an exact case, positive states, better error bars against better averages, ensembles | new, on `normalizing_kalman_filter`, `TransformFilter`, `ConjugateTransformFilter` |
+| 20.2 | A flow as the prior of a Bayesian model | noun | — | a prior learned from old cases, what it rules out, when there are too few old cases | new, on pyrox's `flow_to_numpyro` |
 
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 20.A, 20.D | NLL, bits per dimension and round-trip invertibility tests for deep stacks | 20.1, 20.4 | new, on `negative_log_likelihood` | NLL, bits per dimension, round-trip tolerance in deep stacks; overlaps 0.9, which is merged |
+(tutorials-gauss-gauss_flows-21)=
+#### 21 · Simulation-based inference
 
-**Links out** (background a reader needs from other repositories)
-- gaussx Part 0.00 The multivariate Gaussian, with its quadratic forms, entropy and KL: the Gaussian target and its entropy behind Parts 0 and 14.
-- gaussx Part 0.03 Jitter, safe Cholesky and conditioning: the same numerical care as 0.D.
-- gaussx Part 5.01 Stochastic log-determinants: Hutchinson and SLQ, the other side of 6.B.
-- gaussx Part 3.00 Toeplitz: the FFT view behind the Haar bijector in 12.B.
-- gaussx Part 0.01 Bayesian updates: the natural-parameter update that 17.E carries into latent space.
-- gaussx Part 4.00 Kalman filter and RTS smoother, and 4.03 Nonlinear filters: the filters that Part 17 wraps in a warp and compares against.
-- pyrox GP 10.5 Spherical-harmonic and Slepian inducing features: the GP side of 10.B.
-- pyrox GP 3.3 Kronecker GPs on grids: the Gaussian random field that 12.E Gaussianizes towards.
-- pyrox GP 6.1 Markov GPs with Kalman filtering and pyrox GP 6.3 Changepoints, streaming and latent temporal GPs: the GP counterparts of 11.D and 11.H.
-- pyrox Part 24 (below, pyrox-flows): the NumPyro bridges that gauss_flows no longer carries.
-- rbig Part 1 Information-theoretic estimation: the RBIG-way estimators that 0.E and the `info_theory` module point to.
-- kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the independence and two-sample tools next to 0.E and Part 15.
-- diagnostix Part 0 Probabilistic skill scores: PIT, coverage and ranks for the flows of Part 7.
-- filterax (no numbered series yet): ensemble Kalman filters and SMC, the baselines of 17.F.
-- geotoolz-patcher, docs `patcher/recipes/streaming-overlap-add`: the tiling and blending behind 12.C.
-- pipekit-train (no numbered series checked): the training loop that the merged notebooks already use.
+**Level 2 · verb.** Infer from a simulator, then check it. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch21).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 21.1 | From a simulator to a posterior: learn the posterior or the likelihood | verb | `RQSplineCoupling` (structure) | a budget of runs, one network for all observations against rounds for one, summaries of long data | new, on `Conditioner`, `RQSplineCoupling`, pipekit's `SimulationDataset` |
+| 21.2 | Can you trust it? Calibration, and a simulator that is wrong | verb | — | rank histograms, coverage, too narrow and too wide, an observation the simulator can't make | new, on diagnostix's `rank_histogram`, `coverage` |
+
+### Part VIII · Put it to work
+
+(tutorials-gauss-gauss_flows-22)=
+#### 22 · Earth
+
+**Level 1 · sentence.** Bias, information and rain, from raw records to an answer. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch22).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 22.1 | Bias correction: from quantile mapping to a joint map | sentence | `fit_rbig` (algorithm) | one variable, several together, a change of climate between training and use | new, on `fit_rbig` |
+| 22.2 | Information in Earth data cubes | sentence | — | what one variable tells about another, space against time, redundancy | new, on rbig's `XarrayRBIG`, `estimate_mi` |
+| 22.3 | Rain: zeros, skew and extremes | sentence | `coupling_gaussianization_flow` (setup) | a point mass at zero, a heavy tail, joint extremes at several stations | new, on `HistogramCDF`, `coupling_gaussianization_flow` |
+
+(tutorials-gauss-gauss_flows-23)=
+#### 23 · Society
+
+**Level 1 · sentence.** Fair predictions on census data, with the trade-off drawn. [The chapter in gauss_flows](https://jejjohnson.github.io/gauss_flows/tutorials/#gz-ch23).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 23.1 | Fair predictions on census data | sentence | — | a leaky form, clean the inputs or penalise the output, the curve, rates per group | port, rbig [fairness](https://jejjohnson.github.io/rbig/fairness-transform/) + new |
 
 (tutorials-gauss-rbig)=
 ## rbig: rotation-based iterative Gaussianization and its information measures (6 notebooks)
@@ -394,21 +478,21 @@ Once the Gaussianization has run, entropy, mutual information and KL decompose i
 | 02 | Real-world information-theoretic pipelines and dimensionality reduction | 14.6, 14.7 | exists B `11_real_world_it` and `13_dimensionality_reduction` | real-data information-theoretic pipelines, dimensionality reduction by Gaussianization |
 | 03 | Bias, variance and confidence intervals of RBIG-based estimators | 14.8, 20.5 | new | plug-in bias, effective sample size in high d, jackknife and bootstrap intervals |
 
-rbig notebooks that have no master-list ID and are not scoped here: `01_marginal_transforms`, `03_rbig_walkthrough`, `04_rbig_demo`, `05_rbig_loss`, `07_boundary_issues`, `08_rotation_choices` (these overlap gauss_flows Parts 1 to 3), the sliced-Gaussianization set `14` to `18`, and the applications `19` to `25` (outliers, negentropy reduction, MI feature selection, clustering, Bayes classifier, `24_fairness_transform`, residual diagnostics).
+rbig notebooks that have no master-list ID and are not scoped here: `01_marginal_transforms`, `03_rbig_walkthrough`, `04_rbig_demo`, `05_rbig_loss`, `07_boundary_issues`, `08_rotation_choices` (these overlap gauss_flows chapters [2](#tutorials-gauss-gauss_flows-2) to [4](#tutorials-gauss-gauss_flows-4)), the sliced-Gaussianization set `14` to `18`, and the applications `19` to `25` (outliers, negentropy reduction, MI feature selection, clustering, Bayes classifier, `24_fairness_transform`, residual diagnostics).
 
 **Links out**
-- gauss_flows Part 3.A The canonical RBIG loop, and 3.C Rotation choices: the algorithm and the rotations that every rbig notebook assumes.
-- gauss_flows Part 0.E Gaussianity diagnostics: negentropy and the QQ checks that 14.1 builds on.
+- [gauss_flows chapter 4](#tutorials-gauss-gauss_flows-4).A The canonical RBIG loop, and 3.C Rotation choices: the algorithm and the rotations that every rbig notebook assumes.
+- [gauss_flows chapter 1](#tutorials-gauss-gauss_flows-1).E Gaussianity diagnostics: negentropy and the QQ checks that 14.1 builds on.
 - gauss_flows `info_theory` module and flat F `10_information_theory`: the flow-based Monte-Carlo estimators, the alternative to the RBIG-way ones in Part 1.
-- gaussx Part 0.00 Quadratic forms, entropy and KL: the Gaussian closed forms that the estimators are checked against.
-- kernellib Part 5 Kernel statistics (00 HSIC, 01 MMD): the competitors in 01.
+- gaussx chapters [1](#tutorials-linalg-gaussx-1) and [3](#tutorials-linalg-gaussx-3) Quadratic forms, entropy and KL: the Gaussian closed forms that the estimators are checked against.
+- kernellib chapters [8](#tutorials-gp-kernellib-8) and [10](#tutorials-gp-kernellib-10) Kernel statistics (00 HSIC, 01 MMD): the competitors in 01.
 - geotoolz-patcher: patch extraction for the image and climate-tensor notebooks.
 
 (tutorials-gauss-pyrox)=
 ## pyrox: normalizing flows in NumPyro (2 notebooks)
 
 pyrox-flows (`packages/pyrox-flows`, 0.0.1) holds the NumPyro bridges that left gauss_flows: `flow_to_numpyro`, `FlowGuide`, `NumpyroBase`.
-The Bayesian-NN list takes pyrox Parts 15 to 23, so this is Part 24; pyrox's Gaussian-process chapters are numbered separately.
+It has no contents page of its own yet, so this part keeps the number 24 it had here and carries no level or role.
 
 (tutorials-gauss-pyrox-24)=
 ### Part 24 · Flows in NumPyro (pyrox-flows)
@@ -426,69 +510,20 @@ A Gaussianization flow becomes a NumPyro distribution, and through it a likeliho
 | 01 | Flow guides for SVI, and the three bridges together with pyrox | 19.3, 19.4 | new, on `FlowGuide` | flow guides, beyond mean-field, likelihood, prior and guide bridges together |
 
 **Links out**
-- gauss_flows Part 4.A NLL training, and 5.A The coupling pattern: the flow that is being wrapped.
-- gauss_flows Part 7.A Three ways to condition a flow: the conditional flows that the bridges take as priors.
+- [gauss_flows chapter 5](#tutorials-gauss-gauss_flows-5) Training, and the coupling pattern: the flow that is being wrapped.
+- [gauss_flows chapter 7](#tutorials-gauss-gauss_flows-7) Three ways to condition a flow: the conditional flows that the bridges take as priors.
 - pyrox GP 10.3 Guide families: the other SVI guides that `FlowGuide` is compared with.
 - pyrox GP 13.1 Three ways to write the moment form, and pyrox GP 13.5 Hierarchical and multi-task GPs: the model patterns that the flow priors plug into.
 
-(tutorials-gauss-kernellib)=
-## kernellib: additions to Part 5 · Kernel statistics (2 notebooks)
+(tutorials-gauss-others)=
+## Taught in the lists of other subjects
 
-The GP list's kernellib Part 5 has 00 and 01.
-Its 5.01 takes one more ID here and 5.02 is new; only these two lines are on this page.
+These belong to this subject too, and each one is taught in the list of the library that owns it.
 
-(tutorials-gauss-kernellib-5)=
-### Part 5 · Kernel statistics, additions (kernellib)
-
-Two further kernel statistics sit next to HSIC and MMD, one that compares representations and one that scores generated samples.
-
-**Key equations**
-- Centred kernel alignment: $\mathrm{CKA}(\mat{K}, \mat{L}) = \mathrm{HSIC}(\mat{K}, \mat{L}) / \sqrt{\mathrm{HSIC}(\mat{K}, \mat{K}) \mathrm{HSIC}(\mat{L}, \mat{L})}$
-- Squared MMD: $\mathrm{MMD}^2(P, Q) = \mathbb{E} k(x, x') - 2 \mathbb{E} k(x, y) + \mathbb{E} k(y, y')$
-- Energy distance: $D^2(P, Q) = 2 \mathbb{E} \Vert x - y \Vert - \mathbb{E} \Vert x - x' \Vert - \mathbb{E} \Vert y - y' \Vert $
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 5.01 | CKA and representation similarity | 15.5 | exists K `representation_similarity` and K `dependence_penalties` | cosine-normalised cross-covariance, representation similarity, fairness baseline |
-| 5.02 | MMD and energy distance as sample-quality metrics | 20.3 | new, on `mmd_squared` and `energy_distance` | MMD and energy distance on samples; shares Part 5.01 |
-
-**Note on 15.5.** CKA as the fairness baseline; the CKA side only, the comparison with a Gaussianized loss is unverified.
-
-**Links out**
-- gauss_flows Part 0.E Gaussianity diagnostics: the energy distance used as a joint Gaussianity test.
-- rbig Part 1.01 Dependence in one and two dimensions: RBIG-MI against HSIC and MMD.
-
-(tutorials-gauss-diagnostix)=
-## diagnostix: scores and metrics (1 notebook)
-
-(tutorials-gauss-diagnostix-0)=
-### Part 0 · Probabilistic skill scores (diagnostix)
-
-A flow is checked by whether its predicted distribution is calibrated, which PIT, coverage and QQ plots each read from a different angle. This part is proposed.
-
-**Key equations**
-- PIT: $u_i = F(x_i)$ is uniform when $F$ is correctly specified
-- Coverage at level $1 - \alpha$: the empirical fraction of $x_i$ inside the predicted central interval
-- QQ in Gaussianized space: the per-axis quantiles of $T(\vect{x})$ against $\mathcal{N}(0, 1)$
-
-| # | Tutorial | IDs | Status | Key concepts |
-| --- | --- | --- | --- | --- |
-| 0.02 | PIT, coverage and QQ diagnostics for flows | 20.2 | new, on `coverage`, `rank_histogram`, `calibration_ranks`, `rank_uniformity` | PIT, coverage, rank histograms, QQ in latent space |
-
-**Note on 20.2.** The QQ side exists in gauss_flows 0.E; a PIT function by that name is not in `diagnostix.skill`.
-
-The GP list's pyrox GP 17.2 (scoring a GP's predictions) is a candidate to join this part.
-The other diagnostix lines of Part 0 are on other pages.
-
-**Links out**
-- gauss_flows Part 0.E Gaussianity diagnostics and 7.B Conditional density estimation (its calibration test): the flow-side checks.
-- pyrox GP 17.2 Scoring a GP's predictions: the same scores for a GP.
-
-(tutorials-gauss-gaussx)=
-## gaussx: no notebooks
-
-No master-list tutorial is owned by gaussx.
-Its Gaussian and Kalman tutorials are linked out from the sections above.
+| Topic | Chapters |
+| --- | --- |
+| Kernel statistics, additions | [kernellib 10 · Average](#tutorials-gp-kernellib-10) |
+| Probabilistic skill scores | [diagnostix 9 · Calibration](#tutorials-eval-diagnostix-9) |
 
 (tutorials-gauss-elsewhere)=
 ## Owned elsewhere
