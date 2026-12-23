@@ -211,6 +211,8 @@ project:
             - file: docs/tutorials/library/tutorials_filtering_da.md
             - file: docs/tutorials/library/tutorials_variational_da.md
             - file: docs/tutorials/library/tutorials_methane.md
+            - file: docs/tutorials/library/tutorials_earth.md
+            - file: docs/tutorials/library/tutorials_particles.md
             - file: docs/tutorials/library/tutorials_eo_data.md
             - file: docs/tutorials/library/tutorials_experiments.md
             - file: docs/tutorials/library/tutorials_evaluation.md

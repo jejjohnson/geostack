@@ -346,7 +346,7 @@ L1  ○ sentence     strategy           └──   14.1 From rain gauges to a c
 - **Kernels, spectral densities and variograms**: kernellib chapters [2](#tutorials-gp-kernellib-2), [12](#tutorials-gp-kernellib-12) and [13](#tutorials-gp-kernellib-13) on [the GP page](#tutorials-gp-kernellib); functax takes a kernel as a callable.
 - **Optimal interpolation, 3DVar and GP regression** with a prior covariance: [vardax chapter 4](#tutorials-var-vardax-4) on [the variational page](#tutorials-var-vardax-4) and pyrox GP chapter 3 on [the GP page](#tutorials-gp-pyrox-3).
 - **The CRS, reprojection and the carriers** (rasters, xarray): geotoolz, on [the data page](#tutorials-data); functax's geometry has no CRS.
-- **Earth constants and ellipsoids**: geophysix; functax takes the radius, the semi-major axis and the flattening as arguments.
+- **Earth constants and ellipsoids**: geophysix, chapters [1](#tutorials-earth-geophysix-1) and [2](#tutorials-earth-geophysix-2); functax takes the radius, the semi-major axis and the flattening as arguments.
 - **Learned operators and networks on functax's bases**: geonnax chapters [1](#tutorials-nf-geonnax-1) to [14](#tutorials-nf-geonnax-14) on [the fields page](#tutorials-nf-geonnax).
 
 (tutorials-disc-missing)=

@@ -1,18 +1,18 @@
 ---
 title: "Library tutorials: one map for the stack"
-subtitle: "GeoStack · library tutorials · 22 December 2026"
+subtitle: "GeoStack · library tutorials · 23 December 2026"
 short_title: "Library tutorials"
-description: "One map for the tutorials of the stack: about 1,160 notebooks in the lists of the libraries that teach them, on sixteen subject pages. This page gives the rule that places a section, what the levels, roles and status marks mean, the series of each library, and how one library's tutorials link to another's instead of repeating them."
+description: "One map for the tutorials of the stack: about 1,220 notebooks in the lists of the libraries that teach them, on eighteen subject pages. This page gives the rule that places a section, what the levels, roles and status marks mean, the series of each library, and how one library's tutorials link to another's instead of repeating them."
 label: "library-tutorials"
-date: "2026-12-22"
+date: "2026-12-23"
 keywords: ["tutorials", "curriculum", "master list", "GeoStack", "cross-links"]
 ---
 
 +++ {"part": "abstract"}
 
 This is the one map for the tutorials of the stack.
-Each of its sixteen subjects has a page, and each page holds the lists of the libraries that teach that subject: about 1,160 notebooks, from plumax with 176 to geotoolz-cloud with one.
-Fourteen libraries publish their own contents page, and their lists here are copies of it, with the library's own numbers and a level, a role and what you call for every notebook.
+Each of its eighteen subjects has a page, and each page holds the lists of the libraries that teach that subject: about 1,220 notebooks, from plumax with 176 to geotoolz-cloud with one.
+Sixteen libraries publish their own contents page, and their lists here are copies of it, with the library's own numbers and a level, a role and what you call for every notebook.
 The rest (filterax, spectraldiffx, rbig, pyrox-flows and the geotoolz workspace) keep the parts this map gave them.
 A tutorial that needs background from another library links to that library's tutorial instead of repeating it.
 
@@ -23,7 +23,7 @@ A tutorial that needs background from another library links to that library's tu
 
 Each subject has its own page, which lists every notebook under the library that owns it, with the number it has there.
 Six subjects started from a master list in the research notebook, and seven from the libraries' public names and design docs on 8 December 2026.
-The last three (extremes, scoring and methane) are lists that a library drew itself.
+The last five (extremes, methane, the Earth in formulas, particles and scoring) are lists that a library drew itself.
 
 | Subject | Started from | Main owners | Page |
 | --- | --- | --- | --- |
@@ -40,6 +40,8 @@ The last three (extremes, scoring and methane) are lists that a library drew its
 | Filtering DA | `projects/assimilation` (filter) | filterax | [Filtering DA](#tutorials-filter) |
 | Variational DA | `projects/assimilation` (variational) | vardax | [Variational DA](#tutorials-var) |
 | Methane, from a valve to the planet | the library | plumax (with radtrax, radiomax, tracerax) | [Methane](#tutorials-methane) |
+| The Earth in formulas | the library | geophysix | [The Earth in formulas](#tutorials-earth) |
+| Particles in a flow | the library | tracerax | [Particles](#tutorials-particles) |
 | Scoring forecasts, maps and emulators | the library | diagnostix | [Scoring](#tutorials-eval) |
 | From archive to analysis-ready data | the libraries | geotoolz, xrtoolz | [Data](#tutorials-data) |
 | Running experiments | the libraries | pipekit | [Experiments](#tutorials-exp) |
@@ -121,7 +123,7 @@ A letter after a mark names where the source notebook lives, such as R for the r
 (library-tutorials-series)=
 ## The series of each library
 
-Fourteen libraries have a contents page of their own, with chapters numbered from 1, and pyrox has two more beside its GP list.
+Sixteen libraries have a contents page of their own, with chapters numbered from 1, and pyrox has two more beside its GP list.
 Their lists here are copies, so a library's page is where a list is changed, and the copy follows.
 `gaussx 6.3` is the same notebook on both; `pyrox GP 6.1` names pyrox's GP list, because pyrox-nn and pyrox-xtreme have a chapter 6 too.
 
@@ -142,8 +144,10 @@ Their lists here are copies, so a library's page is where a list is changed, and
 | [argminax](#tutorials-optim-argminax) | 1–18 | 47 | [The bottom of the valley](https://jejjohnson.github.io/argminax/tutorials/) | optimisation |
 | [pyrox-nn](#tutorials-bnn-pyrox-nn) | 1–11 | 46 | [Know when you're guessing](https://jejjohnson.github.io/pyrox/neural-network-uncertainty/) | BNN |
 | [gridax](#tutorials-pde-gridax) | 1–12 | 39 | [Boxes, triangles and waves](https://jejjohnson.github.io/gridax/tutorials/) | PDEs |
+| [tracerax](#tutorials-particles-tracerax) | 1–16 | 38 | [Go with the flow](https://jejjohnson.github.io/tracerax/tutorials/) | particles |
 | [functax](#tutorials-disc-functax) | 1–14 | 36 | [Between the samples](https://jejjohnson.github.io/functax/tutorials/) | discretisation |
-| **Total** | | **1,047** | | |
+| [geophysix](#tutorials-earth-geophysix) | 1–12 | 28 | [A planet on an envelope](https://jejjohnson.github.io/geophysix/tutorials/) | the Earth in formulas |
+| **Total** | | **1,113** | | |
 
 These have no contents page of their own yet, so they keep the parts and numbers this map gave them, without a level or a role.
 
@@ -185,6 +189,10 @@ What each list is about, in the order of the pages:
 **vardax** teaches the filter and the window as one subject, checks the answer, and then learns the parts that are unknown. filterax's own list, on [the filtering page](#tutorials-filter), goes deeper into the ensemble filters.
 
 **plumax** follows methane from a leaking valve to a satellite's pixel and back, together with radtrax, radiomax and tracerax.
+
+**geophysix** works out the shape of the Earth, its spin, its air and its sea with formulas at one place, and says how far to trust each.
+
+**tracerax** puts particles in a flow, moves them, counts them, and asks which places the flow connects.
 
 **diagnostix** scores a prediction one lens at a time, so that each kind of failure shows.
 
