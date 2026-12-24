@@ -17,7 +17,7 @@ Under the lists are the topics that other libraries teach, and the features that
 
 +++
 
-Each library's list was copied from its own contents page on 22 December 2026, so its chapters, numbers and tags are the ones you find there.
+Each library's list was copied from its own contents page on 22 December 2026 (pyrox's again on 24 December), so its chapters, numbers and tags are the ones you find there.
 [Levels, roles and what you call](#library-tutorials-tags) says what the tags mean, and most of the text around the lists is from 8 December.
 The list this page had before, with the key equations and the sources, is [in the history](https://github.com/jejjohnson/geostack/blob/e27578d/docs/tutorials/library/tutorials_gaussian_processes.md).
 The master list is `research_notebook/projects/gaussian_processes/TUTORIAL_MASTER_LIST.md`, and the numbers in brackets are its IDs.
@@ -93,10 +93,10 @@ L1    sentence                Gaussian processes (70)
                               ├── I · One Gaussian, four forms (19): which form is cheap?
                               │   ├── START HERE
 L1    sentence                │   │   ├── 1  One process, four forms
-L2  ○ verb         model      │   │   │   ├── 1.1  One Matérn process, written four ways
-L2  ○ adverb                  │   │   │   └── 1.2  What each form makes cheap
+L2  ✓ verb         model      │   │   │   ├── 1.1  One Matérn process, written four ways
+L2  ✓ adverb                  │   │   │   └── 1.2  What each form makes cheap
 L2    noun                    │   │   └── 2  From a kernel to a prior  (building kernels: the kernellib series)
-L3  ◐ noun                    │   │       └── 2.1  Draws, hyperparameters as random variables, and checking the prior
+L3  ✓ noun         model      │   │       └── 2.1  Draws, hyperparameters as random variables, and checking the prior
                               │   ├── THE FOUR FORMS, EXACTLY
 L2    adverb                  │   │   ├── 3  Moment
 L3  ✓ verb         model      │   │   │   ├── 3.1  The dense solve: posterior and evidence
@@ -133,14 +133,14 @@ L3  ○ adverb       strategy   │   │       └── 8.6  Stopping early: t
 L2    noun                    │   │   └── 9  A simpler prior
 L3  ◐ noun         setup      │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
 L3  ◐ noun         structure  │   │       ├── 9.2  Precision: SPDE on a mesh
-L3  ○ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
+L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
 L3  ◐ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
 L3  ◐ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★ ⚒
 L3  ○ mixed                   │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★ ⚒
 L3  ○ noun                    │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
                               │   └── APPROXIMATE THE POSTERIOR
 L2    noun phrase             │       ├── 10 Because there is too much data
-L3  ○ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
+L3  ✓ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
 L3  ◐ verb         model      │       │   ├── 10.2 SVGP and mini-batches
 L3  ○ noun phrase             │       │   ├── 10.3 Guide families and inter-domain features
 L3  ◐ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
@@ -220,8 +220,8 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 | One Matérn process, written four ways | verb | `GPPrior` (model) | — | new, on `GPPrior`, `MaternSDE`, `udl_from_ssm_params`, `circulant_from_symbol` | one log-likelihood computed four ways, agreement to round-off, a precision that is sparse over values and slopes but dense over values alone, the bridges as code |
-| 1.2 | What each form makes cheap | adverb | — | — | new | four operations timed against $N$, then a non-rational kernel, an irregular grid and a second dimension; the map of the series |
+| 1.1 | One Matérn process, written four ways | verb | `GPPrior` (model) | — | exists, [one sea level, four forms](https://jejjohnson.github.io/pyrox/gp-start/) | one log-likelihood computed four ways, agreement to round-off, a precision that is sparse over values and slopes but dense over values alone, the bridges as code |
+| 1.2 | What each form makes cheap | adverb | — | — | exists, [what each form makes cheap](https://jejjohnson.github.io/pyrox/gp-start-cheap/) | one score timed against $N$, the map and a draw at one size, then an irregular grid, a non-rational kernel and a second dimension |
 
 (tutorials-gp-pyrox-2)=
 #### 2 · From a kernel to a prior
@@ -237,7 +237,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.1 | Draws, hyperparameters as random variables, and checking the prior | noun | — | — | draft (last section of the kernel cookbook) + new | kernels as NumPyro models, a range turned into a prior, a mixture with heavy tails, crossings and heights as checks, a prior that fails and its repair |
+| 2.1 | Draws, hyperparameters as random variables, and checking the prior | noun | `GPPrior` (model) | — | exists, P `02_priors/00_kernel_to_prior` | kernels as NumPyro models, a range turned into a prior, a mixture with heavy tails, crossings and heights as checks, a prior that fails and its repair |
 
 (tutorials-gp-pyrox-3)=
 #### 3 · Moment
@@ -334,6 +334,8 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 *What do you give up when no form is cheap?*
 
+Start with [one posterior, three approximations](https://jejjohnson.github.io/pyrox/gp-approx/): one map of sea level, solved exactly and then with each of the three.
+
 (tutorials-gp-pyrox-8)=
 #### 8 · Products instead of factors
 
@@ -375,7 +377,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 | --- | --- | --- | --- | --- | --- | --- |
 | 9.1 | Moment: low rank, from Woodbury to KISS-GP | noun | `low_rank_plus_diag` (setup) | 4.2, 4.6, 7.9 | port, gaussx `woodbury_solve`, `structured_gp`; the explainer P `explainers/averaging_kernel_kiss_gp` + new | kernels that are exactly low rank, Nyström, interpolation onto a grid |
 | 9.2 | Precision: SPDE on a mesh | noun | `SPDE` (structure) | 4.8 | exists, P `lgm_mcmc_inla` (part) + new, on `SPDE`, `spde_precision` | from Matérn parameters to $(\kappa, \tau, \alpha)$, finite elements, mesh size and boundary effects |
-| 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | new | ordering, conditioning sets, irregular points without a mesh |
+| 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) + new | ordering, conditioning sets, irregular points without a mesh |
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, P `random_fourier_features`, P `kernel_approximation` + new, on `HSGPFeatures` | random against fixed frequencies, error against the number of features, the boundary factor |
 | 9.5 ★ ⚒ | State space: truncated harmonics, RBF | noun | `PeriodicSDE` (structure) | 8.7 | exists for the periodic half, P `ssm/markov_gp_sde_kernels` + new | a periodic kernel as a few oscillators, an RBF spectrum made rational |
 | 9.6 ★ ⚒ | Any form: local GPs, neighbourhoods and experts | mixed | — | — | new | one GP per window, combining experts, seams, why there is no single consistent process |
@@ -396,7 +398,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | new | a changed model against a bound, what each does to the noise as inducing points are added |
+| 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | exists, [the same buoys, two meanings](https://jejjohnson.github.io/pyrox/gp-approx-posterior/) | a changed model against a bound, what each does to the noise as inducing points are added |
 | 10.2 | SVGP and mini-batches | verb | `SparseGPPrior` (model) | 5.5, 5.9, 5.19 | port, research notebook `01_svgp_standard`, `02_svgp_batched` + new, on `SparseGPPrior` | an uncollapsed bound, $N/B$ scaling, collapsed against uncollapsed |
 | 10.3 | Guide families and inter-domain features | noun phrase | — | 5.10, 5.14, 6.14 | new | full-rank, mean-field, whitened, natural and decoupled guides; inducing variables as projections |
 | 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | port, gaussx `sparse_variational_gp`, `whitened_svgp` | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
