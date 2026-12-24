@@ -171,12 +171,12 @@ L3  ◐ adjective    structure  │       ├── 14.3 Uneven noise: a heteros
 L3  ◐ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
                               ├── IV · Many functions, one covariance (5): what if there is more than one function?
 L2    noun                    │   ├── 15 Vectors of GPs
-L3  ○ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
+L3  ◐ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
 L3  ◐ noun         structure  │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators  ⚒
-L3  ○ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★ ⚒
+L3  ◐ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★ ⚒
 L2    noun                    │   └── 16 Stacked
 L3  ◐ noun         model      │       ├── 16.1 The layers: inducing points or random features  ★ ⚒
-L3  ○ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
+L3  ◐ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
                               └── V · Put it to work (9): can you trust it, and what will you do with it?
 L2    verb                        ├── 17 Check
 L3  ◐ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
@@ -494,6 +494,8 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 
 *What if there is more than one function?*
 
+Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/gp-many/): sea level, current and temperature in the Kuroshio, from seven satellites and thirteen drifting buoys that help each other.
+
 (tutorials-gp-pyrox-15)=
 #### 15 · Vectors of GPs
 
@@ -508,9 +510,9 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 | Side by side: many GPs at once | adverb | — | 3.10 | new | batches with `vmap`, shared against separate hyperparameters |
-| 15.2 ⚒ | Mixed: ICM, LMC, coarse and fine simulators | noun | `LMCKernel` (structure) | 2.8, 2.9, 14.16 | exists, P `multioutput_gp` + new, on `LMCKernel`, `ICMKernel`, `OILMMKernel` | shared latent functions, orthogonal projections, autoregressive fidelity |
-| 15.3 ★ ⚒ | Tied by physics: curl-free, divergence-free | adjective | `CurlFree` (structure) | 2.15 | new, on kernellib `CurlFree`, `DivergenceFree`, `Helmholtz` | potentials and streamfunctions, splitting a current into two parts, joint inference with height |
+| 15.1 | Side by side: many GPs at once | adverb | — | 3.10 | first look, [each on its own](https://jejjohnson.github.io/pyrox/gp-many/) + new | batches with `vmap`, shared against separate hyperparameters |
+| 15.2 ⚒ | Mixed: ICM, LMC, coarse and fine simulators | noun | `LMCKernel` (structure) | 2.8, 2.9, 14.16 | exists, P `multioutput_gp`; first look, [a shared map](https://jejjohnson.github.io/pyrox/gp-many-mixed/) + new, on `LMCKernel`, `ICMKernel`, `OILMMKernel` | shared latent functions, orthogonal projections, autoregressive fidelity |
+| 15.3 ★ ⚒ | Tied by physics: curl-free, divergence-free | adjective | `CurlFree` (structure) | 2.15 | first look, [the slope drives the current](https://jejjohnson.github.io/pyrox/gp-many-physics/) + new, on kernellib `CurlFree`, `DivergenceFree`, `Helmholtz` | potentials and streamfunctions, splitting a current into two parts, joint inference with height |
 
 (tutorials-gp-pyrox-16)=
 #### 16 · Stacked
@@ -526,7 +528,7 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
 | 16.1 ★ ⚒ | The layers: inducing points or random features | noun | `DeepVSSGP` (model) | 5.21 | exists for random features, P `deep_random_fourier_features` + new, on `DeepVSSGP` | one layer written two ways, linear means that keep a deep prior from collapsing, weights as a Bayesian network |
-| 16.2 ★ ⚒ | Between layers: random samples or sigma points | verb | — | — | new | a sampled bound against a finite mixture trained by maximum likelihood, calibration of the two |
+| 16.2 ★ ⚒ | Between layers: random samples or sigma points | verb | — | — | first look, [a curve of the height](https://jejjohnson.github.io/pyrox/gp-many-stacked/) + new | a sampled bound against a finite mixture trained by maximum likelihood, calibration of the two |
 
 ### Part V · Put it to work
 
