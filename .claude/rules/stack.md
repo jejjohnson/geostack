@@ -18,7 +18,7 @@ paths:
 ## The libraries
 
 - Read a submodule for the real API. Change it in its own repository, not here. georeader is never changed ("Boundaries" in `AGENTS.md`).
-- A new library is a submodule in its layer's folder, a row in its layer's table in `scripts/capabilities.py` (`UPSTREAM`, `NUMERICS`, `GEOML`, `GEOMODELS`), a layer and tier in `TIERS` in `scripts/dependency_graph.py`, and a path in `[pypi-options.dependency-overrides]` in `pixi.toml`. A third-party one also joins `READ_ONLY` in `scripts/check_readonly_submodules.py`.
+- A new library is a submodule in its layer's folder, a row in its layer's table in `scripts/capabilities.py` (`UPSTREAM`, `NUMERICS`, `GEOML`, `GEOMODELS`) that lists the root and every public submodule that adds names, a layer and tier in `TIERS` in `scripts/dependency_graph.py`, and a path in `[pypi-options.dependency-overrides]` in `pixi.toml`. A third-party one also joins `READ_ONLY` in `scripts/check_readonly_submodules.py`.
 - A runtime dependency goes into `pixi.toml`, conda-forge first and PyPI second, and `pixi.lock` is committed with it.
 
 ## The dependency graph
