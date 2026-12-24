@@ -26,6 +26,7 @@ When a status changes, change it on the page first, then here.
 | VI | [Vision](./vision.md) |
 | CS | [Case studies](./case_studies.md) |
 | GA | [geoarray](./geoarray.md) |
+| BE | [Backends](./backends.md) |
 | LL | [Labeled lane](./labeled_lane.md) |
 | PK | [pipekit kernels](./pipekit_kernels.md) |
 | OP | [Operators](./operators.md) |
@@ -317,6 +318,20 @@ Findings from running thirteen workflows through the vision; each proposes an ed
 | GX-D10 | functax assembles the P1 finite-element matrices and returns their entries; kernellib wraps them; gaussx removes `fem_matrices` and `fem_projector` | **decided 3 Dec 2026** |
 | GX-O2 | functax imports `gaussx-sketch` behind an extra, with Core's tiers moved | deferred |
 | GX-O3 | A finer cut of the Gaussian package | deferred |
+
+## Backends (BE)
+
+Which operators run on JAX, SciPy or a Rust-backed package.
+
+| ID | Question | Status |
+| --- | --- | --- |
+| [BE-D1](./backends.md) | JAX for an operator inside a compiled loop, or one a gradient must pass through | **decided 24 Dec 2026** |
+| BE-D2 | Plain array maths is written once against the array API | **decided 24 Dec 2026** |
+| BE-D3 | SciPy for work done once per field, or with irregular shapes | **decided 24 Dec 2026** |
+| BE-D4 | An existing Rust-backed package may replace SciPy or GDAL as an optional engine; no Rust of our own; first trial: terrio in `fillnan_spatial` | **decided 24 Dec 2026**; the trial waits for a terrio release |
+| BE-D5 | One named crossing into JAX: batches by default, weights, or a wrapped call | **decided 24 Dec 2026** |
+| BE-D6 | A change of backend costs at most 1.2 times the time and 2 times the memory | **decided 24 Dec 2026** |
+| BE-D7 | The library owns the maths, whatever it runs on | **decided 24 Dec 2026**; #159 stands |
 
 ## Courses migration (CM)
 

@@ -651,6 +651,8 @@ metrics · write COG / Zarr · plots
 (geoops NumPy operators, geopatcher, xrops)
 ```
 
+These rules, extended to every class of operator in the stack, are on [Backends](./backends.md).
+
 The test for any operator: put it inside `jit` when it runs many times on the same shapes, a gradient must flow through it, and it is array maths (elementwise, einx, linear algebra); keep it NumPy when it runs once per file, its shapes depend on the data (vectorized polygons, variable-length tracks), or it calls GDAL, rasterio, georeader, SciPy, scikit-image or scikit-learn.
 
 Some operators sit on both sides.

@@ -65,6 +65,7 @@ project:
         - file: docs/design/vision.md
         - file: docs/design/case_studies.md
         - file: docs/design/geoarray.md
+        - file: docs/design/backends.md
         - file: docs/design/labeled_lane.md
         - file: docs/design/coordax_carriers.md
         - file: docs/design/pipekit_kernels.md
