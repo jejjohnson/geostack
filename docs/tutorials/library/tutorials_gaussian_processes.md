@@ -156,19 +156,19 @@ L3  ◐ adverb       algorithm  │           ├── 11.5 Variational inferen
 L3  ✓ adverb       algorithm  │           └── 11.6 Sites in the fast forms: INLA and Markov GPs
                               ├── III · One model, every unknown (11): what else don't you know?
 L2    noun                    │   ├── 12 The prior: m and k
-L3  ○ noun                    │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
+L3  ◐ noun                    │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
 L3  ◐ noun                    │   │   └── 12.2 Kernel: let a network find the inputs
 L2    noun                    │   ├── 13 The hyperparameters: θ
 L3  ◐ adverb       model      │   │   ├── 13.1 Moment form: marginal, centred, non-centred
 L3  ○ adverb       model      │   │   ├── 13.2 Priors in the other three forms
-L3  ○ adverb                  │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
+L3  ◐ adverb                  │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
 L3  ✓ adverb       algorithm  │   │   ├── 13.4 Ensembles of fits
 L3  ○ noun                    │   │   └── 13.5 Groups: hierarchical GPs
 L2    noun                    │   └── 14 The data: x and y
 L3  ◐ verb         algorithm  │       ├── 14.1 Predicting at uncertain inputs
 L3  ○ noun         algorithm  │       ├── 14.2 GP-LVM: when no input is known
-L3  ○ adjective    structure  │       ├── 14.3 Uneven noise: a heteroscedastic GP
-L3  ○ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
+L3  ◐ adjective    structure  │       ├── 14.3 Uneven noise: a heteroscedastic GP
+L3  ◐ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
                               ├── IV · Many functions, one covariance (5): what if there is more than one function?
 L2    noun                    │   ├── 15 Vectors of GPs
 L3  ○ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
@@ -432,6 +432,8 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 *What else don't you know?*
 
+Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unknowns/): a map of the sea under the winter ice, from floats whose positions, settings and noise are all unknown.
+
 (tutorials-gp-pyrox-12)=
 #### 12 · The prior: m and k
 
@@ -444,7 +446,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12.1 ★ ⚒ | Mean: trends, and physics plus a GP | noun | — | 3.8 | new | constant and linear trends, universal kriging, model error as a GP, confounding |
+| 12.1 ★ ⚒ | Mean: trends, and physics plus a GP | noun | — | 3.8 | first look, [a trend next to a GP](https://jejjohnson.github.io/pyrox/gp-unknowns-prior/) + new | constant and linear trends, universal kriging, model error as a GP, confounding |
 | 12.2 | Kernel: let a network find the inputs | noun | — | 2.6 | port, research notebook `04_svgp_rff_nn` + new | learned features, a GP on the last layer, overfitting the evidence, limits on how far distances may be distorted |
 
 (tutorials-gp-pyrox-13)=
@@ -465,7 +467,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | --- | --- | --- | --- | --- | --- | --- |
 | 13.1 | Moment form: marginal, centred, non-centred | adverb | `GPPrior` (model) | 11.1, 11.3 | exists, the regression masterclass (P `regression_masterclass_treeat`, P `regression_masterclass_pyrox_sample`, P `regression_masterclass_parameterized`) (part) + new | sample sites, prior predictive draws, the evidence as a factor, funnels |
 | 13.2 | Priors in the other three forms | adverb | `GMRFDistribution` (model) | — | new, on `GMRFDistribution`, `MarkovGPPrior` | a sparse precision as a sample site, a field from white noise by FFT, the filter's likelihood as a factor |
-| 13.3 | MAP and NUTS, and what the data can't identify | adverb | — | 3.9, 11.5 | new | one posterior from several forms and two engines, the ridge between $\sigma^2$ and $\ell$, priors that tame it |
+| 13.3 | MAP and NUTS, and what the data can't identify | adverb | — | 3.9, 11.5 | first look, [the ridge](https://jejjohnson.github.io/pyrox/gp-unknowns-settings/) + new | one posterior from several forms and two engines, the ridge between $\sigma^2$ and $\ell$, priors that tame it |
 | 13.4 | Ensembles of fits | adverb | `ensemble_map` (algorithm) | 12.1, 12.2 | exists, P `ensemble_primitives_tutorial`, P `ensemble_runner_tutorial` | many starts at once, modes against spread, an ensemble as a mixture |
 | 13.5 | Groups: hierarchical GPs | noun | — | 11.4 | new | shared and local hyperparameters, partial pooling, a new group with little data |
 
@@ -483,10 +485,10 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 | Predicting at uncertain inputs | verb | `uncertain_gp_predict` (algorithm) | 10.3–10.7 | port, gaussx `uncertainty_propagation` + new, on `uncertain_gp_predict`, `uncertain_svgp_predict` | moment matching, sigma points and Monte Carlo, dense and sparse, errors growing over several steps ahead |
+| 14.1 | Predicting at uncertain inputs | verb | `uncertain_gp_predict` (algorithm) | 10.3–10.7 | port, gaussx `uncertainty_propagation` + new, on `uncertain_gp_predict`, `uncertain_svgp_predict`; first look at uncertain training inputs, [lost floats](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) | moment matching, sigma points and Monte Carlo, dense and sparse, errors growing over several steps ahead |
 | 14.2 | GP-LVM: when no input is known | noun | `uncertain_bgplvm_predict` (algorithm) | 10.9, 10.12 | new, on `uncertain_bgplvm_predict` | latent coordinates, point estimates against distributions, switching off spare dimensions |
-| 14.3 | Uneven noise: a heteroscedastic GP | adjective | `HeteroscedasticGaussianLikelihood` (structure) | 3.6 | new, on `HeteroscedasticGaussianLikelihood` | a second GP for the log-variance, telling signal from noise |
-| 14.4 ★ | Gaps and limits: missing, censored, missing for a reason | noun | `MaskedLGSSM` (model) | 14.15 | new, on `MaskedLGSSM`, `DistLikelihood` | what a gap does in each form, detection limits, gaps that depend on the value |
+| 14.3 | Uneven noise: a heteroscedastic GP | adjective | `HeteroscedasticGaussianLikelihood` (structure) | 3.6 | first look, [noise that varies](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) + new, on `HeteroscedasticGaussianLikelihood` | a second GP for the log-variance, telling signal from noise |
+| 14.4 ★ | Gaps and limits: missing, censored, missing for a reason | noun | `MaskedLGSSM` (model) | 14.15 | first look, [a gap with a reason](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) + new, on `MaskedLGSSM`, `DistLikelihood` | what a gap does in each form, detection limits, gaps that depend on the value |
 
 ### Part IV · Many functions, one covariance
 
