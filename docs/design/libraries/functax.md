@@ -370,7 +370,9 @@ The first pass through the questions (4 Nov 2026 for 1–12, 5 Nov from the laye
 
 ### 1. Backend: JAX first, SciPy until replaced, Rust at fit
 
-**Decided.** Every apply runs in JAX. The fit may use NumPy and SciPy until a JAX or Rust replacement exists. Rust is for host-side graph building: k-d trees, triangulations, polygon clipping and spherical overlaps.
+**Amended 24 Dec 2026 by the stack-wide [backend rules](../backends.md).** Weights are built outside JAX when they can be, and applied in NumPy or JAX. A fill that runs once per field may stay on SciPy, inside functax, with no plan to replace it. Rust means an existing Rust-backed Python package used as an optional engine, not crates of our own. JAX still builds the weights when their settings are learned or the points move.
+
+**First decided (4 Nov 2026), kept for the record.** Every apply runs in JAX. The fit may use NumPy and SciPy until a JAX or Rust replacement exists. Rust is for host-side graph building: k-d trees, triangulations, polygon clipping and spherical overlaps.
 
 - **For Rust at fit:** fast, no Python loops, and the fit is host-side anyway, so nothing traceable is lost. PyO3 and maturin ship it inside wheels.
 - **Against:** per-platform wheels and a Rust toolchain in CI, and contributors need Rust. SciPy already covers trees and Delaunay well.
