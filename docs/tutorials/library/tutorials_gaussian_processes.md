@@ -108,7 +108,7 @@ L3  ✓ verb         model      │   │   │   ├── 4.1  Conditioning by
 L3  ✓ noun         structure  │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
 L3  ✓ noun         structure  │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
 L2    adverb                  │   │   ├── 5  Spectral
-L3  ○ verb         setup      │   │   │   ├── 5.1  The periodic grid: solve by FFT
+L3  ✓ verb         setup      │   │   │   ├── 5.1  The periodic grid: solve by FFT
 L3  ✓ noun         structure  │   │   │   ├── 5.2  Spectral mixtures, fitted to data
 L3  ✓ noun         setup      │   │   │   └── 5.3  Composed: 2-D grids, products, sums  ★
 L2    adverb                  │   │   └── 6  State space
@@ -291,7 +291,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 5.1 | The periodic grid: solve by FFT | verb | `circulant_from_symbol` (setup) | 4.7 | new, on `circulant_from_symbol` | circulant covariance, solve and log-determinant by FFT, the posterior as a filter, the error on a non-periodic grid |
+| 5.1 | The periodic grid: solve by FFT | verb | `circulant_from_symbol` (setup) | 4.7 | exists, [solve by FFT](https://jejjohnson.github.io/pyrox/gp-fft/) | circulant covariance, solve and log-determinant by FFT, the posterior as a filter, the error on a non-periodic grid |
 | 5.2 | Spectral mixtures, fitted to data | noun | `RBFFourierFeatures` (structure) | 7.5, 7.6 | exists, P `spectral_kernel_models` | a spectrum as a sum of Gaussians, initialising from a periodogram, extrapolation |
 | 5.3 ★ | Composed: 2-D grids, products, sums | noun | `circulant_from_symbol` (setup) | — | exists, [2-D grids, products, sums](https://jejjohnson.github.io/pyrox/gp-waves/) | the 2-D FFT, separable and non-separable spectra, signal plus red noise |
 
