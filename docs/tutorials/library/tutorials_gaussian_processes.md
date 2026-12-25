@@ -102,7 +102,7 @@ L2    adverb                  │   │   ├── 3  Moment
 L3  ✓ verb         model      │   │   │   ├── 3.1  The dense solve: posterior and evidence
 L3  ✓ noun         model      │   │   │   ├── 3.2  Linear observations: derivatives, boundaries, footprints
 L3  ✓ adjective    structure  │   │   │   ├── 3.3  Composed: Kronecker on a full grid
-L3  ◐ noun         structure  │   │   │   └── 3.4  Composed: sums, trend + season + space
+L3  ✓ noun         structure  │   │   │   └── 3.4  Composed: sums, trend + season + space
 L2    adverb                  │   │   ├── 4  Precision
 L3  ○ verb         model      │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
 L3  ○ noun         structure  │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
@@ -256,7 +256,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 | 3.1 | The dense solve: posterior and evidence | verb | `GPPrior` (model) | 3.2, 3.3, 3.9 | exists, P `exact_gp_regression` | conditioning by a Schur complement, data fit against complexity, known noise that differs per point; *numerics:* jitter and float32 |
 | 3.2 | Linear observations: derivatives, boundaries, footprints | noun | `GPPrior` (model) | 3.16, 3.17 | exists, [linear observations](https://jejjohnson.github.io/pyrox/gp-linear/) and P `gp_derivatives` | any linear operator, for observing and for predicting; blurred satellite pixels; sensitivities with error bars |
 | 3.3 | Composed: Kronecker on a full grid | adjective | `Kronecker` (structure) | 4.1, 4.5 | exists, [one big solve becomes two small ones](https://jejjohnson.github.io/pyrox/gp-grid/) | Roth's lemma, two small eigendecompositions, the evidence; what one missing reading breaks, and how to patch it |
-| 3.4 | Composed: sums, trend + season + space | noun | `Kronecker` (structure) | 4.3, 4.4 | port, gaussx `structured_gp` + new | additive models, reading one component, a sum of two Kronecker products |
+| 3.4 | Composed: sums, trend + season + space | noun | `SumOfKroneckers` (structure) | 4.3, 4.4 | exists, [trend + season + space](https://jejjohnson.github.io/pyrox/gp-sums/) | additive models, reading one component, a sum of two Kronecker products |
 
 (tutorials-gp-pyrox-4)=
 #### 4 · Precision
