@@ -106,7 +106,7 @@ L3  ✓ noun         structure  │   │   │   └── 3.4  Composed: sums,
 L2    adverb                  │   │   ├── 4  Precision
 L3  ○ verb         model      │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
 L3  ✓ noun         structure  │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
-L3  ○ noun         structure  │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
+L3  ✓ noun         structure  │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
 L2    adverb                  │   │   ├── 5  Spectral
 L3  ○ verb         setup      │   │   │   ├── 5.1  The periodic grid: solve by FFT
 L3  ✓ noun         structure  │   │   │   ├── 5.2  Spectral mixtures, fitted to data
@@ -275,7 +275,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 | --- | --- | --- | --- | --- | --- | --- |
 | 4.1 | Conditioning by adding: a Markov chain | verb | `MultivariateNormalPrecision` (model) | — | new, on `MultivariateNormalPrecision`, `selected_inverse` | a tridiagonal $\gmat{\Lambda}$, fusing by addition, slicing $\gmat{\Lambda}$ to condition, marginal variances by selected inversion |
 | 4.2 | Areal GMRFs: CAR, ICAR, BYM2 | noun | `CAR` (structure) | — | exists, [areas](https://jejjohnson.github.io/pyrox/gp-areas/) | neighbourhood precisions, smoothing between regions, intrinsic fields and their constraints |
-| 4.3 ★ | Composed: space $\otimes$ time, stacked fields | noun | `pyrox_lgm.Kronecker` (structure) | — | new, on `pyrox_lgm.Kronecker` | a Kronecker product of sparse precisions, two fields observed as a sum, fill-in |
+| 4.3 ★ | Composed: space $\otimes$ time, stacked fields | noun | `pyrox_lgm.Kronecker` (structure) | — | exists, [space × time](https://jejjohnson.github.io/pyrox/gp-spacetime/) | a Kronecker product of sparse precisions, two fields observed as a sum, fill-in |
 
 (tutorials-gp-pyrox-5)=
 #### 5 · Spectral
