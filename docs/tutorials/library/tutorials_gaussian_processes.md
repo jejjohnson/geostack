@@ -104,7 +104,7 @@ L3  ✓ noun         model      │   │   │   ├── 3.2  Linear observat
 L3  ✓ adjective    structure  │   │   │   ├── 3.3  Composed: Kronecker on a full grid
 L3  ✓ noun         structure  │   │   │   └── 3.4  Composed: sums, trend + season + space
 L2    adverb                  │   │   ├── 4  Precision
-L3  ○ verb         model      │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
+L3  ✓ verb         model      │   │   │   ├── 4.1  Conditioning by adding: a Markov chain
 L3  ✓ noun         structure  │   │   │   ├── 4.2  Areal GMRFs: CAR, ICAR, BYM2
 L3  ✓ noun         structure  │   │   │   └── 4.3  Composed: space ⊗ time, stacked fields  ★
 L2    adverb                  │   │   ├── 5  Spectral
@@ -273,7 +273,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4.1 | Conditioning by adding: a Markov chain | verb | `MultivariateNormalPrecision` (model) | — | new, on `MultivariateNormalPrecision`, `selected_inverse` | a tridiagonal $\gmat{\Lambda}$, fusing by addition, slicing $\gmat{\Lambda}$ to condition, marginal variances by selected inversion |
+| 4.1 | Conditioning by adding: a Markov chain | verb | `MultivariateNormalPrecision` (model) | — | exists, [a Markov chain](https://jejjohnson.github.io/pyrox/gp-chain/) | a tridiagonal $\gmat{\Lambda}$, fusing by addition, slicing $\gmat{\Lambda}$ to condition, marginal variances by selected inversion |
 | 4.2 | Areal GMRFs: CAR, ICAR, BYM2 | noun | `CAR` (structure) | — | exists, [areas](https://jejjohnson.github.io/pyrox/gp-areas/) | neighbourhood precisions, smoothing between regions, intrinsic fields and their constraints |
 | 4.3 ★ | Composed: space $\otimes$ time, stacked fields | noun | `pyrox_lgm.Kronecker` (structure) | — | exists, [space × time](https://jejjohnson.github.io/pyrox/gp-spacetime/) | a Kronecker product of sparse precisions, two fields observed as a sum, fill-in |
 
