@@ -36936,8 +36936,8 @@ packages:
 - pypi: ./references/geoml/pyrox/packages/pyrox-gauss
   name: pyrox-gauss
   requires_dist:
-  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
+  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-infer
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-linalg
   - numpyro>=0.21
   - jax>=0.10.1
   - equinox>=0.13.8
@@ -36950,8 +36950,8 @@ packages:
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
   - argminax @ git+https://github.com/jejjohnson/argminax.git@v0.1.2
-  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
+  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-infer
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-linalg
   - integrix @ git+https://github.com/jejjohnson/integrix.git@v0.0.18
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.24
@@ -36970,8 +36970,8 @@ packages:
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
   - einx>=0.4.3
-  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
+  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-infer
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-linalg
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.24
   - matfree>=0.6.0
@@ -36985,7 +36985,7 @@ packages:
   name: pyrox-nn
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-linalg
   - kernellib @ git+https://github.com/jejjohnson/kernellib.git@v0.0.24
   - lineax>=0.1.1
   - geonnax @ git+https://github.com/jejjohnson/geonnax.git@v0.2.0
@@ -37007,8 +37007,8 @@ packages:
   name: pyrox-ssm
   requires_dist:
   - pyrox @ ./references/geoml/pyrox/packages/pyrox
-  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-infer
-  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-v0.10.0#subdirectory=packages/gaussx-linalg
+  - gaussx-infer @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-infer
+  - gaussx-linalg @ git+https://github.com/jejjohnson/gaussx.git@gaussx-infer-v0.11.3#subdirectory=packages/gaussx-linalg
   - pyrox-gauss @ ./references/geoml/pyrox/packages/pyrox-gauss
   - equinox>=0.13.8
   - lineax>=0.1.1

@@ -632,6 +632,7 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
     "StudentTLikelihood": _GP_LIKELIHOOD,
     "Constant": _GP_KERNEL,
     "Cosine": _GP_KERNEL,
+    "DerivativeIndexed": _GP_KERNEL,
     "Matern": _GP_KERNEL,
     "Periodic": _GP_KERNEL,
     "Polynomial": _GP_KERNEL,

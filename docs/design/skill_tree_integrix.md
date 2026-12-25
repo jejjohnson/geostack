@@ -58,8 +58,8 @@ Each unit is a listed skill, because a caller asks for one without mentioning th
 | sesmax-core | 6 | 0 | 6 |
 | gridax | 4 | 0 | 4 |
 | plumax | 3 | 0 | 3 |
+| pyrox-xtreme | 2 | 2 | 0 |
 | pyrox-gp | 1 | 1 | 0 |
-| pyrox-xtreme | 1 | 1 | 0 |
 | sesmax-experiment | 1 | 0 | 1 |
 | vardax | 1 | 0 | 1 |
 <!-- shelf:uses:end -->
@@ -76,8 +76,8 @@ Each unit is a listed skill, because a caller asks for one without mentioning th
 | sesmax-core | Marches |  |
 | gridax | Marches |  |
 | plumax | Marches |  |
+| pyrox-xtreme | none | Integrals (2) |
 | pyrox-gp | none | Integrals (1) |
-| pyrox-xtreme | none | Integrals (1) |
 | sesmax-experiment | none | Marches (1) |
 | vardax | none | Marches (1) |
 <!-- shelf:cards:end -->

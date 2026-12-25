@@ -17,7 +17,7 @@ This page is the GeoML layer. It may import GeoNumerics, GeoStack.
 
 <!-- upstream -->
 
-Listed at geonnax 0.2.0, kernellib 0.0.24, filterax 0.0.10, vardax 0.5.1, gauss-flows-maps 0.3.1, gauss-flows-models 0.3.2, pyrox 0.3.3, pyrox-gp 0.4.2, pyrox-lgm 0.2.2, pyrox-nn 0.3.2, pyrox-ssm 0.2.5, pyrox-gauss 0.1.2, pyrox-xtreme 0.0.5, manipy-jax 0.1.1, rbig 0.1.16.
+Listed at geonnax 0.2.0, kernellib 0.0.24, filterax 0.0.10, vardax 0.5.1, gauss-flows-maps 0.3.1, gauss-flows-models 0.3.2, pyrox 0.3.3, pyrox-gp 0.4.4, pyrox-lgm 0.2.3, pyrox-nn 0.3.3, pyrox-ssm 0.2.6, pyrox-gauss 0.1.3, pyrox-xtreme 0.0.6, manipy-jax 0.1.1, rbig 0.1.16.
 
 ## Upstream: `geonnax`
 
@@ -672,6 +672,7 @@ Gaussian processes for pyrox.
 | `DecoupledInducingFeatures` | class | Decoupled mean / covariance inducing-feature bases (Cheng & Boots 2017). |
 | `DecoupledPathwiseSampler` | class | Sparse/decoupled pathwise sampler with RFF prior + inducing update. |
 | `DeltaGuide` | class | Point-mass (MAP-style) variational posterior over inducing values. |
+| `DerivativeIndexed` | class | Joint covariance of $f$ and its partials, for a kernel with priors. |
 | `DistLikelihood` | class | Re-exported from `pyrox`. |
 | `ExpectationPropagation` | class | Parallel expectation propagation (Minka 2001) with damping. |
 | `FourierInducingFeatures` | class | VFF — Variational Fourier inducing features on $[-L, L]^D$. |
@@ -720,6 +721,8 @@ Gaussian processes for pyrox.
 | `bbmm_solver` | function | BBMM with a low-rank preconditioner (pyrox#557). |
 | `collapsed_lfr_log_prob` | function | Log-likelihood with the linear decoder marginalized analytically. |
 | `decoder_posterior` | function | Closed-form matrix-normal posterior over the decoder. |
+| `derivative_mean` | function | Lift a mean $m(x)$ to rows ``[x, i]``. |
+| `derivative_noise` | function | Noise variance of each row of `kernellib.derivative_inputs`. |
 | `funk_hecke_coefficients` | function | Deprecated: use `kernellib.funk_hecke_coefficients` on a frozen kernel. |
 | `gp_factor` | function | Register the collapsed GP log marginal likelihood with NumPyro. |
 | `gp_laplace_factor` | function | Register the Laplace approximate GP evidence with NumPyro. |
@@ -874,6 +877,7 @@ State-space models for pyrox.
 | `ConditionedNonlinearGaussianSSM` | class | A `NonlinearGaussianSSMPrior` conditioned on observations. |
 | `ConditionedSharedPlusSiteMarkovGP` | class | A `SharedPlusSiteMarkovGPPrior` conditioned on its observations. |
 | `ConditionedSparseMarkovGP` | class | Sparse Markov GP fitted to a guide. |
+| `ConditionedWindowedMarkovGP` | class | A `WindowedMarkovGPPrior` conditioned on averages. |
 | `ConstantSDE` | class | Re-exported from `gaussx_infer`. |
 | `CosineSDE` | class | Re-exported from `gaussx_infer`. |
 | `ExpectationPropagationMarkov` | class | Parallel Expectation Propagation for `MarkovGPPrior`. |
@@ -894,6 +898,7 @@ State-space models for pyrox.
 | `SharedPlusSiteMarkovGPPrior` | class | A shared GP plus one independent GP per site, on a merged time grid. |
 | `SparseMarkovGPPrior` | class | Sparse variational GP prior over an SDE kernel and inducing time grid. |
 | `SumSDE` | class | Re-exported from `gaussx_infer`. |
+| `WindowedMarkovGPPrior` | class | Temporal GP prior observed through averages over time windows. |
 | `lgssm_factor` | function | Register a linear-Gaussian SSM's log marginal as a NumPyro factor. |
 | `markov_gp_factor` | function | Register the collapsed Markov-GP marginal log-likelihood with NumPyro. |
 | `markov_gp_from_innovations` | function | Latent path of a Markov GP from whitened innovations, in linear time. |
@@ -908,6 +913,7 @@ State-space models for pyrox.
 | `shared_plus_site_factor` | function | Register the log marginal of a shared GP plus one GP per site. |
 | `sparse_markov_elbo` | function | Sparse variational ELBO for `SparseMarkovGPPrior`. |
 | `sparse_markov_factor` | function | Register `sparse_markov_elbo` as a NumPyro factor site. |
+| `windowed_markov_gp_factor` | function | Register the log marginal of averaged observations with NumPyro. |
 
 ## Upstream: `pyrox-gauss`
 
@@ -1021,6 +1027,7 @@ Extreme-value and point-process models in NumPyro.
 | `integrate_log_intensity` | function | Compute :math:`\int_{t_0}^{t_1} \exp(\log\lambda(s))\, ds`. |
 | `integrate_log_intensity_spatial` | function | Compute :math:`\int_D \exp(\log\lambda(s))\, ds`. |
 | `integrate_log_intensity_spatiotemporal` | function | Compute :math:`\int_{t_0}^{t_1} \int_D \exp(\log\lambda(s, t))\, ds\, dt`. |
+| `pad_events` | function | Observed times as a padded buffer: sorted, from the origin, padded at T. |
 | `time_varying_marks` | function | Wrap a time → Distribution callable into the full signature. |
 | `time_varying_retention` | function | Wrap a pure function of time into the full retention signature. |
 
@@ -1094,6 +1101,7 @@ Extreme-value and point-process models in NumPyro.
 | `ipp_intensity` | function | Pointwise intensity ``λ(t) = exp(log_intensity_fn(t))``. |
 | `ipp_inter_event_log_prob` | function | Log density of the next-event delay ``τ`` given last event at ``s``. |
 | `ipp_log_prob` | function | Log-likelihood of an observed IPP event sequence. |
+| `ipp_mean_residual_life` | function | Expected wait from ``given_time`` until the next event. |
 | `ipp_predict_count` | function | Expected count :math:`\Lambda(end) - \Lambda(start)` on ``[start, end]``. |
 | `ipp_sample_inversion` | function | Exact inversion sampling when :math:`\Lambda^{-1}` is available. |
 | `ipp_sample_thinning` | function | Sample via Lewis–Shedler thinning with a static buffer. |
@@ -1112,6 +1120,7 @@ Extreme-value and point-process models in NumPyro.
 | `ipp_spatiotemporal_sample_thinning` | function | Lewis–Shedler thinning on ``D × [t_0, t_1)``. |
 | `ipp_survival` | function | :math:`S(t\|s) = \exp(-[\Lambda(t) - \Lambda(s)])` for ``t >= s``. |
 | `ks_statistic_exp1` | function | Two-sided Kolmogorov–Smirnov statistic against ``Exp(1)``. |
+| `log_mean_retention` | function | Log of the retention averaged over a positive mark, in log space. |
 | `marks_log_prob` | function | Sum of ``log f(mᵢ \| tᵢ, Hᵢ)`` over real events. |
 | `mmpp_forward_filter` | function | Log-likelihood of thinned MMPP events and the filtered state at ``T``. |
 | `mmpp_no_event_log_prob` | function | Log-probability of no event in the next ``horizon``: ``log π exp(τ (G − Λ)) 1``. |
