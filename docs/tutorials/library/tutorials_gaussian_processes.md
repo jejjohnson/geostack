@@ -114,7 +114,7 @@ L3  ✓ noun         setup      │   │   │   └── 5.3  Composed: 2-D g
 L2    adverb                  │   │   └── 6  State space
 L3  ✓ verb         model      │   │       ├── 6.1  Matérn as an SDE: Kalman filter and streaming
 L3  ✓ verb         model      │   │       ├── 6.2  Training through the filter
-L3  ○ noun                    │   │       ├── 6.3  Composed: space–time, changepoints  ⚒
+L3  ✓ noun         model      │   │       ├── 6.3  Composed: space–time, changepoints  ⚒
 L3  ✓ noun         model      │   │       └── 6.4  Composed: many sites, shared and local
                               │   └── ACROSS THE FORMS
 L2    mixed                   │       └── 7  What the forms share
@@ -312,7 +312,7 @@ In the equations, $\mat{A} = \mat{K}_{XX} + \sigma_\varepsilon^2 \mat{I}$ is the
 | --- | --- | --- | --- | --- | --- | --- |
 | 6.1 | Matérn as an SDE: Kalman filter and streaming | verb | `MarkovGPPrior` (model) | 8.6, 8.7, 8.9, 8.33 | exists, [Kalman, streaming](https://jejjohnson.github.io/pyrox/gp-stream/), P `ssm/markov_gp_sde_kernels`, P `ssm/markov_gp_kalman` | companion-form SDEs, the filter and the smoother, irregular times, filter-only updates as data arrive |
 | 6.2 | Training through the filter | verb | `MarkovGPPrior` (model) | 8.10 | exists, P `ssm/markov_gp_training` | gradients of the evidence, one compiled pass; *numerics:* gradients through a long scan |
-| 6.3 ⚒ | Composed: space–time, changepoints | noun | — | 8.28, 8.31, 8.34 | new | one state per place, additive temporal models, a change in kernel at an unknown time |
+| 6.3 ⚒ | Composed: space–time, changepoints | noun | `LinearGaussianSSMPrior` (model) | 8.28, 8.31, 8.34 | exists, [space and time](https://jejjohnson.github.io/pyrox/gp-coast/) | one state per place, a field that travels, seas stacked in one state, the day of a jump from one walk back |
 | 6.4 | Composed: many sites, shared and local | noun | `MarkovGPSitesPrior` (model) | 8.32 | exists, P `ssm/ssm_hierarchical_sites`, P `ssm/ssm_shared_plus_site`, P `ssm/ssm_spatial_hierarchical` | a regional state plus one per site, what sharing buys a short record |
 
 (tutorials-gp-pyrox-7)=
