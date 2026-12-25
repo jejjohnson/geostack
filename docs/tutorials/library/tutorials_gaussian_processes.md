@@ -127,7 +127,7 @@ L3  ◐ verb         strategy   │   │       ├── 8.1  Preconditioned CG
 L3  ✓ verb         model      │   │       ├── 8.2  Pathwise samples: one solve per draw
 L3  ◐ verb         setup      │   │       ├── 8.3  Predicting: caches and stochastic variances
 L3  ✓ noun         model      │   │       ├── 8.4  A grid with holes: latent Kronecker  ★
-L3  ○ adverb                  │   │       ├── 8.5  Beyond CG: stochastic dual descent  ★ ⚒
+L3  ✓ adverb       strategy   │   │       ├── 8.5  Beyond CG: stochastic dual descent  ★
 L3  ○ adverb       strategy   │   │       └── 8.6  Stopping early: the solver's error as uncertainty  ★ ⚒
                               │   ├── APPROXIMATE THE MODEL
 L2    noun                    │   │   └── 9  A simpler prior
@@ -355,7 +355,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 8.2 | Pathwise samples: one solve per draw | verb | `PathwiseSampler` (model) | 9.1, 9.2 | exists, P `gp_pathwise`, P `gp_pathwise_numpyro` | Matheron's rule at scale, a random-feature prior draw, a function you can evaluate anywhere |
 | 8.3 | Predicting: caches and stochastic variances | verb | `build_prediction_cache` (setup) | 3.4 | port, gaussx `love_crossval` + new, on `build_prediction_cache`, `predictive_variance_spv` | solve once and reuse it, LOVE and its error bound, variances by probes |
 | 8.4 ★ | A grid with holes: latent Kronecker | noun | `KroneckerGPPrior` (model) | — | exists, [a grid with holes](https://jejjohnson.github.io/pyrox/gp-holes/) | a full grid in the prior and gaps in the data, products through the mask, the gap fraction where it stops paying |
-| 8.5 ★ ⚒ | Beyond CG: stochastic dual descent | adverb | — | 5.16 | new | random rows, momentum and averaging, a good mean long before convergence |
+| 8.5 ★ | Beyond CG: stochastic dual descent | adverb | `StochasticDualDescentSolver` (strategy) | 5.16 | exists, [stochastic dual descent](https://jejjohnson.github.io/pyrox/gp-sdd/) | random rows, a step length from a few batches, momentum and averaging, a good mean long before convergence |
 | 8.6 ★ ⚒ | Stopping early: the solver's error as uncertainty | adverb | `BayesCGSolver` (strategy) | — | new, on `BayesCGSolver` | a variance that counts the solver's error, choosing a budget |
 
 (tutorials-gp-pyrox-9)=
