@@ -811,6 +811,286 @@ Readers for Earth-observation data products.
 | `ProductReader` | class | ABC for product readers: each one a lazy `geoarray.RasterSource`. |
 | `stack` | function | Stack readers' bands on the grid of ``readers[like]``. |
 
+### `geoproducts.carbonmapper`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ALL_PLUME_PRODUCTS` | constant | `(CMRasterProduct(key='plume.tif', family=<CMProductFamily...` |
+| `ALL_PRODUCTS` | constant | `(CMRasterProduct(key='plume.tif', family=<CMProductFamily...` |
+| `CARBONMAPPER_INSTRUMENTS` | constant | `{'emi': 'EMIT', 'tan': 'Tanager-1', 'ang': 'AVIRIS-NG', '...` |
+| `CARBONMAPPER_PLUME_PARAMS` | constant | `['ch4_fluxrate', 'ch4_fluxrate_std', 'geometry', 'lon', '...` |
+| `CMAPIError` | class | Base for everything raised by :mod:`api_queries`. |
+| `CMCollectionSpec` | class | The ``(gas, cmf_type, version)`` triple naming a processing run. |
+| `CMImageRaster` | class | L2B scene exposed as lazy `geoarray.RasterSource` rasters. |
+| `CMPlumeImage` | class | Per-plume L3A bundle — **outline polygon + L2B tile bridge**. |
+| `CMPlumeNotFound` | class | Raised by :func:`get_plume` when the plume is unknown to CM. |
+| `CMProduct` | class | One Carbon Mapper product: an asset key within a family. |
+| `CMProductFamily` | class | Which collection family a product's assets live in. |
+| `CMProductNotSelected` | class | A product was requested from a bundle that didn't select it. |
+| `CMQuicklookProduct` | class | A non-georeferenced PNG quicklook → raw ``bytes``. |
+| `CMRasterProduct` | class | A georeferenced raster product (GeoTIFF) → a lazy `geoarray.RasterSource`. |
+| `CMRawPlume` | class | Unified Carbon Mapper plume model. |
+| `CMSceneNotPublished` | class | Raised when STAC has no L2B item for a given ``scene_id``. |
+| `CMSource` | class | Typed view of a Carbon Mapper source (cluster of plumes). |
+| `CMSourceNotFound` | class | Raised by :func:`get_source` when the source name is unknown. |
+| `CMSourceRaster` | class | Lazy binary-mask raster of Carbon Mapper sources on a target grid. |
+| `CMTextProduct` | class | A plain-text sidecar (``uas.txt``) → ``str``. |
+| `CMTileItem` | class | Lightweight Carbon Mapper L2B STAC item. |
+| `CMVectorProduct` | class | A GeoJSON vector product → shapely geometry (EPSG:4326). |
+| `CM_INSTRUMENT_TO_SATELLITE` | constant | `{'tan': 'Tanager1', 'ang': 'AVIRISNG', 'av3': 'AVIRIS3', ...` |
+| `CM_L2B_BANDS` | constant | `('cmf', 'cmf-unortho', 'uncertainty', 'uncertainty-unorth...` |
+| `CM_PLUME_IMAGE_ASSETS` | constant | `('plume.tif', 'plume-concentrations.tif', 'plume-outline....` |
+| `CarbonMapperConfig` | class | Simple credentials and configuration container for the Carbon Mapper API. |
+| `Collection` | class | Active CH4 Carbon Mapper collection identifiers. |
+| `DEFAULT_L2B_COLLECTION` | constant | `'l2b-ch4-mfa-v3a'` |
+| `DEFAULT_L2B_RGB_COLLECTION` | constant | `'l2b-rgb-v3a'` |
+| `DEFAULT_PLUME_PRODUCTS` | constant | `(CMRasterProduct(key='plume.tif', family=<CMProductFamily...` |
+| `DEFAULT_SCENE_PRODUCTS` | constant | `(CMRasterProduct(key='cmf.tif', family=<CMProductFamily.L...` |
+| `Gas` | class | Gas species in the Carbon Mapper catalog. |
+| `Instrument` | class | Carbon Mapper instrument short codes. |
+| `decompose_wind` | function | Convert wind speed + meteorological direction to (u, v) components. |
+| `download_asset` | function | Download a raster asset (GeoTIFF or PNG) by its storage key. |
+| `download_plume_assets` | function | Download all available raster assets for a single plume. |
+| `export_plumes_to_geojson` | function | Convert a list of plume dicts into a GeoJSON FeatureCollection and write to *output*. |
+| `get_plume` | function | Fetch a single plume by its CM ``plume_id``. |
+| `get_plume_by_id` | function | Get a single plume by its UUID or colloquial name. |
+| `get_plume_context` | function | Single-call fetch of a plume plus its parent tile and source. |
+| `get_plumes_annotated` | function | Fetch annotated plumes with emissions, wind, and image URLs. |
+| `get_plumes_csv` | function | Download plume data as CSV text. |
+| `get_scenes` | function | List observation scenes (satellite or aircraft flight strips). |
+| `get_source` | function | Fetch a single Carbon Mapper source by its canonical name. |
+| `get_source_for_plume` | function | Resolve a plume to its attributed Carbon Mapper source. |
+| `get_sources` | function | Fetch emission sources (clusters of plumes at a location). |
+| `get_tile` | function | Fetch a single L2B STAC item by ``scene_id``. |
+| `get_tile_for_plume` | function | Resolve a plume to its parent L2B STAC item. |
+| `list_plumes` | function | Materialised list of plumes matching filters. |
+| `list_plumes_for_source` | function | All plumes attributed to a Carbon Mapper source. |
+| `list_plumes_for_tile` | function | All plumes attributed to a given L2B scene. |
+| `list_sources` | function | List Carbon Mapper sources matching filters. |
+| `list_tiles` | function | Materialised list of L2B STAC items matching filters. |
+| `list_tiles_for_source` | function | All distinct parent L2B tiles touched by a source's plumes. |
+| `obtain_token` | function | Exchange credentials for a JWT access/refresh token pair. |
+| `paginate_plumes` | function | Auto-paginate through the annotated plumes endpoint. |
+| `product_for_key` | function | Look up a registry product by asset key (and family for the ambiguous ``rgb.tif``). |
+| `rasterize_sources` | function | Rasterize source points onto a target grid as a binary mask. |
+| `rasterize_sources_like` | function | Rasterize sources onto the grid of an existing raster. |
+| `refresh_token` | function | Refresh an expired access token using a refresh token. |
+| `stac_get_catalog` | function | Get the STAC root catalog with links to all collections. |
+| `stac_get_collection` | function | Get metadata for a single collection. |
+| `stac_get_items` | function | Get items from a STAC collection (OGC API Features compliant). |
+| `stac_list_collections` | function | List all STAC collections with their metadata. |
+| `stac_search` | function | Cross-collection STAC item search. |
+
+### `geoproducts.carbonmapper.api_queries`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BBox` | function | Re-exported from `builtins`. |
+| `DEFAULT_L2B_COLLECTION` | constant | `'l2b-ch4-mfa-v3a'` |
+
+### `geoproducts.carbonmapper.rasters`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BBox` | function | Re-exported from `builtins`. |
+| `DEFAULT_L2B_CH4_COLLECTION_CANDIDATES` | constant | `('l2b-ch4-mfa-v3e', 'l2b-ch4-mfa-v3d', 'l2b-ch4-mfa-v3c',...` |
+| `DEFAULT_L2B_RGB_COLLECTION` | constant | `'l2b-rgb-v3a'` |
+| `DEFAULT_L2B_RGB_COLLECTION_CANDIDATES` | constant | `('l2b-rgb-v3e', 'l2b-rgb-v3d', 'l2b-rgb-v3c', 'l2b-rgb-v3a')` |
+| `l2b_collection_candidates_for_spec` | function | L2B collection ids to probe for a plume, in probe order. |
+| `rgb_collection_candidates_for_spec` | function | L2B RGB sibling collection ids to probe, in the same version order as :func:`l2b_collection_candidates_for_spec` (RGB is not gas-typed). |
+
+### `geoproducts.emit`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ANGLES` | constant | `(('solar_zenith', 'to-sun zenith'), ('solar_azimuth', 'to...` |
+| `FILL_VALUE` | constant | `-9999.0` |
+| `open_l1b` | function | Open an EMIT L1B radiance granule lazily, as an xarray ``Dataset``. |
+| `read_l1b` | function | Read an EMIT L1B radiance granule as a ``GeoSwath["band row col"]``. |
+
+### `geoproducts.goes`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BANDS` | constant | `({'name': 'C01', 'band': '1', 'wavelength_um': '0.47', 'r...` |
+| `Calibration` | function | Re-exported from `typing`. |
+| `DayCloudPhase` | function | CIRA day cloud phase distinction (C13 BT, C02, C05). |
+| `FireTemperature` | function | CIRA fire temperature (C07 BT, C06, C05). |
+| `L2Reader` | class | GOES-R ABI L2 product reader: chosen variables as bands. |
+| `MaskClouds` | function | Cloud mask from the L2 clear sky mask (ACM), ``True`` = cloudy. |
+| `NDVI` | function | NDVI from ABI reflectance: ``red="C02"``, ``nir="C03"``. |
+| `NaturalColor` | function | CIRA day land cloud "natural colour" (C05, C03, C02). |
+| `ParallaxCorrect` | function | Geostationary parallax correction from a GOES-R viewpoint. |
+| `QualityReader` | class | The ``DQF`` data-quality flags of an ABI file, as unsigned integers. |
+| `Reader` | class | GOES-R ABI L1b radiance reader (one channel, one scan). |
+| `SyntheticGreen` | function | The CIMSS synthetic green band, ``0.45 C02 + 0.10 C03 + 0.45 C01``. |
+| `TrueColor` | function | True colour (C02, synthetic green, C01), gamma 2.2. |
+
+### `geoproducts.goes.aws`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ABIFile` | class | One ABI object in a NOAA bucket, with its file-name fields parsed. |
+| `bucket` | function | The NOAA bucket of a GOES-R satellite (``"G19"`` / ``19`` → ``noaa-goes19``). |
+| `download` | function | Download one ABI object into the directory ``dest``. |
+| `list_files` | function | List the ABI files whose scan starts in ``[start, end)``. |
+| `parse_key` | function | Parse an ABI object key (or bare file name). |
+| `url` | function | Public HTTPS URL of ``key`` in ``satellite``'s bucket. |
+
+### `geoproducts.goes.constants`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ACM_CLEAR` | constant | `0` |
+| `ACM_CLOUDY` | constant | `3` |
+| `ACM_PROBABLY_CLEAR` | constant | `1` |
+| `ACM_PROBABLY_CLOUDY` | constant | `2` |
+| `BCM_CLEAR` | constant | `0` |
+| `BCM_CLOUDY` | constant | `1` |
+| `CHANNELS` | constant | `('C01', 'C02', 'C03', 'C04', 'C05', 'C06', 'C07', 'C08', ...` |
+| `DQF_CONDITIONALLY_USABLE` | constant | `1` |
+| `DQF_FILL` | constant | `255` |
+| `DQF_FLAGS` | constant | `{0: 'good', 1: 'conditionally_usable', 2: 'out_of_range',...` |
+| `DQF_FOCAL_PLANE_TEMPERATURE_EXCEEDED` | constant | `4` |
+| `DQF_GOOD` | constant | `0` |
+| `DQF_NO_VALUE` | constant | `3` |
+| `DQF_OUT_OF_RANGE` | constant | `2` |
+| `EMISSIVE_CHANNELS` | constant | `('C07', 'C08', 'C09', 'C10', 'C11', 'C12', 'C13', 'C14', ...` |
+| `GOES_EAST_LON_DEG` | constant | `-75.2` |
+| `GOES_WEST_LON_DEG` | constant | `-137.0` |
+| `L2_DEFAULT_VARIABLES` | constant | `{'ACM': ('BCM', 'ACM'), 'FDC': ('Mask',), 'LST': ('LST',)...` |
+| `REFLECTIVE_CHANNELS` | constant | `('C01', 'C02', 'C03', 'C04', 'C05', 'C06')` |
+| `SATELLITE_HEIGHT_M` | constant | `35786023.0` |
+| `SYNTHETIC_GREEN_WEIGHTS` | constant | `{'C02': 0.45, 'C03': 0.1, 'C01': 0.45}` |
+
+### `geoproducts.goes.l2`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `product_code` | function | The L2 product code of a file name: ``"ACM"``, ``"MCMIP"``, ``"ACHA2KM"``. |
+
+### `geoproducts.goes.presets`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Recipe` | function | A ``gz.viz.RGBRecipe`` for one of :data:`goes.recipes.RECIPES`. |
+
+### `geoproducts.goes.recipes`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `DAY_CLOUD_PHASE` | constant | `Recipe(name='day_cloud_phase', red='C13', green='C02', bl...` |
+| `FIRE_TEMPERATURE` | constant | `Recipe(name='fire_temperature', red='C07', green='C06', b...` |
+| `NATURAL_COLOR` | constant | `Recipe(name='natural_color', red='C05', green='C03', blue...` |
+| `RECIPES` | constant | `{'true_color': Recipe(name='true_color', red='C02', green...` |
+| `Recipe` | class | One RGB recipe: per-channel expression, stretch and gamma. |
+| `TRUE_COLOR` | constant | `Recipe(name='true_color', red='C02', green='0.45 * C02 + ...` |
+
+### `geoproducts.himawari`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BANDS` | constant | `({'name': 'B01', 'band': '1', 'wavelength_um': '0.47', 'r...` |
+| `DayCloudPhase` | function | Day cloud phase distinction (B13 BT, B03, B05). |
+| `FireTemperature` | function | Fire temperature (B07 BT, B06, B05). |
+| `HSDHeader` | class | The decoded header fields of one HSD segment. |
+| `HybridGreen` | function | The hybrid green band, ``(1 - f) · B02 + f · B04``. |
+| `L2Reader` | class | NOAA AHI L2 full-disk cloud product reader: chosen variables as bands. |
+| `MaskClouds` | function | Cloud mask from the NOAA L2 cloud mask (``CMSK``), ``True`` = cloudy. |
+| `NDVI` | function | NDVI from AHI reflectance: ``red="B03"``, ``nir="B04"``. |
+| `NaturalColor` | function | Day land cloud "natural colour" (B05, B04, B03). |
+| `ParallaxCorrect` | function | Geostationary parallax correction from the Himawari viewpoint (140.7°E). |
+| `Reader` | class | Himawari-8 / -9 AHI L1b reader (one band, one scan, any segments). |
+| `TrueColor` | function | True colour (B03, hybrid green, B01), gamma 2.2. |
+| `read_header` | function | Decode the header of an HSD segment (``.DAT`` or ``.DAT.bz2``). |
+
+### `geoproducts.himawari.aws`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `L2File` | class | One NOAA AHI L2 object, with its file-name fields parsed. |
+| `Sector` | function | Re-exported from `typing`. |
+| `Segment` | class | One L1b HSD segment in a NOAA bucket, with its file-name fields parsed. |
+| `bucket` | function | The NOAA bucket of a Himawari satellite (``"H09"`` / ``9`` → ``noaa-himawari9``). |
+| `download` | function | Download one object into the directory ``dest``. |
+| `list_l2` | function | List NOAA AHI L2 full-disk files whose scan starts in ``[start, end)``. |
+| `list_segments` | function | List the L1b HSD segments of the 10-minute slots overlapping ``[start, end)``. |
+| `parse_key` | function | Parse an L1b segment or L2 object key (or bare file name). |
+| `url` | function | Public HTTPS URL of ``key`` in ``satellite``'s bucket. |
+
+### `geoproducts.himawari.constants`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `CHANNELS` | constant | `('B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', ...` |
+| `CLOUD_MASK_BINARY_CLEAR` | constant | `0` |
+| `CLOUD_MASK_BINARY_CLOUDY` | constant | `1` |
+| `CLOUD_MASK_CLEAR` | constant | `0` |
+| `CLOUD_MASK_CLOUDY` | constant | `3` |
+| `CLOUD_MASK_PROBABLY_CLEAR` | constant | `1` |
+| `CLOUD_MASK_PROBABLY_CLOUDY` | constant | `2` |
+| `EARTH_SEMI_MAJOR_M` | constant | `6378137.0` |
+| `EARTH_SEMI_MINOR_M` | constant | `6356752.3` |
+| `EMISSIVE_CHANNELS` | constant | `('B07', 'B08', 'B09', 'B10', 'B11', 'B12', 'B13', 'B14', ...` |
+| `FULL_DISK_GRIDS` | constant | `{0.5: (22000, 81865099, 11000.5), 1.0: (11000, 40932549, ...` |
+| `HIMAWARI_LON_DEG` | constant | `140.7` |
+| `HYBRID_GREEN_NIR_FRACTION` | constant | `0.07` |
+| `L2_DEFAULT_VARIABLES` | constant | `{'CMSK': ('CloudMaskBinary', 'CloudMask')}` |
+| `REFLECTIVE_CHANNELS` | constant | `('B01', 'B02', 'B03', 'B04', 'B05', 'B06')` |
+| `SATELLITE_HEIGHT_M` | constant | `35785863.0` |
+
+### `geoproducts.himawari.l2`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `full_disk_grid` | function | The nominal AHI full-disk fixed grid at ``resolution_km``. |
+| `product_code` | function | The product code of an AHI L2 file name: ``"CMSK"``, ``"CHGT"``, …. |
+
+### `geoproducts.himawari.presets`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `Recipe` | function | A ``gz.viz.RGBRecipe`` for one of :data:`himawari.recipes.RECIPES`. |
+
+### `geoproducts.himawari.recipes`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `DAY_CLOUD_PHASE` | constant | `Recipe(name='day_cloud_phase', red='B13', green='B03', bl...` |
+| `FIRE_TEMPERATURE` | constant | `Recipe(name='fire_temperature', red='B07', green='B06', b...` |
+| `HYBRID_GREEN` | constant | `'0.93 * B02 + 0.07 * B04'` |
+| `NATURAL_COLOR` | constant | `Recipe(name='natural_color', red='B05', green='B04', blue...` |
+| `RECIPES` | constant | `{'true_color': Recipe(name='true_color', red='B03', green...` |
+| `TRUE_COLOR` | constant | `Recipe(name='true_color', red='B03', green='0.93 * B02 + ...` |
+
+### `geoproducts.sentinel1`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `POLARISATIONS` | constant | `('VV', 'VH', 'HH', 'HV')` |
+| `S1Annotation` | class | The geometry of a Sentinel-1 GRD product, as float64 arrays. |
+| `S1Calibration` | class | The calibration and noise tables of one polarisation, at every pixel. |
+| `read_grd` | function | One polarisation of a Sentinel-1 GRD product, as arrays. |
+
+### `geoproducts.toy_sensor`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BANDS` | constant | `({'name': 'blue', 'index': '0', 'wavelength_nm': '469', '...` |
+| `CONSTANTS` | constant | `{'solar_irradiance': ({'band': 'blue', 'esun': '1997.0'},...` |
+| `NDVI` | function | Return a toy-sensor NDVI operator configured with the reference band names. |
+| `Reader` | class | Toy reference reader implementing the sensor-reader contract. |
+| `SwathReader` | class | The toy sensor's four bands in sensor geometry, read as a `GeoSwath`. |
+
+### `geoproducts.toy_sensor.constants`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BAND_BLUE` | constant | `'blue'` |
+| `BAND_GREEN` | constant | `'green'` |
+| `BAND_NIR` | constant | `'nir'` |
+| `BAND_RED` | constant | `'red'` |
+
 ## Upstream: `xrtoolz-ops`
 
 Composable operators for Earth System Data Cubes (xrops).
@@ -826,6 +1106,591 @@ Composable operators for Earth System Data Cubes (xrops).
 | `Lift` | class | ``op`` applied to each item of a cube along ``dim``; built by `lift`. |
 | `Operator` | class | ``pipekit_ops.Operator`` plus xarray ``DataTree`` dispatch. |
 | `lift` | function | Apply a geoops geometry operator per item over an xarray cube. |
+
+### `xrops.anomaly`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AddClimatology` | class | Add a climatology back to anomalies (inverse of :class:`RemoveClimatology`). |
+| `CalculateClimatology` | class | Compute a climatology grouped at ``freq`` from the time axis. |
+| `CalculateClimatologySmoothed` | class | Compute a day-of-year climatology smoothed with a rolling window. |
+| `RemoveClimatology` | class | Subtract a precomputed climatology to form anomalies. |
+| `RemoveMean` | class | Subtract the mean over ``dim`` (a cheap anomaly without a climatology). |
+| `add_climatology` | function | Add a climatology back onto ``data`` (inverse of :func:`remove_climatology`). |
+| `calculate_anomaly` | function | Convenience: compute climatology at ``freq`` and subtract it. |
+| `calculate_anomaly_smoothed` | function | Convenience: smoothed daily climatology then subtract it. |
+| `calculate_climatology` | function | Compute the climatology by grouping ``time`` at a given frequency. |
+| `calculate_climatology_season` | function | Climatology grouped by meteorological season (DJF/MAM/JJA/SON). |
+| `calculate_climatology_smoothed` | function | Daily climatology smoothed with a running mean around the year. |
+| `remove_climatology` | function | Subtract a precomputed climatology from ``data``. |
+| `remove_mean` | function | Subtract the mean over ``dims`` (per-variable, NaN-aware). |
+
+### `xrops.atm`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ColumnIntegral` | class | Integrate a variable along its vertical coordinate, by the trapezoid rule. |
+| `HypsometricHeight` | class | Geopotential height of pressure levels (hypsometric equation). |
+| `PBLHeightBulkRichardson` | class | Boundary-layer height from the bulk Richardson number. |
+| `WindComponents` | class | Eastward / northward components from speed and direction. |
+| `WindDirection` | class | Wind direction in degrees clockwise from north. |
+| `WindSpeed` | class | Horizontal wind speed ``sqrt(u² + v²)``. |
+| `column_integral` | function | Integrate ``da`` along the vertical coordinate, by the trapezoid rule. |
+| `destagger` | function | Average a face-staggered variable onto cell centres along ``dim``. |
+| `hypsometric_height` | function | Geopotential height of pressure levels from the hypsometric equation. |
+| `open_wrfout` | function | Open a ``wrfout`` file as a CF-conformant Dataset. |
+| `pbl_height_bulk_richardson` | function | Boundary-layer height from the bulk Richardson number. |
+| `wind_components` | function | Eastward / northward components from speed and direction. |
+| `wind_direction` | function | Wind direction in degrees clockwise from north. |
+| `wind_speed` | function | Horizontal wind speed ``\|V\| = sqrt(u² + v²)``. |
+| `wrf_height_agl` | function | Height above ground on mass levels. |
+| `wrf_temperature` | function | Air temperature from WRF's perturbation potential temperature. |
+| `wrf_time` | function | Time axis of a ``wrfout`` Dataset as ``datetime64[s]``. |
+| `wrf_wind` | function | Horizontal wind on mass points, earth-relative where possible. |
+
+### `xrops.atm.gas.ch4`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ApplyColumnAveragingKernel` | class | Smooth a model profile with a satellite column averaging kernel. |
+| `DryAirColumn` | class | Dry-air column number density ``N_A (p_s / g − W) / M_dry``. |
+| `MixingRatioToColumn` | class | Column number density ``Ω = N_A / (g M_dry) ∫ χ (1 − q) dp``. |
+| `apply_column_averaging_kernel` | function | Smooth a model profile with a satellite column averaging kernel. |
+| `column_mass_to_delta_vmr` | function | Column mass enhancement → volume-mixing-ratio enhancement. |
+| `dry_air_column` | function | Dry-air column number density from surface pressure. |
+| `mixing_ratio_to_column` | function | Column number density of a gas from its dry-air mole-fraction profile. |
+
+### `xrops.budgets`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BoundaryFlux` | class | Net flux of a quantity out of a region, through its own faces. |
+| `BudgetResidual` | class | Generic conservation residual ``∂φ/∂t + ∇·F − source + sink``. |
+| `ControlVolumeIntegral` | class | Volume-weighted integral of a field over a control volume. |
+| `HeatBudgetResidual` | class | Per-cell heat-budget residual ``∂θ/∂t + ∇·(u θ) − Q``. |
+| `KineticEnergyBudgetResidual` | class | Per-cell kinetic-energy budget residual. |
+| `SaltBudgetResidual` | class | Per-cell salt-budget residual ``∂S/∂t + ∇·(u S) − F``. |
+| `VolumeBudgetResidual` | class | Per-cell volume (continuity) residual ``∇·u``. |
+| `boundary_flux` | function | The net flux of a quantity out of a region, through its own faces. |
+| `budget_residual` | function | Combine the four canonical budget terms into a residual. |
+| `control_volume_integral` | function | Volume-weighted integral ``∫ var dV`` over a control volume. |
+| `heat_budget_residual` | function | Per-cell heat-budget residual. |
+| `kinetic_energy_budget_residual` | function | Per-cell KE-budget residual. |
+| `salt_budget_residual` | function | Per-cell salt-budget residual ``∂S/∂t + ∇·(u S) - F_surface``. |
+| `volume_budget_residual` | function | ``∇·u`` through the faces of each cell, ``+ ∂w/∂z`` if ``w_var`` is given. |
+
+### `xrops.cf`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `DecodeCFTime` | class | Decode a CF-encoded time coordinate to ``datetime64``. |
+| `RenameCoords` | class | Rename coordinates by an explicit mapping. |
+| `RenameFromCFStandardNames` | class | Wrap :func:`xrops.cf.rename_from_cf_standard_names`. |
+| `RenameToCFStandardNames` | class | Wrap :func:`xrops.cf.rename_to_cf_standard_names`. |
+| `RenameVariables` | class | Rename data variables by an explicit mapping. |
+| `ValidateCoords` | class | Validate both longitude and latitude in one pass. |
+| `ValidateLatitude` | class | Validate and CF-normalise the latitude coordinate. |
+| `ValidateLongitude` | class | Validate and CF-normalise the longitude coordinate. |
+| `ValidateTime` | class | Validate and standardise a time coordinate. |
+| `check_dataset_coords` | function | Assert that required coordinates are present and (optionally) valid. |
+| `decode_cf_time` | function | Assign a CF ``units`` attribute and decode the time coordinate. |
+| `rename_coords` | function | Rename any coordinates or variables that match ``mapping``. |
+| `rename_from_cf_standard_names` | function | Rename CF ``standard_name``-shaped variables to xrops canonical names. |
+| `rename_to_cf_standard_names` | function | Rename variables to their declared CF ``standard_name`` attribute. |
+| `rename_variables` | function | Rename data variables that match ``mapping``. |
+| `validate_latitude` | function | Normalize the latitude coordinate. |
+| `validate_longitude` | function | Normalize the longitude coordinate. |
+| `validate_time` | function | Coerce the time coordinate to ``pandas`` datetime. |
+
+### `xrops.geom`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AssignLocalXY` | class | Add metric ``x``/``y`` coordinates relative to a :class:`LocalFrame`. |
+| `Footprint` | class | Bounding polygon of the input raster's extent. |
+| `LocalFrame` | class | A metric frame: projected CRS plus an origin expressed in that CRS. |
+| `REGIONS` | constant | `{'global': RegionSpec(id='global', display_name='Global',...` |
+| `Rasterize` | class | Burn stored vector geometries onto the grid of the input raster. |
+| `RegionSpec` | class | Named region pairing ``regionmask`` geometry with viz metadata. |
+| `ReprojectMatch` | class | Reproject a dataset onto ``target``'s CRS, transform and shape. |
+| `SelectVariables` | class | Select a subset of data variables. |
+| `SpatialMosaic` | class | Merge a sequence of georeferenced tiles into a single cube. |
+| `SubsetBBox` | class | Subset a dataset to a lon/lat bounding box. |
+| `SubsetTime` | class | Subset a dataset to an inclusive ``[time_min, time_max]`` window. |
+| `SubsetToRegion` | class | Subset a dataset to a named or custom geographic region. |
+| `ValidFootprint` | class | Polygon enclosing the input raster's valid (non-nodata) pixels. |
+| `Vectorize` | class | Polygonize a label / binary mask into a ``GeoDataFrame``. |
+| `assign_crs` | function | Attach a CRS to ``ds`` via :mod:`rioxarray`. |
+| `assign_local_xy` | function | Add metric ``x``/``y`` coordinates (metres from ``frame``'s origin). |
+| `bbox_region` | function | Construct a ``regionmask.Regions`` from a rectangular bounding box. |
+| `calc_latlon` | function | Add 2-D ``latitude`` / ``longitude`` coords computed from x/y. |
+| `custom_region` | function | Build a named ``RegionSpec`` from a rectangular bounding box. |
+| `footprint` | function | Bounding polygon of the raster extent. |
+| `get_crs` | function | Return ``ds.rio.crs`` if set, otherwise ``None``. |
+| `get_dataset_resolution` | function | Classify a regular lat/lon grid against canonical OceanBench resolutions. |
+| `load_region_file` | function | Load a JSON-encoded ``RegionSpec`` from disk. |
+| `local_frame` | function | Build a :class:`LocalFrame` anchored at ``(origin_lon, origin_lat)``. |
+| `lonlat_to_xy` | function | Convert WGS-84 lon/lat to ``crs`` x/y coordinates (same shape as input). |
+| `polygon_from_geojson` | function | Construct ``Regions`` from a GeoJSON Feature, Polygon, or MultiPolygon. |
+| `rasterize` | function | Burn vector geometries onto an explicitly specified grid. |
+| `rasterize_like` | function | Burn vector geometries onto the grid defined by ``like``. |
+| `region_from_dict` | function | Deserialize a ``RegionSpec`` from native or bbox-only JSON data. |
+| `region_to_dict` | function | Serialize a ``RegionSpec`` or raw ``Regions`` to a JSON-safe dict. |
+| `reproject` | function | Reproject a raster dataset to ``target_crs`` via :mod:`rioxarray`. |
+| `reproject_match` | function | Reproject ``ds`` onto ``target``'s CRS, transform and shape. |
+| `resolve_region` | function | Resolve a registered region id or pass through a ``RegionSpec``. |
+| `select_variables` | function | Return a dataset with only the requested variables. |
+| `spatial_mosaic` | function | Merge overlapping / adjacent georeferenced inputs into a single cube. |
+| `subset_bbox` | function | Re-exported from `xrproducts`. |
+| `subset_time` | function | Re-exported from `xrproducts`. |
+| `subset_to_region` | function | Subset a Dataset to a named, custom, or polygon region. |
+| `subset_where` | function | Re-exported from `xrproducts`. |
+| `transform_polygon` | function | Reproject a shapely geometry between CRSs. |
+| `utm_crs_for` | function | CRS authority code of the UTM zone containing ``(lon, lat)``. |
+| `valid_footprint` | function | Polygon enclosing the valid (finite, non-nodata) pixels. |
+| `vectorize` | function | Polygonize a label / binary mask. |
+| `xy_to_lonlat` | function | Convert ``crs`` x/y coordinates back to WGS-84 lon/lat (same shape). |
+
+### `xrops.grad`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `EARTH_RADIUS` | constant | `6371008.771415059` |
+| `GRAVITY` | constant | `9.80665` |
+| `OMEGA` | constant | `7.292115e-05` |
+| `curl` | function | 2-D scalar curl ``∂v/∂x − ∂u/∂y`` (vertical component of ``∇×F``). |
+| `divergence` | function | Divergence ``∇·F`` of a vector field stored as Dataset variables. |
+| `gradient` | function | Gradient ``∇da`` under the given geometry. |
+| `grid_metrics_from_coords` | function | Derive ``(volume_metrics, face_metrics)`` from a Dataset's coords. |
+| `laplacian` | function | Laplacian ``Δf = ∇·∇f``. |
+| `partial` | function | Partial derivative ``∂ᵒʳᵈᵉʳda/∂<dim>ᵒʳᵈᵉʳ`` under the given geometry. |
+
+### `xrops.inference`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `JaxModelOp` | class | ``ModelOp`` flavored for JAX / pytree-callable models. |
+| `ModelOp` | class | Wrap a trained model as an :class:`~pipekit_ops.Operator`. |
+| `SklearnModelOp` | class | ``ModelOp`` flavored for scikit-learn estimators. |
+
+### `xrops.interpolate`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AlongTrack` | class | Wrap :func:`xrops.interpolate.along_track`. |
+| `Bin2D` | class | Wrap :func:`xrops.interpolate.bin_2d`. |
+| `CleanMask` | class | Convenience operator for the common mask-cleanup pipeline. |
+| `Coarsen` | class | Wrap :func:`xrops.interpolate.coarsen`. |
+| `Downscale` | class | Learned refinement (super-resolution). |
+| `FillNaN` | class | Replace NaN values with a constant. |
+| `FillNaNBiharmonic` | class | Wrap :func:`xrops.interpolate.fillnan_biharmonic`. |
+| `FillNaNClimatology` | class | Wrap :func:`xrops.interpolate.fillnan_climatology`. |
+| `FillNaNIDW` | class | Wrap :func:`xrops.interpolate.fillnan_idw`. |
+| `FillNaNLaplacian` | class | Wrap :func:`xrops.interpolate.fillnan_laplacian`. |
+| `FillNaNRBF` | class | Wrap :func:`xrops.interpolate.fillnan_rbf`. |
+| `FillNaNSpatial` | class | Wrap :func:`xrops.interpolate.fillnan_spatial`. |
+| `FillNaNTemporal` | class | Wrap :func:`xrops.interpolate.fillnan_temporal`. |
+| `FromSigma` | class | Remap a ``sigma`` axis back to a fixed depth grid. |
+| `GaussianSmooth` | class | Wrap :func:`xrops.interpolate._src.smooth.gaussian_smooth`. |
+| `GaussianSmoothMasked` | class | Wrap :func:`xrops.interpolate._src.smooth.gaussian_smooth_masked`. |
+| `Grid` | class | Regular lon/lat grid defined by 1-D coordinate arrays. |
+| `GriddataToGrid` | class | Wrap :func:`xrops.interpolate.griddata_to_grid`. |
+| `Histogram2D` | class | Wrap :func:`xrops.interpolate.histogram_2d`. |
+| `IDWToGrid` | class | Wrap :func:`xrops.interpolate.idw_to_grid`. |
+| `IDWToPoints` | class | Wrap :func:`xrops.interpolate.idw_to_points`. |
+| `KDEToGrid` | class | Wrap :func:`xrops.interpolate.kde_to_grid`. |
+| `LowpassFilter` | class | Wrap :func:`xrops.interpolate._src.smooth.lowpass_filter`. |
+| `MaskBinaryClosing` | class | Operator wrapper for binary closing inside ``Sequential`` pipelines. |
+| `MaskBinaryOpening` | class | Operator wrapper for binary opening inside ``Sequential`` pipelines. |
+| `MaskRemoveSmallHoles` | class | Operator wrapper for filling small unmasked holes in mask pipelines. |
+| `MaskRemoveSmallObjects` | class | Operator wrapper for dropping small masked specks in mask pipelines. |
+| `MovingAverage` | class | Wrap :func:`xrops.interpolate._src.smooth.moving_average`. |
+| `Period` | class | A pandas-compatible time window. |
+| `PointsToGrid` | class | Wrap :func:`xrops.interpolate.points_to_grid`. |
+| `Refine` | class | Wrap :func:`xrops.interpolate.refine`. |
+| `RegridConservative` | class | Wrap :func:`xrops.interpolate.regrid_conservative` — first-order conservative (area-weighted) regrid onto another rectilinear grid. |
+| `RegridLike` | class | Wrap :func:`xrops.interpolate.regrid_like` — bilinear resample of the input onto another Dataset's coordinate grid along ``dims``. |
+| `RemapAxis` | class | Generic axis remapping (D12). |
+| `ResampleTime` | class | Wrap :func:`xrops.interpolate.resample_time`. |
+| `SampleAtPoints` | class | Wrap :func:`xrops.interpolate.sample_at_points`. |
+| `SpaceTimeGrid` | class | Lon/lat/time grid. |
+| `ToHeight` | class | Remap a pressure or hybrid axis to geometric height. |
+| `ToIsopycnal` | class | Remap a depth axis to potential-density (isopycnal) levels. |
+| `ToPhase` | class | Fold a time axis onto a phase axis by binning + averaging. |
+| `ToPressureLevels` | class | Remap a height/depth axis to standard pressure levels. |
+| `ToSigma` | class | Remap a depth axis to terrain-following ``sigma`` values. |
+| `Upscale` | class | Learned aggregation (subgrid-scale surrogate). |
+| `along_track` | function | Collocate a gridded field onto an observation track. |
+| `bin_2d` | function | Bin a scattered DataArray onto a regular lon/lat grid. |
+| `binary_closing_2d` | function | Morphologically close a 2-D boolean mask slice-by-slice. |
+| `binary_opening_2d` | function | Morphologically open a 2-D boolean mask slice-by-slice. |
+| `clean_mask` | function | Run the common mask-despeckling pipeline. |
+| `coarsen` | function | Coarsen ``ds`` along one or more dimensions by integer factors. |
+| `coarsen_conservative` | function | Area-weighted coarsen using cosine-of-latitude weights. |
+| `fillnan_biharmonic` | function | Fill NaNs in a 2-D lon/lat field by biharmonic inpainting: Δ²u = 0. |
+| `fillnan_climatology` | function | Fill temporal NaNs from a climatological mean. |
+| `fillnan_idw` | function | Fill NaNs in a 2-D lon/lat field by IDW from finite neighbours. |
+| `fillnan_laplacian` | function | Fill non-finite cells with the harmonic field: ∇²u = 0 in the holes. |
+| `fillnan_rbf` | function | Fill NaNs using a radial-basis-function interpolator. |
+| `fillnan_spatial` | function | Fill NaNs in a 2-D lon/lat field by scattered interpolation. |
+| `fillnan_temporal` | function | Interpolate NaNs along the time dimension. |
+| `fir_filter` | function | Zero-phase FIR filter along ``dim``. |
+| `gaussian_smooth` | function | Gaussian smoothing along ``dim`` with standard deviation ``sigma``. |
+| `gaussian_smooth_masked` | function | NaN-aware N-D Gaussian smoothing along one or more dimensions. |
+| `griddata_to_grid` | function | Interpolate scattered points onto ``grid`` by Delaunay triangulation. |
+| `histogram_2d` | function | 2-D histogram count on ``grid``. |
+| `idw_to_grid` | function | Inverse-distance interpolate scattered points onto ``grid``. |
+| `idw_to_points` | function | Inverse-distance interpolate scattered samples onto target points. |
+| `kde_to_grid` | function | Evaluate a KDE of scattered lon/lat points on ``grid``. |
+| `lowpass_filter` | function | Zero-phase Butterworth filter along ``dim``. |
+| `moving_average` | function | Sliding-window mean along ``dim``. |
+| `overlap_weights_1d` | function | Overlap length of each source interval with each target interval. |
+| `points_to_grid` | function | Bin raw (lon, lat, value) tuples onto ``grid``. |
+| `refine` | function | Refine ``ds`` along one or more dimensions by integer factors. |
+| `refine_2d` | function | Resize a 2-D ``(lat, lon)`` plate via ``skimage.transform.resize``. |
+| `regrid_conservative` | function | First-order conservative regrid along two rectilinear dims. |
+| `regrid_like` | function | Resample ``ds`` onto ``target``'s coordinates along ``dims``. |
+| `remap_axis` | function | Remap ``da`` along ``source_dim`` onto ``target_coords``. |
+| `remove_small_holes_2d` | function | Flip False connected components smaller than ``area`` to True. |
+| `remove_small_objects_2d` | function | Flip True connected components smaller than ``area`` to False. |
+| `resample_time` | function | Resample a DataArray along the time axis via xarray's built-in resampler. |
+| `sample_at_points` | function | Sample a gridded field at scattered target points using RGI. |
+| `to_phase` | function | Fold ``time_dim`` onto a phase axis by binning + averaging. |
+
+### `xrops.learn`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `TreeMode` | function | Re-exported from `typing`. |
+| `XarrayEstimator` | class | A scikit-learn-style estimator fitted and applied on xarray objects. |
+
+### `xrops.mask`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AddCountryMask` | class | Add a boolean country mask derived from ``regionmask``. |
+| `AddLandMask` | class | Add a boolean land mask derived from ``regionmask``. |
+| `AddOceanMask` | class | Add a boolean ocean/basin mask derived from ``regionmask``. |
+| `ApplyMask` | class | Apply a boolean mask to a dataset. |
+| `add_country_mask` | function | Attach a 1/0 country mask as a coordinate. |
+| `add_land_mask` | function | Attach a 1/0 land mask (Natural Earth 110m) as a coordinate. |
+| `add_ocean_mask` | function | Attach a 1/0 ocean mask as a coordinate. |
+| `apply_mask` | function | Apply a boolean mask to every variable in the dataset. |
+
+### `xrops.mask.regimes`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `coastal_regions` | function | Return a coarse two-region coastal/open-ocean partition. |
+| `eddy_regions` | function | Return a two-class mask from local rolling variance of ``variable``. |
+| `equatorial_regions` | function | Return equatorial and extra-tropical latitude bands. |
+
+### `xrops.metrics`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AveragePrecisionMatched` | class | VOC-style Average Precision at a single IoU threshold. |
+| `BandLimitedRMSE` | class | Fixed-metric convenience subclass: ``FrequencyBandSkill`` with RMSE. |
+| `Bias` | class | Mean-bias operator (``<pred - ref>``). |
+| `BinnedResiduals2D` | class | Layer-1 wrapper for :func:`bin_residuals_2d`. |
+| `CRPS` | class | Two-input CRPS operator. |
+| `CentroidDisplacement` | class | Centroid-displacement operator on labelled-object datasets. |
+| `Correlation` | class | Pearson-correlation operator. |
+| `DensityInversionFraction` | class | Operator wrapper for :func:`density_inversion_fraction`. |
+| `DieboldMariano` | class | Layer-1 Diebold–Mariano test on a forecast-error variable. |
+| `DivergenceError` | class | Operator wrapper for :func:`divergence_error`. |
+| `EnergyDistance` | class | Two-sample energy-distance operator. |
+| `EnsembleCoverage` | class | Fraction of references inside the central ``level`` of the ensemble. |
+| `EvaluateByRegion` | class | Apply an inner metric per region. |
+| `FrequencyBandSkill` | class | Apply an inner metric to band-passed (pred, ref) pairs. |
+| `GeostrophicBalanceError` | class | Operator wrapper for :func:`geostrophic_balance_error`. |
+| `GeostrophicImbalance` | class | Operator wrapper for :func:`geostrophic_imbalance`. |
+| `GradientDifference` | class | RMS gradient-difference operator. |
+| `InstanceF1AtIoU` | class | Instance precision / recall / F1 at a single IoU threshold. |
+| `InstanceMatcher` | class | Greedy IoU matching between predicted and reference mask stacks. |
+| `MAE` | class | Mean-absolute-error operator. |
+| `MSE` | class | Mean-squared-error operator. |
+| `MaskIoU` | class | Pairwise mask-IoU matrix between two ``(N, H, W)`` stacks. |
+| `MaskedMetric` | class | Wrap any inner metric so it operates only on masked-valid pixels. |
+| `NRMSE` | class | Normalized-RMSE operator (``1 - RMSE / sqrt(<ref^2>)``). |
+| `NRMSEScore` | class | Mercator/OceanBench NRMSE skill operator (``1 - RMSE / std(ref)``). |
+| `PSDScore` | class | Two-input PSD score operator. |
+| `PVConservationError` | class | Operator wrapper for :func:`pv_conservation_error`. |
+| `PhaseShiftError` | class | FFT cross-correlation phase-shift operator. |
+| `R2Score` | class | Coefficient-of-determination operator (``1 - SS_res / SS_tot``). |
+| `RMSE` | class | Root-mean-squared-error operator. |
+| `RankHistogram` | class | Talagrand rank histogram. |
+| `RegionScores` | class | Layer-1 wrapper for :func:`scores_by_region`. |
+| `ReliabilityCurve` | class | Reliability-diagram operator (probability vs event). |
+| `SSIM` | class | Structural-similarity-index operator (scikit-image). |
+| `SegmentedPSDScore` | class | Single-input operator for along-track segmented PSD score. |
+| `SkillByLeadTime` | class | Apply an inner metric per lead-time slice. |
+| `SpreadSkillRatio` | class | ``SpreadSkillRatio(variable, ensemble_dim, dims)``. |
+| `ThresholdWeightedCRPS` | class | Two-input threshold-weighted CRPS operator. |
+| `Wasserstein1` | class | 1-D Wasserstein-distance operator. |
+| `WaveletPSDScore` | class | Two-input localized wavelet PSD score operator. |
+| `along_track_psd_score` | function | Compute per-window along-track PSD score from prediction/reference tracks. |
+| `average_precision_matched` | function | VOC-style Average Precision at a single IoU threshold. |
+| `band_limited_rmse` | function | RMSE of ``prediction - reference`` filtered to each band. |
+| `bias` | function | Mean bias ``<pred - ref>`` reduced over ``dim``. |
+| `bin_residuals_2d` | function | Bin along-track residuals onto a 2-D latitude/longitude grid. |
+| `centroid_displacement` | function | Distance between paired object centroids. |
+| `correlation` | function | Pearson correlation between prediction and reference over ``dim``. |
+| `crps_ensemble` | function | Continuous Ranked Probability Score (ensemble vs deterministic truth). |
+| `density_inversion_fraction` | function | Share of neighbouring levels of each column with the denser one on top. |
+| `divergence_error` | function | Surface horizontal divergence ``∇·u``. |
+| `dm_test` | function | Test equal predictive accuracy for two paired *error* sequences. |
+| `energy_distance` | function | Two-sample energy distance. |
+| `ensemble_coverage` | function | Fraction of reference values inside the central interval of the ensemble. |
+| `evaluate_by_frequency_band` | function | Filter ``prediction`` and ``reference`` to each band and apply ``metric``. |
+| `evaluate_by_region` | function | Apply ``metric`` per region and return per-region scores. |
+| `find_intercept_2D` | function | Extract the threshold contour of a 2-D ``(space, time)`` score field. |
+| `geostrophic_balance_error` | function | Residual of geostrophic balance for ``(η, u, v)``. |
+| `geostrophic_imbalance` | function | Dimensionless ageostrophic fraction ``rms(r) / rms(f k×u)``. |
+| `gradient_difference` | function | RMS of the finite-difference gradient discrepancy. |
+| `instance_f1_at_iou` | function | Precision / recall / F1 from instance-level greedy matching at a single IoU threshold. |
+| `mae` | function | Mean absolute error reduced over ``dim``. |
+| `mask_iou_matrix` | function | Pairwise mask-IoU matrix between two ``(N, H, W)`` stacks. |
+| `masked_metric` | function | Apply ``metric`` to ``(pred, ref)`` after masking with ``mask``. |
+| `match_instances` | function | Greedy score-sorted matcher. |
+| `mse` | function | Mean squared error reduced over ``dim``. |
+| `normalize_regions` | function | Normalize an arbitrary region spec to ``(int_mask, names)``. |
+| `nrmse` | function | Normalized RMSE: ``1 - RMSE / sqrt(<ref^2>)``. |
+| `nrmse_score` | function | Mercator/OceanBench-flavour NRMSE skill: ``1 - RMSE / std(ref)``. |
+| `phase_shift_error` | function | Estimate the integer-pixel shift that best aligns pred with ref. |
+| `psd_error` | function | PSD of the prediction error ``pred - ref``. |
+| `psd_score` | function | Normalized PSD score ``1 - PSD(err) / PSD(ref)``. |
+| `psd_score_by_region` | function | Average per-segment PSDs into overlapping circular-longitude boxes. |
+| `psd_score_spacetime` | function | Compute a 2-D space-time PSD score and resolved-scale summary. |
+| `pv_conservation_error` | function | Relative drift of potential vorticity along Lagrangian trajectories. |
+| `r2_score` | function | Coefficient of determination: ``1 - SS_res / SS_tot``. |
+| `rank_histogram` | function | Talagrand rank histogram. |
+| `reliability_curve` | function | Reliability diagram coordinates. |
+| `resolved_scale` | function | The wavelength down to which a PSD score stays above ``level``. |
+| `resolved_scale_2d` | function | Summarize a 2-D contour crossing as min/max space-time wavelengths. |
+| `rmse` | function | Root mean squared error reduced over ``dim``. |
+| `rmse_skill_scores` | function | Bundle the canonical RMSE-based skill diagnostics. |
+| `scores_by_region` | function | Compute residual scores stratified by geographic or categorical region. |
+| `skill_by_lead_time` | function | Apply ``metric`` per lead-time slice and stack along ``lead_dim``. |
+| `spread_skill_ratio` | function | ``ensemble-std / RMSE(ensemble-mean, reference)``, 1 for a reliable ensemble. |
+| `ssim` | function | Structural similarity index over ``dims`` per leading-dim slice. |
+| `threshold_weighted_crps_ensemble` | function | Threshold-weighted CRPS: the CRPS of the values above a threshold. |
+| `wasserstein_1` | function | 1-D Wasserstein (earth-mover's) distance between two sample sets. |
+| `wavelet_psd_score` | function | Localized wavelet PSD score ``1 - WPSD(err) / WPSD(ref)``. |
+| `wavelet_resolved_scale_map` | function | Return the wavelength where local wavelet PSD skill crosses a threshold. |
+
+### `xrops.metrics.object`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `CentroidDistance` | class | Centroid displacement between matched objects. |
+| `CriticalSuccessIndex` | class | The threat score: a / (a + b + c). |
+| `DurationError` | class | Bias in matched-event duration. |
+| `FalseAlarmRatio` | class | The share of the forecast events that did not happen: b / (a + b). |
+| `IntensityBias` | class | Bias in matched-event intensity. |
+| `IntersectionOverUnion` | class | The overlap of two masks, \|F ∩ O\| / \|F ∪ O\|. |
+| `ProbabilityOfDetection` | class | The share of the observed events that were forecast: a / (a + c). |
+
+### `xrops.ocn`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AbsoluteVorticity` | class | Absolute vorticity ``ζ_a = ζ + f`` (relative plus planetary). |
+| `Advection` | class | Tracer advection ``−u·∇c``, on the lon/lat sphere by default. |
+| `AgeostrophicVelocities` | class | Ageostrophic velocities ``(u_a, v_a) = (u, v) − u_g(η)``. |
+| `BruntVaisalaFrequency` | class | Squared Brunt–Väisälä (buoyancy) frequency ``N² = −(g/ρ₀) ∂ρ/∂z``. |
+| `CalculateSSHAlongtrack` | class | Compose along-track SSH from its altimetry components. |
+| `CoriolisNormalized` | class | Normalise a field by the Coriolis parameter ``f₀``. |
+| `CurvatureVorticity` | class | Cross-flow curvature component of the relative vorticity. |
+| `Divergence` | class | Horizontal divergence ``∇·u = ∂u/∂x + ∂v/∂y``. |
+| `EddyKineticEnergy` | class | Eddy kinetic energy ``EKE = ½ (u'² + v'²)`` from velocity anomalies. |
+| `Enstrophy` | class | Enstrophy ``½ ζ²`` from a relative-vorticity field. |
+| `Frontogenesis` | class | Petterssen 2-D kinematic frontogenesis of a scalar. |
+| `GeostrophicVelocities` | class | Geostrophic velocities ``(u_g, v_g)`` from a height field. |
+| `HorizontalVelocityMagnitude` | class | Horizontal current speed ``√(u² + v²)``. |
+| `KineticEnergy` | class | Kinetic energy ``KE = ½ (u² + v²)``. |
+| `LapseRate` | class | Vertical lapse rate ``Γ = −∂T/∂z`` (z positive upward). |
+| `MixedLayerDepth` | class | Mixed-layer depth via the de Boyer Montégut density threshold. |
+| `OkuboWeiss` | class | Okubo–Weiss parameter ``W = S_n² + S_s² − ζ²``. |
+| `PotentialVorticityBarotropic` | class | Single-layer barotropic potential vorticity ``(ζ + f) / h``. |
+| `RelativeVorticity` | class | Relative (vertical) vorticity ``ζ = ∂v/∂x − ∂u/∂y``. |
+| `ShearStrain` | class | Shear strain rate ``S_s = ∂v/∂x + ∂u/∂y``. |
+| `ShearVorticity` | class | Along-flow shear component of the relative vorticity. |
+| `StrainMagnitude` | class | Total strain-rate magnitude ``√(S_n² + S_s²)``. |
+| `Streamfunction` | class | Geostrophic stream function ``ψ = (g / f₀) · η`` from SSH. |
+| `TensorStrain` | class | Normal (tensor) strain rate ``S_n = ∂u/∂x − ∂v/∂y``. |
+| `ValidateSSH` | class | Attach canonical CF metadata to a sea-surface-height field. |
+| `ValidateVelocity` | class | Attach canonical CF metadata to a horizontal velocity pair ``(u, v)``. |
+| `VelocityMagnitude` | class | Velocity magnitude ``\|U\| = √(u² + v² [+ w²])``. |
+| `absolute_vorticity` | function | Absolute vorticity ``η = ζ + f``. |
+| `advection` | function | Tracer advection ``−u·∇c``, on the lon/lat sphere by default. |
+| `ageostrophic_velocities` | function | Ageostrophic velocity ``(u_a, v_a) = (u, v) − u_g(η)``. |
+| `brunt_vaisala_frequency` | function | Squared Brunt–Väisälä (buoyancy) frequency. |
+| `calculate_ssh_alongtrack` | function | Compose along-track SSH from SLA + MDT (- LWE, optional). |
+| `calculate_ssh_unfiltered` | function | Same as :func:`calculate_ssh_alongtrack` but from the unfiltered SLA. |
+| `coriolis_normalized` | function | Normalize a variable by the Coriolis parameter ``f₀``. |
+| `coriolis_parameter` | function | Coriolis parameter ``f = 2 Ω sin(φ)`` in s⁻¹. |
+| `curvature_vorticity` | function | Vertical curvature vorticity component (cross-flow). |
+| `density_from_ts` | function | In-situ seawater density via TEOS-10 (lazy ``gsw`` import). |
+| `divergence` | function | Horizontal divergence ``∂u/∂x + ∂v/∂y``. |
+| `eddy_kinetic_energy` | function | Eddy kinetic energy ``EKE = ½ (u'² + v'²)``. |
+| `enstrophy` | function | Enstrophy ``0.5 ζ²``. |
+| `frontogenesis` | function | Petterssen 2-D kinematic frontogenesis, on the lon/lat sphere by default. |
+| `geostrophic_velocities` | function | Geostrophic ``u`` and ``v`` from a height field (SSH). |
+| `horizontal_velocity_magnitude` | function | Horizontal velocity magnitude ``sqrt(u² + v²)``. |
+| `kinetic_energy` | function | Kinetic energy ``0.5 (u² + v²)``. |
+| `lapse_rate` | function | Vertical lapse rate ``Γ = −∂T/∂z`` (z positive upward). |
+| `mixed_layer_depth` | function | Mixed-layer depth via the de Boyer Montégut density threshold. |
+| `okubo_weiss` | function | Okubo–Weiss parameter ``Sₙ² + Sₛ² − ζ²``. |
+| `potential_vorticity_barotropic` | function | Single-layer barotropic potential vorticity ``(ζ + f) / h``. |
+| `relative_vorticity` | function | Relative vorticity ``ζ = ∂v/∂x - ∂u/∂y``. |
+| `shear_strain` | function | Shear strain ``Sₛ = ∂v/∂x + ∂u/∂y``. |
+| `shear_vorticity` | function | Vertical shear vorticity component (along-flow). |
+| `strain_magnitude` | function | Total strain magnitude ``sqrt(Sₙ² + Sₛ²)``. |
+| `streamfunction` | function | Stream function from sea-surface height. |
+| `tensor_strain` | function | Normal / tensor strain ``Sₙ = ∂u/∂x - ∂v/∂y``. |
+| `validate_ssh` | function | Attach CF-style attrs to an SSH variable. |
+| `validate_velocity` | function | Attach CF-style attrs to zonal / meridional velocity variables. |
+| `velocity_magnitude` | function | Velocity magnitude ``\|U\|``. |
+
+### `xrops.transforms`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `CWT` | class | Continuous Wavelet Transform of ``ds[variable]`` along ``dim``. |
+| `Coherence` | class | Magnitude-squared coherence of two variables, averaged over ``average=`` dims or over segments of ``segment=`` samples. |
+| `CrossSpectrum` | class | Cross-power spectrum of ``ds[var_a]`` and ``ds[var_b]``. |
+| `CyclicalEncode` | class | Sin/cos embedding of a periodic variable. |
+| `DCT` | class | Discrete Cosine Transform of ``ds[variable]`` along ``dim``. |
+| `DST` | class | Discrete Sine Transform of ``ds[variable]`` along ``dim``. |
+| `EncodeTimeCyclical` | class | Wrap :func:`xrops.transforms.encoders.encode_time_cyclical`. |
+| `EncodeTimeOrdinal` | class | Wrap :func:`xrops.transforms.encoders.encode_time_ordinal`. |
+| `EnstrophySpectralFlux` | class | Enstrophy spectral flux from ``ds[u]`` and ``ds[v]``. |
+| `FourierFeatures` | class | Deterministic Fourier-feature encoding of ``ds[variable]``. |
+| `KESpectralFlux` | class | Kinetic-energy spectral flux from ``ds[u]`` and ``ds[v]``. |
+| `PositionalEncoding` | class | NeRF-style positional encoding of ``ds[variable]``. |
+| `PowerSpectrum` | class | Power spectrum of ``ds[variable]``. |
+| `RandomFourierFeatures` | class | Random Fourier features (Rahimi & Recht, 2007) of ``ds[variable]``. |
+| `RotarySpectrum` | class | Rotary power spectrum from ``ds[u]`` / ``ds[v]`` along ``dim``. |
+| `STFT` | class | Short-time Fourier transform of ``ds[variable]`` along ``dim``. |
+| `TimeRescale` | class | Wrap :func:`xrops.transforms.encoders.time_rescale`. |
+| `TimeUnrescale` | class | Wrap :func:`xrops.transforms.encoders.time_unrescale`. |
+| `coherence` | function | Magnitude-squared coherence ``\|⟨S_ab⟩\|² / (⟨S_aa⟩ ⟨S_bb⟩)``. |
+| `compensated_spectrum` | function | Return ``psd * k**exponent`` for inertial-range compensation. |
+| `cross_spectrum` | function | Cross-power spectrum of ``da_a`` and ``da_b`` along ``dim``. |
+| `cwt` | function | Continuous Wavelet Transform along ``dim``. |
+| `dct` | function | Discrete Cosine Transform along ``dim``. |
+| `drop_negative_frequencies` | function | Mean along ``dims`` after restricting every other freq axis to its positive half. |
+| `dst` | function | Discrete Sine Transform along ``dim``. |
+| `dwt` | function | Multi-level discrete wavelet decomposition along ``dim``. |
+| `enstrophy_spectral_flux` | function | Enstrophy spectral flux ``Π_Z(k)``, positive towards small scales. |
+| `eof` | function | Leading empirical orthogonal functions (EOFs) of a field. |
+| `eof_project` | function | The amplitude of each mode in a field: ``Σ w (x − mean) e`` over the cells. |
+| `eof_reconstruct` | function | The field that some amplitudes of the modes add up to: ``mean + Σ a e``. |
+| `fit_spectral_slope` | function | The slope ``s`` of ``psd ∝ kˢ`` over ``[k_min, k_max]``. |
+| `ica` | function | Independent Component Analysis (FastICA). |
+| `idct` | function | Inverse DCT along ``dim``. |
+| `idst` | function | Inverse DST along ``dim``. |
+| `integral_scale` | function | Energy-weighted integral scale or Taylor microscale. |
+| `isotropic_power_spectrum` | function | Isotropic 2-D power spectrum. |
+| `ke_spectral_flux` | function | Kinetic-energy spectral flux ``Π(k)``, positive towards small scales. |
+| `kmeans` | function | K-Means clustering. ``predict(da)`` returns 1-D labels along ``sample_dims``. |
+| `nmf` | function | Non-negative Matrix Factorisation. |
+| `pca` | function | Principal Component Analysis on N-D xarray inputs. |
+| `power_spectrum` | function | Power spectral density of ``da`` along one dim, or over two. |
+| `rotary_spectrum` | function | Rotary power spectrum from horizontal velocity components. |
+| `stft` | function | Short-time Fourier transform along ``dim``. |
+
+### `xrops.transforms.encoders`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `cyclical_encode` | function | Sin/cos embedding of a periodic variable. |
+| `encode_time_cyclical` | function | Sin/cos encodings of datetime components as a Dataset of new variables. |
+| `encode_time_ordinal` | function | Ordinal float encoding of a time coordinate. |
+| `fourier_features` | function | Deterministic Fourier-feature encoding. |
+| `lat_180_to_90` | function | Wrap latitudes from ``[0, 180)`` into ``[-90, 90)``. |
+| `lat_90_to_180` | function | Wrap latitudes from ``[-90, 90)`` into ``[0, 180)``. |
+| `lon_180_to_360` | function | Wrap longitudes from ``[-180, 180)`` into ``[0, 360)``. |
+| `lon_360_to_180` | function | Wrap longitudes from ``[0, 360)`` into ``[-180, 180)``. |
+| `positional_encoding` | function | NeRF-style positional encoding. |
+| `random_fourier_features` | function | Random Fourier features in the style of Rahimi & Recht, 2007. |
+| `time_rescale` | function | Rescale a ``datetime64`` time axis to a float offset. |
+| `time_unrescale` | function | Inverse of :func:`time_rescale` using its stored attrs. |
+
+### `xrops.utils`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ReduceDims` | class | Reduce a Dataset over one or more dims with a named aggregation. |
+| `pack_dataset` | function | Stack named variables of a Dataset along a new dim. |
+| `unpack_dataset` | function | Split a 'variable'-style dim back into a Dataset. |
+
+### `xrops.viz`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `PRESETS` | constant | `{'global': {'projection': 'Robinson', 'extent': None}, 'n...` |
+| `cmap_for` | function | Return the registry-recommended colormap for ``variable``. |
+| `make_axes` | function | Create a Figure + Axes pair, applying a preset extent if requested. |
+| `plot_dominant_period_map` | function | Plot a 2-D map of dominant Fourier period. |
+| `plot_global_wavelet_spectrum` | function | Plot global wavelet spectrum as time-averaged power vs. period. |
+| `plot_resolved_scale_map` | function | Plot a 2-D resolved-scale map. |
+| `plot_scalogram` | function | Plot a time-period wavelet scalogram. |
+| `plot_wavelet_anisotropy` | function | Plot a polar angle-scale heatmap from a directional spectrum. |
+| `plot_wavelet_spectrum_1d` | function | Plot a one-dimensional wavelet spectrum with reference slopes. |
+| `shared_norm` | function | Compute matched ``(vmin, vmax)`` across multiple inputs. |
+
+### `xrops.viz.validation`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `AnimatePanel` | class | Animate any single-axes panel along a frame dimension. |
+| `CartesianMapPanel` | class | Single 2-D ``(y, x)`` snapshot on Cartesian axes, without cartopy. |
+| `EnergyTimeSeriesPanel` | class | One line per scalar invariant over time. |
+| `EulerianLagrangianPanel` | class | Side-by-side Eulerian field + Lagrangian trajectory bundle. |
+| `EventVerificationPanel` | class | Overlay matched / unmatched events + side panel of scores. |
+| `FacetPanel` | class | Render any single-axes panel faceted across a categorical dim. |
+| `HovmollerPanel` | class | Time × spatial-axis cross-section of a field. |
+| `LeadTimeSkillPanel` | class | Plot skill vs forecast lead time. |
+| `PSDIsotropicPanel` | class | Log-log isotropic PSD vs radial wavenumber. |
+| `PSDIsotropicScorePanel` | class | PSD score vs radial wavenumber with resolved-scale marker. |
+| `PSDSpaceTimePanel` | class | 2-D space-time PSD with log-norm color scale. |
+| `PSDSpaceTimeScorePanel` | class | 2-D space-time PSD score with threshold contour. |
+| `PairwiseComparePanel` | class | Side-by-side study vs reference, with an optional diff cell. |
+| `ProcessBudgetPanel` | class | Stacked-area chart of budget components + residual line. |
+| `RegionScoreBarPanel` | class | Grouped bar chart for region-stratified metric scores. |
+| `RotaryPolarizationPanel` | class | Heatmap of rotary polarization over wavenumber and latitude. |
+| `ScaleSkillPanel` | class | Bar chart of skill broken down by region. |
+| `SpatialDiffPanel` | class | Three-axis ``(pred, ref, pred − ref)`` snapshot panel. |
+| `SpatialMapPanel` | class | Single 2-D ``(lat, lon)`` snapshot with optional cartopy projection. |
+| `SpectralSkillPanel` | class | Plot skill vs spatial frequency / wavenumber. |
+| `TimeSeriesErrorPanel` | class | Scalar skill metric(s) over time, one line per method. |
+| `method_palette` | function | Return a deterministic ``{name: colour}`` mapping. |
+| `save_animation` | function | Write a ``FuncAnimation`` to disk, dispatching on file extension. |
+| `seasonal_groupby` | function | Reduce a continuous-time object to a four-cell ``season`` dim. |
+
+### `xrops.wavelets`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `BandpassWavelength` | class | Band-pass a field by wavelength with a windowed-sinc FIR filter. |
+| `WaveletPowerSpectrum` | class | 2-D Morlet wavelet power spectrum of one variable. |
+| `WaveletScalogram` | class | Compute a 1-D wavelet scalogram for one variable. |
+| `WaveletSignificance` | class | Torrence-Compo significance mask for a wavelet-power variable. |
+| `bandpass_wavelength` | function | Filter an along-track DataArray using wavelength cutoffs in kilometres. |
+| `build_coi_mask` | function | Build a cone-of-influence mask for boundaries and NaN land cells. |
+| `cwt1d` | function | Compute a 1-D continuous wavelet transform along one dimension. |
+| `cwt2` | function | Compute a 2-D directional Morlet CWT on a Cartesian grid. |
+| `dominant_period_map` | function | Return the dominant Fourier period after time-averaging rectified power. |
+| `geometric_scales` | function | Return a geometric wavelet scale grid. |
+| `icwt1d` | function | Reconstruct a signal from 1-D CWT coefficients. |
+| `median_dx_km` | function | Median great-circle spacing between consecutive points in kilometres. |
+| `scale_to_wavenumber` | function | Convert Morlet scales to central wavenumber ``k = k0 / (s x0)``. |
+| `wavelet_significance` | function | Return a mask where wavelet power exceeds a red/white-noise threshold. |
+| `wavenumber_to_scale` | function | Convert central wavenumber to Morlet scale. |
+| `wvlt_cross_spectrum` | function | Return the complex 2-D Morlet cross-spectrum of two fields. |
+| `wvlt_power_spectrum` | function | The isotropic spectrum of ``da`` about each point, from Morlet wavelets. |
 
 ## Upstream: `xrtoolz-products`
 
@@ -885,8 +1750,109 @@ Archive readers (CMEMS, CDS, AEMET) and the CF registry.
 | `plume_outline` | function | Exterior ring of one plume as ``(lon, lat)`` rows, shape ``(V_p, 2)``. |
 | `register` | function | Add ``variable`` to :data:`REGISTRY` (keyed on :attr:`Variable.name`). |
 | `resolve` | function | Return a :class:`Variable` given an instance or its canonical name. |
-| `subset_bbox` | function | Keep points whose ``(lon, lat)`` fall inside a bounding box. |
-| `subset_time` | function | Restrict a dataset to the time range ``[time_min, time_max]``. |
-| `subset_where` | function | Keep points where ``variable`` is in ``[min_val, max_val]``. |
 | `validate_dataset` | function | Validate multiple variables in a dataset. |
 | `validate_variable` | function | Validate a single :class:`xarray.DataArray` against a :class:`Variable`. |
+
+### `xrproducts.types`
+
+| Name | Kind | What it does |
+|---|---|---|
+| `ADT` | constant | `Variable(name='adt', standard_name='sea_surface_height_ab...` |
+| `AIR_TEMPERATURE` | constant | `Variable(name='air_temperature', standard_name='air_tempe...` |
+| `AIR_TEMPERATURE_DAILY_MAX` | constant | `Variable(name='air_temperature_daily_max', standard_name=...` |
+| `AIR_TEMPERATURE_DAILY_MEAN` | constant | `Variable(name='air_temperature_daily_mean', standard_name...` |
+| `AIR_TEMPERATURE_DAILY_MIN` | constant | `Variable(name='air_temperature_daily_min', standard_name=...` |
+| `AIR_TEMPERATURE_MAX` | constant | `Variable(name='air_temperature_max', standard_name='air_t...` |
+| `AIR_TEMPERATURE_MIN` | constant | `Variable(name='air_temperature_min', standard_name='air_t...` |
+| `ANALYSED_SST` | constant | `Variable(name='analysed_sst', standard_name='sea_surface_...` |
+| `BBP443` | constant | `Variable(name='bbp443', standard_name='volume_backwards_s...` |
+| `BLH` | constant | `Variable(name='blh', standard_name='atmosphere_boundary_l...` |
+| `CH4_COLUMN` | constant | `Variable(name='ch4_column', standard_name='atmosphere_mas...` |
+| `CH4_EMISSION_FLUX` | constant | `Variable(name='ch4_emission_flux', standard_name='tendenc...` |
+| `CH4_ENHANCEMENT` | constant | `Variable(name='ch4_enhancement', standard_name=None, long...` |
+| `CH4_PRIOR_PROFILE` | constant | `Variable(name='ch4_profile_apriori', standard_name=None, ...` |
+| `CH4_SENSITIVITY` | constant | `Variable(name='ch4_sensitivity', standard_name=None, long...` |
+| `CHL` | constant | `Variable(name='chl', standard_name='mass_concentration_of...` |
+| `COLUMN_AK` | constant | `Variable(name='column_averaging_kernel', standard_name=No...` |
+| `D2M` | constant | `Variable(name='d2m', standard_name='dew_point_temperature...` |
+| `DENS` | constant | `Variable(name='dens', standard_name='sea_water_density', ...` |
+| `DEW_POINT_TEMPERATURE` | constant | `Variable(name='dew_point_temperature', standard_name='dew...` |
+| `DOWNWARD_LONGWAVE_RADIATION` | constant | `Variable(name='downward_longwave_radiation', standard_nam...` |
+| `DOWNWARD_SHORTWAVE_RADIATION` | constant | `Variable(name='downward_shortwave_radiation', standard_na...` |
+| `DRY_AIR_SUBCOLUMNS` | constant | `Variable(name='dry_air_subcolumns', standard_name=None, l...` |
+| `FRESH_SNOW` | constant | `Variable(name='fresh_snow', standard_name='thickness_of_s...` |
+| `ICE_CONC` | constant | `Variable(name='ice_conc', standard_name='sea_ice_area_fra...` |
+| `KD490` | constant | `Variable(name='kd490', standard_name='volume_attenuation_...` |
+| `MDT` | constant | `Variable(name='mdt', standard_name='sea_surface_height_ab...` |
+| `MEAN_SEA_LEVEL_PRESSURE_HPA` | constant | `Variable(name='mean_sea_level_pressure_hpa', standard_nam...` |
+| `MSL` | constant | `Variable(name='msl', standard_name='air_pressure_at_mean_...` |
+| `NO3` | constant | `Variable(name='no3', standard_name='mole_concentration_of...` |
+| `O2` | constant | `Variable(name='o2', standard_name='mole_concentration_of_...` |
+| `PH` | constant | `Variable(name='ph', standard_name='sea_water_ph_reported_...` |
+| `PHYC` | constant | `Variable(name='phyc', standard_name='mole_concentration_o...` |
+| `PO4` | constant | `Variable(name='po4', standard_name='mole_concentration_of...` |
+| `PP` | constant | `Variable(name='pp', standard_name='net_primary_production...` |
+| `PRECIPITATION_AMOUNT` | constant | `Variable(name='precipitation_amount', standard_name='prec...` |
+| `Q` | constant | `Variable(name='q', standard_name='specific_humidity', lon...` |
+| `QA_VALUE` | constant | `Variable(name='qa_value', standard_name=None, long_name='...` |
+| `RELATIVE_HUMIDITY` | constant | `Variable(name='relative_humidity', standard_name='relativ...` |
+| `RRS412` | constant | `Variable(name='rrs412', standard_name='surface_ratio_of_u...` |
+| `RRS443` | constant | `Variable(name='rrs443', standard_name='surface_ratio_of_u...` |
+| `RRS490` | constant | `Variable(name='rrs490', standard_name='surface_ratio_of_u...` |
+| `RRS510` | constant | `Variable(name='rrs510', standard_name='surface_ratio_of_u...` |
+| `RRS555` | constant | `Variable(name='rrs555', standard_name='surface_ratio_of_u...` |
+| `RRS670` | constant | `Variable(name='rrs670', standard_name='surface_ratio_of_u...` |
+| `SEA_LEVEL_PRESSURE` | constant | `Variable(name='sea_level_pressure', standard_name='air_pr...` |
+| `SEA_SURFACE_SALINITY` | constant | `Variable(name='sea_surface_salinity', standard_name='sea_...` |
+| `SEA_SURFACE_TEMPERATURE_INSITU` | constant | `Variable(name='sea_surface_temperature_insitu', standard_...` |
+| `SI` | constant | `Variable(name='si', standard_name='mole_concentration_of_...` |
+| `SLA` | constant | `Variable(name='sla', standard_name='sea_surface_height_ab...` |
+| `SNOW_WATER_EQUIVALENT` | constant | `Variable(name='snow_water_equivalent', standard_name='lwe...` |
+| `SO` | constant | `Variable(name='so', standard_name='sea_water_salinity', l...` |
+| `SOIL_TEMPERATURE_20CM` | constant | `Variable(name='soil_temperature_20cm', standard_name='soi...` |
+| `SOIL_TEMPERATURE_5CM` | constant | `Variable(name='soil_temperature_5cm', standard_name='soil...` |
+| `SOS` | constant | `Variable(name='sos', standard_name='sea_surface_salinity'...` |
+| `SP` | constant | `Variable(name='sp', standard_name='surface_air_pressure',...` |
+| `SPCO2` | constant | `Variable(name='spco2', standard_name='surface_partial_pre...` |
+| `SPM` | constant | `Variable(name='spm', standard_name='mass_concentration_of...` |
+| `SSH` | constant | `Variable(name='ssh', standard_name='sea_surface_height_ab...` |
+| `SSRD` | constant | `Variable(name='ssrd', standard_name='surface_downwelling_...` |
+| `SST` | constant | `Variable(name='sst', standard_name='sea_surface_temperatu...` |
+| `SST_OBS` | constant | `Variable(name='sst_obs', standard_name='sea_surface_tempe...` |
+| `SUNSHINE_DURATION` | constant | `Variable(name='sunshine_duration', standard_name='duratio...` |
+| `SUNSHINE_DURATION_DAILY` | constant | `Variable(name='sunshine_duration_daily', standard_name='d...` |
+| `SURFACE_PRESSURE_HPA` | constant | `Variable(name='surface_pressure_hpa', standard_name='surf...` |
+| `SURFACE_PRESSURE_MAX_HPA` | constant | `Variable(name='surface_pressure_max_hpa', standard_name='...` |
+| `SURFACE_PRESSURE_MIN_HPA` | constant | `Variable(name='surface_pressure_min_hpa', standard_name='...` |
+| `SURFACE_SNOW_THICKNESS` | constant | `Variable(name='surface_snow_thickness', standard_name='su...` |
+| `T` | constant | `Variable(name='t', standard_name='air_temperature', long_...` |
+| `T2M` | constant | `Variable(name='t2m', standard_name='air_temperature', lon...` |
+| `TOTAL_CLOUD_COVER` | constant | `Variable(name='total_cloud_cover', standard_name='cloud_a...` |
+| `TP` | constant | `Variable(name='tp', standard_name='lwe_thickness_of_preci...` |
+| `U` | constant | `Variable(name='u', standard_name='eastward_wind', long_na...` |
+| `U10` | constant | `Variable(name='u10', standard_name='eastward_wind', long_...` |
+| `UGOS` | constant | `Variable(name='ugos', standard_name='surface_geostrophic_...` |
+| `UO` | constant | `Variable(name='uo', standard_name='eastward_sea_water_vel...` |
+| `V` | constant | `Variable(name='v', standard_name='northward_wind', long_n...` |
+| `V10` | constant | `Variable(name='v10', standard_name='northward_wind', long...` |
+| `VGOS` | constant | `Variable(name='vgos', standard_name='surface_geostrophic_...` |
+| `VISIBILITY` | constant | `Variable(name='visibility', standard_name='visibility_in_...` |
+| `VO` | constant | `Variable(name='vo', standard_name='northward_sea_water_ve...` |
+| `WATER_VAPOUR_PRESSURE` | constant | `Variable(name='water_vapour_pressure', standard_name='wat...` |
+| `WAVE_FROM_DIRECTION` | constant | `Variable(name='wave_from_direction', standard_name='sea_s...` |
+| `WAVE_PERIOD` | constant | `Variable(name='wave_period', standard_name='sea_surface_w...` |
+| `WAVE_SIGNIFICANT_HEIGHT` | constant | `Variable(name='wave_significant_height', standard_name='s...` |
+| `WIND_FROM_DIRECTION` | constant | `Variable(name='wind_from_direction', standard_name='wind_...` |
+| `WIND_FROM_DIRECTION_DAILY` | constant | `Variable(name='wind_from_direction_daily', standard_name=...` |
+| `WIND_FROM_DIRECTION_OF_GUST` | constant | `Variable(name='wind_from_direction_of_gust', standard_nam...` |
+| `WIND_SPEED` | constant | `Variable(name='wind_speed', standard_name='wind_speed', l...` |
+| `WIND_SPEED_DAILY_MEAN` | constant | `Variable(name='wind_speed_daily_mean', standard_name='win...` |
+| `WIND_SPEED_OF_GUST` | constant | `Variable(name='wind_speed_of_gust', standard_name='wind_s...` |
+| `WIND_SPEED_OF_GUST_DAILY` | constant | `Variable(name='wind_speed_of_gust_daily', standard_name='...` |
+| `W_OMEGA` | constant | `Variable(name='w', standard_name='lagrangian_tendency_of_...` |
+| `XCH4` | constant | `Variable(name='xch4', standard_name='dry_atmosphere_mole_...` |
+| `XCH4_BC` | constant | `Variable(name='xch4_bias_corrected', standard_name='dry_a...` |
+| `XCH4_PRECISION` | constant | `Variable(name='xch4_precision', standard_name=None, long_...` |
+| `Z` | constant | `Variable(name='z', standard_name='geopotential', long_nam...` |
+| `ZOOC` | constant | `Variable(name='zooc', standard_name='mole_concentration_o...` |
+| `ZSD` | constant | `Variable(name='zsd', standard_name='secchi_depth_of_sea_w...` |

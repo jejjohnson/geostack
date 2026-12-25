@@ -94,3 +94,51 @@ def test_no_name_is_bound_to_two_objects(layer: str) -> None:
         f"{gone} no longer clash: remove them from KNOWN_CLASHES in "
         "scripts/capabilities.py, so the list only shrinks."
     )
+
+
+@pytest.mark.parametrize("layer", LAYERS)
+def test_index_lists_every_public_module(layer: str) -> None:
+    if reason := _skip_reason(layer):
+        pytest.skip(reason)
+    new, gone = capabilities.check_unlisted(layer)
+    assert not new, (
+        f"public modules whose names the index leaves out: {new}. Add each module"
+        " to its library's list in scripts/capabilities.py and run"
+        " `pixi run capabilities`."
+    )
+    assert not gone, (
+        f"{gone} have no gap left: remove them from KNOWN_UNLISTED in "
+        "scripts/capabilities.py, so the list only shrinks."
+    )
+
+
+def test_a_module_the_table_leaves_out_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    package = tmp_path / "toy_library"
+    package.mkdir()
+    (package / "__init__.py").write_text("__all__ = []\n")
+    for name in ("listed", "forgotten", "forgotten_too", "_private"):
+        (package / f"{name}.py").write_text(
+            f"__all__ = ['f']\ndef f():\n    return {name!r}\n"
+        )
+    (package / "again.py").write_text(
+        "from toy_library.listed import f\n__all__ = ['f']\n"
+    )
+    monkeypatch.syspath_prepend(tmp_path)
+    libraries = {"toy-library": ["toy_library", "toy_library.listed"]}
+    monkeypatch.setitem(
+        capabilities.LAYERS, "geostack", ("Toy", libraries, tmp_path / "x.md", ())
+    )
+
+    monkeypatch.setitem(capabilities.KNOWN_UNLISTED, "geostack", ())
+    assert capabilities.check_unlisted("geostack") == (
+        {"toy_library.forgotten": ["f"], "toy_library.forgotten_too": ["f"]},
+        [],
+    )
+    known = ("toy_library.forgotten", "toy_library.listed")
+    monkeypatch.setitem(capabilities.KNOWN_UNLISTED, "geostack", known)
+    assert capabilities.check_unlisted("geostack") == (
+        {"toy_library.forgotten_too": ["f"]},
+        ["toy_library.listed"],
+    )

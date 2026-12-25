@@ -109,5 +109,5 @@ Every reviewer reads this section: the geostack plugin's `review` skill and its 
 - **Where code lives:** a loader, model, metric or helper added to a script or a notebook, or any new `src/`, belongs upstream; an edge between libraries points down the layers.
 - **Reproducibility:** settings come from `configs/`, draws are seeded from the config, a DVC stage declares everything it reads and writes, and a number or figure in the docs comes from a committed pipeline output or notebook.
 - **Generated files:** `docs/api/capabilities*.md`, `docs/api/dependency_graph.md`, the diagram in `README.md`, the measured tables of `docs/design/skill_tree_*.md` and `.claude-plugin/marketplace.json` were regenerated, not edited.
-- **The lists that only shrink** (`KNOWN_CLASHES`, and `KNOWN` in `scripts/dependency_graph.py` and `tests/test_ci_conformance.py`) gained no entry.
+- **The lists that only shrink** (`KNOWN_CLASHES` and `KNOWN_UNLISTED` in `scripts/capabilities.py`, and `KNOWN` in `scripts/dependency_graph.py` and `tests/test_ci_conformance.py`) gained no entry.
 - **Do not flag:** lint in `notebooks/` and `marimo_notebooks/` (ruff skips them on purpose), or the aligned shape comments in the docs' Python sketches (`ruff format` leaves Markdown alone on purpose).

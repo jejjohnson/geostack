@@ -26,7 +26,8 @@ defines itself (imports are skipped; list constants in ``__all__``).
 
 ``--check`` also fails when two modules (of the package or of ``UPSTREAM``)
 export the same name for different objects, unless ``ALLOWED_SHARED_NAMES``
-gives the reason.
+gives the reason. The tests also fail when a library has a public module whose
+names its index leaves out (``unlisted``).
 """
 
 from __future__ import annotations
@@ -76,9 +77,65 @@ UPSTREAM: dict[str, list[str]] = {
     "geotoolz-catalog": ["geocatalog"],
     "geotoolz-cloud": ["geocloud"],
     "geotoolz-patcher": ["geopatcher"],
-    "geotoolz-products": ["geoproducts"],
-    "xrtoolz-ops": ["xrops"],
-    "xrtoolz-products": ["xrproducts"],
+    # a subpackage per sensor
+    "geotoolz-products": [
+        "geoproducts",
+        *(
+            f"geoproducts.{sub}"
+            for sub in (
+                "carbonmapper",
+                "carbonmapper.api_queries",
+                "carbonmapper.rasters",
+                "emit",
+                "goes",
+                "goes.aws",
+                "goes.constants",
+                "goes.l2",
+                "goes.presets",
+                "goes.recipes",
+                "himawari",
+                "himawari.aws",
+                "himawari.constants",
+                "himawari.l2",
+                "himawari.presets",
+                "himawari.recipes",
+                "sentinel1",
+                "toy_sensor",
+                "toy_sensor.constants",
+            )
+        ),
+    ],
+    # the root exports only the core; each family is a subpackage
+    "xrtoolz-ops": [
+        "xrops",
+        *(
+            f"xrops.{sub}"
+            for sub in (
+                "anomaly",
+                "atm",
+                "atm.gas.ch4",
+                "budgets",
+                "cf",
+                "geom",
+                "grad",
+                "inference",
+                "interpolate",
+                "learn",
+                "mask",
+                "mask.regimes",
+                "metrics",
+                "metrics.object",
+                "ocn",
+                "transforms",
+                "transforms.encoders",
+                "utils",
+                "viz",
+                "viz.validation",
+                "wavelets",
+            )
+        ),
+    ],
+    "xrtoolz-products": ["xrproducts", "xrproducts.types"],
 }
 UPSTREAM_BLURB: dict[str, str] = {
     "pipekit-ops": "The core: Operator, Graph and the ready-made operators.",
@@ -481,6 +538,30 @@ _MESH_TWIN = (
     "meshax's on a triangle mesh beside gridax's on a C-grid: the same operation,"
     " named alike because the two libraries are twins"
 )
+_XROPS = (
+    "xrops' on labelled xarray data beside another library's on arrays, a GeoArray"
+    " or a C-grid: the same quantity or operation, one name per carrier"
+)
+_XROPS_OPERATOR = (
+    "xrops' operator on labelled xarray data beside the record diagnostix returns the"
+    " same calculation in"
+)
+_XROPS_FOURIER = (
+    "xrops' deterministic features of a DataArray, 2ᵏ·scale·x with the sines first,"
+    " beside functax's and pyrox_nn's, 2π·2ᵈ·x with the cosines first"
+)
+_XROPS_SCALE = (
+    "xrops' in units of the sampling step x0, on arrays and DataArrays, beside"
+    " functax's in units of the scale, which it calls"
+)
+_SENSOR_PRESET = (
+    "a geoops operator beside its preset for one sensor in each sensor's"
+    " subpackage of geoproducts"
+)
+_SENSOR = (
+    "each sensor's subpackage of geoproducts names its parallel objects alike, so"
+    " the module says which sensor (geotoolz's AGENTS.md)"
+)
 ALLOWED_SHARED_NAMES: dict[str, str] = {
     "Centred": _MESH_TWIN,
     "Dirichlet": _MESH_TWIN,
@@ -661,6 +742,153 @@ ALLOWED_SHARED_NAMES: dict[str, str] = {
         " harmonics and Funk-Hecke coefficients, with a standard normal prior"
         " on the weights."
     ),
+    "ApplyMask": (
+        "geoops' on a GeoArray, xrops' on a Dataset and gridax's on a C-grid field:"
+        " one name per carrier"
+    ),
+    "BBox": (
+        "xrproducts' class of a lon/lat box beside geoproducts.carbonmapper's aliases"
+        " of the (west, south, east, north) tuple its API takes, one per module"
+    ),
+    "Bias": "xrops' mean-error score beside gridax.stencils' upwind side of a stencil",
+    "Correlation": "xrops' Pearson score beside functax.filter's linear filter",
+    "Gas": (
+        "geophysix.constants' record of a gas's constants beside geoproducts' enum of"
+        " the species in the Carbon Mapper catalog"
+    ),
+    "Grid": (
+        "geoarray's transform, CRS and shape beside xrops' pair of 1-D lon/lat"
+        " coordinates to bin onto"
+    ),
+    "JaxModelOp": (
+        "xrops' calls a JAX model on a feature dimension of a DataArray;"
+        " pipekit_jax's wraps an eqx.Module and saves its weights"
+    ),
+    "LocalFrame": (
+        "xrops' projected CRS with an origin beside plumax.met's UTM metres from the"
+        " origin of the analysis grid"
+    ),
+    "MSE": "xrops' score of a Dataset beside pipekit_train's training loss",
+    "ModelOp": (
+        "geoops' of a callable on a GeoArray, xrops' of a trained model on a"
+        " DataArray and sesmax_core's of a forward model"
+    ),
+    "MaskClouds": _SENSOR_PRESET,
+    "NDVI": _SENSOR_PRESET,
+    "TrueColor": _SENSOR_PRESET,
+    "divergence": (
+        "xrops.grad's of any vector field and dims, xrops.ocn's of the velocity (u,"
+        " v), beside gridax's, functax's and kernellib's on their own objects"
+    ),
+    "kinetic_energy": (
+        "gridax's field on a C-grid, xrops.ocn's on a Dataset and"
+        " sesmax_ocean.eval's integral over the domain"
+    ),
+    "BANDS": _SENSOR,
+    "CHANNELS": _SENSOR,
+    "DAY_CLOUD_PHASE": _SENSOR,
+    "DayCloudPhase": _SENSOR,
+    "EMISSIVE_CHANNELS": _SENSOR,
+    "FIRE_TEMPERATURE": _SENSOR,
+    "FireTemperature": _SENSOR,
+    "L2Reader": _SENSOR,
+    "L2_DEFAULT_VARIABLES": _SENSOR,
+    "NATURAL_COLOR": _SENSOR,
+    "NaturalColor": _SENSOR,
+    "ParallaxCorrect": _SENSOR,
+    "RECIPES": _SENSOR,
+    "REFLECTIVE_CHANNELS": _SENSOR,
+    "Reader": _SENSOR,
+    "Recipe": (
+        "geoproducts' record of a colour recipe (recipes) beside the function that"
+        " turns it into a geoops operator for one sensor (presets)"
+    ),
+    "SATELLITE_HEIGHT_M": _SENSOR,
+    "TRUE_COLOR": _SENSOR,
+    "bucket": _SENSOR,
+    "download": _SENSOR,
+    "parse_key": _SENSOR,
+    "product_code": _SENSOR,
+    "url": _SENSOR,
+    "CleanMask": _XROPS,
+    "Coarsen": _XROPS,
+    "Coherence": _XROPS_OPERATOR,
+    "CrossSpectrum": _XROPS_OPERATOR,
+    "DieboldMariano": _XROPS_OPERATOR,
+    "Divergence": _XROPS,
+    "Enstrophy": _XROPS,
+    "FourierFeatures": _XROPS_FOURIER,
+    "KineticEnergy": _XROPS,
+    "OkuboWeiss": _XROPS,
+    "PSDScore": _XROPS_OPERATOR,
+    "RandomFourierFeatures": _XROPS,
+    "Rasterize": _XROPS,
+    "RelativeVorticity": _XROPS,
+    "RotarySpectrum": _XROPS_OPERATOR,
+    "Vectorize": _XROPS,
+    "WaveletPSDScore": _XROPS_OPERATOR,
+    "add_climatology": _XROPS,
+    "advection": _XROPS,
+    "apply_mask": _XROPS,
+    "boundary_flux": _XROPS,
+    "coarsen": _XROPS,
+    "coherence": _XROPS,
+    "column_integral": _XROPS,
+    "column_mass_to_delta_vmr": _XROPS,
+    "correlation": _XROPS,
+    "cross_spectrum": _XROPS,
+    "curvature_vorticity": _XROPS,
+    "cwt": _XROPS,
+    "dct": _XROPS,
+    "density_inversion_fraction": _XROPS,
+    "dry_air_column": _XROPS,
+    "dst": _XROPS,
+    "energy_distance": (
+        "xrops' NumPy copy on DataArrays, unbiased by default, beside kernellib's,"
+        " its home, in JAX and biased by default"
+    ),
+    "enstrophy": _XROPS,
+    "footprint": _XROPS,
+    "fourier_features": _XROPS_FOURIER,
+    "frontogenesis": _XROPS,
+    "gradient_difference": _XROPS,
+    "hypsometric_height": _XROPS,
+    "idct": _XROPS,
+    "idst": _XROPS,
+    "integral_scale": _XROPS,
+    "lapse_rate": _XROPS,
+    "mae": _XROPS,
+    "mixed_layer_depth": _XROPS,
+    "nrmse_score": _XROPS,
+    "okubo_weiss": _XROPS,
+    "overlap_weights_1d": (
+        "a duplicate: xrops' NumPy original beside functax.interp's, which computes"
+        " the same matrix; it goes when xrops calls functax's"
+    ),
+    "pbl_height_bulk_richardson": _XROPS,
+    "phase_shift_error": _XROPS,
+    "power_spectrum": _XROPS,
+    "psd_score": _XROPS,
+    "r2_score": _XROPS,
+    "rank_histogram": _XROPS,
+    "remap_axis": _XROPS,
+    "resolved_scale": _XROPS,
+    "rmse": _XROPS,
+    "rotary_spectrum": _XROPS,
+    "scale_to_wavenumber": _XROPS_SCALE,
+    "shear_strain": _XROPS,
+    "shear_vorticity": _XROPS,
+    "spatial_mosaic": _XROPS,
+    "tensor_strain": _XROPS,
+    "wavelet_psd_score": _XROPS,
+    "wavelet_significance": (
+        "xrops' mask of the wavelet power above the noise beside diagnostix.spectra's"
+        " threshold that the noise exceeds"
+    ),
+    "wavenumber_to_scale": _XROPS_SCALE,
+    "wind_components": _XROPS,
+    "wind_direction": _XROPS,
+    "wind_speed": _XROPS,
 }
 
 # Name clashes the layers above GeoStack ship today, as {layer: {name: why}}.
@@ -712,7 +940,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
             "gridax's tendencies (f v, -f u) beside geophysix's Coriolis parameter f"
         ),
         "difference": "gridax's on a C-grid beside gridax.analysis' on bare arrays",
-        "divergence": _DIFFOPS,
         "gradient": _DIFFOPS,
         "interior": (
             "gridax's field without its ghost ring beside gridax.stencils' padding"
@@ -724,7 +951,6 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
         ),
     },
     "geoml": {
-        "ApplyMask": _GRIDAX,
         "Augment": "different objects in gauss_flows_maps and xrtoolz",
         "Axis": "functax.geometry.Axis beside pipekit-evaluate's evaluation Axis",
         "Cubic": _FX_KERNELS,
@@ -772,20 +998,177 @@ KNOWN_CLASHES: dict[str, dict[str, str]] = {
             " diagonal Gaussian prior of a leaf (sesmax#433)"
         ),
         "InstrumentSpec": _PORTED,
-        "ModelOp": "geoops' ModelOp beside sesmax_core.operators' ModelOp",
         "PosteriorCovariance": (
             "functax.interp's kriging covariance beside plumax.les_fvm's"
         ),
         "Scaled": _SAME_NAME,
         "Sum": _SAME_NAME,
         "infer_emission_rate": _PLUME_PUFF,
-        "kinetic_energy": (
-            "gridax's field on a C-grid beside sesmax_ocean.eval's metric of a state"
-        ),
         "number_density": (
             "radtrax's in atm and cm⁻³, around geophysix.thermo's in Pa and m⁻³"
         ),
     },
+}
+
+# The public modules whose names the index still leaves out, by layer; an entry
+# covers all of a module's names and the modules below it. The check fails on a
+# module missing from this list and on an entry that has no gap left, so the
+# list can only shrink: to close one, add the module to its library's list above.
+KNOWN_UNLISTED: dict[str, tuple[str, ...]] = {
+    "geostack": (
+        "geoarray.coords",
+        "geoarray.interop.georeader",
+        "geoarray.interop.xarray",
+        "geoarray.types",
+        "geocatalog.backends",
+        "geocatalog.build",
+        "geocatalog.grid",
+        "geocatalog.load",
+        "geocatalog.matchup",
+        "geocatalog.patch",
+        "geocatalog.sources",
+        "geocatalog.staging",
+        "geocatalog.states",
+        "geocatalog.storage",
+        "geocatalog.utils",
+        "geocloud.cache",
+        "geocloud.cog",
+        "geocloud.credentials",
+        "geocloud.files",
+        "geocloud.fs",
+        "geocloud.hdf",
+        "geocloud.icechunk",
+        "geocloud.store",
+        "geoops.augment",
+        "geoops.carrier",
+        "geoops.compositing",
+        "geoops.einx",
+        "geoops.feature",
+        "geoops.geom",
+        "geoops.indices",
+        "geoops.io",
+        "geoops.mask",
+        "geoops.measure",
+        "geoops.normalize",
+        "geoops.patch_ops",
+        "geoops.qa",
+        "geoops.radiometry",
+        "geoops.restore",
+        "geoops.segment",
+        "geoops.spectral",
+        "geoops.testing",
+        "geoops.viz",
+        "geopatcher.config",
+        "geopatcher.fields",
+        "geopatcher.integrations.pipekit",
+        "geopatcher.integrations.train",
+        "geopatcher.matched",
+        "geopatcher.observe",
+        "geopatcher.run",
+        "geopatcher.spatial.aggregation",
+        "geopatcher.spatial.geometry",
+        "geopatcher.spatial.sampler",
+        "geopatcher.spatial.window",
+        "geopatcher.temporal.aggregation",
+        "geopatcher.temporal.geometry",
+        "geopatcher.temporal.sampler",
+        "geopatcher.temporal.stencils",
+        "geopatcher.temporal.window",
+        "georeader.readers.carbonmapper",
+        "pipekit_array.arrays",
+        "pipekit_array.bridges.einx",
+        "pipekit_array.bridges.sklearn",
+        "pipekit_array.bridges.xarray",
+        "pipekit_array.kernels",
+        "pipekit_array.named",
+        "pipekit_array.testing",
+        "pipekit_evaluate.benchmark",
+        "pipekit_evaluate.scoring",
+        "pipekit_experiment.bridges.mlflow",
+        "pipekit_ops.core",
+        "pipekit_ops.saving",
+        "pipekit_ops.testing",
+        "pipekit_train.backends.blackjax",
+        "pipekit_train.backends.equinox",
+        "pipekit_train.backends.keras",
+        "pipekit_train.backends.numpyro",
+        "pipekit_train.data",
+        "pipekit_train.losses",
+    ),
+    "numerics": (
+        "argminax.bayesopt",
+        "argminax.blr",
+        "functax.basis.eigen",
+        "functax.basis.features",
+        "functax.basis.fourier",
+        "functax.basis.local",
+        "functax.basis.polynomial",
+        "functax.basis.slepian",
+        "functax.basis.sphere",
+        "functax.basis.vector",
+        "gridax.advection.kernels",
+        "gridax.pipekit.testing",
+    ),
+    "geoml": (
+        "gauss_flows_maps.monotone",
+        "gauss_flows_maps.reparam",
+        "geonnax.backbones",
+        "geonnax.encoders",
+        "geonnax.layers",
+        "geonnax.operators",
+        "kernellib.functional",
+        "kernellib.sklearn",
+        "manipy.sklearn",
+        "pyrox.likelihoods",
+        "pyrox_nn.api",
+        "pyrox_nn.preprocessing",
+        "pyrox_ssm.ensemble",
+        "pyrox_ssm.flows",
+        "pyrox_ssm.particle",
+        "pyrox_xtreme.point_processes.distributions",
+        "vardax.adapters.pipekit_train",
+        "vardax.adjoints",
+        "vardax.examples",
+    ),
+    "geomodels": (
+        "plumax.coupled.forward",
+        "plumax.coupled.inversion",
+        "plumax.coupled.quality",
+        "plumax.coupled.rtm",
+        "plumax.errors",
+        "plumax.gauss_plume.mo_dispersion",
+        "plumax.gauss_plume.plume_rise",
+        "plumax.geo",
+        "plumax.les_fvm.boundary",
+        "plumax.les_fvm.diffusion",
+        "plumax.les_fvm.grid",
+        "plumax.met.era5",
+        "plumax.met.field",
+        "plumax.met.frames",
+        "plumax.met.surface_layer",
+        "plumax.met.time",
+        "plumax.obs",
+        "plumax.pipelines",
+        "plumax.population.fitting",
+        "plumax.population.importance",
+        "plumax.population.pod",
+        "plumax.population.processes",
+        "plumax.population.validation",
+        "plumax.priors",
+        "plumax.vetting",
+        "radtrax.instrument.srf",
+        "radtrax.optics",
+        "radtrax.radiometry",
+        "radtrax.retrieval.absorption",
+        "radtrax.retrieval.band_table",
+        "radtrax.retrieval.matched_filter",
+        "radtrax.retrieval.mbmp",
+        "radtrax.retrieval.var3d",
+        "radtrax.spectroscopy.hitran",
+        "radtrax.spectroscopy.solar",
+        "radtrax.spectroscopy.synthetic",
+        "radtrax.spectroscopy.table_cache",
+    ),
 }
 
 
@@ -947,6 +1330,69 @@ def collect(layer: str = "geostack") -> tuple[dict[str, list[tuple]], list[str]]
         if len({id(o) for o in homes.values()}) > 1:
             clashes.append(f"{name}: {', '.join(sorted(homes))}")
     return index, clashes
+
+
+def _keyed(module: types.ModuleType) -> dict[str, tuple[int | str, object]]:
+    """``{public name: (key, object)}``, the key the same wherever it is exported.
+
+    The key is the object's ``id``, or the name of a lazy export whose optional
+    dependency is absent. Holding the object keeps its ``id`` from being reused.
+    """
+    out: dict[str, tuple[int | str, object]] = {}
+    for name in _public(module):
+        obj = _get(module, name)
+        out[name] = (name if isinstance(obj, _NeedsExtra) else id(obj), obj)
+    return out
+
+
+def unlisted(layer: str) -> dict[str, list[str]]:
+    """The layer's public modules that hold names its index leaves out.
+
+    A public module is one below a listed package with no ``_``-prefixed
+    component and an ``__all__``. One that needs an absent optional dependency
+    is skipped.
+    """
+    out: dict[str, list[str]] = {}
+    for listed in LAYERS[layer][1].values():
+        seen: dict[int | str, object] = {}
+        for name in listed:
+            try:
+                module = importlib.import_module(name)
+            except ImportError:
+                continue
+            seen.update(_keyed(module).values())
+        for package in sorted({name.split(".")[0] for name in listed}):
+            root = importlib.import_module(package)
+            for info in pkgutil.walk_packages(
+                root.__path__, prefix=f"{package}.", onerror=lambda _: None
+            ):
+                if any(part.startswith("_") for part in info.name.split(".")):
+                    continue
+                try:
+                    module = importlib.import_module(info.name)
+                except ImportError:
+                    continue
+                if getattr(module, "__all__", None) is None:
+                    continue
+                missing = [
+                    n for n, (key, _) in _keyed(module).items() if key not in seen
+                ]
+                if missing:
+                    out[info.name] = missing
+    return out
+
+
+def check_unlisted(layer: str) -> tuple[dict[str, list[str]], list[str]]:
+    """Gaps missing from ``KNOWN_UNLISTED``, and known ones that are gone."""
+    gaps = unlisted(layer)
+    known = KNOWN_UNLISTED.get(layer, ())
+
+    def covers(entry: str, module: str) -> bool:
+        return module == entry or module.startswith(f"{entry}.")
+
+    new = {m: n for m, n in gaps.items() if not any(covers(k, m) for k in known)}
+    gone = [k for k in known if not any(covers(k, m) for m in gaps)]
+    return new, gone
 
 
 def known_clashes(layer: str) -> dict[str, str]:
