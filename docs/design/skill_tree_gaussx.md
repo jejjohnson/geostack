@@ -51,12 +51,12 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 |---|---|---|---|---|
 | Structures and primitives | ⓪ ① | numerics | `gaussx_linalg._operators` 41, `gaussx_linalg._primitives` 33, `gaussx_linalg._linalg` 30, `gaussx_linalg._tags` 24, `gaussx_linalg._builders` 10, `gaussx_linalg._sparse` 4, `gaussx_linalg._deprecation` 1 | 143 |
 | Strategies | ②, setup | numerics, ML | `gaussx_linalg._strategies` 27, `gaussx_sketch._randomized` 10, `gaussx_sketch._sketching` 7, `gaussx_linalg._preconditioners` 6, `gaussx_linalg._solve_frontend` 4, `gaussx_linalg._known_values` 2 | 56 |
-| Gaussians | ③ | ML | `gaussx_infer._gaussians` 35 | 35 |
+| Gaussians | ③ | ML | `gaussx_infer._gaussians` 37 | 37 |
 | Gaussian processes | ④ | ML | `gaussx_infer._gp` 28 | 28 |
-| State space | ④ | ML | `gaussx_infer._ssm` 63 | 63 |
+| State space | ④ | ML | `gaussx_infer._ssm` 67 | 67 |
 | Quadrature | ② to ④ | ML | `gaussx_infer._quadrature` 37 | 37 |
 | Inference and ensembles | ④ | ML | `gaussx_infer._approximate` 18, `gaussx_infer._ensemble` 15 | 33 |
-| **All** | | | | **395** |
+| **All** | | | | **401** |
 <!-- shelf:units:end -->
 :::
 
@@ -69,8 +69,8 @@ Every count on this page comes from `scripts/skill_shelf.py`, which reads the su
 | Dependent package | Names used | Structures and primitives | Strategies | Gaussians | Gaussian processes | State space | Quadrature | Inference and ensembles |
 |---|---|---|---|---|---|---|---|---|
 | pyrox-gp | 58 | 12 | 13 | 3 | 9 | 0 | 14 | 7 |
+| pyrox-ssm | 40 | 3 | 2 | 1 | 1 | 20 | 9 | 4 |
 | filterax | 38 | 7 | 5 | 2 | 0 | 6 | 3 | 15 |
-| pyrox-ssm | 38 | 3 | 2 | 1 | 1 | 18 | 9 | 4 |
 | pyrox-lgm | 36 | 16 | 0 | 4 | 0 | 4 | 10 | 2 |
 | pyrox-gauss | 27 | 12 | 3 | 8 | 0 | 4 | 0 | 0 |
 | argminax | 25 | 10 | 7 | 0 | 0 | 0 | 0 | 8 |
@@ -298,8 +298,8 @@ Below the threshold, with no subclass, the unit is named on an "also uses" line.
 | Dependent package | Cards | Also uses |
 |---|---|---|
 | pyrox-gp | Structures and primitives; Strategies (subclasses `AbstractLogdetStrategy`, `AbstractPreconditioner`); Gaussians; Gaussian processes; Quadrature; Inference and ensembles |  |
-| filterax | Structures and primitives; Strategies; State space; Quadrature; Inference and ensembles | Gaussians (2) |
 | pyrox-ssm | Structures and primitives; State space; Quadrature; Inference and ensembles | Strategies (2); Gaussians (1); Gaussian processes (1) |
+| filterax | Structures and primitives; Strategies; State space; Quadrature; Inference and ensembles | Gaussians (2) |
 | pyrox-lgm | Structures and primitives; Gaussians (subclasses `GaussianMRF`, `IntrinsicGMRF`); State space; Quadrature | Inference and ensembles (2) |
 | pyrox-gauss | Structures and primitives; Strategies; Gaussians; State space |  |
 | argminax | Structures and primitives; Strategies; Inference and ensembles |  |

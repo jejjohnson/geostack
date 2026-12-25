@@ -17,7 +17,7 @@ This page is the GeoNumerics layer. It imports no other layer.
 
 <!-- upstream -->
 
-Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.1, gaussx-infer 0.11.1, gridax 0.4.6, meshax 0.1.0, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.2, integrix 0.0.18, geophysix 0.0.13, radiomax 0.0.18, diagnostix 0.0.13, tracerax 0.2.1.
+Listed at gaussx-sketch 0.10.0, gaussx-linalg 0.11.1, gaussx-infer 0.11.3, gridax 0.4.6, meshax 0.1.0, spectraldiffx 0.1.3, functax 0.0.18, argminax 0.1.2, integrix 0.0.18, geophysix 0.0.13, radiomax 0.0.18, diagnostix 0.0.13, tracerax 0.2.1.
 
 ## Upstream: `gaussx-sketch`
 
@@ -255,6 +255,7 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `ConstantSDE` | class | State-space form of the constant kernel k(τ) = σ_k². |
 | `ConstrainedGMRF` | class | A `GaussianMRF` conditioned on hard linear constraints A_c x = e. |
 | `CosineSDE` | class | State-space form of the cosine kernel k(τ) = σ_k² cos(ω₀ τ). |
+| `CramerRaoBound` | class | Output of `cramer_rao_bound`. |
 | `CubatureIntegrator` | class | Third-order spherical-radial cubature on 2 D_x equally weighted points. |
 | `DAREResult` | class | Output of `dare`: the steady-state covariance Σ_x,∞ and gain G_∞. |
 | `EmissionModel` | class | Linear observation (emission) model with a dense observation operator H. |
@@ -270,6 +271,7 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `GaussianState` | class | Gaussian belief as a pair of mean and covariance operator. |
 | `HeteroscedasticGaussianLikelihood` | class | Heteroscedastic Gaussian likelihood with input-dependent noise. |
 | `InformationDiagnostics` | class | Output of `information_diagnostics`. |
+| `IntegratedSDE` | class | A linear SDE with one running integral of its output per sensor. |
 | `IntegratedWienerSDE` | class | State-space form of the p-times integrated Wiener process. |
 | `IntrinsicGMRF` | class | Improper Gaussian field x ~ 𝒩(μ, (τ R)⁺) on the complement of ker R. |
 | `LOOResult` | class | Result of `leave_one_out_cv`: the LOO log-likelihood and predictives. |
@@ -297,9 +299,12 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `SumSDE` | class | Sum of independent SDE kernels, stacked block-diagonally. |
 | `TaylorIntegrator` | class | First- or second-order Taylor expansion of g about the mean. |
 | `UnscentedIntegrator` | class | Unscented transform: 2 D_x + 1 deterministic sigma points. |
+| `affine_recursion` | function | All states of the affine recursion x_t = F_t x_t−1 + c_t. |
+| `augment_with_integrals` | function | Add running integrals of its output to a linear SDE. |
 | `bayes_cg` | function | Solve A x = b by BayesCG and return the posterior over x. |
 | `blr_diag_update` | function | Damped BLR step on the natural parameters of a diagonal Gaussian. |
 | `blr_full_update` | function | Damped BLR step on the natural parameters of a full-rank Gaussian. |
+| `bryson_frazier_smoother` | function | Smoother that inverts no predicted covariance, only Σ_y,t. |
 | `build_prediction_cache` | function | Solve Σ_y α = y and cache the result. |
 | `cavity_distribution` | function | EP cavity distribution: remove a fraction α of a site from the marginal. |
 | `cavity_from_marginal` | function | Cavity distribution: the marginal with one site divided out. |
@@ -308,6 +313,7 @@ Gaussian inference: densities, GPs, state space, ensembles.
 | `conditional` | function | Conditional p(x_A ∣ x_B = b) of a joint Gaussian 𝒩(μ, Σ) from observed entries. |
 | `conditional_interpolate` | function | Two-filter fusion at t from a filtered state and a backward message. |
 | `cost_expectation` | function | Expected cost of a prediction under an uncertain state. |
+| `cramer_rao_bound` | function | The spread each parameter could reach from the data alone, with no prior. |
 | `cubature_points` | function | Spherical-radial cubature points and weights, 2 D_x of them. |
 | `cvi_update_sites` | function | Damped natural-gradient update of CVI sites. |
 | `damped_natural_update` | function | Damped update in natural-parameter space. |
