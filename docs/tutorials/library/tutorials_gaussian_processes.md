@@ -123,7 +123,7 @@ L3  ✓ verb         algorithm  │           └── 7.2  Matheron's rule: co
                               ├── II · One posterior, three approximations (26): what do you give up when no form is cheap?
                               │   ├── APPROXIMATE THE SOLVER
 L2    adverb                  │   │   └── 8  Products instead of factors
-L3  ◐ verb         strategy   │   │       ├── 8.1  Preconditioned CG: mean and evidence
+L3  ✓ verb         strategy   │   │       ├── 8.1  Preconditioned CG: mean and evidence
 L3  ✓ verb         model      │   │       ├── 8.2  Pathwise samples: one solve per draw
 L3  ◐ verb         setup      │   │       ├── 8.3  Predicting: caches and stochastic variances
 L3  ✓ noun         model      │   │       ├── 8.4  A grid with holes: latent Kronecker  ★
@@ -351,7 +351,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 8.1 | Preconditioned CG: mean and evidence | verb | `PreconditionedCGSolver` (strategy) | 5.15, 3.11 | exists, P `gp_solver_choices` + new, on `PreconditionedCGSolver`, `SLQLogdet` | one case per form, preconditioners, stochastic log-determinants; *numerics:* differentiating an iterative solve |
+| 8.1 | Preconditioned CG: mean and evidence | verb | `PreconditionedCGSolver` (strategy) | 5.15, 3.11 | exists, [twenty years of CO₂ from ships](https://jejjohnson.github.io/pyrox/gp-cg/), P `gp_solver_choices` | one case per form, preconditioners, stochastic log-determinants; *numerics:* differentiating an iterative solve |
 | 8.2 | Pathwise samples: one solve per draw | verb | `PathwiseSampler` (model) | 9.1, 9.2 | exists, P `gp_pathwise`, P `gp_pathwise_numpyro` | Matheron's rule at scale, a random-feature prior draw, a function you can evaluate anywhere |
 | 8.3 | Predicting: caches and stochastic variances | verb | `build_prediction_cache` (setup) | 3.4 | port, gaussx `love_crossval` + new, on `build_prediction_cache`, `predictive_variance_spv` | solve once and reuse it, LOVE and its error bound, variances by probes |
 | 8.4 ★ | A grid with holes: latent Kronecker | noun | `KroneckerGPPrior` (model) | — | exists, [a grid with holes](https://jejjohnson.github.io/pyrox/gp-holes/) | a full grid in the prior and gaps in the data, products through the mask, the gap fraction where it stops paying |
