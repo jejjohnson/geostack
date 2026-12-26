@@ -135,7 +135,7 @@ L3  ◐ noun         setup      │   │       ├── 9.1  Moment: low rank,
 L3  ✓ noun         structure  │   │       ├── 9.2  Precision: SPDE on a mesh
 L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
 L3  ✓ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
-L3  ◐ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★ ⚒
+L3  ✓ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★
 L3  ○ mixed                   │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★ ⚒
 L3  ○ noun                    │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
                               │   └── APPROXIMATE THE POSTERIOR
@@ -379,7 +379,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 9.2 | Precision: SPDE on a mesh | noun | `SPDE` (structure) | 4.8 | exists, [the salt of the Baltic Sea](https://jejjohnson.github.io/pyrox/gp-spde/), P `lgm_mcmc_inla` | from Matérn parameters to $(\kappa, \tau, \alpha)$, finite elements, mesh size and boundary effects |
 | 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) + new | ordering, conditioning sets, irregular points without a mesh |
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, [a prior made of waves](https://jejjohnson.github.io/pyrox/gp-features/), P `random_fourier_features` | random against fixed waves, how many are enough, the boundary factor, pairs against random phases |
-| 9.5 ★ ⚒ | State space: truncated harmonics, RBF | noun | `PeriodicSDE` (structure) | 8.7 | exists for the periodic half, P `ssm/markov_gp_sde_kernels` + new | a periodic kernel as a few oscillators, an RBF spectrum made rational |
+| 9.5 ★ | State space: truncated harmonics, RBF | noun | `RBFSDE` (structure) | 8.7 | exists, [only the Sun of today](https://jejjohnson.github.io/pyrox/gp-harmonics/), P `ssm/markov_gp_sde_kernels` | a periodic kernel as a few oscillators, an RBF spectrum made rational, how many nats a cut costs, what a stationary kernel can't know |
 | 9.6 ★ ⚒ | Any form: local GPs, neighbourhoods and experts | mixed | — | — | new | one GP per window, combining experts, seams, why there is no single consistent process |
 | 9.7 ★ ⚒ | Two at once: low rank plus neighbours | noun | — | — | new | inducing points for the large scale, Vecchia for what is left |
 
@@ -1018,5 +1018,5 @@ These belong to this subject too, and each one is taught in the list of the libr
 
 - In pyrox: Student-t process [3.18], `GPEstimator` facade [3.7, pyrox#71 already open], deep GPs with inducing layers [5.21, for 16.1], online sparse GPs [5.20], convolutional GPs [5.22], `KalmanGuide` [8.13].
 - In kernellib: the arc-cosine kernel [2.7], LogFalkon [5.18].
-- Bridges with no code in the stack: a state-space approximation of non-rational kernels such as the RBF (Padé or Taylor expansion of the spectrum), planned as pyrox 9.5, and a Vecchia or nearest-neighbour precision approximation for irregular points in 2-D, planned as pyrox 9.3.
+- Bridges with no code in the stack: a Vecchia or nearest-neighbour precision approximation for irregular points in 2-D, planned as pyrox 9.3.
 - What the other ⚒ notebooks wait for is in [pyrox's build list](https://jejjohnson.github.io/pyrox/tutorials/#gp-build-list).
