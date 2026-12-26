@@ -131,7 +131,7 @@ L3  ✓ adverb       strategy   │   │       ├── 8.5  Beyond CG: stocha
 L3  ✓ adverb       setup      │   │       └── 8.6  Stopping early: the solver's error as uncertainty  ★
                               │   ├── APPROXIMATE THE MODEL
 L2    noun                    │   │   └── 9  A simpler prior
-L3  ◐ noun         setup      │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
+L3  ✓ noun         setup      │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
 L3  ✓ noun         structure  │   │       ├── 9.2  Precision: SPDE on a mesh
 L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
 L3  ✓ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
@@ -375,7 +375,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.1 | Moment: low rank, from Woodbury to KISS-GP | noun | `low_rank_plus_diag` (setup) | 4.2, 4.6, 7.9 | port, gaussx `woodbury_solve`, `structured_gp`; the explainer P `explainers/averaging_kernel_kiss_gp` + new | kernels that are exactly low rank, Nyström, interpolation onto a grid |
+| 9.1 | Moment: low rank, from Woodbury to KISS-GP | noun | `low_rank_plus_diag` (setup) | 4.2, 4.6, 7.9 | exists, [the ozone hole](https://jejjohnson.github.io/pyrox/gp-lowrank/), the explainer P `explainers/averaging_kernel_kiss_gp` | kernels that are exactly low rank, Nyström, interpolation onto a grid |
 | 9.2 | Precision: SPDE on a mesh | noun | `SPDE` (structure) | 4.8 | exists, [the salt of the Baltic Sea](https://jejjohnson.github.io/pyrox/gp-spde/), P `lgm_mcmc_inla` | from Matérn parameters to $(\kappa, \tau, \alpha)$, finite elements, mesh size and boundary effects |
 | 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) + new | ordering, conditioning sets, irregular points without a mesh |
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, [a prior made of waves](https://jejjohnson.github.io/pyrox/gp-features/), P `random_fourier_features` | random against fixed waves, how many are enough, the boundary factor, pairs against random phases |
