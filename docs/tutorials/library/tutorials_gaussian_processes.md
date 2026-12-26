@@ -133,7 +133,7 @@ L3  ✓ adverb       setup      │   │       └── 8.6  Stopping early: t
 L2    noun                    │   │   └── 9  A simpler prior
 L3  ✓ noun         setup      │   │       ├── 9.1  Moment: low rank, from Woodbury to KISS-GP
 L3  ✓ noun         structure  │   │       ├── 9.2  Precision: SPDE on a mesh
-L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
+L3  ✓ noun         model      │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★
 L3  ✓ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
 L3  ✓ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★
 L3  ✓ mixed        setup      │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★
@@ -377,7 +377,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | --- | --- | --- | --- | --- | --- | --- |
 | 9.1 | Moment: low rank, from Woodbury to KISS-GP | noun | `low_rank_plus_diag` (setup) | 4.2, 4.6, 7.9 | exists, [the ozone hole](https://jejjohnson.github.io/pyrox/gp-lowrank/), the explainer P `explainers/averaging_kernel_kiss_gp` | kernels that are exactly low rank, Nyström, interpolation onto a grid |
 | 9.2 | Precision: SPDE on a mesh | noun | `SPDE` (structure) | 4.8 | exists, [the salt of the Baltic Sea](https://jejjohnson.github.io/pyrox/gp-spde/), P `lgm_mcmc_inla` | from Matérn parameters to $(\kappa, \tau, \alpha)$, finite elements, mesh size and boundary effects |
-| 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) + new | ordering, conditioning sets, irregular points without a mesh |
+| 9.3 ★ | Precision: Vecchia, few neighbours | noun | `VecchiaGPPrior` (model) | — | exists, [the water without oxygen](https://jejjohnson.github.io/pyrox/gp-vecchia/); first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) | ordering, conditioning sets, irregular points without a mesh |
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, [a prior made of waves](https://jejjohnson.github.io/pyrox/gp-features/), P `random_fourier_features` | random against fixed waves, how many are enough, the boundary factor, pairs against random phases |
 | 9.5 ★ | State space: truncated harmonics, RBF | noun | `RBFSDE` (structure) | 8.7 | exists, [only the Sun of today](https://jejjohnson.github.io/pyrox/gp-harmonics/), P `ssm/markov_gp_sde_kernels` | a periodic kernel as a few oscillators, an RBF spectrum made rational, how many nats a cut costs, what a stationary kernel can't know |
 | 9.6 ★ | Any form: local GPs, neighbourhoods and experts | mixed | `LocalGP` (setup) | — | exists, [how high the Arctic sea ice stands](https://jejjohnson.github.io/pyrox/gp-local/) | one GP per window, combining experts, seams, own settings per window, why there is no single consistent process |
