@@ -146,7 +146,7 @@ L3  ○ noun phrase             │       │   ├── 10.3 Guide families an
 L3  ◐ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
 L3  ◐ noun         structure  │       │   ├── 10.5 Variational Fourier and spherical harmonics
 L3  ✓ noun phrase  model      │       │   ├── 10.6 Sparse Markov GPs
-L3  ○ verb         model      │       │   └── 10.7 Decoupled samples: Matheron with inducing points
+L3  ✓ verb         model      │       │   └── 10.7 Decoupled samples: Matheron with inducing points
 L2    noun phrase             │       └── 11 Because the likelihood isn't Gaussian
 L3  ◐ noun         structure  │           ├── 11.1 The zoo: classes, counts, limits, monotone, positive
 L3  ○ noun phrase  model      │           ├── 11.2 Gaussian sites, and expectations under a Gaussian
@@ -404,7 +404,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | port, gaussx `sparse_variational_gp`, `whitened_svgp` | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
 | 10.5 | Variational Fourier and spherical harmonics | noun | `FourierInducingFeatures` (structure) | 7.15, 7.18, 7.19 | port, research notebook `03_svgp_spherical_harmonics` + new, on `FourierInducingFeatures` | features that need no inducing locations, a nearly diagonal $\mat{K}_{ZZ}$, regional bases on the sphere |
 | 10.6 | Sparse Markov GPs | noun phrase | `SparseMarkovGPPrior` (model) | 8.12 | exists, P `ssm/sparse_markov_gp` | inducing states in time, long records at a fixed cost |
-| 10.7 | Decoupled samples: Matheron with inducing points | verb | `DecoupledPathwiseSampler` (model) | 9.3 | new, on `DecoupledPathwiseSampler` | a prior draw by features and an update from the inducing points, where pure random features starve |
+| 10.7 | Decoupled samples: Matheron with inducing points | verb | `DecoupledPathwiseSampler` (model) | 9.3 | exists, [the warm layer under the Arctic ice](https://jejjohnson.github.io/pyrox/gp-decoupled/) | a prior draw by features and an update from the inducing points, where pure random features starve |
 
 (tutorials-gp-pyrox-11)=
 #### 11 · Because the likelihood isn't Gaussian
