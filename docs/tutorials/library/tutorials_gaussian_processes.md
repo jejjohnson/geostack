@@ -390,15 +390,15 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 **Key equations**
 - FITC: $\tilde{\mat{K}} = \mat{Q}_{XX} + \mathrm{diag}(\mat{K}_{XX} - \mat{Q}_{XX})$
-- VFE (collapsed): $\mathcal{L} = \log \mathcal{N}(\vect{y}; \vect{0}, \mat{Q}_{XX} + \sigma_\varepsilon^2 \mat{I}) - \frac{1}{2\sigma_\varepsilon^2} \mathrm{tr}(\mat{K}_{XX} - \mat{Q}_{XX}) \le \log p(\vect{y})$
-- SVGP on a batch of size $B$: $\hat{\mathcal{L}} = \frac{N}{B} \sum_{i \in \mathcal{B}} \mathbb{E}_{q(f_i)}[\log p(y_i \mid f_i)] - \mathrm{KL}(q(\vect{u}) \Vert p(\vect{u}))$
-- Whitening: $\vect{u} = \mat{L}_{ZZ} \tilde{\vect{u}}$ with $\tilde{\vect{u}} \sim \mathcal{N}(\vect{0}, \mat{I})$ a priori
+- VFE (collapsed): $\mathcal{F} = \log \mathcal{N}(\vect{y}; \vect{0}, \mat{Q}_{XX} + \sigma_\varepsilon^2 \mat{I}) - \frac{1}{2\sigma_\varepsilon^2} \mathrm{tr}(\mat{K}_{XX} - \mat{Q}_{XX}) \le \log p(\vect{y})$
+- SVGP on a batch of size $B$: $\hat{\mathcal{F}} = \frac{N}{B} \sum_{i \in \mathcal{B}} \mathbb{E}_{q(f_i)}[\log p(y_i \mid f_i)] - \mathrm{KL}(q(\vect{u}) \Vert p(\vect{u}))$
+- Whitening: $\vect{u} = \mat{L}_{ZZ} \vect{w}$ with $\vect{w} \sim \mathcal{N}(\vect{0}, \mat{I})$ a priori
 - Harmonic features: $u_j = {\langle f, \phi_j \rangle}_{\mathcal{H}}$ gives $\mathrm{cov}(u_j, f(\vect{x})) = \phi_j(\vect{x})$ and $\mathrm{cov}(u_i, u_j) = {\langle \phi_i, \phi_j \rangle}_{\mathcal{H}}$, diagonal for spherical harmonics
 - Decoupled samples: $f \mid \vect{u} \stackrel{d}{=} f_0 + k(\cdot, \mat{Z}) \mat{K}_{ZZ}^{-1} (\vect{u} - f_0(\mat{Z}))$ with $\vect{u} \sim q$
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | exists, [the same buoys, two meanings](https://jejjohnson.github.io/pyrox/gp-approx-posterior/) | a changed model against a bound, what each does to the noise as inducing points are added |
+| 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | exists, [the Amazon plume](https://jejjohnson.github.io/pyrox/gp-fitc-vfe/) and, shorter, [the same buoys](https://jejjohnson.github.io/pyrox/gp-approx-posterior/) | a changed model against a bound, what each does to the noise as inducing points are added |
 | 10.2 | SVGP and mini-batches | verb | `SparseGPPrior` (model) | 5.5, 5.9, 5.19 | port, research notebook `01_svgp_standard`, `02_svgp_batched` + new, on `SparseGPPrior` | an uncollapsed bound, $N/B$ scaling, collapsed against uncollapsed |
 | 10.3 | Guide families and inter-domain features | noun phrase | — | 5.10, 5.14, 6.14 | new | full-rank, mean-field, whitened, natural and decoupled guides; inducing variables as projections |
 | 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | port, gaussx `sparse_variational_gp`, `whitened_svgp` | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
