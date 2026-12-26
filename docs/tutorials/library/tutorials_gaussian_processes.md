@@ -137,7 +137,7 @@ L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchi
 L3  ✓ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
 L3  ✓ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★
 L3  ✓ mixed        setup      │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★
-L3  ○ noun                    │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
+L3  ✓ noun         model      │   │       └── 9.7  Two at once: low rank plus neighbours  ★
                               │   └── APPROXIMATE THE POSTERIOR
 L2    noun phrase             │       ├── 10 Because there is too much data
 L3  ✓ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
@@ -381,7 +381,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, [a prior made of waves](https://jejjohnson.github.io/pyrox/gp-features/), P `random_fourier_features` | random against fixed waves, how many are enough, the boundary factor, pairs against random phases |
 | 9.5 ★ | State space: truncated harmonics, RBF | noun | `RBFSDE` (structure) | 8.7 | exists, [only the Sun of today](https://jejjohnson.github.io/pyrox/gp-harmonics/), P `ssm/markov_gp_sde_kernels` | a periodic kernel as a few oscillators, an RBF spectrum made rational, how many nats a cut costs, what a stationary kernel can't know |
 | 9.6 ★ | Any form: local GPs, neighbourhoods and experts | mixed | `LocalGP` (setup) | — | exists, [how high the Arctic sea ice stands](https://jejjohnson.github.io/pyrox/gp-local/) | one GP per window, combining experts, seams, own settings per window, why there is no single consistent process |
-| 9.7 ★ ⚒ | Two at once: low rank plus neighbours | noun | — | — | new | inducing points for the large scale, Vecchia for what is left |
+| 9.7 ★ | Two at once: low rank plus neighbours | noun | `VIFGPPrior` (model) | — | exists, [a gap in the dust](https://jejjohnson.github.io/pyrox/gp-fullscale/) | inducing points for the large scale, Vecchia for what is left, hidden strips where the score sees nothing |
 
 (tutorials-gp-pyrox-10)=
 #### 10 · Because there is too much data
@@ -1018,5 +1018,4 @@ These belong to this subject too, and each one is taught in the list of the libr
 
 - In pyrox: Student-t process [3.18], `GPEstimator` facade [3.7, pyrox#71 already open], deep GPs with inducing layers [5.21, for 16.1], online sparse GPs [5.20], convolutional GPs [5.22], `KalmanGuide` [8.13].
 - In kernellib: the arc-cosine kernel [2.7], LogFalkon [5.18].
-- Bridges with no code in the stack: a Vecchia or nearest-neighbour precision approximation for irregular points in 2-D, planned as pyrox 9.3.
 - What the other ⚒ notebooks wait for is in [pyrox's build list](https://jejjohnson.github.io/pyrox/tutorials/#gp-build-list).
