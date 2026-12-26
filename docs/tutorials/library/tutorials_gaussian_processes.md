@@ -148,7 +148,7 @@ L3  ✓ noun         structure  │       │   ├── 10.5 Variational Fouri
 L3  ✓ noun phrase  model      │       │   ├── 10.6 Sparse Markov GPs
 L3  ✓ verb         model      │       │   └── 10.7 Decoupled samples: Matheron with inducing points
 L2    noun phrase             │       └── 11 Because the likelihood isn't Gaussian
-L3  ◐ noun         structure  │           ├── 11.1 The zoo: classes, counts, limits, monotone, positive
+L3  ✓ noun         structure  │           ├── 11.1 The zoo: classes, counts, limits, monotone, positive
 L3  ○ noun phrase  model      │           ├── 11.2 Gaussian sites, and expectations under a Gaussian
 L3  ✓ adverb       strategy   │           ├── 11.3 From Newton to Laplace, and its relatives
 L3  ✓ adverb       strategy   │           ├── 11.4 Expectation propagation
@@ -421,7 +421,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 | The zoo: classes, counts, limits, monotone, positive | noun | `DistLikelihood` (structure) | 6.1, 6.6, 3.14 | exists, P `latent_gp_classification` + new, on `DistLikelihood`, `WarpedGaussianLikelihood` | Bernoulli, softmax, Poisson and Student-t; censored limits; events as counts on a grid; sign constraints on $f$ and its slope |
+| 11.1 | The zoo: classes, counts, limits, monotone, positive | noun | `DistLikelihood` (structure) | 6.1, 6.6, 3.14 | exists, [a red tide](https://jejjohnson.github.io/pyrox/gp-zoo/), P `latent_gp_classification` | Bernoulli, softmax, Poisson and Student-t; censored limits; events as counts on a grid; sign constraints on $f$ and its slope |
 | 11.2 | Gaussian sites, and expectations under a Gaussian | noun phrase | `GaussianSites` (model) | 6.2–6.5, 10.1, 10.2 | new, on `GaussianSites`, `sigma_points` | pseudo-observations, Gauss–Hermite, sigma points and cubature, linearising by matching moments |
 | 11.3 | From Newton to Laplace, and its relatives | adverb | `LaplaceInference` (strategy) | 6.7–6.11 | exists, P `advanced_gp_laplace`, P `advanced_gp_gauss_newton`, P `advanced_gp_qn`, P `advanced_gp_pl` | the mode by damped Newton, then Gauss–Newton, quasi-Newton and posterior linearisation as cheaper curvatures |
 | 11.4 | Expectation propagation | adverb | `ExpectationPropagation` (strategy) | 6.17, 6.18 | exists, P `advanced_gp_ep` | cavity, tilted distribution, moment matching, damping and when it fails to settle |
