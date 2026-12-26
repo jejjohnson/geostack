@@ -141,7 +141,7 @@ L3  ✓ noun         model      │   │       └── 9.7  Two at once: low 
                               │   └── APPROXIMATE THE POSTERIOR
 L2    noun phrase             │       ├── 10 Because there is too much data
 L3  ✓ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
-L3  ◐ verb         model      │       │   ├── 10.2 SVGP and mini-batches
+L3  ✓ verb         model      │       │   ├── 10.2 SVGP and mini-batches
 L3  ○ noun phrase             │       │   ├── 10.3 Guide families and inter-domain features
 L3  ✓ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
 L3  ✓ noun         structure  │       │   ├── 10.5 Variational Fourier and spherical harmonics
@@ -399,7 +399,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
 | 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | exists, [the Amazon plume](https://jejjohnson.github.io/pyrox/gp-fitc-vfe/) and, shorter, [the same buoys](https://jejjohnson.github.io/pyrox/gp-approx-posterior/) | a changed model against a bound, what each does to the noise as inducing points are added |
-| 10.2 | SVGP and mini-batches | verb | `SparseGPPrior` (model) | 5.5, 5.9, 5.19 | port, research notebook `01_svgp_standard`, `02_svgp_batched` + new, on `SparseGPPrior` | an uncollapsed bound, $N/B$ scaling, collapsed against uncollapsed |
+| 10.2 | SVGP and mini-batches | verb | `SparseGPPrior` (model) | 5.5, 5.9, 5.19 | exists, [the wake of a hurricane](https://jejjohnson.github.io/pyrox/gp-svgp/) | an uncollapsed bound, $N/B$ scaling, collapsed against uncollapsed |
 | 10.3 | Guide families and inter-domain features | noun phrase | — | 5.10, 5.14, 6.14 | new | full-rank, mean-field, whitened, natural and decoupled guides; inducing variables as projections |
 | 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | exists, [the speed of a glacier](https://jejjohnson.github.io/pyrox/gp-whitened/) | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
 | 10.5 | Variational Fourier and spherical harmonics | noun | `SphericalHarmonicInducingFeatures` (structure) | 7.15, 7.18, 7.19 | exists, [the day the polar vortex broke](https://jejjohnson.github.io/pyrox/gp-harmonic-features/) | features that need no inducing locations, a nearly diagonal $\mat{K}_{ZZ}$, room at the ends of an interval, the same waves as a prior or as a summary, regional bases on the sphere |
