@@ -143,7 +143,7 @@ L2    noun phrase             │       ├── 10 Because there is too much d
 L3  ✓ mixed                   │       │   ├── 10.1 Same inducing points, two meanings: FITC and VFE
 L3  ◐ verb         model      │       │   ├── 10.2 SVGP and mini-batches
 L3  ○ noun phrase             │       │   ├── 10.3 Guide families and inter-domain features
-L3  ◐ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
+L3  ✓ verb         algorithm  │       │   ├── 10.4 SVGP as linear algebra
 L3  ◐ noun         structure  │       │   ├── 10.5 Variational Fourier and spherical harmonics
 L3  ✓ noun phrase  model      │       │   ├── 10.6 Sparse Markov GPs
 L3  ✓ verb         model      │       │   └── 10.7 Decoupled samples: Matheron with inducing points
@@ -401,7 +401,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 10.1 | Same inducing points, two meanings: FITC and VFE | mixed | — | 5.4, 5.8 | exists, [the Amazon plume](https://jejjohnson.github.io/pyrox/gp-fitc-vfe/) and, shorter, [the same buoys](https://jejjohnson.github.io/pyrox/gp-approx-posterior/) | a changed model against a bound, what each does to the noise as inducing points are added |
 | 10.2 | SVGP and mini-batches | verb | `SparseGPPrior` (model) | 5.5, 5.9, 5.19 | port, research notebook `01_svgp_standard`, `02_svgp_batched` + new, on `SparseGPPrior` | an uncollapsed bound, $N/B$ scaling, collapsed against uncollapsed |
 | 10.3 | Guide families and inter-domain features | noun phrase | — | 5.10, 5.14, 6.14 | new | full-rank, mean-field, whitened, natural and decoupled guides; inducing variables as projections |
-| 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | port, gaussx `sparse_variational_gp`, `whitened_svgp` | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
+| 10.4 | SVGP as linear algebra | verb | `whitened_svgp_predict` (algorithm) | 5.6, 5.7 | exists, [the speed of a glacier](https://jejjohnson.github.io/pyrox/gp-whitened/) | whitening, the link to Bayesian linear regression, the bound as a few structured solves |
 | 10.5 | Variational Fourier and spherical harmonics | noun | `FourierInducingFeatures` (structure) | 7.15, 7.18, 7.19 | port, research notebook `03_svgp_spherical_harmonics` + new, on `FourierInducingFeatures` | features that need no inducing locations, a nearly diagonal $\mat{K}_{ZZ}$, regional bases on the sphere |
 | 10.6 | Sparse Markov GPs | noun phrase | `SparseMarkovGPPrior` (model) | 8.12 | exists, P `ssm/sparse_markov_gp` | inducing states in time, long records at a fixed cost |
 | 10.7 | Decoupled samples: Matheron with inducing points | verb | `DecoupledPathwiseSampler` (model) | 9.3 | exists, [the warm layer under the Arctic ice](https://jejjohnson.github.io/pyrox/gp-decoupled/) | a prior draw by features and an update from the inducing points, where pure random features starve |
