@@ -136,7 +136,7 @@ L3  ✓ noun         structure  │   │       ├── 9.2  Precision: SPDE o
 L3  ◐ noun                    │   │       ├── 9.3  Precision: Vecchia, few neighbours  ★ ⚒
 L3  ✓ noun         structure  │   │       ├── 9.4  Spectral: random features, Hilbert space
 L3  ✓ noun         structure  │   │       ├── 9.5  State space: truncated harmonics, RBF  ★
-L3  ○ mixed                   │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★ ⚒
+L3  ✓ mixed        setup      │   │       ├── 9.6  Any form: local GPs, neighbourhoods and experts  ★
 L3  ○ noun                    │   │       └── 9.7  Two at once: low rank plus neighbours  ★ ⚒
                               │   └── APPROXIMATE THE POSTERIOR
 L2    noun phrase             │       ├── 10 Because there is too much data
@@ -380,7 +380,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 9.3 ★ ⚒ | Precision: Vecchia, few neighbours | noun | — | — | first look, [neighbours](https://jejjohnson.github.io/pyrox/gp-approx-simpler/) + new | ordering, conditioning sets, irregular points without a mesh |
 | 9.4 | Spectral: random features, Hilbert space | noun | `HSGPFeatures` (structure) | 7.7–7.9, 7.12, 7.14 | exists, [a prior made of waves](https://jejjohnson.github.io/pyrox/gp-features/), P `random_fourier_features` | random against fixed waves, how many are enough, the boundary factor, pairs against random phases |
 | 9.5 ★ | State space: truncated harmonics, RBF | noun | `RBFSDE` (structure) | 8.7 | exists, [only the Sun of today](https://jejjohnson.github.io/pyrox/gp-harmonics/), P `ssm/markov_gp_sde_kernels` | a periodic kernel as a few oscillators, an RBF spectrum made rational, how many nats a cut costs, what a stationary kernel can't know |
-| 9.6 ★ ⚒ | Any form: local GPs, neighbourhoods and experts | mixed | — | — | new | one GP per window, combining experts, seams, why there is no single consistent process |
+| 9.6 ★ | Any form: local GPs, neighbourhoods and experts | mixed | `LocalGP` (setup) | — | exists, [how high the Arctic sea ice stands](https://jejjohnson.github.io/pyrox/gp-local/) | one GP per window, combining experts, seams, own settings per window, why there is no single consistent process |
 | 9.7 ★ ⚒ | Two at once: low rank plus neighbours | noun | — | — | new | inducing points for the large scale, Vecchia for what is left |
 
 (tutorials-gp-pyrox-10)=
