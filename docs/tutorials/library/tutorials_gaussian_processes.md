@@ -639,15 +639,15 @@ L3  ✓ noun         primitive  │       ├── 3b.3  From distance to kerne
 L3  ✓ adverb       primitive  │       └── 3b.4  Computing them well: rounding, batches, neighbours, slopes
                               ├── II · Kernelise a model (22): what if a straight line isn't enough?
 L2    verb                    │   ├── 4  The recipe
-L3  ○ adverb       model      │   │   ├── 4.1  Two spaces, one answer: a weight per feature, or a weight per sample
-L3  ○ adverb       structure  │   │   └── 4.2  Two ways to kernelise anything: swap the inputs, or the dot product
+L3  ✓ adverb       model      │   │   ├── 4.1  Two spaces, one answer: a weight per feature, or a weight per sample
+L3  ✓ adverb       structure  │   │   └── 4.2  Two ways to kernelise anything: swap the inputs, or the dot product
 L2    verb                    │   ├── 5  Predict
-L3  ◐ noun phrase  model      │   │   ├── 5.1  Linear regression → kernel ridge
-L3  ○ noun phrase  model      │   │   ├── 5.2  Bayesian linear regression → Gaussian process
-L3  ○ noun phrase             │   │   ├── 5.3  Linear classifier → kernel classifier  ⚒
-L3  ◐ noun phrase             │   │   ├── 5.4  Local average → kernel smoothing
-L3  ◐ noun phrase             │   │   ├── 5.5  Kernel smoothing → attention
-L3  ○ noun         structure  │   │   └── 5.6  One output → many: when does sharing help?
+L3  ✓ noun phrase  model      │   │   ├── 5.1  Linear regression → kernel ridge
+L3  ✓ noun phrase  model      │   │   ├── 5.2  Bayesian linear regression → Gaussian process
+L3  ✓ noun phrase             │   │   ├── 5.3  Linear classifier → kernel classifier  ⚒
+L3  ✓ noun phrase             │   │   ├── 5.4  Local average → kernel smoothing
+L3  ✓ noun phrase             │   │   ├── 5.5  Kernel smoothing → attention
+L3  ✓ noun         structure  │   │   └── 5.6  One output → many: when does sharing help?
 L2    verb                    │   ├── 6  Find the structure
 L3  ✓ noun phrase  model      │   │   ├── 6.1  PCA → kernel PCA, and the way back
 L3  ○ noun phrase             │   │   ├── 6.2  CCA → kernel CCA: what do two fields share?  ⚒
@@ -782,8 +782,8 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 4.1 | Two spaces, one answer: a weight per feature, or a weight per sample | adverb | `KRR` (model) | primal and dual ridge, the bridge between them, timing both as $N$ and $D$ change, reading $\gvect{\alpha}$ | new, on `KRR`, `Linear` |
-| 4.2 | Two ways to kernelise anything: swap the inputs, or the dot product | adverb | `FeatureKernel` (structure) | the kernel trick and its representer theorem, explicit features, one algorithm done both ways, what resists | new, on `Polynomial`, `FeatureKernel`, `RandomFourierFeatures` |
+| 4.1 | Two spaces, one answer: a weight per feature, or a weight per sample | adverb | `KRR` (model) | primal and dual ridge, the bridge between them, timing both as $N$ and $D$ change, reading $\gvect{\alpha}$ | exists, [rain in Florida, and the sea in November](https://jejjohnson.github.io/kernellib/kern-spaces/) |
+| 4.2 | Two ways to kernelise anything: swap the inputs, or the dot product | adverb | `FeatureKernel` (structure) | the kernel trick and its representer theorem, explicit features, one algorithm done both ways, what resists | exists, [the temperature of the sea, seen from space](https://jejjohnson.github.io/kernellib/kern-routes/) |
 
 (tutorials-gp-kernellib-5)=
 #### 5 · Predict
@@ -792,12 +792,12 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 5.1 | Linear regression → kernel ridge | noun phrase | `KRR` (model) | the dual solve, lengthscale against ridge, leave-one-out error from one solve, extrapolation falling back to zero | port, gaussx `kernel_regression` + new, on `KRR` |
-| 5.2 | Bayesian linear regression → Gaussian process | noun phrase | `KRR` (model) | one mean under two names, error bars, the evidence, where to go next | new, on `KRR` |
-| 5.3 ⚒ | Linear classifier → kernel classifier | noun phrase | — | least squares on labels, the squared hinge, support vectors, one class against the rest | new ([kernellib#275](https://github.com/jejjohnson/kernellib/issues/275)) |
-| 5.4 | Local average → kernel smoothing | noun phrase | — | averaging against solving, edges and clusters, the bandwidth, a local line in place of a local average | exists in part, as a guide, kernels to attention + new |
-| 5.5 | Kernel smoothing → attention | noun phrase | — | softmax as a normalised kernel, learned queries and keys, several heads as several lengthscales, why the kernel need not be valid, efficient attention as an approximate kernel | exists as a guide, kernels to attention + new |
-| 5.6 | One output → many: when does sharing help? | noun | `Product` (structure) | separate against shared fits, the same places against different places, noise that differs between outputs | new, on the kernels of [2.6](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch2) |
+| 5.1 | Linear regression → kernel ridge | noun phrase | `KRR` (model) | the dual solve, lengthscale against ridge, leave-one-out error from one solve, extrapolation falling back to the mean | exists, [two dials on a thousand pixels](https://jejjohnson.github.io/kernellib/kern-dials/) |
+| 5.2 | Bayesian linear regression → Gaussian process | noun phrase | `KRR` (model) | one mean under two names, error bars, the evidence, where to go next | exists, [error bars for a satellite](https://jejjohnson.github.io/kernellib/kern-bars/) |
+| 5.3 ⚒ | Linear classifier → kernel classifier | noun phrase | — | least squares on labels, the squared hinge, support vectors, one class against the rest | exists, [sea, low cloud or high cloud](https://jejjohnson.github.io/kernellib/kern-sky/); the estimator is still to be built ([kernellib#275](https://github.com/jejjohnson/kernellib/issues/275)) |
+| 5.4 | Local average → kernel smoothing | noun phrase | — | averaging against solving, edges and clusters, the bandwidth, a local line in place of a local average | exists, [a map from the buoys of one hour](https://jejjohnson.github.io/kernellib/kern-smooth/) |
+| 5.5 | Kernel smoothing → attention | noun phrase | — | softmax as a normalised kernel, learned queries and keys, several heads as several lengthscales, why the kernel need not be valid, efficient attention as an approximate kernel | exists, [slow waves in the Pacific](https://jejjohnson.github.io/kernellib/kern-attention/), and a guide, [kernels to attention](https://jejjohnson.github.io/kernellib/kernels-to-attention/) |
+| 5.6 | One output → many: when does sharing help? | noun | `Product` (structure) | separate against shared fits, the same places against different places, noise that differs between outputs | exists, [expensive nitrate off California](https://jejjohnson.github.io/kernellib/kern-share/) |
 
 (tutorials-gp-kernellib-6)=
 #### 6 · Find the structure
