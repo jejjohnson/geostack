@@ -650,8 +650,8 @@ L3  ✓ noun phrase             │   │   ├── 5.5  Kernel smoothing → 
 L3  ✓ noun         structure  │   │   └── 5.6  One output → many: when does sharing help?
 L2    verb                    │   ├── 6  Find the structure
 L3  ✓ noun phrase  model      │   │   ├── 6.1  PCA → kernel PCA, and the way back
-L3  ○ noun phrase             │   │   ├── 6.2  CCA → kernel CCA: what do two fields share?  ⚒
-L3  ◐ noun phrase  model      │   │   └── 6.3  Manifold learning: kernel PCA with a kernel built from neighbours
+L3  ✓ noun phrase             │   │   ├── 6.2  CCA → kernel CCA: what do two fields share?  ⚒
+L3  ✓ noun phrase  model      │   │   └── 6.3  Manifold learning: kernel PCA with a kernel built from neighbours
 L2    verb                    │   ├── 7  Groups and anomalies
 L3  ○ verb                    │   │   ├── 7.1  k-means → kernel k-means and spectral clustering  ⚒
 L3  ○ verb                    │   │   ├── 7.2  A boundary → anomaly detection: what looks unusual?  ⚒
@@ -806,9 +806,9 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 6.1 | PCA → kernel PCA, and the way back | noun phrase | `KernelPCA` (model) | centring, components, new samples, pre-images and denoising, choosing the number of components | exists, kernel PCA and eigenmaps, pre-images |
-| 6.2 ⚒ | CCA → kernel CCA: what do two fields share? | noun phrase | — | shared modes of two data sets, why perfect correlation is a warning, the penalty, linear CCA as the special case | new |
-| 6.3 | Manifold learning: kernel PCA with a kernel built from neighbours | noun phrase | `LaplacianEigenmaps` (model) | a neighbour graph, eigenmaps, locality-preserving projections for new samples, the graph as a kernel | exists, kernel PCA and eigenmaps + new, on `commute_time_kernel` |
+| 6.1 | PCA → kernel PCA, and the way back | noun phrase | `KernelPCA` (model) | centring, components, new samples, pre-images and denoising, choosing the number of components | exists, [a warm layer that moves](https://jejjohnson.github.io/kernellib/kern-bend/), kernel PCA and eigenmaps, pre-images |
+| 6.2 ⚒ | CCA → kernel CCA: what do two fields share? | noun phrase | — | shared modes of two data sets, why perfect correlation is a warning, the penalty, linear CCA as the special case | exists, [the sea and the rain over the Pacific](https://jejjohnson.github.io/kernellib/kern-pair/) |
+| 6.3 | Manifold learning: kernel PCA with a kernel built from neighbours | noun phrase | `LaplacianEigenmaps` (model) | a neighbour graph, eigenmaps, locality-preserving projections for new samples, the graph as a kernel | exists, [sea level maps without dates](https://jejjohnson.github.io/kernellib/kern-order/), kernel PCA and eigenmaps |
 
 (tutorials-gp-kernellib-7)=
 #### 7 · Groups and anomalies
