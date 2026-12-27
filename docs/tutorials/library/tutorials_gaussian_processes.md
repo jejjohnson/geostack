@@ -157,7 +157,7 @@ L3  ✓ adverb       algorithm  │           └── 11.6 Sites in the fast f
                               ├── III · One model, every unknown (11): what else don't you know?
 L2    noun                    │   ├── 12 The prior: m and k
 L3  ✓ noun                    │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
-L3  ◐ noun                    │   │   └── 12.2 Kernel: let a network find the inputs
+L3  ✓ noun                    │   │   └── 12.2 Kernel: let a network find the inputs
 L2    noun                    │   ├── 13 The hyperparameters: θ
 L3  ◐ adverb       model      │   │   ├── 13.1 Moment form: marginal, centred, non-centred
 L3  ○ adverb       model      │   │   ├── 13.2 Priors in the other three forms
@@ -447,7 +447,7 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
 | 12.1 ★ ⚒ | Mean: trends, and physics plus a GP | noun | — | 3.8 | exists, [the layer that the sun warms](https://jejjohnson.github.io/pyrox/gp-mean/), and the first look, [a trend next to a GP](https://jejjohnson.github.io/pyrox/gp-unknowns-prior/) | constant and linear trends, universal kriging, settings next to a trend, model error as a GP, confounding, and what helps against it |
-| 12.2 | Kernel: let a network find the inputs | noun | — | 2.6 | port, research notebook `04_svgp_rff_nn` + new | learned features, a GP on the last layer, overfitting the evidence, limits on how far distances may be distorted |
+| 12.2 | Kernel: let a network find the inputs | noun | — | 2.6 | exists, [warm or cold, 400 m down?](https://jejjohnson.github.io/pyrox/gp-deep-kernel/) | learned features, a GP on the last layer, overfitting the evidence, limits on how far distances may be distorted |
 
 (tutorials-gp-pyrox-13)=
 #### 13 · The hyperparameters: θ
