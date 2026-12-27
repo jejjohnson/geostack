@@ -619,8 +619,8 @@ These are kernellib's own chapters and notebooks, with kernellib's numbers, so 1
 L1    sentence                Kernels (71)
                               ├── I · What is a kernel? (11)
 L1    sentence                │   ├── 1  One kernel, four readings
-L2  ○ noun         structure  │   │   ├── 1.1  One kernel, read four ways: similarity, features, covariance, penalty
-L2  ○ verb         model      │   │   └── 1.2  One matrix, four verbs: average, solve, decompose, differentiate
+L2  ✓ noun         structure  │   │   ├── 1.1  One kernel, read four ways: similarity, features, covariance, penalty
+L2  ✓ verb         model      │   │   └── 1.2  One matrix, four verbs: average, solve, decompose, differentiate
 L2    noun                    │   ├── 2  Build one
 L3  ◐ noun         structure  │   │   ├── 2.1  Base kernels: smoothness, length, variance
 L3  ○ verb         structure  │   │   ├── 2.2  Work on the function: add, multiply, scale, mix
@@ -726,8 +726,8 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 1.1 | One kernel, read four ways: similarity, features, covariance, penalty | noun | `RBF` (structure) | one prediction computed four ways, agreement to rounding error, what each reading makes obvious | new, on `RBF`, `FeatureKernel`, `KRR` |
-| 1.2 | One matrix, four verbs: average, solve, decompose, differentiate | verb | `KRR` (model) | one kernel matrix and four short methods, the map of the series | new, on `KernelDensity`, `KRR`, `KernelPCA`, `sensitivity` |
+| 1.1 | One kernel, read four ways: similarity, features, covariance, penalty | noun | `RBF` (structure) | one prediction computed four ways, agreement to rounding error, what each reading makes obvious | exists, [across the Gulf Stream](https://jejjohnson.github.io/kernellib/kern-readings/) |
+| 1.2 | One matrix, four verbs: average, solve, decompose, differentiate | verb | `KRR` (model) | one kernel matrix and four short methods, the map of the series | exists, [water bottles off California](https://jejjohnson.github.io/kernellib/kern-verbs/) |
 
 (tutorials-gp-kernellib-2)=
 #### 2 · Build one
