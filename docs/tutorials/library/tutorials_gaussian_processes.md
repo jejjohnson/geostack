@@ -152,7 +152,7 @@ L3  ✓ noun         structure  │           ├── 11.1 The zoo: classes, c
 L3  ✓ noun phrase  model      │           ├── 11.2 Gaussian sites, and expectations under a Gaussian
 L3  ✓ adverb       strategy   │           ├── 11.3 From Newton to Laplace, and its relatives
 L3  ✓ adverb       strategy   │           ├── 11.4 Expectation propagation
-L3  ◐ adverb       algorithm  │           ├── 11.5 Variational inference
+L3  ✓ adverb       algorithm  │           ├── 11.5 Variational inference
 L3  ✓ adverb       algorithm  │           └── 11.6 Sites in the fast forms: INLA and Markov GPs
                               ├── III · One model, every unknown (11): what else don't you know?
 L2    noun                    │   ├── 12 The prior: m and k
@@ -425,7 +425,7 @@ Start with [one posterior, three approximations](https://jejjohnson.github.io/py
 | 11.2 | Gaussian sites, and expectations under a Gaussian | noun phrase | `GaussianSites` (model) | 6.2–6.5, 10.1, 10.2 | exists, [a wind that has only a speed](https://jejjohnson.github.io/pyrox/gp-sites/) | pseudo-observations, Gauss–Hermite, sigma points and cubature, linearising by matching moments |
 | 11.3 | From Newton to Laplace, and its relatives | adverb | `LaplaceInference` (strategy) | 6.7–6.11 | exists, [fulmars in January](https://jejjohnson.github.io/pyrox/gp-laplace/), and the older P `advanced_gp_laplace`, P `advanced_gp_gauss_newton`, P `advanced_gp_qn`, P `advanced_gp_pl` | the mode by damped Newton, then Gauss–Newton, quasi-Newton and posterior linearisation as cheaper curvatures |
 | 11.4 | Expectation propagation | adverb | `ExpectationPropagation` (strategy) | 6.17, 6.18 | exists, [the smoke over New York](https://jejjohnson.github.io/pyrox/gp-ep/), and the older P `advanced_gp_ep` | cavity, tilted distribution, moment matching, damping and when it fails to settle |
-| 11.5 | Variational inference | adverb | `cvi_update_sites` (algorithm) | 6.15, 6.16, 6.23 | port, gaussx `natural_gradient_vi` + new, on `cvi_update_sites` | the bound, natural gradients, conjugate-computation sites, what is underestimated |
+| 11.5 | Variational inference | adverb | `cvi_update_sites` (algorithm) | 6.15, 6.16, 6.23 | exists, [will there be a cloud](https://jejjohnson.github.io/pyrox/gp-vi/), and the older gaussx `natural_gradient_vi` | the bound, natural gradients, conjugate-computation sites, what is underestimated |
 | 11.6 | Sites in the fast forms: INLA and Markov GPs | adverb | `inla` (algorithm) | 6.22, 8.11, 8.29, 8.30 | exists, P `lgm_mcmc_inla`, P `ssm/markov_gp_nongauss`, P `ssm/ssm_nongauss` | sites with a sparse precision and a grid over $\gvect{\theta}$, sites inside a Kalman smoother |
 
 ### Part III · One model, every unknown
