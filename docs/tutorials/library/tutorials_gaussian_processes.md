@@ -629,9 +629,9 @@ L3  ✓ verb         structure  │   │   ├── 2.4  Work on the basis: an
 L3  ✓ verb         structure  │   │   ├── 2.5  Work on the spectrum: pick the frequencies, get the kernel
 L3  ✓ verb         structure  │   │   └── 2.6  Work on the output: many outputs, one kernel
 L2    adjective               │   └── 3  Before you use it
-L3  ○ adjective    structure  │       ├── 3.1  Is it valid? Rules, traps, and writing your own
-L3  ○ adjective               │       ├── 3.2  How much does it hold? Eigenvalues and effective rank
-L3  ○ adjective    primitive  │       └── 3.3  How far does it reach? Choosing a lengthscale without a likelihood
+L3  ✓ adjective    structure  │       ├── 3.1  Is it valid? Rules, traps, and writing your own
+L3  ✓ adjective               │       ├── 3.2  How much does it hold? Eigenvalues and effective rank
+L3  ✓ adjective    primitive  │       └── 3.3  How far does it reach? Choosing a lengthscale without a likelihood
                               ├── II · Kernelise a model (22): what if a straight line isn't enough?
 L2    verb                    │   ├── 4  The recipe
 L3  ○ adverb       model      │   │   ├── 4.1  Two spaces, one answer: a weight per feature, or a weight per sample
@@ -750,9 +750,9 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 3.1 | Is it valid? Rules, traps, and writing your own | adjective | `AbstractPointwiseKernel` (structure) | a negative eigenvalue as a counterexample; traps: an RBF of great-circle distance, `Tanh`, a cosine of distance in 2-D; the three base classes | new, on `AbstractKernel`, `AbstractPointwiseKernel`, `AbstractStationaryKernel` ([kernellib#81](https://github.com/jejjohnson/kernellib/issues/81)) |
-| 3.2 | How much does it hold? Eigenvalues and effective rank | adjective | — | smoothness sets how fast eigenvalues fall, more data against more patterns, what can be compressed | new |
-| 3.3 | How far does it reach? Choosing a lengthscale without a likelihood | adjective | `estimate_lengthscale` (primitive) | median and other rules of thumb, a length per column, a grid scored by alignment, when the rules fail | new, on `estimate_lengthscale`, `lengthscale_grid`, `kernel_alignment` ([kernellib#85](https://github.com/jejjohnson/kernellib/issues/85)) |
+| 3.1 | Is it valid? Rules, traps, and writing your own | adjective | `AbstractPointwiseKernel` (structure) | a negative eigenvalue as a counterexample; traps: an RBF of great-circle distance, `Tanh`, a cosine of distance in 2-D; the three base classes | exists, [a bell that breaks a world map](https://jejjohnson.github.io/kernellib/kern-valid/) |
+| 3.2 | How much does it hold? Eigenvalues and effective rank | adjective | — | smoothness sets how fast eigenvalues fall, more data against more patterns, what can be compressed | exists, [one map from 260 or 909 patterns](https://jejjohnson.github.io/kernellib/kern-rank/) |
+| 3.3 | How far does it reach? Choosing a lengthscale without a likelihood | adjective | `estimate_lengthscale` (primitive) | median and other rules of thumb, a length per column, a grid scored by alignment, when the rules fail | exists, [one length for the whole sea](https://jejjohnson.github.io/kernellib/kern-reach/) |
 
 ### Part II · Kernelise a model
 
