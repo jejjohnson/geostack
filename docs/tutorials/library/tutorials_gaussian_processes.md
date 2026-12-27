@@ -622,12 +622,12 @@ L1    sentence                │   ├── 1  One kernel, four readings
 L2  ✓ noun         structure  │   │   ├── 1.1  One kernel, read four ways: similarity, features, covariance, penalty
 L2  ✓ verb         model      │   │   └── 1.2  One matrix, four verbs: average, solve, decompose, differentiate
 L2    noun                    │   ├── 2  Build one
-L3  ◐ noun         structure  │   │   ├── 2.1  Base kernels: smoothness, length, variance
-L3  ○ verb         structure  │   │   ├── 2.2  Work on the function: add, multiply, scale, mix
-L3  ○ verb         structure  │   │   ├── 2.3  Work on the input: scale, ARD, tilt, coordinates, warp
-L3  ○ verb         structure  │   │   ├── 2.4  Work on the basis: any features, and the full kernel they equal
-L3  ○ verb         structure  │   │   ├── 2.5  Work on the spectrum: pick the frequencies, get the kernel
-L3  ○ verb         structure  │   │   └── 2.6  Work on the output: many outputs, one kernel
+L3  ✓ noun         structure  │   │   ├── 2.1  Base kernels: smoothness, length, variance
+L3  ✓ verb         structure  │   │   ├── 2.2  Work on the function: add, multiply, scale, mix
+L3  ✓ verb         structure  │   │   ├── 2.3  Work on the input: scale, ARD, tilt, coordinates, warp
+L3  ✓ verb         structure  │   │   ├── 2.4  Work on the basis: any features, and the full kernel they equal
+L3  ✓ verb         structure  │   │   ├── 2.5  Work on the spectrum: pick the frequencies, get the kernel
+L3  ✓ verb         structure  │   │   └── 2.6  Work on the output: many outputs, one kernel
 L2    adjective               │   └── 3  Before you use it
 L3  ○ adjective    structure  │       ├── 3.1  Is it valid? Rules, traps, and writing your own
 L3  ○ adjective               │       ├── 3.2  How much does it hold? Eigenvalues and effective rank
@@ -736,12 +736,12 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 2.1 | Base kernels: smoothness, length, variance | noun | `Matern` (structure) | RBF, Matérn, rational quadratic, periodic, linear and polynomial, read from their curves, draws and fits | moves here, with a draft notebook |
-| 2.2 | Work on the function: add, multiply, scale, mix | verb | `Sum` (structure) | sums for "and", products for "while", an amplitude $a(\vect{x})$; why the result stays valid | moves here, on `Sum`, `Product`, `Scaled`, `Modulated` |
-| 2.3 | Work on the input: scale, ARD, tilt, coordinates, warp | verb | `Warped` (structure) | choosing columns, a Cholesky tilt, cyclic time, longitude and latitude in 3-D, log axes; what each map keeps or breaks | moves here, on `ActiveDims`, `Stretch`, `LinearTransform`, `Periodised`, `Warped` |
-| 2.4 | Work on the basis: any features, and the full kernel they equal | verb | `FeatureKernel` (structure) | features plus weights, finite rank, cosines that sum to the periodic kernel, sines on a box; projecting a kernel onto any basis, which representations are one-to-one | moves here, on `FeatureKernel`, `PeriodicFeatures`, `LaplaceEigenfunctionFeatures`, `functax.basis` |
-| 2.5 | Work on the spectrum: pick the frequencies, get the kernel | verb | `RandomFourierFeatures` (structure) | one spike, a few spikes, one bump, bumps anywhere, heavy tails; random draws from a spectrum; weights on pairs of frequencies | new, on `Cosine`, `RBF`, `RandomFourierFeatures` |
-| 2.6 | Work on the output: many outputs, one kernel | verb | `Product` (structure) | the output's number as an input, shared patterns, coarse and fine versions | new, on `FeatureKernel`, `ActiveDims`, `Product` |
+| 2.1 | Base kernels: smoothness, length, variance | noun | `Matern` (structure) | RBF, Matérn, rational quadratic, periodic, linear and polynomial, read from their curves, draws and fits | exists, [ten years off Nice](https://jejjohnson.github.io/kernellib/kern-base/) |
+| 2.2 | Work on the function: add, multiply, scale, mix | verb | `Sum` (structure) | sums for "and", products for "while", an amplitude $a(\vect{x})$; why the result stays valid | exists, [a season with weather](https://jejjohnson.github.io/kernellib/kern-combine/) |
+| 2.3 | Work on the input: scale, ARD, tilt, coordinates, warp | verb | `Warped` (structure) | choosing columns, a Cholesky tilt, cyclic time, longitude and latitude in 3-D, log axes; what each map keeps or breaks | exists, [the warm layer of the sea](https://jejjohnson.github.io/kernellib/kern-input/) |
+| 2.4 | Work on the basis: any features, and the full kernel they equal | verb | `FeatureKernel` (structure) | features plus weights, finite rank, cosines that sum to the periodic kernel, sines on a box; projecting a kernel onto any basis, which representations are one-to-one | exists, [two thermometers and three patterns](https://jejjohnson.github.io/kernellib/kern-basis/) |
+| 2.5 | Work on the spectrum: pick the frequencies, get the kernel | verb | `RandomFourierFeatures` (structure) | one spike, a few spikes, one bump, bumps anywhere, heavy tails; random draws from a spectrum; weights on pairs of frequencies | exists, [a day and a half without the buoy](https://jejjohnson.github.io/kernellib/kern-spectrum/) |
+| 2.6 | Work on the output: many outputs, one kernel | verb | `Product` (structure) | the output's number as an input, shared patterns, coarse and fine versions | exists, [salt from heat in the deep sea](https://jejjohnson.github.io/kernellib/kern-output/) |
 
 (tutorials-gp-kernellib-3)=
 #### 3 · Before you use it
