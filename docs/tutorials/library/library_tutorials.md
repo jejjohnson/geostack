@@ -132,7 +132,7 @@ Their lists here are copies, so a library's page is where a list is changed, and
 | [plumax](#tutorials-methane-plumax) | 1–35 | 176 | [Follow the methane](https://jejjohnson.github.io/plumax/tutorials/) | methane |
 | [pyrox-xtreme](#tutorials-xtreme-pyrox-xtreme) | 1–24 | 103 | [Extremes and events](https://jejjohnson.github.io/pyrox/extremes-and-events/) | extremes |
 | [gauss_flows](#tutorials-gauss-gauss_flows) | 1–23 | 80 | [Tutorials](https://jejjohnson.github.io/gauss_flows/tutorials/) | Gaussianization |
-| [kernellib](#tutorials-gp-kernellib) | 1–22 | 71 | [Kernel tutorials](https://jejjohnson.github.io/kernellib/tutorials/) | GP |
+| [kernellib](#tutorials-gp-kernellib) | 1–22, 3b | 75 | [Kernel tutorials](https://jejjohnson.github.io/kernellib/tutorials/) | GP |
 | [pyrox GP](#tutorials-gp-pyrox) | 1–21 | 70 | [Gaussian processes](https://jejjohnson.github.io/pyrox/tutorials/) | GP |
 | [pipekit](#tutorials-exp-pipekit) | 1–26 | 68 | [Run it again](https://jejjohnson.github.io/pipekit/tutorials/) | experiments |
 | [vardax](#tutorials-var-vardax) | 1–26 | 63 | [Correct the forecast](https://jejjohnson.github.io/vardax/notebooks/tutorials/) | variational DA |
@@ -147,7 +147,7 @@ Their lists here are copies, so a library's page is where a list is changed, and
 | [tracerax](#tutorials-particles-tracerax) | 1–16 | 38 | [Go with the flow](https://jejjohnson.github.io/tracerax/tutorials/) | particles |
 | [functax](#tutorials-disc-functax) | 1–14 | 36 | [Between the samples](https://jejjohnson.github.io/functax/tutorials/) | discretisation |
 | [geophysix](#tutorials-earth-geophysix) | 1–12 | 28 | [A planet on an envelope](https://jejjohnson.github.io/geophysix/tutorials/) | the Earth in formulas |
-| **Total** | | **1,113** | | |
+| **Total** | | **1,117** | | |
 
 These have no contents page of their own yet, so they keep the parts and numbers this map gave them, without a level or a role.
 
