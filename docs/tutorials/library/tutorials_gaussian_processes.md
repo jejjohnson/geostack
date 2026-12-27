@@ -2,7 +2,7 @@
 title: "Gaussian processes: the tutorial map"
 subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Gaussian processes"
-description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): pyrox's own list of 70 notebooks on GP models and kernellib's of 71 on kernels, each with its level, its role and what you call in it, with the topics other libraries teach and the features still missing."
+description: "The tutorial map of the Gaussian-process master list, organised around one Gaussian in four forms (moment, precision, spectral, state space): pyrox's own list of 70 notebooks on GP models and kernellib's of 75 on kernels, each with its level, its role and what you call in it, with the topics other libraries teach and the features still missing."
 label: "tutorials-gp"
 date: "2026-12-22"
 keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "four forms", "state space", "GMRF", "spectral"]
@@ -11,7 +11,7 @@ keywords: ["tutorials", "Gaussian processes", "pyrox", "kernellib", "gaussx", "f
 +++ {"part": "abstract"}
 
 A Gaussian process is one Gaussian measure that can be written in four forms: moment, precision, spectral and state space.
-This page sets out the four forms and the bridges between them, and then lists the two series that teach GPs: pyrox's 70 notebooks on GP models and kernellib's 71 on kernels and what can be built from them.
+This page sets out the four forms and the bridges between them, and then lists the two series that teach GPs: pyrox's 70 notebooks on GP models and kernellib's 75 on kernels and what can be built from them.
 The linear algebra of each form is in [gaussx's list](#tutorials-linalg-gaussx), on the linear-algebra page.
 Under the lists are the topics that other libraries teach, and the features that are missing.
 
@@ -608,7 +608,7 @@ Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/g
 | 21.3 ★ ⚒ | Persistency: is it on, and when will it be on again? | sentence | `OnOffRateSource` (model) | 14.14 | new, in plumax, on `OnOffRateSource` | on–off behaviour, a Cox process, overpasses that could not have seen it |
 
 (tutorials-gp-kernellib)=
-## kernellib: Kernel tutorials (71 notebooks)
+## kernellib: Kernel tutorials (75 notebooks)
 
 These are kernellib's own chapters and notebooks, with kernellib's numbers, so 1.1 is the same notebook here and there.
 [kernellib's page](https://jejjohnson.github.io/kernellib/tutorials/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
@@ -616,8 +616,8 @@ These are kernellib's own chapters and notebooks, with kernellib's numbers, so 1
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Kernels (71)
-                              ├── I · What is a kernel? (11)
+L1    sentence                Kernels (75)
+                              ├── I · What is a kernel? (15)
 L1    sentence                │   ├── 1  One kernel, four readings
 L2  ✓ noun         structure  │   │   ├── 1.1  One kernel, read four ways: similarity, features, covariance, penalty
 L2  ✓ verb         model      │   │   └── 1.2  One matrix, four verbs: average, solve, decompose, differentiate
@@ -628,10 +628,15 @@ L3  ✓ verb         structure  │   │   ├── 2.3  Work on the input: sc
 L3  ✓ verb         structure  │   │   ├── 2.4  Work on the basis: any features, and the full kernel they equal
 L3  ✓ verb         structure  │   │   ├── 2.5  Work on the spectrum: pick the frequencies, get the kernel
 L3  ✓ verb         structure  │   │   └── 2.6  Work on the output: many outputs, one kernel
-L2    adjective               │   └── 3  Before you use it
-L3  ✓ adjective    structure  │       ├── 3.1  Is it valid? Rules, traps, and writing your own
-L3  ✓ adjective               │       ├── 3.2  How much does it hold? Eigenvalues and effective rank
-L3  ✓ adjective    primitive  │       └── 3.3  How far does it reach? Choosing a lengthscale without a likelihood
+L2    adjective               │   ├── 3  Before you use it
+L3  ✓ adjective    structure  │   │   ├── 3.1  Is it valid? Rules, traps, and writing your own
+L3  ✓ adjective               │   │   ├── 3.2  How much does it hold? Eigenvalues and effective rank
+L3  ✓ adjective    primitive  │   │   └── 3.3  How far does it reach? Choosing a lengthscale without a likelihood
+L2    noun                    │   └── 3b  Distances
+L3  ✓ noun         structure  │       ├── 3b.1  Differences and distances: what the direction is worth
+L3  ✓ noun         primitive  │       ├── 3b.2  Which distance? Straight, scaled, round the globe, round the coast
+L3  ✓ noun         primitive  │       ├── 3b.3  From distance to kernel and back
+L3  ✓ adverb       primitive  │       └── 3b.4  Computing them well: rounding, batches, neighbours, slopes
                               ├── II · Kernelise a model (22): what if a straight line isn't enough?
 L2    verb                    │   ├── 4  The recipe
 L3  ○ adverb       model      │   │   ├── 4.1  Two spaces, one answer: a weight per feature, or a weight per sample
@@ -753,6 +758,18 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 | 3.1 | Is it valid? Rules, traps, and writing your own | adjective | `AbstractPointwiseKernel` (structure) | a negative eigenvalue as a counterexample; traps: an RBF of great-circle distance, `Tanh`, a cosine of distance in 2-D; the three base classes | exists, [a bell that breaks a world map](https://jejjohnson.github.io/kernellib/kern-valid/) |
 | 3.2 | How much does it hold? Eigenvalues and effective rank | adjective | — | smoothness sets how fast eigenvalues fall, more data against more patterns, what can be compressed | exists, [one map from 260 or 909 patterns](https://jejjohnson.github.io/kernellib/kern-rank/) |
 | 3.3 | How far does it reach? Choosing a lengthscale without a likelihood | adjective | `estimate_lengthscale` (primitive) | median and other rules of thumb, a length per column, a grid scored by alignment, when the rules fail | exists, [one length for the whole sea](https://jejjohnson.github.io/kernellib/kern-reach/) |
+
+(tutorials-gp-kernellib-3b)=
+#### 3b · Distances
+
+**Level 2 · noun.** The distance that goes into the kernel. [The chapter in kernellib](https://jejjohnson.github.io/kernellib/tutorials/#kern-ch3b).
+
+| # | Tutorial | Role | You call | Key concepts | Status |
+| --- | --- | --- | --- | --- | --- |
+| 3b.1 | Differences and distances: what the direction is worth | noun | `LinearTransform` (structure) | a table of arrows against a table of numbers, a pattern that moves, a tilt, columns that go round | exists, [cold waves between seven buoys](https://jejjohnson.github.io/kernellib/kern-difference/) |
+| 3b.2 | Which distance? Straight, scaled, round the globe, round the coast | noun | `great_circle_distance` (primitive) | the two sides of Panama, degrees against kilometres, the shortest way by sea, which one predicts best | exists, [the sea on both sides of Panama](https://jejjohnson.github.io/kernellib/kern-panama/) |
+| 3b.3 | From distance to kernel and back | noun | `empirical_variogram` (primitive) | which distances give a valid kernel, the distance inside a kernel, a map drawn from distances | exists, [the distance hidden in the sea](https://jejjohnson.github.io/kernellib/kern-hidden/) |
+| 3b.4 | Computing them well: rounding, batches, neighbours, slopes | adverb | `nearest_neighbors` (primitive) | memory for all pairs, the expanded square and its rounding, batches, a tree, the slope at zero | exists, [six satellites over the Atlantic](https://jejjohnson.github.io/kernellib/kern-crowd/) |
 
 ### Part II · Kernelise a model
 
