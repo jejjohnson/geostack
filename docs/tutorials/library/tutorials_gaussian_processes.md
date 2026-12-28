@@ -182,8 +182,8 @@ L2    verb                        ├── 17 Check
 L3  ✓ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
 L3  ✓ verb                        │   └── 17.2 Scores: CRPS, coverage, rank histograms
 L2    verb                        ├── 18 Decide
-L3  ○ verb                        │   ├── 18.1 Bayesian optimisation and emulators
-L3  ○ verb                        │   └── 18.2 Sensor placement: where to measure next
+L3  ✓ verb                        │   ├── 18.1 Bayesian optimisation and emulators
+L3  ✓ verb                        │   └── 18.2 Sensor placement: where to measure next
                                   └── CAPSTONES: the same four decisions, different answers
 L1  ○ sentence     structure          ├── 19 Ocean:    19.1 A sea-surface-height map from satellite tracks  ★
 L1  ○ sentence                        ├── 20 Extremes: 20.1 Return levels in space and time  (pyrox-xtreme)  ★
@@ -561,8 +561,8 @@ Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/g
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 18.1 | Bayesian optimisation and emulators | verb | — | 14.9, 14.12, 14.18–14.20 | new | acquisition functions, Thompson samples from pathwise draws, a simulator's surrogate |
-| 18.2 | Sensor placement: where to measure next | verb | — | 14.23 | new | mutual information, greedy design and its guarantee, design for the quantity you care about |
+| 18.1 | Bayesian optimisation and emulators | verb | — | 14.9, 14.12, 14.18–14.20 | exists, [the source of a tsunami](https://jejjohnson.github.io/pyrox/gp-bayes-opt/) | acquisition functions, Thompson samples from pathwise draws, a simulator's surrogate |
+| 18.2 | Sensor placement: where to measure next | verb | — | 14.23 | exists, [thermometers on a reef](https://jejjohnson.github.io/pyrox/gp-sensors/) | mutual information, greedy design and its guarantee, design for the quantity you care about |
 
 (tutorials-gp-pyrox-19)=
 #### 19 · Ocean
