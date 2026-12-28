@@ -175,8 +175,8 @@ L3  ✓ adverb                  │   │   ├── 15.1 Side by side: many GP
 L3  ✓ noun         structure  │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators
 L3  ✓ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★
 L2    noun                    │   └── 16 Stacked
-L3  ◐ noun         model      │       ├── 16.1 The layers: inducing points or random features  ★ ⚒
-L3  ◐ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
+L3  ✓ noun         model      │       ├── 16.1 The layers: inducing points or random features  ★
+L3  ✓ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★
                               └── V · Put it to work (9): can you trust it, and what will you do with it?
 L2    verb                        ├── 17 Check
 L3  ✓ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
@@ -527,8 +527,8 @@ Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/g
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16.1 ★ ⚒ | The layers: inducing points or random features | noun | `DeepVSSGP` (model) | 5.21 | exists for random features, P `deep_random_fourier_features` + new, on `DeepVSSGP` | one layer written two ways, linear means that keep a deep prior from collapsing, weights as a Bayesian network |
-| 16.2 ★ ⚒ | Between layers: random samples or sigma points | verb | — | — | first look, [a curve of the height](https://jejjohnson.github.io/pyrox/gp-many-stacked/) + new | a sampled bound against a finite mixture trained by maximum likelihood, calibration of the two |
+| 16.1 ★ | The layers: inducing points or random features | noun | `DeepGP` (model) | 5.21 | exists, [the edge of the sea ice](https://jejjohnson.github.io/pyrox/gp-layers/), and P `deep_random_fourier_features` with `DeepVSSGP` | one layer written two ways, linear means that keep a deep prior from collapsing, weights as a Bayesian network |
+| 16.2 ★ | Between layers: random samples or sigma points | verb | `deep_sigma_point_objective` (primitive) | — | exists, [the next hour of sunshine](https://jejjohnson.github.io/pyrox/gp-between/); first look, [a curve of the height](https://jejjohnson.github.io/pyrox/gp-many-stacked/) | a sampled bound against a finite mixture trained by maximum likelihood, calibration of the two |
 
 ### Part V · Put it to work
 
@@ -1033,6 +1033,6 @@ These belong to this subject too, and each one is taught in the list of the libr
 (tutorials-gp-missing)=
 ## Missing (reported, not written)
 
-- In pyrox: Student-t process [3.18], `GPEstimator` facade [3.7, pyrox#71 already open], deep GPs with inducing layers [5.21, for 16.1], online sparse GPs [5.20], convolutional GPs [5.22], `KalmanGuide` [8.13].
+- In pyrox: Student-t process [3.18], `GPEstimator` facade [3.7, pyrox#71 already open], online sparse GPs [5.20], convolutional GPs [5.22], `KalmanGuide` [8.13].
 - In kernellib: the arc-cosine kernel [2.7], LogFalkon [5.18].
 - What the other ⚒ notebooks wait for is in [pyrox's build list](https://jejjohnson.github.io/pyrox/tutorials/#gp-build-list).
