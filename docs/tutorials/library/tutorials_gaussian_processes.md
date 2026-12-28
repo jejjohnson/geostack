@@ -179,8 +179,8 @@ L3  ◐ noun         model      │       ├── 16.1 The layers: inducing po
 L3  ◐ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
                               └── V · Put it to work (9): can you trust it, and what will you do with it?
 L2    verb                        ├── 17 Check
-L3  ◐ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
-L3  ○ verb                        │   └── 17.2 Scores: CRPS, coverage, rank histograms
+L3  ✓ verb         primitive      │   ├── 17.1 Evidence, leave-one-out, and why they disagree
+L3  ✓ verb                        │   └── 17.2 Scores: CRPS, coverage, rank histograms
 L2    verb                        ├── 18 Decide
 L3  ○ verb                        │   ├── 18.1 Bayesian optimisation and emulators
 L3  ○ verb                        │   └── 18.2 Sensor placement: where to measure next
@@ -546,8 +546,8 @@ Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/g
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 17.1 | Evidence, leave-one-out, and why they disagree | verb | `solve` (primitive) | 3.4, 3.5, 3.12, 3.13 | port, gaussx `love_crossval` + new | prior against posterior prediction, comparing kernels, misspecified models |
-| 17.2 | Scores: CRPS, coverage, rank histograms | verb | — | 15.1–15.4 | new, on diagnostix | calibration and sharpness, blocked hold-outs, the integral transform |
+| 17.1 | Evidence, leave-one-out, and why they disagree | verb | `solve` (primitive) | 3.4, 3.5, 3.12, 3.13 | exists, [a clock in the Greenland ice](https://jejjohnson.github.io/pyrox/gp-evidence/), on `leave_one_out_cv`; gaussx `love_crossval` | prior against posterior prediction, comparing kernels, misspecified models |
+| 17.2 | Scores: CRPS, coverage, rank histograms | verb | — | 15.1–15.4 | exists, [forecasts of El Niño](https://jejjohnson.github.io/pyrox/gp-scores/), on diagnostix | calibration and sharpness, blocked hold-outs, the integral transform |
 
 (tutorials-gp-pyrox-18)=
 #### 18 · Decide
