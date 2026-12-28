@@ -662,10 +662,10 @@ L3  ✓ verb         model      │   │   ├── 8.2  Remove it from a regr
 L3  ✓ verb         model      │   │   ├── 8.3  Remove it from a representation, or seek it: steered kernel PCA
 L3  ✓ verb         primitive  │   │   └── 8.4  Remove it from any model: the penalty inside a training loop
 L2    verb                    │   └── 9  Don't know the kernel? Learn it
-L3  ◐ noun         model      │       ├── 9.1  Don't know the lengths? Learn them: gradients through a fit
-L3  ○ noun         structure  │       ├── 9.2  Don't know the frequencies? Learn them: spectral mixtures
-L3  ○ noun         structure  │       ├── 9.3  Don't know the inputs? Learn them: a network inside the kernel
-L3  ○ noun         structure  │       └── 9.4  Is a network already a kernel? Arc-cosine and the NTK  ⚒
+L3  ✓ noun         model      │       ├── 9.1  Don't know the lengths? Learn them: gradients through a fit
+L3  ✓ noun         structure  │       ├── 9.2  Don't know the frequencies? Learn them: spectral mixtures
+L3  ✓ noun         structure  │       ├── 9.3  Don't know the inputs? Learn them: a network inside the kernel
+L3  ✓ noun         structure  │       └── 9.4  Is a network already a kernel? Arc-cosine and the NTK  ⚒
                               ├── III · Compare and explain (8): what does the data say?
 L2    verb                    │   ├── 10 Average
 L3  ○ verb         model      │   │   ├── 10.1 Where is the data? Density and bandwidth
@@ -806,9 +806,9 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 6.1 | PCA → kernel PCA, and the way back | noun phrase | `KernelPCA` (model) | centring, components, new samples, pre-images and denoising, choosing the number of components | exists, [a warm layer that moves](https://jejjohnson.github.io/kernellib/kern-bend/), kernel PCA and eigenmaps, pre-images |
+| 6.1 | PCA → kernel PCA, and the way back | noun phrase | `KernelPCA` (model) | centring, components, new samples, pre-images and denoising, choosing the number of components | exists, [a warm layer that moves](https://jejjohnson.github.io/kernellib/kern-bend/) |
 | 6.2 ⚒ | CCA → kernel CCA: what do two fields share? | noun phrase | — | shared modes of two data sets, why perfect correlation is a warning, the penalty, linear CCA as the special case | exists, [the sea and the rain over the Pacific](https://jejjohnson.github.io/kernellib/kern-pair/) |
-| 6.3 | Manifold learning: kernel PCA with a kernel built from neighbours | noun phrase | `LaplacianEigenmaps` (model) | a neighbour graph, eigenmaps, locality-preserving projections for new samples, the graph as a kernel | exists, [sea level maps without dates](https://jejjohnson.github.io/kernellib/kern-order/), kernel PCA and eigenmaps |
+| 6.3 | Manifold learning: kernel PCA with a kernel built from neighbours | noun phrase | `LaplacianEigenmaps` (model) | a neighbour graph, eigenmaps, locality-preserving projections for new samples, the graph as a kernel | exists, [sea level maps without dates](https://jejjohnson.github.io/kernellib/kern-order/) |
 
 (tutorials-gp-kernellib-7)=
 #### 7 · Groups and anomalies
@@ -828,10 +828,10 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 8.1 | Correlation → HSIC: are two variables related? | verb | `hsic` (primitive) | dependence without correlation, centring, which kernel sees what, distance correlation as a special case | exists, [the edge of the track](https://jejjohnson.github.io/kernellib/kern-link/), and similarity measures |
-| 8.2 | Remove it from a regression: one more term in the solve | verb | `KRR` (model) | the curve of accuracy against dependence, choosing $\mu$ on held-out data, averages made equal and spreads left alone | exists, [forget the angle](https://jejjohnson.github.io/kernellib/kern-forget/), and dependence penalties |
-| 8.3 | Remove it from a representation, or seek it: steered kernel PCA | verb | `KernelPCA` (model) | one eigenproblem and the sign of one number, supervised maps, what a classifier can still recover | exists, [steer the components](https://jejjohnson.github.io/kernellib/kern-steer/), and dependence penalties |
-| 8.4 | Remove it from any model: the penalty inside a training loop | verb | `cka` (primitive) | HSIC against CKA as a penalty, the two losses competing, batches and their bias | exists, [a network that must not know](https://jejjohnson.github.io/kernellib/kern-train/), and dependence penalties |
+| 8.1 | Correlation → HSIC: are two variables related? | verb | `hsic` (primitive) | dependence without correlation, centring, which kernel sees what, distance correlation as a special case | exists, [the edge of the track](https://jejjohnson.github.io/kernellib/kern-link/) |
+| 8.2 | Remove it from a regression: one more term in the solve | verb | `KRR` (model) | the curve of accuracy against dependence, choosing $\mu$ on held-out data, averages made equal and spreads left alone | exists, [forget the angle](https://jejjohnson.github.io/kernellib/kern-forget/) |
+| 8.3 | Remove it from a representation, or seek it: steered kernel PCA | verb | `KernelPCA` (model) | one eigenproblem and the sign of one number, supervised maps, what a classifier can still recover | exists, [steer the components](https://jejjohnson.github.io/kernellib/kern-steer/) |
+| 8.4 | Remove it from any model: the penalty inside a training loop | verb | `cka` (primitive) | HSIC against CKA as a penalty, the two losses competing, batches and their bias | exists, [a network that must not know](https://jejjohnson.github.io/kernellib/kern-train/) |
 
 (tutorials-gp-kernellib-9)=
 #### 9 · Don't know the kernel? Learn it
@@ -840,10 +840,10 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 9.1 | Don't know the lengths? Learn them: gradients through a fit | noun | `KRR` (model) | a held-out error as a function of the dials, gradients through the solve, one length per input, many starts at once, rules of thumb as the first guess | exists in part, kernels and JAX + new, on `KRR` |
-| 9.2 | Don't know the frequencies? Learn them: spectral mixtures | noun | `Cosine` (structure) | starting values from a periodogram, weights over several kernels as the warm-up, extrapolating a cycle, many local optima | new, on `KRR`, `RBF`, `Cosine` |
-| 9.3 | Don't know the inputs? Learn them: a network inside the kernel | noun | `Warped` (structure) | learned features, held-out error against training error, how far distances get distorted | new, on `Warped`, `KRR` |
-| 9.4 ⚒ | Is a network already a kernel? Arc-cosine and the NTK | noun | `FeatureKernel` (structure) | random ReLU features and their limit, gradients as features, the kernel's drift during training against width | new, on `FeatureKernel` |
+| 9.1 | Don't know the lengths? Learn them: gradients through a fit | noun | `KRR` (model) | a held-out error as a function of the dials, gradients through the solve, one length per input, many starts at once, rules of thumb as the first guess | exists, [how far the equator reaches](https://jejjohnson.github.io/kernellib/kern-lengths/) |
+| 9.2 | Don't know the frequencies? Learn them: spectral mixtures | noun | `Cosine` (structure) | starting values from a periodogram, weights over several kernels as the warm-up, extrapolating a cycle, many local optima | exists, [the tide without the moon](https://jejjohnson.github.io/kernellib/kern-tides/) |
+| 9.3 | Don't know the inputs? Learn them: a network inside the kernel | noun | `Warped` (structure) | learned features, held-out error against training error, how far distances get distorted | exists, [the depth of a reef](https://jejjohnson.github.io/kernellib/kern-reef/) |
+| 9.4 ⚒ | Is a network already a kernel? Arc-cosine and the NTK | noun | `FeatureKernel` (structure) | random ReLU features and their limit, gradients as features, the kernel's drift during training against width | exists, [the kernel inside a network](https://jejjohnson.github.io/kernellib/kern-wide/); the closed forms are written out on the page and still to be built |
 
 ### Part III · Compare and explain
 
@@ -909,7 +909,7 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 | --- | --- | --- | --- | --- | --- |
 | 14.1 | Who is my neighbour? Building the graph | noun | `knn_graph` (setup) | nearest neighbours, radius, grid, Delaunay and Gabriel graphs, edge weights, connected pieces | exists, graphs and spatial models |
 | 14.2 | One Laplacian, many kernels: heat, Matérn, random walk | noun | `laplacian_eigpairs` (setup) | functions of one spectrum, what normalising the Laplacian does, keeping only the smooth eigenvectors | moves here; exists, graphs and spatial models |
-| 14.3 | A few labels, a whole map: spreading labels over a graph | verb | `laplacian_penalty` (setup) | Laplacian-regularised least squares, graph kernels for classification, how few labels are enough | exists, LapRLS, graph kernels |
+| 14.3 | A few labels, a whole map: spreading labels over a graph | verb | `laplacian_penalty` (setup) | Laplacian-regularised least squares, graph kernels for classification, how few labels are enough | exists, [LapRLS and graph kernels](https://jejjohnson.github.io/kernellib/few-labels/) |
 | 14.4 | Coastlines and surfaces: kernels on a mesh | noun | `MeshMatern` (structure) | finite elements in one page, a peninsula, interpolating from the corners | moves here; exists in part, kernels on the Earth, on `MeshMatern` |
 | 14.5 | Rivers: upstream, downstream | noun | `TailUp` (structure) | distance along the stream, flow-connected sites, the two constructions and their mixture | moves here, on `RootedTree`, `TailUp`, `TailDown` |
 
@@ -1001,7 +1001,7 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 22.1 | Who gets the loan? A fair model on census data | sentence | `KRR` (model) | why deleting the column fails, three definitions, the trade-off on held-out people, rates per group | exists in part, dependence penalties + port, keras-fairkl `fair_adult_census`, `tutorial_fair_krr_part1` + new, on the three definitions |
+| 22.1 | Who gets the loan? A fair model on census data | sentence | `KRR` (model) | why deleting the column fails, three definitions, the trade-off on held-out people, rates per group | exists in part, fair regression on census data + port, keras-fairkl `fair_adult_census`, `tutorial_fair_krr_part1` + new, on the three definitions |
 
 (tutorials-gp-others)=
 ## Taught in the lists of other subjects
