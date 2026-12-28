@@ -165,10 +165,10 @@ L3  ✓ adverb                  │   │   ├── 13.3 MAP and NUTS, and wha
 L3  ✓ adverb       algorithm  │   │   ├── 13.4 Ensembles of fits
 L3  ✓ noun                    │   │   └── 13.5 Groups: hierarchical GPs
 L2    noun                    │   └── 14 The data: x and y
-L3  ◐ verb         algorithm  │       ├── 14.1 Predicting at uncertain inputs
-L3  ○ noun         algorithm  │       ├── 14.2 GP-LVM: when no input is known
-L3  ◐ adjective    structure  │       ├── 14.3 Uneven noise: a heteroscedastic GP
-L3  ◐ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
+L3  ✓ verb         algorithm  │       ├── 14.1 Predicting at uncertain inputs
+L3  ✓ noun         algorithm  │       ├── 14.2 GP-LVM: when no input is known
+L3  ✓ adjective    structure  │       ├── 14.3 Uneven noise: a heteroscedastic GP
+L3  ✓ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
                               ├── IV · Many functions, one covariance (5): what if there is more than one function?
 L2    noun                    │   ├── 15 Vectors of GPs
 L3  ◐ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
@@ -485,10 +485,10 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 | Predicting at uncertain inputs | verb | `uncertain_gp_predict` (algorithm) | 10.3–10.7 | port, gaussx `uncertainty_propagation` + new, on `uncertain_gp_predict`, `uncertain_svgp_predict`; first look at uncertain training inputs, [lost floats](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) | moment matching, sigma points and Monte Carlo, dense and sparse, errors growing over several steps ahead |
-| 14.2 | GP-LVM: when no input is known | noun | `uncertain_bgplvm_predict` (algorithm) | 10.9, 10.12 | new, on `uncertain_bgplvm_predict` | latent coordinates, point estimates against distributions, switching off spare dimensions |
-| 14.3 | Uneven noise: a heteroscedastic GP | adjective | `HeteroscedasticGaussianLikelihood` (structure) | 3.6 | first look, [noise that varies](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) + new, on `HeteroscedasticGaussianLikelihood` | a second GP for the log-variance, telling signal from noise |
-| 14.4 ★ | Gaps and limits: missing, censored, missing for a reason | noun | `MaskedLGSSM` (model) | 14.15 | first look, [a gap with a reason](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) + new, on `MaskedLGSSM`, `DistLikelihood` | what a gap does in each form, detection limits, gaps that depend on the value |
+| 14.1 | Predicting at uncertain inputs | verb | `uncertain_gp_predict` (algorithm) | 10.3–10.7 | exists, [a lost raft](https://jejjohnson.github.io/pyrox/gp-raft/), on `uncertain_gp_predict`, `uncertain_svgp_predict`; first look at uncertain training inputs, [lost floats](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) | moment matching, sigma points and Monte Carlo, dense and sparse, errors growing over several steps ahead |
+| 14.2 | GP-LVM: when no input is known | noun | `uncertain_bgplvm_predict` (algorithm) | 10.9, 10.12 | exists, [one number for a profile](https://jejjohnson.github.io/pyrox/gp-lvm/), on `uncertain_bgplvm_predict` | latent coordinates, point estimates against distributions, switching off spare dimensions |
+| 14.3 | Uneven noise: a heteroscedastic GP | adjective | `HeteroscedasticGaussianLikelihood` (structure) | 3.6 | exists, [a year in the Arctic](https://jejjohnson.github.io/pyrox/gp-uneven/), on `HeteroscedasticGaussianLikelihood`; first look, [noise that varies](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) | a second GP for the log-variance, telling signal from noise |
+| 14.4 ★ | Gaps and limits: missing, censored, missing for a reason | noun | `MaskedLGSSM` (model) | 14.15 | exists, [colder than mercury](https://jejjohnson.github.io/pyrox/gp-gaps/), on `MaskedLGSSM`, `DistLikelihood`; first look, [a gap with a reason](https://jejjohnson.github.io/pyrox/gp-unknowns-data/) | what a gap does in each form, detection limits, gaps that depend on the value |
 
 ### Part IV · Many functions, one covariance
 
