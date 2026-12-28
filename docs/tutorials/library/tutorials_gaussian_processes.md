@@ -171,9 +171,9 @@ L3  ✓ adjective    structure  │       ├── 14.3 Uneven noise: a heteros
 L3  ✓ noun         model      │       └── 14.4 Gaps and limits: missing, censored, missing for a reason  ★
                               ├── IV · Many functions, one covariance (5): what if there is more than one function?
 L2    noun                    │   ├── 15 Vectors of GPs
-L3  ◐ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
-L3  ◐ noun         structure  │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators  ⚒
-L3  ◐ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★ ⚒
+L3  ✓ adverb                  │   │   ├── 15.1 Side by side: many GPs at once
+L3  ✓ noun         structure  │   │   ├── 15.2 Mixed: ICM, LMC, coarse and fine simulators
+L3  ✓ adjective    structure  │   │   └── 15.3 Tied by physics: curl-free, divergence-free  ★
 L2    noun                    │   └── 16 Stacked
 L3  ◐ noun         model      │       ├── 16.1 The layers: inducing points or random features  ★ ⚒
 L3  ◐ verb                    │       └── 16.2 Between layers: random samples or sigma points  ★ ⚒
@@ -510,9 +510,9 @@ Start with [many functions, one covariance](https://jejjohnson.github.io/pyrox/g
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 | Side by side: many GPs at once | adverb | — | 3.10 | first look, [each on its own](https://jejjohnson.github.io/pyrox/gp-many/) + new | batches with `vmap`, shared against separate hyperparameters |
-| 15.2 ⚒ | Mixed: ICM, LMC, coarse and fine simulators | noun | `LMCKernel` (structure) | 2.8, 2.9, 14.16 | exists, P `multioutput_gp`; first look, [a shared map](https://jejjohnson.github.io/pyrox/gp-many-mixed/) + new, on `LMCKernel`, `ICMKernel`, `OILMMKernel` | shared latent functions, orthogonal projections, autoregressive fidelity |
-| 15.3 ★ ⚒ | Tied by physics: curl-free, divergence-free | adjective | `CurlFree` (structure) | 2.15 | first look, [the slope drives the current](https://jejjohnson.github.io/pyrox/gp-many-physics/) + new, on kernellib `CurlFree`, `DivergenceFree`, `Helmholtz` | potentials and streamfunctions, splitting a current into two parts, joint inference with height |
+| 15.1 | Side by side: many GPs at once | adverb | — | 3.10 | exists, [green circles in Kansas](https://jejjohnson.github.io/pyrox/gp-batch/); first look, [each on its own](https://jejjohnson.github.io/pyrox/gp-many/) | batches with `vmap`, shared against separate hyperparameters |
+| 15.2 | Mixed: ICM, LMC, coarse and fine simulators | noun | `LMCKernel` (structure) | 2.8, 2.9, 14.16 | exists, [a hurricane in two simulators](https://jejjohnson.github.io/pyrox/gp-mixed/), P `multioutput_gp`, on `LMCKernel`, `ICMKernel`, `OILMMKernel`; first look, [a shared map](https://jejjohnson.github.io/pyrox/gp-many-mixed/) | shared latent functions, orthogonal projections, autoregressive fidelity |
+| 15.3 ★ | Tied by physics: curl-free, divergence-free | adjective | `CurlFree` (structure) | 2.15 | exists, [the wind between weather balloons](https://jejjohnson.github.io/pyrox/gp-winds/), on kernellib `CurlFree`, `DivergenceFree`, `Helmholtz`; first look, [the slope drives the current](https://jejjohnson.github.io/pyrox/gp-many-physics/) | potentials and streamfunctions, splitting a current into two parts, joint inference with height |
 
 (tutorials-gp-pyrox-16)=
 #### 16 · Stacked
