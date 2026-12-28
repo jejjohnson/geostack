@@ -658,9 +658,9 @@ L3  ✓ verb                    │   │   ├── 7.2  A boundary → anomal
 L3  ✓ verb         model      │   │   └── 7.3  A difference → anomalous change detection: which change is unusual?
 L2    verb                    │   ├── 8  Dependence: measure it, remove it, seek it
 L3  ✓ verb         primitive  │   │   ├── 8.1  Correlation → HSIC: are two variables related?
-L3  ◐ verb         model      │   │   ├── 8.2  Remove it from a regression: one more term in the solve
-L3  ◐ verb         model      │   │   ├── 8.3  Remove it from a representation, or seek it: steered kernel PCA
-L3  ◐ verb         primitive  │   │   └── 8.4  Remove it from any model: the penalty inside a training loop
+L3  ✓ verb         model      │   │   ├── 8.2  Remove it from a regression: one more term in the solve
+L3  ✓ verb         model      │   │   ├── 8.3  Remove it from a representation, or seek it: steered kernel PCA
+L3  ✓ verb         primitive  │   │   └── 8.4  Remove it from any model: the penalty inside a training loop
 L2    verb                    │   └── 9  Don't know the kernel? Learn it
 L3  ◐ noun         model      │       ├── 9.1  Don't know the lengths? Learn them: gradients through a fit
 L3  ○ noun         structure  │       ├── 9.2  Don't know the frequencies? Learn them: spectral mixtures
@@ -828,10 +828,10 @@ L1  ◐ sentence     model          └── 22 Society:    22.1 Who gets the l
 
 | # | Tutorial | Role | You call | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- |
-| 8.1 | Correlation → HSIC: are two variables related? | verb | `hsic` (primitive) | dependence without correlation, centring, which kernel sees what, distance correlation as a special case | exists, similarity measures, kernel approximations |
-| 8.2 | Remove it from a regression: one more term in the solve | verb | `KRR` (model) | the curve of accuracy against dependence, choosing $\mu$ on held-out data, averages made equal and spreads left alone | exists, dependence penalties + port, keras-fairkl `fair_kernel_ridge`, `tutorial_fair_krr_part2` |
-| 8.3 | Remove it from a representation, or seek it: steered kernel PCA | verb | `KernelPCA` (model) | one eigenproblem and the sign of one number, supervised maps, what a classifier can still recover | exists, dependence penalties + port, keras-fairkl `fair_kernel_pca`, `fair_pca` |
-| 8.4 | Remove it from any model: the penalty inside a training loop | verb | `cka` (primitive) | HSIC against CKA as a penalty, the two losses competing, batches and their bias | exists, dependence penalties + port, keras-fairkl `fair_model_wrapper`, `hsic_vs_cka` |
+| 8.1 | Correlation → HSIC: are two variables related? | verb | `hsic` (primitive) | dependence without correlation, centring, which kernel sees what, distance correlation as a special case | exists, [the edge of the track](https://jejjohnson.github.io/kernellib/kern-link/), and similarity measures |
+| 8.2 | Remove it from a regression: one more term in the solve | verb | `KRR` (model) | the curve of accuracy against dependence, choosing $\mu$ on held-out data, averages made equal and spreads left alone | exists, [forget the angle](https://jejjohnson.github.io/kernellib/kern-forget/), and dependence penalties |
+| 8.3 | Remove it from a representation, or seek it: steered kernel PCA | verb | `KernelPCA` (model) | one eigenproblem and the sign of one number, supervised maps, what a classifier can still recover | exists, [steer the components](https://jejjohnson.github.io/kernellib/kern-steer/), and dependence penalties |
+| 8.4 | Remove it from any model: the penalty inside a training loop | verb | `cka` (primitive) | HSIC against CKA as a penalty, the two losses competing, batches and their bias | exists, [a network that must not know](https://jejjohnson.github.io/kernellib/kern-train/), and dependence penalties |
 
 (tutorials-gp-kernellib-9)=
 #### 9 · Don't know the kernel? Learn it
