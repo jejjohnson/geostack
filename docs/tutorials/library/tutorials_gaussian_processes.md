@@ -159,11 +159,11 @@ L2    noun                    │   ├── 12 The prior: m and k
 L3  ✓ noun                    │   │   ├── 12.1 Mean: trends, and physics plus a GP  ★ ⚒
 L3  ✓ noun                    │   │   └── 12.2 Kernel: let a network find the inputs
 L2    noun                    │   ├── 13 The hyperparameters: θ
-L3  ◐ adverb       model      │   │   ├── 13.1 Moment form: marginal, centred, non-centred
-L3  ○ adverb       model      │   │   ├── 13.2 Priors in the other three forms
-L3  ◐ adverb                  │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
+L3  ✓ adverb       model      │   │   ├── 13.1 Moment form: marginal, centred, non-centred
+L3  ✓ adverb       model      │   │   ├── 13.2 Priors in the other three forms
+L3  ✓ adverb                  │   │   ├── 13.3 MAP and NUTS, and what the data can't identify
 L3  ✓ adverb       algorithm  │   │   ├── 13.4 Ensembles of fits
-L3  ○ noun                    │   │   └── 13.5 Groups: hierarchical GPs
+L3  ✓ noun                    │   │   └── 13.5 Groups: hierarchical GPs
 L2    noun                    │   └── 14 The data: x and y
 L3  ◐ verb         algorithm  │       ├── 14.1 Predicting at uncertain inputs
 L3  ○ noun         algorithm  │       ├── 14.2 GP-LVM: when no input is known
@@ -465,11 +465,11 @@ Start with [one model, every unknown](https://jejjohnson.github.io/pyrox/gp-unkn
 
 | # | Tutorial | Role | You call | IDs | Status | Key concepts |
 | --- | --- | --- | --- | --- | --- | --- |
-| 13.1 | Moment form: marginal, centred, non-centred | adverb | `GPPrior` (model) | 11.1, 11.3 | exists, the regression masterclass (P `regression_masterclass_treeat`, P `regression_masterclass_pyrox_sample`, P `regression_masterclass_parameterized`) (part) + new | sample sites, prior predictive draws, the evidence as a factor, funnels |
-| 13.2 | Priors in the other three forms | adverb | `GMRFDistribution` (model) | — | new, on `GMRFDistribution`, `MarkovGPPrior` | a sparse precision as a sample site, a field from white noise by FFT, the filter's likelihood as a factor |
-| 13.3 | MAP and NUTS, and what the data can't identify | adverb | — | 3.9, 11.5 | first look, [the ridge](https://jejjohnson.github.io/pyrox/gp-unknowns-settings/) + new | one posterior from several forms and two engines, the ridge between $\sigma^2$ and $\ell$, priors that tame it |
-| 13.4 | Ensembles of fits | adverb | `ensemble_map` (algorithm) | 12.1, 12.2 | exists, P `ensemble_primitives_tutorial`, P `ensemble_runner_tutorial` | many starts at once, modes against spread, an ensemble as a mixture |
-| 13.5 | Groups: hierarchical GPs | noun | — | 11.4 | new | shared and local hyperparameters, partial pooling, a new group with little data |
+| 13.1 | Moment form: marginal, centred, non-centred | adverb | `GPPrior` (model) | 11.1, 11.3 | exists, [the same water, two thermometers](https://jejjohnson.github.io/pyrox/gp-three-ways/), and the regression masterclass (P `regression_masterclass_treeat`, P `regression_masterclass_pyrox_sample`, P `regression_masterclass_parameterized`) | sample sites, prior predictive draws, the evidence as a factor, funnels |
+| 13.2 | Priors in the other three forms | adverb | `GMRFDistribution` (model) | — | exists, [how long the soil remembers the rain](https://jejjohnson.github.io/pyrox/gp-fast-priors/) | a sparse precision as a sample site, a field from white noise by FFT, the filter's likelihood as a factor |
+| 13.3 | MAP and NUTS, and what the data can't identify | adverb | — | 3.9, 11.5 | exists, [one pass over the Mozambique Channel](https://jejjohnson.github.io/pyrox/gp-ridge/), and a first look at [the ridge](https://jejjohnson.github.io/pyrox/gp-unknowns-settings/) | one posterior from several forms and two engines, the ridge between $\sigma^2$ and $\ell$, priors that tame it |
+| 13.4 | Ensembles of fits | adverb | `ensemble_map` (algorithm) | 12.1, 12.2 | exists, [the swings of Monterey Bay](https://jejjohnson.github.io/pyrox/gp-tops/), and the older P `ensemble_primitives_tutorial`, P `ensemble_runner_tutorial` | many starts at once, modes against spread, an ensemble as a mixture |
+| 13.5 | Groups: hierarchical GPs | noun | — | 11.4 | exists, [a new wave buoy](https://jejjohnson.github.io/pyrox/gp-groups/) | shared and local hyperparameters, partial pooling, a new group with little data |
 
 (tutorials-gp-pyrox-14)=
 #### 14 · The data: x and y
