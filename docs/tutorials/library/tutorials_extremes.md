@@ -37,8 +37,8 @@ L1    sentence                Extremes and events (103)   ★ core path (32)   �
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
-L1  ◐ sentence     model          ├── ★ 1.1 Seville's hottest day: maxima, GEV, return level  [Seville]
-L2  ○ noun                        └── ★ 1.2 Why the mean and the normal fail in the tail  [Valencia]
+L1  ✓ sentence     model          ├── ★ 1.1 Seville's hottest day: maxima, GEV, return level  [Seville]
+L2  ✓ noun                        └── ★ 1.2 Why the mean and the normal fail in the tail  [Valencia]
 
                               II · Getting the extremes out (7)
 L2    verb                    ├── 2 Block maxima
@@ -197,8 +197,8 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 ★ | Seville's hottest day: maxima, GEV, return level | sentence | `GeneralizedExtremeValueDistribution` (model) | Seville | annual maxima, a GEV fit, a 100-year return level | rework, a GEV at one station, return levels |
-| 1.2 ★ | Why the mean and the normal fail in the tail | noun | — | Valencia | tails, the normal distribution, extrapolation | new |
+| 1.1 ★ | Seville's hottest day: maxima, GEV, return level | sentence | `GeneralizedExtremeValueDistribution` (model) | Seville | annual maxima, a GEV fit, a 100-year return level | exists, [Seville's hottest day](https://jejjohnson.github.io/pyrox/xev-hottest-day/) |
+| 1.2 ★ | Why the mean and the normal fail in the tail | noun | — | Valencia | tails, the normal distribution, extrapolation | exists, [the mean, the normal and the tail](https://jejjohnson.github.io/pyrox/xev-normal-tail/) |
 
 ### Part II · Getting the extremes out
 
