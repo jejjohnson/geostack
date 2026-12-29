@@ -54,7 +54,7 @@ The **central claim stands**: a benchmark is a contract, and stages 1 to 5 repro
 
 - **A. The contract.** A frozen `BenchmarkContract` with a task given as a level transition (L1 → L2 for mapping), carriers, splits, references, scorers, baselines and a status (pre-registered or exploratory), which is hashed and round-tripped through YAML (A1), and whose hash is recorded on every report (A2).
 - **B. Splits as contract terms.** Block, platform and causal splits of catalog rows in geocatalog, where each one refuses a configuration it cannot honour (B1, B2), and the training window's guard band in time units, which refuses an empty split (B3). The contract states the gap that the split reproduces.
-- **C. Baselines with the carriers.** Space-time optimal interpolation with a valid covariance in `xrtoolz.interpolate` (C1), persistence with an explicit reference time and gap rule (C2), and a climatology fitted on the training period only (C3). The contract pins each configuration.
+- **C. Baselines with the carriers.** Space-time optimal interpolation with a valid covariance in `xrtoolz.interpolate` (C1), persistence with an explicit reference time and gap rule (C2), and a climatology fitted on the training period only (C3), plus a sparse Gaussian process that learns its own scales by a fixed recipe (C4). The contract pins each configuration.
 - **D. Variants and tracks in the runner.** Entries and scorers declare a variant, which the report records, and point forecasts are scored under CRPS as the degenerate distributions they are (D1). One run scores against several references and reports a missing one as unavailable (D2), and entries are named rather than keyed by their ladder cell (D3).
 - **E. Registry and submissions.** Contracts and reports are stored content-addressed in pipekit-experiment (E1), and a submission pins the contract, the model and the report hashes and verifies against them (E2).
 
@@ -531,6 +531,7 @@ XarrayWindowDataset(..., guard=pd.Timedelta("60D"))
 | `persistence(field, *, lead, reference="last_available", gap="nan")` | `xrtoolz.geo` (forecast baselines) | stage 3: persistence is carry-forward with an explicit reference time; nearest and linear interpolation in time are interpolation baselines (`fillnan_temporal`), not persistence, and the improvement over each differs by up to 14 points |
 | `ClimatologyForecast(train_period, freq)` | `xrtoolz.geo`, over `CalculateClimatology` | a climatology fitted on the training years only, unlike `fillnan_climatology` |
 | `linear_trend(field, *, n_recent)` | `xrtoolz.geo` | the scoping report's trend baseline |
+| `sparse_gp_baseline(obs, *, kernel, max_inducing, max_steps)`, returning the fitted GP and what stopped it | the benchmark project, over `pyrox_gp` (`SparseGPPrior`, `init_inducing`) | OI with pinned scales tests the data; a GP that learns its scales tests whether a new method beats the standard one when it is well trained (see the recipe below) |
 :::
 
 ```{code-block} python
@@ -546,6 +547,16 @@ mean, var = xi.optimal_interpolation(G, grid, kernel="gaussian", length=100e3,
                                      time_scale="30D", noise=0.02,
                                      window="15D")              # proposed (C1)
 ```
+
+(r15-sparse-gp)=
+**The learned baseline (C4).** A new approximation of a Gaussian process (GP) often looks good because the old one beside it was badly trained. Ober et al. [-@ober2024baselines] therefore propose a training procedure for the sparse regression of Titsias [-@titsias2009variational] that leaves the user no choices. We take the same idea and pin this recipe in the contract:
+
+1. Pick $M$ inducing inputs from the training inputs with a greedy pivoted Cholesky, at the current kernel settings.
+2. Train the kernel settings and the noise variance $\sigma^2$ on the collapsed bound with L-BFGS. Start the kernel variance and the length scales at the spread of the values and of the inputs.
+3. Pick the inducing inputs again with the new settings and train again. Keep them only if the bound improves, and stop when it no longer does.
+4. Double $M$ until the trace gap $t / 2\sigma^2$, with $t = \mathrm{tr}(K_{XX} - Q_{XX})$ the prior variance that the inducing inputs miss, is below one nat, or until the memory budget is reached. Report which of the two stopped it.
+
+Each evaluation of the bound costs $O(N M^2)$ time and $O(N M)$ memory for $N$ observations. It is not a fair opponent for a field with much structure at small scales, such as sea level with 50 km eddies over a whole basin: it needs several inducing inputs per eddy, so it stops on the memory budget and gives a map that is too smooth. A report must then say so, and add a local or neighbour-based GP as the opponent.
 
 (r15-ws-d)=
 ## Workstream D · Variants and tracks in the runner
@@ -625,6 +636,7 @@ Each workstream merges only when its gates ([](#tbl-r15-gates)) pass on the runn
 | C1 OI | C | `optimal_interpolation` reproduces stage 3's 1.81 and 2.62 cm to 1e-4 m; with ℓ_s = 150 km on the 800 km periodic grid its prior covariance, before the noise term, has smallest eigenvalue λ_min ≥ −10⁻¹⁰ σ_k² (semidefinite to rounding), where the minimum-image Gaussian gives −1.7 × 10⁻³ m² |
 | C2 Persistence | C | `persistence` reproduces stage 3's carry-forward 7.98 cm and uses no observation after its reference time; nearest and linear interpolation in time (5.59 and 4.77 cm) are separate interpolation baselines, and each configuration hashes differently |
 | C3 Climatology | C | `ClimatologyForecast(train_period=("2023", "2024"))` uses no 2025 value: perturbing every 2025 input changes its output by 0 |
+| C4 Sparse GP | C | two runs from the same contract give the same settings and score; with $M = N$ on 500 observations the bound equals the exact log evidence to 1e-3 nats; the report's row says whether the trace gap or the budget stopped it |
 | D1 Variant | D | on a probabilistic contract, stage 4's map is scored without duplication at its MAE, 1.29 cm, its row is tagged deterministic, and the 20-member ensemble scores 0.96 cm CRPS |
 | D2 Tracks | D | one run, driven by the contract's `scoring`, reproduces stage 5's nine scores to 1e-4 m (the s1 track through its matchup, over `obs`), and a track with no reference appears with the note "unavailable" |
 | D3 Names | D | stage 6's four baselines, two at the same cell, run without error and the report is keyed by their names |
@@ -642,7 +654,7 @@ The contract and the splits come first, because every later check needs somethin
 :alt: Phase 1: A1 and A2, the contract and its hash on every report, beside B1 to B3, the block, platform and causal splits and the guard in days; then gates A1, A2, B1, B2, B3. Phase 2: C1 to C3, the OI, persistence and climatology baselines, beside D1 to D3, the variant check, tracks and named entries; then gates C1 to D3. Phase 3: E1 and E2, the contract and submission store and verification; then gates E1 and E2.
 
 The contract and its splits first, then the baselines and runner checks, then
-the store.
+the store. C4 depends on none of them, so it is not drawn.
 :::
 
 - **The contract outgrows its readers.** A full contract with carriers, splits, scorers and baselines is long for a person to write. Fallback: templates per task (A), where a contract can reference a template by hash and override fields.
