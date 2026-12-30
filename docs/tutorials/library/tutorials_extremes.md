@@ -119,11 +119,11 @@ L3  ○ noun         structure      └──   14.6 Flows with heavy-tailed bas
 
                               VII · Events in time (18)
 L2    noun                    ├── 15 Poisson processes
-L3  ◐ noun         model      │   ├── ★ 15.1 Homogeneous Poisson: counts and gaps  [Atlantic hurricanes]
-L3  ◐ noun         model      │   ├── ★ 15.2 Inhomogeneous Poisson: a seasonal rate  [Valencia]
-L3  ○ noun         model      │   ├──   15.3 A rate with covariates: NAO and storms  [North Atlantic storms]
-L3  ◐ verb         primitive  │   ├──   15.4 Sampling by inversion and by thinning  [Valencia]
-L3  ◐ noun         model      │   └──   15.5 Renewal: gaps that are not exponential  [Old Faithful]
+L3  ✓ noun         model      │   ├── ★ 15.1 Homogeneous Poisson: counts and gaps  [Atlantic hurricanes]
+L3  ✓ noun         model      │   ├── ★ 15.2 Inhomogeneous Poisson: a seasonal rate  [Valencia]
+L3  ✓ noun         model      │   ├──   15.3 A rate with covariates: NAO and storms  [North Atlantic storms]
+L3  ✓ verb         primitive  │   ├──   15.4 Sampling by inversion and by thinning  [Valencia]
+L3  ✓ noun         model      │   └──   15.5 Renewal: gaps that are not exponential  [Old Faithful]
 L2    noun                    ├── 16 Self-exciting events (Hawkes)
 L3  ◐ noun         model      │   ├── ★ 16.1 Hawkes: events that trigger events  [Central Italy 2016]
 L3  ◐ noun         model      │   ├──   16.2 Kernels: exponential, power law, general  [Central Italy 2016]
@@ -389,11 +389,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 ★ | Homogeneous Poisson: counts and gaps | noun | `HomogeneousPoissonProcess` (model) | Atlantic hurricanes | counts, gaps, the exponential, return periods | rework, Poisson |
-| 15.2 ★ | Inhomogeneous Poisson: a seasonal rate | noun | `InhomogeneousPoissonProcess` (model) | Valencia | a seasonal rate, the cumulative intensity | rework, inhomogeneous Poisson |
-| 15.3 | A rate with covariates: NAO and storms | noun | `InhomogeneousPoissonProcess` (model) | North Atlantic storms | a log-linear rate, the NAO | new |
-| 15.4 | Sampling by inversion and by thinning | verb | `ipp_sample_thinning` (primitive) | Valencia | inversion, thinning, simulation | rework, thinning |
-| 15.5 | Renewal: gaps that are not exponential | noun | `RenewalProcess` (model) | Old Faithful | renewal processes, gamma and Weibull gaps | rework, renewal |
+| 15.1 ★ | Homogeneous Poisson: counts and gaps | noun | `HomogeneousPoissonProcess` (model) | Atlantic hurricanes | counts, gaps, the exponential, return periods | exists, [counts and gaps](https://jejjohnson.github.io/pyrox/xev-homogeneous-poisson/) |
+| 15.2 ★ | Inhomogeneous Poisson: a seasonal rate | noun | `InhomogeneousPoissonProcess` (model) | Valencia | a seasonal rate, the cumulative intensity | exists, [a seasonal rate](https://jejjohnson.github.io/pyrox/xev-seasonal-poisson/) |
+| 15.3 | A rate with covariates: NAO and storms | noun | `InhomogeneousPoissonProcess` (model) | North Atlantic storms | a log-linear rate, the NAO | exists, [a rate with covariates](https://jejjohnson.github.io/pyrox/xev-covariate-poisson/) |
+| 15.4 | Sampling by inversion and by thinning | verb | `ipp_sample_thinning` (primitive) | Valencia | inversion, thinning, simulation | exists, [inversion and thinning](https://jejjohnson.github.io/pyrox/xev-poisson-sampling/) |
+| 15.5 | Renewal: gaps that are not exponential | noun | `RenewalProcess` (model) | Old Faithful | renewal processes, gamma and Weibull gaps | exists, [gaps with their own law](https://jejjohnson.github.io/pyrox/xev-renewal/) |
 
 (tutorials-xtreme-pyrox-xtreme-16)=
 #### 16 · Self-exciting events (Hawkes)
