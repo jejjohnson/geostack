@@ -71,11 +71,11 @@ L3  ✓ adverb       primitive      └──   6.4 L-moments for short records 
 
                               IV · Covariates and trends (13)
 L2    noun                    ├── 7 Covariates
-L3  ◐ noun         model      │   ├── ★ 7.1 Global warming (GMST) as a covariate  [Iberia]
-L3  ○ noun         setup      │   ├── ★ 7.2 Circulation: the NAO and winter rain  [Iberia]
-L3  ○ noun         setup      │   ├──   7.3 ENSO and the AMO: far-away drivers  [Iberia]
-L3  ○ noun         setup      │   ├──   7.4 Seasons as harmonics in the parameters  [Valencia]
-L3  ○ verb                    │   └──   7.5 Which covariates? LOO, WAIC and leakage  [Iberia]
+L3  ✓ noun         model      │   ├── ★ 7.1 Global warming (GMST) as a covariate  [Iberia]
+L3  ✓ noun         setup      │   ├── ★ 7.2 Circulation: the NAO and winter rain  [Iberia]
+L3  ✓ noun         setup      │   ├──   7.3 ENSO and the AMO: far-away drivers  [Iberia]
+L3  ✓ noun         setup      │   ├──   7.4 Seasons as harmonics in the parameters  [Valencia]
+L3  ✓ verb                    │   └──   7.5 Which covariates? LOO, WAIC and leakage  [Iberia]
 L2    noun                    ├── 8 Priors on the trend
 L3  ◐ noun         model      │   ├── ★ 8.1 A linear trend in the location  [Seville]
 L3  ◐ noun         model      │   ├──   8.2 P-splines  [Seville]
@@ -279,11 +279,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7.1 ★ | Global warming (GMST) as a covariate | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | GMST, a linear link, scaling with warming | rework, a parametric trend, a parametric trend at many stations |
-| 7.2 ★ | Circulation: the NAO and winter rain | noun | `design_matrix` (setup) | Iberia | the NAO, winter rain, a covariate in the location | new |
-| 7.3 | ENSO and the AMO: far-away drivers | noun | `design_matrix` (setup) | Iberia | teleconnections, lags, ENSO, the AMO | new |
-| 7.4 | Seasons as harmonics in the parameters | noun | `design_matrix` (setup) | Valencia | harmonics, seasonal parameters, monthly maxima | new |
-| 7.5 | Which covariates? LOO, WAIC and leakage | verb | — | Iberia | model comparison, LOO, WAIC, fishing for covariates | new |
+| 7.1 ★ | Global warming (GMST) as a covariate | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | GMST, a linear link, scaling with warming | exists, [the globe in the location](https://jejjohnson.github.io/pyrox/xev-warming/) |
+| 7.2 ★ | Circulation: the NAO and winter rain | noun | `design_matrix` (setup) | Iberia | the NAO, winter rain, a covariate in the location | exists, [a design matrix](https://jejjohnson.github.io/pyrox/xev-nao-rain/) |
+| 7.3 | ENSO and the AMO: far-away drivers | noun | `design_matrix` (setup) | Iberia | teleconnections, lags, ENSO, the AMO | exists, [far-away drivers](https://jejjohnson.github.io/pyrox/xev-far-drivers/) |
+| 7.4 | Seasons as harmonics in the parameters | noun | `design_matrix` (setup) | Valencia | harmonics, seasonal parameters, monthly maxima | exists, [seasons as waves](https://jejjohnson.github.io/pyrox/xev-harmonics/) |
+| 7.5 | Which covariates? LOO, WAIC and leakage | verb | — | Iberia | model comparison, LOO, WAIC, fishing for covariates | exists, [LOO, WAIC and two leaks](https://jejjohnson.github.io/pyrox/xev-which-covariates/) |
 
 (tutorials-xtreme-pyrox-xtreme-8)=
 #### 8 · Priors on the trend
