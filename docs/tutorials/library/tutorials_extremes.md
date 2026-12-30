@@ -46,7 +46,7 @@ L3  ✓ verb         primitive  │   ├── ★ 2.1 Annual, seasonal and r-l
 L3  ✓ verb         primitive  │   ├──   2.2 Maxima in space: spatial and sliding blocks  [Iberia]
 L3  ✓ verb         primitive  │   └──   2.3 Minima: cold nights and low river flows  [Ebro]
 L2    verb                    └── 3 Thresholds and clusters
-L3  ○ verb         primitive      ├── ★ 3.1 Thresholds: constant, quantile, seasonal, rolling  [Valencia]
+L3  ✓ verb         primitive      ├── ★ 3.1 Thresholds: constant, quantile, seasonal, rolling  [Valencia]
 L3  ○ verb         primitive      ├── ★ 3.2 Declustering by runs and by separation  [Valencia]
 L3  ○ verb         primitive      ├──   3.3 The extremal index: how much extremes clump  [Valencia]
 L3  ◐ adverb       primitive      └──   3.4 Quantile-regression thresholds  [Iberia]
@@ -222,7 +222,7 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3.1 ★ | Thresholds: constant, quantile, seasonal, rolling | verb | `quantile_threshold` (primitive) | Valencia | thresholds, quantiles, seasonal and rolling windows | new |
+| 3.1 ★ | Thresholds: constant, quantile, seasonal, rolling | verb | `quantile_threshold` (primitive) | Valencia | thresholds, quantiles, seasonal and rolling windows | exists, [thresholds](https://jejjohnson.github.io/pyrox/xev-thresholds/) |
 | 3.2 ★ | Declustering by runs and by separation | verb | `decluster_runs` (primitive) | Valencia | clusters, runs, separation, independent peaks | new |
 | 3.3 | The extremal index: how much extremes clump | verb | `estimate_extremal_index` (primitive) | Valencia | the extremal index, cluster sizes | new |
 | 3.4 | Quantile-regression thresholds | adverb | `quantile_regression_threshold` (primitive) | Iberia | quantile regression, covariate-dependent thresholds | rework, quantile-regression thresholds |
