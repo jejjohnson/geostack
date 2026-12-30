@@ -125,10 +125,10 @@ L3  ✓ noun         model      │   ├──   15.3 A rate with covariates: N
 L3  ✓ verb         primitive  │   ├──   15.4 Sampling by inversion and by thinning  [Valencia]
 L3  ✓ noun         model      │   └──   15.5 Renewal: gaps that are not exponential  [Old Faithful]
 L2    noun                    ├── 16 Self-exciting events (Hawkes)
-L3  ◐ noun         model      │   ├── ★ 16.1 Hawkes: events that trigger events  [Central Italy 2016]
-L3  ◐ noun         model      │   ├──   16.2 Kernels: exponential, power law, general  [Central Italy 2016]
-L3  ○ adverb       primitive  │   ├──   16.3 A Bayesian Hawkes and its branching ratio  [Central Italy 2016]
-L3  ○ noun                    │   └──   16.4 A background that moves with covariates  [Valencia]
+L3  ✓ noun         model      │   ├── ★ 16.1 Hawkes: events that trigger events  [Central Italy 2016]
+L3  ✓ noun         model      │   ├──   16.2 Kernels: exponential, power law, general  [Central Italy 2016]
+L3  ✓ adverb       primitive  │   ├──   16.3 A Bayesian Hawkes and its branching ratio  [Central Italy 2016]
+L3  ✓ noun                    │   └──   16.4 A background that moves with covariates  [Valencia]
 L2    noun                    ├── 17 Latent intensities
 L3  ○ noun         structure  │   ├── ★ 17.1 A GP intensity in time (a Cox process)  [Valencia]
 L3  ○ adverb       model      │   ├──   17.2 A Markov GP intensity: Kalman for counts  [Valencia]
@@ -402,10 +402,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16.1 ★ | Hawkes: events that trigger events | noun | `ExponentialHawkes` (model) | Central Italy 2016 | self-excitation, the exponential kernel, clusters | rework, Hawkes |
-| 16.2 | Kernels: exponential, power law, general | noun | `GeneralHawkesProcess` (model) | Central Italy 2016 | kernels, Omori's law, general Hawkes | rework, Hawkes |
-| 16.3 | A Bayesian Hawkes and its branching ratio | adverb | `exp_hawkes_log_prob` (primitive) | Central Italy 2016 | priors, the branching ratio, stability | new |
-| 16.4 | A background that moves with covariates | noun | — | Valencia | a covariate-driven background, triggering | new |
+| 16.1 ★ | Hawkes: events that trigger events | noun | `ExponentialHawkes` (model) | Central Italy 2016 | self-excitation, the exponential kernel, clusters | exists, [Hawkes](https://jejjohnson.github.io/pyrox/xev-hawkes/) |
+| 16.2 | Kernels: exponential, power law, general | noun | `GeneralHawkesProcess` (model) | Central Italy 2016 | kernels, Omori's law, general Hawkes | exists, [kernels](https://jejjohnson.github.io/pyrox/xev-kernels/) |
+| 16.3 | A Bayesian Hawkes and its branching ratio | adverb | `exp_hawkes_log_prob` (primitive) | Central Italy 2016 | priors, the branching ratio, stability | exists, [branching ratio](https://jejjohnson.github.io/pyrox/xev-branching/) |
+| 16.4 | A background that moves with covariates | noun | — | Valencia | a covariate-driven background, triggering | exists, [moving background](https://jejjohnson.github.io/pyrox/xev-drivers/) |
 
 (tutorials-xtreme-pyrox-xtreme-17)=
 #### 17 · Latent intensities
