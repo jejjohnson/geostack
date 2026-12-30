@@ -77,11 +77,11 @@ L3  ○ noun         setup      │   ├──   7.3 ENSO and the AMO: far-away
 L3  ○ noun         setup      │   ├──   7.4 Seasons as harmonics in the parameters  [Valencia]
 L3  ○ verb                    │   └──   7.5 Which covariates? LOO, WAIC and leakage  [Iberia]
 L2    noun                    ├── 8 Priors on the trend
-L3  ◐ noun         model      │   ├── ★ 8.1 A linear trend in the location  [Seville]
-L3  ◐ noun         model      │   ├──   8.2 P-splines  [Seville]
-L3  ◐ noun         model      │   ├── ★ 8.3 A GP in time on the location  [Seville]
-L3  ◐ noun         setup      │   ├──   8.4 Location, scale and shape all moving  [Iberia]
-L3  ◐ verb         primitive  │   └──   8.5 Return levels that change year by year  [Iberia]
+L3  ✓ noun         model      │   ├── ★ 8.1 A linear trend in the location  [Seville]
+L3  ✓ noun         model      │   ├──   8.2 P-splines  [Seville]
+L3  ✓ noun         model      │   ├── ★ 8.3 A GP in time on the location  [Seville]
+L3  ✓ noun         setup      │   ├──   8.4 Location, scale and shape all moving  [Iberia]
+L3  ✓ verb         primitive  │   └──   8.5 Return levels that change year by year  [Iberia]
 L2    verb                    └── 9 Attribution and records
 L3  ○ verb         primitive      ├── ★ 9.1 How much more likely? The probability ratio  [Iberia]
 L3  ○ verb         primitive      ├──   9.2 How much more intense? Return-level change  [Iberia]
@@ -292,11 +292,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 8.1 ★ | A linear trend in the location | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | a linear trend, its prior, its posterior | rework, a parametric trend |
-| 8.2 | P-splines | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | B-splines, difference penalties, smooth trends | rework, P-splines |
-| 8.3 ★ | A GP in time on the location | noun | `GPPrior` (model) | Seville | a GP prior on the trend, lengthscales, extrapolation | rework, a GP trend at many stations; from one trend, four priors |
-| 8.4 | Location, scale and shape all moving | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | non-stationary parameters, link functions | rework, a parametric trend at many stations |
-| 8.5 | Return levels that change year by year | verb | `nonstationary_return_level` (primitive) | Iberia | effective return levels, design life levels | rework, a parametric trend at many stations |
+| 8.1 ★ | A linear trend in the location | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | a linear trend, its prior, its posterior | exists, [a linear trend](https://jejjohnson.github.io/pyrox/xev-linear-trend/) |
+| 8.2 | P-splines | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | B-splines, difference penalties, smooth trends | exists, [P-splines](https://jejjohnson.github.io/pyrox/xev-splines/) |
+| 8.3 ★ | A GP in time on the location | noun | `GPPrior` (model) | Seville | a GP prior on the trend, lengthscales, extrapolation | exists, [a GP trend](https://jejjohnson.github.io/pyrox/xev-gp-trend/) |
+| 8.4 | Location, scale and shape all moving | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | non-stationary parameters, link functions | exists, [all three moving](https://jejjohnson.github.io/pyrox/xev-all-moving/) |
+| 8.5 | Return levels that change year by year | verb | `nonstationary_return_level` (primitive) | Iberia | effective return levels, design life levels | exists, [moving return levels](https://jejjohnson.github.io/pyrox/xev-moving-levels/) |
 
 (tutorials-xtreme-pyrox-xtreme-9)=
 #### 9 · Attribution and records
