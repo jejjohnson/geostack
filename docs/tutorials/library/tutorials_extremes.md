@@ -53,11 +53,11 @@ L3  ✓ adverb       primitive      └──   3.4 Quantile-regression threshol
 
                               III · The limit laws (13)
 L2    noun                    ├── 4 Maxima and the GEV
-L3  ◐ noun         model      │   ├── ★ 4.1 The GEV: location, scale, shape, three types  [Seville]
-L3  ◐ noun         model      │   ├──   4.2 Gumbel: the light tail (ξ = 0)  [Seville]
-L3  ◐ noun         model      │   ├──   4.3 Fréchet: heavy tails, missing moments (ξ > 0)  [Valencia]
-L3  ◐ noun         model      │   ├──   4.4 Weibull: a tail with an end point (ξ < 0)  [Seville]
-L3  ◐ verb         primitive  │   └── ★ 4.5 Return levels and periods, with error bars  [Seville]
+L3  ✓ noun         model      │   ├── ★ 4.1 The GEV: location, scale, shape, three types  [Seville]
+L3  ✓ noun         model      │   ├──   4.2 Gumbel: the light tail (ξ = 0)  [Seville]
+L3  ✓ noun         model      │   ├──   4.3 Fréchet: heavy tails, missing moments (ξ > 0)  [Valencia]
+L3  ✓ noun         model      │   ├──   4.4 Weibull: a tail with an end point (ξ < 0)  [Seville]
+L3  ✓ verb         primitive  │   └── ★ 4.5 Return levels and periods, with error bars  [Seville]
 L2    noun                    ├── 5 Exceedances and the GPD
 L3  ◐ noun         model      │   ├── ★ 5.1 The GPD on peaks over a threshold  [Valencia]
 L3  ◐ verb         model      │   ├── ★ 5.2 Picking the threshold: mean residual life  [Valencia]
@@ -238,11 +238,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4.1 ★ | The GEV: location, scale, shape, three types | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | the GEV, location, scale, shape, the three types | rework, a tour of the five, GEV on block maxima, extremal types |
-| 4.2 | Gumbel: the light tail (ξ = 0) | noun | `GumbelType1GEVD` (model) | Seville | the Gumbel distribution, exponential tails | rework, a tour of the five |
-| 4.3 | Fréchet: heavy tails, missing moments (ξ > 0) | noun | `FrechetType2GEVD` (model) | Valencia | heavy tails, infinite moments, rain | rework, Fréchet |
-| 4.4 | Weibull: a tail with an end point (ξ < 0) | noun | `WeibullType3GEVD` (model) | Seville | bounded tails, the upper end point | rework, Weibull |
-| 4.5 ★ | Return levels and periods, with error bars | verb | `gev_return_level` (primitive) | Seville | return levels, return periods, the delta method, posteriors | rework, return levels |
+| 4.1 ★ | The GEV: location, scale, shape, three types | noun | `GeneralizedExtremeValueDistribution` (model) | Seville | the GEV, location, scale, shape, the three types | exists, [three types](https://jejjohnson.github.io/pyrox/xev-three-types/) |
+| 4.2 | Gumbel: the light tail (ξ = 0) | noun | `GumbelType1GEVD` (model) | Seville | the Gumbel distribution, exponential tails | exists, [Gumbel](https://jejjohnson.github.io/pyrox/xev-gumbel/) |
+| 4.3 | Fréchet: heavy tails, missing moments (ξ > 0) | noun | `FrechetType2GEVD` (model) | Valencia | heavy tails, infinite moments, rain | exists, [Fréchet](https://jejjohnson.github.io/pyrox/xev-frechet/) |
+| 4.4 | Weibull: a tail with an end point (ξ < 0) | noun | `WeibullType3GEVD` (model) | Seville | bounded tails, the upper end point | exists, [Weibull](https://jejjohnson.github.io/pyrox/xev-weibull/) |
+| 4.5 ★ | Return levels and periods, with error bars | verb | `gev_return_level` (primitive) | Seville | return levels, return periods, the delta method, posteriors | exists, [return levels](https://jejjohnson.github.io/pyrox/xev-return-levels/) |
 
 (tutorials-xtreme-pyrox-xtreme-5)=
 #### 5 · Exceedances and the GPD
