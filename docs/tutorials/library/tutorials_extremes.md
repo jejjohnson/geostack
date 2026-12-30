@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (3)
+L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (2)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -94,9 +94,9 @@ L3  ✓ noun         model      │   ├──   10.2 A Markov GP with a GEV li
 L3  ✓ verb                    │   ├──   10.3 Filtering return levels as years arrive  [Seville]
 L3  ✓ noun         model      │   └──   10.4 A regional signal plus local departures  [Iberia]
 L2    noun                    └── 11 ODE-driven extremes
-L3  ◐ noun         model          ├──   11.1 A trend from a neural ODE  [Iberia]
-L3  ○ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
-L3  ○ noun         setup          └──   11.3 One latent ODE shared by many stations  [Iberia]
+L3  ✓ noun         model          ├──   11.1 A trend from a neural ODE  [Iberia]
+L3  ✓ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
+L3  ✓ noun         setup          └──   11.3 One latent ODE shared by many stations  [Iberia]
 
                               VI · Extremes in space (14)
 L2    noun                    ├── 12 Many stations
@@ -136,10 +136,10 @@ L3  ✓ noun         model      │   ├──   17.3 Regimes: a Markov-modulat
 L3  ✓ noun         primitive  │   ├──   17.4 A latent ODE intensity  [Valencia]
 L3  ✓ noun                    │   └──   17.5 An intensity read from the history  [Central Italy 2016]
 L2    verb                    └── 18 Is the model right?
-L3  ◐ verb         primitive      ├── ★ 18.1 Time rescaling: compensators, KS, QQ  [Central Italy 2016]
-L3  ◐ verb         primitive      ├──   18.2 The next event and the count to come  [Atlantic hurricanes]
-L3  ○ verb                        ├──   18.3 Mean residual life of a varying rate  ⚒  [Valencia]
-L3  ○ verb                        └──   18.4 Event-level skill: hits, misses, false alarms  [Valencia]
+L3  ✓ verb         primitive      ├── ★ 18.1 Time rescaling: compensators, KS, QQ  [Central Italy 2016]
+L3  ✓ verb         primitive      ├──   18.2 The next event and the count to come  [Atlantic hurricanes]
+L3  ✓ verb                        ├──   18.3 Mean residual life of a varying rate  [Valencia]
+L3  ✓ verb                        └──   18.4 Event-level skill: hits, misses, false alarms  [Valencia]
 
                               VIII · Marks, thinning and persistence (8)
 L2    noun                    ├── 19 Marks
@@ -332,9 +332,9 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 | A trend from a neural ODE | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | neural ODEs, smooth trends | rework, a neural ODE trend, ODE trends at many stations |
-| 11.2 | An energy-balance ODE drives the location | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | energy balance, forcing, response time | new |
-| 11.3 | One latent ODE shared by many stations | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | a shared latent ODE, station loadings | new |
+| 11.1 | A trend from a neural ODE | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | neural ODEs, smooth trends | exists, [a neural ODE](https://jejjohnson.github.io/pyrox/xev-neural-ode/) |
+| 11.2 | An energy-balance ODE drives the location | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | energy balance, forcing, response time | exists, [an energy balance](https://jejjohnson.github.io/pyrox/xev-energy-balance/) |
+| 11.3 | One latent ODE shared by many stations | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | a shared latent ODE, station loadings | exists, [one ODE for many stations](https://jejjohnson.github.io/pyrox/xev-shared-ode/) |
 
 ### Part VI · Extremes in space
 
@@ -427,10 +427,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 18.1 ★ | Time rescaling: compensators, KS, QQ | verb | `ks_statistic_exp1` (primitive) | Central Italy 2016 | the compensator, time rescaling, KS and QQ plots | rework, Hawkes, inhomogeneous Poisson |
-| 18.2 | The next event and the count to come | verb | `hpp_predict_count` (primitive) | Atlantic hurricanes | predictive counts, the next event | rework, Poisson |
-| 18.3 | Mean residual life of a varying rate | verb | — | Valencia | waiting time to the next event under a varying rate | new ⚒ |
-| 18.4 | Event-level skill: hits, misses, false alarms | verb | — | Valencia | contingency tables, event matching | new |
+| 18.1 ★ | Time rescaling: compensators, KS, QQ | verb | `ks_statistic_exp1` (primitive) | Central Italy 2016 | the compensator, time rescaling, KS and QQ plots | exists, [a clock for a rate](https://jejjohnson.github.io/pyrox/xev-rescaling/) |
+| 18.2 | The next event and the count to come | verb | `hpp_predict_count` (primitive) | Atlantic hurricanes | predictive counts, the next event | exists, [the hurricanes still to come](https://jejjohnson.github.io/pyrox/xev-next-event/) |
+| 18.3 | Mean residual life of a varying rate | verb | `ipp_mean_residual_life` (primitive) | Valencia | waiting time to the next event under a varying rate | exists, [how long until the next storm](https://jejjohnson.github.io/pyrox/xev-waiting/) |
+| 18.4 | Event-level skill: hits, misses, false alarms | verb | `contingency_table` (diagnostix) | Valencia | contingency tables, event matching | exists, [hits, misses and false alarms](https://jejjohnson.github.io/pyrox/xev-event-skill/) |
 
 ### Part VIII · Marks, thinning and persistence
 
