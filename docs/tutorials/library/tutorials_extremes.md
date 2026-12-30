@@ -89,10 +89,10 @@ L3  ✓ verb                        └──   9.3 Records: how often a record 
 
                               V · Dynamical extremes (7)
 L2    noun                    ├── 10 State-space extremes
-L3  ○ noun         structure  │   ├── ★ 10.1 A random walk in the GEV location  [Seville]
-L3  ○ noun         model      │   ├──   10.2 A Markov GP with a GEV likelihood  [Seville]
-L3  ○ verb                    │   ├──   10.3 Filtering return levels as years arrive  [Seville]
-L3  ○ noun         model      │   └──   10.4 A regional signal plus local departures  [Iberia]
+L3  ✓ noun         structure  │   ├── ★ 10.1 A random walk in the GEV location  [Seville]
+L3  ✓ noun         model      │   ├──   10.2 A Markov GP with a GEV likelihood  [Seville]
+L3  ✓ verb                    │   ├──   10.3 Filtering return levels as years arrive  [Seville]
+L3  ✓ noun         model      │   └──   10.4 A regional signal plus local departures  [Iberia]
 L2    noun                    └── 11 ODE-driven extremes
 L3  ◐ noun         model          ├──   11.1 A trend from a neural ODE  [Iberia]
 L3  ○ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
@@ -320,10 +320,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10.1 ★ | A random walk in the GEV location | noun | `RW1` (structure) | Seville | random walks, state-space priors, smoothing | new, from MCMC with INLA |
-| 10.2 | A Markov GP with a GEV likelihood | noun | `MarkovGPPrior` (model) | Seville | SDE kernels, Kalman smoothing, non-Gaussian sites | new, from Markov GPs, non-Gaussian |
-| 10.3 | Filtering return levels as years arrive | verb | — | Seville | filtering, forecasts, updating return levels | new |
-| 10.4 | A regional signal plus local departures | noun | `SharedPlusSiteMarkovGPPrior` (model) | Iberia | a shared process, site departures | new, from shared plus site |
+| 10.1 ★ | A random walk in the GEV location | noun | `RW1` (structure) | Seville | random walks, state-space priors, smoothing | exists, [a random walk in the location](https://jejjohnson.github.io/pyrox/xev-random-walk/) |
+| 10.2 | A Markov GP with a GEV likelihood | noun | `MarkovGPPrior` (model) | Seville | SDE kernels, Kalman smoothing, non-Gaussian sites | exists, [every month, with two states](https://jejjohnson.github.io/pyrox/xev-markov-gp/) |
+| 10.3 | Filtering return levels as years arrive | verb | — | Seville | filtering, forecasts, updating return levels | exists, [a bank of filters](https://jejjohnson.github.io/pyrox/xev-filtering/) |
+| 10.4 | A regional signal plus local departures | noun | `SharedPlusSiteMarkovGPPrior` (model) | Iberia | a shared process, site departures | exists, [36 stations with one climate](https://jejjohnson.github.io/pyrox/xev-region/) |
 
 (tutorials-xtreme-pyrox-xtreme-11)=
 #### 11 · ODE-driven extremes
