@@ -94,9 +94,9 @@ L3  ✓ noun         model      │   ├──   10.2 A Markov GP with a GEV li
 L3  ✓ verb                    │   ├──   10.3 Filtering return levels as years arrive  [Seville]
 L3  ✓ noun         model      │   └──   10.4 A regional signal plus local departures  [Iberia]
 L2    noun                    └── 11 ODE-driven extremes
-L3  ◐ noun         model          ├──   11.1 A trend from a neural ODE  [Iberia]
-L3  ○ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
-L3  ○ noun         setup          └──   11.3 One latent ODE shared by many stations  [Iberia]
+L3  ✓ noun         model          ├──   11.1 A trend from a neural ODE  [Iberia]
+L3  ✓ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
+L3  ✓ noun         setup          └──   11.3 One latent ODE shared by many stations  [Iberia]
 
                               VI · Extremes in space (14)
 L2    noun                    ├── 12 Many stations
@@ -332,9 +332,9 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 | A trend from a neural ODE | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | neural ODEs, smooth trends | rework, a neural ODE trend, ODE trends at many stations |
-| 11.2 | An energy-balance ODE drives the location | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | energy balance, forcing, response time | new |
-| 11.3 | One latent ODE shared by many stations | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | a shared latent ODE, station loadings | new |
+| 11.1 | A trend from a neural ODE | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | neural ODEs, smooth trends | exists, [a neural ODE](https://jejjohnson.github.io/pyrox/xev-neural-ode/) |
+| 11.2 | An energy-balance ODE drives the location | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | energy balance, forcing, response time | exists, [an energy balance](https://jejjohnson.github.io/pyrox/xev-energy-balance/) |
+| 11.3 | One latent ODE shared by many stations | noun | `assemble_nonstationary_gev_fields` (setup) | Iberia | a shared latent ODE, station loadings | exists, [one ODE for many stations](https://jejjohnson.github.io/pyrox/xev-shared-ode/) |
 
 ### Part VI · Extremes in space
 
