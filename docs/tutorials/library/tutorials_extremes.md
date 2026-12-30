@@ -28,12 +28,12 @@ Ownership notes.
 ## pyrox-xtreme: Extremes and events (103 notebooks)
 
 These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers, so 1.1 is the same notebook here and there.
-[pyrox-xtreme's page](https://jejjohnson.github.io/pyrox/extremes-and-events/) is the source: it also gives each chapter's objectives and equations, and lists what has to be built first.
-★ marks its core path, and ⚒ a notebook that needs code we don't have yet.
+[pyrox-xtreme's page](https://jejjohnson.github.io/pyrox/extremes-and-events/) is the source: it also gives each chapter's objectives and equations.
+★ marks its core path.
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (2)
+L1    sentence                Extremes and events (103)   ★ core path (32)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -110,12 +110,12 @@ L3  ◐ verb         primitive  │   ├──   13.4 Return-level maps with un
 L3  ◐ noun         model      │   ├──   13.5 Space and time: a spatial GP with a trend  [Iberia]
 L3  ○ noun         structure  │   └──   13.6 Many stations: random features, sparse GPs  [Iberia]
 L2    noun                    └── 14 Extremes that happen together
-L3  ○ noun                        ├──   14.1 Tail dependence: χ and χ̄  ⚒  [Iberia]
-L3  ○ noun         primitive      ├──   14.2 A Gaussian copula, and where it fails  [Iberia]
-L3  ○ noun                        ├──   14.3 Max-stable processes  ⚒  [Iberia]
-L3  ○ noun                        ├──   14.4 Compound events: hot and dry at once  [Iberia]
-L3  ○ noun         setup          ├──   14.5 A normalising flow for joint maxima  [Iberia]
-L3  ○ noun         structure      └──   14.6 Flows with heavy-tailed bases  [Valencia]
+L3  ✓ noun                        ├──   14.1 Tail dependence: χ and χ̄  [Iberia]
+L3  ✓ noun         primitive      ├──   14.2 A Gaussian copula, and where it fails  [Iberia]
+L3  ✓ noun                        ├──   14.3 Max-stable processes  [Iberia]
+L3  ✓ noun                        ├──   14.4 Compound events: hot and dry at once  [Iberia]
+L3  ✓ noun         setup          ├──   14.5 A normalising flow for joint maxima  [Iberia]
+L3  ✓ noun         structure      └──   14.6 Flows with heavy-tailed bases  [Valencia]
 
                               VII · Events in time (18)
 L2    noun                    ├── 15 Poisson processes
@@ -371,12 +371,12 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 | Tail dependence: χ and χ̄ | noun | — | Iberia | joint exceedances, asymptotic dependence | new ⚒ |
-| 14.2 | A Gaussian copula, and where it fails | noun | `two_range_correlation` (primitive) | Iberia | Gaussian copulas, asymptotic independence | new |
-| 14.3 | Max-stable processes | noun | — | Iberia | max-stable processes, spatial extremes together | new ⚒ |
-| 14.4 | Compound events: hot and dry at once | noun | — | Iberia | bivariate extremes, joint return periods | new |
-| 14.5 | A normalising flow for joint maxima | noun | `flow_to_numpyro` (setup) | Iberia | normalising flows, joint distributions of maxima | new |
-| 14.6 | Flows with heavy-tailed bases | noun | `NumpyroBase` (structure) | Valencia | heavy-tailed bases, tail behaviour of flows | new |
+| 14.1 | Tail dependence: χ and χ̄ | noun | `tail_dependence` (primitive) | Iberia | joint exceedances, asymptotic dependence | exists, [hot days and wet days](https://jejjohnson.github.io/pyrox/xev-tail-dependence/) |
+| 14.2 | A Gaussian copula, and where it fails | noun | `two_range_correlation` (primitive) | Iberia | Gaussian copulas, asymptotic independence | exists, [67 stations at once](https://jejjohnson.github.io/pyrox/xev-gaussian-copula/) |
+| 14.3 | Max-stable processes | noun | `max_stable_pairwise_log_prob` (primitive) | Iberia | max-stable processes, spatial extremes together | exists, [the highest storm wins](https://jejjohnson.github.io/pyrox/xev-max-stable/) |
+| 14.4 | Compound events: hot and dry at once | noun | — | Iberia | bivariate extremes, joint return periods | exists, [Madrid, 2022](https://jejjohnson.github.io/pyrox/xev-hot-and-dry/) |
+| 14.5 | A normalising flow for joint maxima | noun | `flow_to_numpyro` (setup) | Iberia | normalising flows, joint distributions of maxima | exists, [a flow against a formula](https://jejjohnson.github.io/pyrox/xev-joint-flow/) |
+| 14.6 | Flows with heavy-tailed bases | noun | `NumpyroBase` (structure) | Valencia | heavy-tailed bases, tail behaviour of flows | exists, [four bases, one record](https://jejjohnson.github.io/pyrox/xev-heavy-base/) |
 
 ### Part VII · Events in time
 
