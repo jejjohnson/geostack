@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (5)
+L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (4)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -64,10 +64,10 @@ L3  ✓ verb         model      │   ├── ★ 5.2 Picking the threshold: m
 L3  ✓ verb         primitive  │   ├──   5.3 Return levels from a rate and a tail  [Valencia]
 L3  ✓ noun         primitive  │   └──   5.4 One model for both: the Poisson–GEV  [Valencia]
 L2    verb                    └── 6 Fitting and checking
-L3  ◐ adverb       primitive      ├── ★ 6.1 Maximum likelihood with JAX  [Seville]
-L3  ◐ adverb       model          ├── ★ 6.2 A Bayesian GEV in NumPyro: priors on ξ  [Seville]
-L3  ○ verb         primitive      ├──   6.3 QQ, PP and return-level plots  [Seville]
-L3  ○ adverb                      └──   6.4 L-moments for short records  ⚒  [Seville]
+L3  ✓ adverb       primitive      ├── ★ 6.1 Maximum likelihood with JAX  [Seville]
+L3  ✓ adverb       model          ├── ★ 6.2 A Bayesian GEV in NumPyro: priors on ξ  [Seville]
+L3  ✓ verb         primitive      ├──   6.3 QQ, PP and return-level plots  [Seville]
+L3  ✓ adverb       primitive      └──   6.4 L-moments for short records  [Seville]
 
                               IV · Covariates and trends (13)
 L2    noun                    ├── 7 Covariates
@@ -263,10 +263,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6.1 ★ | Maximum likelihood with JAX | adverb | `gev_log_prob` (primitive) | Seville | likelihoods, gradients, the Hessian, standard errors | rework, GEV on block maxima |
-| 6.2 ★ | A Bayesian GEV in NumPyro: priors on ξ | adverb | `GeneralizedExtremeValueDistribution` (model) | Seville | priors on the shape, MCMC, posterior return levels | rework, a GEV at one station |
-| 6.3 | QQ, PP and return-level plots | verb | `gev_icdf` (primitive) | Seville | diagnostic plots, what a bad fit looks like | new |
-| 6.4 | L-moments for short records | adverb | — | Seville | L-moments, probability-weighted moments, short records | new ⚒ |
+| 6.1 ★ | Maximum likelihood with JAX | adverb | `gev_log_prob` (primitive) | Seville | likelihoods, gradients, the Hessian, standard errors | exists, [maximum likelihood](https://jejjohnson.github.io/pyrox/xev-likelihood/) |
+| 6.2 ★ | A Bayesian GEV in NumPyro: priors on ξ | adverb | `GeneralizedExtremeValueDistribution` (model) | Seville | priors on the shape, MCMC, posterior return levels | exists, [priors on the shape](https://jejjohnson.github.io/pyrox/xev-shape-prior/) |
+| 6.3 | QQ, PP and return-level plots | verb | `gev_icdf` (primitive) | Seville | diagnostic plots, what a bad fit looks like | exists, [diagnostic plots](https://jejjohnson.github.io/pyrox/xev-diagnostic-plots/) |
+| 6.4 | L-moments for short records | adverb | `gev_fit_l_moments` (primitive) | Seville | L-moments, probability-weighted moments, short records | exists, [L-moments](https://jejjohnson.github.io/pyrox/xev-l-moments/) |
 
 ### Part IV · Covariates and trends
 
