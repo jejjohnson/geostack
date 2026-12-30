@@ -83,9 +83,9 @@ L3  ✓ noun         model      │   ├── ★ 8.3 A GP in time on the loca
 L3  ✓ noun         setup      │   ├──   8.4 Location, scale and shape all moving  [Iberia]
 L3  ✓ verb         primitive  │   └──   8.5 Return levels that change year by year  [Iberia]
 L2    verb                    └── 9 Attribution and records
-L3  ○ verb         primitive      ├── ★ 9.1 How much more likely? The probability ratio  [Iberia]
-L3  ○ verb         primitive      ├──   9.2 How much more intense? Return-level change  [Iberia]
-L3  ○ verb                        └──   9.3 Records: how often a record should fall  [Seville]
+L3  ✓ verb         primitive      ├── ★ 9.1 How much more likely? The probability ratio  [Iberia]
+L3  ✓ verb         primitive      ├──   9.2 How much more intense? Return-level change  [Iberia]
+L3  ✓ verb                        └──   9.3 Records: how often a record should fall  [Seville]
 
                               V · Dynamical extremes (7)
 L2    noun                    ├── 10 State-space extremes
@@ -305,9 +305,9 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.1 ★ | How much more likely? The probability ratio | verb | `nonstationary_return_period` (primitive) | Iberia | probability ratio, the fraction of attributable risk, counterfactual climates | new |
-| 9.2 | How much more intense? Return-level change | verb | `nonstationary_return_level` (primitive) | Iberia | changes in return levels, intensity | new |
-| 9.3 | Records: how often a record should fall | verb | — | Seville | record counts, records under a trend | new |
+| 9.1 ★ | How much more likely? The probability ratio | verb | `nonstationary_return_period` (primitive) | Iberia | probability ratio, the fraction of attributable risk, counterfactual climates | exists, [the probability ratio](https://jejjohnson.github.io/pyrox/xev-probability-ratio/) |
+| 9.2 | How much more intense? Return-level change | verb | `nonstationary_return_level` (primitive) | Iberia | changes in return levels, intensity | exists, [the change in intensity](https://jejjohnson.github.io/pyrox/xev-intensity/) |
+| 9.3 | Records: how often a record should fall | verb | — | Seville | record counts, records under a trend | exists, [records](https://jejjohnson.github.io/pyrox/xev-records/) |
 
 ### Part V · Dynamical extremes
 
