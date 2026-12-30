@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (6)
+L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (5)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -59,10 +59,10 @@ L3  ✓ noun         model      │   ├──   4.3 Fréchet: heavy tails, mis
 L3  ✓ noun         model      │   ├──   4.4 Weibull: a tail with an end point (ξ < 0)  [Seville]
 L3  ✓ verb         primitive  │   └── ★ 4.5 Return levels and periods, with error bars  [Seville]
 L2    noun                    ├── 5 Exceedances and the GPD
-L3  ◐ noun         model      │   ├── ★ 5.1 The GPD on peaks over a threshold  [Valencia]
-L3  ◐ verb         model      │   ├── ★ 5.2 Picking the threshold: mean residual life  [Valencia]
-L3  ○ verb         primitive  │   ├──   5.3 Return levels from a rate and a tail  [Valencia]
-L3  ○ noun                    │   └──   5.4 One model for both: the Poisson–GEV  ⚒  [Valencia]
+L3  ✓ noun         model      │   ├── ★ 5.1 The GPD on peaks over a threshold  [Valencia]
+L3  ✓ verb         model      │   ├── ★ 5.2 Picking the threshold: mean residual life  [Valencia]
+L3  ✓ verb         primitive  │   ├──   5.3 Return levels from a rate and a tail  [Valencia]
+L3  ✓ noun         primitive  │   └──   5.4 One model for both: the Poisson–GEV  [Valencia]
 L2    verb                    └── 6 Fitting and checking
 L3  ◐ adverb       primitive      ├── ★ 6.1 Maximum likelihood with JAX  [Seville]
 L3  ◐ adverb       model          ├── ★ 6.2 A Bayesian GEV in NumPyro: priors on ξ  [Seville]
@@ -251,10 +251,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 5.1 ★ | The GPD on peaks over a threshold | noun | `GeneralizedParetoDistribution` (model) | Valencia | exceedances, the GPD, its shape and scale | rework, the GPD |
-| 5.2 ★ | Picking the threshold: mean residual life | verb | `GeneralizedParetoDistribution` (model) | Valencia | mean residual life, parameter stability, the bias–variance trade | rework, the GPD |
-| 5.3 | Return levels from a rate and a tail | verb | `gpd_return_level` (primitive) | Valencia | exceedance rates, tails, N-year levels | new |
-| 5.4 | One model for both: the Poisson–GEV | noun | — | Valencia | the point-process view of extremes, one likelihood | new ⚒ |
+| 5.1 ★ | The GPD on peaks over a threshold | noun | `GeneralizedParetoDistribution` (model) | Valencia | exceedances, the GPD, its shape and scale | exists, [the GPD](https://jejjohnson.github.io/pyrox/xev-gpd/) |
+| 5.2 ★ | Picking the threshold: mean residual life | verb | `GeneralizedParetoDistribution` (model) | Valencia | mean residual life, parameter stability, the bias–variance trade | exists, [picking the threshold](https://jejjohnson.github.io/pyrox/xev-picking-threshold/) |
+| 5.3 | Return levels from a rate and a tail | verb | `gpd_return_level` (primitive) | Valencia | exceedance rates, tails, N-year levels | exists, [a rate and a tail](https://jejjohnson.github.io/pyrox/xev-rate-and-tail/) |
+| 5.4 | One model for both: the Poisson–GEV | noun | `gev_point_process_log_prob` (primitive) | Valencia | the point-process view of extremes, one likelihood | exists, [the Poisson–GEV](https://jejjohnson.github.io/pyrox/xev-poisson-gev/) |
 
 (tutorials-xtreme-pyrox-xtreme-6)=
 #### 6 · Fitting and checking
