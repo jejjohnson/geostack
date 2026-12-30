@@ -143,9 +143,9 @@ L3  ✓ verb                        └──   18.4 Event-level skill: hits, mi
 
                               VIII · Marks, thinning and persistence (8)
 L2    noun                    ├── 19 Marks
-L3  ◐ noun         model      │   ├── ★ 19.1 Marked events: sizes that come with times  [Permian basin]
-L3  ○ noun         setup      │   ├──   19.2 Marks that change with time  [Permian basin]
-L3  ○ noun         setup      │   └──   19.3 A normalising flow for the marks  [Permian basin]
+L3  ✓ noun         model      │   ├── ★ 19.1 Marked events: sizes that come with times  [Permian basin]
+L3  ✓ noun         setup      │   ├──   19.2 Marks that change with time  [Permian basin]
+L3  ✓ noun         setup      │   └──   19.3 A normalising flow for the marks  [Permian basin]
 L2    noun                    └── 20 Seen and unseen: thinned sources
 L3  ◐ noun         model          ├── ★ 20.1 Detection as thinning: small events vanish  [Permian basin]
 L3  ○ noun         model          ├── ★ 20.2 An on–off source: persistence as a CT-HMM  [Permian basin]
@@ -443,9 +443,9 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19.1 ★ | Marked events: sizes that come with times | noun | `MarkedTemporalPointProcess` (model) | Permian basin | marks, emission rates, the joint likelihood | rework, marked |
-| 19.2 | Marks that change with time | noun | `time_varying_marks` (setup) | Permian basin | time-varying mark distributions | new |
-| 19.3 | A normalising flow for the marks | noun | `flow_to_numpyro` (setup) | Permian basin | flows as mark distributions | new |
+| 19.1 ★ | Marked events: sizes that come with times | noun | `MarkedTemporalPointProcess` (model) | Permian basin | marks, emission rates, the joint likelihood | exists, [events with a size](https://jejjohnson.github.io/pyrox/xev-marks/) |
+| 19.2 | Marks that change with time | noun | `time_varying_marks` (setup) | Permian basin | time-varying mark distributions, sizes that hide | exists, [when the sizes move](https://jejjohnson.github.io/pyrox/xev-moving-marks/) |
+| 19.3 | A normalising flow for the marks | noun | `flow_to_numpyro` (setup) | Permian basin | flows as mark distributions | exists, [a flow for the sizes](https://jejjohnson.github.io/pyrox/xev-flow-marks/) |
 
 (tutorials-xtreme-pyrox-xtreme-20)=
 #### 20 · Seen and unseen: thinned sources
