@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (4)
+L1    sentence                Extremes and events (103)   ★ core path (32)   ⚒ needs new code (3)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -130,11 +130,11 @@ L3  ✓ noun         model      │   ├──   16.2 Kernels: exponential, pow
 L3  ✓ adverb       primitive  │   ├──   16.3 A Bayesian Hawkes and its branching ratio  [Central Italy 2016]
 L3  ✓ noun                    │   └──   16.4 A background that moves with covariates  [Valencia]
 L2    noun                    ├── 17 Latent intensities
-L3  ○ noun         structure  │   ├── ★ 17.1 A GP intensity in time (a Cox process)  [Valencia]
-L3  ○ adverb       model      │   ├──   17.2 A Markov GP intensity: Kalman for counts  [Valencia]
-L3  ○ noun         model      │   ├──   17.3 Regimes: a Markov-modulated Poisson  [Valencia]
-L3  ◐ noun         primitive  │   ├──   17.4 A latent ODE intensity  [Valencia]
-L3  ○ noun                    │   └──   17.5 An intensity read from the history  ⚒  [Central Italy 2016]
+L3  ✓ noun         structure  │   ├── ★ 17.1 A GP intensity in time (a Cox process)  [Valencia]
+L3  ✓ adverb       model      │   ├──   17.2 A Markov GP intensity: Kalman for counts  [Valencia]
+L3  ✓ noun         model      │   ├──   17.3 Regimes: a Markov-modulated Poisson  [Valencia]
+L3  ✓ noun         primitive  │   ├──   17.4 A latent ODE intensity  [Valencia]
+L3  ✓ noun                    │   └──   17.5 An intensity read from the history  [Central Italy 2016]
 L2    verb                    └── 18 Is the model right?
 L3  ◐ verb         primitive      ├── ★ 18.1 Time rescaling: compensators, KS, QQ  [Central Italy 2016]
 L3  ◐ verb         primitive      ├──   18.2 The next event and the count to come  [Atlantic hurricanes]
@@ -414,11 +414,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 17.1 ★ | A GP intensity in time (a Cox process) | noun | `PoissonLikelihood` (structure) | Valencia | log-Gaussian Cox processes, overdispersion | new |
-| 17.2 | A Markov GP intensity: Kalman for counts | adverb | `ConditionedNonGaussMarkovGP` (model) | Valencia | a Markov GP log-rate, non-Gaussian smoothing | new, from Markov GPs, non-Gaussian |
-| 17.3 | Regimes: a Markov-modulated Poisson | noun | `MarkovModulatedPoisson` (model) | Valencia | hidden regimes, the forward filter | new |
-| 17.4 | A latent ODE intensity | noun | `ipp_log_prob` (primitive) | Valencia | latent ODEs, intensities | rework, a latent ODE intensity |
-| 17.5 | An intensity read from the history | noun | — | Central Italy 2016 | history encoders, neural intensities | new ⚒ |
+| 17.1 ★ | A GP intensity in time (a Cox process) | noun | `PoissonLikelihood` (structure) | Valencia | log-Gaussian Cox processes, overdispersion | exists, [Cox process](https://jejjohnson.github.io/pyrox/xev-cox-process/) |
+| 17.2 | A Markov GP intensity: Kalman for counts | adverb | `ConditionedNonGaussMarkovGP` (model) | Valencia | a Markov GP log-rate, non-Gaussian smoothing | exists, [Markov GP intensity](https://jejjohnson.github.io/pyrox/xev-markov-intensity/) |
+| 17.3 | Regimes: a Markov-modulated Poisson | noun | `MarkovModulatedPoisson` (model) | Valencia | hidden regimes, the forward filter | exists, [regimes](https://jejjohnson.github.io/pyrox/xev-regimes/) |
+| 17.4 | A latent ODE intensity | noun | `ipp_log_prob` (primitive) | Valencia | latent ODEs, intensities | exists, [latent ODE intensity](https://jejjohnson.github.io/pyrox/xev-latent-ode/) |
+| 17.5 | An intensity read from the history | noun | `HistoryIntensityProcess` | Central Italy 2016 | history encoders, neural intensities | exists, [read from the history](https://jejjohnson.github.io/pyrox/xev-history/) |
 
 (tutorials-xtreme-pyrox-xtreme-18)=
 #### 18 · Is the model right?
