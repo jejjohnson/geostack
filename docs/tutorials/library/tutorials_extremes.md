@@ -100,8 +100,8 @@ L3  ✓ noun         setup          └──   11.3 One latent ODE shared by ma
 
                               VI · Extremes in space (14)
 L2    noun                    ├── 12 Many stations
-L3  ◐ noun         model      │   ├── ★ 12.1 One station at a time, and the noise  [Iberia]
-L3  ◐ noun         model      │   └── ★ 12.2 Pooling: a hierarchical GEV  [Iberia]
+L3  ✓ noun         model      │   ├── ★ 12.1 One station at a time, and the noise  [Iberia]
+L3  ✓ noun         model      │   └── ★ 12.2 Pooling: a hierarchical GEV  [Iberia]
 L2    noun                    ├── 13 Spatial GPs on the parameters
 L3  ◐ noun         model      │   ├── ★ 13.1 A GP on the location  [Iberia]
 L3  ◐ noun         model      │   ├──   13.2 GPs on location, scale and shape  [Iberia]
@@ -347,8 +347,8 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12.1 ★ | One station at a time, and the noise | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | independent fits, noisy shapes | rework, independent stations |
-| 12.2 ★ | Pooling: a hierarchical GEV | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | partial pooling, shared shape, Laplace | rework, Laplace at many stations, hierarchical pooling |
+| 12.1 ★ | One station at a time, and the noise | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | independent fits, noisy shapes | exists, [one by one](https://jejjohnson.github.io/pyrox/xev-one-by-one/) |
+| 12.2 ★ | Pooling: a hierarchical GEV | noun | `GeneralizedExtremeValueDistribution` (model) | Iberia | partial pooling, shared shape, Laplace | exists, [110 stations in a group](https://jejjohnson.github.io/pyrox/xev-pooling/) |
 
 (tutorials-xtreme-pyrox-xtreme-13)=
 #### 13 · Spatial GPs on the parameters
