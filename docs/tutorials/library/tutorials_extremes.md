@@ -147,11 +147,11 @@ L3  ✓ noun         model      │   ├── ★ 19.1 Marked events: sizes th
 L3  ✓ noun         setup      │   ├──   19.2 Marks that change with time  [Permian basin]
 L3  ✓ noun         setup      │   └──   19.3 A normalising flow for the marks  [Permian basin]
 L2    noun                    └── 20 Seen and unseen: thinned sources
-L3  ◐ noun         model          ├── ★ 20.1 Detection as thinning: small events vanish  [Permian basin]
-L3  ○ noun         model          ├── ★ 20.2 An on–off source: persistence as a CT-HMM  [Permian basin]
-L3  ○ noun         structure      ├──   20.3 Revisits: overpass schedules as retention  [Permian basin]
-L3  ○ verb         algorithm      ├──   20.4 Many sources: a panel filter  [Permian basin]
-L3  ○ verb                        └──   20.5 Persistence from the history of detections  [Permian basin]
+L3  ✓ noun         model          ├── ★ 20.1 Detection as thinning: small events vanish  [Permian basin]
+L3  ✓ noun         model          ├── ★ 20.2 An on–off source: persistence as a CT-HMM  [Permian basin]
+L3  ✓ noun         structure      ├──   20.3 Revisits: overpass schedules as retention  [Permian basin]
+L3  ✓ verb         algorithm      ├──   20.4 Many sources: a panel filter  [Permian basin]
+L3  ✓ verb                        └──   20.5 Persistence from the history of detections  [Permian basin]
 
                               IX · Events in space and space-time (10)
 L2    noun                    ├── 21 Point patterns
@@ -454,11 +454,11 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 20.1 ★ | Detection as thinning: small events vanish | noun | `ThinningProcess` (model) | Permian basin | detection probability, mark-dependent thinning | rework, thinning |
-| 20.2 ★ | An on–off source: persistence as a CT-HMM | noun | `OnOffRateSource` (model) | Permian basin | on–off sources, held rates, switching rates | new |
-| 20.3 | Revisits: overpass schedules as retention | noun | `ScheduleRetention` (structure) | Permian basin | overpass schedules, clouds, retention | new |
-| 20.4 | Many sources: a panel filter | verb | `panel_forward_filter` (algorithm) | Permian basin | many sources, the panel forward filter | new |
-| 20.5 | Persistence from the history of detections | verb | — | Permian basin | filtering a source's state from its detections | new |
+| 20.1 ★ | Detection as thinning: small events vanish | noun | `ThinningProcess` (model) | Permian basin | detection probability, mark-dependent thinning | exists, [small leaks go unseen](https://jejjohnson.github.io/pyrox/xev-detection/) |
+| 20.2 ★ | An on–off source: persistence as a CT-HMM | noun | `OnOffRateSource` (model) | Permian basin | on–off sources, held rates, switching rates | exists, [a source that switches on and off](https://jejjohnson.github.io/pyrox/xev-on-off/) |
+| 20.3 | Revisits: overpass schedules as retention | noun | `ScheduleRetention` (structure) | Permian basin | overpass schedules, clouds, retention | exists, [what the overpasses let through](https://jejjohnson.github.io/pyrox/xev-overpasses/) |
+| 20.4 | Many sources: a panel filter | verb | `panel_forward_filter` (algorithm) | Permian basin | many sources, the panel forward filter | exists, [many sources at once](https://jejjohnson.github.io/pyrox/xev-panel-filter/) |
+| 20.5 | Persistence from the history of detections | verb | — | Permian basin | filtering a source's state from its detections | exists, [is it on now?](https://jejjohnson.github.io/pyrox/xev-is-it-on/) |
 
 ### Part IX · Events in space and space-time
 
