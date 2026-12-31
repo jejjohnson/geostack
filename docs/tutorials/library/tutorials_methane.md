@@ -81,9 +81,9 @@ L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: t
 L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
 L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
 L2    noun                    └── 10 The instrument
-L3  ◐ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
-L3  ○ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
-L3  ○ adjective                   └── ★ 10.3 Who sees what: point, area and global mappers  [world]
+L3  ✓ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
+L3  ✓ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
+L3  ✓ adjective                   └── ★ 10.3 Who sees what: point, area and global mappers  [world]
 
                               IV · Find the gas (27)
 L2    verb                    ├── 11 Band ratios
@@ -396,9 +396,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10.1 ★ | Spectral response: from a spectrum to bands | noun | `radtrax.instrument.SpectralResponseFunction` (structure) | desert scene | band integrals, order of averaging, response curves | rework, [radtrax, band integrals](https://jejjohnson.github.io/radtrax/band-integral-bq-pilot/) |
-| 10.2 | Blur, pixels and noise | noun | `radtrax.instrument.PointSpreadFunction` (structure) | desert scene | point spread, pixel size, signal to noise | new |
-| 10.3 ★ | Who sees what: point, area and global mappers | adjective | — | world | pixel, swath, revisit, detection limit | new |
+| 10.1 ★ | Spectral response: from a spectrum to bands | noun | `radtrax.instrument.SpectralResponseFunction` (structure) | desert scene | band integrals, order of averaging, response curves | exists, [eight satellites' bands](https://jejjohnson.github.io/plumax/ftm-spectral-response/) |
+| 10.2 | Blur, pixels and noise | noun | `radtrax.instrument.PointSpreadFunction` (structure) | desert scene | point spread, pixel size, signal to noise | exists, [a leak over the desert](https://jejjohnson.github.io/plumax/ftm-blur-pixels-noise/) |
+| 10.3 ★ | Who sees what: point, area and global mappers | adjective | — | world | pixel, swath, revisit, detection limit | exists, [eleven satellites](https://jejjohnson.github.io/plumax/ftm-who-sees-what/) |
 
 ### Part IV · Find the gas
 
