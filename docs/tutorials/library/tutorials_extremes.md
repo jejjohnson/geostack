@@ -2,7 +2,7 @@
 title: "Extremes and events: the tutorial map"
 subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Extremes and events"
-description: "How big a rare event can get and how often it happens: pyrox-xtreme's own list of 103 notebooks in 24 chapters, each with its level, its role and what you call in it."
+description: "How big a rare event can get and how often it happens: pyrox-xtreme's own list of 104 notebooks in 24 chapters, each with its level, its role and what you call in it."
 label: "tutorials-xtreme"
 date: "2026-12-22"
 keywords: ["tutorials", "extreme values", "GEV", "return levels", "point processes", "Hawkes", "Cox", "pyrox-xtreme"]
@@ -12,7 +12,7 @@ keywords: ["tutorials", "extreme values", "GEV", "return levels", "point process
 
 People ask two kinds of question about rare things: how big can it get, and how often does it happen.
 The first is answered with the limit laws of extreme values, the second with point processes, and both get better when the parameters move with covariates, in time or over a map.
-This page lists pyrox-xtreme's 103 notebooks on both, from the hottest day at one station to events in space and time.
+This page lists pyrox-xtreme's 104 notebooks on both, from the hottest day at one station to events in space and time.
 
 +++
 
@@ -25,7 +25,7 @@ Ownership notes.
 - The Gaussian processes, state-space models and networks that move the parameters come from the other pyrox packages, and a notebook here uses them without teaching them.
 
 (tutorials-xtreme-pyrox-xtreme)=
-## pyrox-xtreme: Extremes and events (103 notebooks)
+## pyrox-xtreme: Extremes and events (104 notebooks)
 
 These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers, so 1.1 is the same notebook here and there.
 [pyrox-xtreme's page](https://jejjohnson.github.io/pyrox/extremes-and-events/) is the source: it also gives each chapter's objectives and equations.
@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (103)   ★ core path (32)
+L1    sentence                Extremes and events (104)   ★ core path (32)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -98,7 +98,7 @@ L3  ✓ noun         model          ├──   11.1 A trend from a neural ODE  
 L3  ✓ noun         setup          ├──   11.2 An energy-balance ODE drives the location  [Iberia]
 L3  ✓ noun         setup          └──   11.3 One latent ODE shared by many stations  [Iberia]
 
-                              VI · Extremes in space (14)
+                              VI · Extremes in space (15)
 L2    noun                    ├── 12 Many stations
 L3  ✓ noun         model      │   ├── ★ 12.1 One station at a time, and the noise  [Iberia]
 L3  ✓ noun         model      │   └── ★ 12.2 Pooling: a hierarchical GEV  [Iberia]
@@ -108,7 +108,8 @@ L3  ✓ noun         model      │   ├──   13.2 GPs on location, scale an
 L3  ✓ noun                    │   ├──   13.3 Covariates in space: height, coast, land  [Alps]
 L3  ✓ verb         primitive  │   ├──   13.4 Return-level maps with uncertainty  [Iberia]
 L3  ✓ noun         model      │   ├──   13.5 Space and time: a spatial GP with a trend  [Iberia]
-L3  ✓ noun         structure  │   └──   13.6 Many stations: random features, sparse GPs  [Iberia]
+L3  ✓ noun         structure  │   ├──   13.6 Many stations: random features, sparse GPs  [Iberia]
+L3  ✓ noun                    │   └──   13.7 Slope and facing: which side gets the rain  [Iberia]
 L2    noun                    └── 14 Extremes that happen together
 L3  ✓ noun                        ├──   14.1 Tail dependence: χ and χ̄  [Iberia]
 L3  ✓ noun         primitive      ├──   14.2 A Gaussian copula, and where it fails  [Iberia]
@@ -176,12 +177,12 @@ L3  ✓ noun                        └──   23.4 Station or cell? Representa
 
                               XI · Put it to work (7)
 L1    sentence                └── 24 Capstones
-L1  ○ sentence     primitive      ├──   24.1 Iberia, July 2022: how rare, how much likelier  [Iberia]
-L1  ○ sentence     model          ├──   24.2 Valencia, October 2024: the rain's return level  [Valencia]
-L1  ○ sentence                    ├──   24.3 Mediterranean marine heatwaves under warming  [Mediterranean]
-L1  ○ sentence     model          ├──   24.4 Winter storms and the NAO  [North Atlantic storms]
+L1  ✓ sentence     primitive      ├──   24.1 Iberia, July 2022: how rare, how much likelier  [Iberia]
+L1  ✓ sentence     model          ├──   24.2 Valencia, October 2024: the rain's return level  [Valencia]
+L1  ✓ sentence                    ├──   24.3 Mediterranean marine heatwaves under warming  [Mediterranean]
+L1  ✓ sentence     model          ├──   24.4 Winter storms and the NAO  [North Atlantic storms]
 L1  ○ sentence     model          ├──   24.5 An aftershock forecast with ETAS  [Central Italy 2016]
-L1  ○ sentence     model          ├──   24.6 A methane source: on, off, and seen or not  [Permian basin]
+L1  ✓ sentence     model          ├──   24.6 A methane source: on, off, and seen or not  [Permian basin]
 L1  ○ sentence     model          └──   24.7 Portugal's fire season: ignitions in space  [Portugal fires]
 ```
 :::
@@ -363,6 +364,7 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 | 13.4 | Return-level maps with uncertainty | verb | `gev_return_level` (primitive) | Iberia | return-level maps, posterior bands | exists, [return-level maps with their ranges](https://jejjohnson.github.io/pyrox/xev-level-maps/) |
 | 13.5 | Space and time: a spatial GP with a trend | noun | `GPPrior` (model) | Iberia | space-time fields, a trend in each place | exists, [a trend at each place](https://jejjohnson.github.io/pyrox/xev-space-time/) |
 | 13.6 | Many stations: random features, sparse GPs | noun | `RBFFourierFeatures` (structure) | Iberia | random Fourier features, inducing points | exists, [706 gauges, short records too](https://jejjohnson.github.io/pyrox/xev-many-places/) |
+| 13.7 | Slope and facing: which side gets the rain | noun | — | Iberia | slope and aspect, a coefficient that is a field, the lift of the wind | exists, [the wet side and the dry side of a mountain](https://jejjohnson.github.io/pyrox/xev-hillsides/) |
 
 (tutorials-xtreme-pyrox-xtreme-14)=
 #### 14 · Extremes that happen together
@@ -517,12 +519,12 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 24.1 | Iberia, July 2022: how rare, how much likelier | sentence | `nonstationary_return_period` (primitive) | Iberia | a non-stationary GEV, the probability ratio | new |
-| 24.2 | Valencia, October 2024: the rain's return level | sentence | `GeneralizedParetoDistribution` (model) | Valencia | GPD, seasonal thresholds, selection bias | new |
-| 24.3 | Mediterranean marine heatwaves under warming | sentence | — | Mediterranean | thresholds, spells, a covariate in the rate | new |
-| 24.4 | Winter storms and the NAO | sentence | `MarkedTemporalPointProcess` (model) | North Atlantic storms | a covariate-driven Poisson rate, marks | new |
+| 24.1 | Iberia, July 2022: how rare, how much likelier | sentence | `nonstationary_return_period` (primitive) | Iberia | a non-stationary GEV, the probability ratio | exists, [fifty ways to define it](https://jejjohnson.github.io/pyrox/xev-july-2022/) |
+| 24.2 | Valencia, October 2024: the rain's return level | sentence | `GeneralizedParetoDistribution` (model) | Valencia | GPD, seasonal thresholds, selection bias | exists, [the storm in or out](https://jejjohnson.github.io/pyrox/xev-valencia-rain/) |
+| 24.3 | Mediterranean marine heatwaves under warming | sentence | — | Mediterranean | thresholds, spells, a covariate in the rate | exists, [heatwaves that grow together](https://jejjohnson.github.io/pyrox/xev-marine-heatwaves/) |
+| 24.4 | Winter storms and the NAO | sentence | `MarkedTemporalPointProcess` (model) | North Atlantic storms | a covariate-driven Poisson rate, marks | exists, [more gales, not more lows](https://jejjohnson.github.io/pyrox/xev-winter-storms/) |
 | 24.5 | An aftershock forecast with ETAS | sentence | `SpatioTemporalHawkes` (model) | Central Italy 2016 | ETAS, forecasts, time rescaling | new |
-| 24.6 | A methane source: on, off, and seen or not | sentence | `OnOffRateSource` (model) | Permian basin | on–off sources, thinning, revisits | new |
+| 24.6 | A methane source: on, off, and seen or not | sentence | `OnOffRateSource` (model) | Permian basin | on–off sources, thinning, revisits | exists, [ten looks at one source](https://jejjohnson.github.io/pyrox/xev-methane-source/) |
 | 24.7 | Portugal's fire season: ignitions in space | sentence | `InhomogeneousSpatioTemporalPP` (model) | Portugal fires | space-time intensity, covariates, LGCP | new |
 
 (tutorials-xtreme-elsewhere)=
