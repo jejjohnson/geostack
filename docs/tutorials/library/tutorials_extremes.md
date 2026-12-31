@@ -2,7 +2,7 @@
 title: "Extremes and events: the tutorial map"
 subtitle: "GeoStack · library tutorials · 22 December 2026"
 short_title: "Extremes and events"
-description: "How big a rare event can get and how often it happens: pyrox-xtreme's own list of 104 notebooks in 24 chapters, each with its level, its role and what you call in it."
+description: "How big a rare event can get and how often it happens: pyrox-xtreme's own list of 105 notebooks in 24 chapters, each with its level, its role and what you call in it."
 label: "tutorials-xtreme"
 date: "2026-12-22"
 keywords: ["tutorials", "extreme values", "GEV", "return levels", "point processes", "Hawkes", "Cox", "pyrox-xtreme"]
@@ -12,7 +12,7 @@ keywords: ["tutorials", "extreme values", "GEV", "return levels", "point process
 
 People ask two kinds of question about rare things: how big can it get, and how often does it happen.
 The first is answered with the limit laws of extreme values, the second with point processes, and both get better when the parameters move with covariates, in time or over a map.
-This page lists pyrox-xtreme's 104 notebooks on both, from the hottest day at one station to events in space and time.
+This page lists pyrox-xtreme's 105 notebooks on both, from the hottest day at one station to events in space and time.
 
 +++
 
@@ -25,7 +25,7 @@ Ownership notes.
 - The Gaussian processes, state-space models and networks that move the parameters come from the other pyrox packages, and a notebook here uses them without teaching them.
 
 (tutorials-xtreme-pyrox-xtreme)=
-## pyrox-xtreme: Extremes and events (104 notebooks)
+## pyrox-xtreme: Extremes and events (105 notebooks)
 
 These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers, so 1.1 is the same notebook here and there.
 [pyrox-xtreme's page](https://jejjohnson.github.io/pyrox/extremes-and-events/) is the source: it also gives each chapter's objectives and equations.
@@ -33,7 +33,7 @@ These are pyrox-xtreme's own chapters and notebooks, with pyrox-xtreme's numbers
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Extremes and events (104)   ★ core path (32)
+L1    sentence                Extremes and events (105)   ★ core path (32)
 
                               I · The whole path (2)
 L1    sentence                └── 1 One extreme, start to finish
@@ -69,13 +69,14 @@ L3  ✓ adverb       model          ├── ★ 6.2 A Bayesian GEV in NumPyro:
 L3  ✓ verb         primitive      ├──   6.3 QQ, PP and return-level plots  [Seville]
 L3  ✓ adverb       primitive      └──   6.4 L-moments for short records  [Seville]
 
-                              IV · Covariates and trends (13)
+                              IV · Covariates and trends (14)
 L2    noun                    ├── 7 Covariates
 L3  ✓ noun         model      │   ├── ★ 7.1 Global warming (GMST) as a covariate  [Iberia]
 L3  ✓ noun         setup      │   ├── ★ 7.2 Circulation: the NAO and winter rain  [Iberia]
 L3  ✓ noun         setup      │   ├──   7.3 ENSO and the AMO: far-away drivers  [Iberia]
 L3  ✓ noun         setup      │   ├──   7.4 Seasons as harmonics in the parameters  [Valencia]
-L3  ✓ verb                    │   └──   7.5 Which covariates? LOO, WAIC and leakage  [Iberia]
+L3  ✓ verb                    │   ├──   7.5 Which covariates? LOO, WAIC and leakage  [Iberia]
+L3  ✓ noun         primitive  │   └──   7.6 The sea next door: a local driver  [Valencia]
 L2    noun                    ├── 8 Priors on the trend
 L3  ✓ noun         model      │   ├── ★ 8.1 A linear trend in the location  [Seville]
 L3  ✓ noun         model      │   ├──   8.2 P-splines  [Seville]
@@ -285,6 +286,7 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 | 7.3 | ENSO and the AMO: far-away drivers | noun | `design_matrix` (setup) | Iberia | teleconnections, lags, ENSO, the AMO | exists, [far-away drivers](https://jejjohnson.github.io/pyrox/xev-far-drivers/) |
 | 7.4 | Seasons as harmonics in the parameters | noun | `design_matrix` (setup) | Valencia | harmonics, seasonal parameters, monthly maxima | exists, [seasons as waves](https://jejjohnson.github.io/pyrox/xev-harmonics/) |
 | 7.5 | Which covariates? LOO, WAIC and leakage | verb | — | Iberia | model comparison, LOO, WAIC, fishing for covariates | exists, [LOO, WAIC and two leaks](https://jejjohnson.github.io/pyrox/xev-which-covariates/) |
+| 7.6 | The sea next door: a local driver | noun | `gev_log_prob` (primitive) | Valencia | sea surface temperature, what one gauge can see, borrowing an effect, one storm counted twice | exists, [the sea next door](https://jejjohnson.github.io/pyrox/xev-local-sea/) |
 
 (tutorials-xtreme-pyrox-xtreme-8)=
 #### 8 · Priors on the trend
