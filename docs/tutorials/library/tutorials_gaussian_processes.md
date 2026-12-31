@@ -1024,7 +1024,7 @@ These belong to this subject too, and each one is taught in the list of the libr
 - **pyrox-gauss** (in the pyrox repo): the `MultivariateNormal` distribution API [0.2], since those classes moved out of gaussx.
 - **integrix**: Ψ-statistics and kernel expectations [10.6, 10.8] (pyrox 14.1 uses them), Bayesian quadrature [10.14].
 - **filterax**: ensemble Kalman filters [8.23, 8.24], and the existing G `ensemble_kalman`.
-- **pyrox-xtreme** (in the pyrox repo): spatial extremes [14.1–14.6], already under `docs/xtreme/tutorials/spatial_extremes/`; pyrox 20.1 is the one-sitting version.
+- **pyrox-xtreme** (in the pyrox repo): spatial extremes [14.1–14.6], in chapter 13 of [its tutorials](https://jejjohnson.github.io/pyrox/extremes-and-events/); pyrox 20.1 is the one-sitting version.
 - **research notebook**: convex GPs [3.15], climate data loading [13.2], and the case studies 14.7, 14.10, 14.11, 14.13, 14.17, 14.21, 14.22, 14.24.
 - **Bayesian linear models master list**: Bayesian linear regression in precision form [11.2], G `numpyro_precision`.
 - **Dropped**: mixture quantiles and rare-event integrators [10.10, 10.11], supervised GP-LVM [10.13].
