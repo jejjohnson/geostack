@@ -182,9 +182,9 @@ L1  ✓ sentence     primitive      ├──   24.1 Iberia, July 2022: how rare
 L1  ✓ sentence     model          ├──   24.2 Valencia, October 2024: the rain's return level  [Valencia]
 L1  ✓ sentence                    ├──   24.3 Mediterranean marine heatwaves under warming  [Mediterranean]
 L1  ✓ sentence     model          ├──   24.4 Winter storms and the NAO  [North Atlantic storms]
-L1  ○ sentence     model          ├──   24.5 An aftershock forecast with ETAS  [Central Italy 2016]
+L1  ✓ sentence     model          ├──   24.5 An aftershock forecast with ETAS  [Central Italy 2016]
 L1  ✓ sentence     model          ├──   24.6 A methane source: on, off, and seen or not  [Permian basin]
-L1  ○ sentence     model          └──   24.7 Portugal's fire season: ignitions in space  [Portugal fires]
+L1  ✓ sentence     model          └──   24.7 Portugal's fire season: ignitions in space  [Portugal fires]
 ```
 :::
 
@@ -525,9 +525,9 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 | 24.2 | Valencia, October 2024: the rain's return level | sentence | `GeneralizedParetoDistribution` (model) | Valencia | GPD, seasonal thresholds, selection bias | exists, [the storm in or out](https://jejjohnson.github.io/pyrox/xev-valencia-rain/) |
 | 24.3 | Mediterranean marine heatwaves under warming | sentence | — | Mediterranean | thresholds, spells, a covariate in the rate | exists, [heatwaves that grow together](https://jejjohnson.github.io/pyrox/xev-marine-heatwaves/) |
 | 24.4 | Winter storms and the NAO | sentence | `MarkedTemporalPointProcess` (model) | North Atlantic storms | a covariate-driven Poisson rate, marks | exists, [more gales, not more lows](https://jejjohnson.github.io/pyrox/xev-winter-storms/) |
-| 24.5 | An aftershock forecast with ETAS | sentence | `SpatioTemporalHawkes` (model) | Central Italy 2016 | ETAS, forecasts, time rescaling | new |
+| 24.5 | An aftershock forecast with ETAS | sentence | `SpatioTemporalHawkes` (model) | Central Italy 2016 | ETAS, forecasts, time rescaling | exists, [the first hours after a shock](https://jejjohnson.github.io/pyrox/xev-aftershock-forecast/) |
 | 24.6 | A methane source: on, off, and seen or not | sentence | `OnOffRateSource` (model) | Permian basin | on–off sources, thinning, revisits | exists, [ten looks at one source](https://jejjohnson.github.io/pyrox/xev-methane-source/) |
-| 24.7 | Portugal's fire season: ignitions in space | sentence | `InhomogeneousSpatioTemporalPP` (model) | Portugal fires | space-time intensity, covariates, LGCP | new |
+| 24.7 | Portugal's fire season: ignitions in space | sentence | `InhomogeneousSpatioTemporalPP` (model) | Portugal fires | space-time intensity, covariates, LGCP | exists, [a season forecast, and teams that are called](https://jejjohnson.github.io/pyrox/xev-fire-season/) |
 
 (tutorials-xtreme-elsewhere)=
 ## Owned elsewhere
