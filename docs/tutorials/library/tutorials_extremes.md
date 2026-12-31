@@ -156,10 +156,10 @@ L3  ✓ verb                        └──   20.5 Persistence from the histor
 
                               IX · Events in space and space-time (10)
 L2    noun                    ├── 21 Point patterns
-L3  ◐ verb         primitive  │   ├── ★ 21.1 Randomness: Ripley's K, L and g  [Portugal fires]
-L3  ◐ noun         model      │   ├──   21.2 An intensity driven by covariates  [Portugal fires]
-L3  ○ noun         algorithm  │   ├──   21.3 A spatial GP intensity (LGCP, pyrox-lgm)  [Portugal fires]
-L3  ◐ noun         model      │   └──   21.4 Marked patterns: burned area  [Portugal fires]
+L3  ✓ verb         primitive  │   ├── ★ 21.1 Randomness: Ripley's K, L and g  [Portugal fires]
+L3  ✓ noun         model      │   ├──   21.2 An intensity driven by covariates  [Portugal fires]
+L3  ✓ noun         algorithm  │   ├──   21.3 A spatial GP intensity (LGCP, pyrox-lgm)  [Portugal fires]
+L3  ✓ noun         model      │   └──   21.4 Marked patterns: burned area  [Portugal fires]
 L2    noun                    └── 22 Space-time events
 L3  ◐ noun         model          ├── ★ 22.1 A rate that moves in space and time  [Portugal fires]
 L3  ◐ noun         model          ├──   22.2 Marked space-time events  [Portugal fires]
@@ -473,10 +473,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 21.1 ★ | Randomness: Ripley's K, L and g | verb | `csr_ripleys_k` (primitive) | Portugal fires | complete spatial randomness, K, L, pair correlation | rework, spatial Poisson |
-| 21.2 | An intensity driven by covariates | noun | `InhomogeneousSpatialPP` (model) | Portugal fires | log-linear spatial intensity, covariates | rework, inhomogeneous spatial |
-| 21.3 | A spatial GP intensity (LGCP, pyrox-lgm) | noun | `inla` (algorithm) | Portugal fires | log-Gaussian Cox processes, INLA | new, from MCMC with INLA |
-| 21.4 | Marked patterns: burned area | noun | `MarkedSpatialPP` (model) | Portugal fires | marked spatial patterns, burned area | rework, marked spatial |
+| 21.1 ★ | Randomness: Ripley's K, L and g | verb | `ripleys_k` (primitive) | Portugal fires | complete spatial randomness, K, L, pair correlation | exists, [neighbours in the summer of 2015](https://jejjohnson.github.io/pyrox/xev-randomness/) |
+| 21.2 | An intensity driven by covariates | noun | `InhomogeneousSpatialPP` (model) | Portugal fires | log-linear spatial intensity, covariates | exists, [people, trees, terrain and crops](https://jejjohnson.github.io/pyrox/xev-covariates/) |
+| 21.3 | A spatial GP intensity (LGCP, pyrox-lgm) | noun | `inla` (algorithm) | Portugal fires | log-Gaussian Cox processes, INLA | exists, [what the land leaves out](https://jejjohnson.github.io/pyrox/xev-lgcp/) |
+| 21.4 | Marked patterns: burned area | noun | `MarkedSpatialPP` (model) | Portugal fires | marked spatial patterns, burned area | exists, [count and size are two questions](https://jejjohnson.github.io/pyrox/xev-burned/) |
 
 (tutorials-xtreme-pyrox-xtreme-22)=
 #### 22 · Space-time events
