@@ -169,10 +169,10 @@ L3  ○ noun                        └──   22.6 A space-time GP intensity  
 
                               X · At scale (4)
 L2    adverb                  └── 23 Extremes on cubes
-L3  ○ verb         primitive      ├── ★ 23.1 Maxima and thresholds on an ERA5 cube  [Iberia]
-L3  ○ adverb       primitive      ├──   23.2 A GEV at every cell with vmap  [Iberia]
-L3  ○ verb         primitive      ├──   23.3 Return-level maps from a reanalysis  [Iberia]
-L3  ○ noun                        └──   23.4 Station or cell? Representativeness  [Valencia]
+L3  ✓ verb         primitive      ├── ★ 23.1 Maxima and thresholds on an ERA5 cube  [Iberia]
+L3  ✓ adverb       primitive      ├──   23.2 A GEV at every cell with vmap  [Iberia]
+L3  ✓ verb         primitive      ├──   23.3 Return-level maps from a reanalysis  [Iberia]
+L3  ✓ noun                        └──   23.4 Station or cell? Representativeness  [Valencia]
 
                               XI · Put it to work (7)
 L1    sentence                └── 24 Capstones
@@ -501,10 +501,10 @@ L1  ○ sentence     model          └──   24.7 Portugal's fire season: ign
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 23.1 ★ | Maxima and thresholds on an ERA5 cube | verb | `temporal_block_maxima` (primitive) | Iberia | block maxima and thresholds on xarray | new |
-| 23.2 | A GEV at every cell with vmap | adverb | `gev_log_prob` (primitive) | Iberia | vmap, per-cell fits, shared shape | new |
-| 23.3 | Return-level maps from a reanalysis | verb | `gev_return_level` (primitive) | Iberia | reanalysis maps, uncertainty | new |
-| 23.4 | Station or cell? Representativeness | noun | — | Valencia | areal reduction, points against cells | new |
+| 23.1 ★ | Maxima and thresholds on an ERA5 cube | verb | `temporal_block_maxima` (primitive) | Iberia | block maxima and thresholds on xarray | exists, [four choices on a cube](https://jejjohnson.github.io/pyrox/xev-cube-maxima/) |
+| 23.2 | A GEV at every cell with vmap | adverb | `gev_log_prob` (primitive) | Iberia | vmap, per-cell fits, shared shape | exists, [995 cells at once](https://jejjohnson.github.io/pyrox/xev-every-cell/) |
+| 23.3 | Return-level maps from a reanalysis | verb | `gev_return_level` (primitive) | Iberia | reanalysis maps, uncertainty | exists, [a map that is too sure](https://jejjohnson.github.io/pyrox/xev-reanalysis-maps/) |
+| 23.4 | Station or cell? Representativeness | noun | — | Valencia | areal reduction, points against cells | exists, [València and its cell](https://jejjohnson.github.io/pyrox/xev-station-or-cell/) |
 
 ### Part XI · Put it to work
 
