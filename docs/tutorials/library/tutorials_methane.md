@@ -32,7 +32,7 @@ These are plumax's own chapters and notebooks, with plumax's numbers, so 1.1 is 
 
 :::{dropdown} The contents as a tree
 ```text
-L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (33)
+L1    sentence                Follow the methane (176)   ★ core path (91)   ⚒ needs new code (32)
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
@@ -67,9 +67,9 @@ L3  ○ adverb                      └──   6.5 Learn the transport: an emul
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
-L3  ◐ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
-L3  ◐ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
-L3  ○ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  ⚒  [column of air]
+L3  ✓ noun                    │   ├── ★ 7.1 Lines from HITRAN: strength, width, pressure  [column of air]
+L3  ✓ noun         structure  │   ├── ★ 7.2 Voigt profiles and cross-section tables  [column of air]
+L3  ✓ adverb                  │   └──   7.3 Line by line and the continuum, differentiable  [column of air]
 L2    noun                    ├── 8 Beer–Lambert
 L3  ○ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmittance and optical depth  [column of air]
 L3  ○ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
@@ -361,9 +361,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/) |
-| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | rework, [radtrax, methane table](https://jejjohnson.github.io/radtrax/hitran-ch4-table/), [radtrax, several gases](https://jejjohnson.github.io/radtrax/hitran-multigas-tables/) |
-| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | new ⚒ |
+| 7.1 ★ | Lines from HITRAN: strength, width, pressure | noun | — | column of air | line lists, intensity, broadening, temperature | exists, [125,509 lines and one record](https://jejjohnson.github.io/plumax/ftm-lines/) |
+| 7.2 ★ | Voigt profiles and cross-section tables | noun | `radtrax.spectroscopy.TableOpacity` (structure) | column of air | Doppler and pressure widths, spectral sampling, tables in pressure and temperature | exists, [from lines to a table](https://jejjohnson.github.io/plumax/ftm-voigt-tables/) |
+| 7.3 | Line by line and the continuum, differentiable | adverb | — | column of air | gradients in line parameters, water vapour between the lines | exists, [one gradient back to the list](https://jejjohnson.github.io/plumax/ftm-line-by-line/) |
 
 (tutorials-methane-plumax-8)=
 #### 8 · Beer–Lambert
