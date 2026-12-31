@@ -75,11 +75,11 @@ L3  ○ noun         primitive  │   ├── ★ 8.1 One slab of gas: transmi
 L3  ○ adverb       setup      │   ├── ★ 8.2 Linear, Taylor or exact: where the line bends  [compressor station]
 L3  ○ noun         structure  │   └── ★ 8.3 The light path: Sun, ground, sensor, air mass  [desert scene]
 L2    noun                    ├── 9 The full radiative-transfer model
-L3  ◐ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
-L3  ○ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
-L3  ◐ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
-L3  ○ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
-L3  ○ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 9.1 An atmosphere in layers: pressure, heat, opacity  [column of air]
+L3  ✓ noun         model      │   ├── ★ 9.2 Sun, surface, layers, sensor: radiance end to end  [desert scene]
+L3  ✓ adjective    model      │   ├──   9.3 Layers against the slab: the error you accept  [desert scene]
+L3  ✓ noun                    │   ├──   9.4 Scattering: Rayleigh, aerosol, two-stream  ⚒  [city scene]
+L3  ✓ verb                    │   └──   9.5 Jacobians, and an emulator of the whole model  ⚒  [desert scene]
 L2    noun                    └── 10 The instrument
 L3  ✓ noun         structure      ├── ★ 10.1 Spectral response: from a spectrum to bands  [desert scene]
 L3  ✓ noun         structure      ├──   10.2 Blur, pixels and noise  [desert scene]
@@ -383,11 +383,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | new |
-| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | rework, [radtrax, layers against slab](https://jejjohnson.github.io/radtrax/v0-layers-vs-slab/) |
-| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | new ⚒ |
-| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | new ⚒ |
+| 9.1 ★ | An atmosphere in layers: pressure, heat, opacity | noun | `radtrax.atmosphere.afgl_us_standard` (setup) | column of air | standard atmosphere, layers, optical depth level by level | exists, [49 layers](https://jejjohnson.github.io/plumax/ftm-layers/) |
+| 9.2 ★ | Sun, surface, layers, sensor: radiance end to end | noun | `radtrax.ForwardModel` (model) | desert scene | solar spectrum, reflectance, solver, instrument | exists, [a desert as a lamp](https://jejjohnson.github.io/plumax/ftm-sun-to-sensor/) |
+| 9.3 | Layers against the slab: the error you accept | adjective | `radtrax.ForwardModel` (model) | desert scene | surface-only pressure, error by band | exists, [what one slab gets wrong](https://jejjohnson.github.io/plumax/ftm-slab-or-layers/) |
+| 9.4 | Scattering: Rayleigh, aerosol, two-stream | noun | — | city scene | light that takes another path, haze that hides or fakes gas | exists, [dust over Madrid](https://jejjohnson.github.io/plumax/ftm-haze/) ⚒ |
+| 9.5 | Jacobians, and an emulator of the whole model | verb | — | desert scene | sensitivities by layer, a fast copy, checks on its slopes | exists, [a network that copies the model](https://jejjohnson.github.io/plumax/ftm-slopes/) ⚒ |
 
 (tutorials-methane-plumax-10)=
 #### 10 · The instrument
