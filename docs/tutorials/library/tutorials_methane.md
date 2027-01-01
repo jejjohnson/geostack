@@ -150,11 +150,11 @@ L3  ○ verb         strategy       └── ★ 18.10 Vet a whole scene with o
 
                               VI · How much? (14)
 L2    verb                    ├── 19 Mass balance
-L3  ○ noun         strategy   │   ├── ★ 19.1 What the mask costs: thresholds and lost mass  [compressor station]
-L3  ○ adverb       strategy   │   ├── ★ 19.2 Integrated mass enhancement (IME)  [compressor station]
-L3  ○ adverb       strategy   │   ├── ★ 19.3 Cross-sectional flux  [compressor station]
-L3  ○ noun         strategy   │   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
-L3  ○ adjective               │   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
+L3  ✓ noun         strategy   │   ├── ★ 19.1 What the mask costs: thresholds and lost mass  [compressor station]
+L3  ✓ adverb       strategy   │   ├── ★ 19.2 Integrated mass enhancement (IME)  [compressor station]
+L3  ✓ adverb       strategy   │   ├── ★ 19.3 Cross-sectional flux  [compressor station]
+L3  ✓ noun         strategy   │   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
+L3  ✓ adjective               │   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
 L2    verb                    ├── 20 Fit the image
 L3  ◐ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
 L3  ○ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
@@ -534,11 +534,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 19.1 ★ | What the mask costs: thresholds and lost mass | noun | `PlumeMask` (strategy) | compressor station | threshold, connected pixels, what the mask leaves out | new |
-| 19.2 ★ | Integrated mass enhancement (IME) | adverb | `IMEEstimate` (strategy) | compressor station | mass, length, residence time | new |
-| 19.3 ★ | Cross-sectional flux | adverb | `CrossSectionalFlux` (strategy) | compressor station | mass through a line, many lines, scatter | new |
-| 19.4 ★ | Effective wind, and the full error budget | noun | `EffectiveWindSpeed` (strategy) | compressor station | wind and length that belong together, calibration, sources of error | new |
-| 19.5 | Plumes cut by the image, in pieces, overlapping | adjective | — | pipeline blowout | fetch, fragments, two plumes in one mask | new ⚒ |
+| 19.1 ★ | What the mask costs: thresholds and lost mass | noun | `PlumeMask` (strategy) | compressor station | threshold, connected pixels, what the mask leaves out | exists, [kilograms, and which pixels count](https://jejjohnson.github.io/plumax/ftm-mask-cost/) |
+| 19.2 ★ | Integrated mass enhancement (IME) | adverb | `IMEEstimate` (strategy) | compressor station | mass, length, residence time | exists, [one mass, three lengths, and twelve published plumes weighed again](https://jejjohnson.github.io/plumax/ftm-mass-enhancement/) |
+| 19.3 ★ | Cross-sectional flux | adverb | `CrossSectionalFlux` (strategy) | compressor station | mass through a line, many lines, scatter | exists, [a plume cut into slices, each with an answer of its own](https://jejjohnson.github.io/plumax/ftm-flux-lines/) |
+| 19.4 ★ | Effective wind, and the full error budget | noun | `EffectiveWindSpeed` (strategy) | compressor station | wind and length that belong together, calibration, sources of error | exists, [a wind for each length, and an error bar that holds](https://jejjohnson.github.io/plumax/ftm-effective-wind/) |
+| 19.5 | Plumes cut by the image, in pieces, overlapping | adjective | — | pipeline blowout | fetch, fragments, two plumes in one mask | exists, [a cut, a hole and a neighbour; the page brings its own code](https://jejjohnson.github.io/plumax/ftm-broken-plumes/) |
 
 (tutorials-methane-plumax-20)=
 #### 20 · Fit the image
