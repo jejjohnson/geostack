@@ -95,14 +95,14 @@ L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorp
 L3  ✓ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
 L3  ✓ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
 L2    adjective               ├── 13 Advanced matched filters
-L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
-L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
-L3  ◐ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
-L3  ○ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
-L3  ○ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
-L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
-L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
-L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
+L3  ✓ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
+L3  ✓ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
+L3  ✓ adjective    setup      │   ├──   13.3 Local windows, and one filter per detector column  ⚒  [farmland scene]
+L3  ✓ adverb                  │   ├──   13.4 The plume in its own background: two passes  ⚒  [compressor station]
+L3  ✓ adjective               │   ├──   13.5 Sparse, positive and albedo-corrected  ⚒  [desert scene]
+L3  ✓ adjective               │   ├──   13.6 Heavy tails: log-normal, Student-t, ACE  ⚒  [city scene]
+L3  ✓ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
+L3  ✓ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
 L2    noun                    ├── 14 The background
 L3  ✓ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
 L3  ✓ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
@@ -433,14 +433,14 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | new |
-| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) ⚒ |
-| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | new ⚒ |
-| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | new ⚒ |
-| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | new ⚒ |
-| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | new ⚒ |
-| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | new |
+| 13.1 ★ | Clusters: a Gaussian mixture of backgrounds | adjective | `radtrax.retrieval.matched_filter.gmm_cluster_background` (setup) | city scene | one background per surface, mixtures | exists, [kinds of ground in a city](https://jejjohnson.github.io/plumax/ftm-clusters/) |
+| 13.2 ★ | How many clusters? Size, shrinkage, soft or hard | noun | `radtrax.retrieval.matched_filter.apply_cluster_mf` (primitive) | city scene | small clusters, choosing the number, shared strength | exists, [how small a cluster may get](https://jejjohnson.github.io/plumax/ftm-how-many-clusters/) |
+| 13.3 | Local windows, and one filter per detector column | adjective | `radtrax.retrieval.matched_filter.adaptive_window_background` (setup) | farmland scene | moving statistics, stripes, grouping by any map | exists, [neighbours, columns or kinds](https://jejjohnson.github.io/plumax/ftm-local-windows/) ⚒ |
+| 13.4 | The plume in its own background: two passes | adverb | — | compressor station | contamination, masking, estimating again | exists, [a plume in its own background](https://jejjohnson.github.io/plumax/ftm-two-passes/) ⚒ |
+| 13.5 | Sparse, positive and albedo-corrected | adjective | — | desert scene | few pixels hold gas, bright and dark ground | exists, [a price on gas](https://jejjohnson.github.io/plumax/ftm-sparse/) ⚒ |
+| 13.6 | Heavy tails: log-normal, Student-t, ACE | adjective | — | city scene | outliers, log scale, angle in place of size | exists, [strange pixels in a city](https://jejjohnson.github.io/plumax/ftm-heavy-tails/) ⚒ |
+| 13.7 | Several gases at once | noun | — | flare | CO₂, water vapour and methane fitted together | exists, [methane beside carbon monoxide](https://jejjohnson.github.io/plumax/ftm-several-gases/) ⚒ |
+| 13.8 | One background from many scenes, streamed | adverb | `radtrax.retrieval.matched_filter.streaming_background` (setup) | desert scene | running mean and covariance, archives that don't fit in memory | exists, [twelve deserts for a thirteenth](https://jejjohnson.github.io/plumax/ftm-many-scenes/) |
 
 (tutorials-methane-plumax-14)=
 #### 14 · The background
