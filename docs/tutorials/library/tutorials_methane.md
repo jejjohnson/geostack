@@ -183,13 +183,13 @@ L3  ○ noun                        └──   23.3 New since last year: change
 
                               VIII · Who did it? (7)
 L2    verb                    └── 24 Attribution
-L3  ○ verb         primitive      ├── ★ 24.1 Run the air backwards: footprints  [gas field]
-L3  ○ verb         primitive      ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
-L3  ○ noun         algorithm      ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
-L3  ○ verb                        ├──   24.4 A plume with no site: send the detector back  [gas field]
-L3  ○ adjective    primitive      ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
-L3  ○ adjective    primitive      ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
-L3  ○ adverb       model          └──   24.7 A footprint emulator  [gas field]
+L3  ✓ verb         primitive      ├── ★ 24.1 Run the air backwards: footprints  [gas field]
+L3  ✓ verb         primitive      ├── ★ 24.2 Which site? Linear inversion, or none of them  [gas field]
+L3  ✓ noun         algorithm      ├── ★ 24.3 The site map as a prior: footprint × infrastructure  [gas field]
+L3  ✓ verb                        ├──   24.4 A plume with no site: send the detector back  [gas field]
+L3  ✓ adjective    primitive      ├──   24.5 Rates can't be negative: log-normal inversion  [gas field]
+L3  ✓ adjective    primitive      ├──   24.6 The wrong wind: an ensemble of footprints  [gas field]
+L3  ✓ adverb       model          └──   24.7 A footprint emulator  [gas field]
 
                               IX · What can we see? (4)
 L2    noun                    └── 25 Probability of detection
@@ -606,13 +606,13 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 24.1 ★ | Run the air backwards: footprints | verb | `compute_footprint` (primitive) | gas field | backward particles, sensitivity to the ground | new |
-| 24.2 ★ | Which site? Linear inversion, or none of them | verb | `linear_gaussian_inversion` (primitive) | gas field | rates per site, an extra class for nobody | new |
-| 24.3 ★ | The site map as a prior: footprint × infrastructure | noun | `infer_masked_k_sources` (algorithm) | gas field | wind evidence times what is there | new |
-| 24.4 | A plume with no site: send the detector back | verb | — | gas field | surprise as a signal, looking again | new |
-| 24.5 | Rates can't be negative: log-normal inversion | adjective | `lognormal_inversion` (primitive) | gas field | positive rates, skewed errors | new |
-| 24.6 | The wrong wind: an ensemble of footprints | adjective | `ensemble_footprints` (primitive) | gas field | many winds, transport error as covariance | new |
-| 24.7 | A footprint emulator | adverb | `FootprintEmulator` (model) | gas field | a network for the footprint, calibration | new |
+| 24.1 ★ | Run the air backwards: footprints | verb | `compute_footprint` (primitive) | gas field | backward particles, sensitivity to the ground | exists, [the ground that one pixel listens to, and why a real plume looks different](https://jejjohnson.github.io/plumax/ftm-footprint/) |
+| 24.2 ★ | Which site? Linear inversion, or none of them | verb | `linear_gaussian_inversion` (primitive) | gas field | rates per site, an extra class for nobody | exists, [182 real sites, a wind that is off, and the answer nobody](https://jejjohnson.github.io/plumax/ftm-which/) |
+| 24.3 ★ | The site map as a prior: footprint × infrastructure | noun | `infer_masked_k_sources` (algorithm) | gas field | wind evidence times what is there | exists, [what stands at a site as a prior, and what a wrong map costs](https://jejjohnson.github.io/plumax/ftm-prior/) |
+| 24.4 | A plume with no site: send the detector back | verb | — | gas field | surprise as a signal, looking again | exists, [the ground to search after one plume and after two, and ten real places that the map lacks](https://jejjohnson.github.io/plumax/ftm-nobody/) |
+| 24.5 | Rates can't be negative: log-normal inversion | adjective | `lognormal_inversion` (primitive) | gas field | positive rates, skewed errors | exists, [why negatives must not be set to zero, and a log-normal solve that takes many steps](https://jejjohnson.github.io/plumax/ftm-positive/) |
+| 24.6 | The wrong wind: an ensemble of footprints | adjective | `ensemble_footprints` (primitive) | gas field | many winds, transport error as covariance | exists, [452 real plumes against a weather model, and twenty winds averaged or weighed](https://jejjohnson.github.io/plumax/ftm-winds/) |
+| 24.7 | A footprint emulator | adverb | `FootprintEmulator` (model) | gas field | a network for the footprint, calibration | exists, [a network that runs in the browser, against a plain interpolation](https://jejjohnson.github.io/plumax/ftm-emulator/) |
 
 ### Part IX · What can we see?
 
