@@ -122,20 +122,20 @@ L3  ✓ verb                        └──   16.4 Matched filter or network? 
 
                               V · Draw the plume, then doubt it (24)
 L2    verb                    ├── 17 Plume segmentation
-L3  ○ verb                    │   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
-L3  ○ adverb       strategy   │   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
-L3  ○ adverb                  │   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
-L3  ○ verb         strategy   │   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
-L3  ○ verb                    │   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
-L3  ○ adverb       strategy   │   ├──   17.6 Watershed: plumes that touch  [gas field]
-L3  ○ adverb       strategy   │   ├──   17.7 Level sets and active contours  [compressor station]
-L3  ○ noun         structure  │   ├──   17.8 A wind cone and a source as priors  [compressor station]
-L3  ○ adverb                  │   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
-L3  ○ noun                    │   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
-L3  ○ verb                    │   ├──   17.11 Score masks: overlap, matching and size  [city scene]
-L3  ○ adverb                  │   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
-L3  ○ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
-L3  ○ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
+L3  ✓ verb                    │   ├── ★ 17.1 Smooth first: Gaussian, median and total variation  [desert scene]
+L3  ✓ adverb       strategy   │   ├── ★ 17.2 One threshold: fixed, percentile, Otsu  [desert scene]
+L3  ✓ adverb                  │   ├──   17.3 Two thresholds: hysteresis and growing regions  [compressor station]
+L3  ✓ verb         strategy   │   ├── ★ 17.4 Connected components: area, merging and suppression  [compressor station]
+L3  ✓ verb                    │   ├──   17.5 Morphology: open, close, fill holes, skeleton  [pipeline blowout]
+L3  ✓ adverb       strategy   │   ├──   17.6 Watershed: plumes that touch  [gas field]
+L3  ✓ adverb       strategy   │   ├──   17.7 Level sets and active contours  [compressor station]
+L3  ✓ noun         structure  │   ├──   17.8 A wind cone and a source as priors  [compressor station]
+L3  ✓ adverb                  │   ├── ★ 17.9 From a U-Net's probabilities to masks  [desert scene]
+L3  ✓ noun                    │   ├──   17.10 One mask for each plume: instance segmentation  ⚒  [gas field]
+L3  ✓ verb                    │   ├──   17.11 Score masks: overlap, matching and size  [city scene]
+L3  ✓ adverb                  │   ├──   17.12 Markov random fields: graph cut and Gibbs sampling  ⚒  [compressor station]
+L3  ✓ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
+L3  ✓ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
 L2    verb                    └── 18 Plume vetting
 L3  ○ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
 L3  ◐ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
@@ -490,20 +490,20 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 17.1 ★ | Smooth first: Gaussian, median and total variation | verb | — | desert scene | noise, edges kept or lost, how much to blur | new |
-| 17.2 ★ | One threshold: fixed, percentile, Otsu | adverb | `PlumeMask` (strategy) | desert scene | histograms, false alarms, small plumes | new |
-| 17.3 | Two thresholds: hysteresis and growing regions | adverb | — | compressor station | seeds, faint tails, regions that leak | new |
-| 17.4 ★ | Connected components: area, merging and suppression | verb | `PlumeMask` (strategy) | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | new |
-| 17.5 | Morphology: open, close, fill holes, skeleton | verb | — | pipeline blowout | structuring elements, gaps, the centreline | new |
-| 17.6 | Watershed: plumes that touch | adverb | `geoops.segment.Watershed` (strategy) | gas field | markers, basins, two plumes in one mask | new |
-| 17.7 | Level sets and active contours | adverb | `geoops.segment.ChanVese` (strategy) | compressor station | a smooth edge, Chan–Vese, a moving front | new |
-| 17.8 | A wind cone and a source as priors | noun | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the origin, masks that start at a source | new |
-| 17.9 ★ | From a U-Net's probabilities to masks | adverb | — | desert scene | calibration, a threshold from false alarms, pieces | new |
-| 17.10 | One mask for each plume: instance segmentation | noun | — | gas field | boxes and masks, plumes that overlap, shape gates | new ⚒ |
-| 17.11 | Score masks: overlap, matching and size | verb | — | city scene | IoU, matched plumes, scores by size of plume | new |
-| 17.12 | Markov random fields: graph cut and Gibbs sampling | adverb | — | compressor station | neighbours that agree, the best mask, samples of masks | new ⚒ |
-| 17.13 ★ | Ensembles: a probability for each pixel | noun phrase | — | desert scene | members, their spread, a calibrated probability | new |
-| 17.14 | A latent Gaussian field and its excursion set | noun phrase | — | compressor station | a field under the map, a level, a region above it | new ⚒ |
+| 17.1 ★ | Smooth first: Gaussian, median and total variation | verb | — | desert scene | noise, edges kept or lost, how much to blur | exists, [squint at a leak, without finding more](https://jejjohnson.github.io/plumax/ftm-smooth/) |
+| 17.2 ★ | One threshold: fixed, percentile, Otsu | adverb | `PlumeMask` (strategy) | desert scene | histograms, false alarms, small plumes | exists, [four rules for one line, and the one that keeps its promise](https://jejjohnson.github.io/plumax/ftm-one-threshold/) |
+| 17.3 | Two thresholds: hysteresis and growing regions | adverb | — | compressor station | seeds, faint tails, regions that leak | exists, [a strict line that finds, a loose one that draws](https://jejjohnson.github.io/plumax/ftm-two-thresholds/) |
+| 17.4 ★ | Connected components: area, merging and suppression | verb | `PlumeMask` (strategy) | compressor station | 4 or 8 neighbours, a smallest area, overlapping pieces | exists, [how small, how near, and which of two](https://jejjohnson.github.io/plumax/ftm-pieces/) |
+| 17.5 | Morphology: open, close, fill holes, skeleton | verb | — | pipeline blowout | structuring elements, gaps, the centreline | exists, [a leak of 15 tons an hour, opened and closed](https://jejjohnson.github.io/plumax/ftm-morphology/) |
+| 17.6 | Watershed: plumes that touch | adverb | `geoops.segment.Watershed` (strategy) | gas field | markers, basins, two plumes in one mask | exists, [flood the map from its peaks](https://jejjohnson.github.io/plumax/ftm-touching/) |
+| 17.7 | Level sets and active contours | adverb | `geoops.segment.ChanVese` (strategy) | compressor station | a smooth edge, Chan–Vese, a moving front | exists, [a front that stops at the edge, and what beats it](https://jejjohnson.github.io/plumax/ftm-level-sets/) |
+| 17.8 | A wind cone and a source as priors | noun | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the origin, masks that start at a source | exists, [ask one place instead of the whole map](https://jejjohnson.github.io/plumax/ftm-wind-cone/) |
+| 17.9 ★ | From a U-Net's probabilities to masks | adverb | — | desert scene | calibration, a threshold from false alarms, pieces | exists, [one line that finds, one that draws](https://jejjohnson.github.io/plumax/ftm-network-masks/) |
+| 17.10 | One mask for each plume: instance segmentation | noun | — | gas field | boxes and masks, plumes that overlap, shape gates | exists, [each pixel walks to its source](https://jejjohnson.github.io/plumax/ftm-one-each/) |
+| 17.11 | Score masks: overlap, matching and size | verb | — | city scene | IoU, matched plumes, scores by size of plume | exists, [five ways to draw, five scores](https://jejjohnson.github.io/plumax/ftm-score-masks/) |
+| 17.12 | Markov random fields: graph cut and Gibbs sampling | adverb | — | compressor station | neighbours that agree, the best mask, samples of masks | exists, [the best of all masks, and how sure it is](https://jejjohnson.github.io/plumax/ftm-neighbours/) |
+| 17.13 ★ | Ensembles: a probability for each pixel | noun phrase | — | desert scene | members, their spread, a calibrated probability | exists, [eight networks and their quarrel](https://jejjohnson.github.io/plumax/ftm-ensemble/) |
+| 17.14 | A latent Gaussian field and its excursion set | noun phrase | — | compressor station | a field under the map, a level, a region above it | exists, [a region that is right as a whole](https://jejjohnson.github.io/plumax/ftm-excursion/) |
 
 (tutorials-methane-plumax-18)=
 #### 18 · Plume vetting
