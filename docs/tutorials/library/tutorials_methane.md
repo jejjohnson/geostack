@@ -41,9 +41,9 @@ L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h:
 
                               II · The gas in the wind (19)
 L2    noun                    ├── 2 The weather near the ground
-L3  ○ noun         structure  │   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
-L3  ○ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
-L3  ○ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
+L3  ✓ noun         structure  │   ├── ★ 2.1 Wind profile, friction velocity, heat: Monin–Obukhov  [open plain]
+L3  ✓ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
+L3  ✓ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
 L2    noun                    ├── 3 The Gaussian plume
 L3  ◐ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
 L3  ◐ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
@@ -298,9 +298,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | noun | `SurfaceLayer` (structure) | open plain | log wind, friction velocity, Obukhov length, day against night | new |
-| 2.2 | Stability classes and the mixing height | noun | `golder_stability_class` (primitive) | open plain | classes A to F, Golder's curves, bulk Richardson number | new |
-| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | noun | `MetField` (structure) | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | new |
+| 2.1 ★ | Wind profile, friction velocity, heat: Monin–Obukhov | noun | `SurfaceLayer` (structure) | open plain | log wind, friction velocity, Obukhov length, day against night | exists, [the law of the wind and the heat, tried on a year of wind over a plain, and where it stops](https://jejjohnson.github.io/plumax/ftm-wind-profile/) |
+| 2.2 | Stability classes and the mixing height | noun | `golder_stability_class` (primitive) | open plain | classes A to F, Golder's curves, bulk Richardson number | exists, [the letter two ways, which one knows more, and the mixing height from balloons and ERA5](https://jejjohnson.github.io/plumax/ftm-six-letters/) |
+| 2.3 ★ | Which wind? ERA5, WRF, and how wrong they are | noun | `MetField` (structure) | compressor station | wind at 10 m and at the plume, time gaps, an error bar for the wind | exists, [ERA5 and HRRR against airports and masts, and an error bar that holds on calm days](https://jejjohnson.github.io/plumax/ftm-which-wind/) |
 
 (tutorials-methane-plumax-3)=
 #### 3 · The Gaussian plume
