@@ -200,11 +200,11 @@ L3  ○ noun         primitive      └──   25.4 Several satellites: seen by
 
                               X · How often? (18)
 L2    noun                    ├── 26 Persistency
-L3  ○ noun                    │   ├── ★ 26.1 Seen k times out of n: the detection fraction  [gas well]
-L3  ○ noun         structure  │   ├── ★ 26.2 Clear looks, misses and false alarms  [gas well]
-L3  ○ noun         primitive  │   ├── ★ 26.3 From a fraction to a rate: binomial to Poisson  [gas well]
-L3  ○ noun         primitive  │   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
-L3  ○ noun                    │   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
+L3  ✓ noun                    │   ├── ★ 26.1 Seen k times out of n: the detection fraction  [gas well]
+L3  ✓ noun         structure  │   ├── ★ 26.2 Clear looks, misses and false alarms  [gas well]
+L3  ✓ noun         primitive  │   ├── ★ 26.3 From a fraction to a rate: binomial to Poisson  [gas well]
+L3  ✓ noun         primitive  │   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
+L3  ✓ noun                    │   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
 L2    adjective               ├── 27 Advanced persistency
 L3  ◐ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
 L3  ◐ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
@@ -641,11 +641,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 26.1 ★ | Seen k times out of n: the detection fraction | noun | — | gas well | looks, detections, small numbers | new |
-| 26.2 ★ | Clear looks, misses and false alarms | noun | `OverpassObservation` (structure) | gas well | cloud, valid looks, hidden on and off | new |
-| 26.3 ★ | From a fraction to a rate: binomial to Poisson | noun | `fit_poisson_rate` (primitive) | gas well | events per day, looks per day, the limit | new |
-| 26.4 ★ | Wait time, occurrence, survival and hazard | noun | `expected_wait_time` (primitive) | gas well | next event, chance in a shift, quiet spells | new |
-| 26.5 | False alarms that come back: a rate for each site | noun | — | gas field | impostors that stay, false alarms by site, a channel for them | new ⚒ |
+| 26.1 ★ | Seen k times out of n: the detection fraction | noun | — | gas well | looks, detections, small numbers | exists, [84 plumes in 121 passes, and how little 15 looks can say](https://jejjohnson.github.io/plumax/ftm-seen-k-of-n/) |
+| 26.2 ★ | Clear looks, misses and false alarms | noun | `OverpassObservation` (structure) | gas well | cloud, valid looks, hidden on and off | exists, [from 69 to 89 % of the time, look by look](https://jejjohnson.github.io/plumax/ftm-clear-looks/) |
+| 26.3 ★ | From a fraction to a rate: binomial to Poisson | noun | `fit_poisson_rate` (primitive) | gas well | events per day, looks per day, the limit | exists, [leaks a day need the length of a leak](https://jejjohnson.github.io/plumax/ftm-share-to-rate/) |
+| 26.4 ★ | Wait time, occurrence, survival and hazard | noun | `expected_wait_time` (primitive) | gas well | next event, chance in a shift, quiet spells | exists, [the chance fades with every quiet day](https://jejjohnson.github.io/plumax/ftm-next-leak/) |
+| 26.5 | False alarms that come back: a rate for each site | noun | — | gas field | impostors that stay, false alarms by site, a channel for them | exists, [sites told from fools with plumes turned inside out](https://jejjohnson.github.io/plumax/ftm-fools-back/) |
 
 (tutorials-methane-plumax-27)=
 #### 27 · Advanced persistency
