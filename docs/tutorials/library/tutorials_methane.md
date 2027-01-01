@@ -162,10 +162,10 @@ L3  ✓ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, 
 L3  ✓ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
 L3  ✓ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
 L2    adverb                  └── 21 From radiance to rate, in one model
-L3  ○ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
-L3  ○ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
-L3  ○ noun         primitive      ├──   21.3 Two satellites, one rate  [compressor station]
-L3  ○ adverb                      └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
+L3  ✓ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
+L3  ✓ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
+L3  ✓ noun         primitive      ├──   21.3 Two satellites, one rate  [compressor station]
+L3  ✓ adverb                      └──   21.4 No gradient? Ensemble inversion  ⚒  [compressor station]
 
                               VII · What is on the ground? (10)
 L2    noun                    ├── 22 Find the infrastructure
@@ -560,10 +560,10 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 21.1 ★ | The plume inside the light model | adverb | `solve_coupled` (algorithm) | desert scene | no separate retrieval, radiance residuals | new |
-| 21.2 | A leak that changes: 4D-Var on the grid model | noun | `solve_4dvar` (algorithm) | gas well | adjoint, window, background gas | new |
-| 21.3 | Two satellites, one rate | noun | `fuse_observations` (primitive) | compressor station | offsets, quality flags, shared error | new |
-| 21.4 | No gradient? Ensemble inversion | adverb | — | compressor station | ensembles in place of slopes, spread | new ⚒ |
+| 21.1 ★ | The plume inside the light model | adverb | `solve_coupled` (algorithm) | desert scene | no separate retrieval, radiance residuals | exists, [a plume fitted to the light, when that beats the map, and what the leftover says](https://jejjohnson.github.io/plumax/ftm-one-fit/) |
+| 21.2 | A leak that changes: 4D-Var on the grid model | noun | `solve_4dvar` (algorithm) | gas well | adjoint, window, background gas | exists, [a burst found from a few pictures, and bars that hold in torn gas](https://jejjohnson.github.io/plumax/ftm-changing-leak/) |
+| 21.3 | Two satellites, one rate | noun | `fuse_observations` (primitive) | compressor station | offsets, quality flags, shared error | exists, [offsets that never average out, shared leaks and a cloud](https://jejjohnson.github.io/plumax/ftm-two-satellites/) |
+| 21.4 | No gradient? Ensemble inversion | adverb | — | compressor station | ensembles in place of slopes, spread | exists, [a crowd of guesses, and a simulator of torn gas in the box; the page brings its own code](https://jejjohnson.github.io/plumax/ftm-no-slopes/) |
 
 ### Part VII · What is on the ground?
 
