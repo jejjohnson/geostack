@@ -90,10 +90,10 @@ L2    verb                    ├── 11 Band ratios
 L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
 L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
 L2    verb                    ├── 12 The matched filter
-L3  ◐ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
-L3  ○ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
-L3  ◐ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
-L3  ○ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
+L3  ✓ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
+L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
+L3  ✓ noun         setup      │   ├── ★ 12.3 The covariance: shrinkage and low rank  [desert scene]
+L3  ✓ noun         primitive  │   └── ★ 12.4 Noise, threshold, and the smallest plume you can see  [desert scene]
 L2    adjective               ├── 13 Advanced matched filters
 L3  ◐ adjective    setup      │   ├── ★ 13.1 Clusters: a Gaussian mixture of backgrounds  [city scene]
 L3  ○ noun         primitive  │   ├── ★ 13.2 How many clusters? Size, shrinkage, soft or hard  [city scene]
@@ -421,10 +421,10 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | new |
-| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | rework, [radtrax, covariances](https://jejjohnson.github.io/radtrax/mf-covariance-flavours/) |
-| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | new |
+| 12.1 ★ | Derive it: whitening, target, best linear score | verb | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | unmixing the background, unit response, signal to noise | exists, [the matched filter on a desert](https://jejjohnson.github.io/plumax/ftm-matched-filter/) |
+| 12.2 ★ | The target: unit absorption, linear or finite plume | noun | `radtrax.retrieval.matched_filter.unit_absorption_target` (primitive) | desert scene | a fingerprint from the light model, strong plumes | exists, [methane's fingerprint](https://jejjohnson.github.io/plumax/ftm-target/) |
+| 12.3 ★ | The covariance: shrinkage and low rank | noun | `radtrax.retrieval.matched_filter.estimate_cov_lowrank` (setup) | desert scene | too few pixels, shrinkage, low-rank plus noise | exists, [a covariance from few pixels](https://jejjohnson.github.io/plumax/ftm-covariance/) |
+| 12.4 ★ | Noise, threshold, and the smallest plume you can see | noun | `radtrax.retrieval.matched_filter.detection_threshold` (primitive) | desert scene | score noise, sensitivity, false alarms against misses | exists, [false alarms and missed leaks](https://jejjohnson.github.io/plumax/ftm-smallest-plume/) |
 
 (tutorials-methane-plumax-13)=
 #### 13 · Advanced matched filters
