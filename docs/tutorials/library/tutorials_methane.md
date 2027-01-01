@@ -87,8 +87,8 @@ L3  ✓ adjective                   └── ★ 10.3 Who sees what: point, are
 
                               IV · Find the gas (27)
 L2    verb                    ├── 11 Band ratios
-L3  ○ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
-L3  ○ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
+L3  ✓ verb         primitive  │   ├── ★ 11.1 One pass, two bands: MBSP, SBMP and MBMP  [desert scene]
+L3  ✓ noun         primitive  │   └──   11.2 Reference day, scale factor, and what fools them  [farmland scene]
 L2    verb                    ├── 12 The matched filter
 L3  ✓ verb         primitive  │   ├── ★ 12.1 Derive it: whitening, target, best linear score  [desert scene]
 L3  ✓ noun         primitive  │   ├── ★ 12.2 The target: unit absorption, linear or finite plume  [desert scene]
@@ -411,8 +411,8 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | new |
-| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | new |
+| 11.1 ★ | One pass, two bands: MBSP, SBMP and MBMP | verb | `radtrax.retrieval.mbmp.mbmp_signal` (primitive) | desert scene | two bands, two days, both at once | exists, [one leak, three ways](https://jejjohnson.github.io/plumax/ftm-two-bands/) |
+| 11.2 | Reference day, scale factor, and what fools them | noun | `radtrax.retrieval.mbmp.scale_factor` (primitive) | farmland scene | choice of reference, calibration, surfaces that change | exists, [fields against a desert](https://jejjohnson.github.io/plumax/ftm-reference-day/) |
 
 (tutorials-methane-plumax-12)=
 #### 12 · The matched filter
