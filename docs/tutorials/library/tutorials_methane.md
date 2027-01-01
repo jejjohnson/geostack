@@ -156,11 +156,11 @@ L3  ✓ adverb       strategy   │   ├── ★ 19.3 Cross-sectional flux  [
 L3  ✓ noun         strategy   │   ├── ★ 19.4 Effective wind, and the full error budget  [compressor station]
 L3  ✓ adjective               │   └──   19.5 Plumes cut by the image, in pieces, overlapping  ⚒  [pipeline blowout]
 L2    verb                    ├── 20 Fit the image
-L3  ◐ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
-L3  ○ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
-L3  ◐ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
-L3  ○ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
-L3  ○ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
+L3  ✓ verb         algorithm  │   ├── ★ 20.1 A plume or puff that predicts the picture  [compressor station]
+L3  ✓ adjective    primitive  │   ├── ★ 20.2 Rate and wind trade off: what can't be told apart  [compressor station]
+L3  ✓ adverb       algorithm  │   ├──   20.3 Sample it: rate, source, wind and error model  [pipeline blowout]
+L3  ✓ noun         algorithm  │   ├──   20.4 Two leaks in one plume  [gas field]
+L3  ✓ adverb                  │   └──   20.5 Amortised: a posterior in milliseconds  ⚒  [compressor station]
 L2    adverb                  └── 21 From radiance to rate, in one model
 L3  ○ adverb       algorithm      ├── ★ 21.1 The plume inside the light model  [desert scene]
 L3  ○ noun         algorithm      ├──   21.2 A leak that changes: 4D-Var on the grid model  [gas well]
@@ -547,11 +547,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 20.1 ★ | A plume or puff that predicts the picture | verb | `infer_emission_rate` (algorithm) | compressor station | image as data, likelihood, start points | rework, plume rate, puff rate |
-| 20.2 ★ | Rate and wind trade off: what can't be told apart | adjective | `fit_diagnostics` (primitive) | compressor station | ratio of rate to wind, priors that decide | new |
-| 20.3 | Sample it: rate, source, wind and error model | adverb | `infer_emission_rate` (algorithm) | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | rework, plume rate |
-| 20.4 | Two leaks in one plume | noun | `infer_multi_source` (algorithm) | gas field | how many sources, switches, shared wind | new |
-| 20.5 | Amortised: a posterior in milliseconds | adverb | — | compressor station | train once, many images, checks on calibration | new ⚒ |
+| 20.1 ★ | A plume or puff that predicts the picture | verb | `infer_emission_rate` (algorithm) | compressor station | image as data, likelihood, start points | exists, [a plume fitted to the picture, and why its error bar is too small](https://jejjohnson.github.io/plumax/ftm-fit-plume/) |
+| 20.2 ★ | Rate and wind trade off: what can't be told apart | adjective | `fit_diagnostics` (primitive) | compressor station | ratio of rate to wind, priors that decide | exists, [the picture fixes the leak over the wind, and the wind's error does the rest](https://jejjohnson.github.io/plumax/ftm-rate-or-wind/) |
+| 20.3 | Sample it: rate, source, wind and error model | adverb | `infer_emission_rate` (algorithm) | pipeline blowout | NUTS, heavy-tailed noise, posterior checks | exists, [every answer that fits, three ideas of an error, and bars that hold](https://jejjohnson.github.io/plumax/ftm-posterior/) |
+| 20.4 | Two leaks in one plume | noun | `infer_multi_source` (algorithm) | gas field | how many sources, switches, shared wind | exists, [switches for four wells, and why a bent plume makes leaks that don't exist](https://jejjohnson.github.io/plumax/ftm-two-leaks/) |
+| 20.5 | Amortised: a posterior in milliseconds | adverb | — | compressor station | train once, many images, checks on calibration | exists, [a network that answers at once, and what it must have seen; the page brings its own code](https://jejjohnson.github.io/plumax/ftm-amortised/) |
 
 (tutorials-methane-plumax-21)=
 #### 21 · From radiance to rate, in one model
