@@ -137,16 +137,16 @@ L3  ○ adverb                  │   ├──   17.12 Markov random fields: gr
 L3  ○ noun phrase             │   ├── ★ 17.13 Ensembles: a probability for each pixel  [desert scene]
 L3  ○ noun phrase             │   └──   17.14 A latent Gaussian field and its excursion set  ⚒  [compressor station]
 L2    verb                    └── 18 Plume vetting
-L3  ○ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
-L3  ◐ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
-L3  ◐ verb         algorithm      ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
-L3  ◐ verb         primitive      ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
-L3  ○ adjective    strategy       ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
-L3  ○ adjective    structure      ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
-L3  ○ noun                        ├──   18.7 The connected-area score  ⚒  [desert scene]
-L3  ○ adverb       structure      ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
-L3  ○ verb                        ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
-L3  ○ verb         strategy       └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
+L3  ✓ noun                        ├── ★ 18.1 What fools a filter: carbonates, roofs, water, shadows, flares  [city scene]
+L3  ✓ noun         primitive      ├── ★ 18.2 From a candidate to seeds and a background pool  [coal-mine vent]
+L3  ✓ verb         algorithm      ├── ★ 18.3 The absorption-shape test: pairs, a ratio and its misfit  [coal-mine vent]
+L3  ✓ verb         primitive      ├── ★ 18.4 The scene null: copies of the shape, and an honest p-value  [coal-mine vent]
+L3  ✓ adjective    strategy       ├──   18.5 Is it shaped like a plume? Length, width and skeleton  [gas field]
+L3  ✓ adjective    structure      ├──   18.6 Does it follow the wind? A cone and an origin  [compressor station]
+L3  ✓ noun                        ├──   18.7 The connected-area score  ⚒  [desert scene]
+L3  ✓ adverb       structure      ├──   18.8 A false-plume classifier: features and a random forest  [city scene]
+L3  ✓ verb                        ├──   18.9 The decision: a cut, a p-value or a likelihood ratio  ⚒  [coal-mine vent]
+L3  ✓ verb         strategy       └── ★ 18.10 Vet a whole scene with one operator  [desert scene]
 
                               VI · How much? (14)
 L2    verb                    ├── 19 Mass balance
@@ -512,16 +512,16 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | noun | — | city scene | surfaces that look like methane, heat, dark pixels | new |
-| 18.2 ★ | From a candidate to seeds and a background pool | noun | `select_seeds` (primitive) | coal-mine vent | the top pixels, growth, similar ground outside | rework, vetting |
-| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | verb | `vet_candidate` (algorithm) | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | rework, vetting |
-| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | verb | `null_pvalue` (primitive) | coal-mine vent | copies turned and moved, scores where there is no gas | rework, vetting |
-| 18.5 | Is it shaped like a plume? Length, width and skeleton | adjective | `PlumeShapeFilter` (strategy) | gas field | fibre length, major axis, compact impostors | new |
-| 18.6 | Does it follow the wind? A cone and an origin | adjective | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the source at the tip, the direction | new |
-| 18.7 | The connected-area score | noun | — | desert scene | the highest threshold that keeps an area, scenes ranked by extent | new ⚒ |
-| 18.8 | A false-plume classifier: features and a random forest | adverb | `PlumeQNDFeatures` (structure) | city scene | contrast, z-score, quantile features, labels | new |
-| 18.9 | The decision: a cut, a p-value or a likelihood ratio | verb | — | coal-mine vent | thresholds that depend on the sensor, the fit's noise | new ⚒ |
-| 18.10 ★ | Vet a whole scene with one operator | verb | `PlumeVetting` (strategy) | desert scene | every candidate, its null, a table of scores | new |
+| 18.1 ★ | What fools a filter: carbonates, roofs, water, shadows, flares | noun | — | city scene | surfaces that look like methane, heat, dark pixels | exists, [the false finds of three real scenes, one by one](https://jejjohnson.github.io/plumax/ftm-fools/) |
+| 18.2 ★ | From a candidate to seeds and a background pool | noun | `select_seeds` (primitive) | coal-mine vent | the top pixels, growth, similar ground outside | exists, [strong pixels are lucky pixels](https://jejjohnson.github.io/plumax/ftm-seeds/) |
+| 18.3 ★ | The absorption-shape test: pairs, a ratio and its misfit | verb | `vet_candidate` (algorithm) | coal-mine vent | pixel pairs, a ratio spectrum, shape against size | exists, [a low misfit is strong evidence, a middling one says little](https://jejjohnson.github.io/plumax/ftm-ratio/) |
+| 18.4 ★ | The scene null: copies of the shape, and an honest p-value | verb | `null_pvalue` (primitive) | coal-mine vent | copies turned and moved, scores where there is no gas | exists, [a p-value that breaks its promise, and a repair](https://jejjohnson.github.io/plumax/ftm-null/) |
+| 18.5 | Is it shaped like a plume? Length, width and skeleton | adjective | `PlumeShapeFilter` (strategy) | gas field | fibre length, major axis, compact impostors | exists, [the default gate drops half of the published plumes](https://jejjohnson.github.io/plumax/ftm-shape/) |
+| 18.6 | Does it follow the wind? A cone and an origin | adjective | `WindAdvectionCone` (structure) | compressor station | a downwind sector, the source at the tip, the direction | exists, [a second witness, and what it costs](https://jejjohnson.github.io/plumax/ftm-wind/) |
+| 18.7 | The connected-area score | noun | — | desert scene | the highest threshold that keeps an area, scenes ranked by extent | exists, [23 scenes ranked; the page brings its own code](https://jejjohnson.github.io/plumax/ftm-area/) |
+| 18.8 | A false-plume classifier: features and a random forest | adverb | `PlumeQNDFeatures` (structure) | city scene | contrast, z-score, quantile features, labels | exists, [trained on 16 scenes, tested on seven others](https://jejjohnson.github.io/plumax/ftm-forest/) |
+| 18.9 | The decision: a cut, a p-value or a likelihood ratio | verb | — | coal-mine vent | thresholds that depend on the sensor, the fit's noise | exists, [subtract or divide; the page brings its own code](https://jejjohnson.github.io/plumax/ftm-decide/) |
+| 18.10 ★ | Vet a whole scene with one operator | verb | `PlumeVetting` (strategy) | desert scene | every candidate, its null, a table of scores | exists, [67 candidates in one table](https://jejjohnson.github.io/plumax/ftm-whole/) |
 
 ### Part VI · How much?
 
