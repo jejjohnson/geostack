@@ -104,12 +104,12 @@ L3  ○ adjective               │   ├──   13.6 Heavy tails: log-normal, 
 L3  ○ noun                    │   ├──   13.7 Several gases at once  ⚒  [flare]
 L3  ○ adverb       setup      │   └──   13.8 One background from many scenes, streamed  [desert scene]
 L2    noun                    ├── 14 The background
-L3  ○ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
-L3  ○ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
-L3  ○ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
-L3  ○ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
-L3  ○ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
-L3  ○ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
+L3  ✓ noun                    │   ├── ★ 14.1 What would we see without the plume? Four answers  [farmland scene]
+L3  ✓ adverb                  │   ├── ★ 14.2 Predict it from the other bands: PCA, kernels, GP  ⚒  [farmland scene]
+L3  ✓ adverb       model      │   ├── ★ 14.3 Simulate it: surfaces through the full light model  [city scene]
+L3  ✓ adverb                  │   ├── ★ 14.4 Learn it: an autoencoder and a flow  [farmland scene]
+L3  ✓ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
+L3  ✓ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
 L2    verb                    ├── 15 The full retrieval
 L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
 L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
@@ -449,12 +449,12 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | new |
-| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | new ⚒ |
-| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | new |
-| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | new |
-| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | new |
-| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | new |
+| 14.1 ★ | What would we see without the plume? Four answers | noun | — | farmland scene | scene statistics, other bands, simulation, learning | exists, [four backgrounds for one leak](https://jejjohnson.github.io/plumax/ftm-four-backgrounds/) |
+| 14.2 ★ | Predict it from the other bands: PCA, kernels, GP | adverb | — | farmland scene | regression, masked pixels, an error bar | exists, [the methane bands from the others](https://jejjohnson.github.io/plumax/ftm-other-bands/) ⚒ |
+| 14.3 ★ | Simulate it: surfaces through the full light model | adverb | `radtrax.ForwardModel` (model) | city scene | surface spectra, geometry, water vapour, synthetic scenes | exists, [a city computed from surfaces](https://jejjohnson.github.io/plumax/ftm-simulated-ground/) |
+| 14.4 ★ | Learn it: an autoencoder and a flow | adverb | — | farmland scene | a low-dimensional scene, likelihood, anomaly | exists, [an autoencoder and a flow](https://jejjohnson.github.io/plumax/ftm-learned-ground/) |
+| 14.5 | Simulate, then learn: pretrain and fine-tune | adverb | — | city scene | synthetic first, real second, what carries over | exists, [simulated pixels first](https://jejjohnson.github.io/plumax/ftm-pretrain/) |
+| 14.6 | Carry the background's error into the gas | adjective | — | farmland scene | predictive variance, correlated errors, honest pixels | exists, [from the background to the kilograms](https://jejjohnson.github.io/plumax/ftm-error-into-gas/) |
 
 (tutorials-methane-plumax-15)=
 #### 15 · The full retrieval
