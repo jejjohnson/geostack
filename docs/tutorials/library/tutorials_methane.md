@@ -177,9 +177,9 @@ L3  ✓ verb         model      │   ├──   22.5 Outlines: segment the pad
 L3  ✓ noun                    │   ├──   22.6 Beyond colour: radar, heat and night lights  [flare]
 L3  ✓ adjective               │   └──   22.7 A new country: transfer, and an honest split by region  [gas field]
 L2    noun                    └── 23 From detections to a map
-L3  ○ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
-L3  ○ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
-L3  ○ noun                        └──   23.3 New since last year: changes on the ground  [gas field]
+L3  ✓ verb                        ├── ★ 23.1 One site seen many times: merge, match, deduplicate  [gas field]
+L3  ✓ adjective                   ├── ★ 23.2 How complete is it? Missed sites, calibrated scores  [gas field]
+L3  ✓ noun                        └──   23.3 New since last year: changes on the ground  [gas field]
 
                               VIII · Who did it? (7)
 L2    verb                    └── 24 Attribution
@@ -591,9 +591,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 23.1 ★ | One site seen many times: merge, match, deduplicate | verb | — | gas field | radius, names, one row per site | new |
-| 23.2 ★ | How complete is it? Missed sites, calibrated scores | adjective | — | gas field | base rates, precision, recall, capture twice | new |
-| 23.3 | New since last year: changes on the ground | noun | — | gas field | change between dates, new pads, abandoned ones | new |
+| 23.1 ★ | One site seen many times: merge, match, deduplicate | verb | — | gas field | radius, names, one row per site | exists, [6,239 finds in eight pictures become one row for each site](https://jejjohnson.github.io/plumax/ftm-one-site/) |
+| 23.2 ★ | How complete is it? Missed sites, calibrated scores | adjective | — | gas field | base rates, precision, recall, capture twice | exists, [three lists, a check by eye, and a score that means the map](https://jejjohnson.github.io/plumax/ftm-how-complete/) |
+| 23.3 | New since last year: changes on the ground | noun | — | gas field | change between dates, new pads, abandoned ones | exists, [nine autumns of the same 1,248 places, checked by eye](https://jejjohnson.github.io/plumax/ftm-since-last-year/) |
 
 ### Part VIII · Who did it?
 
