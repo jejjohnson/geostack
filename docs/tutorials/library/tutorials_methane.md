@@ -111,9 +111,9 @@ L3  ○ adverb                  │   ├── ★ 14.4 Learn it: an autoencode
 L3  ○ adverb                  │   ├──   14.5 Simulate, then learn: pretrain and fine-tune  [city scene]
 L3  ○ adjective               │   └──   14.6 Carry the background's error into the gas  [farmland scene]
 L2    verb                    ├── 15 The full retrieval
-L3  ○ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
-L3  ○ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
-L3  ○ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
+L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: prior, Jacobian, posterior  [column of air]
+L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
+L3  ✓ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
 L2    adverb                  └── 16 Learned detectors
 L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
 L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
@@ -463,9 +463,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | new |
-| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | new |
-| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | new ⚒ |
+| 15.1 ★ | Optimal estimation: prior, Jacobian, posterior | verb | `radtrax.retrieval.var3d.run_gauss_newton` (algorithm) | column of air | prior, forward model, averaging kernel, degrees of freedom | exists, [a guess and the light, weighed together](https://jejjohnson.github.io/plumax/ftm-optimal-estimation/) |
+| 15.2 | The matched filter as its flat-prior limit | adjective | `radtrax.retrieval.matched_filter.apply_image` (primitive) | desert scene | one gas, one pass, no prior | exists, [the filter and the retrieval on one desert](https://jejjohnson.github.io/plumax/ftm-flat-prior/) |
+| 15.3 | Methane, water and surface, fitted together | noun | — | farmland scene | a joint state, trade-offs between causes | exists, [two days over Dutch fields](https://jejjohnson.github.io/plumax/ftm-together/) ⚒ |
 
 (tutorials-methane-plumax-16)=
 #### 16 · Learned detectors
