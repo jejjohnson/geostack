@@ -115,10 +115,10 @@ L3  ✓ verb         algorithm  │   ├── ★ 15.1 Optimal estimation: pri
 L3  ✓ adjective    primitive  │   ├──   15.2 The matched filter as its flat-prior limit  [desert scene]
 L3  ✓ noun                    │   └──   15.3 Methane, water and surface, fitted together  ⚒  [farmland scene]
 L2    adverb                  └── 16 Learned detectors
-L3  ○ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
-L3  ○ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
-L3  ○ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
-L3  ○ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
+L3  ✓ verb         primitive      ├── ★ 16.1 Implant a plume, and see if you find it  [desert scene]
+L3  ✓ verb         model          ├── ★ 16.2 Train a U-Net on simulated plumes in real scenes  [desert scene]
+L3  ✓ noun                        ├──   16.3 Simulated or real labels: mixing and domain shift  [city scene]
+L3  ✓ verb                        └──   16.4 Matched filter or network? Score them fairly  [city scene]
 
                               V · Draw the plume, then doubt it (24)
 L2    verb                    ├── 17 Plume segmentation
@@ -474,10 +474,10 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | new |
-| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | new |
-| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | new |
-| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | new |
+| 16.1 ★ | Implant a plume, and see if you find it | verb | `radtrax.slab.inject_plume` (primitive) | desert scene | injection, recovery curves, real backgrounds | exists, [the same desert, with leaks of our own in it](https://jejjohnson.github.io/plumax/ftm-implant/) |
+| 16.2 ★ | Train a U-Net on simulated plumes in real scenes | verb | `geonnax.UNet` (model) | desert scene | simulated gas, real ground, a probability for each pixel | exists, [eight deserts to learn from, a ninth to test](https://jejjohnson.github.io/plumax/ftm-unet/) |
+| 16.3 | Simulated or real labels: mixing and domain shift | noun | — | city scene | domain gap, label noise, mixtures | exists, [trained here, tested there, and who drew the outline](https://jejjohnson.github.io/plumax/ftm-labels/) |
+| 16.4 | Matched filter or network? Score them fairly | verb | — | city scene | same false alarms, hard cases, plumes by size | exists, [four detectors, one promise, the same leaks](https://jejjohnson.github.io/plumax/ftm-fair/) |
 
 ### Part V · Draw the plume, then doubt it
 
