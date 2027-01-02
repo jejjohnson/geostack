@@ -45,11 +45,11 @@ L3  ✓ noun         structure  │   ├── ★ 2.1 Wind profile, friction v
 L3  ✓ noun         primitive  │   ├──   2.2 Stability classes and the mixing height  [open plain]
 L3  ✓ noun         structure  │   └── ★ 2.3 Which wind? ERA5, WRF, and how wrong they are  [compressor station]
 L2    noun                    ├── 3 The Gaussian plume
-L3  ◐ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
-L3  ◐ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
-L3  ○ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
-L3  ○ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
-L3  ○ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
+L3  ✓ noun         primitive  │   ├── ★ 3.1 From advection–diffusion to the plume formula  [compressor station]
+L3  ✓ noun         primitive  │   ├── ★ 3.2 Ground, lid and dispersion curves  [compressor station]
+L3  ✓ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stacks and effective height  [flare]
+L3  ✓ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
+L3  ✓ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
 L2    noun                    ├── 4 The Gaussian puff
 L3  ◐ noun         primitive  │   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
 L3  ◐ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
@@ -309,11 +309,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 3.1 ★ | From advection–diffusion to the plume formula | noun | `plume_concentration` (primitive) | compressor station | carrying against mixing, the steady plume, conserved flux | rework, plume forwards |
-| 3.2 ★ | Ground, lid and dispersion curves | noun | `simulate_plume` (primitive) | compressor station | mirror sources, widths that grow, the mixing height | rework, plume forwards |
-| 3.3 | Plume rise: hot gas, stacks and effective height | adjective | `BriggsPlumeRise` (structure) | flare | momentum, buoyancy, final rise | new |
-| 3.4 | A meandering centreline | adjective | `CentrelinePrior` (model) | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | new |
-| 3.5 | Several sources, lines and areas | noun | — | landfill | sums of plumes, lines, areas, moving sources | new ⚒ |
+| 3.1 ★ | From advection–diffusion to the plume formula | noun | `plume_concentration` (primitive) | compressor station | carrying against mixing, the steady plume, conserved flux | exists, [the bell, how it opens and a wall that weighs the gas, tried on 68 real releases](https://jejjohnson.github.io/plumax/ftm-plume-formula/) |
+| 3.2 ★ | Ground, lid and dispersion curves | noun | `simulate_plume` (primitive) | compressor station | mirror sources, widths that grow, the mixing height | exists, [mirrors for the ground and the lid, and six curves against 68 real releases, by day and by night](https://jejjohnson.github.io/plumax/ftm-ground-and-lid/) |
+| 3.3 | Plume rise: hot gas, stacks and effective height | adjective | `BriggsPlumeRise` (structure) | flare | momentum, buoyancy, final rise | exists, [one slice that climbs, Briggs' 1.6 and 2.6 from one number, and a year of flares](https://jejjohnson.github.io/plumax/ftm-hot-gas/) |
+| 3.4 | A meandering centreline | adjective | `CentrelinePrior` (model) | pipeline blowout | a wavy axis, a prior on curves, widths on a snapshot | exists, [a prior on the middle learned from 545 satellite plumes, and a ruler that beats it in a gap](https://jejjohnson.github.io/plumax/ftm-wavy-axis/) |
+| 3.5 | Several sources, lines and areas | noun | — | landfill | sums of plumes, lines, areas, moving sources | exists, [sums, lines and squares, when a field is a point, and how wide real landfill plumes start](https://jejjohnson.github.io/plumax/ftm-many-sources/) |
 
 (tutorials-methane-plumax-4)=
 #### 4 · The Gaussian puff
