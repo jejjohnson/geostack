@@ -59,11 +59,11 @@ L3  ✓ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin:
 L3  ✓ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
 L3  ✓ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
 L2    noun                    └── 6 Finite volumes and large eddies
-L3  ◐ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
-L3  ○ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
-L3  ○ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
-L3  ○ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
-L3  ○ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
+L3  ✓ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
+L3  ✓ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
+L3  ✓ noun                        ├── ★ 6.3 Large-eddy simulation: what it resolves  ⚒  [pipeline blowout]
+L3  ✓ verb                        ├──   6.4 One leak through all five transport models  ⚒  [compressor station]
+L3  ✓ adverb                      └──   6.5 Learn the transport: an emulator and its adjoint  ⚒  [compressor station]
 
                               III · The light through the gas (14)
 L2    noun                    ├── 7 Spectroscopy
@@ -344,11 +344,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | rework, grid model, puff against grid |
-| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | new |
-| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | new ⚒ |
-| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | new ⚒ |
-| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | new ⚒ |
+| 6.1 ★ | The plume on a grid: advection, diffusion, walls | noun | `simulate_eulerian_dispersion` (primitive) | compressor station | boxes, fluxes, a source smaller than a box, step size | exists, [what boxes do to a plume near its leak, a source that stays in its box, two winds that meet, and the test with even air](https://jejjohnson.github.io/plumax/ftm-boxes/) |
+| 6.2 | Closures: K-theory, Monin–Obukhov, Smagorinsky | noun | `smagorinsky_k_h` (primitive) | open plain | eddy diffusivity from stability, height or shear | exists, [three recipes for the swirls inside a box on 63 real releases, two explanations that fit the same data, and heat that flows uphill](https://jejjohnson.github.io/plumax/ftm-closures/) |
+| 6.3 ★ | Large-eddy simulation: what it resolves | noun | — | pipeline blowout | resolved and unresolved eddies, snapshots, averages | exists, [a large-eddy run of a warm afternoon in JAX, against a law from aeroplanes and the widths of real plumes](https://jejjohnson.github.io/plumax/ftm-large-eddies/) |
+| 6.4 | One leak through all five transport models | verb | — | compressor station | plume, puff, particles, grid, large eddies, side by side | exists, [plume, puffs, particles, grid and large eddies on one leak, and which question needs which](https://jejjohnson.github.io/plumax/ftm-five-models/) |
+| 6.5 | Learn the transport: an emulator and its adjoint | adverb | — | compressor station | training on runs, gradients that must match too | exists, [four networks that copy a grid model, the slopes of each, and nine sites found with them](https://jejjohnson.github.io/plumax/ftm-learned-transport/) |
 
 ### Part III · The light through the gas
 
