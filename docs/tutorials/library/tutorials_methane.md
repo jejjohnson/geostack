@@ -36,8 +36,8 @@ L1    sentence                Follow the methane (176)   ★ core path (91)   �
 
                               I · The whole chain (2)
 L1    sentence                └── 1 One leak, once through
-L2  ○ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
-L2  ○ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
+L2  ✓ sentence     primitive      ├── ★ 1.1 From a valve to kilograms an hour, in one pass  [compressor station]
+L2  ✓ noun         primitive      └── ★ 1.2 ppb, ppm·m, kg/m², kg/h: the units and the sizes  [compressor station]
 
                               II · The gas in the wind (19)
 L2    noun                    ├── 2 The weather near the ground
@@ -284,8 +284,8 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | new |
-| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | new |
+| 1.1 ★ | From a valve to kilograms an hour, in one pass | sentence | `simulate_plume` (primitive) | compressor station | source, wind, light, picture, rate; what each step throws away | exists, [one leak from the valve to a picture of a real desert and back, one link of the real world at a time, and five teams against a meter](https://jejjohnson.github.io/plumax/ftm-one-pass/) |
+| 1.2 ★ | ppb, ppm·m, kg/m², kg/h: the units and the sizes | noun | `ppm_m_to_column_mass` (primitive) | compressor station | mixing ratio, column, mass, rate; the size of a leak in every unit | exists, [one leak in every unit, the weight of a ppm·m through a real year, and leaks from a stove to a blowout](https://jejjohnson.github.io/plumax/ftm-units-and-sizes/) |
 
 ### Part II · The gas in the wind
 
