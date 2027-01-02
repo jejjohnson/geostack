@@ -206,14 +206,14 @@ L3  ✓ noun         primitive  │   ├── ★ 26.3 From a fraction to a ra
 L3  ✓ noun         primitive  │   ├── ★ 26.4 Wait time, occurrence, survival and hazard  [gas well]
 L3  ✓ noun                    │   └──   26.5 False alarms that come back: a rate for each site  ⚒  [gas field]
 L2    adjective               ├── 27 Advanced persistency
-L3  ◐ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
-L3  ◐ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
-L3  ○ adjective    algorithm  │   ├──   27.3 On and off: episodes that last hours to days  [gas well]
-L3  ○ adjective    model      │   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas field]
-L3  ○ adjective               │   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [coal-mine vent]
-L3  ○ adjective               │   ├──   27.6 The emission between overpasses: an OU process  ⚒  [compressor station]
-L3  ○ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
-L3  ○ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
+L3  ✓ adjective    model      │   ├── ★ 27.1 Day and season: satellites that pass at one hour  [landfill]
+L3  ✓ adjective    model      │   ├── ★ 27.2 Leaks with memory: Weibull renewal  [gas well]
+L3  ✓ adjective    algorithm  │   ├──   27.3 On and off: episodes that last hours to days  [gas well]
+L3  ✓ adjective    model      │   ├──   27.4 Leaks that trigger leaks: Hawkes  [gas field]
+L3  ✓ adjective               │   ├──   27.5 A rate that drifts: log-Gaussian Cox  ⚒  [gas well]
+L3  ✓ adjective               │   ├──   27.6 The emission between overpasses: an OU process  ⚒  [landfill]
+L3  ✓ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
+L3  ✓ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
 L2    noun phrase             └── 28 Populations
 L3  ◐ noun phrase  model          ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
 L3  ◐ adjective    algorithm      ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
@@ -654,14 +654,14 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 27.1 ★ | Day and season: satellites that pass at one hour | adjective | `DiurnalSeasonalIntensity` (model) | landfill | daily and yearly cycles, aliasing | rework, intensities |
-| 27.2 ★ | Leaks with memory: Weibull renewal | adjective | `WeibullRenewalIntensity` (model) | gas well | age since the last event, recharge, wear | rework, intensities |
-| 27.3 | On and off: episodes that last hours to days | adjective | `fit_persistence` (algorithm) | gas well | hidden two-state source, duty cycle, shared episodes | new |
-| 27.4 | Leaks that trigger leaks: Hawkes | adjective | `pyrox_xtreme.point_processes.operators.ExponentialHawkes` (model) | gas field | clusters, branching ratio, background rate | new |
-| 27.5 | A rate that drifts: log-Gaussian Cox | adjective | — | coal-mine vent | random intensity, smoothness, overdispersion | new ⚒ |
-| 27.6 | The emission between overpasses: an OU process | adjective | — | compressor station | mean reversion, smoothing, gaps | new ⚒ |
-| 27.7 ★ | Found because it leaked: discovery bias | adjective | `log_prob_given_discovery` (primitive) | gas well | conditioning on the first sighting | new |
-| 27.8 | Many sites: share what you know, keep them apart | adverb | — | gas field | partial pooling, shrinkage, sites seen once | new |
+| 27.1 ★ | Day and season: satellites that pass at one hour | adjective | `DiurnalSeasonalIntensity` (model) | landfill | daily and yearly cycles, aliasing | exists, [a leak is on 39 % of the time, and a 10:30 satellite says 32](https://jejjohnson.github.io/plumax/ftm-same-hour/) |
+| 27.2 ★ | Leaks with memory: Weibull renewal | adjective | `WeibullRenewalIntensity` (model) | gas well | age since the last event, recharge, wear | exists, [after a leak at the tanks the next one is soon, and no geyser](https://jejjohnson.github.io/plumax/ftm-recharge/) |
+| 27.3 | On and off: episodes that last hours to days | adjective | `fit_persistence` (algorithm) | gas well | hidden two-state source, duty cycle, shared episodes | exists, [twenty looks a quarter of an hour apart are worth two](https://jejjohnson.github.io/plumax/ftm-on-and-off/) |
+| 27.4 | Leaks that trigger leaks: Hawkes | adjective | `pyrox_xtreme.point_processes.operators.ExponentialHawkes` (model) | gas field | clusters, branching ratio, background rate | exists, [how the wind makes an echo out of nothing](https://jejjohnson.github.io/plumax/ftm-one-sets-off/) |
+| 27.5 | A rate that drifts: log-Gaussian Cox | adjective | — | gas well | random intensity, smoothness, overdispersion | exists, [an echo against a drift at the tanks, and how sure the winner is](https://jejjohnson.github.io/plumax/ftm-drifting-rate/) |
+| 27.6 | The emission between overpasses: an OU process | adjective | — | landfill | mean reversion, smoothing, gaps | exists, [67 looks at one landfill, and what one look is worth](https://jejjohnson.github.io/plumax/ftm-between-passes/) |
+| 27.7 ★ | Found because it leaked: discovery bias | adjective | `log_prob_given_discovery` (primitive) | gas well | conditioning on the first sighting | exists, [count only after the find, and when that isn't enough](https://jejjohnson.github.io/plumax/ftm-found-leaking/) |
+| 27.8 | Many sites: share what you know, keep them apart | adverb | — | gas field | partial pooling, shrinkage, sites seen once | exists, [332 sources, a few visits each, and a promise that holds](https://jejjohnson.github.io/plumax/ftm-many-sites/) |
 
 (tutorials-methane-plumax-28)=
 #### 28 · Populations
