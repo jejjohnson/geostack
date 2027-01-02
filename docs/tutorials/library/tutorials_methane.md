@@ -244,11 +244,11 @@ L3  ✓ noun                    │   ├── ★ 31.3 Isotopes: microbes, fos
 L3  ✓ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
 L3  ✓ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
 L2    noun                    ├── 32 Methane around the planet
-L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
-L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
-L3  ○ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
-L3  ○ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
-L3  ○ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
+L3  ✓ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
+L3  ✓ noun                    │   ├── ★ 32.3 Burn it: OH, soils and the seasons  ⚒  [world]
+L3  ✓ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
+L3  ✓ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
 L2    verb                    ├── 33 Invert the planet
 L3  ○ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
 L3  ○ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
@@ -731,11 +731,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | new ⚒ |
-| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | new ⚒ |
-| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | new ⚒ |
-| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | new |
-| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | new |
+| 32.1 ★ | Carry a gas on a sphere: poles, mass, real winds | verb | — | world | fluxes on a globe, consistent winds, small boxes | exists, [a year of real winds that don't add up, the push that mends them, and a puff that goes around the globe](https://jejjohnson.github.io/plumax/ftm-globe/) |
+| 32.2 | Up and over: mixing, convection, stratosphere | noun | — | world | columns, storms, exchange above | exists, [storms and mixing in a column, the way over the equator, and the age of the air up high](https://jejjohnson.github.io/plumax/ftm-up-and-over/) |
+| 32.3 ★ | Burn it: OH, soils and the seasons | noun | — | world | loss rates, reaction speed, seasons | exists, [a drain with a map and a calendar, and who makes the seasons at the stations](https://jejjohnson.github.io/plumax/ftm-burn/) |
+| 32.4 | Emission maps: farms, fossil, waste, wetlands, fire | noun | — | world | inventories, seasons, error by sector | exists, [ten public maps and their rivals, a dye for each source, and what the stations would notice](https://jejjohnson.github.io/plumax/ftm-emission-maps/) |
+| 32.5 | What the model should see: stations, satellite columns | noun | — | world | averaging kernels, stations, sampling | exists, [the averaging kernel, the days that a satellite sees, stations on mountains, and a plane from pole to pole](https://jejjohnson.github.io/plumax/ftm-what-it-sees/) |
 
 (tutorials-methane-plumax-33)=
 #### 33 · Invert the planet
