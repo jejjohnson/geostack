@@ -238,11 +238,11 @@ L3  ○ verb                        └── ★ 30.7 From surveyed basins to t
 
                               XII · The whole globe (21)
 L2    noun                    ├── 31 The planet as a few boxes
-L3  ○ noun                    │   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
-L3  ○ noun                    │   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
-L3  ○ noun                    │   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
-L3  ○ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
-L3  ○ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
+L3  ✓ noun                    │   ├── ★ 31.1 One box: sources, sinks and a nine-year lifetime  [world]
+L3  ✓ noun                    │   ├── ★ 31.2 Two boxes: north, south, and the OH between them  [world]
+L3  ✓ noun                    │   ├── ★ 31.3 Isotopes: microbes, fossil gas or fire?  [world]
+L3  ✓ adjective               │   ├── ★ 31.4 More leaks or less OH? Why the growth is ambiguous  [world]
+L3  ✓ verb                    │   └──   31.5 What a cut buys: forcing, GWP and the delay  [world]
 L2    noun                    ├── 32 Methane around the planet
 L3  ○ verb                    │   ├── ★ 32.1 Carry a gas on a sphere: poles, mass, real winds  ⚒  [world]
 L3  ○ noun                    │   ├──   32.2 Up and over: mixing, convection, stratosphere  ⚒  [world]
@@ -718,11 +718,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | noun | — | world | budget, lifetime, steady state | new |
-| 31.2 ★ | Two boxes: north, south, and the OH between them | noun | — | world | mixing across the equator, gradient | new |
-| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | noun | — | world | isotope ratio, signatures, fractionation | new |
-| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | adjective | — | world | two causes, one curve, extra tracers | new |
-| 31.5 | What a cut buys: forcing, GWP and the delay | verb | — | world | warming per tonne, time horizons, response | new |
+| 31.1 ★ | One box: sources, sinks and a nine-year lifetime | noun | — | world | budget, lifetime, steady state | exists, [a tap and a drain, a forecast from 1997, and the day that people stop](https://jejjohnson.github.io/plumax/ftm-one-box/) |
+| 31.2 ★ | Two boxes: north, south, and the OH between them | noun | — | world | mixing across the equator, gradient | exists, [the time to mix, a tap for each half, and how much the OH moves](https://jejjohnson.github.io/plumax/ftm-two-boxes/) |
+| 31.3 ★ | Isotopes: microbes, fossil gas or fire? | noun | — | world | isotope ratio, signatures, fractionation | exists, [light and heavy carbon since 2000, and what each doubt costs](https://jejjohnson.github.io/plumax/ftm-isotopes/) |
+| 31.4 ★ | More leaks or less OH? Why the growth is ambiguous | adjective | — | world | two causes, one curve, extra tracers | exists, [two worlds with one curve, a ridge, and the gases that cut it](https://jejjohnson.github.io/plumax/ftm-leaks-or-oh/) |
+| 31.5 | What a cut buys: forcing, GWP and the delay | verb | — | world | warming per tonne, time horizons, response | exists, [the price of a tonne, four futures, and when the air shows a cut](https://jejjohnson.github.io/plumax/ftm-what-a-cut-buys/) |
 
 (tutorials-methane-plumax-32)=
 #### 32 · Methane around the planet
