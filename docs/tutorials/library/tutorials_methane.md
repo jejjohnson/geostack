@@ -223,10 +223,10 @@ L3  ✓ verb                        └──   28.5 Can you trust it? Simulatio
 
                               XI · From one leak to a basin (11)
 L2    verb                    ├── 29 The total
-L3  ○ verb         primitive  │   ├── ★ 29.1 Seen, missed and diffuse: one account  [Permian basin]
-L3  ○ noun                    │   ├── ★ 29.2 Annual totals from snapshots  [Permian basin]
-L3  ○ noun         setup      │   ├──   29.3 Wide pixels: a basin from TROPOMI  [Permian basin]
-L3  ○ verb                    │   └──   29.4 Bottom-up and top-down don't agree  [Permian basin]
+L3  ✓ verb         primitive  │   ├── ★ 29.1 Seen, missed and diffuse: one account  [Permian basin]
+L3  ✓ noun                    │   ├── ★ 29.2 Annual totals from snapshots  [Permian basin]
+L3  ✓ noun         setup      │   ├──   29.3 Wide pixels: a basin from TROPOMI  [Permian basin]
+L3  ✓ verb                    │   └──   29.4 Bottom-up and top-down don't agree  [Permian basin]
 L2    verb                    └── 30 Across the scales
 L3  ○ noun                        ├── ★ 30.1 One emission field, three kinds of satellite  [Permian basin]
 L3  ○ verb                        ├── ★ 30.2 Going up: add leaks into wide pixels, lose no mass  [Permian basin]
@@ -687,10 +687,10 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 29.1 ★ | Seen, missed and diffuse: one account | verb | `total_emission` (primitive) | Permian basin | three terms, no overlap, shared error | new |
-| 29.2 ★ | Annual totals from snapshots | noun | — | Permian basin | means under heavy tails, sampling error, time | new |
-| 29.3 | Wide pixels: a basin from TROPOMI | noun | `load_tropomi_l2` (setup) | Permian basin | background, transport, a flux for an area | new |
-| 29.4 | Bottom-up and top-down don't agree | verb | — | Permian basin | inventories, reconciling two error bars | new |
+| 29.1 ★ | Seen, missed and diffuse: one account | verb | `total_emission` (primitive) | Permian basin | three terms, no overlap, shared error | exists, [what a plane saw, what it missed and what's too small to see, for New Mexico's Permian: 151 t/h, with errors that the lines share](https://jejjohnson.github.io/plumax/ftm-seen-missed-diffuse/) |
+| 29.2 ★ | Annual totals from snapshots | noun | — | Permian basin | means under heavy tails, sampling error, time | exists, [six campaigns over one square, why most small surveys come out too low, and what one snapshot says about a year](https://jejjohnson.github.io/plumax/ftm-annual-totals/) |
+| 29.3 | Wide pixels: a basin from TROPOMI | noun | `load_tropomi_l2` (setup) | Permian basin | background, transport, a flux for an area | exists, [a year of TROPOMI over the Permian, fitted with winds, and tested on 1,200 basins with a known answer](https://jejjohnson.github.io/plumax/ftm-wide-pixels/) |
+| 29.4 | Bottom-up and top-down don't agree | verb | — | Permian basin | inventories, reconciling two error bars | exists, [the EPA's list against a plane and a satellite, which error bar would have to be wrong, and what to report](https://jejjohnson.github.io/plumax/ftm-bottom-up-top-down/) |
 
 (tutorials-methane-plumax-30)=
 #### 30 · Across the scales
