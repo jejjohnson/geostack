@@ -250,12 +250,12 @@ L3  ✓ noun                    │   ├── ★ 32.3 Burn it: OH, soils and 
 L3  ✓ noun                    │   ├──   32.4 Emission maps: farms, fossil, waste, wetlands, fire  [world]
 L3  ✓ noun                    │   └──   32.5 What the model should see: stations, satellite columns  [world]
 L2    verb                    ├── 33 Invert the planet
-L3  ○ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
-L3  ○ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
-L3  ○ adverb       strategy   │   ├── ★ 33.3 The ensemble way: a localised filter (LETKF)  [world]
-L3  ○ noun                    │   ├──   33.4 Sources and OH together: what data can't separate  [world]
-L3  ○ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
-L3  ○ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
+L3  ✓ adverb                  │   ├── ★ 33.1 Regions and responses: the analytical inversion  [world]
+L3  ✓ adverb                  │   ├── ★ 33.2 Global 4D-Var: a flux for every cell  ⚒  [world]
+L3  ✓ adverb       strategy   │   ├── ★ 33.3 The ensemble way: a localised filter (LETKF)  [world]
+L3  ✓ noun                    │   ├──   33.4 Sources and OH together: what data can't separate  [world]
+L3  ✓ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
+L3  ✓ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
 L2    verb                    └── 34 The planet's plumes
 L3  ✓ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
 L3  ✓ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
@@ -744,12 +744,12 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 33.1 ★ | Regions and responses: the analytical inversion | adverb | — | world | response functions, closed form, aggregation | new |
-| 33.2 ★ | Global 4D-Var: a flux for every cell | adverb | — | world | adjoint, window, long memory | new ⚒ |
-| 33.3 ★ | The ensemble way: a localised filter (LETKF) | adverb | `filterax.LETKF` (strategy) | world | local analysis, lag, inflation | new |
-| 33.4 | Sources and OH together: what data can't separate | noun | — | world | null directions, extra species | new |
-| 33.5 | Bright deserts, stripes: bias that looks like gas | adjective | — | world | bias in the data, bias in the flux | new |
-| 33.6 | Wetlands: water, heat, and a season that peaks late | noun | — | wetland | temperature, flooding, seasonality | new |
+| 33.1 ★ | Regions and responses: the analytical inversion | adverb | — | world | response functions, closed form, aggregation | exists, [24 sources and 12 months solved in closed form from TROPOMI and flasks, and a made-up world that shows where the ranges are too narrow](https://jejjohnson.github.io/plumax/ftm-regions/) |
+| 33.2 ★ | Global 4D-Var: a flux for every cell | adverb | — | world | adjoint, window, long memory | exists ⚒, [a transport model that JAX runs backwards, footprints on the globe, and a flux for each of 79,488 boxes and months](https://jejjohnson.github.io/plumax/ftm-backwards/) |
+| 33.3 ★ | The ensemble way: a localised filter (LETKF) | adverb | `filterax.LETKF` (strategy) | world | local analysis, lag, inflation | exists, [32 worlds in place of a backward model, ties that aren't there, and how far a box may look](https://jejjohnson.github.io/plumax/ftm-local-filter/) |
+| 33.4 | Sources and OH together: what data can't separate | noun | — | world | null directions, extra species | exists, [less OH looks like more gas, how wide the range gets, and how well OH has to be known](https://jejjohnson.github.io/plumax/ftm-sources-and-oh/) |
+| 33.5 | Bright deserts, stripes: bias that looks like gas | adjective | — | world | bias in the data, bias in the flux | exists, [10 ppb painted over the deserts and the false sources they make, an error that the inversion learns, and stripes](https://jejjohnson.github.io/plumax/ftm-bright-deserts/) |
+| 33.6 | Wetlands: water, heat, and a season that peaks late | noun | — | wetland | temperature, flooding, seasonality | exists, [wet ground times warmth, a soil that runs behind, and the season of the northern wetlands seen through the air](https://jejjohnson.github.io/plumax/ftm-late-peak/) |
 
 (tutorials-methane-plumax-34)=
 #### 34 · The planet's plumes
