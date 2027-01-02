@@ -215,11 +215,11 @@ L3  ✓ adjective               │   ├──   27.6 The emission between over
 L3  ✓ adjective    primitive  │   ├── ★ 27.7 Found because it leaked: discovery bias  [gas well]
 L3  ✓ adverb                  │   └──   27.8 Many sites: share what you know, keep them apart  [gas field]
 L2    noun phrase             └── 28 Populations
-L3  ◐ noun phrase  model          ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
-L3  ◐ adjective    algorithm      ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
-L3  ◐ noun         primitive      ├── ★ 28.3 The missing-mass paradox  [gas field]
-L3  ○ noun                        ├──   28.4 The next blowout: extremes  [gas field]
-L3  ○ verb                        └──   28.5 Can you trust it? Simulation-based calibration  [gas field]
+L3  ✓ noun phrase  model          ├── ★ 28.1 When, how big, seen or not: the thinned process  [gas field]
+L3  ✓ adjective    algorithm      ├── ★ 28.2 Heavy tails: a few leaks make most of the gas  [gas field]
+L3  ✓ noun         primitive      ├── ★ 28.3 The missing-mass paradox  [gas field]
+L3  ✓ noun                        ├──   28.4 The next blowout: extremes  [gas field]
+L3  ✓ verb                        └──   28.5 Can you trust it? Simulation-based calibration  [gas field]
 
                               XI · From one leak to a basin (11)
 L2    verb                    ├── 29 The total
@@ -670,11 +670,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 28.1 ★ | When, how big, seen or not: the thinned process | noun phrase | `tmtpp_iw_model` (model) | gas field | events, marks, thinning, one likelihood | rework, thinned process |
-| 28.2 ★ | Heavy tails: a few leaks make most of the gas | adjective | `fit_size_distribution_iw` (algorithm) | gas field | log-normal, power law, mixtures | rework, thinned process |
-| 28.3 ★ | The missing-mass paradox | noun | `simulate_paradox` (primitive) | gas field | selection, seen average, missing mass | rework, missing mass |
-| 28.4 | The next blowout: extremes | noun | — | gas field | tails beyond the data, return levels | new |
-| 28.5 | Can you trust it? Simulation-based calibration | verb | — | gas field | rank tests, prior swaps, coverage | new |
+| 28.1 ★ | When, how big, seen or not: the thinned process | noun phrase | `tmtpp_iw_model` (model) | gas field | events, marks, thinning, one likelihood | exists, [1,378 plumes, and 54 leaks an hour where the table has 31](https://jejjohnson.github.io/plumax/ftm-seen-or-not/) |
+| 28.2 ★ | Heavy tails: a few leaks make most of the gas | adjective | `fit_size_distribution_iw` (algorithm) | gas field | log-normal, power law, mixtures | exists, [six laws for one table, and a laser's list that doesn't agree](https://jejjohnson.github.io/plumax/ftm-few-leaks/) |
+| 28.3 ★ | The missing-mass paradox | noun | `simulate_paradox` (primitive) | gas field | selection, seen average, missing mass | exists, [one camera that gets blind in the wind, and the way back](https://jejjohnson.github.io/plumax/ftm-missing-mass/) |
+| 28.4 | The next blowout: extremes | noun | — | gas field | tails beyond the data, return levels | exists, [29 t/h once in 1,000 hours, and a year that broke the forecast](https://jejjohnson.github.io/plumax/ftm-next-blowout/) |
+| 28.5 | Can you trust it? Simulation-based calibration | verb | — | gas field | rank tests, prior swaps, coverage | exists, [1,000 made campaigns, seven broken machines and 13 real flights](https://jejjohnson.github.io/plumax/ftm-trust-it/) |
 
 ### Part XI · From one leak to a basin
 
