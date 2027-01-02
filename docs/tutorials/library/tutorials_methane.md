@@ -257,11 +257,11 @@ L3  ○ noun                    │   ├──   33.4 Sources and OH together: 
 L3  ○ adjective               │   ├──   33.5 Bright deserts, stripes: bias that looks like gas  [world]
 L3  ○ noun                    │   └──   33.6 Wetlands: water, heat, and a season that peaks late  [wetland]
 L2    verb                    └── 34 The planet's plumes
-L3  ○ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
-L3  ○ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
-L3  ○ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
-L3  ○ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
-L3  ○ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
+L3  ✓ verb         setup          ├── ★ 34.1 Scan the world: find every plume in TROPOMI  [world]
+L3  ✓ verb                        ├── ★ 34.2 Real plume or artefact? The second model  [world]
+L3  ✓ adverb                      ├──   34.3 Faint but steady: stack the days, turn with the wind  [world]
+L3  ✓ verb                        ├──   34.4 Wide eyes call sharp eyes: tip and cue  [world]
+L3  ✓ noun                        └── ★ 34.5 Global statistics: giants, small leaks, diffuse gas  [world]
 
                               XIII · Put it to work (5)
 L1    sentence                └── 35 Capstones
@@ -758,11 +758,11 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | new |
-| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | new |
-| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | new |
-| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | new |
-| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | new |
+| 34.1 ★ | Scan the world: find every plume in TROPOMI | verb | `load_tropomi_l2` (setup) | world | tiles of a global map, a plume classifier | exists, [a small network reads a year of TROPOMI, 723,269 tiles, and tells you which leaks it can see](https://jejjohnson.github.io/plumax/ftm-scan-the-world/) |
+| 34.2 ★ | Real plume or artefact? The second model | verb | — | world | coastlines, albedo, features that explain | exists, [25 clues and a forest tell plumes from tricks of the ground, tested at places it has never seen](https://jejjohnson.github.io/plumax/ftm-plume-or-artefact/) |
+| 34.3 | Faint but steady: stack the days, turn with the wind | adverb | — | world | averaging, rotation, sources below the limit | exists, [turn each day with its wind and average, for leaks that no single day shows, at eight real places](https://jejjohnson.github.io/plumax/ftm-stack-the-days/) |
+| 34.4 | Wide eyes call sharp eyes: tip and cue | verb | — | world | hotspots, tasking, what to look at next | exists, [let TROPOMI's list point the sharp satellites, replayed with 49,000 real looks, to find gas or to know the total](https://jejjohnson.github.io/plumax/ftm-tip-and-cue/) |
+| 34.5 ★ | Global statistics: giants, small leaks, diffuse gas | noun | — | world | size distribution, shares, limits of each satellite | exists, [what giants, small leaks and diffuse sources add up to, and what the budget allows](https://jejjohnson.github.io/plumax/ftm-global-statistics/) |
 
 ### Part XIII · Put it to work
 
