@@ -51,9 +51,9 @@ L3  ✓ adjective    structure  │   ├──   3.3 Plume rise: hot gas, stack
 L3  ✓ adjective    model      │   ├──   3.4 A meandering centreline  [pipeline blowout]
 L3  ✓ noun                    │   └──   3.5 Several sources, lines and areas  ⚒  [landfill]
 L2    noun                    ├── 4 The Gaussian puff
-L3  ◐ noun         primitive  │   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
-L3  ◐ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
-L3  ○ adjective    structure  │   └──   4.3 Random puff paths: why one image isn't the mean  [pipeline blowout]
+L3  ✓ noun         primitive  │   ├── ★ 4.1 One puff, then many: when puffs become a plume  [compressor station]
+L3  ✓ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
+L3  ✓ adjective    structure  │   └──   4.3 Random puff paths: why one image isn't the mean  [pipeline blowout]
 L2    noun                    ├── 5 Turbulence and particles
 L3  ○ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin: the memory of an eddy  [compressor station]
 L3  ○ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
@@ -322,9 +322,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 4.1 ★ | One puff, then many: when puffs become a plume | noun | `simulate_puff` (primitive) | compressor station | release interval, overlap, the plume as a limit | rework, puff forwards |
-| 4.2 ★ | Wind and leak that change with time | adjective | `WindSchedule` (structure) | gas well | wind schedules, history in a picture, a random walk on the rate | rework, puff rate, changing rate, puff, changing rate, plume |
-| 4.3 | Random puff paths: why one image isn't the mean | adjective | `OUTurbulence` (structure) | pipeline blowout | correlated gusts, one snapshot, the average of many | new |
+| 4.1 ★ | One puff, then many: when puffs become a plume | noun | `simulate_puff` (primitive) | compressor station | release interval, overlap, the plume as a limit | exists, [how close puffs must be to make a plume, when a new leak arrives, and why a cut picture hides how wide a puff is](https://jejjohnson.github.io/plumax/ftm-one-puff/) |
+| 4.2 ★ | Wind and leak that change with time | adjective | `WindSchedule` (structure) | gas well | wind schedules, history in a picture, a random walk on the rate | exists, [a real film of a metered leak read as a history, with and without the wind of those minutes, and a spring of wind beside the straight plume](https://jejjohnson.github.io/plumax/ftm-film/) |
+| 4.3 | Random puff paths: why one image isn't the mean | adjective | `OUTurbulence` (structure) | pipeline blowout | correlated gusts, one snapshot, the average of many | exists, [gusts from a wind record against 400 simulated pictures, who shares a gust on 545 real plumes, and how many pictures make a mean](https://jejjohnson.github.io/plumax/ftm-random-paths/) |
 
 (tutorials-methane-plumax-5)=
 #### 5 · Turbulence and particles
