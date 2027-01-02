@@ -55,9 +55,9 @@ L3  ✓ noun         primitive  │   ├── ★ 4.1 One puff, then many: whe
 L3  ✓ adjective    structure  │   ├── ★ 4.2 Wind and leak that change with time  [gas well]
 L3  ✓ adjective    structure  │   └──   4.3 Random puff paths: why one image isn't the mean  [pipeline blowout]
 L2    noun                    ├── 5 Turbulence and particles
-L3  ○ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin: the memory of an eddy  [compressor station]
-L3  ○ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
-L3  ○ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
+L3  ✓ noun         primitive  │   ├── ★ 5.1 Random walk or Langevin: the memory of an eddy  [compressor station]
+L3  ✓ adjective    structure  │   ├──   5.2 Turbulence that changes with height (Hanna)  [open plain]
+L3  ✓ adverb       primitive  │   └──   5.3 How many particles? Noise, kernels and cost  [compressor station]
 L2    noun                    └── 6 Finite volumes and large eddies
 L3  ◐ noun         primitive      ├── ★ 6.1 The plume on a grid: advection, diffusion, walls  [compressor station]
 L3  ○ noun         primitive      ├──   6.2 Closures: K-theory, Monin–Obukhov, Smagorinsky  [open plain]
@@ -333,9 +333,9 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 5.1 ★ | Random walk or Langevin: the memory of an eddy | noun | `simulate_lagrangian` (primitive) | compressor station | eddy memory, early and late spreading | new |
-| 5.2 | Turbulence that changes with height (Hanna) | adjective | `HannaTurbulence` (structure) | open plain | profiles of gusts, the well-mixed test, reflection | new |
-| 5.3 | How many particles? Noise, kernels and cost | adverb | `simulate_lagrangian` (primitive) | compressor station | counting noise, boxes against kernels, time spent in a box | new |
+| 5.1 ★ | Random walk or Langevin: the memory of an eddy | noun | `simulate_lagrangian` (primitive) | compressor station | eddy memory, early and late spreading | exists, [particles that toss a coin against gusts with a memory, and how long a real gust lasts, from the widths of 54 releases](https://jejjohnson.github.io/plumax/ftm-eddy-memory/) |
+| 5.2 | Turbulence that changes with height (Hanna) | adjective | `HannaTurbulence` (structure) | open plain | profiles of gusts, the well-mixed test, reflection | exists, [three recipes for gusts that change with height, the test that mixed air stays mixed, and the gas of 63 real releases](https://jejjohnson.github.io/plumax/ftm-gusts-by-height/) |
+| 5.3 | How many particles? Noise, kernels and cost | adverb | `simulate_lagrangian` (primitive) | compressor station | counting noise, boxes against kernels, time spent in a box | exists, [the noise of counting for a nose, a pixel and a whole plume, and four ways to need fewer particles](https://jejjohnson.github.io/plumax/ftm-how-many-particles/) |
 
 (tutorials-methane-plumax-6)=
 #### 6 · Finite volumes and large eddies
