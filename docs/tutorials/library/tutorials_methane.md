@@ -193,10 +193,10 @@ L3  ✓ adverb       model          └──   24.7 A footprint emulator  [gas 
 
                               IX · What can we see? (4)
 L2    noun                    └── 25 Probability of detection
-L3  ◐ noun         model          ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
-L3  ◐ noun         model          ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
-L3  ○ verb                        ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
-L3  ○ noun         primitive      └──   25.4 Several satellites: seen by at least one  [compressor station]
+L3  ✓ noun         model          ├── ★ 25.1 Detection curves: logistic, log-logistic, probit  [controlled release]
+L3  ✓ noun         model          ├── ★ 25.2 Wind, surface, Sun and clouds as covariates  [controlled release]
+L3  ✓ verb                        ├──   25.3 Fit it from releases and implanted plumes  [controlled release]
+L3  ✓ noun         primitive      └──   25.4 Several satellites: seen by at least one  [compressor station]
 
                               X · How often? (18)
 L2    noun                    ├── 26 Persistency
@@ -625,10 +625,10 @@ L1  ○ sentence                    └──   35.5 Leaks with a meter on them:
 
 | # | Tutorial | Role | You call | Runs on | Key concepts | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| 25.1 ★ | Detection curves: logistic, log-logistic, probit | noun | `LogisticPOD` (model) | controlled release | half-point, slope, choice of link | rework, detection curves |
-| 25.2 ★ | Wind, surface, Sun and clouds as covariates | noun | `FullVaryingCoefficientPOD` (model) | controlled release | rate over wind, brightness, angle | rework, detection curves |
-| 25.3 | Fit it from releases and implanted plumes | verb | — | controlled release | misses are data, simulated against metered | new |
-| 25.4 | Several satellites: seen by at least one | noun | `pod_union` (primitive) | compressor station | union, coverage, uncertain curves | new |
+| 25.1 ★ | Detection curves: logistic, log-logistic, probit | noun | `LogisticPOD` (model) | controlled release | half-point, slope, choice of link | exists, [five tests with a meter on the gas, and four shapes that only differ where nobody tested](https://jejjohnson.github.io/plumax/ftm-detection-curve/) |
+| 25.2 ★ | Wind, surface, Sun and clouds as covariates | noun | `FullVaryingCoefficientPOD` (model) | controlled release | rate over wind, brightness, angle | exists, [real wind, 16 real scenes, and one number that replaces all conditions](https://jejjohnson.github.io/plumax/ftm-conditions/) |
+| 25.3 | Fit it from releases and implanted plumes | verb | — | controlled release | misses are data, simulated against metered | exists, [1,200 leaks of our own and nine real ones, and how far they agree](https://jejjohnson.github.io/plumax/ftm-metered/) |
+| 25.4 | Several satellites: seen by at least one | noun | `pod_union` (primitive) | compressor station | union, coverage, uncertain curves | exists, [two sensors on one plane, two satellites under one sky, and what goes inside the product](https://jejjohnson.github.io/plumax/ftm-at-least-one/) |
 
 ### Part X · How often?
 
